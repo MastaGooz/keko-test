@@ -10056,3 +10056,21 @@ deviendra rouge quand ils tirent ; ceux-là, autour d'autre chose. »
   quand il mord). Le Crochet (le petit) : une paire ; le Fendeur (le cornu) : une grande paire dentée et une petite ; le
   Bélier (le cuirassier) : dessiné deux fois plus grand (`vue` 2), de lourdes mandibules à trois dents, une petite paire
   et deux crocs de côté. Les corps, les fentes, les rubans ne changent pas.
+
+### L'Éventreur, chacun sa silhouette, la larve en chenille (28/11)
+
+Keko : « Un ennemi intermédiaire entre le plus gros et celui d'avant, on passe un peu vite à la taille du plus gros. Ça fait
+vraiment le même monstre plus gros : des petites variations pour les différencier. J'adore les mandibules du plus gros, n'y
+touche pas ; pour les autres, varie les formes ou les motifs sur l'abdomen. Et celui qui explose, fais-le plus gros, de la
+taille du 2e ou du 3e de mêlée, avec une texture de larve, des segments comme une chenille ; un côté Baneling de StarCraft. »
+
+- **L'Éventreur** (`invasion.eventreur`, une `SorteDInsecte` de plus) : entre le cornu et le cuirassier — 8 fois la vie
+  d'un petit, taille 1,8 (dessiné à 1,6), 31 de vitesse, deux morsures ; après deux minutes, jusqu'à 8 % du flot ; 9 points,
+  11 de butin. `&eventreurs=P`. Un thorax large et un abdomen marqués de chevrons de bile, trois épines d'os par flanc, des
+  mandibules à deux dents et deux crochets qui s'écartent vers le dehors, quatre yeux.
+- **Chacun sa silhouette** (`FormeDeFaucheur` : des `Segment`s cousus, un `motif`, des `epines`) : le Crochet, un corps
+  rond tacheté de bile ; le Fendeur, un abdomen de trois anneaux cerclés d'os et une épine par flanc ; le Bélier ne change
+  pas (ses mandibules non plus).
+- **La larve explosive en chenille** : taille 1,35 → 1,8 dans la règle (dessinée à 1,45) ; cinq anneaux cerclés d'os, de
+  petites mandibules, quatre paires de pattes courtes qui s'agitent, et sur son dos son SAC DE BILE translucide, qui luit
+  et bat — le Baneling. Elle quitte les raies.

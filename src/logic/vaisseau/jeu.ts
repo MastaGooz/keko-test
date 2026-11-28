@@ -340,6 +340,12 @@ export const VAISSEAU = {
      */
     cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, debut: 180, montee: 300, part: 0.04 },
     /**
+     * L'ÉVENTREUR, L'INTERMÉDIAIRE (Keko, 28/11 : « un ennemi intermédiaire entre le plus gros et celui d'avant, pour les
+     * ennemis de corps à corps ; on a une étape qui passe un peu vite à la taille du plus gros ») : entre le cornu et le
+     * cuirassier — sa vie, sa taille, sa vitesse, sa morsure ; après deux minutes. *Chiffres de moi.*
+     */
+    eventreur: { vie: 8, taille: 1.8, vitesse: 31 / 40, morsure: 2, butin: 11, debut: 120, montee: 300, part: 0.08 },
+    /**
      * LA LARVE EXPLOSIVE (Keko, 28/11 : « un genre de larve volante qui s'approche du joueur et, une fois assez proche,
      * explose dans un genre d'explosion biologique. Elle n'explose pas dès que le joueur est à portée de l'explosion : elle
      * se rapproche un peu plus près que la portée maximale. Ensuite, une petite animation télégraphe l'explosion, avec la
@@ -362,7 +368,8 @@ export const VAISSEAU = {
     // trop petits ; diminue leur nombre et empêche-les d'être trop nombreux à la fois, pour éviter les réactions en chaîne
     // infinies : maximum 2 ou 3 à la fois » : 0,9 → 1,35 de taille, 8 % → 5 % du flot, et `max` larves à la fois, cadavres
     // amorcés compris — au-delà, c'est un petit insecte qui naît à sa place)
-    larve: { vie: 0.6, taille: 1.35, vitesse: 46 / 40, morsure: 4, butin: 2, debut: 30, montee: 240, part: 0.05, max: 3, explosion: { declenche: 22, rayon: 36, delai: 0.9, auxInsectes: 1 } },
+    // (… PLUS GROSSE — Keko, 28/11 : « celui qui explose, tu peux le faire plus gros, de la taille du 2e ou du 3e de mêlée » : 1,35 → 1,8)
+    larve: { vie: 0.6, taille: 1.8, vitesse: 46 / 40, morsure: 4, butin: 2, debut: 30, montee: 240, part: 0.05, max: 3, explosion: { declenche: 22, rayon: 36, delai: 0.9, auxInsectes: 1 } },
     /**
      * LE CRACHEUR, L'INSECTE QUI TIRE (Keko, 28/11 : « un ennemi qui tire un projectile, dans les tons du télégraphe, rouge,
      * mais un peu plus en avant, qu'on comprenne bien que c'est un projectile. L'ennemi s'approche ; quand il est à portée de
@@ -457,7 +464,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, colosse: 50, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, colosse: 50, eventreur: 9, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -2686,8 +2693,8 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
 export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'colosse'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'colosse']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'colosse' | 'eventreur'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'colosse', 'eventreur']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
 export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */

@@ -530,7 +530,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (`&bestiaire` : un ennemi de chaque sorte — le petit, puis les autres —, immobiles (voir la config) en ligne au-dessus du vaisseau, de
     // profil vers la droite ; avec `&paix`, rien ne les abat : pour juger leurs dessins d'un lien)
     if (parametres.has('bestiaire') && CONF.invasion.active)
-      ([undefined, 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd'] as const).forEach((sorte, i) => {
+      ([undefined, 'cornu', 'eventreur', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd'] as const).forEach((sorte, i) => {
         const x = monde.vaisseau.x - 66 + (i % 4) * 44
         const y = monde.vaisseau.y - 90 + Math.floor(i / 4) * 50
         monde.ennemis.push({ id: 2e6 + i, corps: { ...monde.vaisseau, x, y, vx: 0, vy: 0, cap: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, ...(sorte === undefined ? {} : { sorte }) })
@@ -1080,7 +1080,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (VORTEX) conf = { ...conf, armes: conf.armes.map((a) => corrosionPosee(a, CORROSION_DU_VORTEX)) }
       // (SES ARMES ÉLECTRIQUES ÉLECTROCUTENT — Keko, 24/11 — voir `ELECTROCUTION_DU_VORTEX` ; après l'échelle : ses dégâts y sont)
       if (VORTEX) conf = { ...conf, armes: conf.armes.map(electrocutionPosee) }
-      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, debut: 0, montee: 1e-6, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, debut: 0, montee: 1e-6, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, debut: 0, montee: 1e-6, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, debut: 0, montee: 1e-6, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, debut: 0, montee: 1e-6, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
+      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, debut: 0, montee: 1e-6, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, debut: 0, montee: 1e-6, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, debut: 0, montee: 1e-6, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, debut: 0, montee: 1e-6, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, debut: 0, montee: 1e-6, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, debut: 0, montee: 1e-6, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
       // LE RIVAL EST UN CUIRASSÉ LOURDEMENT ARMÉ (Keko, 14/11, à l'essai : « pour voir si je peux arriver à le tuer avec mon
       // chasseur ») : gros, lent, qui vire mal, très solide, et qui tire trois fois plus souvent, de plus loin ; il ne
       // fuit plus. `&rival=serie` rend le petit rival d'avant. *Chiffres au jugé.*
@@ -10415,7 +10415,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ic = q(cap, POSES_DU_CAP)
       const im = q(marche, POSES_DE_LA_MARCHE)
       const io = aggro ? q(morsure, POSES_DE_LA_MORSURE) : 0
-      const cle = (((ic * POSES_DE_LA_MARCHE + im) * POSES_DE_LA_MORSURE + io) * 2 + (aggro ? 1 : 0)) * 8 + (sorte === undefined ? 0 : 1 + SORTES_D_INSECTES.indexOf(sorte))
+      const cle = (((ic * POSES_DE_LA_MARCHE + im) * POSES_DE_LA_MORSURE + io) * 2 + (aggro ? 1 : 0)) * 16 + (sorte === undefined ? 0 : 1 + SORTES_D_INSECTES.indexOf(sorte))
       let im_ = imagesDesInsectes.get(cle)
       if (im_ === undefined) {
         im_ = imageDe(Math.ceil(TAILLE_DE_L_INSECTE * taille * vueDe(sorte)) + 2, (p2, c) => peindreLInsecte(p2, c, c, (ic / POSES_DU_CAP) * tour, (im / POSES_DE_LA_MARCHE) * tour, (io / POSES_DE_LA_MORSURE) * tour, false, aggro, sorte))
@@ -10447,7 +10447,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LES CHASSEURS AU CORPS À CORPS ONT LEUR FAMILLE — Keko, 28/11, voir `FAUCHEURS` ; ceux qui tirent restent des raies à cœur)
     const fa = FAUCHEURS[sorte ?? 'petit']
     if (fa !== undefined) return peindreUnFaucheur(p, x, y, cap, fa, taille * fa.vue, marche / 13, ouvre, blanchi)
-    peindreUneRaie(p, x, y, cap, RAIES[sorte ?? 'petit'], taille, marche / 13, morsure, blanchi, 0, 0)
+    peindreUneRaie(p, x, y, cap, RAIES[sorte ?? 'petit'] ?? RAIES.petit!, taille, marche / 13, morsure, blanchi, 0, 0)
   }
   /**
    * UNE RAIE DU VIDE, PEINTE AU PIXEL (Keko, 28/11 — d'abord le colosse, puis toute son espèce) : un MANTEAU plat — un nez,
@@ -10481,11 +10481,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // deux crocs de côté. Une mandibule part du flanc avant du corps (`u`, `w`), file en courbe (`courbe`) sur `long` et se
   // referme vers le milieu (`pointe`) ; épaisse à sa base (`ep`), effilée au bout, des dents sur son bord intérieur.)
   type Mandibule = { u: number; w: number; long: number; courbe: number; pointe: number; ep: number; dents: number }
-  type FormeDeFaucheur = { vue: number; corps: { u: number; rx: number; ry: number }; mandibules: Mandibule[]; fentes: { u: number; v: number; l: number }[]; yeux: [number, number][]; rubans: [number, number][]; racine: number }
+  // (… CHACUN SA SILHOUETTE — Keko, 28/11 : « ça fait vraiment le même monstre plus gros ; des petites variations pour les
+  // différencier ; j'adore les mandibules du plus gros, n'y touche pas ; pour les autres, varie les formes ou les motifs
+  // sur l'abdomen » : un corps fait de SEGMENTS — les coutures entre eux, sombres —, un MOTIF sur la chair — des taches de
+  // bile, des anneaux d'os, des chevrons —, des ÉPINES d'os sur les flancs ; et la larve explosive, une chenille à SAC DE
+  // BILE sur le dos — Keko : « un côté Baneling de StarCraft » — et ses PATTES courtes)
+  type Segment = { u: number; rx: number; ry: number }
+  type FormeDeFaucheur = { vue: number; corps: Segment[]; motif?: 'taches' | 'anneaux' | 'chevrons'; epines?: [number, number, number][]; sac?: { u: number; r: number }; pattes?: number; mandibules: Mandibule[]; fentes: { u: number; v: number; l: number }[]; yeux: [number, number][]; rubans: [number, number][]; racine: number }
   const FAUCHEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeFaucheur>> = {
-    petit: { vue: 1.7, corps: { u: -1.6, rx: 2.8, ry: 2.1 }, mandibules: [{ u: 0.6, w: 1.2, long: 3.4, courbe: 1.3, pointe: 0.35, ep: 0.95, dents: 1 }], fentes: [{ u: -1.4, v: 0, l: 2 }], yeux: [[0.6, -0.7], [0.6, 0.7]], rubans: [[-1.1, 5], [1.1, 5]], racine: -4.2 },
-    cornu: { vue: 1.35, corps: { u: -1.6, rx: 3, ry: 2.5 }, mandibules: [{ u: 0.8, w: 1.7, long: 4.4, courbe: 1.8, pointe: 0.4, ep: 1.1, dents: 2 }, { u: 1, w: 0.7, long: 2.2, courbe: 0.6, pointe: 0.2, ep: 0.6, dents: 0 }], fentes: [{ u: -1.8, v: -0.8, l: 1.8 }, { u: -1.8, v: 0.8, l: 1.8 }], yeux: [[1.1, -0.9], [1.1, 0.9]], rubans: [[-1.5, 5], [0, 6], [1.5, 5]], racine: -4.4 },
-    cuirassier: { vue: 2, corps: { u: -2, rx: 3.4, ry: 3 }, mandibules: [{ u: 0.8, w: 2.2, long: 5.2, courbe: 2.2, pointe: 0.5, ep: 1.4, dents: 3 }, { u: 1.2, w: 0.9, long: 2.6, courbe: 0.7, pointe: 0.25, ep: 0.7, dents: 0 }, { u: -0.4, w: 3, long: 2.4, courbe: 1.2, pointe: 3.4, ep: 0.8, dents: 0 }], fentes: [{ u: -2.4, v: -1.3, l: 2 }, { u: -2.1, v: 0, l: 2.4 }, { u: -2.4, v: 1.3, l: 2 }], yeux: [[0.8, -1.1], [0.8, 1.1], [1.3, 0]], rubans: [[-2, 4.5], [-0.7, 5.5], [0.7, 5.5], [2, 4.5]], racine: -5 },
+    // (LE CROCHET, le petit : un corps rond, tacheté de bile)
+    petit: { vue: 1.7, corps: [{ u: -1.6, rx: 2.8, ry: 2.1 }], motif: 'taches', mandibules: [{ u: 0.6, w: 1.2, long: 3.4, courbe: 1.3, pointe: 0.35, ep: 0.95, dents: 1 }], fentes: [], yeux: [[0.6, -0.7], [0.6, 0.7]], rubans: [[-1.1, 5], [1.1, 5]], racine: -4.2 },
+    // (LE FENDEUR, le moyen : un abdomen de trois anneaux cerclés d'os, une épine de chaque côté)
+    cornu: { vue: 1.35, corps: [{ u: -3.7, rx: 1.5, ry: 1.5 }, { u: -2.3, rx: 1.7, ry: 2.2 }, { u: -0.6, rx: 1.8, ry: 2.5 }], motif: 'anneaux', epines: [[-0.8, 2.3, 1.5]], mandibules: [{ u: 0.8, w: 1.7, long: 4.4, courbe: 1.8, pointe: 0.4, ep: 1.1, dents: 2 }, { u: 1, w: 0.7, long: 2.2, courbe: 0.6, pointe: 0.2, ep: 0.6, dents: 0 }], fentes: [], yeux: [[0.9, -0.9], [0.9, 0.9]], rubans: [[-1, 5], [1, 5]], racine: -5 },
+    // (L'ÉVENTREUR, l'intermédiaire : un thorax large et un abdomen marqués de chevrons de bile, trois épines par flanc,
+    // des mandibules à deux dents et deux crochets qui s'écartent vers le dehors)
+    eventreur: { vue: 1.6, corps: [{ u: -3, rx: 2.4, ry: 2.1 }, { u: -0.8, rx: 2.3, ry: 3 }], motif: 'chevrons', epines: [[-0.2, 2.8, 1.6], [-1.4, 2.8, 1.8], [-3, 2, 1.4]], mandibules: [{ u: 0.9, w: 1.9, long: 4.6, courbe: 2, pointe: 0.45, ep: 1.25, dents: 2 }, { u: 0.6, w: 2.6, long: 2.2, courbe: 0.4, pointe: 3.6, ep: 0.8, dents: 0 }], fentes: [{ u: -0.8, v: 0, l: 2 }], yeux: [[1, -1.2], [1, 1.2], [1.5, -0.5], [1.5, 0.5]], rubans: [[-1.4, 5], [0, 6], [1.4, 5]], racine: -5.2 },
+    // (LE BÉLIER, le gros : ses mandibules ne bougent pas — Keko les adore)
+    cuirassier: { vue: 2, corps: [{ u: -2, rx: 3.4, ry: 3 }], mandibules: [{ u: 0.8, w: 2.2, long: 5.2, courbe: 2.2, pointe: 0.5, ep: 1.4, dents: 3 }, { u: 1.2, w: 0.9, long: 2.6, courbe: 0.7, pointe: 0.25, ep: 0.7, dents: 0 }, { u: -0.4, w: 3, long: 2.4, courbe: 1.2, pointe: 3.4, ep: 0.8, dents: 0 }], fentes: [{ u: -2.4, v: -1.3, l: 2 }, { u: -2.1, v: 0, l: 2.4 }, { u: -2.4, v: 1.3, l: 2 }], yeux: [[0.8, -1.1], [0.8, 1.1], [1.3, 0]], rubans: [[-2, 4.5], [-0.7, 5.5], [0.7, 5.5], [2, 4.5]], racine: -5 },
+    // (LA LARVE EXPLOSIVE : une chenille de cinq anneaux, de petites mandibules, des pattes courtes — et sur son dos, son
+    // SAC DE BILE translucide qui luit et bat : c'est lui qui crève)
+    larve: { vue: 1.45, corps: [{ u: -3.4, rx: 1.2, ry: 1.3 }, { u: -2.1, rx: 1.4, ry: 1.8 }, { u: -0.6, rx: 1.5, ry: 2.1 }, { u: 0.9, rx: 1.4, ry: 1.9 }, { u: 2.2, rx: 1.1, ry: 1.4 }], motif: 'anneaux', sac: { u: -1.2, r: 1.7 }, pattes: 4, mandibules: [{ u: 2.9, w: 0.6, long: 1.5, courbe: 0.4, pointe: 0.15, ep: 0.55, dents: 0 }], fentes: [], yeux: [[2.6, -0.6], [2.6, 0.6]], rubans: [], racine: -4 },
   }
   /** Ce qu'une sorte est dessinée plus grande que dans la règle (voir `FAUCHEURS`). */
   const vueDe = (sorte?: SorteDInsecte): number => FAUCHEURS[sorte ?? 'petit']?.vue ?? 1
@@ -10510,33 +10525,88 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           ;(ax = bx), (ay = by), (cx = dx), (cy = dy)
         }
       })
-    // LE CORPS de chair, peint au pixel comme la chair des raies : bombé, cerné, un liseré du côté de la lumière
-    const co = f.corps
+    // LES PATTES de la chenille, dessous : courtes, de chaque côté de ses anneaux, qui s'agitent
+    if (f.pattes && !blanchi)
+      for (let k = 0; k < f.pattes; k++) {
+        const sg0 = f.corps[Math.min(f.corps.length - 1, k + 1)]
+        for (const sg of [-1, 1]) {
+          const bat = Math.sin(temps * 9 + k * 1.6 + (sg > 0 ? Math.PI : 0)) * 0.5
+          const [a0, b0] = ecran(sg0.u, sg * sg0.ry * 0.8)
+          const [a1, b1] = ecran(sg0.u - 0.4 + bat, sg * (sg0.ry + 0.9))
+          p.line(a0, b0, a1, b1, MANTEAU_DES_RAIES[2])
+          p.px(Math.round(a1), Math.round(b1), OS_DES_RAIES[2])
+        }
+      }
+    // LES ÉPINES d'os sur les flancs, pointées vers l'arrière
+    if (f.epines && !blanchi)
+      for (const [u, w, l] of f.epines)
+        for (const sg of [-1, 1]) {
+          const [a0, b0] = ecran(u, sg * w)
+          const [a1, b1] = ecran(u - l * 0.7, sg * (w + l * 0.7))
+          p.line(a0, b0, a1, b1, OS_DES_RAIES[1])
+          p.line(a0 + 0.5, b0, a1, b1, OS_DES_RAIES[2])
+          p.px(Math.round(a1), Math.round(b1), OS_DES_RAIES[3])
+        }
+    // LE CORPS de chair, ses SEGMENTS peints au pixel comme la chair des raies : bombés, cernés, cousus l'un à l'autre, un
+    // liseré du côté de la lumière ; et son MOTIF
     const ln = Math.hypot(L.x, L.y, L.z)
-    const R = (Math.abs(co.u) + Math.max(co.rx, co.ry) + 1) * S
-    const dans = (u: number, v: number): number => ((u - co.u) / co.rx) ** 2 + (v / co.ry) ** 2
+    const R = Math.max(...f.corps.map((c) => Math.abs(c.u) + Math.max(c.rx, c.ry))) * S + S
+    // (le segment qui couvre ce point : le dernier, de l'arrière vers l'avant ; −1 dehors)
+    const piece = (u: number, v: number): number => {
+      let k = -1
+      f.corps.forEach((c, i) => {
+        if (((u - c.u) / c.rx) ** 2 + (v / c.ry) ** 2 <= 1) k = i
+      })
+      return k
+    }
     p.shade(x - R, y - R, x + R, y + R, (px, py) => {
       const dx = (px - x) / S
       const dy = (py - y) / S
       const u = dx * ca + dy * sa
       const v = -dx * sa + dy * ca
-      const d2 = dans(u, v)
-      if (d2 > 1) return 0
+      const k = piece(u, v)
+      if (k < 0) return 0
       if (blanchi) return N.WHITE
       const e = 1 / S
-      if (dans(u + e, v) > 1 || dans(u - e, v) > 1 || dans(u, v + e) > 1 || dans(u, v - e) > 1) return MANTEAU_DES_RAIES[0]
-      const h = Math.sqrt(1 - d2)
-      const nu = ((u - co.u) / co.rx) * 0.9
-      const nv = (v / co.ry) * 0.9
-      const sx = nu * ca - nv * sa
-      const sy = nu * sa + nv * ca
+      const voisins = [piece(u + e, v), piece(u - e, v), piece(u, v + e), piece(u, v - e)]
+      if (voisins.some((n) => n < 0)) return MANTEAU_DES_RAIES[0]
+      // (la couture avec le segment de devant)
+      if (voisins.some((n) => n > k)) return MANTEAU_DES_RAIES[1]
+      const c = f.corps[k]
+      const ex = (u - c.u) / c.rx
+      const ey = v / c.ry
+      const h = Math.sqrt(Math.max(0, 1 - ex * ex - ey * ey))
+      const sx = ex * 0.9 * ca - ey * 0.9 * sa
+      const sy = ex * 0.9 * sa + ey * 0.9 * ca
       const lum = (sx * L.x + sy * L.y + h * L.z) / ((Math.hypot(sx, sy, h) || 1) * ln)
       const e2 = 2 / S
-      if (lum > 0.42 && (dans(u + e2, v) > 1 || dans(u - e2, v) > 1 || dans(u, v + e2) > 1 || dans(u, v - e2) > 1)) return MANTEAU_DES_RAIES[7]
+      if (lum > 0.42 && [piece(u + e2, v), piece(u - e2, v), piece(u, v + e2), piece(u, v - e2)].some((n) => n < 0)) return MANTEAU_DES_RAIES[7]
+      // (LE MOTIF : des taches de bile en deux rangées ; un anneau d'os à l'avant de chaque segment ; des chevrons de bile)
+      if (f.motif === 'taches' && Math.min(Math.hypot(u - c.u - 0.6, Math.abs(v) - c.ry * 0.45), Math.hypot(u - c.u + 0.9, Math.abs(v) - c.ry * 0.3)) < 0.42) return BILE[h > 0.6 ? 1 : 0]
+      if (f.motif === 'anneaux' && ex > 0.55 && ex < 0.8) return OS_DES_RAIES[lum > 0.55 ? 2 : 1]
+      if (f.motif === 'chevrons' && Math.abs(v) > 0.5 && ((u + Math.abs(v) * 0.8 + 20) % 1.5) < 0.3) return BILE[Math.abs(v) < c.ry * 0.5 ? 1 : 0]
       const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
-      const k = Math.round(1.5 + Math.max(0, (lum - 0.2) / 0.8) * 5.6 + trame * 0.9)
-      return MANTEAU_DES_RAIES[Math.max(1, Math.min(7, k))]
+      const t2 = Math.round(1.5 + Math.max(0, (lum - 0.2) / 0.8) * 5.6 + trame * 0.9)
+      return MANTEAU_DES_RAIES[Math.max(1, Math.min(7, t2))]
     })
+    // LE SAC DE BILE de la larve, sur son dos : translucide, plus clair au cœur, un reflet ; il bat
+    if (f.sac) {
+      const [sx, sy] = ecran(f.sac.u, 0)
+      const rs = f.sac.r * S * (1 + 0.05 * Math.sin(temps * 6))
+      const lx = L.x
+      const ly = L.y
+      p.disc(sx, sy, rs + 0.8, MANTEAU_DES_RAIES[0], 1)
+      p.disc(sx, sy, rs, (d, ang) => {
+        if (blanchi) return N.WHITE
+        const face = Math.cos(ang) * lx + Math.sin(ang) * ly
+        if (d < 0.35 && face > 0.2) return BILE[2]
+        return d > 0.82 ? BILE[0] : d > 0.45 ? BILE[1] : BILE[2]
+      }, (d) => (d > 0.82 ? 1 : 0.88))
+      if (!blanchi) {
+        p.px(Math.round(sx + lx * rs * 0.45), Math.round(sy + ly * rs * 0.45), N.WHITE)
+        p.glow(sx, sy, rs * 1.6, BILE[1], 0.3 + 0.1 * Math.sin(temps * 6))
+      }
+    }
     // LES FENTES de bile, qui luisent et battent
     if (!blanchi)
       f.fentes.forEach((fe, k) => {
@@ -10593,7 +10663,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (S >= 2) p.px(Math.round(ex), Math.round(ey) - 1, N.hex('#ffd0c0'))
     }
   }
-  const RAIES: Record<SorteDInsecte | 'petit', FormeDeRaie> = {
+  const RAIES: Partial<Record<SorteDInsecte | 'petit', FormeDeRaie>> = {
     // (le petit : une raie simple, deux yeux, deux filaments)
     petit: { nez: 5, queue: 4, large: 5, epaule: -0.5, echancrure: true, coeur: { u: 0.3, r: 1.1 }, yeux: [[3.5, -0.8], [3.5, 0.8]], filaments: [[-1.4, 5], [1.4, 5]], racine: -3 },
     // (le moucheron : une fléchette étroite, un œil, un filament ; dessiné plus grand dans ses unités, comme avant)
@@ -10745,7 +10815,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
     const rouge = at === undefined ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.6) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.5)
     const serre = at?.sorte !== 'charge' ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.5) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.4)
-    peindreUneRaie(p, x, y, cap, RAIES.colosse, CONF.invasion.colosse.taille, t, t * 5, blanchi, serre, rouge)
+    peindreUneRaie(p, x, y, cap, RAIES.colosse!, CONF.invasion.colosse.taille, t, t * 5, blanchi, serre, rouge)
   }
   const POSES_DU_CAP = 48
   const POSES_DE_LA_MARCHE = 8
