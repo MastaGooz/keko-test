@@ -10087,3 +10087,19 @@ taille du 2e ou du 3e de mêlée, avec une texture de larve, des segments comme 
   des peintures (`rubansDuFaucheur`, `filamentsDeLaRaie`) et se peignent à chaque image, à l'heure du monde décalée de la
   phase de chacun (`rubansVivants`), sous l'image gardée. Les pixels verts : la braise de propulsion des anciens insectes,
   retirée au vortex.
+
+### Les Lames : la famille du corps à corps, refaite (28/11)
+
+Keko : « Non, je pense que j'ai fait mauvaise route. On s'est éloigné du graphisme du mini-boss et on est retombé dans
+l'insectoïde. Je veux une identité pour les ennemis qui soit ni dans l'insecte, ni dans le purement mécanique — le mini-boss
+reflète parfaitement cet état d'esprit ; avec nos mandibules en os, on est reparti dans l'insectoïde. Propose-moi un autre
+concept. » Trois concepts proposés (les Lames, les Voiles, les Échardes) ; « Essaie le A ».
+
+- `LAMES`, `dessinerUneLame`, `peindreUneLame` : des disques de chair qui TOURNOIENT, des lames de scie vivantes — la chair
+  indigo du colosse, un tranchant d'os sur le bord d'attaque de chaque lame (une faucille, large à son pied, effilée à sa
+  pointe, courbée), une veine de bile en spirale, au centre un cœur de chair et ses fentes de bile en étoile. Ils tournent
+  à 3 rad/s, jusqu'à 10 à moins de 20 du vaisseau (sur 60). L'évolution au nombre de lames : un croissant (le petit), deux
+  en hélice (le cornu), trois (l'éventreur), quatre et un anneau d'os qui tourne en sens inverse (le cuirassier).
+- Ni pattes, ni mandibules, ni corps segmenté. Sans face, une lame ne dépend que de l'angle de son tour : une image par
+  pose, 48 sur la période de sa symétrie (`imagesDesLames`) ; l'anneau se peint à chaque image.
+- Les faucheurs à mandibules sont retirés ; seule la larve (la chenille à sac) en garde la peinture. La règle ne change pas.

@@ -10402,6 +10402,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const taille = sorte === undefined ? 1 : CONF.invasion[sorte].taille
     const marche = t * (aggro ? 22 : 13) + phase
     const morsure = t * 18 + phase
+    // (LES LAMES ne se tournent pas vers leur cap : elles tournoient — voir `LAMES`, `dessinerUneLame`)
+    const lame = LAMES[sorte ?? 'petit']
+    if (lame !== undefined && deforme === undefined) return dessinerUneLame(p, x, y, phase, lame, taille * lame.vue, blanchi, aggro, ronge, gele, sorte)
     // (UNE IMAGE PAR POSE — Keko, 21/11, les FPS dézoomé au plus : MESURÉ, cent vingt insectes peints polygone par polygone
     // prenaient un quart de l'image. Un insecte ni blanchi ni pris par le portail est peint une fois par pose — son cap
     // en `POSES_DU_CAP`, le pas de ses pattes en `POSES_DE_LA_MARCHE`, ses mandibules en `POSES_DE_LA_MORSURE` —, gardé,
@@ -10491,19 +10494,129 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // BILE sur le dos — Keko : « un côté Baneling de StarCraft » — et ses PATTES courtes)
   type Segment = { u: number; rx: number; ry: number }
   type FormeDeFaucheur = { vue: number; corps: Segment[]; motif?: 'taches' | 'anneaux' | 'chevrons'; epines?: [number, number, number, boolean?][]; crete?: [number, number][]; sac?: { u: number; r: number }; pattes?: number; mandibules: Mandibule[]; fentes: { u: number; v: number; l: number }[]; yeux: [number, number][]; rubans: [number, number][]; racine: number }
+  // (… le Crochet, le Fendeur, l'Éventreur et le Bélier en faucheurs à mandibules — « on est reparti dans l'insectoïde » :
+  // remplacés par les LAMES, voir `LAMES` ; il ne reste ici que la larve)
   const FAUCHEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeFaucheur>> = {
-    // (LE CROCHET, le petit : un corps rond, tacheté de bile)
-    petit: { vue: 1.7, corps: [{ u: -1.6, rx: 2.8, ry: 2.1 }], motif: 'taches', mandibules: [{ u: 0.6, w: 1.2, long: 3.4, courbe: 1.3, pointe: 0.35, ep: 0.95, dents: 1 }], fentes: [], yeux: [[0.6, -0.7], [0.6, 0.7]], rubans: [[-1.1, 5], [1.1, 5]], racine: -4.2 },
-    // (LE FENDEUR, le moyen : un abdomen de trois anneaux cerclés d'os, une épine de chaque côté)
-    cornu: { vue: 1.35, corps: [{ u: -3.7, rx: 1.5, ry: 1.5 }, { u: -2.3, rx: 1.7, ry: 2.2 }, { u: -0.6, rx: 1.8, ry: 2.5 }], motif: 'anneaux', epines: [[-0.8, 2.3, 1.5]], mandibules: [{ u: 0.8, w: 1.7, long: 4.4, courbe: 1.8, pointe: 0.4, ep: 1.1, dents: 2 }, { u: 1, w: 0.7, long: 2.2, courbe: 0.6, pointe: 0.2, ep: 0.6, dents: 0 }], fentes: [], yeux: [[0.9, -0.9], [0.9, 0.9]], rubans: [[-1, 5], [1, 5]], racine: -5 },
-    // (L'ÉVENTREUR, l'intermédiaire : un thorax large et un abdomen marqués de chevrons de bile, trois épines par flanc,
-    // des mandibules à deux dents et deux crochets qui s'écartent vers le dehors)
-    eventreur: { vue: 1.6, corps: [{ u: -3, rx: 2.4, ry: 2.1 }, { u: -0.8, rx: 2.3, ry: 3 }], motif: 'chevrons', epines: [[-0.2, 2.8, 1.6], [-1.4, 2.8, 1.8], [-3, 2, 1.4]], mandibules: [{ u: 0.9, w: 1.9, long: 4.6, courbe: 2, pointe: 0.45, ep: 1.25, dents: 2 }, { u: 0.6, w: 2.6, long: 2.2, courbe: 0.4, pointe: 3.6, ep: 0.8, dents: 0 }], fentes: [{ u: -0.8, v: 0, l: 2 }], yeux: [[1, -1.2], [1, 1.2], [1.5, -0.5], [1.5, 0.5]], rubans: [[-1.4, 5], [0, 6], [1.4, 5]], racine: -5.2 },
-    // (LE BÉLIER, le gros : ses mandibules ne bougent pas — Keko les adore)
-    cuirassier: { vue: 2, corps: [{ u: -2, rx: 3.4, ry: 3 }], epines: [[-0.6, 2.9, 2.6, true], [-2.2, 3.1, 2.8, true], [-3.8, 2.4, 2.2, false]], crete: [[-0.6, 1.5], [-1.9, 1.7], [-3.2, 1.5], [-4.3, 1.1]], mandibules: [{ u: 0.8, w: 2.2, long: 5.2, courbe: 2.2, pointe: 0.5, ep: 1.4, dents: 3 }, { u: 1.2, w: 0.9, long: 2.6, courbe: 0.7, pointe: 0.25, ep: 0.7, dents: 0 }, { u: -0.4, w: 3, long: 2.4, courbe: 1.2, pointe: 3.4, ep: 0.8, dents: 0 }], fentes: [{ u: -2.4, v: -1.3, l: 2 }, { u: -2.1, v: 0, l: 2.4 }, { u: -2.4, v: 1.3, l: 2 }], yeux: [[0.8, -1.1], [0.8, 1.1], [1.3, 0]], rubans: [[-2, 4.5], [-0.7, 5.5], [0.7, 5.5], [2, 4.5]], racine: -5 },
     // (LA LARVE EXPLOSIVE : une chenille de cinq anneaux, de petites mandibules, des pattes courtes — et sur son dos, son
     // SAC DE BILE translucide qui luit et bat : c'est lui qui crève)
     larve: { vue: 1.45, corps: [{ u: -3.4, rx: 1.2, ry: 1.3 }, { u: -2.1, rx: 1.4, ry: 1.8 }, { u: -0.6, rx: 1.5, ry: 2.1 }, { u: 0.9, rx: 1.4, ry: 1.9 }, { u: 2.2, rx: 1.1, ry: 1.4 }], motif: 'anneaux', sac: { u: -1.2, r: 1.7 }, pattes: 4, mandibules: [{ u: 2.9, w: 0.6, long: 1.5, courbe: 0.4, pointe: 0.15, ep: 0.55, dents: 0 }], fentes: [], yeux: [[2.6, -0.6], [2.6, 0.6]], rubans: [], racine: -4 },
+  }
+  /**
+   * LES LAMES, LA FAMILLE DU CORPS À CORPS (Keko, 28/11 : « on s'est éloigné du graphisme du mini-boss, on est retombé dans
+   * l'insectoïde ; une identité ni dans l'insecte ni dans le purement mécanique — le mini-boss reflète parfaitement cet état
+   * d'esprit » ; des trois concepts proposés, « essaie le A ») : DES DISQUES DE CHAIR QUI TOURNOIENT, comme des lames de
+   * scie vivantes — la chair indigo du colosse, le TRANCHANT d'os sur le bord d'attaque de chaque lame, une veine de bile
+   * qui court en spirale vers le cœur, au centre un CŒUR de chair et ses fentes de bile. Ils tournent plus vite en
+   * approchant du vaisseau. L'évolution se lit au nombre de lames : un croissant seul (le petit), deux en hélice (le
+   * cornu), trois autour d'une fente (l'éventreur), quatre et un ANNEAU d'os qui tourne en sens inverse (le cuirassier).
+   * `n` lames, de largeur `w` (en radians, à leur pied), courbées de `courbe`, jusqu'au rayon `R` ; le cœur, de rayon `rc`.
+   * Une lame n'ayant pas de face, son image ne dépend que de l'angle où elle en est de son tour : une image par pose,
+   * quarante-huit sur la période de sa symétrie.
+   */
+  type FormeDeLame = { vue: number; n: number; w: number; courbe: number; R: number; rc: number; fentes: number; anneau?: boolean }
+  const LAMES: Partial<Record<SorteDInsecte | 'petit', FormeDeLame>> = {
+    petit: { vue: 2.1, n: 1, w: 3.2, courbe: 2.4, R: 5.2, rc: 1.7, fentes: 1 },
+    cornu: { vue: 1.35, n: 2, w: 1.9, courbe: 2.2, R: 5.4, rc: 1.8, fentes: 2 },
+    eventreur: { vue: 1.6, n: 3, w: 1.35, courbe: 2, R: 5.4, rc: 2, fentes: 3 },
+    cuirassier: { vue: 2, n: 4, w: 1.05, courbe: 1.8, R: 5.4, rc: 2.2, fentes: 4, anneau: true },
+  }
+  const POSES_D_UNE_LAME = 48
+  const imagesDesLames = new Map<string, ImageGardee>()
+  /** L'angle de chaque lame dans son tour, et l'heure où on l'a lu (clé : sa phase, qui vient de son identité). */
+  const tourDesLames = new Map<number, { a: number; t: number }>()
+  function dessinerUneLame(p: Peintre, x: number, y: number, phase: number, f: FormeDeLame, S: number, blanchi: boolean, aggro: boolean, ronge: boolean, gele: boolean, sorte?: SorteDInsecte): void {
+    // (son tour : 3 rad/s, jusqu'à 10 en approchant du vaisseau — à 80 de lui)
+    const vx = v.x - camera.x + W / 2
+    const vy = v.y - camera.y + centreY()
+    const pres = Math.max(0, Math.min(1, 1 - (Math.hypot(x - vx, y - vy) - 20) / 60))
+    const ta = tourDesLames.get(phase) ?? { a: phase, t }
+    const a = ta.a + (3 + 7 * pres) * Math.max(0, Math.min(0.1, t - ta.t))
+    tourDesLames.set(phase, { a, t })
+    if (tourDesLames.size > 600) tourDesLames.clear()
+    const periode = (Math.PI * 2) / f.n
+    const pose = (((Math.round((a / periode) * POSES_D_UNE_LAME) % POSES_D_UNE_LAME) + POSES_D_UNE_LAME) % POSES_D_UNE_LAME)
+    if (blanchi) peindreUneLame(p, x, y, a, f, S, true)
+    else {
+      const cle = `${sorte ?? 'petit'}:${pose}`
+      let im = imagesDesLames.get(cle)
+      if (im === undefined) {
+        im = imageDe(Math.ceil(2 * f.R * S) + 4, (p2, c) => peindreUneLame(p2, c, c, (pose / POSES_D_UNE_LAME) * periode, f, S, false))
+        imagesDesLames.set(cle, im)
+      }
+      const teinte = ronge ? rongee(im) : im
+      poserLImage(p, gele ? gelee(teinte) : teinte, x, y)
+    }
+    // (L'ANNEAU D'OS du cuirassier, en sens inverse — à chaque image : six arcs qui tournent dans l'autre sens)
+    if (f.anneau && !blanchi) {
+      const ra = f.rc * S + 2
+      for (let k = 0; k < 6; k++) {
+        const a0 = -a * 1.6 + (k * Math.PI) / 3
+        for (let q = 0; q <= 4; q++) {
+          const an = a0 + q * 0.12
+          p.circle(x + Math.cos(an) * ra, y + Math.sin(an) * ra, 1.3, MANTEAU_DES_RAIES[0])
+        }
+        for (let q = 0; q <= 4; q++) {
+          const an = a0 + q * 0.12
+          p.circle(x + Math.cos(an) * ra, y + Math.sin(an) * ra, 0.8, OS_EN_RELIEF[q === 2 ? 4 : 3])
+        }
+      }
+    }
+    if (aggro && !blanchi) p.glow(x, y, f.R * S * 0.9, N.hex('#ff3a4a'), 0.12 + 0.12 * pres)
+  }
+  /** UNE LAME PEINTE AU PIXEL, tournée de `a` (voir `LAMES`). */
+  function peindreUneLame(p: Peintre, x: number, y: number, a: number, f: FormeDeLame, S: number, blanchi: boolean): void {
+    const L = LUMIERE_DU_VOL
+    const lumA = Math.atan2(L.y, L.x)
+    const periode = (Math.PI * 2) / f.n
+    // (où est ce point : 0 dehors ; 1 le cœur ; 2 une lame — avec sa place dans la lame, `d` de 0 au dos à `haut` au tranchant)
+    const ou = (r: number, phi: number): { k: number; d: number; haut: number } => {
+      if (r <= f.rc) return { k: 1, d: 0, haut: 1 }
+      if (r > f.R) return { k: 0, d: 0, haut: 1 }
+      const rel = (((phi - a - (f.courbe * r) / f.R) % periode) + periode * 2) % periode
+      // (large à son pied, elle s'effile en faucille jusqu'à sa pointe)
+      const haut = f.w * Math.pow(1 - (r - f.rc) / (f.R - f.rc), 0.45)
+      return rel <= haut ? { k: 2, d: rel, haut } : { k: 0, d: 0, haut }
+    }
+    const R = (f.R + 0.6) * S
+    p.shade(x - R, y - R, x + R, y + R, (px, py) => {
+      const dx = (px - x) / S
+      const dy = (py - y) / S
+      const r = Math.hypot(dx, dy)
+      const phi = Math.atan2(dy, dx)
+      const o = ou(r, phi)
+      if (o.k === 0) return 0
+      if (blanchi) return N.WHITE
+      // (le cerne : un voisin dehors)
+      const e = 1 / S
+      const dehors = (ddx: number, ddy: number): boolean => ou(Math.hypot(dx + ddx, dy + ddy), Math.atan2(dy + ddy, dx + ddx)).k === 0
+      if (dehors(e, 0) || dehors(-e, 0) || dehors(0, e) || dehors(0, -e)) return MANTEAU_DES_RAIES[0]
+      const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
+      const face = Math.cos(phi - lumA)
+      if (o.k === 1) {
+        // LE CŒUR : un dôme de chair, ses fentes de bile en étoile
+        const h = Math.sqrt(Math.max(0, 1 - (r / f.rc) ** 2))
+        for (let q = 0; q < f.fentes; q++) {
+          const fa = a * 0.5 + (q * Math.PI * 2) / f.fentes
+          const ux = Math.cos(fa)
+          const uy = Math.sin(fa)
+          const le = dx * ux + dy * uy
+          const tr = Math.abs(-dx * uy + dy * ux)
+          if (f.fentes === 1 ? tr * S < 0.8 && Math.abs(le) < f.rc * 0.6 : le > 0.15 && le < f.rc * 0.7 && tr * S < 0.75) return BILE[le < f.rc * 0.35 || f.fentes === 1 ? 2 : 1]
+        }
+        const k = Math.round(2 + (0.5 + 0.5 * face * (1 - h)) * 4.5 + h * 1.2 + trame * 0.9)
+        return MANTEAU_DES_RAIES[Math.max(1, Math.min(7, k))]
+      }
+      // LE TRANCHANT d'os, sur le bord d'attaque de la lame, et sa pointe
+      if ((o.haut - o.d) * r * S < 1.6) return OS_EN_RELIEF[face > 0.2 ? 5 : face > -0.3 ? 4 : 3]
+      if ((o.haut - o.d) * r * S < 2.4) return OS_EN_RELIEF[2]
+      // LA VEINE DE BILE, au milieu de la lame, du pied vers la pointe
+      if (Math.abs(o.d - o.haut * 0.45) * r * S < 0.6 && r < f.R * 0.8) return BILE[r < f.R * 0.5 ? 1 : 0]
+      // (la chair : bombée en travers de la lame, éclairée du côté de la lumière)
+      const h = Math.sin((Math.PI * o.d) / o.haut)
+      const base = 0.3 + 0.5 * h + 0.3 * face * (1 - h)
+      const k = Math.round(1.5 + base * 5 + trame * 0.9)
+      return MANTEAU_DES_RAIES[Math.max(1, Math.min(7, k))]
+    })
   }
   /** Les rubans ou les filaments d'une sorte, peints à l'heure (voir `rubansDuFaucheur`). */
   function rubansVivants(p: Peintre, x: number, y: number, cap: number, sorte: SorteDInsecte | undefined, temps: number): void {
@@ -10513,7 +10626,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     filamentsDeLaRaie(p, x, y, cap, RAIES[sorte ?? 'petit'] ?? RAIES.petit!, taille, temps, false, 0)
   }
   /** Ce qu'une sorte est dessinée plus grande que dans la règle (voir `FAUCHEURS`). */
-  const vueDe = (sorte?: SorteDInsecte): number => FAUCHEURS[sorte ?? 'petit']?.vue ?? 1
+  const vueDe = (sorte?: SorteDInsecte): number => LAMES[sorte ?? 'petit']?.vue ?? FAUCHEURS[sorte ?? 'petit']?.vue ?? 1
   /** La rampe d'os, plus fine que celle des raies : six tons, de l'ombre au reflet (voir `peindreUnOs`). */
   const OS_EN_RELIEF = ['#2a2016', '#4a3c2a', '#76664a', '#a8987a', '#cfc3a4', '#f4eedc'].map((c) => N.hex(c))
   /**
