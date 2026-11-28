@@ -10048,3 +10048,11 @@ deviendra rouge quand ils tirent ; ceux-là, autour d'autre chose. »
   sont de moi.
 - Dessinés plus grands que leur taille dans la règle (`vue` : 2,2 / 1,7 / 1,35 / 1,1) — la règle, elle, ne change pas.
 - Les tireurs et la larve restent des raies à cœur pour l'instant (la seconde famille, à venir).
+- **Des mandibules, trois générations** (Keko, 28/11 : « supprime le plus petit, le second devient le plus petit ; les
+  proues, on dirait une tache informe à l'avant ; à la limite des mandibules, ça peut être sympa ; j'aime bien les corps ;
+  et le plus gros, une version plus grosse, à peu près la taille de l'ancien ») : le moucheron ne naît plus (part 0,
+  `&moucherons=P` le rend) ; plus de proues ni de pointe — des MANDIBULES d'os (`Mandibule` : une courbe du flanc avant à
+  une pointe qui se referme vers le milieu, épaisse à la base, effilée, des dents sur le bord intérieur, qui s'ouvrent
+  quand il mord). Le Crochet (le petit) : une paire ; le Fendeur (le cornu) : une grande paire dentée et une petite ; le
+  Bélier (le cuirassier) : dessiné deux fois plus grand (`vue` 2), de lourdes mandibules à trois dents, une petite paire
+  et deux crocs de côté. Les corps, les fentes, les rubans ne changent pas.

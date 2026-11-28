@@ -5345,7 +5345,7 @@ for (const vortex of [true, false]) {
   w3.invasion.prochainA = 1e9
   for (let k = 0; k < 100; k++) w3.ennemis.push({ ...mini, id: 1000 + k, corps: { ...nouveauVaisseau(), x: 300 + (k % 10) * 20, y: 300 + Math.floor(k / 10) * 20 } })
   for (let i = 0; i < 60 * 2; i++) avancerLeMonde(cfg3, w3, 1 / 60, { x: 0, y: 0 })
-  verifier(`le moucheron : ${Math.round((100 * mouch) / nes)} % du flot, ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, mini)}, ${Math.round(vMini)} contre ${Math.round(vPetit)} de vitesse ; cent abattus, ${w3.pepites.length} pépites (${w3.ennemis.length} restés)`, Math.abs(mouch / nes - 1 / 3) < 0.06 && g.vie * 120 === 30 && Math.abs(rayonDe(cfg, mini) - 3) < 1e-9 && vMini > vPetit * 1.15 && w3.ennemis.length === 0 && w3.pepites.length > 14 && w3.pepites.length < 37)
+  verifier(`le moucheron : ${Math.round((100 * mouch) / nes)} % du flot, ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, mini)}, ${Math.round(vMini)} contre ${Math.round(vPetit)} de vitesse ; cent abattus, ${w3.pepites.length} pépites (${w3.ennemis.length} restés)`, /* (supprimé du flot — Keko, 28/11 : il ne naît plus) */ mouch === 0 && g.vie * 120 === 30 && Math.abs(rayonDe(cfg, mini) - 3) < 1e-9 && vMini > vPetit * 1.15 && w3.ennemis.length === 0 && w3.pepites.length > 14 && w3.pepites.length < 37)
 }
 
 // LA TEMPÊTE FRAPPE LE BLINDAGE, DIRECTEMENT (Keko, 21/11 : « on ignore les boucliers bleus, les plaques ; on ne peut pas

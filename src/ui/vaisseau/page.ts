@@ -530,7 +530,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (`&bestiaire` : un ennemi de chaque sorte — le petit, puis les autres —, immobiles (voir la config) en ligne au-dessus du vaisseau, de
     // profil vers la droite ; avec `&paix`, rien ne les abat : pour juger leurs dessins d'un lien)
     if (parametres.has('bestiaire') && CONF.invasion.active)
-      ([undefined, 'moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd'] as const).forEach((sorte, i) => {
+      ([undefined, 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd'] as const).forEach((sorte, i) => {
         const x = monde.vaisseau.x - 66 + (i % 4) * 44
         const y = monde.vaisseau.y - 90 + Math.floor(i / 4) * 50
         monde.ennemis.push({ id: 2e6 + i, corps: { ...monde.vaisseau, x, y, vx: 0, vy: 0, cap: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, ...(sorte === undefined ? {} : { sorte }) })
@@ -10473,13 +10473,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * emboîtés, une proue de siège. Leurs lames s'ouvrent quand ils mordent (`ouvre`). `vue` : leur taille à l'écran,
    * rapportée à leur taille dans la règle (les plus petits sont dessinés plus grands — Keko : « on les voit même pas »).
    */
-  type Lame = { cu: number; cv: number; r: number; a0: number; a1: number; ep: number }
-  type FormeDeFaucheur = { vue: number; corps: { u: number; rx: number; ry: number }; lames: Lame[]; pointe?: [number, number][]; fentes: { u: number; v: number; l: number }[]; yeux: [number, number][]; rubans: [number, number][]; racine: number }
+  // (… DES MANDIBULES, PLUS DE PROUES — Keko, 28/11 : « supprime le plus petit, le second devient le plus petit ; les proues,
+  // je trouve pas ça génial, on dirait une tache informe à l'avant ; à la limite des mandibules, ça peut être sympa. J'aime
+  // bien les corps, par contre. Et le plus gros, une version plus grosse, à peu près la taille de l'ancien » : trois
+  // générations — le Crochet (le petit), une paire de mandibules ; le Fendeur (le cornu), une grande paire et une petite
+  // dedans ; le Bélier (le cuirassier), deux fois plus grand qu'avant, de lourdes mandibules dentées, une petite paire, et
+  // deux crocs de côté. Une mandibule part du flanc avant du corps (`u`, `w`), file en courbe (`courbe`) sur `long` et se
+  // referme vers le milieu (`pointe`) ; épaisse à sa base (`ep`), effilée au bout, des dents sur son bord intérieur.)
+  type Mandibule = { u: number; w: number; long: number; courbe: number; pointe: number; ep: number; dents: number }
+  type FormeDeFaucheur = { vue: number; corps: { u: number; rx: number; ry: number }; mandibules: Mandibule[]; fentes: { u: number; v: number; l: number }[]; yeux: [number, number][]; rubans: [number, number][]; racine: number }
   const FAUCHEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeFaucheur>> = {
-    moucheron: { vue: 2.2, corps: { u: -1.2, rx: 2.6, ry: 1.9 }, lames: [], pointe: [[4.4, 0], [0.2, -2.3], [1.2, 0], [0.2, 2.3]], fentes: [{ u: -1, v: 0, l: 1.4 }], yeux: [[1.8, 0]], rubans: [[0, 5]], racine: -3.6 },
-    petit: { vue: 1.7, corps: { u: -1.6, rx: 2.8, ry: 2.1 }, lames: [{ cu: -0.8, cv: 0, r: 4, a0: -1, a1: 1, ep: 0.95 }], fentes: [{ u: -1.4, v: 0, l: 2 }], yeux: [[0.6, -0.7], [0.6, 0.7]], rubans: [[-1.1, 5], [1.1, 5]], racine: -4.2 },
-    cornu: { vue: 1.35, corps: { u: -1.6, rx: 3, ry: 2.5 }, lames: [{ cu: 0.6, cv: 2.9, r: 3.3, a0: -1.62, a1: -0.42, ep: 1 }, { cu: 0.6, cv: -2.9, r: 3.3, a0: 0.42, a1: 1.62, ep: 1 }, { cu: -1, cv: 0, r: 3.2, a0: -0.9, a1: 0.9, ep: 0.7 }], fentes: [{ u: -1.8, v: -0.8, l: 1.8 }, { u: -1.8, v: 0.8, l: 1.8 }], yeux: [[1.4, -0.6], [1.4, 0.6]], rubans: [[-1.5, 5], [0, 6], [1.5, 5]], racine: -4.4 },
-    cuirassier: { vue: 1.1, corps: { u: -2, rx: 3.4, ry: 3 }, lames: [{ cu: -2.2, cv: 0, r: 6.2, a0: -0.62, a1: 0.62, ep: 1.4 }, { cu: -2.2, cv: 0, r: 5.2, a0: -0.78, a1: 0.78, ep: 1.4 }, { cu: -2.2, cv: 0, r: 4.2, a0: -0.95, a1: 0.95, ep: 1.4 }], fentes: [{ u: -2.4, v: -1.3, l: 2 }, { u: -2.1, v: 0, l: 2.4 }, { u: -2.4, v: 1.3, l: 2 }], yeux: [[0.8, -0.9], [0.8, 0.9], [1.2, 0]], rubans: [[-2, 4.5], [-0.7, 5.5], [0.7, 5.5], [2, 4.5]], racine: -5 },
+    petit: { vue: 1.7, corps: { u: -1.6, rx: 2.8, ry: 2.1 }, mandibules: [{ u: 0.6, w: 1.2, long: 3.4, courbe: 1.3, pointe: 0.35, ep: 0.95, dents: 1 }], fentes: [{ u: -1.4, v: 0, l: 2 }], yeux: [[0.6, -0.7], [0.6, 0.7]], rubans: [[-1.1, 5], [1.1, 5]], racine: -4.2 },
+    cornu: { vue: 1.35, corps: { u: -1.6, rx: 3, ry: 2.5 }, mandibules: [{ u: 0.8, w: 1.7, long: 4.4, courbe: 1.8, pointe: 0.4, ep: 1.1, dents: 2 }, { u: 1, w: 0.7, long: 2.2, courbe: 0.6, pointe: 0.2, ep: 0.6, dents: 0 }], fentes: [{ u: -1.8, v: -0.8, l: 1.8 }, { u: -1.8, v: 0.8, l: 1.8 }], yeux: [[1.1, -0.9], [1.1, 0.9]], rubans: [[-1.5, 5], [0, 6], [1.5, 5]], racine: -4.4 },
+    cuirassier: { vue: 2, corps: { u: -2, rx: 3.4, ry: 3 }, mandibules: [{ u: 0.8, w: 2.2, long: 5.2, courbe: 2.2, pointe: 0.5, ep: 1.4, dents: 3 }, { u: 1.2, w: 0.9, long: 2.6, courbe: 0.7, pointe: 0.25, ep: 0.7, dents: 0 }, { u: -0.4, w: 3, long: 2.4, courbe: 1.2, pointe: 3.4, ep: 0.8, dents: 0 }], fentes: [{ u: -2.4, v: -1.3, l: 2 }, { u: -2.1, v: 0, l: 2.4 }, { u: -2.4, v: 1.3, l: 2 }], yeux: [[0.8, -1.1], [0.8, 1.1], [1.3, 0]], rubans: [[-2, 4.5], [-0.7, 5.5], [0.7, 5.5], [2, 4.5]], racine: -5 },
   }
   /** Ce qu'une sorte est dessinée plus grande que dans la règle (voir `FAUCHEURS`). */
   const vueDe = (sorte?: SorteDInsecte): number => FAUCHEURS[sorte ?? 'petit']?.vue ?? 1
@@ -10542,34 +10548,43 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.line(m0, n0, m1, n1, BILE[2])
         p.glow((a0 + a1) / 2, (b0 + b1) / 2, (1 + fe.l * 0.6) * S, BILE[1], 0.18 + 0.1 * Math.sin(temps * 5 + k))
       })
-    // LES LAMES : des croissants d'os, cernés, éclairés du côté de la lumière ; elles s'ouvrent quand il mord
+    // LES MANDIBULES : deux par paire, cernées, éclairées du côté de la lumière ; elles s'ouvrent quand il mord
     const lumiereA = Math.atan2(L.y, L.x)
-    const peindreLame = (l: Lame, passe: 0 | 1): void => {
-      const ecart = 0.12 * ouvre * Math.sign(l.cv || 1)
-      const a0 = l.a0 - (l.cv === 0 ? 0.1 * ouvre : ecart)
-      const a1 = l.a1 + (l.cv === 0 ? 0.1 * ouvre : -ecart)
-      const n = Math.max(6, Math.round((a1 - a0) * l.r * S * 0.9))
+    const peindreMandibule = (md: Mandibule, sg: number, passe: 0 | 1): void => {
+      const o = 0.5 * ouvre * md.long
+      // (une courbe : de sa base sur le flanc, renflée vers le dehors, jusqu'à sa pointe qui se referme vers le milieu)
+      const p0: [number, number] = [md.u, sg * md.w]
+      const p1: [number, number] = [md.u + md.long * 0.55, sg * (md.w + md.courbe + o * 0.6)]
+      const p2: [number, number] = [md.u + md.long, sg * (md.pointe + o)]
+      const n = Math.max(6, Math.round(md.long * S * 1.2))
       for (let q = 0; q <= n; q++) {
         const fr = q / n
-        const a = a0 + (a1 - a0) * fr
-        // (effilée aux deux bouts)
-        const ep = l.ep * Math.min(1, Math.sin(Math.PI * fr) * 2.2 + 0.45)
-        const [px, py] = ecran(l.cu + Math.cos(a) * l.r, l.cv + Math.sin(a) * l.r)
+        const k = 1 - fr
+        const u = k * k * p0[0] + 2 * k * fr * p1[0] + fr * fr * p2[0]
+        const v = k * k * p0[1] + 2 * k * fr * p1[1] + fr * fr * p2[1]
+        const ep = md.ep * (1 - 0.8 * fr)
+        const [px, py] = ecran(u, v)
         if (passe === 0) p.circle(px, py, (ep / 2) * S + 0.7, MANTEAU_DES_RAIES[0])
         else {
-          const face = Math.cos(cap + a - lumiereA)
-          p.circle(px, py, (ep / 2) * S, blanchi ? N.WHITE : OS_DES_RAIES[face > 0.3 ? 3 : face > -0.3 ? 2 : 1])
+          // (le côté tourné vers la lumière, clair ; la pointe, pâle)
+          const tg = Math.atan2(2 * k * (p1[1] - p0[1]) + 2 * fr * (p2[1] - p1[1]), 2 * k * (p1[0] - p0[0]) + 2 * fr * (p2[0] - p1[0]))
+          const face = Math.cos(cap + tg + sg * Math.PI / 2 - lumiereA)
+          p.circle(px, py, (ep / 2) * S, blanchi ? N.WHITE : fr > 0.85 ? OS_DES_RAIES[3] : OS_DES_RAIES[face > 0.2 ? 3 : face > -0.4 ? 2 : 1])
         }
       }
+      // (les dents, sur le bord intérieur)
+      if (passe === 1 && !blanchi)
+        for (let d = 0; d < md.dents; d++) {
+          const fr = 0.35 + (d / Math.max(1, md.dents)) * 0.4
+          const k = 1 - fr
+          const u = k * k * p0[0] + 2 * k * fr * p1[0] + fr * fr * p2[0]
+          const v = k * k * p0[1] + 2 * k * fr * p1[1] + fr * fr * p2[1]
+          const [a0, b0] = ecran(u, v)
+          const [a1, b1] = ecran(u + 0.3, v - sg * (md.ep * 0.5 + 0.6))
+          p.line(a0, b0, a1, b1, OS_DES_RAIES[3])
+        }
     }
-    for (const passe of [0, 1] as const) for (const l of f.lames) peindreLame(l, passe)
-    // LA POINTE d'os de l'éclat
-    if (f.pointe) {
-      p.poly(f.pointe.map(([u, v]) => ecran(u, v)), MANTEAU_DES_RAIES[0])
-      p.poly(f.pointe.map(([u, v]) => ecran(u * 0.88 + 0.15, v * 0.7)), blanchi ? N.WHITE : OS_DES_RAIES[2])
-      const [tx, ty] = ecran(f.pointe[0][0] - 0.6, 0)
-      if (!blanchi) p.px(Math.round(tx), Math.round(ty), OS_DES_RAIES[3])
-    }
+    for (const passe of [0, 1] as const) for (const md of f.mandibules) for (const sg of [-1, 1]) peindreMandibule(md, sg, passe)
     if (blanchi) return
     // SES YEUX rouges
     for (const [u, v] of f.yeux) {

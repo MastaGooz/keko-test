@@ -331,7 +331,8 @@ export const VAISSEAU = {
      * en revanche un peu plus rapides » — un moucheron ; « ¼ de vie, ×0,6 de taille, vitesse 52 » ; « dès le début, en
      * nombre » ; choisis parmi trois) : `butin` peut être fractionnaire — une pépite une fois sur deux.
      */
-    moucheron: { vie: 0.25, taille: 0.6, vitesse: 52 / 40, morsure: 0.5, butin: 0.25, debut: 0, montee: 1e-6, part: 1 / 3 },
+    // (… SUPPRIMÉ DU FLOT — Keko, 28/11 : « supprime le plus petit » : il ne naît plus — part 0 ; `&moucherons=P` le rend)
+    moucheron: { vie: 0.25, taille: 0.6, vitesse: 52 / 40, morsure: 0.5, butin: 0.25, debut: 0, montee: 1e-6, part: 0 },
     /**
      * LE CUIRASSIER, L'INSECTE BLINDÉ (Keko, 21/11 : « un troisième type d'ennemi blindé, plus gros et plus résistant encore
      * que le scarabée » — « un cuirassier à plaques », « ×10 de vie, ×2,2 de taille », « après trois minutes, rare » ;
