@@ -10748,13 +10748,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     } else if (f.arme === 'foreuse') {
       // (un cône d'acier à rainures en spirale, qui tourne — vite en attaque)
       const tour = temps * (attaque ? 14 : 3)
-      const long = 3.6
+      // (… plus courte et plus large — Keko, 28/11 : « la foreuse du 3e moins longue mais plus large »)
+      const long = 2.5
       const n = Math.max(6, Math.round(long * S * 1.3))
       for (const passe of [0, 1])
         for (let q = 0; q <= n; q++) {
           const fr = q / n
           const [px, py] = ecran(nez + fr * long, 0)
-          const rr = Math.max(0.5, 1.15 * (1 - fr) * S)
+          const rr = Math.max(0.5, 1.7 * (1 - fr) * S)
           if (passe === 0) p.circle(px, py, rr + 0.6, M[0])
           else {
             const rainure = Math.sin(fr * 9 - tour) > 0.3
