@@ -10132,3 +10132,4 @@ d'acier, des foreuses, des dents d'acier. »
   de plus en plus vers les flancs (le ton glisse, tramé) ; l'arête et le pli en relief (un trait clair, un trait sombre) ;
   les joints de plaques creusés (un trait sombre, une lèvre claire derrière) ; un reflet sur ce qui fait face à la lumière.
 - **Trois faces sur le Broyeur** (Keko, 28/11 : « sur le gros, une seule arête centrale donne un truc un peu bizarre ; essayer deux arêtes pour donner trois faces au vaisseau ») : `aretes` — deux arêtes en relief à ±1,35 ; entre elles une face presque à plat, ses joints et son pli ; au-dehors deux versants plus inclinés. Les trois autres gardent une arête.
+- **Une autre silhouette pour le Broyeur** (Keko : « on peut changer la forme globale du plus gros ? un peu basique, mais les trois facettes c'est cool ») : des épaules en pointe vers l'avant, un aileron sur chaque flanc, deux nacelles à l'arrière autour d'une échancrure ; ses trois faces restent.

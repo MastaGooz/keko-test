@@ -10522,7 +10522,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     petit: { vue: 2, coque: [[4, 0], [1.6, 1.6], [-1.2, 2.2], [-2.6, 1], [-2, 0]], pli: 0.6, joints: [-1], yeux: [[2.3, 0.55]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3.4 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
     eventreur: { vue: 1.55, coque: [[3, 0], [2.5, 1.6], [0, 2.8], [-2.6, 2.6], [-3.8, 1.2], [-3, 0]], pli: 0.2, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
-    cuirassier: { vue: 1.8, coque: [[3.2, 0], [2.8, 2.4], [0.6, 3.6], [-2.6, 3.4], [-4.2, 1.6], [-3.6, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'machoire', nez: 3 },
+    // (… UNE SILHOUETTE MOINS SIMPLE — Keko, 28/11 : « on peut changer la forme globale du plus gros ? je le trouve un peu
+    // basique, mais les trois facettes c'est cool » : des épaules en pointe vers l'avant, un aileron sur chaque flanc, deux
+    // nacelles à l'arrière autour d'une échancrure)
+    cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'machoire', nez: 3 },
   }
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
   const METAL_DE_LA_TRAME = ['#05070b', '#0b1018', '#131b26', '#1e2a38', '#2c3d50', '#42586e', '#6a8298', '#a8bccc'].map((c) => N.hex(c))
