@@ -10517,7 +10517,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'machoire'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     petit: { vue: 2, coque: [[4, 0], [1.6, 1.6], [-1.2, 2.2], [-2.6, 1], [-2, 0]], pli: 0.6, joints: [-1], yeux: [[2.3, 0.55]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3.4 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
@@ -10527,7 +10527,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… UNE SILHOUETTE MOINS SIMPLE — Keko, 28/11 : « on peut changer la forme globale du plus gros ? je le trouve un peu
     // basique, mais les trois facettes c'est cool » : des épaules en pointe vers l'avant, un aileron sur chaque flanc, deux
     // nacelles à l'arrière autour d'une échancrure)
-    cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'machoire', nez: 3 },
+    cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'scies', nez: 3 },
   }
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
   const METAL_DE_LA_TRAME = ['#05070b', '#0b1018', '#131b26', '#1e2a38', '#2c3d50', '#42586e', '#6a8298', '#a8bccc'].map((c) => N.hex(c))
@@ -10751,7 +10751,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     } else if (f.arme === 'foreuse') {
       // (un cône d'acier à rainures en spirale, qui tourne — vite en attaque)
       // (… plus vite — Keko, 28/11 : « accélérer l'animation de la foreuse » : 8 au repos au lieu de 3, 28 en attaque au lieu de 14)
-      const tour = temps * (attaque ? 28 : 8)
+      // (… encore plus vite — Keko, 28/11 : « accélère la foreuse encore » : 16 au repos, 45 en attaque)
+      const tour = temps * (attaque ? 45 : 16)
       // (… plus courte et plus large — Keko, 28/11 : « la foreuse du 3e moins longue mais plus large »)
       const long = 2.5
       const n = Math.max(6, Math.round(long * S * 1.3))
@@ -10771,21 +10772,40 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         N.sparkle(p, px, py, 3, N.WHITE, capteurEnAttaque()[1], 0.6)
       }
     } else {
-      // (LA MÂCHOIRE : deux arcs d'acier en couronne, hérissés de dents vers l'intérieur, qui broient en attaque)
-      // (au repos, elle mâche à vide, lentement — voir les mandibules)
-      // (… plus ample — Keko, 28/11 : « je vois pas l'arme du gros bouger » : ses mâchoires s'écartaient d'un tiers de pixel)
-      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 10) : 0.35 + 0.3 * Math.sin(temps * 2)
+      // (LES SCIES — Keko, 28/11 : « je comprends pas trop l'arme du plus gros, je la trouve pas lisible » : la mâchoire en
+      // couronne de dents, d'abord ; puis deux SCIES CIRCULAIRES, chacune au bout d'un court bras de vertèbres, de part et
+      // d'autre du nez, qui tournent en sens contraire — une lame d'acier dentée, un moyeu sombre, un reflet ; au repos elles
+      // tournent, en attaque elles s'emballent, se rapprochent et crachent des étincelles)
+      const tour = temps * (attaque ? 30 : 9)
+      const rapproche = attaque ? 0.5 : 0
       for (const sg of [-1, 1]) {
-        const pts: [number, number][] = []
-        for (let q = 0; q <= 8; q++) {
-          const a = (q / 8) * (Math.PI * 0.85)
-          pts.push([nez + Math.sin(a) * 2.2, sg * (Math.cos(a) * 2.4 + 0.15 + o * 1.4)])
+        const centre: [number, number] = [nez + 1.6, sg * (2.2 - rapproche + 0.15 * Math.sin(temps * 2 + sg))]
+        tige([nez - 0.6, sg * 1.6], centre, 0.8, 4)
+        const [cx, cy] = ecran(centre[0], centre[1])
+        const rs = 1.7 * S
+        const a0 = sg * tour
+        // (la lame : un disque d'acier, plus clair vers le bord, cerné)
+        p.circle(cx, cy, rs + 0.8, M[0])
+        p.disc(cx, cy, rs, (d, ang) => (d > 0.8 ? M[Math.cos(ang + 2.3) > 0 ? 7 : 5] : d > 0.35 ? M[(Math.floor(((ang - a0) / (Math.PI * 2)) * 6 + 60) & 1) === 0 ? 5 : 4] : M[2]), 1)
+        // (les dents : des triangles sur le bord, qui tournent)
+        const dents = 10
+        for (let q = 0; q < dents; q++) {
+          const an = a0 + (q / dents) * Math.PI * 2
+          const ux = Math.cos(an)
+          const uy = Math.sin(an)
+          const pts: [number, number][] = [
+            [cx + ux * rs * 0.85 - uy * rs * 0.22, cy + uy * rs * 0.85 + ux * rs * 0.22],
+            [cx + ux * (rs + 0.25 * S) + uy * rs * 0.12 * sg, cy + uy * (rs + 0.25 * S) - ux * rs * 0.12 * sg],
+            [cx + ux * rs * 0.85 + uy * rs * 0.22, cy + uy * rs * 0.85 - ux * rs * 0.22],
+          ]
+          p.poly(pts, M[q % 2 === 0 ? 7 : 6])
         }
-        for (let q = 0; q < pts.length - 1; q++) tige(pts[q], pts[q + 1], 0.9, q % 2 === 0 ? 4 : 5)
-        // (les dents)
-        for (let q = 1; q < pts.length - 1; q++) {
-          const [u, w] = pts[q]
-          tige([u, w], [u + 0.15, w - sg * 0.85], 0.4, 6)
+        // (le moyeu)
+        p.circle(cx, cy, Math.max(1, rs * 0.28), M[1])
+        p.px(Math.round(cx), Math.round(cy), (attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS)[1])
+        if (attaque) {
+          const an = a0 + sg * 1.2
+          N.sparkle(p, cx + Math.cos(an) * rs, cy + Math.sin(an) * rs, 2.5, N.WHITE, capteurEnAttaque()[1], 0.6)
         }
       }
     }

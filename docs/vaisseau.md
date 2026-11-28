@@ -10138,3 +10138,8 @@ d'acier, des foreuses, des dents d'acier. »
 - **Sa foreuse tourne plus vite** (Keko : « accélérer l'animation de la foreuse ») : ses rainures défilent à 8 au repos (3 avant), à 28 en attaque (14 avant).
 - **Les armes au repos** (Keko : « animer toutes les armes même hors de portée d'attaque, un mouvement idle ») : les mandibules de l'Aiguillon s'entrouvrent et se referment doucement, les pinces de la Tenaille s'ouvrent et se ferment lentement en se balançant, la mâchoire du Broyeur mâche à vide ; la foreuse tournait déjà.
 - **La mâchoire du Broyeur, plus ample** (Keko : « je vois pas l'arme du gros bouger ») : ses deux arcs s'écartaient d'un tiers de pixel au repos ; ils s'écartent maintenant de plusieurs pixels, au repos comme en attaque.
+- **Le Broyeur change d'arme, la foreuse accélère encore** (Keko : « accélère la foreuse encore ; et je comprends pas trop
+  l'arme du plus gros, je la trouve pas lisible ») : la foreuse à 16 au repos, 45 en attaque ; la mâchoire en couronne
+  laisse place à DEUX SCIES CIRCULAIRES, chacune au bout d'un court bras de vertèbres de part et d'autre du nez, qui
+  tournent en sens contraire — une lame d'acier à dix dents, un moyeu sombre où luit le capteur, un reflet sur le bord ;
+  en attaque elles s'emballent, se rapprochent et crachent des étincelles.
