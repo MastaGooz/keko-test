@@ -10723,7 +10723,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const nez = f.nez
     if (f.arme === 'mandibules') {
       // (deux lames d'acier courbes, qui claquent en attaque)
-      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 16) : 0.25
+      // (… ET AU REPOS, ELLES JOUENT — Keko, 28/11 : « animer toutes les armes même hors de portée d'attaque, un mouvement idle » :
+      // elles s'entrouvrent et se referment doucement)
+      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 16) : 0.25 + 0.15 * Math.sin(temps * 2.6)
       for (const sg of [-1, 1]) {
         const a: [number, number] = [nez - 0.6, sg * 0.9]
         const b: [number, number] = [nez + 1.2, sg * (1.2 + o * 0.8)]
@@ -10733,7 +10735,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     } else if (f.arme === 'pinces') {
       // (deux courts bras de vertèbres, chacun sa pince, qui se referme en attaque)
-      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 12) : 0.6
+      // (au repos, ses pinces s'ouvrent et se ferment lentement, l'une après l'autre — voir les mandibules)
+      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 12) : 0.55 + 0.2 * Math.sin(temps * 2.2)
       for (const sg of [-1, 1]) {
         const sway = Math.sin(temps * 2.4 + sg) * 0.3
         const a: [number, number] = [nez - 0.4, sg * 1.3]
@@ -10769,7 +10772,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     } else {
       // (LA MÂCHOIRE : deux arcs d'acier en couronne, hérissés de dents vers l'intérieur, qui broient en attaque)
-      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 10) : 0.35
+      // (au repos, elle mâche à vide, lentement — voir les mandibules)
+      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 10) : 0.3 + 0.14 * Math.sin(temps * 1.8)
       for (const sg of [-1, 1]) {
         const pts: [number, number][] = []
         for (let q = 0; q <= 8; q++) {
