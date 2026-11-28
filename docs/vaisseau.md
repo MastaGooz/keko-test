@@ -10143,3 +10143,4 @@ d'acier, des foreuses, des dents d'acier. »
   laisse place à DEUX SCIES CIRCULAIRES, chacune au bout d'un court bras de vertèbres de part et d'autre du nez, qui
   tournent en sens contraire — une lame d'acier à dix dents, un moyeu sombre où luit le capteur, un reflet sur le bord ;
   en attaque elles s'emballent, se rapprochent et crachent des étincelles.
+- **Les scies enchâssées** (Keko : « rentre un peu les lames à l'intérieur, que seuls les deux tiers avant dépassent ») : plus de bras ; elles se peignent SOUS la coque, centrées de part et d'autre du nez, et la coque en couvre le tiers arrière.

@@ -10559,6 +10559,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const ecran = (u: number, w: number): [number, number] => [x + (u * ca - w * sa) * S, y + (u * sa + w * ca) * S]
     // SES QUEUES de vertèbres d'acier, dessous, qui ondulent
     if (!blanchi) for (const [v0, n, l] of f.queues) peindreUneQueue(p, ecran, v0, n, l, temps, f, S)
+    // (LES SCIES, sous la coque : seul leur avant dépasse — Keko, 28/11 : « rentre un peu les lames à l'intérieur, que seuls
+    // les deux tiers avant dépassent »)
+    if (!blanchi && f.arme === 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
     // SA COQUE : gardée en image par cap — sauf la plus grande, peinte à son cap exact
     const poses = 64
     if (blanchi || S >= 3.5) peindreUneCoque(p, x, y, cap, f, S, blanchi)
@@ -10576,7 +10579,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     if (blanchi) return
     // SON ARME, au nez
-    peindreUneArme(p, ecran, f, S, temps, attaque)
+    if (f.arme !== 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
     // SES CAPTEURS : cyan au repos, rouges à l'attaque ; ils battent
     const C = attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS
     for (const [u, w] of f.yeux)
@@ -10779,8 +10782,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const tour = temps * (attaque ? 30 : 9)
       const rapproche = attaque ? 0.5 : 0
       for (const sg of [-1, 1]) {
-        const centre: [number, number] = [nez + 1.6, sg * (2.2 - rapproche + 0.15 * Math.sin(temps * 2 + sg))]
-        tige([nez - 0.6, sg * 1.6], centre, 0.8, 4)
+        // (enchâssées dans la coque, de part et d'autre du nez : le tiers arrière sous elle)
+        const centre: [number, number] = [nez - 0.3, sg * (2.1 - rapproche * 0.4 + 0.1 * Math.sin(temps * 2 + sg))]
         const [cx, cy] = ecran(centre[0], centre[1])
         const rs = 1.7 * S
         const a0 = sg * tour
