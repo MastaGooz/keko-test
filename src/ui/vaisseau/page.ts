@@ -10521,7 +10521,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     petit: { vue: 2, coque: [[4, 0], [1.6, 1.6], [-1.2, 2.2], [-2.6, 1], [-2, 0]], pli: 0.6, joints: [-1], yeux: [[2.3, 0.55]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3.4 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
-    eventreur: { vue: 1.55, coque: [[3, 0], [2.5, 1.6], [0, 2.8], [-2.6, 2.6], [-3.8, 1.2], [-3, 0]], pli: 0.2, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
+    // (… LUI AUSSI, UNE SILHOUETTE ET TROIS FACES — Keko, 28/11 : « fais pareil pour le 3e » : une pointe de flèche, deux ailes
+    // en lame rabattues vers l'arrière, une queue en dard)
+    eventreur: { vue: 1.55, coque: [[3, 0], [2.4, 1.5], [1.2, 2.3], [-1.6, 4.8], [-2.4, 4.3], [-1.6, 2.6], [-2.9, 2.3], [-4.2, 1.1], [-5.1, 0]], pli: 0.2, aretes: 0.95, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
     // (… UNE SILHOUETTE MOINS SIMPLE — Keko, 28/11 : « on peut changer la forme globale du plus gros ? je le trouve un peu
     // basique, mais les trois facettes c'est cool » : des épaules en pointe vers l'avant, un aileron sur chaque flanc, deux
     // nacelles à l'arrière autour d'une échancrure)
