@@ -10514,15 +10514,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'orbe'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** UN CORPS D'ANNEAUX d'acier, de la queue à la tête (`u`, demi-longueur, demi-largeur), à la place de la coque à facettes (voir `peindreDesAnneaux`). */ anneaux?: [number, number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'orbe'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (… LE TRIANGLE RETOURNÉ — Keko, 28/11 : « inverser le sens du triangle du corps du plus petit » : large devant, en pointe derrière)
     petit: { vue: 2, coque: [[2.6, 0], [2.5, 2.1], [0.8, 2.1], [-2.4, 0.9], [-4, 0]], pli: 0.6, joints: [-1], yeux: [[2, 0.7]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
     // (LE KAMIKAZE, la larve explosive — Keko, 28/11 : « au milieu de l'ennemi, l'orbe crépitante d'énergie ; à peu près la
-    // taille du 3e de mêlée ; et son explosion, plutôt qu'un truc biologique, une zone de décharge électrique rouge » : une
-    // cage de quatre griffes d'acier en étoile, et en son cœur un ORBE qui crépite — cyan au repos, rouge quand il s'amorce)
-    larve: { vue: 1.55, coque: [[3, 0], [1.3, 0.9], [1.7, 2.7], [0, 1.5], [-1.7, 2.7], [-1.3, 0.9], [-3, 0]], pli: -99, joints: [], yeux: [], queues: [[-0.7, 5, 0.75], [0.7, 5, 0.75]], arme: 'orbe', nez: 0 },
+    // taille du 3e de mêlée ; et son explosion, une zone de décharge électrique rouge » ; d'abord une cage de griffes en
+    // étoile, puis : « je veux pas que le crépitement soit aussi visible ; plus proche de la taille du 3e, avec une sphère
+    // centrale, mais un corps autour ; la même structure qu'une larve, avec les anneaux, version métal, la boule en son
+    // centre » : SEPT ANNEAUX D'ACIER de la queue à la tête, l'orbe serti dans celui du milieu, deux capteurs sur la tête)
+    larve: { vue: 1.55, coque: [[4.8, 0], [0, 2.8], [-5, 0]], anneaux: [[-4.4, 1.1, 1.3], [-3.1, 1.4, 1.9], [-1.6, 1.6, 2.4], [0, 1.9, 2.8], [1.6, 1.6, 2.4], [3, 1.3, 1.9], [4.1, 1, 1.4]], pli: -99, joints: [], yeux: [[4.2, 0.6]], queues: [], arme: 'orbe', nez: 0 },
     // (… LUI AUSSI, UNE SILHOUETTE ET TROIS FACES — Keko, 28/11 : « fais pareil pour le 3e » : une pointe de flèche, deux ailes
     // en lame rabattues vers l'arrière, une queue en dard)
     // (… DES NACELLES PLUTÔT QUE DES AILETTES — Keko, 28/11 : « plutôt que de petites ailettes sur les côtés, quelque chose d'un
@@ -10608,6 +10610,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * ce qui fait face à la lumière ; le cerne.
    */
   function peindreUneCoque(p: Peintre, x: number, y: number, cap: number, f: FormeDeTraqueur, S: number, blanchi: boolean): void {
+    if (f.anneaux) return peindreDesAnneaux(p, x, y, cap, f.anneaux, S, blanchi)
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
     const L = LUMIERE_DU_VOL
@@ -10729,6 +10732,53 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
   }
+  /**
+   * UN CORPS D'ANNEAUX D'ACIER (le kamikaze — voir `TRAQUEURS.larve`) : chaque anneau, un tore aplati vu de dessus, ombré en
+   * volume (sa normale d'ellipsoïde, la lumière du vol, le métal de la Trame tramé), un liseré clair sur son bord avant qui
+   * prend la lumière ; le suivant le recouvre — la couture entre eux, sombre ; un cerne.
+   */
+  function peindreDesAnneaux(p: Peintre, x: number, y: number, cap: number, anneaux: [number, number, number][], S: number, blanchi: boolean): void {
+    const ca = Math.cos(cap)
+    const sa = Math.sin(cap)
+    const L = LUMIERE_DU_VOL
+    const ln = Math.hypot(L.x, L.y, L.z)
+    const M = METAL_DE_LA_TRAME
+    const R = (Math.max(...anneaux.map(([u, a]) => Math.abs(u) + a)) + 1.5) * S
+    // (l'anneau qui couvre ce point : le dernier, de la queue vers la tête ; −1 dehors)
+    const quel = (u: number, w: number): number => {
+      let k = -1
+      anneaux.forEach(([cu, a, b], i) => {
+        if (((u - cu) / a) ** 2 + (w / b) ** 2 <= 1) k = i
+      })
+      return k
+    }
+    p.shade(x - R, y - R, x + R, y + R, (px, py) => {
+      const dx = (px - x) / S
+      const dy = (py - y) / S
+      const u = dx * ca + dy * sa
+      const w = -dx * sa + dy * ca
+      const k = quel(u, w)
+      if (k < 0) return 0
+      if (blanchi) return N.WHITE
+      const e = 1 / S
+      const voisins = [quel(u + e, w), quel(u - e, w), quel(u, w + e), quel(u, w - e)]
+      if (voisins.some((n) => n < 0)) return M[0]
+      if (voisins.some((n) => n > k)) return M[1]
+      const [cu, a, b] = anneaux[k]
+      const ex = (u - cu) / a
+      const ey = w / b
+      const h = Math.sqrt(Math.max(0, 1 - ex * ex - ey * ey))
+      const sx = ex * 0.8 * ca - ey * 0.8 * sa
+      const sy = ex * 0.8 * sa + ey * 0.8 * ca
+      const lum = (sx * L.x + sy * L.y + h * L.z) / ((Math.hypot(sx, sy, h) || 1) * ln)
+      // (le liseré de son bord avant, et une gorge en travers : l'anneau est un cerclage)
+      if (ex > 0.7 && ex < 0.86) return M[lum > 0.4 ? 7 : 4]
+      if (Math.abs(ex + 0.15) < 0.09) return M[2]
+      if (lum > 0.92) return M[7]
+      const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
+      return M[Math.max(1, Math.min(6, Math.round(1.2 + Math.max(0, lum) * 5.6 + trame * 0.8)))]
+    })
+  }
   /** UNE QUEUE de vertèbres d'acier : `n` vertèbres de `l` unités depuis l'arrière de la coque, qui ondulent, de plus en plus fines. */
   function peindreUneQueue(p: Peintre, ecran: (u: number, w: number) => [number, number], v0: number, n: number, l: number, temps: number, f: FormeDeTraqueur, S: number): void {
     const u0 = Math.min(...f.coque.map(([u]) => u)) + 0.6
@@ -10818,7 +10868,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     } else if (f.arme === 'orbe') {
       // (L'ORBE au cœur de sa cage — voir `peindreUnOrbe`)
       const [cx, cy] = ecran(0, 0)
-      peindreUnOrbe(p, cx, cy, 1.3 * S, attaque, temps, attaque ? 0.8 : 0.45)
+      peindreUnOrbe(p, cx, cy, 1.25 * S, attaque, temps, attaque ? 0.8 : 0.4)
     } else {
       // (LES SCIES — Keko, 28/11 : « je comprends pas trop l'arme du plus gros, je la trouve pas lisible » : la mâchoire en
       // couronne de dents, d'abord ; puis deux SCIES CIRCULAIRES, chacune au bout d'un court bras de vertèbres, de part et
@@ -10865,18 +10915,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * arcs qui en jaillissent et changent à chaque instant ; cyan au repos, rouge en attaque ; `k` (0 à 1) son intensité.
    */
   function peindreUnOrbe(p: Peintre, cx: number, cy: number, r: number, rouge: boolean, temps: number, k: number): void {
+    // (… UN CRÉPITEMENT DISCRET — Keko, 28/11 : « je veux pas que le crépitement soit aussi visible » : une douille d'acier
+    // sombre autour de l'orbe, un halo bien plus faible, et un seul petit arc de temps en temps, court, qui reste sur lui)
     const C = rouge ? capteurEnAttaque() : CAPTEUR_AU_REPOS
     const VOLT_ICI = rouge ? ROUGE_VOLT : COULEURS_VOLT
-    p.glow(cx, cy, r * (2.4 + k), C[1], 0.25 + 0.4 * k)
-    p.circle(cx, cy, r + 0.8, METAL_DE_LA_TRAME[0])
+    p.glow(cx, cy, r * (1.6 + k), C[1], 0.12 + 0.22 * k)
+    p.circle(cx, cy, r + 1.4, METAL_DE_LA_TRAME[0])
+    p.circle(cx, cy, r + 0.7, METAL_DE_LA_TRAME[3])
     p.disc(cx, cy, r, (d) => (d < 0.35 ? C[2] : d < 0.75 ? C[1] : C[0]), 1)
-    const image = Math.floor(temps * 18)
+    const image = Math.floor(temps * 12)
     const R = new N.Rng((image * 131 + Math.round(cx * 7 + cy)) | 0)
-    const n = 2 + Math.round(3 * k)
-    for (let q = 0; q < n; q++) {
+    if (R.next() < 0.3 + 0.5 * k) {
       const a = R.range(0, Math.PI * 2)
-      const l = r * R.range(0.9, 1.6 + k)
-      crackle(p, zigzag(R, cx + Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7, cx + Math.cos(a) * (r + l), cy + Math.sin(a) * (r + l), 0.4, 0.15), 0.7, VOLT_ICI, 0.4)
+      crackle(p, zigzag(R, cx + Math.cos(a) * r * 0.2, cy + Math.sin(a) * r * 0.2, cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95, 0.4, 0.1), 0.45, VOLT_ICI, 0.2)
     }
   }
   /** Les rubans ou les filaments d'une sorte, peints à l'heure (voir `rubansDuFaucheur`). */

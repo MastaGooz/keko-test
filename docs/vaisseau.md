@@ -10163,3 +10163,9 @@ la structure, l'orbe crépitante d'énergie au milieu de l'ennemi. Et la taille 
 - L'explosion : des éclairs rouges du centre jusqu'au bord de sa zone qui s'éteignent en bégayant, un anneau qui court au
   bord, un éclair, des étincelles, le son de la foudre (`decharges`, `ROUGE_VOLT` — la palette des éclairs du dépôt, en
   rouge). Vu en capture, de l'approche à la décharge.
+- **Une larve d'acier** (Keko : « je veux pas que le crépitement soit aussi visible ; plus proche de la taille du 3e, une
+  sphère centrale mais un corps autour ; la même structure qu'une larve, avec les anneaux, version métal, la boule en son
+  centre ») : la cage en étoile laisse place à SEPT ANNEAUX D'ACIER de la queue à la tête (`anneaux`, `peindreDesAnneaux` :
+  chacun un cerclage ombré en volume, un liseré clair sur son bord avant, une gorge en travers, cousu au suivant), l'orbe
+  serti dans celui du milieu dans une douille sombre, deux capteurs sur la tête ; le crépitement bien plus discret — un
+  halo faible, un seul petit arc de temps en temps, qui reste sur l'orbe. Dix unités de long à 2,8 : la taille du Foreur.
