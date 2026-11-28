@@ -10169,3 +10169,10 @@ la structure, l'orbe crépitante d'énergie au milieu de l'ennemi. Et la taille 
   chacun un cerclage ombré en volume, un liseré clair sur son bord avant, une gorge en travers, cousu au suivant), l'orbe
   serti dans celui du milieu dans une douille sombre, deux capteurs sur la tête ; le crépitement bien plus discret — un
   halo faible, un seul petit arc de temps en temps, qui reste sur l'orbe. Dix unités de long à 2,8 : la taille du Foreur.
+- **Le Noyau** (Keko, de la larve d'acier : « ça va pas ; une sphère, un peu plus grosse, plus centrale, pas un corps en
+  longueur — un nouveau concept » ; des trois proposés — le Noyau, la Mine-satellite, l'Oursin —, « le Noyau ») :
+  `peindreUnNoyau` — une grosse orbe au centre, enveloppée de quatre pétales d'armure (quatre quartiers d'une coquille
+  bombée, ombrés en dôme, cernés, rivés, une arête claire), qui tournent lentement. Fermée, la coquille ne laisse voir que
+  des fentes de lumière cyan ; à moins de 60 du vaisseau elle s'entrouvre et rougit ; amorcé — vivant ou cadavre —, elle
+  s'ouvre en grand et révèle l'orbe rouge qui enfle et bat en blanc sur la fin (`amorceDuDessin`). La larve d'acier et ses
+  anneaux sont retirés. L'explosion reste la décharge rouge.
