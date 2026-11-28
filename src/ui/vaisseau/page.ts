@@ -43,6 +43,7 @@ import * as EXPLOSION_LASER from '../pixelfx/fx/keko/explosion-laser.js'
 import * as PERCEE_DE_LA_PIQURE from '../pixelfx/fx/keko/percee.js'
 import * as ECLATEMENT_ORGANIQUE from '../pixelfx/fx/keko/eclatement-organique.js'
 import * as EFFONDREMENT_NEANT from '../pixelfx/fx/keko/effondrement-neant.js'
+import * as MANA_BURST from 'pixelfx/fx/arcane/mana-burst'
 import * as TELEPORTATION from '../pixelfx/fx/keko/teleportation.js'
 import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
@@ -530,7 +531,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (`&bestiaire` : un ennemi de chaque sorte — le petit, puis les autres —, immobiles (voir la config) en ligne au-dessus du vaisseau, de
     // profil vers la droite ; avec `&paix`, rien ne les abat : pour juger leurs dessins d'un lien)
     if (parametres.has('bestiaire') && CONF.invasion.active)
-      ([undefined, 'cornu', 'eventreur', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd'] as const).forEach((sorte, i) => {
+      // (`&bestiaire=cornu,larve` : seulement ces sortes — `petit` pour le petit)
+      ([undefined, 'cornu', 'eventreur', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd'] as const).filter((so) => !parametres.get('bestiaire') || (parametres.get('bestiaire') ?? '').split(',').includes(so ?? 'petit')).forEach((sorte, i) => {
         const x = monde.vaisseau.x - 66 + (i % 4) * 44
         const y = monde.vaisseau.y - 90 + Math.floor(i / 4) * 50
         monde.ennemis.push({ id: 2e6 + i, corps: { ...monde.vaisseau, x, y, vx: 0, vy: 0, cap: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, ...(sorte === undefined ? {} : { sorte }) })
@@ -10867,8 +10869,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   function peindreUnNoyau(p: Peintre, x: number, y: number, tourne: number, S: number, temps: number, proche: boolean, blanchi: boolean): void {
     const u = amorceDuDessin
-    const ouv = u >= 0 ? 0.35 + 0.65 * u : proche ? 0.28 : 0.06 + 0.04 * Math.sin(temps * 2)
-    const rouge = u >= 0 || proche
+    // (ROUGE, C'EST L'ATTAQUE LANCÉE — Keko, 28/11 : « il passe en rouge quand j'approche sans lancer son attaque ; quand il
+    // passe en rouge, on ne doit plus pouvoir reculer : l'attaque est lancée » : à l'approche il s'entrouvre, cyan ; il ne
+    // rougit qu'amorcé)
+    const ouv = u >= 0 ? 0.35 + 0.65 * u : proche ? 0.2 : 0.06 + 0.04 * Math.sin(temps * 2)
+    const rouge = u >= 0
     const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
     // (… plus gros — mesuré en capture : quinze pixels, plus petit que le Foreur ; vingt-trois maintenant)
     const R0 = 2.5 * (1 + (u >= 0 ? 0.25 * u : 0))
@@ -10877,7 +10882,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const a0 = tourne * 0.15 + temps * 0.5
     // L'ORBE, dessous
     if (!blanchi) {
-      peindreUnOrbe(p, x, y, R0 * S, rouge, temps, u >= 0 ? 0.6 + 0.4 * u : proche ? 0.5 : 0.3)
+      peindreUnOrbe(p, x, y, R0 * S, rouge, temps, u >= 0 ? 0.6 + 0.4 * u : proche ? 0.45 : 0.3)
       if (alerte) p.circle(x, y, R0 * S * 0.7, N.WHITE)
     }
     // LES PÉTALES : quatre quartiers de coquille, écartés de `ecart` du centre
@@ -10897,9 +10902,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const ry = dy - cy
         const r = Math.hypot(rx, ry)
         if (r > Rp) continue
-        let da = Math.atan2(ry, rx) - aq
-        while (da > Math.PI) da -= Math.PI * 2
-        while (da < -Math.PI) da += Math.PI * 2
+        // (l'écart d'angle, ramené à ±π d'un coup — MESURÉ : le bestiaire tombait à deux images par seconde ; `aq` vient de
+        // la phase de l'insecte, son identité × 1,7, des millions pour ceux du bestiaire, et deux boucles le ramenaient de 2π
+        // en 2π, des centaines de milliers de tours par pixel)
+        const da = ((((Math.atan2(ry, rx) - aq) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI
         const demi = Math.PI / 4 - fente / Math.max(0.4, r)
         if (Math.abs(da) > demi) continue
         if (blanchi) return N.WHITE
@@ -10921,6 +10927,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return 0
     })
   }
+  /** L'énergie rouge du kamikaze, pour la « Mana burst » du dépôt : huit tons, de l'ombre au blanc. */
+  const ENERGIE_ROUGE = ['#1a0410', '#3a0820', '#6a0c2c', '#a8143a', '#e02a4a', '#ff6a7a', '#ffc0c8', '#ffffff']
+  const ENERGIE_ROUGE_N = ENERGIE_ROUGE.map((c) => N.hex(c))
   /** La décharge rouge, ses éclairs (la palette des éclairs du dépôt, en rouge). */
   const ROUGE_VOLT = N.fit(['#1a0408', '#4a0812', '#8a0c1c', '#d0182a', '#ff3a3a', '#ff8a6a', '#ffd4c0', '#ffffff'], 8)
   /**
@@ -15516,19 +15525,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerUnInsecte(p, e.x, e.y, e.cap, e.id * 1.7, false, false, undefined, 'larve')
       amorceDuDessin = -1
     }
-    // (LES DÉCHARGES : des éclairs rouges jaillissent du centre jusqu'au bord de la zone, puis s'éteignent en bégayant ; un
-    // anneau qui court jusqu'au bord)
+    // (L'ANNEAU qui court jusqu'au bord de sa zone, au moment où l'énergie éclate — la « Mana burst » fait le reste)
     for (const d of decharges) {
-      const age = t - d.t0
-      const k = age < 0.08 ? 1 : (1 - age / 0.45) * (Math.floor(age * 50) % 3 === 1 ? 0.5 : 1)
-      const R = new N.Rng((d.g * 7919 + Math.floor(age * 30) * 131) | 0)
-      for (let q = 0; q < 9; q++) {
-        const a = (q / 9) * Math.PI * 2 + R.range(-0.3, 0.3)
-        const l = d.r * R.range(0.6, 1)
-        crackle(p, zigzag(R, d.x, d.y, d.x + Math.cos(a) * l, d.y + Math.sin(a) * l, 0.35, 0.25), k, ROUGE_VOLT, 0.6)
-      }
-      p.ring(d.x, d.y, d.r * Math.min(1, age / 0.15), 1, ROUGE_VOLT[5], 0.8 * (1 - age / 0.45))
-      p.glow(d.x, d.y, d.r * 0.6, ROUGE_VOLT[4], 0.5 * k)
+      const age = t - d.t0 - 0.2
+      if (age < 0) continue
+      p.ring(d.x, d.y, d.r * Math.min(1, age / 0.15), 1, ENERGIE_ROUGE_N[5], 0.8 * Math.max(0, 1 - age / 0.25))
     }
     p.place(0, 0)
   }
@@ -20208,17 +20209,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('ponte', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         case 'larveExplose': {
-          // (IL DÉCHARGE — Keko, 28/11 : « plutôt qu'un truc biologique, une zone de décharge électrique rouge » : des éclairs
-          // rouges du centre jusqu'au bord de sa zone, un anneau, un éclair, des étincelles, le son de la foudre ; la secousse,
-          // plus forte si elle a touché — voir `decharges` ; d'abord l'éclatement organique du dépôt)
+          // (IL LIBÈRE SON ÉNERGIE — Keko, 28/11 : d'abord une décharge électrique rouge, puis « une belle explosion, mais pas
+          // électrique ni en feu : une énergie rouge qui serait libérée, presque magique, arcanique — trancher un peu avec la
+          // technologie des ennemis ; regarde dans pixelfx » : la « Mana burst » du dépôt — l'énergie qui se ramasse en un point
+          // et éclate en un éclair blanc, des anneaux et des runes qui s'envolent, brûlent et éclatent — recolorée en rouge ; un
+          // anneau qui court jusqu'au bord de sa zone ; le son d'une explosion d'arcane ; la secousse, plus forte s'il a touché)
+          effets.push({ fx: N.createFx(MANA_BURST as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY() + 28, palette: ENERGIE_ROUGE, seed: Math.round(ev.x * 7 + ev.y) }), x: ev.x, y: ev.y + 28 })
           decharges.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 7 + ev.y) })
-          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.4 })
-          for (let i = 0; i < 14; i++) {
-            const a = R.range(0, Math.PI * 2)
-            const vi = R.range(50, 140)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.15, 0.35), i % 3 === 0 ? N.WHITE : ROUGE_VOLT[5], 1, 1.2)
-          }
-          jouer('foudre', { dx: ev.x - v.x, dy: ev.y - v.y })
+          jouer('arcane', { dx: ev.x - v.x, dy: ev.y - v.y })
           secouer(ev.touche ? 3 : 1.5)
           break
         }

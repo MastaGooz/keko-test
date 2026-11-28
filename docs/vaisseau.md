@@ -10176,3 +10176,15 @@ la structure, l'orbe crépitante d'énergie au milieu de l'ennemi. Et la taille 
   des fentes de lumière cyan ; à moins de 60 du vaisseau elle s'entrouvre et rougit ; amorcé — vivant ou cadavre —, elle
   s'ouvre en grand et révèle l'orbe rouge qui enfle et bat en blanc sur la fin (`amorceDuDessin`). La larve d'acier et ses
   anneaux sont retirés. L'explosion reste la décharge rouge.
+- **Le Noyau, quatre retouches** (Keko, 28/11) :
+  - « Dans le bestiaire, je lag à mort » : mesuré — 2 images par seconde avec le Noyau seul, 120 sans. L'écart d'angle de
+    ses pétales était ramené à ±π par deux boucles de 2π en 2π ; l'angle venait de la phase de l'insecte (son identité ×
+    1,7 : des millions dans le bestiaire), des centaines de milliers de tours par pixel. Ramené d'un modulo. (Le Broyeur,
+    peint à chaque image, coûte la moitié des images à lui seul dans le bestiaire : 60 contre 120.)
+  - « Il passe en rouge quand j'approche sans lancer son attaque ; quand il passe en rouge, on ne doit plus pouvoir
+    reculer, l'attaque est lancée » : à l'approche il s'entrouvre, cyan ; il ne rougit qu'amorcé.
+  - « Augmenter un tout petit peu l'aire de l'attaque » : 36 → 42.
+  - « Une belle explosion, ni électrique ni en feu : une énergie rouge libérée, presque magique, arcanique — trancher avec
+    la technologie des ennemis ; regarde dans pixelfx » : la « Mana burst » du dépôt (`pixelfx/fx/arcane/mana-burst` :
+    l'énergie se ramasse, éclate en un éclair blanc, des anneaux, des runes qui s'envolent et éclatent), recolorée en rouge
+    (`ENERGIE_ROUGE`), plus un anneau qui court au bord de sa zone ; le son de l'arcane. Plus d'éclairs.

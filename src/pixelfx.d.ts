@@ -14,3 +14,5 @@ declare module 'pixelfx/fx/lightning/_lib'
 declare module 'pixelfx/fx/ice/_lib'
 /** Les aides des effets de mêlée du dépôt (le croissant d'un slash) : le Fouet de la Tentacule s'en sert. */
 declare module 'pixelfx/fx/melee/_lib'
+/** La « Mana burst » du dépôt (arcane) : l'explosion du kamikaze, recolorée en rouge. */
+declare module 'pixelfx/fx/arcane/mana-burst'

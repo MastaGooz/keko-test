@@ -369,7 +369,8 @@ export const VAISSEAU = {
     // infinies : maximum 2 ou 3 à la fois » : 0,9 → 1,35 de taille, 8 % → 5 % du flot, et `max` larves à la fois, cadavres
     // amorcés compris — au-delà, c'est un petit insecte qui naît à sa place)
     // (… PLUS GROSSE — Keko, 28/11 : « celui qui explose, tu peux le faire plus gros, de la taille du 2e ou du 3e de mêlée » : 1,35 → 1,8)
-    larve: { vie: 0.6, taille: 1.8, vitesse: 46 / 40, morsure: 4, butin: 2, debut: 30, montee: 240, part: 0.05, max: 3, explosion: { declenche: 22, rayon: 36, delai: 0.9, auxInsectes: 1 } },
+    // (… SA ZONE UN PEU PLUS GRANDE — Keko, 28/11 : « augmenter un tout petit peu l'aire de l'attaque » : 36 → 42)
+    larve: { vie: 0.6, taille: 1.8, vitesse: 46 / 40, morsure: 4, butin: 2, debut: 30, montee: 240, part: 0.05, max: 3, explosion: { declenche: 22, rayon: 42, delai: 0.9, auxInsectes: 1 } },
     /**
      * LE CRACHEUR, L'INSECTE QUI TIRE (Keko, 28/11 : « un ennemi qui tire un projectile, dans les tons du télégraphe, rouge,
      * mais un peu plus en avant, qu'on comprenne bien que c'est un projectile. L'ennemi s'approche ; quand il est à portée de
