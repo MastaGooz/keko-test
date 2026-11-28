@@ -10103,3 +10103,26 @@ concept. » Trois concepts proposés (les Lames, les Voiles, les Échardes) ; «
 - Ni pattes, ni mandibules, ni corps segmenté. Sans face, une lame ne dépend que de l'angle de son tour : une image par
   pose, 48 sur la période de sa symétrie (`imagesDesLames`) ; l'anneau se peint à chaque image.
 - Les faucheurs à mandibules sont retirés ; seule la larve (la chenille à sac) en garde la peinture. La règle ne change pas.
+
+### La Trame : l'identité des ennemis, et ses quatre Traqueurs (28/11)
+
+Keko, après les Lames (« pas du tout convaincu ») : « On n'a pas de vrai concept clair des ennemis. On a les humains avec
+les mechas en acier, les Xénoïdes avec les corps insectoïdes, les aliens un peu protoss, avancés, aux structures
+énergétiques, et une entité dimensionnelle avec le prisme et le cube. Je propose une technologie ennemie très avancée, des
+vaisseaux de science-fiction type Alien, avec une identité visuelle bien définie : des formes anguleuses, mélangées à des
+structures comme les bras des pieuvres dans Matrix. Les ennemis sont une IA super intelligente qui construit des drones
+très avancés. » Puis : « les yeux ne devraient pas être rouges — rouge, c'est quand ils vont attaquer : un vert cyan qui
+vire au rouge en cas d'attaque. On commence par les quatre traqueurs. Ok pour les vertèbres d'acier ; des pinces s'il y en
+a deux, mais pas huit bras à huit pinces. Varie les armes : deux courts bras à pinces pour les petits, ou des mandibules
+d'acier, des foreuses, des dents d'acier. »
+
+- **La Trame** (le nom est de moi) : une IA qui fabrique ses drones. Coques anguleuses en facettes, d'un métal noir bleuté
+  (`METAL_DE_LA_TRAME`) aux arêtes claires et aux joints de plaques sombres ; des queues de vertèbres d'acier qui ondulent ;
+  des CAPTEURS VERT CYAN AU REPOS, ROUGES À L'ATTAQUE (`CAPTEUR_AU_REPOS`, `capteurEnAttaque`) ; rien d'organique.
+- **Les quatre Traqueurs** (`TRAQUEURS`, `dessinerUnTraqueur`, `peindreUneCoque`, `peindreUneQueue`, `peindreUneArme`) :
+  l'Aiguillon (le petit), une coque en flèche, deux mandibules d'acier qui claquent ; la Tenaille (le cornu), deux courts
+  bras de vertèbres à pinces ; le Foreur (l'éventreur), une foreuse à rainures qui tourne, vite en attaque, et crache des
+  étincelles ; le Broyeur (le cuirassier), une coque lourde et une mâchoire en couronne de dents d'acier qui broie. Une,
+  deux, trois, quatre queues. Ils « attaquent » à moins de leur rayon plus 14 du vaisseau.
+- La coque se garde en image par cap (64 poses) ; le Broyeur est peint à son cap exact ; queues, arme et capteurs se
+  peignent à chaque image. Les Lames sont retirées. La règle ne change pas.

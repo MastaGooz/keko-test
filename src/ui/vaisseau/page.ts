@@ -10402,9 +10402,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const taille = sorte === undefined ? 1 : CONF.invasion[sorte].taille
     const marche = t * (aggro ? 22 : 13) + phase
     const morsure = t * 18 + phase
-    // (LES LAMES ne se tournent pas vers leur cap : elles tournoient — voir `LAMES`, `dessinerUneLame`)
-    const lame = LAMES[sorte ?? 'petit']
-    if (lame !== undefined && deforme === undefined) return dessinerUneLame(p, x, y, phase, lame, taille * lame.vue, blanchi, aggro, ronge, gele, sorte)
+    // (LES TRAQUEURS DE LA TRAME, les drones du corps à corps — voir `TRAQUEURS`, `dessinerUnTraqueur`)
+    const tq = TRAQUEURS[sorte ?? 'petit']
+    if (tq !== undefined && deforme === undefined) return dessinerUnTraqueur(p, x, y, cap, phase, tq, taille * tq.vue, blanchi, ronge, gele, sorte)
     // (UNE IMAGE PAR POSE — Keko, 21/11, les FPS dézoomé au plus : MESURÉ, cent vingt insectes peints polygone par polygone
     // prenaient un quart de l'image. Un insecte ni blanchi ni pris par le portail est peint une fois par pose — son cap
     // en `POSES_DU_CAP`, le pas de ses pattes en `POSES_DE_LA_MARCHE`, ses mandibules en `POSES_DE_LA_MORSURE` —, gardé,
@@ -10502,121 +10502,215 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     larve: { vue: 1.45, corps: [{ u: -3.4, rx: 1.2, ry: 1.3 }, { u: -2.1, rx: 1.4, ry: 1.8 }, { u: -0.6, rx: 1.5, ry: 2.1 }, { u: 0.9, rx: 1.4, ry: 1.9 }, { u: 2.2, rx: 1.1, ry: 1.4 }], motif: 'anneaux', sac: { u: -1.2, r: 1.7 }, pattes: 4, mandibules: [{ u: 2.9, w: 0.6, long: 1.5, courbe: 0.4, pointe: 0.15, ep: 0.55, dents: 0 }], fentes: [], yeux: [[2.6, -0.6], [2.6, 0.6]], rubans: [], racine: -4 },
   }
   /**
-   * LES LAMES, LA FAMILLE DU CORPS À CORPS (Keko, 28/11 : « on s'est éloigné du graphisme du mini-boss, on est retombé dans
-   * l'insectoïde ; une identité ni dans l'insecte ni dans le purement mécanique — le mini-boss reflète parfaitement cet état
-   * d'esprit » ; des trois concepts proposés, « essaie le A ») : DES DISQUES DE CHAIR QUI TOURNOIENT, comme des lames de
-   * scie vivantes — la chair indigo du colosse, le TRANCHANT d'os sur le bord d'attaque de chaque lame, une veine de bile
-   * qui court en spirale vers le cœur, au centre un CŒUR de chair et ses fentes de bile. Ils tournent plus vite en
-   * approchant du vaisseau. L'évolution se lit au nombre de lames : un croissant seul (le petit), deux en hélice (le
-   * cornu), trois autour d'une fente (l'éventreur), quatre et un ANNEAU d'os qui tourne en sens inverse (le cuirassier).
-   * `n` lames, de largeur `w` (en radians, à leur pied), courbées de `courbe`, jusqu'au rayon `R` ; le cœur, de rayon `rc`.
-   * Une lame n'ayant pas de face, son image ne dépend que de l'angle où elle en est de son tour : une image par pose,
-   * quarante-huit sur la période de sa symétrie.
+   * LA TRAME — L'IA DES ENNEMIS DU VORTEX, ET SES TRAQUEURS (Keko, 28/11 : « on n'a pas de vrai concept clair des ennemis ;
+   * on a les humains en mechas d'acier, les Xénoïdes insectoïdes, les aliens énergétiques, une entité dimensionnelle. Une
+   * technologie ennemie très avancée, des vaisseaux de science-fiction type Alien, des formes anguleuses mêlées à des
+   * structures comme les bras des pieuvres de Matrix : une IA super intelligente qui construit des drones très avancés » ;
+   * puis « les yeux ne devraient pas être rouges : rouge, c'est quand ils vont attaquer — un vert cyan qui vire au rouge en
+   * cas d'attaque ; on commence par les quatre traqueurs ; ok pour les vertèbres d'acier ; des pinces s'il y en a deux, pas
+   * huit bras à huit pinces ; varie les armes : de courts bras à pinces pour les petits, ou des mandibules d'acier, des
+   * foreuses, des dents d'acier ») : DES DRONES — une COQUE anguleuse taillée en facettes, d'un métal noir bleuté, ses
+   * arêtes claires, ses joints de plaques ; des QUEUES de vertèbres d'acier qui ondulent derrière ; leurs CAPTEURS en cyan
+   * qui virent au rouge quand ils attaquent ; et chacun SON ARME : l'Aiguillon (le petit), deux mandibules d'acier ; la
+   * Tenaille (le cornu), deux courts bras de vertèbres à pinces ; le Foreur (l'éventreur), une foreuse qui tourne ; le
+   * Broyeur (le cuirassier), une mâchoire en couronne de dents d'acier. Ils attaquent tout près du vaisseau : l'arme
+   * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
+   * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeLame = { vue: number; n: number; w: number; courbe: number; R: number; rc: number; fentes: number; anneau?: boolean }
-  const LAMES: Partial<Record<SorteDInsecte | 'petit', FormeDeLame>> = {
-    petit: { vue: 2.1, n: 1, w: 3.2, courbe: 2.4, R: 5.2, rc: 1.7, fentes: 1 },
-    cornu: { vue: 1.35, n: 2, w: 1.9, courbe: 2.2, R: 5.4, rc: 1.8, fentes: 2 },
-    eventreur: { vue: 1.6, n: 3, w: 1.35, courbe: 2, R: 5.4, rc: 2, fentes: 3 },
-    cuirassier: { vue: 2, n: 4, w: 1.05, courbe: 1.8, R: 5.4, rc: 2.2, fentes: 4, anneau: true },
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'machoire'; nez: number }
+  const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
+    petit: { vue: 2, coque: [[4, 0], [1.6, 1.6], [-1.2, 2.2], [-2.6, 1], [-2, 0]], pli: 0.6, joints: [-1], yeux: [[2.3, 0.55]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3.4 },
+    cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
+    eventreur: { vue: 1.55, coque: [[3, 0], [2.5, 1.6], [0, 2.8], [-2.6, 2.6], [-3.8, 1.2], [-3, 0]], pli: 0.2, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
+    cuirassier: { vue: 1.8, coque: [[3.2, 0], [2.8, 2.4], [0.6, 3.6], [-2.6, 3.4], [-4.2, 1.6], [-3.6, 0]], pli: 0.4, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'machoire', nez: 3 },
   }
-  const POSES_D_UNE_LAME = 48
-  const imagesDesLames = new Map<string, ImageGardee>()
-  /** L'angle de chaque lame dans son tour, et l'heure où on l'a lu (clé : sa phase, qui vient de son identité). */
-  const tourDesLames = new Map<number, { a: number; t: number }>()
-  function dessinerUneLame(p: Peintre, x: number, y: number, phase: number, f: FormeDeLame, S: number, blanchi: boolean, aggro: boolean, ronge: boolean, gele: boolean, sorte?: SorteDInsecte): void {
-    // (son tour : 3 rad/s, jusqu'à 10 en approchant du vaisseau — à 80 de lui)
+  /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
+  const METAL_DE_LA_TRAME = ['#05070b', '#0b1018', '#131b26', '#1e2a38', '#2c3d50', '#42586e', '#6a8298', '#a8bccc'].map((c) => N.hex(c))
+  /** Ses capteurs : un vert cyan au repos, le rouge des télégraphes à l'attaque. */
+  const CAPTEUR_AU_REPOS = ['#0e4a40', '#2ad6b0', '#a8fff0'].map((c) => N.hex(c))
+  // (une fonction : `TOILE` est posée plus bas dans la page)
+  const capteurEnAttaque = (): number[] => [TOILE[2], TOILE[4], TOILE[6]]
+  const imagesDesCoques = new Map<string, ImageGardee>()
+  /** La coque entière, miroir compris, dans ses unités. */
+  const coqueDe = (f: FormeDeTraqueur): [number, number][] => [...f.coque, ...f.coque.slice(1, -1).reverse().map(([u, v]): [number, number] => [u, -v])]
+  const dansLePolygone = (pts: [number, number][], u: number, v: number): boolean => {
+    let dedans = false
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [ui, vi] = pts[i]
+      const [uj, vj] = pts[j]
+      if (vi > v !== vj > v && u < ((uj - ui) * (v - vi)) / (vj - vi) + ui) dedans = !dedans
+    }
+    return dedans
+  }
+  function dessinerUnTraqueur(p: Peintre, x: number, y: number, cap: number, phase: number, f: FormeDeTraqueur, S: number, blanchi: boolean, ronge: boolean, gele: boolean, sorte?: SorteDInsecte): void {
+    // (IL ATTAQUE quand il est tout près du vaisseau : ses capteurs rougissent, son arme s'anime)
     const vx = v.x - camera.x + W / 2
     const vy = v.y - camera.y + centreY()
-    const pres = Math.max(0, Math.min(1, 1 - (Math.hypot(x - vx, y - vy) - 20) / 60))
-    const ta = tourDesLames.get(phase) ?? { a: phase, t }
-    const a = ta.a + (3 + 7 * pres) * Math.max(0, Math.min(0.1, t - ta.t))
-    tourDesLames.set(phase, { a, t })
-    if (tourDesLames.size > 600) tourDesLames.clear()
-    const periode = (Math.PI * 2) / f.n
-    const pose = (((Math.round((a / periode) * POSES_D_UNE_LAME) % POSES_D_UNE_LAME) + POSES_D_UNE_LAME) % POSES_D_UNE_LAME)
-    if (blanchi) peindreUneLame(p, x, y, a, f, S, true)
+    const r = sorte === undefined ? CONF.ennemi.rayon : rayonDe(CONF, { sorte } as Ennemi)
+    const attaque = m.phase === 'vol' && Math.hypot(x - vx, y - vy) <= r + CONF.rayon + 14
+    const temps = t + phase
+    const ca = Math.cos(cap)
+    const sa = Math.sin(cap)
+    const ecran = (u: number, w: number): [number, number] => [x + (u * ca - w * sa) * S, y + (u * sa + w * ca) * S]
+    // SES QUEUES de vertèbres d'acier, dessous, qui ondulent
+    if (!blanchi) for (const [v0, n, l] of f.queues) peindreUneQueue(p, ecran, v0, n, l, temps, f, S)
+    // SA COQUE : gardée en image par cap — sauf la plus grande, peinte à son cap exact
+    const poses = 64
+    if (blanchi || S >= 3.5) peindreUneCoque(p, x, y, cap, f, S, blanchi)
     else {
-      const cle = `${sorte ?? 'petit'}:${pose}`
-      let im = imagesDesLames.get(cle)
+      const q = ((Math.round((cap / (Math.PI * 2)) * poses) % poses) + poses) % poses
+      const cle = `${sorte ?? 'petit'}:${q}`
+      let im = imagesDesCoques.get(cle)
       if (im === undefined) {
-        im = imageDe(Math.ceil(2 * f.R * S) + 4, (p2, c) => peindreUneLame(p2, c, c, (pose / POSES_D_UNE_LAME) * periode, f, S, false))
-        imagesDesLames.set(cle, im)
+        const rmax = Math.max(...f.coque.map(([u, w]) => Math.hypot(u, w)))
+        im = imageDe(Math.ceil(2 * rmax * S) + 4, (p2, c) => peindreUneCoque(p2, c, c, (q / poses) * Math.PI * 2, f, S, false))
+        imagesDesCoques.set(cle, im)
       }
       const teinte = ronge ? rongee(im) : im
       poserLImage(p, gele ? gelee(teinte) : teinte, x, y)
     }
-    // (L'ANNEAU D'OS du cuirassier, en sens inverse — à chaque image : six arcs qui tournent dans l'autre sens)
-    if (f.anneau && !blanchi) {
-      const ra = f.rc * S + 2
-      for (let k = 0; k < 6; k++) {
-        const a0 = -a * 1.6 + (k * Math.PI) / 3
-        for (let q = 0; q <= 4; q++) {
-          const an = a0 + q * 0.12
-          p.circle(x + Math.cos(an) * ra, y + Math.sin(an) * ra, 1.3, MANTEAU_DES_RAIES[0])
-        }
-        for (let q = 0; q <= 4; q++) {
-          const an = a0 + q * 0.12
-          p.circle(x + Math.cos(an) * ra, y + Math.sin(an) * ra, 0.8, OS_EN_RELIEF[q === 2 ? 4 : 3])
-        }
+    if (blanchi) return
+    // SON ARME, au nez
+    peindreUneArme(p, ecran, f, S, temps, attaque)
+    // SES CAPTEURS : cyan au repos, rouges à l'attaque ; ils battent
+    const C = attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS
+    for (const [u, w] of f.yeux)
+      for (const sg of w === 0 ? [1] : [-1, 1]) {
+        const [ex, ey] = ecran(u, sg * w)
+        p.px(Math.round(ex), Math.round(ey), C[2])
+        if (S >= 2.5) p.px(Math.round(ex + 1), Math.round(ey), C[1])
+        p.glow(ex, ey, 2.5 + S * 0.6, C[1], (attaque ? 0.55 : 0.3) + 0.1 * Math.sin(temps * 6))
       }
-    }
-    if (aggro && !blanchi) p.glow(x, y, f.R * S * 0.9, N.hex('#ff3a4a'), 0.12 + 0.12 * pres)
   }
-  /** UNE LAME PEINTE AU PIXEL, tournée de `a` (voir `LAMES`). */
-  function peindreUneLame(p: Peintre, x: number, y: number, a: number, f: FormeDeLame, S: number, blanchi: boolean): void {
+  /** LA COQUE D'UN TRAQUEUR, peinte au pixel : des facettes — avant et arrière, de part et d'autre de l'arête —, chacune sa lumière ; l'arête et le pli clairs, les joints de plaques sombres, un cerne. */
+  function peindreUneCoque(p: Peintre, x: number, y: number, cap: number, f: FormeDeTraqueur, S: number, blanchi: boolean): void {
+    const ca = Math.cos(cap)
+    const sa = Math.sin(cap)
     const L = LUMIERE_DU_VOL
-    const lumA = Math.atan2(L.y, L.x)
-    const periode = (Math.PI * 2) / f.n
-    // (où est ce point : 0 dehors ; 1 le cœur ; 2 une lame — avec sa place dans la lame, `d` de 0 au dos à `haut` au tranchant)
-    const ou = (r: number, phi: number): { k: number; d: number; haut: number } => {
-      if (r <= f.rc) return { k: 1, d: 0, haut: 1 }
-      if (r > f.R) return { k: 0, d: 0, haut: 1 }
-      const rel = (((phi - a - (f.courbe * r) / f.R) % periode) + periode * 2) % periode
-      // (large à son pied, elle s'effile en faucille jusqu'à sa pointe)
-      const haut = f.w * Math.pow(1 - (r - f.rc) / (f.R - f.rc), 0.45)
-      return rel <= haut ? { k: 2, d: rel, haut } : { k: 0, d: 0, haut }
-    }
-    const R = (f.R + 0.6) * S
+    const ln = Math.hypot(L.x, L.y, L.z)
+    const pts = coqueDe(f)
+    const R = (Math.max(...pts.map(([u, w]) => Math.hypot(u, w))) + 1) * S
     p.shade(x - R, y - R, x + R, y + R, (px, py) => {
       const dx = (px - x) / S
       const dy = (py - y) / S
-      const r = Math.hypot(dx, dy)
-      const phi = Math.atan2(dy, dx)
-      const o = ou(r, phi)
-      if (o.k === 0) return 0
+      const u = dx * ca + dy * sa
+      const w = -dx * sa + dy * ca
+      if (!dansLePolygone(pts, u, w)) return 0
       if (blanchi) return N.WHITE
-      // (le cerne : un voisin dehors)
       const e = 1 / S
-      const dehors = (ddx: number, ddy: number): boolean => ou(Math.hypot(dx + ddx, dy + ddy), Math.atan2(dy + ddy, dx + ddx)).k === 0
-      if (dehors(e, 0) || dehors(-e, 0) || dehors(0, e) || dehors(0, -e)) return MANTEAU_DES_RAIES[0]
-      const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
-      const face = Math.cos(phi - lumA)
-      if (o.k === 1) {
-        // LE CŒUR : un dôme de chair, ses fentes de bile en étoile
-        const h = Math.sqrt(Math.max(0, 1 - (r / f.rc) ** 2))
-        for (let q = 0; q < f.fentes; q++) {
-          const fa = a * 0.5 + (q * Math.PI * 2) / f.fentes
-          const ux = Math.cos(fa)
-          const uy = Math.sin(fa)
-          const le = dx * ux + dy * uy
-          const tr = Math.abs(-dx * uy + dy * ux)
-          if (f.fentes === 1 ? tr * S < 0.8 && Math.abs(le) < f.rc * 0.6 : le > 0.15 && le < f.rc * 0.7 && tr * S < 0.75) return BILE[le < f.rc * 0.35 || f.fentes === 1 ? 2 : 1]
-        }
-        const k = Math.round(2 + (0.5 + 0.5 * face * (1 - h)) * 4.5 + h * 1.2 + trame * 0.9)
-        return MANTEAU_DES_RAIES[Math.max(1, Math.min(7, k))]
-      }
-      // LE TRANCHANT d'os, sur le bord d'attaque de la lame, et sa pointe
-      if ((o.haut - o.d) * r * S < 1.6) return OS_EN_RELIEF[face > 0.2 ? 5 : face > -0.3 ? 4 : 3]
-      if ((o.haut - o.d) * r * S < 2.4) return OS_EN_RELIEF[2]
-      // LA VEINE DE BILE, au milieu de la lame, du pied vers la pointe
-      if (Math.abs(o.d - o.haut * 0.45) * r * S < 0.6 && r < f.R * 0.8) return BILE[r < f.R * 0.5 ? 1 : 0]
-      // (la chair : bombée en travers de la lame, éclairée du côté de la lumière)
-      const h = Math.sin((Math.PI * o.d) / o.haut)
-      const base = 0.3 + 0.5 * h + 0.3 * face * (1 - h)
-      const k = Math.round(1.5 + base * 5 + trame * 0.9)
-      return MANTEAU_DES_RAIES[Math.max(1, Math.min(7, k))]
+      if (!dansLePolygone(pts, u + e, w) || !dansLePolygone(pts, u - e, w) || !dansLePolygone(pts, u, w + e) || !dansLePolygone(pts, u, w - e)) return METAL_DE_LA_TRAME[0]
+      // (l'arête du dos et le pli en travers : clairs)
+      if (Math.abs(w) * S < 0.6) return METAL_DE_LA_TRAME[u > f.pli ? 7 : 6]
+      if (Math.abs(u - f.pli) * S < 0.6) return METAL_DE_LA_TRAME[5]
+      // (les joints de plaques : sombres)
+      if (f.joints.some((j) => Math.abs(u - j) * S < 0.5)) return METAL_DE_LA_TRAME[1]
+      // (la facette : penchée vers l'avant ou l'arrière, et vers son flanc)
+      const nu = u > f.pli ? 0.45 : -0.3
+      const nv = Math.sign(w) * 0.65
+      const sx = nu * ca - nv * sa
+      const sy = nu * sa + nv * ca
+      const lum = (sx * L.x + sy * L.y + 0.7 * L.z) / ((Math.hypot(sx, sy, 0.7) || 1) * ln)
+      const k = Math.round(1.5 + Math.max(0, lum) * 5)
+      return METAL_DE_LA_TRAME[Math.max(1, Math.min(6, k))]
     })
+  }
+  /** UNE QUEUE de vertèbres d'acier : `n` vertèbres de `l` unités depuis l'arrière de la coque, qui ondulent, de plus en plus fines. */
+  function peindreUneQueue(p: Peintre, ecran: (u: number, w: number) => [number, number], v0: number, n: number, l: number, temps: number, f: FormeDeTraqueur, S: number): void {
+    const u0 = Math.min(...f.coque.map(([u]) => u)) + 0.6
+    const pts: [number, number][] = []
+    for (let i = 0; i <= n; i++) {
+      const fr = i / n
+      pts.push(ecran(u0 - i * l, v0 + Math.sin(temps * 3.2 + v0 * 1.7 - i * 0.8) * (0.25 + 1.4 * fr)))
+    }
+    for (const passe of [0, 1] as const)
+      pts.forEach(([px, py], i) => {
+        const rv = Math.max(0.6, (0.42 - 0.025 * i) * S)
+        if (passe === 0) p.circle(px, py, rv + 0.6, METAL_DE_LA_TRAME[0])
+        else {
+          p.circle(px, py, rv, METAL_DE_LA_TRAME[i % 2 === 0 ? 4 : 3])
+          if (rv >= 1) p.px(Math.round(px - rv * 0.4), Math.round(py - rv * 0.4), METAL_DE_LA_TRAME[6])
+        }
+      })
+    const [tx, ty] = pts[pts.length - 1]
+    p.px(Math.round(tx), Math.round(ty), METAL_DE_LA_TRAME[7])
+  }
+  /** SON ARME, au nez : les mandibules, les pinces, la foreuse, la mâchoire ; elles s'animent quand il attaque. */
+  function peindreUneArme(p: Peintre, ecran: (u: number, w: number) => [number, number], f: FormeDeTraqueur, S: number, temps: number, attaque: boolean): void {
+    const M = METAL_DE_LA_TRAME
+    const tige = (a: [number, number], b: [number, number], e: number, ton: number): void => {
+      const n = Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * S))
+      for (const passe of [0, 1])
+        for (let q = 0; q <= n; q++) {
+          const fr = q / n
+          const [px, py] = ecran(a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr)
+          const rr = Math.max(0.5, ((e * (1 - 0.5 * fr)) / 2) * S)
+          // (un ton plus clair que la coque, et une arête qui prend la lumière — mesuré en capture : au ton de la coque, l'arme se perdait)
+          p.circle(px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[fr > 0.8 ? 7 : Math.min(7, ton + 1)])
+          if (passe === 1 && rr >= 1) p.px(Math.round(px - rr * 0.4), Math.round(py - rr * 0.4), M[7])
+        }
+    }
+    const nez = f.nez
+    if (f.arme === 'mandibules') {
+      // (deux lames d'acier courbes, qui claquent en attaque)
+      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 16) : 0.25
+      for (const sg of [-1, 1]) {
+        const a: [number, number] = [nez - 0.6, sg * 0.9]
+        const b: [number, number] = [nez + 1.2, sg * (1.2 + o * 0.8)]
+        const c: [number, number] = [nez + 2.6, sg * (0.25 + o * 0.6)]
+        tige(a, b, 0.7, 5)
+        tige(b, c, 0.5, 6)
+      }
+    } else if (f.arme === 'pinces') {
+      // (deux courts bras de vertèbres, chacun sa pince, qui se referme en attaque)
+      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 12) : 0.6
+      for (const sg of [-1, 1]) {
+        const sway = Math.sin(temps * 2.4 + sg) * 0.3
+        const a: [number, number] = [nez - 0.4, sg * 1.3]
+        const b: [number, number] = [nez + 1.2, sg * (2.2 + sway)]
+        const c: [number, number] = [nez + 2.6, sg * (1.6 + sway)]
+        tige(a, b, 0.6, 4)
+        tige(b, c, 0.55, 4)
+        // (la pince : deux crochets qui s'ouvrent de part et d'autre)
+        tige(c, [c[0] + 1.3, c[1] + sg * (0.2 + o * 0.7)], 0.45, 6)
+        tige(c, [c[0] + 1.3, c[1] - sg * (0.2 + o * 0.7)], 0.45, 6)
+      }
+    } else if (f.arme === 'foreuse') {
+      // (un cône d'acier à rainures en spirale, qui tourne — vite en attaque)
+      const tour = temps * (attaque ? 14 : 3)
+      const long = 3.6
+      const n = Math.max(6, Math.round(long * S * 1.3))
+      for (const passe of [0, 1])
+        for (let q = 0; q <= n; q++) {
+          const fr = q / n
+          const [px, py] = ecran(nez + fr * long, 0)
+          const rr = Math.max(0.5, 1.15 * (1 - fr) * S)
+          if (passe === 0) p.circle(px, py, rr + 0.6, M[0])
+          else {
+            const rainure = Math.sin(fr * 9 - tour) > 0.3
+            p.circle(px, py, rr, M[fr > 0.88 ? 7 : rainure ? 6 : 4])
+          }
+        }
+      if (attaque) {
+        const [px, py] = ecran(nez + long, 0)
+        N.sparkle(p, px, py, 3, N.WHITE, capteurEnAttaque()[1], 0.6)
+      }
+    } else {
+      // (LA MÂCHOIRE : deux arcs d'acier en couronne, hérissés de dents vers l'intérieur, qui broient en attaque)
+      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 10) : 0.35
+      for (const sg of [-1, 1]) {
+        const pts: [number, number][] = []
+        for (let q = 0; q <= 8; q++) {
+          const a = (q / 8) * (Math.PI * 0.85)
+          pts.push([nez + Math.sin(a) * 2.2, sg * (Math.cos(a) * 2.4 + 0.15 + o * 0.6)])
+        }
+        for (let q = 0; q < pts.length - 1; q++) tige(pts[q], pts[q + 1], 0.9, q % 2 === 0 ? 4 : 5)
+        // (les dents)
+        for (let q = 1; q < pts.length - 1; q++) {
+          const [u, w] = pts[q]
+          tige([u, w], [u + 0.15, w - sg * 0.85], 0.4, 6)
+        }
+      }
+    }
   }
   /** Les rubans ou les filaments d'une sorte, peints à l'heure (voir `rubansDuFaucheur`). */
   function rubansVivants(p: Peintre, x: number, y: number, cap: number, sorte: SorteDInsecte | undefined, temps: number): void {
@@ -10626,7 +10720,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     filamentsDeLaRaie(p, x, y, cap, RAIES[sorte ?? 'petit'] ?? RAIES.petit!, taille, temps, false, 0)
   }
   /** Ce qu'une sorte est dessinée plus grande que dans la règle (voir `FAUCHEURS`). */
-  const vueDe = (sorte?: SorteDInsecte): number => LAMES[sorte ?? 'petit']?.vue ?? FAUCHEURS[sorte ?? 'petit']?.vue ?? 1
+  const vueDe = (sorte?: SorteDInsecte): number => TRAQUEURS[sorte ?? 'petit']?.vue ?? FAUCHEURS[sorte ?? 'petit']?.vue ?? 1
   /** La rampe d'os, plus fine que celle des raies : six tons, de l'ombre au reflet (voir `peindreUnOs`). */
   const OS_EN_RELIEF = ['#2a2016', '#4a3c2a', '#76664a', '#a8987a', '#cfc3a4', '#f4eedc'].map((c) => N.hex(c))
   /**
