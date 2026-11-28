@@ -43,7 +43,6 @@ import * as EXPLOSION_LASER from '../pixelfx/fx/keko/explosion-laser.js'
 import * as PERCEE_DE_LA_PIQURE from '../pixelfx/fx/keko/percee.js'
 import * as ECLATEMENT_ORGANIQUE from '../pixelfx/fx/keko/eclatement-organique.js'
 import * as EFFONDREMENT_NEANT from '../pixelfx/fx/keko/effondrement-neant.js'
-import * as MANA_BURST from 'pixelfx/fx/arcane/mana-burst'
 import * as TELEPORTATION from '../pixelfx/fx/keko/teleportation.js'
 import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
@@ -15525,11 +15524,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerUnInsecte(p, e.x, e.y, e.cap, e.id * 1.7, false, false, undefined, 'larve')
       amorceDuDessin = -1
     }
-    // (L'ANNEAU qui court jusqu'au bord de sa zone, au moment où l'énergie éclate — la « Mana burst » fait le reste)
+    // (LA DÉTONATION, EN UN TEMPS : un éclair blanc au cœur ; une onde d'énergie rouge qui court jusqu'au bord de sa zone en
+    // ralentissant, son front clair ; dedans, un cercle de runes — douze traits — qui tourne en s'ouvrant ; puis tout s'éteint
+    // ensemble, du blanc vers le rouge sombre. Rien ne naît après.)
     for (const d of decharges) {
-      const age = t - d.t0 - 0.2
-      if (age < 0) continue
-      p.ring(d.x, d.y, d.r * Math.min(1, age / 0.15), 1, ENERGIE_ROUGE_N[5], 0.8 * Math.max(0, 1 - age / 0.25))
+      const age = t - d.t0
+      const k = Math.min(1, age / 0.45)
+      const e = 1 - (1 - Math.min(1, age / 0.2)) ** 3
+      const rr = d.r * e
+      const f = 1 - k
+      p.glow(d.x, d.y, rr * 1.1, ENERGIE_ROUGE_N[4], 0.55 * f)
+      p.disc(d.x, d.y, rr, (u) => ENERGIE_ROUGE_N[u > 0.85 ? 4 : u > 0.6 ? 3 : 2], 0.35 * f)
+      p.ring(d.x, d.y, rr, age < 0.15 ? 3 : 2, ENERGIE_ROUGE_N[k < 0.4 ? 7 : 6], f)
+      p.ring(d.x, d.y, rr * 0.92, 1, ENERGIE_ROUGE_N[5], 0.7 * f)
+      for (let q = 0; q < 12; q++) {
+        const a = (q / 12) * Math.PI * 2 + age * 4
+        p.line(d.x + Math.cos(a) * rr * 0.6, d.y + Math.sin(a) * rr * 0.6, d.x + Math.cos(a) * rr * 0.74, d.y + Math.sin(a) * rr * 0.74, ENERGIE_ROUGE_N[q % 3 ? 5 : 7], f)
+      }
+      p.ring(d.x, d.y, rr * 0.67, 1, ENERGIE_ROUGE_N[4], 0.6 * f)
+      if (age < 0.1) p.circle(d.x, d.y, d.r * 0.45 * (1 - age / 0.1) + 2, N.WHITE)
+      p.glow(d.x, d.y, d.r * 0.5, N.WHITE, Math.max(0, 0.9 - age * 6))
     }
     p.place(0, 0)
   }
@@ -20209,13 +20223,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('ponte', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         case 'larveExplose': {
-          // (IL LIBÈRE SON ÉNERGIE — Keko, 28/11 : d'abord une décharge électrique rouge, puis « une belle explosion, mais pas
-          // électrique ni en feu : une énergie rouge qui serait libérée, presque magique, arcanique — trancher un peu avec la
-          // technologie des ennemis ; regarde dans pixelfx » : la « Mana burst » du dépôt — l'énergie qui se ramasse en un point
-          // et éclate en un éclair blanc, des anneaux et des runes qui s'envolent, brûlent et éclatent — recolorée en rouge ; un
-          // anneau qui court jusqu'au bord de sa zone ; le son d'une explosion d'arcane ; la secousse, plus forte s'il a touché)
-          effets.push({ fx: N.createFx(MANA_BURST as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY() + 28, palette: ENERGIE_ROUGE, seed: Math.round(ev.x * 7 + ev.y) }), x: ev.x, y: ev.y + 28 })
+          // (IL DÉTONE, EN UN TEMPS — Keko, 28/11 : d'abord une décharge électrique rouge ; puis « une énergie rouge libérée,
+          // presque arcanique » — la « Mana burst » du dépôt, refusée : « l'explosion doit être en un temps ; les petites flammes
+          // qui apparaissent après, ça va pas ; une détonation unique avec une animation » : voir `decharges` — tout part au même
+          // instant, rien ne naît après ; une gerbe d'éclats rouges et blancs, lancée d'un coup)
           decharges.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 7 + ev.y) })
+          for (let i = 0; i < 22; i++) {
+            const a = (i / 22) * Math.PI * 2 + R.range(-0.12, 0.12)
+            const vi = R.range(120, 220)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.18, 0.3), i % 3 === 0 ? N.WHITE : ENERGIE_ROUGE_N[i % 2 ? 5 : 6], 1, 4)
+          }
           jouer('arcane', { dx: ev.x - v.x, dy: ev.y - v.y })
           secouer(ev.touche ? 3 : 1.5)
           break

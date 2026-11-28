@@ -10188,3 +10188,8 @@ la structure, l'orbe crépitante d'énergie au milieu de l'ennemi. Et la taille 
     la technologie des ennemis ; regarde dans pixelfx » : la « Mana burst » du dépôt (`pixelfx/fx/arcane/mana-burst` :
     l'énergie se ramasse, éclate en un éclair blanc, des anneaux, des runes qui s'envolent et éclatent), recolorée en rouge
     (`ENERGIE_ROUGE`), plus un anneau qui court au bord de sa zone ; le son de l'arcane. Plus d'éclairs.
+- **Une détonation en un temps** (Keko : « l'explosion doit être en un temps ; les petites flammes au milieu qui
+  apparaissent après, ça va pas ; une détonation unique avec une animation — on rajoutera des trucs après ») : la « Mana
+  burst » retirée (ses runes éclatent l'une après l'autre). Tout part au même instant (`decharges`, 0,45 s) : un éclair
+  blanc au cœur, une onde d'énergie rouge qui court au bord de la zone en ralentissant (0,2 s), son front clair, un cercle
+  de douze runes qui tourne dedans en s'ouvrant, une gerbe d'éclats lancée d'un coup ; puis tout s'éteint ensemble.
