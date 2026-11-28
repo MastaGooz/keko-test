@@ -10517,7 +10517,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Deux TURBINES de flanc, des cylindres de métal (voir `peindreUneTurbine`) : leur centre, leur écart, leur longueur, leur rayon. */ turbines?: { u: number; w: number; long: number; r: number }; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     petit: { vue: 2, coque: [[4, 0], [1.6, 1.6], [-1.2, 2.2], [-2.6, 1], [-2, 0]], pli: 0.6, joints: [-1], yeux: [[2.3, 0.55]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3.4 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
@@ -10525,7 +10525,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // en lame rabattues vers l'arrière, une queue en dard)
     // (… DES NACELLES PLUTÔT QUE DES AILETTES — Keko, 28/11 : « plutôt que de petites ailettes sur les côtés, quelque chose d'un
     // peu plus visible » : deux nacelles massives sur les flancs, détachées de la coque par une échancrure, un capteur à leur nez)
-    eventreur: { vue: 1.55, coque: [[3, 0], [2.4, 1.5], [1.4, 2], [1.8, 3.4], [0.8, 4.3], [-2.4, 4.3], [-3.2, 3.5], [-2.4, 2.5], [-2.9, 2.2], [-4.2, 1.1], [-5.1, 0]], pli: 0.2, aretes: 0.95, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4], [1.3, 3.5]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
+    // (… PUIS DES TURBINES — Keko, 28/11, des nacelles : « pas fan de la forme ; tente autre chose, les côtés sont toujours
+    // plats » : une coque de flèche fine, et sur chaque flanc une TURBINE — un cylindre de métal ombré comme tel, cerclé,
+    // une entrée d'air qui luit de la couleur des capteurs —, tenue par une jambe de force)
+    eventreur: { vue: 1.55, coque: [[3, 0], [2.4, 1.4], [0.8, 2.1], [-2.6, 2.2], [-4.2, 1.1], [-5.1, 0]], turbines: { u: -0.8, w: 3.5, long: 4.6, r: 1.15 }, pli: 0.2, aretes: 0.95, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
     // (… UNE SILHOUETTE MOINS SIMPLE — Keko, 28/11 : « on peut changer la forme globale du plus gros ? je le trouve un peu
     // basique, mais les trois facettes c'est cool » : des épaules en pointe vers l'avant, un aileron sur chaque flanc, deux
     // nacelles à l'arrière autour d'une échancrure)
@@ -10564,6 +10567,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LES SCIES, sous la coque : seul leur avant dépasse — Keko, 28/11 : « rentre un peu les lames à l'intérieur, que seuls
     // les deux tiers avant dépassent »)
     if (!blanchi && f.arme === 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
+    // (SES TURBINES, de part et d'autre, et leurs jambes de force)
+    if (f.turbines) for (const sg of [-1, 1]) peindreUneTurbine(p, x, y, cap, f.turbines, sg, S, blanchi, attaque, temps)
     // SA COQUE : gardée en image par cap — sauf la plus grande, peinte à son cap exact
     const poses = 64
     if (blanchi || S >= 3.5) peindreUneCoque(p, x, y, cap, f, S, blanchi)
@@ -10688,6 +10693,55 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (le reflet : ce qui fait face à la lumière)
       if (lum > 0.93) return METAL_DE_LA_TRAME[7]
       return ton(lum, 6)
+    })
+  }
+  /**
+   * UNE TURBINE DE FLANC (voir `FormeDeTraqueur.turbines`) : un cylindre de métal couché le long de la coque, PEINT COMME UN
+   * CYLINDRE — chaque pixel éclairé selon sa place en travers (clair du côté de la lumière, sombre de l'autre, un reflet en
+   * long) —, cerclé d'anneaux plus sombres, une entrée d'air à l'avant qui luit de la couleur des capteurs et bat, une
+   * tuyère sombre à l'arrière ; une jambe de force la rattache à la coque.
+   */
+  function peindreUneTurbine(p: Peintre, x: number, y: number, cap: number, tb: { u: number; w: number; long: number; r: number }, sg: number, S: number, blanchi: boolean, attaque: boolean, temps: number): void {
+    const ca = Math.cos(cap)
+    const sa = Math.sin(cap)
+    const ecran = (u: number, w: number): [number, number] => [x + (u * ca - w * sa) * S, y + (u * sa + w * ca) * S]
+    const M = METAL_DE_LA_TRAME
+    const L = LUMIERE_DU_VOL
+    const ln = Math.hypot(L.x, L.y, L.z)
+    const wc = sg * tb.w
+    // (la jambe de force)
+    const [a0, b0] = ecran(tb.u, sg * (tb.w - tb.r * 0.6))
+    const [a1, b1] = ecran(tb.u + 0.4, sg * 1.6)
+    p.line(a0, b0, a1, b1, M[0])
+    p.line(a0 + 1, b0, a1 + 1, b1, M[blanchi ? 7 : 3])
+    const R = (Math.abs(tb.u) + tb.long / 2 + Math.abs(wc) + tb.r + 1) * S
+    const avant = tb.u + tb.long / 2
+    const arriere = tb.u - tb.long / 2
+    p.shade(x - R, y - R, x + R, y + R, (px, py) => {
+      const dx = (px - x) / S
+      const dy = (py - y) / S
+      const u = dx * ca + dy * sa
+      const w = -dx * sa + dy * ca
+      const c = (w - wc) / tb.r
+      // (le cylindre, arrondi aux deux bouts)
+      const bout = Math.max(0, u - (avant - tb.r * 0.5), arriere + tb.r * 0.5 - u) / (tb.r * 0.5)
+      if (Math.abs(c) > 1 || c * c + bout * bout > 1) return 0
+      if (blanchi) return N.WHITE
+      if (Math.abs(c) > 1 - 1.2 / (tb.r * S) || c * c + bout * bout > 1 - 2 / (tb.r * S)) return M[0]
+      // (l'entrée d'air, à l'avant : elle luit et bat ; la tuyère, à l'arrière : sombre)
+      if (u > avant - tb.r * 0.55) return (attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS)[Math.abs(c) < 0.45 && Math.sin(temps * 6) > -0.2 ? 2 : 1]
+      if (u < arriere + tb.r * 0.4) return M[Math.abs(c) < 0.5 ? 0 : 2]
+      // (les anneaux)
+      if ((((u - arriere) * S) % (0.9 * S)) < 1) return M[2]
+      // (le cylindre : sa normale en travers, ramenée à l'écran)
+      const nv = c
+      const nz = Math.sqrt(Math.max(0, 1 - c * c))
+      const sx = -nv * sa
+      const sy = nv * ca
+      const lum = (sx * L.x + sy * L.y + nz * L.z) / ln
+      if (lum > 0.9) return M[7]
+      const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
+      return M[Math.max(1, Math.min(6, Math.round(1 + Math.max(0, lum) * 6 + trame * 0.8)))]
     })
   }
   /** UNE QUEUE de vertèbres d'acier : `n` vertèbres de `l` unités depuis l'arrière de la coque, qui ondulent, de plus en plus fines. */
