@@ -10080,3 +10080,10 @@ taille du 2e ou du 3e de mêlée, avec une texture de larve, des segments comme 
   sombres, la pointe pâle, sur une rampe d'os de six tons (`OS_EN_RELIEF`) ; les mandibules et les épines de tous les
   faucheurs y passent. Le Bélier gagne trois épines courbes par flanc — les deux premières FOURCHUES, un éperon part de leur
   milieu vers le dehors — et une CRÊTE de quatre épines couchées sur le dos (`crete`). Ses mandibules gardent leur forme.
+- **Les rubans à l'heure, plus de braises vertes** (Keko, 28/11 : « les flagelles des monstres de mêlée ont une façon
+  d'onduler bizarre, on dirait que ça casse, le cycle n'est pas fluide — ceux qui tirent ondulent bien ; et des petits
+  pixels verts à l'arrière des monstres de mêlée ») : les rubans étaient peints DANS l'image gardée du corps — huit poses
+  de marche, et une onde qui ne bouclait pas sur elles, qui sautait à chaque tour. Les rubans et les filaments sont sortis
+  des peintures (`rubansDuFaucheur`, `filamentsDeLaRaie`) et se peignent à chaque image, à l'heure du monde décalée de la
+  phase de chacun (`rubansVivants`), sous l'image gardée. Les pixels verts : la braise de propulsion des anciens insectes,
+  retirée au vortex.

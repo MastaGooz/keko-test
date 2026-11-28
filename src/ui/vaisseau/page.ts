@@ -10418,10 +10418,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const cle = (((ic * POSES_DE_LA_MARCHE + im) * POSES_DE_LA_MORSURE + io) * 2 + (aggro ? 1 : 0)) * 16 + (sorte === undefined ? 0 : 1 + SORTES_D_INSECTES.indexOf(sorte))
       let im_ = imagesDesInsectes.get(cle)
       if (im_ === undefined) {
-        im_ = imageDe(Math.ceil(TAILLE_DE_L_INSECTE * taille * vueDe(sorte)) + 2, (p2, c) => peindreLInsecte(p2, c, c, (ic / POSES_DU_CAP) * tour, (im / POSES_DE_LA_MARCHE) * tour, (io / POSES_DE_LA_MORSURE) * tour, false, aggro, sorte))
+        im_ = imageDe(Math.ceil(TAILLE_DE_L_INSECTE * taille * vueDe(sorte)) + 2, (p2, c) => peindreLInsecte(p2, c, c, (ic / POSES_DU_CAP) * tour, (im / POSES_DE_LA_MARCHE) * tour, (io / POSES_DE_LA_MORSURE) * tour, false, aggro, sorte, false))
         imagesDesInsectes.set(cle, im_)
       }
       const teinte = ronge ? rongee(im_) : im_
+      // (ses rubans, à l'heure, sous l'image gardée — voir `rubansDuFaucheur`)
+      rubansVivants(p, x, y, cap, sorte, marche / 22)
       poserLImage(p, gele ? gelee(teinte) : teinte, x, y)
       if (aggro) p.glow(x, y, 9 * taille ** 0.8, N.hex('#ff3a4a'), 0.25 + 0.1 * Math.sin(t * 9 + phase))
       return
@@ -10435,7 +10437,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * vaisseaux, sous la lumière du vol ; EN CHASSE, ses yeux passent au rouge (`matieres` ; sa chitine reste violette : au vortex il chasse toujours) ; blanc
    * sous un coup. (Pris par le portail, il est encore peint à l'ancienne : voir `peindreUnInsecte`.)
    */
-  function peindreLInsecte(p: Peintre, x: number, y: number, cap: number, marche: number, morsure: number, blanchi: boolean, aggro: boolean, sorte?: SorteDInsecte): void {
+  function peindreLInsecte(p: Peintre, x: number, y: number, cap: number, marche: number, morsure: number, blanchi: boolean, aggro: boolean, sorte?: SorteDInsecte, avecRubans = true): void {
     const ouvre = aggro ? 0.55 + 0.45 * Math.sin(morsure) : 0.15
     // (LES RAIES DU VIDE — Keko, 28/11 : « rework tous les petits ennemis pour qu'ils rentrent dans la direction artistique
     // du mini-boss ; j'aimais pas trop les ennemis insectoïdes, on a déjà les Xénoïdes pour les insectes ; le mini-boss
@@ -10446,8 +10448,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const taille = sorte === undefined ? 1 : CONF.invasion[sorte].taille
     // (LES CHASSEURS AU CORPS À CORPS ONT LEUR FAMILLE — Keko, 28/11, voir `FAUCHEURS` ; ceux qui tirent restent des raies à cœur)
     const fa = FAUCHEURS[sorte ?? 'petit']
-    if (fa !== undefined) return peindreUnFaucheur(p, x, y, cap, fa, taille * fa.vue, marche / 13, ouvre, blanchi)
-    peindreUneRaie(p, x, y, cap, RAIES[sorte ?? 'petit'] ?? RAIES.petit!, taille, marche / 13, morsure, blanchi, 0, 0)
+    // (l'heure de ses rubans : celle du monde, décalée de sa phase — la marche est `t × 22 + phase`)
+    if (fa !== undefined) return peindreUnFaucheur(p, x, y, cap, fa, taille * fa.vue, marche / 22, ouvre, blanchi, avecRubans)
+    peindreUneRaie(p, x, y, cap, RAIES[sorte ?? 'petit'] ?? RAIES.petit!, taille, marche / 22, morsure, blanchi, 0, 0, avecRubans)
   }
   /**
    * UNE RAIE DU VIDE, PEINTE AU PIXEL (Keko, 28/11 — d'abord le colosse, puis toute son espèce) : un MANTEAU plat — un nez,
@@ -10502,6 +10505,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // SAC DE BILE translucide qui luit et bat : c'est lui qui crève)
     larve: { vue: 1.45, corps: [{ u: -3.4, rx: 1.2, ry: 1.3 }, { u: -2.1, rx: 1.4, ry: 1.8 }, { u: -0.6, rx: 1.5, ry: 2.1 }, { u: 0.9, rx: 1.4, ry: 1.9 }, { u: 2.2, rx: 1.1, ry: 1.4 }], motif: 'anneaux', sac: { u: -1.2, r: 1.7 }, pattes: 4, mandibules: [{ u: 2.9, w: 0.6, long: 1.5, courbe: 0.4, pointe: 0.15, ep: 0.55, dents: 0 }], fentes: [], yeux: [[2.6, -0.6], [2.6, 0.6]], rubans: [], racine: -4 },
   }
+  /** Les rubans ou les filaments d'une sorte, peints à l'heure (voir `rubansDuFaucheur`). */
+  function rubansVivants(p: Peintre, x: number, y: number, cap: number, sorte: SorteDInsecte | undefined, temps: number): void {
+    const taille = sorte === undefined ? 1 : CONF.invasion[sorte].taille
+    const fa = FAUCHEURS[sorte ?? 'petit']
+    if (fa !== undefined) return rubansDuFaucheur(p, x, y, cap, fa, taille * fa.vue, temps, false)
+    filamentsDeLaRaie(p, x, y, cap, RAIES[sorte ?? 'petit'] ?? RAIES.petit!, taille, temps, false, 0)
+  }
   /** Ce qu'une sorte est dessinée plus grande que dans la règle (voir `FAUCHEURS`). */
   const vueDe = (sorte?: SorteDInsecte): number => FAUCHEURS[sorte ?? 'petit']?.vue ?? 1
   /** La rampe d'os, plus fine que celle des raies : six tons, de l'ombre au reflet (voir `peindreUnOs`). */
@@ -10531,27 +10541,39 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }, 1)
     })
   }
-  function peindreUnFaucheur(p: Peintre, x: number, y: number, cap: number, f: FormeDeFaucheur, S: number, temps: number, ouvre: number, blanchi: boolean): void {
+  /**
+   * LES RUBANS D'UN FAUCHEUR, À PART DE SON CORPS (Keko, 28/11 : « les flagelles des monstres de mêlée ondulent bizarrement,
+   * on dirait que ça casse, le cycle n'est pas fluide ; ceux qui tirent font une vraie ondulation ») : peints dans l'image
+   * gardée du corps, ils n'avaient que huit poses, et leur onde ne bouclait pas sur elles — elle sautait à chaque tour.
+   * Ils se peignent désormais à chaque image, à l'heure (`temps`), sous l'image gardée.
+   */
+  function rubansDuFaucheur(p: Peintre, x: number, y: number, cap: number, f: FormeDeFaucheur, S: number, temps: number, blanchi: boolean): void {
+    const ca = Math.cos(cap)
+    const sa = Math.sin(cap)
+    const ecran = (u: number, v: number): [number, number] => [x + (u * ca - v * sa) * S, y + (u * sa + v * ca) * S]
+    // LES RUBANS de membrane, dessous : deux traits côte à côte, qui ondulent
+    if (blanchi) return
+    f.rubans.forEach(([v0, long], k) => {
+      let [ax, ay] = ecran(f.racine, v0)
+      let [cx, cy] = ecran(f.racine, v0 + 0.5)
+      const n = Math.max(4, Math.round(long * S * 0.6))
+      for (let q = 1; q <= n; q++) {
+        const fr = q / n
+        const houle = Math.sin(temps * 4 + k * 1.9 - fr * 5) * (0.4 + 1.4 * fr)
+        const [bx, by] = ecran(f.racine - fr * long, v0 + houle)
+        const [dx, dy] = ecran(f.racine - fr * long, v0 + houle + 0.5 * (1 - fr))
+        p.line(cx, cy, dx, dy, MANTEAU_DES_RAIES[3])
+        p.line(ax, ay, bx, by, fr < 0.4 ? MANTEAU_DES_RAIES[5] : MANTEAU_DES_RAIES[4])
+        ;(ax = bx), (ay = by), (cx = dx), (cy = dy)
+      }
+    })
+  }
+  function peindreUnFaucheur(p: Peintre, x: number, y: number, cap: number, f: FormeDeFaucheur, S: number, temps: number, ouvre: number, blanchi: boolean, avecRubans = true): void {
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
     const ecran = (u: number, v: number): [number, number] => [x + (u * ca - v * sa) * S, y + (u * sa + v * ca) * S]
     const L = LUMIERE_DU_VOL
-    // LES RUBANS de membrane, dessous : deux traits côte à côte, qui ondulent
-    if (!blanchi)
-      f.rubans.forEach(([v0, long], k) => {
-        let [ax, ay] = ecran(f.racine, v0)
-        let [cx, cy] = ecran(f.racine, v0 + 0.5)
-        const n = Math.max(4, Math.round(long * S * 0.6))
-        for (let q = 1; q <= n; q++) {
-          const fr = q / n
-          const houle = Math.sin(temps * 4 + k * 1.9 - fr * 5) * (0.4 + 1.4 * fr)
-          const [bx, by] = ecran(f.racine - fr * long, v0 + houle)
-          const [dx, dy] = ecran(f.racine - fr * long, v0 + houle + 0.5 * (1 - fr))
-          p.line(cx, cy, dx, dy, MANTEAU_DES_RAIES[3])
-          p.line(ax, ay, bx, by, fr < 0.4 ? MANTEAU_DES_RAIES[5] : MANTEAU_DES_RAIES[4])
-          ;(ax = bx), (ay = by), (cx = dx), (cy = dy)
-        }
-      })
+    if (avecRubans) rubansDuFaucheur(p, x, y, cap, f, S, temps, blanchi)
     // LES PATTES de la chenille, dessous : courtes, de chaque côté de ses anneaux, qui s'agitent
     if (f.pattes && !blanchi)
       for (let k = 0; k < f.pattes; k++) {
@@ -10749,27 +10771,34 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (u >= f.epaule) return l * Math.pow((f.nez - u) / (f.nez - f.epaule), 0.75)
     return l * (1 - Math.pow((f.epaule - u) / (f.epaule + f.queue), 1.6))
   }
-  function peindreUneRaie(p: Peintre, x: number, y: number, cap: number, f: FormeDeRaie, S: number, temps: number, pouls: number, blanchi: boolean, serre: number, rouge: number): void {
+  /** LES FILAMENTS D'UNE RAIE, À PART DE SON CORPS — comme les rubans des faucheurs (voir `rubansDuFaucheur`). */
+  function filamentsDeLaRaie(p: Peintre, x: number, y: number, cap: number, f: FormeDeRaie, S: number, temps: number, blanchi: boolean, serre: number): void {
+    const ca = Math.cos(cap)
+    const sa = Math.sin(cap)
+    const ecran = (u: number, v: number): [number, number] => [x + (u * ca - v * sa) * S, y + (u * sa + v * ca) * S]
+    // LES FILAMENTS, dessous : des rubans qui ondulent derrière elle — tendus quand elle se resserre
+    if (blanchi) return
+    f.filaments.forEach(([v0, long], k) => {
+      const lg = long * (1 + 0.25 * serre)
+      const vr = v0 * (1 - 0.3 * serre)
+      let [ax, ay] = ecran(f.racine, vr)
+      const n = Math.max(4, Math.round(lg * S * 0.6))
+      for (let q = 1; q <= n; q++) {
+        const fr = q / n
+        const houle = Math.sin(temps * 4 + k * 1.7 - fr * 5) * (0.5 + 1.6 * fr) * (1 - 0.8 * serre) * Math.min(1, lg / 6)
+        const [bx, by] = ecran(f.racine - fr * lg, vr * (1 + 0.15 * fr) + houle)
+        p.line(ax, ay, bx, by, fr < 0.5 ? MANTEAU_DES_RAIES[4] : MANTEAU_DES_RAIES[3])
+        if (S >= 2 && q % 4 === 0) p.px(Math.round(bx), Math.round(by), BILE[2])
+        ;(ax = bx), (ay = by)
+      }
+    })
+  }
+  function peindreUneRaie(p: Peintre, x: number, y: number, cap: number, f: FormeDeRaie, S: number, temps: number, pouls: number, blanchi: boolean, serre: number, rouge: number, avecRubans = true): void {
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
     const ecran = (u: number, v: number): [number, number] => [x + (u * ca - v * sa) * S, y + (u * sa + v * ca) * S]
     const bat = 0.5 + 0.5 * Math.sin(pouls)
-    // LES FILAMENTS, dessous : des rubans qui ondulent derrière elle — tendus quand elle se resserre
-    if (!blanchi)
-      f.filaments.forEach(([v0, long], k) => {
-        const lg = long * (1 + 0.25 * serre)
-        const vr = v0 * (1 - 0.3 * serre)
-        let [ax, ay] = ecran(f.racine, vr)
-        const n = Math.max(4, Math.round(lg * S * 0.6))
-        for (let q = 1; q <= n; q++) {
-          const fr = q / n
-          const houle = Math.sin(temps * 4 + k * 1.7 - fr * 5) * (0.5 + 1.6 * fr) * (1 - 0.8 * serre) * Math.min(1, lg / 6)
-          const [bx, by] = ecran(f.racine - fr * lg, vr * (1 + 0.15 * fr) + houle)
-          p.line(ax, ay, bx, by, fr < 0.5 ? MANTEAU_DES_RAIES[4] : MANTEAU_DES_RAIES[3])
-          if (S >= 2 && q % 4 === 0) p.px(Math.round(bx), Math.round(by), BILE[2])
-          ;(ax = bx), (ay = by)
-        }
-      })
+    if (avecRubans) filamentsDeLaRaie(p, x, y, cap, f, S, temps, blanchi, serre)
     // LES CORNES d'os, du nez vers l'avant
     if (f.cornes && !blanchi)
       for (const sg of [-1, 1]) {
@@ -20789,7 +20818,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (LEUR TRAÎNÉE, BIEN PLUS COURTE — Keko, 21/11 : « réduis beaucoup leur traînée de propulsion : elles sont assez longues,
         // et vu qu'il y a beaucoup d'insectes, ça prend trop l'œil » : une braise sur huit images au lieu d'une sur deux,
         // trois fois plus lente, deux fois moins longue à vivre — cinq pixels au lieu de vingt-six —, au bout de l'abdomen)
-        if (e.corps.poussee > 0.05 && R.next() < (VORTEX ? 0.12 : 0.5)) {
+        // (… PLUS AU VORTEX — Keko, 28/11 : « des petits pixels verts à l'arrière des monstres de mêlée, je comprends pas pourquoi
+        // vu qu'on a arrêté la propulsion » : c'était elle, la braise verte des insectes ; les raies et les faucheurs n'en ont pas)
+        if (!VORTEX && e.corps.poussee > 0.05 && R.next() < 0.5) {
           const b = e.corps
           const vitesse = VORTEX ? 10 + 14 * b.poussee : 30 + 40 * b.poussee
           const recul = VORTEX ? 10.5 * (e.sorte === undefined ? 1 : CONF.invasion[e.sorte].taille) : 8
