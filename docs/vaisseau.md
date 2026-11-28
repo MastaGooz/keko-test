@@ -10144,3 +10144,4 @@ d'acier, des foreuses, des dents d'acier. »
   tournent en sens contraire — une lame d'acier à dix dents, un moyeu sombre où luit le capteur, un reflet sur le bord ;
   en attaque elles s'emballent, se rapprochent et crachent des étincelles.
 - **Les scies enchâssées** (Keko : « rentre un peu les lames à l'intérieur, que seuls les deux tiers avant dépassent ») : plus de bras ; elles se peignent SOUS la coque, centrées de part et d'autre du nez, et la coque en couvre le tiers arrière.
+- **Le Foreur : des nacelles à la place des ailettes** (Keko : « plutôt que de petites ailettes sur les côtés, quelque chose d'un peu plus visible ») : deux nacelles massives sur les flancs, détachées de la coque par une échancrure à l'arrière, un capteur à leur nez ; ses trois faces restent.

@@ -10523,7 +10523,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
     // (… LUI AUSSI, UNE SILHOUETTE ET TROIS FACES — Keko, 28/11 : « fais pareil pour le 3e » : une pointe de flèche, deux ailes
     // en lame rabattues vers l'arrière, une queue en dard)
-    eventreur: { vue: 1.55, coque: [[3, 0], [2.4, 1.5], [1.2, 2.3], [-1.6, 4.8], [-2.4, 4.3], [-1.6, 2.6], [-2.9, 2.3], [-4.2, 1.1], [-5.1, 0]], pli: 0.2, aretes: 0.95, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
+    // (… DES NACELLES PLUTÔT QUE DES AILETTES — Keko, 28/11 : « plutôt que de petites ailettes sur les côtés, quelque chose d'un
+    // peu plus visible » : deux nacelles massives sur les flancs, détachées de la coque par une échancrure, un capteur à leur nez)
+    eventreur: { vue: 1.55, coque: [[3, 0], [2.4, 1.5], [1.4, 2], [1.8, 3.4], [0.8, 4.3], [-2.4, 4.3], [-3.2, 3.5], [-2.4, 2.5], [-2.9, 2.2], [-4.2, 1.1], [-5.1, 0]], pli: 0.2, aretes: 0.95, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4], [1.3, 3.5]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
     // (… UNE SILHOUETTE MOINS SIMPLE — Keko, 28/11 : « on peut changer la forme globale du plus gros ? je le trouve un peu
     // basique, mais les trois facettes c'est cool » : des épaules en pointe vers l'avant, un aileron sur chaque flanc, deux
     // nacelles à l'arrière autour d'une échancrure)
