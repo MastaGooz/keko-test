@@ -10517,12 +10517,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'machoire'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'machoire'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     petit: { vue: 2, coque: [[4, 0], [1.6, 1.6], [-1.2, 2.2], [-2.6, 1], [-2, 0]], pli: 0.6, joints: [-1], yeux: [[2.3, 0.55]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3.4 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
     eventreur: { vue: 1.55, coque: [[3, 0], [2.5, 1.6], [0, 2.8], [-2.6, 2.6], [-3.8, 1.2], [-3, 0]], pli: 0.2, joints: [-1, -2.4], yeux: [[1.8, 0.6], [0.9, 1.4]], queues: [[-1, 7, 0.8], [0, 8, 0.8], [1, 7, 0.8]], arme: 'foreuse', nez: 2.8 },
-    cuirassier: { vue: 1.8, coque: [[3.2, 0], [2.8, 2.4], [0.6, 3.6], [-2.6, 3.4], [-4.2, 1.6], [-3.6, 0]], pli: 0.4, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'machoire', nez: 3 },
+    cuirassier: { vue: 1.8, coque: [[3.2, 0], [2.8, 2.4], [0.6, 3.6], [-2.6, 3.4], [-4.2, 1.6], [-3.6, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'machoire', nez: 3 },
   }
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
   const METAL_DE_LA_TRAME = ['#05070b', '#0b1018', '#131b26', '#1e2a38', '#2c3d50', '#42586e', '#6a8298', '#a8bccc'].map((c) => N.hex(c))
@@ -10644,10 +10644,25 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (b.d > biseau - e * 0.9) return METAL_DE_LA_TRAME[lum > 0.45 ? 7 : 2]
         return ton(lum * 0.9, 6)
       }
-      // L'ARÊTE du dos, en relief : un trait clair du côté de la lumière, sombre de l'autre
+      // L'ARÊTE du dos, en relief : un trait clair du côté de la lumière, sombre de l'autre — ou DEUX ARÊTES, et trois faces
+      // (Keko, 28/11 : « sur le gros, une seule arête centrale donne un truc un peu bizarre ; essayer deux arêtes pour donner
+      // trois faces au vaisseau ») : une face du milieu, presque à plat, entre deux versants
       const cote = eclaire(0, 1, 0) > 0 ? 1 : -1
-      if (Math.abs(w) * S < 0.55) return METAL_DE_LA_TRAME[7]
-      if (Math.abs(w) * S < 1.3) return METAL_DE_LA_TRAME[Math.sign(w) === cote ? 6 : 2]
+      const ar = f.aretes ?? 0
+      const dA = (Math.abs(w) - ar) * S
+      if (Math.abs(dA) < 0.55) return METAL_DE_LA_TRAME[7]
+      if (Math.abs(dA) < 1.3) return METAL_DE_LA_TRAME[(ar > 0 ? Math.sign(w) * Math.sign(dA) : Math.sign(w)) === cote ? 6 : 2]
+      if (ar > 0 && Math.abs(w) < ar) {
+        // (la face du milieu : à peine bombée, penchée vers l'avant ou l'arrière ; ses joints restent creusés)
+        for (const jt of f.joints) {
+          const dj = (u - jt) * S
+          if (Math.abs(dj) < 0.5) return METAL_DE_LA_TRAME[1]
+          if (dj < -0.5 && dj > -1.4) return METAL_DE_LA_TRAME[5]
+        }
+        if (Math.abs(u - f.pli) * S < 0.6) return METAL_DE_LA_TRAME[eclaire(1, 0, 0) > 0 ? 6 : 2]
+        const lumM = eclaire(u > f.pli ? 0.25 : -0.18, (w / ar) * 0.12, 0.95)
+        return METAL_DE_LA_TRAME[Math.max(1, Math.min(6, Math.round(1 + Math.max(0, lumM) * 6 + trame * 0.8)))]
+      }
       // LE PLI en travers : la marche d'une plaque à l'autre
       if (Math.abs(u - f.pli) * S < 0.6) return METAL_DE_LA_TRAME[eclaire(1, 0, 0) > 0 ? 6 : 2]
       // LES JOINTS DE PLAQUES, creusés : un trait sombre, une lèvre claire juste derrière
@@ -10658,7 +10673,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       // LE TOIT : deux versants de part et d'autre de l'arête, qui s'inclinent vers les flancs ; penchés vers l'avant
       // devant le pli, vers l'arrière derrière
-      const pente = 0.12 + 0.55 * Math.min(1, Math.abs(w) / large)
+      const pente = (f.aretes ? 0.5 : 0.12) + 0.45 * Math.min(1, Math.abs(w) / large)
       const lum = eclaire(u > f.pli ? 0.3 : -0.22, Math.sign(w) * pente, 0.85)
       // (le reflet : ce qui fait face à la lumière)
       if (lum > 0.93) return METAL_DE_LA_TRAME[7]
