@@ -10126,3 +10126,8 @@ d'acier, des foreuses, des dents d'acier. »
   deux, trois, quatre queues. Ils « attaquent » à moins de leur rayon plus 14 du vaisseau.
 - La coque se garde en image par cap (64 poses) ; le Broyeur est peint à son cap exact ; queues, arme et capteurs se
   peignent à chaque image. Les Lames sont retirées. La règle ne change pas.
+- **Des coques en volume** (Keko, 28/11 : « au niveau de la coque, c'est un peu flat : on voit qu'il y a deux parties, mais
+  pas vraiment de volume ») : `peindreUneCoque` en solide biseauté — un chanfrein tout autour du bord, chaque pan tourné vers
+  le dehors et éclairé selon son orientation, sa crête intérieure en trait ; dessus un toit à deux versants qui s'inclinent
+  de plus en plus vers les flancs (le ton glisse, tramé) ; l'arête et le pli en relief (un trait clair, un trait sombre) ;
+  les joints de plaques creusés (un trait sombre, une lèvre claire derrière) ; un reflet sur ce qui fait face à la lumière.

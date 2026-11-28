@@ -10582,14 +10582,50 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.glow(ex, ey, 2.5 + S * 0.6, C[1], (attaque ? 0.55 : 0.3) + 0.1 * Math.sin(temps * 6))
       }
   }
-  /** LA COQUE D'UN TRAQUEUR, peinte au pixel : des facettes — avant et arrière, de part et d'autre de l'arête —, chacune sa lumière ; l'arête et le pli clairs, les joints de plaques sombres, un cerne. */
+  /**
+   * LA COQUE D'UN TRAQUEUR, peinte au pixel (Keko, 28/11 : « au niveau de la coque, c'est un peu flat : on voit qu'il y a
+   * deux parties, mais pas vraiment de volume ») : UN SOLIDE BISEAUTÉ — un CHANFREIN tout autour du bord, chacun de ses pans
+   * tourné vers le dehors et éclairé selon son orientation ; dessus, un TOIT à deux versants de part et d'autre de l'arête,
+   * qui s'incline de plus en plus vers les flancs (le ton glisse, tramé) ; l'arête et le pli en travers en relief — un
+   * trait clair, un trait sombre ; les joints de plaques creusés — une lèvre claire derrière le trait sombre ; un reflet sur
+   * ce qui fait face à la lumière ; le cerne.
+   */
   function peindreUneCoque(p: Peintre, x: number, y: number, cap: number, f: FormeDeTraqueur, S: number, blanchi: boolean): void {
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
     const L = LUMIERE_DU_VOL
     const ln = Math.hypot(L.x, L.y, L.z)
     const pts = coqueDe(f)
+    const large = Math.max(...f.coque.map(([, w]) => w))
     const R = (Math.max(...pts.map(([u, w]) => Math.hypot(u, w))) + 1) * S
+    const biseau = Math.max(0.55, 1.6 / S)
+    // (le bord le plus proche : sa distance et sa normale vers le dehors)
+    const bord = (u: number, w: number): { d: number; nu: number; nw: number } => {
+      let best = { d: Infinity, nu: 0, nw: 0 }
+      for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
+        const [u1, w1] = pts[b]
+        const [u2, w2] = pts[a]
+        const eu = u2 - u1
+        const ew = w2 - w1
+        const l2 = eu * eu + ew * ew || 1
+        const k = Math.max(0, Math.min(1, ((u - u1) * eu + (w - w1) * ew) / l2))
+        const d = Math.hypot(u - (u1 + eu * k), w - (w1 + ew * k))
+        if (d < best.d) {
+          const l = Math.sqrt(l2)
+          let nu = ew / l
+          let nw = -eu / l
+          // (vers le dehors : à l'opposé du centre de la coque)
+          if (nu * ((u1 + u2) / 2) + nw * ((w1 + w2) / 2) < 0) (nu = -nu), (nw = -nw)
+          best = { d, nu, nw }
+        }
+      }
+      return best
+    }
+    const eclaire = (nu: number, nv: number, nz: number): number => {
+      const sx = nu * ca - nv * sa
+      const sy = nu * sa + nv * ca
+      return (sx * L.x + sy * L.y + nz * L.z) / ((Math.hypot(sx, sy, nz) || 1) * ln)
+    }
     p.shade(x - R, y - R, x + R, y + R, (px, py) => {
       const dx = (px - x) / S
       const dy = (py - y) / S
@@ -10599,19 +10635,34 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (blanchi) return N.WHITE
       const e = 1 / S
       if (!dansLePolygone(pts, u + e, w) || !dansLePolygone(pts, u - e, w) || !dansLePolygone(pts, u, w + e) || !dansLePolygone(pts, u, w - e)) return METAL_DE_LA_TRAME[0]
-      // (l'arête du dos et le pli en travers : clairs)
-      if (Math.abs(w) * S < 0.6) return METAL_DE_LA_TRAME[u > f.pli ? 7 : 6]
-      if (Math.abs(u - f.pli) * S < 0.6) return METAL_DE_LA_TRAME[5]
-      // (les joints de plaques : sombres)
-      if (f.joints.some((j) => Math.abs(u - j) * S < 0.5)) return METAL_DE_LA_TRAME[1]
-      // (la facette : penchée vers l'avant ou l'arrière, et vers son flanc)
-      const nu = u > f.pli ? 0.45 : -0.3
-      const nv = Math.sign(w) * 0.65
-      const sx = nu * ca - nv * sa
-      const sy = nu * sa + nv * ca
-      const lum = (sx * L.x + sy * L.y + 0.7 * L.z) / ((Math.hypot(sx, sy, 0.7) || 1) * ln)
-      const k = Math.round(1.5 + Math.max(0, lum) * 5)
-      return METAL_DE_LA_TRAME[Math.max(1, Math.min(6, k))]
+      const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
+      const ton = (lum: number, haut: number): number => METAL_DE_LA_TRAME[Math.max(1, Math.min(haut, Math.round(1 + Math.max(0, lum) * 6 + trame * 0.8)))]
+      // LE CHANFREIN : un pan tourné vers le dehors, éclairé selon son bord ; sa crête intérieure, un trait
+      const b = bord(u, w)
+      if (b.d < biseau) {
+        const lum = eclaire(b.nu * 0.8, b.nw * 0.8, 0.6)
+        if (b.d > biseau - e * 0.9) return METAL_DE_LA_TRAME[lum > 0.45 ? 7 : 2]
+        return ton(lum * 0.9, 6)
+      }
+      // L'ARÊTE du dos, en relief : un trait clair du côté de la lumière, sombre de l'autre
+      const cote = eclaire(0, 1, 0) > 0 ? 1 : -1
+      if (Math.abs(w) * S < 0.55) return METAL_DE_LA_TRAME[7]
+      if (Math.abs(w) * S < 1.3) return METAL_DE_LA_TRAME[Math.sign(w) === cote ? 6 : 2]
+      // LE PLI en travers : la marche d'une plaque à l'autre
+      if (Math.abs(u - f.pli) * S < 0.6) return METAL_DE_LA_TRAME[eclaire(1, 0, 0) > 0 ? 6 : 2]
+      // LES JOINTS DE PLAQUES, creusés : un trait sombre, une lèvre claire juste derrière
+      for (const jt of f.joints) {
+        const dj = (u - jt) * S
+        if (Math.abs(dj) < 0.5) return METAL_DE_LA_TRAME[1]
+        if (dj < -0.5 && dj > -1.4) return METAL_DE_LA_TRAME[5]
+      }
+      // LE TOIT : deux versants de part et d'autre de l'arête, qui s'inclinent vers les flancs ; penchés vers l'avant
+      // devant le pli, vers l'arrière derrière
+      const pente = 0.12 + 0.55 * Math.min(1, Math.abs(w) / large)
+      const lum = eclaire(u > f.pli ? 0.3 : -0.22, Math.sign(w) * pente, 0.85)
+      // (le reflet : ce qui fait face à la lumière)
+      if (lum > 0.93) return METAL_DE_LA_TRAME[7]
+      return ton(lum, 6)
     })
   }
   /** UNE QUEUE de vertèbres d'acier : `n` vertèbres de `l` unités depuis l'arrière de la coque, qui ondulent, de plus en plus fines. */
