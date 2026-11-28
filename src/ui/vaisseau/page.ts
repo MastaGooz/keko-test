@@ -10515,8 +10515,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
+    // (LES TIREURS DE LA TRAME — Keko, 28/11 : « propose-moi quelque chose pour ceux qui tirent ; les mêmes tons, les mêmes
+    // couleurs » ; la règle déjà posée : « centrés sur une sphère qui devient rouge quand ils tirent ». LA VIGIE, le cracheur :
+    // une coque en losange à trois faces, sa SPHÈRE sertie au milieu, et devant elle un CANON À DEUX RAILS entre lesquels la
+    // charge s'allume, qui s'écartent en visant. LE BASTION, le lourd : une coque large à trois faces, une grosse sphère, et
+    // TROIS POINTES en éventail — une par crachat — qui s'allongent en visant. Cyan au repos, ROUGES QUAND ILS VISENT.)
+    cracheur: { vue: 1.9, coque: [[3, 0], [1.6, 1.6], [-0.6, 2.4], [-2.4, 1.6], [-3.2, 0]], pli: -99, aretes: 0.9, joints: [-1.6], yeux: [], queues: [[0, 5, 0.7]], arme: 'canon', nez: 2.6, sphere: [0, 1.05], bouches: [[4.5, 0]] },
+    cracheurLourd: { vue: 1.45, coque: [[2.6, 0], [2.2, 1.6], [0.6, 3], [-1.6, 3.2], [-3.4, 2], [-4, 0]], pli: -99, aretes: 0.95, joints: [-1.4, -2.6], yeux: [], queues: [[-0.8, 6, 0.8], [0.8, 6, 0.8]], arme: 'triple', nez: 1.2, sphere: [-0.4, 1.35], bouches: [[3.9, -1.8], [4.4, 0], [3.9, 1.8]] },
     // (… LE TRIANGLE RETOURNÉ — Keko, 28/11 : « inverser le sens du triangle du corps du plus petit » : large devant, en pointe derrière)
     petit: { vue: 2, coque: [[2.6, 0], [2.5, 2.1], [0.8, 2.1], [-2.4, 0.9], [-4, 0]], pli: 0.6, joints: [-1], yeux: [[2, 0.7]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
@@ -10562,7 +10569,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const vy = v.y - camera.y + centreY()
     if (f.arme === 'noyau') return peindreUnNoyau(p, x, y, cap + phase, S, t + phase, Math.hypot(x - vx, y - vy) <= 60, blanchi)
     const r = sorte === undefined ? CONF.ennemi.rayon : rayonDe(CONF, { sorte } as Ennemi)
-    const attaque = m.phase === 'vol' && Math.hypot(x - vx, y - vy) <= r + CONF.rayon + 14
+    // (un tireur, lui, attaque quand il VISE)
+    const attaque = f.sphere ? viseeDuDessin >= 0 : m.phase === 'vol' && Math.hypot(x - vx, y - vy) <= r + CONF.rayon + 14
     const temps = t + phase
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
@@ -10592,6 +10600,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (blanchi) return
     // SON ARME, au nez
     if (f.arme !== 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
+    // SA SPHÈRE (les tireurs) : cyan au repos ; rouge, et de plus en plus vive, quand il vise
+    if (f.sphere) {
+      const [cx, cy] = ecran(f.sphere[0], 0)
+      peindreUnOrbe(p, cx, cy, f.sphere[1] * S, attaque, temps, attaque ? 0.5 + 0.5 * viseeDuDessin : 0.3)
+    }
     // SES CAPTEURS : cyan au repos, rouges à l'attaque ; ils battent
     const C = attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS
     for (const [u, w] of f.yeux)
@@ -10768,6 +10781,28 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
     }
     const nez = f.nez
+    const u = attaque ? Math.max(0, viseeDuDessin) : 0
+    if (f.arme === 'canon') {
+      // (LE CANON À DEUX RAILS : ils respirent doucement au repos, s'écartent en visant)
+      const o = attaque ? 0.15 + 0.35 * u : 0.08 * Math.sin(temps * 2.4)
+      for (const sg of [-1, 1]) {
+        tige([0.4, sg * 0.9], [nez + 0.6, sg * (0.75 + o)], 0.75, 4)
+        tige([nez + 0.6, sg * (0.75 + o)], [nez + 1.9, sg * (0.55 + o)], 0.55, 6)
+      }
+      return
+    }
+    if (f.arme === 'triple') {
+      // (LES TROIS POINTES en éventail, une par crachat : elles battent au repos, s'allongent en visant)
+      const l = attaque ? 0.8 * u : 0.15 * Math.sin(temps * 2.2)
+      for (const [bu, bw] of f.bouches ?? []) {
+        const a = Math.atan2(bw, bu - (f.sphere?.[0] ?? 0))
+        const d0 = 1.2
+        const d1 = Math.hypot(bu - (f.sphere?.[0] ?? 0), bw) - 0.6 + l
+        const o = f.sphere?.[0] ?? 0
+        tige([o + Math.cos(a) * d0, Math.sin(a) * d0], [o + Math.cos(a) * d1, Math.sin(a) * d1], 0.85, 4)
+      }
+      return
+    }
     if (f.arme === 'mandibules') {
       // (deux lames d'acier courbes, qui claquent en attaque)
       // (… ET AU REPOS, ELLES JOUENT — Keko, 28/11 : « animer toutes les armes même hors de portée d'attaque, un mouvement idle » :
@@ -10857,6 +10892,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
   }
+  /** Où en est la visée du tireur qu'on dessine (−1 : il ne vise pas) — posée avant de le dessiner (voir `TRAQUEURS.cracheur`). */
+  let viseeDuDessin = -1
   /** Où en est l'amorce du kamikaze qu'on dessine (−1 : pas amorcé) — posée avant de le dessiner (voir `peindreUnNoyau`). */
   let amorceDuDessin = -1
   /**
@@ -15480,25 +15517,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.place(0, 0)
     }
   }
-  /** LE CRACHEUR QUI VISE (voir `invasion.cracheur`) : sa gueule rougit et luit de plus en plus, un éclat blanc juste avant le crachat. */
+  /**
+   * LE TIREUR QUI VISE (voir `invasion.cracheur`, `TRAQUEURS.cracheur`) : à chacune de ses bouches, la charge rouge enfle et
+   * luit de plus en plus, un éclat blanc juste avant le crachat ; sa sphère rougit dans son propre dessin (`viseeDuDessin`).
+   */
   function dessinerLesVisees(p: Peintre): void {
     let place = false
     for (const e of m.ennemis) {
       const tr = tirDuCracheur(CONF, e)
-      if (e.viseA === undefined || tr === undefined) continue
+      const f = TRAQUEURS[e.sorte ?? 'petit']
+      if (e.viseA === undefined || tr === undefined || f?.bouches === undefined) continue
       if (!place) (p.place(W / 2 - camera.x, centreY() - camera.y), (place = true))
       const u = Math.max(0, Math.min(1, 1 - (e.viseA - m.t) / tr.charge))
-      const r = rayonDe(CONF, e)
-      const gx = e.corps.x + Math.cos(e.corps.cap) * r * 0.85
-      const gy = e.corps.y + Math.sin(e.corps.cap) * r * 0.85
-      p.glow(gx, gy, 4 + 6 * u, TOILE[4], 0.35 + 0.45 * u)
-      // (une gueule, ou trois en éventail pour le lourd — chacune s'allume)
-      const n = tr.eventail.n
-      for (let q = 0; q < n; q++) {
-        const an = e.corps.cap + (q - (n - 1) / 2) * 0.75
-        const ox = n === 1 ? 0 : Math.cos(an) * r * 0.2 - Math.cos(e.corps.cap) * r * 0.1
-        const oy = n === 1 ? 0 : Math.sin(an) * r * 0.2 - Math.sin(e.corps.cap) * r * 0.1
-        p.circle(gx + ox, gy + oy, 1 + 1.4 * u, u > 0.8 ? N.WHITE : TOILE[5])
+      const S = CONF.invasion[e.sorte!].taille * f.vue
+      const ca = Math.cos(e.corps.cap)
+      const sa = Math.sin(e.corps.cap)
+      for (const [bu, bw] of f.bouches) {
+        const gx = e.corps.x + (bu * ca - bw * sa) * S
+        const gy = e.corps.y + (bu * sa + bw * ca) * S
+        p.glow(gx, gy, 3 + 5 * u, TOILE[4], 0.3 + 0.45 * u)
+        p.circle(gx, gy, 0.8 + 1.3 * u, u > 0.8 ? N.WHITE : TOILE[5])
       }
     }
     if (place) p.place(0, 0)
@@ -16669,6 +16707,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           continue
         }
         amorceDuDessin = e.amorceA === undefined ? -1 : Math.max(0, Math.min(1, (m.t - e.amorceA) / CONF.invasion.larve.explosion.delai))
+        const tirIci = tirDuCracheur(CONF, e)
+        viseeDuDessin = e.viseA === undefined || tirIci === undefined ? -1 : Math.max(0, Math.min(1, 1 - (e.viseA - m.t) / tirIci.charge))
         dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
         // (SES ÉTATS À SA TAILLE — Keko, 23/11 : « quand un ennemi est enflammé, gelé ou sous l'effet de la corrosion, que
         // l'effet s'adapte également à sa taille », comme le crépitement de la balise laser : `ech`, sa taille rapportée à

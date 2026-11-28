@@ -10193,3 +10193,18 @@ la structure, l'orbe crépitante d'énergie au milieu de l'ennemi. Et la taille 
   burst » retirée (ses runes éclatent l'une après l'autre). Tout part au même instant (`decharges`, 0,45 s) : un éclair
   blanc au cœur, une onde d'énergie rouge qui court au bord de la zone en ralentissant (0,2 s), son front clair, un cercle
   de douze runes qui tourne dedans en s'ouvrant, une gerbe d'éclats lancée d'un coup ; puis tout s'éteint ensemble.
+
+### Les tireurs de la Trame : la Vigie et le Bastion (28/11)
+
+Keko : « Propose-moi quelque chose pour ceux qui tirent. On garde les mêmes tons, les mêmes couleurs. Retravaille un peu ça
+et go. » La règle déjà posée : centrés sur une sphère qui devient rouge quand ils tirent.
+
+- Les deux tireurs quittent les raies du vide pour les drones de la Trame (`TRAQUEURS.cracheur`, `.cracheurLourd`) : le
+  même acier, les mêmes coques biseautées à trois faces, les mêmes queues de vertèbres.
+- **La Vigie** (le cracheur) : une coque en losange, sa SPHÈRE sertie au milieu (`sphere`, `peindreUnOrbe`), et devant elle
+  un CANON À DEUX RAILS (`arme: 'canon'`) qui respirent au repos et s'écartent en visant.
+- **Le Bastion** (le lourd) : une coque large, une grosse sphère, TROIS POINTES en éventail, une par crachat (`'triple'`),
+  qui s'allongent en visant.
+- Cyan au repos ; QUAND ILS VISENT (`viseeDuDessin`, posé avant le dessin comme l'amorce du Noyau), la sphère rougit de
+  plus en plus et la charge rouge enfle à chaque bouche (`bouches`, `dessinerLesVisees`), un éclat blanc juste avant le
+  crachat. Le crachat lui-même ne change pas.
