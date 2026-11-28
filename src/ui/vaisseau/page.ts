@@ -10497,9 +10497,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (… le Crochet, le Fendeur, l'Éventreur et le Bélier en faucheurs à mandibules — « on est reparti dans l'insectoïde » :
   // remplacés par les LAMES, voir `LAMES` ; il ne reste ici que la larve)
   const FAUCHEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeFaucheur>> = {
-    // (LA LARVE EXPLOSIVE : une chenille de cinq anneaux, de petites mandibules, des pattes courtes — et sur son dos, son
-    // SAC DE BILE translucide qui luit et bat : c'est lui qui crève)
-    larve: { vue: 1.45, corps: [{ u: -3.4, rx: 1.2, ry: 1.3 }, { u: -2.1, rx: 1.4, ry: 1.8 }, { u: -0.6, rx: 1.5, ry: 2.1 }, { u: 0.9, rx: 1.4, ry: 1.9 }, { u: 2.2, rx: 1.1, ry: 1.4 }], motif: 'anneaux', sac: { u: -1.2, r: 1.7 }, pattes: 4, mandibules: [{ u: 2.9, w: 0.6, long: 1.5, courbe: 0.4, pointe: 0.15, ep: 0.55, dents: 0 }], fentes: [], yeux: [[2.6, -0.6], [2.6, 0.6]], rubans: [], racine: -4 },
   }
   /**
    * LA TRAME — L'IA DES ENNEMIS DU VORTEX, ET SES TRAQUEURS (Keko, 28/11 : « on n'a pas de vrai concept clair des ennemis ;
@@ -10517,11 +10514,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'orbe'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (… LE TRIANGLE RETOURNÉ — Keko, 28/11 : « inverser le sens du triangle du corps du plus petit » : large devant, en pointe derrière)
     petit: { vue: 2, coque: [[2.6, 0], [2.5, 2.1], [0.8, 2.1], [-2.4, 0.9], [-4, 0]], pli: 0.6, joints: [-1], yeux: [[2, 0.7]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
+    // (LE KAMIKAZE, la larve explosive — Keko, 28/11 : « au milieu de l'ennemi, l'orbe crépitante d'énergie ; à peu près la
+    // taille du 3e de mêlée ; et son explosion, plutôt qu'un truc biologique, une zone de décharge électrique rouge » : une
+    // cage de quatre griffes d'acier en étoile, et en son cœur un ORBE qui crépite — cyan au repos, rouge quand il s'amorce)
+    larve: { vue: 1.55, coque: [[3, 0], [1.3, 0.9], [1.7, 2.7], [0, 1.5], [-1.7, 2.7], [-1.3, 0.9], [-3, 0]], pli: -99, joints: [], yeux: [], queues: [[-0.7, 5, 0.75], [0.7, 5, 0.75]], arme: 'orbe', nez: 0 },
     // (… LUI AUSSI, UNE SILHOUETTE ET TROIS FACES — Keko, 28/11 : « fais pareil pour le 3e » : une pointe de flèche, deux ailes
     // en lame rabattues vers l'arrière, une queue en dard)
     // (… DES NACELLES PLUTÔT QUE DES AILETTES — Keko, 28/11 : « plutôt que de petites ailettes sur les côtés, quelque chose d'un
@@ -10814,6 +10815,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const [px, py] = ecran(nez + long, 0)
         N.sparkle(p, px, py, 3, N.WHITE, capteurEnAttaque()[1], 0.6)
       }
+    } else if (f.arme === 'orbe') {
+      // (L'ORBE au cœur de sa cage — voir `peindreUnOrbe`)
+      const [cx, cy] = ecran(0, 0)
+      peindreUnOrbe(p, cx, cy, 1.3 * S, attaque, temps, attaque ? 0.8 : 0.45)
     } else {
       // (LES SCIES — Keko, 28/11 : « je comprends pas trop l'arme du plus gros, je la trouve pas lisible » : la mâchoire en
       // couronne de dents, d'abord ; puis deux SCIES CIRCULAIRES, chacune au bout d'un court bras de vertèbres, de part et
@@ -10851,6 +10856,27 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           N.sparkle(p, cx + Math.cos(an) * rs, cy + Math.sin(an) * rs, 2.5, N.WHITE, capteurEnAttaque()[1], 0.6)
         }
       }
+    }
+  }
+  /** La décharge rouge, ses éclairs (la palette des éclairs du dépôt, en rouge). */
+  const ROUGE_VOLT = N.fit(['#1a0408', '#4a0812', '#8a0c1c', '#d0182a', '#ff3a3a', '#ff8a6a', '#ffd4c0', '#ffffff'], 8)
+  /**
+   * UN ORBE QUI CRÉPITE (le kamikaze — voir `TRAQUEURS.larve`) : une sphère d'énergie, son cœur blanc, son halo, et de petits
+   * arcs qui en jaillissent et changent à chaque instant ; cyan au repos, rouge en attaque ; `k` (0 à 1) son intensité.
+   */
+  function peindreUnOrbe(p: Peintre, cx: number, cy: number, r: number, rouge: boolean, temps: number, k: number): void {
+    const C = rouge ? capteurEnAttaque() : CAPTEUR_AU_REPOS
+    const VOLT_ICI = rouge ? ROUGE_VOLT : COULEURS_VOLT
+    p.glow(cx, cy, r * (2.4 + k), C[1], 0.25 + 0.4 * k)
+    p.circle(cx, cy, r + 0.8, METAL_DE_LA_TRAME[0])
+    p.disc(cx, cy, r, (d) => (d < 0.35 ? C[2] : d < 0.75 ? C[1] : C[0]), 1)
+    const image = Math.floor(temps * 18)
+    const R = new N.Rng((image * 131 + Math.round(cx * 7 + cy)) | 0)
+    const n = 2 + Math.round(3 * k)
+    for (let q = 0; q < n; q++) {
+      const a = R.range(0, Math.PI * 2)
+      const l = r * R.range(0.9, 1.6 + k)
+      crackle(p, zigzag(R, cx + Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7, cx + Math.cos(a) * (r + l), cy + Math.sin(a) * (r + l), 0.4, 0.15), 0.7, VOLT_ICI, 0.4)
     }
   }
   /** Les rubans ou les filaments d'une sorte, peints à l'heure (voir `rubansDuFaucheur`). */
@@ -15410,27 +15436,42 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     ...m.ennemis.flatMap((e) => (e.amorceA === undefined ? [] : [{ id: e.id, x: e.corps.x, y: e.corps.y, cap: e.corps.cap, amorceA: e.amorceA, morte: false }])),
     ...m.larvesMortes.map((l) => ({ ...l, morte: true })),
   ]
-  /** LA POCHE D'UNE LARVE AMORCÉE, par-dessus elle : elle gonfle, luit, et bat en blanc sur la fin (voir `dessinerLesAmorces`). */
+  /**
+   * LE KAMIKAZE AMORCÉ, par-dessus lui : son ORBE enfle, rougit, crépite de plus en plus et bat en blanc sur la fin (Keko,
+   * 28/11 — voir `TRAQUEURS.larve`) ; et LES DÉCHARGES de ceux qui ont explosé (voir `decharges`).
+   */
   function dessinerLesPochesAmorcees(p: Peintre): void {
     const ex = CONF.invasion.larve.explosion
-    let place = false
+    decharges = decharges.filter((d) => t - d.t0 < 0.45)
+    if (decharges.length === 0 && amorcees().length === 0) return
+    p.place(W / 2 - camera.x, centreY() - camera.y)
     for (const e of amorcees()) {
-      if (!place) (p.place(W / 2 - camera.x, centreY() - camera.y), (place = true))
       const u = Math.max(0, Math.min(1, (m.t - e.amorceA) / ex.delai))
       const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
-      const r = CONF.ennemi.rayon * CONF.invasion.larve.taille
-      // (LE CADAVRE : la larve abattue reste là, immobile, sous sa poche qui gonfle)
+      // (LE CADAVRE : abattu, il reste là, immobile, son orbe qui enfle)
       if (e.morte) dessinerUnInsecte(p, e.x, e.y, e.cap, 0, false, false, undefined, 'larve')
-      const px = e.x - Math.cos(e.cap) * r * 0.3
-      const py = e.y - Math.sin(e.cap) * r * 0.3
-      const gonfle = r * (0.45 + 0.4 * u) * (1 + 0.08 * Math.sin(m.t * (14 + 30 * u)))
-      p.circle(px, py, gonfle + 0.8, TOILE[2])
-      p.circle(px, py, gonfle, alerte ? N.WHITE : TOILE[4 + Math.round(u)])
-      p.circle(px - gonfle * 0.3, py - gonfle * 0.3, Math.max(0.6, gonfle * 0.35), alerte ? N.WHITE : TOILE[6])
-      p.glow(px, py, r * (1.4 + 1.2 * u), TOILE[5], 0.3 + 0.35 * u)
+      const r = CONF.ennemi.rayon * CONF.invasion.larve.taille * (0.3 + 0.35 * u) * (1 + 0.08 * Math.sin(m.t * (14 + 30 * u)))
+      peindreUnOrbe(p, e.x, e.y, r, true, m.t, 0.6 + 0.4 * u)
+      if (alerte) p.circle(e.x, e.y, r * 0.6, N.WHITE)
     }
-    if (place) p.place(0, 0)
+    // (LES DÉCHARGES : des éclairs rouges jaillissent du centre jusqu'au bord de la zone, puis s'éteignent en bégayant ; un
+    // anneau qui court jusqu'au bord)
+    for (const d of decharges) {
+      const age = t - d.t0
+      const k = age < 0.08 ? 1 : (1 - age / 0.45) * (Math.floor(age * 50) % 3 === 1 ? 0.5 : 1)
+      const R = new N.Rng((d.g * 7919 + Math.floor(age * 30) * 131) | 0)
+      for (let q = 0; q < 9; q++) {
+        const a = (q / 9) * Math.PI * 2 + R.range(-0.3, 0.3)
+        const l = d.r * R.range(0.6, 1)
+        crackle(p, zigzag(R, d.x, d.y, d.x + Math.cos(a) * l, d.y + Math.sin(a) * l, 0.35, 0.25), k, ROUGE_VOLT, 0.6)
+      }
+      p.ring(d.x, d.y, d.r * Math.min(1, age / 0.15), 1, ROUGE_VOLT[5], 0.8 * (1 - age / 0.45))
+      p.glow(d.x, d.y, d.r * 0.6, ROUGE_VOLT[4], 0.5 * k)
+    }
+    p.place(0, 0)
   }
+  /** Les décharges des kamikazes qui viennent d'exploser : où, leur rayon, depuis quand, leur graine. */
+  let decharges: { x: number; y: number; r: number; t0: number; g: number }[] = []
   function dessinerLesFlaquesAcides(p: Peintre): void {
     if (m.flaquesAcides.length === 0) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
@@ -20104,11 +20145,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('ponte', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         case 'larveExplose': {
-          // (ELLE CRÈVE : l'éclatement organique du dépôt, à la taille de sa zone — un anneau de bile, des caillots, une gerbe
-          // de gouttes, un nuage qui s'étale —, un éclair, son « boum » ; la secousse, plus forte si elle a touché)
-          effets.push({ fx: N.createFx(ECLATEMENT_ORGANIQUE as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), size: ev.rayon / 45, seed: Math.round(ev.x * 7 + ev.y), chair: '#4c2272', sang: ['#1a2a06', '#3a5a0c', '#6a9a14', '#a8d42a', '#e0f870', '#ffffe0'] }), x: ev.x, y: ev.y })
-          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.5 })
-          jouer('explosionMini', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (IL DÉCHARGE — Keko, 28/11 : « plutôt qu'un truc biologique, une zone de décharge électrique rouge » : des éclairs
+          // rouges du centre jusqu'au bord de sa zone, un anneau, un éclair, des étincelles, le son de la foudre ; la secousse,
+          // plus forte si elle a touché — voir `decharges` ; d'abord l'éclatement organique du dépôt)
+          decharges.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 7 + ev.y) })
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.4 })
+          for (let i = 0; i < 14; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vi = R.range(50, 140)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.15, 0.35), i % 3 === 0 ? N.WHITE : ROUGE_VOLT[5], 1, 1.2)
+          }
+          jouer('foudre', { dx: ev.x - v.x, dy: ev.y - v.y })
           secouer(ev.touche ? 3 : 1.5)
           break
         }

@@ -10148,3 +10148,18 @@ d'acier, des foreuses, des dents d'acier. »
 - **Le Foreur : des turbines** (Keko : « pas fan de la forme ; tente autre chose, les côtés sont toujours plats ») : une coque de flèche fine, et sur chaque flanc une TURBINE (`turbines`, `peindreUneTurbine`) — un cylindre de métal ombré comme tel (chaque pixel selon sa place en travers, un reflet en long), cerclé d'anneaux, une entrée d'air qui luit de la couleur des capteurs (cyan, rouge à l'attaque), une tuyère sombre —, tenue par une jambe de force.
 - **Le Foreur : des écailles** (Keko, des turbines : « on dirait des flotteurs » ; des quatre pistes proposées — écailles, bras repliés, rien sur les côtés, ailes épaisses —, « plaques en écailles ») : les turbines retirées ; sur chaque flanc trois plaques d'armure qui se chevauchent (`ecailles`, `peindreLesEcailles`), peintes de l'arrière vers l'avant — chacune son ombre portée sur la suivante, sa face éclairée selon son flanc, un pan plus sombre à son pied, un liseré sur son bord d'attaque, un rivet.
 - **L'Aiguillon retourné** (Keko : « inverser le sens du triangle du corps du plus petit ») : sa coque est large devant, sous les mandibules, et finit en pointe derrière.
+
+### Le kamikaze de la Trame : un orbe qui crépite, une décharge rouge (28/11)
+
+Keko : « Pour le kamikaze, son explosion, plutôt qu'un truc biologique, une zone de décharge électrique rouge. Au niveau de
+la structure, l'orbe crépitante d'énergie au milieu de l'ennemi. Et la taille à peu près du 3e de mêlée. »
+
+- `TRAQUEURS.larve` (la chenille à sac retirée) : une cage de quatre griffes d'acier en étoile, deux queues de vertèbres, et
+  au cœur un ORBE qui crépite (`peindreUnOrbe`) — une sphère d'énergie, son cœur blanc, son halo, de petits arcs qui en
+  jaillissent et changent à chaque instant ; cyan au repos, rouge à l'approche. Dessiné à 1,55 fois sa taille (1,8) : la
+  taille du Foreur.
+- Amorcé (ou son cadavre), son orbe enfle, rougit, crépite de plus en plus et bat en blanc sur la fin
+  (`dessinerLesPochesAmorcees`) ; le télégraphe rouge reste.
+- L'explosion : des éclairs rouges du centre jusqu'au bord de sa zone qui s'éteignent en bégayant, un anneau qui court au
+  bord, un éclair, des étincelles, le son de la foudre (`decharges`, `ROUGE_VOLT` — la palette des éclairs du dépôt, en
+  rouge). Vu en capture, de l'approche à la décharge.
