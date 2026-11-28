@@ -10487,7 +10487,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // bile, des anneaux d'os, des chevrons —, des ÉPINES d'os sur les flancs ; et la larve explosive, une chenille à SAC DE
   // BILE sur le dos — Keko : « un côté Baneling de StarCraft » — et ses PATTES courtes)
   type Segment = { u: number; rx: number; ry: number }
-  type FormeDeFaucheur = { vue: number; corps: Segment[]; motif?: 'taches' | 'anneaux' | 'chevrons'; epines?: [number, number, number][]; sac?: { u: number; r: number }; pattes?: number; mandibules: Mandibule[]; fentes: { u: number; v: number; l: number }[]; yeux: [number, number][]; rubans: [number, number][]; racine: number }
+  type FormeDeFaucheur = { vue: number; corps: Segment[]; motif?: 'taches' | 'anneaux' | 'chevrons'; epines?: [number, number, number, boolean?][]; crete?: [number, number][]; sac?: { u: number; r: number }; pattes?: number; mandibules: Mandibule[]; fentes: { u: number; v: number; l: number }[]; yeux: [number, number][]; rubans: [number, number][]; racine: number }
   const FAUCHEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeFaucheur>> = {
     // (LE CROCHET, le petit : un corps rond, tacheté de bile)
     petit: { vue: 1.7, corps: [{ u: -1.6, rx: 2.8, ry: 2.1 }], motif: 'taches', mandibules: [{ u: 0.6, w: 1.2, long: 3.4, courbe: 1.3, pointe: 0.35, ep: 0.95, dents: 1 }], fentes: [], yeux: [[0.6, -0.7], [0.6, 0.7]], rubans: [[-1.1, 5], [1.1, 5]], racine: -4.2 },
@@ -10497,13 +10497,40 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // des mandibules à deux dents et deux crochets qui s'écartent vers le dehors)
     eventreur: { vue: 1.6, corps: [{ u: -3, rx: 2.4, ry: 2.1 }, { u: -0.8, rx: 2.3, ry: 3 }], motif: 'chevrons', epines: [[-0.2, 2.8, 1.6], [-1.4, 2.8, 1.8], [-3, 2, 1.4]], mandibules: [{ u: 0.9, w: 1.9, long: 4.6, courbe: 2, pointe: 0.45, ep: 1.25, dents: 2 }, { u: 0.6, w: 2.6, long: 2.2, courbe: 0.4, pointe: 3.6, ep: 0.8, dents: 0 }], fentes: [{ u: -0.8, v: 0, l: 2 }], yeux: [[1, -1.2], [1, 1.2], [1.5, -0.5], [1.5, 0.5]], rubans: [[-1.4, 5], [0, 6], [1.4, 5]], racine: -5.2 },
     // (LE BÉLIER, le gros : ses mandibules ne bougent pas — Keko les adore)
-    cuirassier: { vue: 2, corps: [{ u: -2, rx: 3.4, ry: 3 }], mandibules: [{ u: 0.8, w: 2.2, long: 5.2, courbe: 2.2, pointe: 0.5, ep: 1.4, dents: 3 }, { u: 1.2, w: 0.9, long: 2.6, courbe: 0.7, pointe: 0.25, ep: 0.7, dents: 0 }, { u: -0.4, w: 3, long: 2.4, courbe: 1.2, pointe: 3.4, ep: 0.8, dents: 0 }], fentes: [{ u: -2.4, v: -1.3, l: 2 }, { u: -2.1, v: 0, l: 2.4 }, { u: -2.4, v: 1.3, l: 2 }], yeux: [[0.8, -1.1], [0.8, 1.1], [1.3, 0]], rubans: [[-2, 4.5], [-0.7, 5.5], [0.7, 5.5], [2, 4.5]], racine: -5 },
+    cuirassier: { vue: 2, corps: [{ u: -2, rx: 3.4, ry: 3 }], epines: [[-0.6, 2.9, 2.6, true], [-2.2, 3.1, 2.8, true], [-3.8, 2.4, 2.2, false]], crete: [[-0.6, 1.5], [-1.9, 1.7], [-3.2, 1.5], [-4.3, 1.1]], mandibules: [{ u: 0.8, w: 2.2, long: 5.2, courbe: 2.2, pointe: 0.5, ep: 1.4, dents: 3 }, { u: 1.2, w: 0.9, long: 2.6, courbe: 0.7, pointe: 0.25, ep: 0.7, dents: 0 }, { u: -0.4, w: 3, long: 2.4, courbe: 1.2, pointe: 3.4, ep: 0.8, dents: 0 }], fentes: [{ u: -2.4, v: -1.3, l: 2 }, { u: -2.1, v: 0, l: 2.4 }, { u: -2.4, v: 1.3, l: 2 }], yeux: [[0.8, -1.1], [0.8, 1.1], [1.3, 0]], rubans: [[-2, 4.5], [-0.7, 5.5], [0.7, 5.5], [2, 4.5]], racine: -5 },
     // (LA LARVE EXPLOSIVE : une chenille de cinq anneaux, de petites mandibules, des pattes courtes — et sur son dos, son
     // SAC DE BILE translucide qui luit et bat : c'est lui qui crève)
     larve: { vue: 1.45, corps: [{ u: -3.4, rx: 1.2, ry: 1.3 }, { u: -2.1, rx: 1.4, ry: 1.8 }, { u: -0.6, rx: 1.5, ry: 2.1 }, { u: 0.9, rx: 1.4, ry: 1.9 }, { u: 2.2, rx: 1.1, ry: 1.4 }], motif: 'anneaux', sac: { u: -1.2, r: 1.7 }, pattes: 4, mandibules: [{ u: 2.9, w: 0.6, long: 1.5, courbe: 0.4, pointe: 0.15, ep: 0.55, dents: 0 }], fentes: [], yeux: [[2.6, -0.6], [2.6, 0.6]], rubans: [], racine: -4 },
   }
   /** Ce qu'une sorte est dessinée plus grande que dans la règle (voir `FAUCHEURS`). */
   const vueDe = (sorte?: SorteDInsecte): number => FAUCHEURS[sorte ?? 'petit']?.vue ?? 1
+  /** La rampe d'os, plus fine que celle des raies : six tons, de l'ombre au reflet (voir `peindreUnOs`). */
+  const OS_EN_RELIEF = ['#2a2016', '#4a3c2a', '#76664a', '#a8987a', '#cfc3a4', '#f4eedc'].map((c) => N.hex(c))
+  /**
+   * UN OS EN RELIEF (Keko, 28/11 : « retravailler la texture des mandibules pour qu'elles soient moins flat ») : une suite de
+   * centres `pts` (à l'écran) et leurs rayons `rs` ; `passe` 0, le cerne d'encre ; 1, l'os — chaque disque OMBRÉ COMME UN
+   * CYLINDRE, clair du côté de la lumière, sombre de l'autre, un reflet net sur l'arête ; des ANNEAUX DE CROISSANCE plus
+   * sombres tous les `anneaux` pas ; la pointe pâle.
+   */
+  function peindreUnOs(p: Peintre, pts: [number, number][], rs: number[], passe: 0 | 1, blanchi: boolean, anneaux = 0): void {
+    const lum = Math.atan2(LUMIERE_DU_VOL.y, LUMIERE_DU_VOL.x)
+    const n = pts.length
+    pts.forEach(([px, py], q) => {
+      const r = rs[q]
+      if (passe === 0) return p.circle(px, py, r + 0.7, MANTEAU_DES_RAIES[0])
+      if (blanchi) return p.circle(px, py, r, N.WHITE)
+      const bague = anneaux > 0 && q > 1 && q < n - 2 && q % anneaux === 0
+      if (r < 0.9) return p.circle(px, py, Math.max(0.5, r), q > n * 0.85 ? OS_EN_RELIEF[5] : OS_EN_RELIEF[bague ? 2 : 3])
+      p.disc(px, py, r, (d, ang) => {
+        const face = Math.cos(ang - lum)
+        if (bague) return OS_EN_RELIEF[face > 0.3 ? 2 : 1]
+        if (face > 0.55 && d > 0.25 && d < 0.75) return OS_EN_RELIEF[5]
+        if (q > n * 0.85) return OS_EN_RELIEF[face > -0.2 ? 4 : 3]
+        if (d > 0.72) return OS_EN_RELIEF[face > 0.2 ? 3 : 1]
+        return OS_EN_RELIEF[face > 0.25 ? 4 : face > -0.35 ? 3 : 2]
+      }, 1)
+    })
+  }
   function peindreUnFaucheur(p: Peintre, x: number, y: number, cap: number, f: FormeDeFaucheur, S: number, temps: number, ouvre: number, blanchi: boolean): void {
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
@@ -10537,16 +10564,37 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.px(Math.round(a1), Math.round(b1), OS_DES_RAIES[2])
         }
       }
-    // LES ÉPINES d'os sur les flancs, pointées vers l'arrière
-    if (f.epines && !blanchi)
-      for (const [u, w, l] of f.epines)
-        for (const sg of [-1, 1]) {
-          const [a0, b0] = ecran(u, sg * w)
-          const [a1, b1] = ecran(u - l * 0.7, sg * (w + l * 0.7))
-          p.line(a0, b0, a1, b1, OS_DES_RAIES[1])
-          p.line(a0 + 0.5, b0, a1, b1, OS_DES_RAIES[2])
-          p.px(Math.round(a1), Math.round(b1), OS_DES_RAIES[3])
+    // LES ÉPINES d'os sur les flancs, pointées vers l'arrière, un peu courbes, en relief ; FOURCHUES, un éperon part de
+    // leur milieu (Keko, 28/11 : « l'abdomen du plus gros, des épines d'os, un peu comme les autres, mais encore plus
+    // travaillées »)
+    const epine = (u: number, w: number, l: number, sg: number): [number, number][] => {
+      const n = Math.max(4, Math.round(l * S))
+      const pts: [number, number][] = []
+      for (let q = 0; q <= n; q++) {
+        const fr = q / n
+        pts.push(ecran(u - l * 0.75 * fr - 0.25 * l * fr * fr, sg * (w + l * 0.65 * fr - 0.15 * l * fr * fr)))
+      }
+      return pts
+    }
+    const lesEpines: { pts: [number, number][]; rs: number[] }[] = []
+    for (const [u, w, l, fourche] of f.epines ?? [])
+      for (const sg of [-1, 1]) {
+        const pts = epine(u, w, l, sg)
+        lesEpines.push({ pts, rs: pts.map((_, q) => Math.max(0.5, (0.42 * (1 - q / pts.length) + 0.06) * S)) })
+        if (fourche) {
+          const m0 = Math.floor(pts.length * 0.45)
+          const ux = (m0 / pts.length) * l
+          const ep = epine(u - ux * 0.75, w + ux * 0.6, l * 0.5, sg)
+          // (l'éperon part vers le dehors : on le tourne de 35° autour de sa base)
+          const [bx, by] = ep[0]
+          const an = sg * 0.6
+          const c = Math.cos(an)
+          const s2 = Math.sin(an)
+          const eperon = ep.map(([a, b]): [number, number] => [bx + (a - bx) * c - (b - by) * s2, by + (a - bx) * s2 + (b - by) * c])
+          lesEpines.push({ pts: eperon, rs: eperon.map((_, q) => Math.max(0.5, (0.28 * (1 - q / eperon.length) + 0.05) * S)) })
         }
+      }
+    for (const passe of [0, 1] as const) for (const e of lesEpines) peindreUnOs(p, e.pts, e.rs, passe, blanchi)
     // LE CORPS de chair, ses SEGMENTS peints au pixel comme la chair des raies : bombés, cernés, cousus l'un à l'autre, un
     // liseré du côté de la lumière ; et son MOTIF
     const ln = Math.hypot(L.x, L.y, L.z)
@@ -10589,6 +10637,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const t2 = Math.round(1.5 + Math.max(0, (lum - 0.2) / 0.8) * 5.6 + trame * 0.9)
       return MANTEAU_DES_RAIES[Math.max(1, Math.min(7, t2))]
     })
+    // LA CRÊTE : des épines d'os plantées sur le dos, couchées vers l'arrière, en relief
+    if (f.crete) {
+      const cretes = f.crete.map(([u, l]) => {
+        const n = Math.max(4, Math.round(l * S))
+        const pts: [number, number][] = []
+        for (let q = 0; q <= n; q++) pts.push(ecran(u - l * (q / n), 0.12 * l * Math.sin((q / n) * Math.PI)))
+        return { pts, rs: pts.map((_, q) => Math.max(0.5, (0.5 * (1 - q / pts.length) + 0.06) * S)) }
+      })
+      for (const passe of [0, 1] as const) for (const c of cretes) peindreUnOs(p, c.pts, c.rs, passe, blanchi, 3)
+    }
     // LE SAC DE BILE de la larve, sur son dos : translucide, plus clair au cœur, un reflet ; il bat
     if (f.sac) {
       const [sx, sy] = ecran(f.sac.u, 0)
@@ -10619,7 +10677,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.glow((a0 + a1) / 2, (b0 + b1) / 2, (1 + fe.l * 0.6) * S, BILE[1], 0.18 + 0.1 * Math.sin(temps * 5 + k))
       })
     // LES MANDIBULES : deux par paire, cernées, éclairées du côté de la lumière ; elles s'ouvrent quand il mord
-    const lumiereA = Math.atan2(L.y, L.x)
     const peindreMandibule = (md: Mandibule, sg: number, passe: 0 | 1): void => {
       const o = 0.5 * ouvre * md.long
       // (une courbe : de sa base sur le flanc, renflée vers le dehors, jusqu'à sa pointe qui se referme vers le milieu)
@@ -10627,21 +10684,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const p1: [number, number] = [md.u + md.long * 0.55, sg * (md.w + md.courbe + o * 0.6)]
       const p2: [number, number] = [md.u + md.long, sg * (md.pointe + o)]
       const n = Math.max(6, Math.round(md.long * S * 1.2))
+      const pts: [number, number][] = []
+      const rs: number[] = []
       for (let q = 0; q <= n; q++) {
         const fr = q / n
         const k = 1 - fr
-        const u = k * k * p0[0] + 2 * k * fr * p1[0] + fr * fr * p2[0]
-        const v = k * k * p0[1] + 2 * k * fr * p1[1] + fr * fr * p2[1]
-        const ep = md.ep * (1 - 0.8 * fr)
-        const [px, py] = ecran(u, v)
-        if (passe === 0) p.circle(px, py, (ep / 2) * S + 0.7, MANTEAU_DES_RAIES[0])
-        else {
-          // (le côté tourné vers la lumière, clair ; la pointe, pâle)
-          const tg = Math.atan2(2 * k * (p1[1] - p0[1]) + 2 * fr * (p2[1] - p1[1]), 2 * k * (p1[0] - p0[0]) + 2 * fr * (p2[0] - p1[0]))
-          const face = Math.cos(cap + tg + sg * Math.PI / 2 - lumiereA)
-          p.circle(px, py, (ep / 2) * S, blanchi ? N.WHITE : fr > 0.85 ? OS_DES_RAIES[3] : OS_DES_RAIES[face > 0.2 ? 3 : face > -0.4 ? 2 : 1])
-        }
+        pts.push(ecran(k * k * p0[0] + 2 * k * fr * p1[0] + fr * fr * p2[0], k * k * p0[1] + 2 * k * fr * p1[1] + fr * fr * p2[1]))
+        rs.push(((md.ep * (1 - 0.8 * fr)) / 2) * S)
       }
+      peindreUnOs(p, pts, rs, passe, blanchi, Math.max(3, Math.round(n / 4)))
       // (les dents, sur le bord intérieur)
       if (passe === 1 && !blanchi)
         for (let d = 0; d < md.dents; d++) {
@@ -10651,7 +10702,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const v = k * k * p0[1] + 2 * k * fr * p1[1] + fr * fr * p2[1]
           const [a0, b0] = ecran(u, v)
           const [a1, b1] = ecran(u + 0.3, v - sg * (md.ep * 0.5 + 0.6))
-          p.line(a0, b0, a1, b1, OS_DES_RAIES[3])
+          p.line(a0, b0, a1, b1, OS_EN_RELIEF[4])
+          p.px(Math.round(a1), Math.round(b1), OS_EN_RELIEF[5])
         }
     }
     for (const passe of [0, 1] as const) for (const md of f.mandibules) for (const sg of [-1, 1]) peindreMandibule(md, sg, passe)

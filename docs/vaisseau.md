@@ -10074,3 +10074,9 @@ taille du 2e ou du 3e de mêlée, avec une texture de larve, des segments comme 
 - **La larve explosive en chenille** : taille 1,35 → 1,8 dans la règle (dessinée à 1,45) ; cinq anneaux cerclés d'os, de
   petites mandibules, quatre paires de pattes courtes qui s'agitent, et sur son dos son SAC DE BILE translucide, qui luit
   et bat — le Baneling. Elle quitte les raies.
+- **Les os en relief, le Bélier épineux** (Keko, 28/11 : « l'abdomen du plus gros, des épines d'os, un peu comme les
+  autres mais encore plus travaillées ; et la texture des mandibules, moins flat ») : `peindreUnOs` — chaque disque d'un os
+  ombré comme un cylindre (clair côté lumière, sombre de l'autre, un reflet net sur l'arête), des anneaux de croissance plus
+  sombres, la pointe pâle, sur une rampe d'os de six tons (`OS_EN_RELIEF`) ; les mandibules et les épines de tous les
+  faucheurs y passent. Le Bélier gagne trois épines courbes par flanc — les deux premières FOURCHUES, un éperon part de leur
+  milieu vers le dehors — et une CRÊTE de quatre épines couchées sur le dos (`crete`). Ses mandibules gardent leur forme.
