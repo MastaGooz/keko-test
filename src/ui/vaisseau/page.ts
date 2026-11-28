@@ -10773,12 +10773,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     } else {
       // (LA MÂCHOIRE : deux arcs d'acier en couronne, hérissés de dents vers l'intérieur, qui broient en attaque)
       // (au repos, elle mâche à vide, lentement — voir les mandibules)
-      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 10) : 0.3 + 0.14 * Math.sin(temps * 1.8)
+      // (… plus ample — Keko, 28/11 : « je vois pas l'arme du gros bouger » : ses mâchoires s'écartaient d'un tiers de pixel)
+      const o = attaque ? 0.5 + 0.5 * Math.sin(temps * 10) : 0.35 + 0.3 * Math.sin(temps * 2)
       for (const sg of [-1, 1]) {
         const pts: [number, number][] = []
         for (let q = 0; q <= 8; q++) {
           const a = (q / 8) * (Math.PI * 0.85)
-          pts.push([nez + Math.sin(a) * 2.2, sg * (Math.cos(a) * 2.4 + 0.15 + o * 0.6)])
+          pts.push([nez + Math.sin(a) * 2.2, sg * (Math.cos(a) * 2.4 + 0.15 + o * 1.4)])
         }
         for (let q = 0; q < pts.length - 1; q++) tige(pts[q], pts[q + 1], 0.9, q % 2 === 0 ? 4 : 5)
         // (les dents)
