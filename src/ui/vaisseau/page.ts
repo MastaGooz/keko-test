@@ -10747,7 +10747,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     } else if (f.arme === 'foreuse') {
       // (un cône d'acier à rainures en spirale, qui tourne — vite en attaque)
-      const tour = temps * (attaque ? 14 : 3)
+      // (… plus vite — Keko, 28/11 : « accélérer l'animation de la foreuse » : 8 au repos au lieu de 3, 28 en attaque au lieu de 14)
+      const tour = temps * (attaque ? 28 : 8)
       // (… plus courte et plus large — Keko, 28/11 : « la foreuse du 3e moins longue mais plus large »)
       const long = 2.5
       const n = Math.max(6, Math.round(long * S * 1.3))

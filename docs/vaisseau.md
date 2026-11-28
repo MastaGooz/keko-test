@@ -10135,3 +10135,4 @@ d'acier, des foreuses, des dents d'acier. »
 - **Une autre silhouette pour le Broyeur** (Keko : « on peut changer la forme globale du plus gros ? un peu basique, mais les trois facettes c'est cool ») : des épaules en pointe vers l'avant, un aileron sur chaque flanc, deux nacelles à l'arrière autour d'une échancrure ; ses trois faces restent.
 - **Le Foreur aussi** (Keko : « fais pareil pour le 3e ») : une pointe de flèche, deux ailes en lame rabattues vers l'arrière, une queue en dard ; deux arêtes à ±0,95, trois faces.
 - **Sa foreuse, plus courte et plus large** (Keko : « moins longue mais plus large ») : 2,5 de long au lieu de 3,6, un rayon de pied de 1,7 au lieu de 1,15.
+- **Sa foreuse tourne plus vite** (Keko : « accélérer l'animation de la foreuse ») : ses rainures défilent à 8 au repos (3 avant), à 28 en attaque (14 avant).
