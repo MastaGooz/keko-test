@@ -10274,3 +10274,11 @@ elle éclate en plusieurs boules. »
   (`peindreUnCanonRond`) : un cylindre court et large, peint pixel par pixel sous sa normale de cylindre (bombé, un reflet
   le long du dos), deux bagues en relief, et SA BOUCHE en grande ellipse vue de trois quarts — la lèvre claire du côté de
   la lumière, un trou noir qui rougit du fond quand il vise. Il recule un peu en visant.
+- **La bombe n'éclate qu'à l'approche du joueur** (Keko : « que le projectile ne se transforme et explose en plusieurs
+  projectiles que quand il est à une certaine distance du joueur ; la boule rouge reste solidaire, et quand elle arrive à
+  une certaine distance du joueur, c'est là qu'elle explose ») : plus de distance fixée au tir ; elle file entière et
+  éclate arrivée à 50 du vaisseau (`eclat.pres`) ; elle se fend dans ses 35 derniers ; jamais arrivée (4 s), elle
+  s'éteint sans éclater. Vérifié en capture : la couronne naît autour du vaisseau.
+- **Le Noyau, zone doublée et amorce plus tôt** (Keko : « les kamikazes sont complètement inefficaces, ils ne s'activent
+  que très près du joueur ; doubler leur zone d'effet et qu'ils s'activent plus tôt ») : zone 42 → 84, amorce à 22 → 55
+  du vaisseau (`invasion.larve.explosion`). Vérifié en capture.
