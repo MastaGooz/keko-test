@@ -10317,3 +10317,6 @@ Keko : « Tu peux t'assurer que les projectiles des ennemis et les charges des e
   120, un éclat 90, la bombe 180 ; la bombe du mortier y éclate en couronne. *Chiffre de moi.*
 - La charge du colosse et du cuirassier : toute roche sur sa course éclate, géantes comprises (inchangé).
 - Vérifié (`jeu.verif.ts`) : le crachat, la bombe, la charge.
+- **Et l'explosion du kamikaze** (Keko : « que les projectiles et les kamikazes endommagent les astéroïdes, et les charges
+  aussi ») : une roche dans sa zone perd ce que vaut sa morsure (4 × 60 = 240), vivant ou cadavre (`soufflerLesInsectes`).
+  Vérifié.

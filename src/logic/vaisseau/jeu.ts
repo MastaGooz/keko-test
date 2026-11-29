@@ -3824,13 +3824,18 @@ function ebranler(c: ConfigVaisseau, m: Monde, e: Ennemi, quantite: number, ev: 
   ev.push({ type: 'fige', id: e.id, x: e.corps.x, y: e.corps.y, sorte: 'etourdi' })
   ev.push({ type: 'stagger', id: e.id, x: e.corps.x, y: e.corps.y })
 }
-/** L'EXPLOSION D'UNE LARVE BLESSE LES INSECTES DE SA ZONE (voir `invasion.larve`) — pas elle-même (`sauf`), pas une roche. */
+/**
+ * L'EXPLOSION D'UNE LARVE BLESSE LES INSECTES DE SA ZONE (voir `invasion.larve`) — pas elle-même (`sauf`) — ET LES ROCHES
+ * (Keko, 29/11 : « que les projectiles et les kamikazes endommagent les astéroïdes » : une roche y perd ce que vaut sa
+ * morsure, comme sous un tir ennemi — voir `derive.tirEnnemi`).
+ */
 function soufflerLesInsectes(c: ConfigVaisseau, m: Monde, x: number, y: number, ev: Evenement[], sauf?: Ennemi): void {
   const ex = c.invasion.larve.explosion
   const degats = c.ennemi.pv * ex.auxInsectes
+  const auxRoches = c.invasion.morsure * c.invasion.larve.morsure * c.derive.tirEnnemi
   for (const o of [...m.ennemis]) {
-    if (o === sauf || o.asteroide !== undefined || Math.hypot(o.corps.x - x, o.corps.y - y) > ex.rayon + rayonDe(c, o)) continue
-    o.pv -= degats
+    if (o === sauf || Math.hypot(o.corps.x - x, o.corps.y - y) > ex.rayon + (o.asteroide !== undefined ? o.asteroide.rayon : rayonDe(c, o))) continue
+    o.pv -= o.asteroide !== undefined ? auxRoches : degats
     ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
     if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
   }
