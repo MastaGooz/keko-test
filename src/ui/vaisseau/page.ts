@@ -10751,6 +10751,36 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const imagesDesCoques = new Map<string, ImageGardee>()
   /** La coque entière, miroir compris, dans ses unités. */
   const coqueDe = (f: FormeDeTraqueur): [number, number][] => [...f.coque, ...f.coque.slice(1, -1).reverse().map(([u, v]): [number, number] => [u, -v])]
+  /** La coque d'une forme, à sa taille, dans la pose `q` sur `poses` : peinte une fois, gardée sous `cle`. */
+  function coqueGardee(cle: string, f: FormeDeTraqueur, S: number, q: number, poses: number): ImageGardee {
+    let im = imagesDesCoques.get(cle)
+    if (im === undefined) {
+      const rmax = Math.max(...f.coque.map(([u, w]) => Math.hypot(u, w)))
+      im = imageDe(Math.ceil(2 * rmax * S) + 4, (p2, c) => peindreUneCoque(p2, c, c, (q / poses) * Math.PI * 2, f, S, false))
+      imagesDesCoques.set(cle, im)
+    }
+    return im
+  }
+  /**
+   * LES COQUES DU LÉVIATHAN, PEINTES D'AVANCE (Keko, 30/11 : « des drops de FPS, le boss attaque un peu les performances ») :
+   * MESURÉ, ses huit tailles de segment en 96 poses font 768 coques peintes au pixel, 8 à 9 ms chacune — plus de six secondes
+   * de peinture dans sa première demi-minute, à mesure qu'il tournait vers des poses neuves. Elles se peignent maintenant
+   * pendant le vol, `budget` millisecondes par image au plus, bien avant qu'il arrive (une minute environ) ; ce qui manque
+   * encore à son arrivée se peint comme avant, à la demande. Les clés sont celles de `dessinerUnTraqueur`.
+   */
+  let coquesDuLeviathanAPeindre: (() => void)[] | null = null
+  function peindreDAvanceLeLeviathan(budget: number): void {
+    if (coquesDuLeviathanAPeindre === null) {
+      const S_ = CONF.invasion.serpent
+      const tailles = new Set<number>()
+      for (let k = 1; k <= S_.anneaux; k++) tailles.add(Math.round(2 * (S_.tailleAnneau + ((S_.tailleQueue - S_.tailleAnneau) * (k - 1)) / Math.max(1, S_.anneaux - 1))) / 2)
+      const formes: [FormeDeTraqueur, number, string][] = [[TETE_DU_SERPENT, S_.tailleTete * TETE_DU_SERPENT.vue, 't'], ...[...tailles].map((ta): [FormeDeTraqueur, number, string] => [TRAQUEURS.serpent!, ta * TRAQUEURS.serpent!.vue, ''])]
+      coquesDuLeviathanAPeindre = []
+      for (let q = 0; q < 96; q++) for (const [f, S, t_] of formes) coquesDuLeviathanAPeindre.push(() => coqueGardee(`serpent:${t_}${Math.round(S * 20)}:${q}`, f, S, q, 96))
+    }
+    const t0 = performance.now()
+    while (coquesDuLeviathanAPeindre.length > 0 && performance.now() - t0 < budget) coquesDuLeviathanAPeindre.pop()!()
+  }
   const dansLePolygone = (pts: [number, number][], u: number, v: number): boolean => {
     let dedans = false
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -10841,12 +10871,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const q = ((Math.round((cap / (Math.PI * 2)) * poses) % poses) + poses) % poses
       // (… par forme et par taille aussi : les anneaux du Léviathan ont chacun la leur)
       const cle = `${sorte ?? 'petit'}:${f === TETE_DU_SERPENT ? 't' : ''}${Math.round(S * 20)}:${q}`
-      let im = imagesDesCoques.get(cle)
-      if (im === undefined) {
-        const rmax = Math.max(...f.coque.map(([u, w]) => Math.hypot(u, w)))
-        im = imageDe(Math.ceil(2 * rmax * S) + 4, (p2, c) => peindreUneCoque(p2, c, c, (q / poses) * Math.PI * 2, f, S, false))
-        imagesDesCoques.set(cle, im)
-      }
+      const im = coqueGardee(cle, f, S, q, poses)
       const teinte = ronge ? rongee(im) : im
       poserLImage(p, gele ? gelee(teinte) : teinte, x, y)
     }
@@ -17788,6 +17813,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (e.pv < ro.pvMax) dessinerUneJauge(p, sx, sy + ro.rayon + 4, Math.round(ro.rayon * 1.6), e.pv / ro.pvMax, GRIS_DE_ROCHE[0], GRIS_DE_ROCHE[1], false)
           continue
         }
+        // (UN SEGMENT DU LÉVIATHAN HORS DE L'ÉCRAN ne se dessine pas — Keko, 30/11, les FPS : il fait six cents de long, et
+        // ses seize segments se peignaient tous, à chaque image, coque, sphère et capteurs ; la tête et ses mâchoires tiennent
+        // dans 70)
+        if (e.segment !== undefined) {
+          const marge = rayonDe(CONF, e) * 2 + 30
+          if (sx < -marge || sx > W + marge || sy < -marge || sy > H + marge) continue
+        }
         chargeDuDessin = e.attaque !== undefined
         amorceDuDessin = e.amorceA === undefined ? -1 : Math.max(0, Math.min(1, (m.t - e.amorceA) / CONF.invasion.larve.explosion.delai))
         const tirIci = tirDuCracheur(CONF, e)
@@ -22728,6 +22760,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesTelegraphesDuSpectre(p)
     dessinerLEvenementAuSol(p)
     dessinerLaCibleDuSerpent(p)
+    if (CONF.invasion.active && m.phase === 'vol') peindreDAvanceLeLeviathan(2)
     dessinerLesMines(p)
     dessinerLesOmbresDesHypercubes(p)
     dessinerLesDesAuSol(p)
