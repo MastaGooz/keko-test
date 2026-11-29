@@ -10208,3 +10208,5 @@ et go. » La règle déjà posée : centrés sur une sphère qui devient rouge q
 - Cyan au repos ; QUAND ILS VISENT (`viseeDuDessin`, posé avant le dessin comme l'amorce du Noyau), la sphère rougit de
   plus en plus et la charge rouge enfle à chaque bouche (`bouches`, `dessinerLesVisees`), un éclat blanc juste avant le
   crachat. Le crachat lui-même ne change pas.
+- **Sans crépitement** (Keko, 29/11 : « enlève le crépitement jaune sur les boules des tireurs ») : leurs sphères ne lancent
+  plus d'arcs (`peindreUnOrbe`, `crepite`) ; le Noyau garde les siens.

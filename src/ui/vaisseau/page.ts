@@ -10603,7 +10603,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // SA SPHÈRE (les tireurs) : cyan au repos ; rouge, et de plus en plus vive, quand il vise
     if (f.sphere) {
       const [cx, cy] = ecran(f.sphere[0], 0)
-      peindreUnOrbe(p, cx, cy, f.sphere[1] * S, attaque, temps, attaque ? 0.5 + 0.5 * viseeDuDessin : 0.3)
+      // (sans crépitement — Keko, 29/11 : « enlève le crépitement jaune sur les boules des tireurs »)
+      peindreUnOrbe(p, cx, cy, f.sphere[1] * S, attaque, temps, attaque ? 0.5 + 0.5 * viseeDuDessin : 0.3, false)
     }
     // SES CAPTEURS : cyan au repos, rouges à l'attaque ; ils battent
     const C = attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS
@@ -10970,9 +10971,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const ROUGE_VOLT = N.fit(['#1a0408', '#4a0812', '#8a0c1c', '#d0182a', '#ff3a3a', '#ff8a6a', '#ffd4c0', '#ffffff'], 8)
   /**
    * UN ORBE QUI CRÉPITE (le kamikaze — voir `TRAQUEURS.larve`) : une sphère d'énergie, son cœur blanc, son halo, et de petits
-   * arcs qui en jaillissent et changent à chaque instant ; cyan au repos, rouge en attaque ; `k` (0 à 1) son intensité.
+   * arcs qui en jaillissent et changent à chaque instant ; cyan au repos, rouge en attaque ; `k` (0 à 1) son intensité ;
+   * `crepite` faux, sans les arcs (les sphères des tireurs).
    */
-  function peindreUnOrbe(p: Peintre, cx: number, cy: number, r: number, rouge: boolean, temps: number, k: number): void {
+  function peindreUnOrbe(p: Peintre, cx: number, cy: number, r: number, rouge: boolean, temps: number, k: number, crepite = true): void {
     // (… UN CRÉPITEMENT DISCRET — Keko, 28/11 : « je veux pas que le crépitement soit aussi visible » : une douille d'acier
     // sombre autour de l'orbe, un halo bien plus faible, et un seul petit arc de temps en temps, court, qui reste sur lui)
     const C = rouge ? capteurEnAttaque() : CAPTEUR_AU_REPOS
@@ -10983,7 +10985,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.disc(cx, cy, r, (d) => (d < 0.35 ? C[2] : d < 0.75 ? C[1] : C[0]), 1)
     const image = Math.floor(temps * 12)
     const R = new N.Rng((image * 131 + Math.round(cx * 7 + cy)) | 0)
-    if (R.next() < 0.3 + 0.5 * k) {
+    if (crepite && R.next() < 0.3 + 0.5 * k) {
       const a = R.range(0, Math.PI * 2)
       crackle(p, zigzag(R, cx + Math.cos(a) * r * 0.2, cy + Math.sin(a) * r * 0.2, cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95, 0.4, 0.1), 0.45, VOLT_ICI, 0.2)
     }
