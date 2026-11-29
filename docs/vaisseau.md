@@ -10389,3 +10389,10 @@ On peut pas optimiser un peu tout ça ? En armes, le laser, le railgun et l'esco
   pas apparaître avant au moins le niveau 30 ») : le colosse au niveau 30 (20), puis tous les 10 ; les paliers repoussés
   d'environ moitié — le kamikaze 5 → 12, celui à pinces 5 → 14, la Vigie 7 → 15, le Foreur 12 → 20, le Bastion 15 → 23,
   le Broyeur 19 → 27, le Mortier 23 → 30 (dès le niveau → pleine au niveau). Avant le niveau 5, rien que des petits.
+- **Par paliers de dix niveaux, qui s'ajoutent** (Keko : « changer le pool d'ennemis tous les 10 niveaux plutôt » ; des
+  trois façons proposées — s'ajoutent, remplacés, mélange —, « ils s'ajoutent ») : chaque palier fait entrer ses sortes
+  d'un coup, à leur part pleine (`plein` = `niveau`), les anciennes restent :
+  - niveaux 1 à 9 : les petits, le kamikaze, celui à pinces ;
+  - 10 à 19 : + la Vigie, le Foreur ;
+  - 20 à 29 : + le Bastion, le Broyeur ;
+  - 30 et plus : + le Mortier, et le colosse (puis tous les 10 niveaux).
