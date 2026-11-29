@@ -10803,14 +10803,45 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     if (f.arme === 'triple') {
-      // (LES TROIS POINTES en éventail, une par crachat : elles battent au repos, s'allongent en visant)
-      const l = attaque ? 0.8 * u : 0.15 * Math.sin(temps * 2.2)
+      // (LA TOURELLE À TROIS FÛTS — Keko, 29/11 : « un aspect un peu différent des deux mandibules qui s'écartent du premier
+      // tireur » ; d'abord trois pointes effilées, qui s'allongeaient : un COLLIER d'acier en arc devant la sphère, et trois
+      // FÛTS DROITS, épais, sans pointe, chacun fini par une bouche cerclée ; au repos la tourelle balaie doucement ; en visant
+      // elle se fige, les fûts reculent puis ressortent au tir, et le collier s'allume de trois voyants rouges)
+      const o = f.sphere?.[0] ?? 0
+      const rc = (f.sphere?.[1] ?? 1) + 0.55
+      const balai = attaque ? 0 : 0.06 * Math.sin(temps * 1.3)
+      const recul = attaque ? 0.45 * Math.sin(Math.min(1, u) * Math.PI * 0.5) : 0
+      const point = (an: number, d: number): [number, number] => [o + Math.cos(an) * d, Math.sin(an) * d]
+      // (les fûts, sous le collier : droits, d'une largeur, cernés, une arête claire ; la bouche, un anneau clair autour d'un trou)
       for (const [bu, bw] of f.bouches ?? []) {
-        const a = Math.atan2(bw, bu - (f.sphere?.[0] ?? 0))
-        const d0 = 1.2
-        const d1 = Math.hypot(bu - (f.sphere?.[0] ?? 0), bw) - 0.6 + l
-        const o = f.sphere?.[0] ?? 0
-        tige([o + Math.cos(a) * d0, Math.sin(a) * d0], [o + Math.cos(a) * d1, Math.sin(a) * d1], 0.85, 4)
+        const an = Math.atan2(bw, bu - o) + balai
+        const d1 = Math.hypot(bu - o, bw) - recul
+        const n = Math.max(3, Math.round((d1 - rc) * S))
+        const rr = Math.max(0.8, 0.5 * S)
+        for (const passe of [0, 1])
+          for (let q = 0; q <= n; q++) {
+            const [px, py] = ecran(...point(an, rc + ((d1 - rc) * q) / n))
+            p.circle(px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[q % 3 === 0 ? 4 : 5])
+            if (passe === 1 && rr >= 1) p.px(Math.round(px - rr * 0.4), Math.round(py - rr * 0.4), M[7])
+          }
+        const [mx, my] = ecran(...point(an, d1))
+        p.circle(mx, my, rr + 0.8, M[0])
+        p.circle(mx, my, rr + 0.2, M[6])
+        p.circle(mx, my, Math.max(0.5, rr * 0.35), attaque ? capteurEnAttaque()[0] : M[1])
+      }
+      // (le collier : un arc épais devant la sphère)
+      const n = Math.max(6, Math.round(rc * 2.2 * S))
+      for (const passe of [0, 1])
+        for (let q = 0; q <= n; q++) {
+          const an = -1.1 + (2.2 * q) / n + balai
+          const [px, py] = ecran(...point(an, rc))
+          const rr = Math.max(0.8, 0.45 * S)
+          p.circle(px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[Math.cos(an + 2.3) > 0.3 ? 6 : 5])
+        }
+      // (ses voyants, un par fût)
+      for (const [bu, bw] of f.bouches ?? []) {
+        const [px, py] = ecran(...point(Math.atan2(bw, bu - o) + balai, rc))
+        p.px(Math.round(px), Math.round(py), (attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS)[attaque && u > 0.5 ? 2 : 1])
       }
       return
     }

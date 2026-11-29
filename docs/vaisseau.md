@@ -10222,3 +10222,7 @@ et go. » La règle déjà posée : centrés sur une sphère qui devient rouge q
   boules devient plus gros encore ; c'est un tireur, il est dangereux, il doit être plus visible ») : la Vigie 1,3 → 1,9
   (à l'écran, la coque du Bastion d'avant : environ 11,5 pixels de rayon), le Bastion 2 → 2,7 (environ 15,5). La taille
   fait aussi leur corps : ils se touchent plus facilement.
+- **Le Bastion, une tourelle à trois fûts** (Keko, 29/11 : « un aspect un peu différent des deux mandibules qui s'écartent
+  du premier tireur ») : les trois pointes effilées laissent place à un COLLIER d'acier en arc devant la sphère et trois
+  FÛTS droits et épais, finis par une bouche cerclée ; au repos la tourelle balaie doucement, en visant elle se fige, les
+  fûts reculent, et le collier allume un voyant rouge par fût.
