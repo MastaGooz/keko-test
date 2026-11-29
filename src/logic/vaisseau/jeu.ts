@@ -1915,6 +1915,8 @@ export type Ennemi = {
   segment?: { rang: number; taille: number; pvMax: number }
   /** INVINCIBLE : ses points de vie reviennent, il ne meurt pas, les armes ne le visent pas d'elles-mêmes (le Léviathan, sauf sa queue). */
   invincible?: boolean
+  /** Quand ce segment du Léviathan a craché, à la salve (il rougit avant et pâlit après, au dessin). */
+  crachatA?: number
   /** UN ASSAILLANT DE LA DÉFENSE : il va au relais, pas au vaisseau (voir `invasion.progression.defense`). */
   assaut?: boolean
   /** LE RAYONNEUR : la direction de sa bande, tant qu'il vise — elle suit le vaisseau, puis se fige (voir `invasion.rayonneur`). */
@@ -2239,6 +2241,8 @@ export type Evenement =
   /** Un soin ramassé (voir `invasion.soin`). */
   | { type: 'soin'; x: number; y: number }
   | { type: 'eclat'; x: number; y: number; rayon: number; graine: number; minerai: Minerai }
+  /** UN SEGMENT DU LÉVIATHAN DÉTRUIT (voir `invasion.serpent`) ; `tete` : la sienne, la fin. */
+  | { type: 'segmentDetruit'; id: number; x: number; y: number; rayon: number; tete: boolean }
   | { type: 'ramasse'; x: number; y: number; par: 'joueur' | 'ennemi'; minerai: Minerai }
   /** Une pépite déposée à la station. */
   | { type: 'extrait'; x: number; y: number; pepites: number; cargaison: Cargaison }
@@ -2813,7 +2817,11 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   purger(c, m, e.corps.x, e.corps.y, ev)
   // (UNE ROCHE QUI DÉRIVE éclate comme une roche, et rend ses pépites — voir `derive`)
   if (ro !== undefined) ev.push({ type: 'eclat', x: e.corps.x, y: e.corps.y, rayon: ro.rayon, graine: ro.graine, minerai: 'fer' })
-  else ev.push({ type: 'ennemiDetruit', id: e.id, x: e.corps.x, y: e.corps.y, vx: e.corps.vx, vy: e.corps.vy, brule: (e.bruleA ?? -1) > m.t, gele: (e.bruleA ?? -1) <= m.t && (e.geleA ?? -1) > m.t })
+  // (UN SEGMENT DU LÉVIATHAN : il explose, et NE LÂCHE PAS DE CRISTAUX — Keko, 29/11)
+  else if (e.segment !== undefined) {
+    ev.push({ type: 'segmentDetruit', id: e.id, x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e), tete: e.segment.rang === 0 })
+    return
+  } else ev.push({ type: 'ennemiDetruit', id: e.id, x: e.corps.x, y: e.corps.y, vx: e.corps.vx, vy: e.corps.vy, brule: (e.bruleA ?? -1) > m.t, gele: (e.bruleA ?? -1) <= m.t && (e.geleA ?? -1) > m.t })
   // il rend sa cargaison, minerai par minerai, plus tant de pépites de fer
   const rendues: Minerai[] = []
   for (const k of MINERAIS) for (let i = 0; i < e.cargaison[k]; i++) rendues.push(k)
@@ -4455,6 +4463,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         // (LA SALVE DORSALE : chaque anneau crache vers le vaisseau, l'un après l'autre, de la tête à la queue)
         while (at.vagues < vivants.length && age >= at.vagues * A.salve.pas) {
           const e = vivants[at.vagues]
+          e.crachatA = m.t
           const a0 = Math.atan2(v.y - e.corps.y, v.x - e.corps.x)
           m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats, arme: 'crachat' })
           if (at.vagues % 3 === 0) ev.push({ type: 'cracheurCrache', id: e.id, x: e.corps.x, y: e.corps.y })

@@ -10773,3 +10773,18 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   - 96 poses gardées par taille (sept tailles par demi-crans). *Tous les chiffres sont de moi.*
 - **`&puissance=N`** (Keko : « une puissance de feu lourde pour tester le boss ») : les dégâts des armes du vaisseau fois N
   (20 sans nombre). Avec ×20, le Chasseur ôte un cinquième de la barre du Léviathan en 45 s (mesuré en capture).
+- **L'annonce d'un événement, les explosions du Léviathan, son rouge** (Keko : « quand un événement commence, l'icône du
+  panneau est déjà le check vert : il faudrait un truc qui ne renvoie pas à un truc validé, on garde ça pour quand c'est
+  fait ; les segments ne lâchent pas de cristaux ; une animation de destruction des segments, et surtout une animation finale
+  de destruction de la tête ; ne pas passer chaque sphère en rouge lors de l'attaque, seulement les éléments de la tête ;
+  chaque segment peut tirer, et là oui il vire au rouge ») :
+  - un événement qui commence s'annonce par une case d'or et son « ! » (`emblem: 'alert'` de `keko/quete-terminee`,
+    `PALETTE_D_ALERTE`) ; le check vert reste pour la réussite ;
+  - un segment détruit ne rend NI CRISTAUX NI BUTIN (`segmentDetruit` à la place d'`ennemiDetruit`) ; il explose : l'obus,
+    un éclair, une gerbe, des éclats d'acier rouille, une secousse (`exploserUnSegment`) ;
+  - LA TÊTE : 1,6 s d'explosions qui courent sur elle, de plus en plus serrées et grosses, puis la grande — un éclair
+    blanc, l'onde et le cratère, une pluie d'acier, la plus forte secousse (`menerLaFinDuLeviathan`) ; l'annonce « Boss » et
+    sa carte attendent 2,6 s qu'elle soit finie ;
+  - seule la tête rougit quand il prépare une attaque ; à la salve, chaque anneau rougit en 0,5 s avant SON tir et pâlit
+    en 0,2 s après (`crachatA`) — la vague rouge court le long du corps ;
+  - `&serpent=N` : un Léviathan de N anneaux (pour voir sa fin sans attendre).

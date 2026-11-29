@@ -1092,7 +1092,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (VORTEX) conf = { ...conf, armes: conf.armes.map((a) => corrosionPosee(a, CORROSION_DU_VORTEX)) }
       // (SES ARMES ÉLECTRIQUES ÉLECTROCUTENT — Keko, 24/11 — voir `ELECTROCUTION_DU_VORTEX` ; après l'échelle : ses dégâts y sont)
       if (VORTEX) conf = { ...conf, armes: conf.armes.map(electrocutionPosee) }
-      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, niveau: 0, plein: 0, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, niveau: 0, plein: 0, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, niveau: 0, plein: 0, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('averse') ? { averse: { ...conf.invasion.averse, premiere: 3, tousMin: 9, tousMax: 9 } } : {}) /* (`&averse` : une tempête d'astéroïdes à 3 s, puis toutes les 9 s) */, ...(parametres.has('spectre') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0, ordre: ['spectre', 'colosse'] as SorteDInsecte[] } } : {}) /* (`&spectre` : le spectre, le second mini-boss, à deux secondes) */, ...(parametres.has('serpent') ? { progression: { ...conf.invasion.progression, duree: 3, etapes: [] as unknown as readonly [number, number, number, number] } } : {}) /* (`&serpent` : le boss, le Léviathan, à trois secondes — la barre de la partie sans événement) */, ...(parametres.has('quetes') ? { progression: { ...conf.invasion.progression, duree: Number(parametres.get('quetes')) || 100 } } : {}) /* (`&quetes=N` : la barre de la partie remplie en N secondes — 100 sans nombre —, pour juger les événements) */, ...(parametres.has('rayonneurs') ? { rayonneur: { ...conf.invasion.rayonneur, niveau: 0, plein: 0, part: Number(parametres.get('rayonneurs')) || 0.2 } } : {}) /* (`&rayonneurs=P` : cette part de rayonneurs dès le départ) */, ...(parametres.has('mortiers') ? { mortier: { ...conf.invasion.mortier, niveau: 0, plein: 0, part: Number(parametres.get('mortiers')) || 0.2 } } : {}) /* (`&mortiers=P` : cette part de mortiers dès le départ) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, niveau: 0, plein: 0, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, niveau: 0, plein: 0, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, niveau: 0, plein: 0, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
+      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, niveau: 0, plein: 0, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, niveau: 0, plein: 0, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, niveau: 0, plein: 0, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('averse') ? { averse: { ...conf.invasion.averse, premiere: 3, tousMin: 9, tousMax: 9 } } : {}) /* (`&averse` : une tempête d'astéroïdes à 3 s, puis toutes les 9 s) */, ...(parametres.has('spectre') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0, ordre: ['spectre', 'colosse'] as SorteDInsecte[] } } : {}) /* (`&spectre` : le spectre, le second mini-boss, à deux secondes) */, ...(parametres.has('serpent') ? { progression: { ...conf.invasion.progression, duree: 3, etapes: [] as unknown as readonly [number, number, number, number] }, serpent: { ...conf.invasion.serpent, anneaux: Number(parametres.get('serpent')) || conf.invasion.serpent.anneaux } } : {}) /* (`&serpent` : le boss, le Léviathan, à trois secondes — la barre de la partie sans événement ; `&serpent=N`, N anneaux) */, ...(parametres.has('quetes') ? { progression: { ...conf.invasion.progression, duree: Number(parametres.get('quetes')) || 100 } } : {}) /* (`&quetes=N` : la barre de la partie remplie en N secondes — 100 sans nombre —, pour juger les événements) */, ...(parametres.has('rayonneurs') ? { rayonneur: { ...conf.invasion.rayonneur, niveau: 0, plein: 0, part: Number(parametres.get('rayonneurs')) || 0.2 } } : {}) /* (`&rayonneurs=P` : cette part de rayonneurs dès le départ) */, ...(parametres.has('mortiers') ? { mortier: { ...conf.invasion.mortier, niveau: 0, plein: 0, part: Number(parametres.get('mortiers')) || 0.2 } } : {}) /* (`&mortiers=P` : cette part de mortiers dès le départ) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, niveau: 0, plein: 0, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, niveau: 0, plein: 0, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, niveau: 0, plein: 0, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
       // LE RIVAL EST UN CUIRASSÉ LOURDEMENT ARMÉ (Keko, 14/11, à l'essai : « pour voir si je peux arriver à le tuer avec mon
       // chasseur ») : gros, lent, qui vire mal, très solide, et qui tire trois fois plus souvent, de plus loin ; il ne
       // fuit plus. `&rival=serie` rend le petit rival d'avant. *Chiffres au jugé.*
@@ -2573,9 +2573,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // ---------------------------------------------------------------- le jeu à distance (voir `estHote`, `estInvite`)
   /** Un mot en haut de l'écran (le salon, qui arrive, qui part). */
   /** (`annule` : UNE ANNULATION — qui part, un salon plein, introuvable — une croix rouge au lieu de la coche verte) */
-  function annoncer(titre: string, texte: string, annule = false): void {
-    toasts.push(N.createFx(QUETE_TERMINEE as Module, { x: W / 2, y: 0, title: titre, titleFont: GRAS, text: texte, font: TEXTE, seed: 9 + toasts.length, emblem: annule ? 'cross' : 'check', palette: annule ? PALETTE_D_ANNULATION : PALETTE_D_ETAPE }))
+  function annoncer(titre: string, texte: string, annule = false, alerte = false): void {
+    toasts.push(N.createFx(QUETE_TERMINEE as Module, { x: W / 2, y: 0, title: titre, titleFont: GRAS, text: texte, font: TEXTE, seed: 9 + toasts.length, emblem: alerte ? 'alert' : annule ? 'cross' : 'check', palette: alerte ? PALETTE_D_ALERTE : annule ? PALETTE_D_ANNULATION : PALETTE_D_ETAPE }))
   }
+  /** L'or d'une annonce qui ouvre quelque chose (un événement de la partie commence) : ni le vert du validé, ni le rouge de l'annulé. */
+  const PALETTE_D_ALERTE = ['#2a1c06', '#4a3008', '#6a4810', '#b07c14', '#d4a020', '#ffd24a', '#fff2b8', '#ffffff']
   const PALETTE_D_ANNULATION = ['#2a0608', '#4a0c10', '#7a141a', '#b02028', '#e03a40', '#ff6a66', '#ffc4bc', '#ffffff']
   /**
    * (l'invité) L'HÔTE EST PARTI, OU LE SALON N'EST PAS JOIGNABLE (Keko, 22/11 : « dès que l'hôte quitte le salon, remets
@@ -10720,6 +10722,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const TETE_DU_SERPENT: FormeDeTraqueur = { vue: 1.5, coque: [[5.4, 0], [4.2, 1.3], [2.8, 2.5], [0.6, 3.3], [-1.8, 3], [-3.2, 1.8], [-3.6, 0]], pli: 1.4, aretes: 1.1, joints: [0.4, -1.6], yeux: [[3.4, 1.6], [2, 2.5]], queues: [], arme: 'mandibules', nez: 4.4, sphere: [-0.7, 1.3] }
   /** Le segment du Léviathan qu'on dessine (sa taille, son rang), posé avant de le dessiner ; `null` sinon. */
   let segmentDuDessin: { rang: number; taille: number } | null = null
+  /** L'identité de l'ennemi qu'on dessine (le Léviathan : le rang de son tir). */
+  let idDuDessin = -1
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
   const METAL_DE_LA_TRAME = ['#05070b', '#0b1018', '#131b26', '#1e2a38', '#2c3d50', '#42586e', '#6a8298', '#a8bccc'].map((c) => N.hex(c))
   /**
@@ -10764,9 +10768,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (le colosse : son cœur rougit pour toute attaque, télégraphe compris)
     if (sorte === 'serpent') {
       // (LE LÉVIATHAN : sa tête rougit quand elle prépare ; tout son corps pour la salve)
+      // (… SEULE LA TÊTE ROUGIT QUAND IL PRÉPARE ; un anneau rougit pour SON tir à la salve, puis pâlit — Keko, 29/11 : « ne
+      // pas passer chaque sphère en rouge lors de l'attaque ; chaque segment peut tirer, et là oui il vire au rouge »)
+      viseeDuDessin = -1
       const at = m.ennemis.find((e) => e.sorte === 'serpent' && e.segment?.rang === 0)?.attaque
-      const tout = at?.sorte === 'salve' || segmentDuDessin?.rang === 0
-      viseeDuDessin = at !== undefined && at.phase === 'prepare' && tout ? Math.min(1, (m.t - at.depuis) / (at.prep ?? 1)) : -1
+      if (segmentDuDessin?.rang === 0 && at !== undefined && at.phase === 'prepare') viseeDuDessin = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
+      else if (segmentDuDessin !== null && at?.sorte === 'salve' && m.serpent !== undefined) {
+        const SA = CONF.invasion.serpent.attaques.salve
+        const vivants = m.serpent.ids.filter((id) => m.ennemis.some((e) => e.id === id))
+        const k = vivants.indexOf(idDuDessin)
+        const tf = (at.phase === 'prepare' ? at.depuis + (at.prep ?? 1) : at.depuis) + k * SA.pas
+        const ecart = m.t - tf
+        if (k >= 0 && at.phase !== 'repos' && ecart > -0.5 && ecart < 0.2) viseeDuDessin = ecart < 0 ? 1 + ecart / 0.5 : 1 - ecart / 0.2
+        if (at.phase === 'repos') {
+          const ap = m.t - (m.ennemis.find((e) => e.id === idDuDessin)?.crachatA ?? -9)
+          if (ap < 0.2) viseeDuDessin = 1 - ap / 0.2
+        }
+      }
     }
     if (sorte === 'spectre') {
       const at = m.ennemis.find((e) => e.sorte === 'spectre')?.attaque
@@ -16194,7 +16212,54 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * LA CIBLE DU LÉVIATHAN (voir `invasion.serpent`) : son segment vulnérable — la queue, puis le suivant, jusqu'à la tête —
    * cerclé d'or, un anneau qui bat et des tirets qui tournent autour, d'or, la couleur des objectifs.
    */
+  /** Un segment du Léviathan qui explose, de `force` 1 (un anneau) à 3 (la fin de la tête). */
+  function exploserUnSegment(x: number, y: number, rayon: number, force: number): void {
+    jouer('impactObus', { dx: x - v.x, dy: y - v.y })
+    effets.push({ fx: N.createFx(EXPLOSION_OBUS as Module, { x: x - camera.x + W / 2, y: y - camera.y + centreY(), size: (rayon * (0.9 + 0.5 * force)) / 54, seed: Math.round(x * 7 + y) }), x, y })
+    flashs.push({ x, y, t0: t, r: rayon * 0.5 * force, c: [N.WHITE, N.WHITE, FEU[6], FEU[7], FEU[6]] })
+    coeursDeBaril.push({ x, y, t0: t + 0.04, r: rayon * 0.6 * force })
+    gerbeDeBaril(x, y, rayon * 0.5 * force, force)
+    for (let i = 0; i < 14 * force; i++) {
+      const a = R.range(0, Math.PI * 2)
+      const vit = R.range(40, 140) * (0.7 + 0.3 * force)
+      morceaux.add({ kind: N.B.SHARD, x: x + Math.cos(a) * rayon * 0.4, y: y + Math.sin(a) * rayon * 0.4, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, g: 0, drag: 1.1, bounce: 0, life: R.range(0.8, 1.6), a: R.range(0, Math.PI * 2), va: R.range(-12, 12), s: R.range(2, 4.5), c: METAL_DES_GRANDS[3 + Math.floor(R.next() * 5)] })
+    }
+    secousse = Math.max(secousse, 0.5 + 0.35 * force)
+    if (typeof navigator.vibrate === 'function') vibrer(30 + 30 * force)
+  }
+  /** LA FIN DU LÉVIATHAN : sa tête détruite, une chaîne d'explosions qui court sur elle 1,6 s et grossit, puis la grande. */
+  let finDuLeviathan: { x: number; y: number; rayon: number; t0: number; prochaine: number; fini: boolean } | null = null
+  /** Quand annoncer le boss abattu et ouvrir sa carte : après sa fin. */
+  let bossAbattuA: number | null = null
+  function menerLaFinDuLeviathan(): void {
+    if (bossAbattuA !== null && t >= bossAbattuA) {
+      bossAbattuA = null
+      annoncer('Boss', 'Réussi : une carte spéciale')
+      jouer('extrait')
+      ouvrirUnChoixDeTalent()
+    }
+    const f = finDuLeviathan
+    if (f === null || f.fini) return
+    const age = t - f.t0
+    if (age < 1.6) {
+      if (t >= f.prochaine) {
+        const u = age / 1.6
+        const a = R.range(0, Math.PI * 2)
+        const d = R.range(0.2, 1.1) * f.rayon
+        exploserUnSegment(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, f.rayon * (0.35 + 0.35 * u), 0.6 + 0.6 * u)
+        f.prochaine = t + 0.18 - 0.1 * u
+      }
+      return
+    }
+    // (la grande : tout blanc, l'onde, le cratère, une pluie d'acier)
+    f.fini = true
+    exploserUnSegment(f.x, f.y, f.rayon * 1.4, 3)
+    impactsDuSilo.push({ x: f.x, y: f.y, t0: t, r: f.rayon * 2.5 })
+    flashs.push({ x: f.x, y: f.y, t0: t, r: f.rayon * 3, c: [N.WHITE, N.WHITE, N.WHITE, FEU[7], FEU[6]] })
+    secousse = Math.max(secousse, 2)
+  }
   function dessinerLaCibleDuSerpent(p: Peintre): void {
+    menerLaFinDuLeviathan()
     const cible = m.ennemis.find((e) => e.sorte === 'serpent' && e.invincible !== true)
     if (cible === undefined || m.serpent === undefined) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
@@ -17508,6 +17573,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const tirIci = tirDuCracheur(CONF, e)
         viseeDuDessin = e.viseA === undefined || tirIci === undefined ? -1 : Math.max(0, Math.min(1, 1 - (e.viseA - m.t) / tirIci.charge))
         segmentDuDessin = e.segment ?? null
+        idDuDessin = e.id
         dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
         segmentDuDessin = null
         // (SES ÉTATS À SA TAILLE — Keko, 23/11 : « quand un ennemi est enflammé, gelé ou sous l'effet de la corrosion, que
@@ -20598,12 +20664,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         case 'evenementCommence':
           // (UN ÉVÉNEMENT DE LA PARTIE COMMENCE — voir `invasion.progression` : son annonce, la sirène douce de la désignation)
-          annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Purgez la zone' : ev.sorte === 'defense' ? 'Défendez le relais' : 'Abattez-les')
+          annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Purgez la zone' : ev.sorte === 'defense' ? 'Défendez le relais' : 'Abattez-le', false, true)
           jouer('designe')
           break
         case 'evenementReussi':
           // (RÉUSSI : une carte spéciale à choisir, comme à un niveau — elle est due en plus, voir `proposer`)
-          annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, 'Réussi : une carte spéciale')
+          // (… LE BOSS : après sa fin — la chaîne d'explosions de sa tête, voir `menerLaFinDuLeviathan`)
+          if (ev.sorte === 'boss') {
+            bossAbattuA = t + 2.6
+            break
+          }
+          annoncer(`Événement ${ev.rang + 1}`, 'Réussi : une carte spéciale')
           jouer('extrait')
           ouvrirUnChoixDeTalent()
           break
@@ -21464,6 +21535,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 90), Math.sin(a) * R.range(40, 90), R.range(0.12, 0.25), [N.WHITE, FEU[6]][Math.floor(R.next() * 2)], 1, 2)
           }
           break
+        case 'segmentDetruit': {
+          // (UN SEGMENT DU LÉVIATHAN EXPLOSE — Keko, 29/11 : « une animation de destruction des segments, et surtout une
+          // animation finale de destruction de la tête » : l'obus, des éclats d'acier rouille, une gerbe ; LA TÊTE, une
+          // chaîne d'explosions qui court sur elle et grossit, puis la grande — voir `menerLaFinDuLeviathan`)
+          if (ev.tete) finDuLeviathan = { x: ev.x, y: ev.y, rayon: ev.rayon, t0: t, prochaine: t, fini: false }
+          else exploserUnSegment(ev.x, ev.y, ev.rayon, 1)
+          break
+        }
         case 'impactDuSilo': {
           // (LE SILO TOUCHE LE SOL — Keko, 27/11 : « une explosion un peu plus puissante que les missiles de base, et
           // visuellement un petit peu plus impressionnante » ; par-dessus l'explosion du missile, déjà à sa taille : le

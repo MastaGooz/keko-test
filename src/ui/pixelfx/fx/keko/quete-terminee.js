@@ -108,6 +108,24 @@ function cross(p, G, x, y, s, white) {
     }
 }
 
+// the alert emblem: a box with a white "!" and its shadow (Keko, 29/11 : « quand un événement commence, l'icône est déjà le
+// check vert ; il faudrait un truc qui ne renvoie pas à un truc validé » — the page passes a gold palette)
+function alert(p, G, x, y, s, white) {
+  const r = Math.round(8 * s);
+  p.rect(x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 3, G[0]);
+  p.rect(x - r, y - r, 2 * r, 2 * r, white ? WHITE : G[3]);
+  if (white) return;
+  p.rect(x - r, y - r, 2 * r, 1, G[5]);
+  p.rect(x - r, y - r, 1, 2 * r, G[4]);
+  p.rect(x - r, y + r - 1, 2 * r, 1, G[2]);
+  p.rect(x + r - 1, y - r, 1, 2 * r, G[2]);
+  const k = s * 1.5;
+  for (const [o, c] of [[1, G[1]], [0, WHITE]]) {
+    p.rect(Math.round(x - k), Math.round(y - 4 * k + o), Math.max(2, Math.round(2 * k)), Math.round(5 * k), c);
+    p.rect(Math.round(x - k), Math.round(y + 2 * k + o), Math.max(2, Math.round(2 * k)), Math.max(2, Math.round(2 * k)), c);
+  }
+}
+
 export function create(o) {
   const G = fit(o.palette, 8), B = fit(o.ribbon, 5), R = new Rng(o.seed);
   const ps = new Particles({ rng: R, sparks: [G[7], G[6], G[5], G[3]] }), lights = new Lights();
@@ -127,7 +145,7 @@ export function create(o) {
       if (!popped && t >= MEDAL + 0.06) {
         popped = true;
         lights.add(mx, MY, 36, G[5], 0.7, 0.4);
-        const n = o.emblem === "check" || o.emblem === "cross" ? 7 : 12;
+        const n = o.emblem === "check" || o.emblem === "cross" || o.emblem === "alert" ? 7 : 12;
         for (let i = 0; i < n; i++) {
           const an = (i / n) * TAU + R.range(-0.2, 0.2), sp = R.range(40, 90);
           ps.spawn(P.STAR, mx + Math.cos(an) * 9, MY + Math.sin(an) * 9, Math.cos(an) * sp, Math.sin(an) * sp * 0.6, R.range(0.25, 0.45), R.pick([G[7], G[6], G[5]]), i % 3 ? 0.6 : R.range(1.2, 1.8));
@@ -164,6 +182,7 @@ export function create(o) {
         const s = mk < 0.035 ? 1.5 : 1 + 0.35 * Math.exp(-mk * 16) * Math.cos(mk * 28);
         if (o.emblem === "check") check(p, G, Math.round(mx + x), MY, s, mk < 0.07);
         else if (o.emblem === "cross") cross(p, G, Math.round(mx + x), MY, s, mk < 0.07);
+        else if (o.emblem === "alert") alert(p, G, Math.round(mx + x), MY, s, mk < 0.07);
         else medal(p, G, B, mx + x, MY, s, mk < 0.07, shine === null ? null : shine - mx + 4);
         p.glow(mx + x, MY, 20, G[5], 0.3 * a + (mk < 0.15 ? 0.5 * (1 - mk / 0.15) : 0));
         const g = ((t - 1.5) % 0.9) / 0.9;
