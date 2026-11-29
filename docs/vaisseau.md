@@ -10857,3 +10857,5 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
 - **Le cri et le souffle plus forts, le cri plus long** (Keko : « beaucoup mieux ; augmenter un peu le volume du souffle et
   de la charge, et faire durer le son de la charge un peu plus longtemps ») : le cri 0,75 → 0,95 et ses voix 1,5 fois plus
   longues (2,2 → 2,6 s audibles) ; le souffle 0,8 → 0,95.
+- **Les segments de l'avant par-dessus** (Keko : « mettre les segments de l'avant par-dessus plutôt qu'en dessous ») : le
+  Léviathan se peint de la queue à la tête, après les autres ennemis (`ordre` dans `dessinerLesEnnemis`). Vérifié en capture.

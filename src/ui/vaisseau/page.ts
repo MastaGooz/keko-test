@@ -17763,7 +17763,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         dessinerUnInsecte(p, Math.round(f.x - camera.x + W / 2 + (R.next() - 0.5) * tr), Math.round(f.y - camera.y + centreY() + (R.next() - 0.5) * tr), f.cap, 0, R.next() < 0.25, false, undefined, 'serpent')
         segmentDuDessin = null
       }
-      for (const e of m.ennemis) {
+      // (LE LÉVIATHAN DE LA QUEUE À LA TÊTE — Keko, 29/11 : « mettre les segments de l'avant par-dessus plutôt qu'en dessous » :
+      // ses segments viennent après les autres ennemis, du dernier au premier)
+      const ordre = m.serpent === undefined ? m.ennemis : [...m.ennemis.filter((e) => e.segment === undefined), ...m.ennemis.filter((e) => e.segment !== undefined).sort((a, b) => b.segment!.rang - a.segment!.rang)]
+      for (const e of ordre) {
         const b = e.corps
         const sx = b.x - camera.x + W / 2
         const sy = b.y - camera.y + centreY()
