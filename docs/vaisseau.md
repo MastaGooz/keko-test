@@ -10445,3 +10445,6 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   ±50 de la droite (12), chacune partie au hasard dans les 0,6 s (`etalement`, plus `ecart`) — la première part tout de
   suite et mène, le fondu du télégraphe s'éteint devant elle ; le télégraphe n'est plus que ses deux bords, à 65 de part
   et d'autre (plus de remplissage ni de chevrons). Toujours 4 ou 5 roches. Vérifié en capture.
+- **Un fond léger, à l'essai** (Keko : « un fond léger sur la bande, sous les astéroïdes et les ennemis, pour tester ») :
+  la bande remplie du rouge sombre des télégraphes, à peine (6 % qui montent à 10 % pendant l'annonce), au sol, sous les
+  ennemis et les roches ; il s'efface avec elle, en fondu devant la première roche.

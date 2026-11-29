@@ -15721,8 +15721,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const k = (0.5 + 0.5 * u) * fin
       // (… RIEN QUE SES DEUX BORDS — Keko, 29/11 : « une bande beaucoup plus large, signalée uniquement par les bandes
       // extérieures » : plus de remplissage ni de chevrons)
+      // (… ET UN FOND LÉGER, à l'essai — Keko, 29/11 : « un fond léger sur la bande, sous les astéroïdes et les ennemis, pour
+      // tester » : dessinée au sol, avant eux)
       const tranche = (la: number, lb: number, f: number): void => {
         if (lb <= la || f <= 0) return
+        remplirUnQuadrilatere(p, [en(la, -demi), en(lb, -demi), en(lb, demi), en(la, demi)], TOILE[3], (0.06 + 0.04 * u) * f)
         p.line(...en(la, -demi), ...en(lb, -demi), vif, k * f)
         p.line(...en(la, demi), ...en(lb, demi), vif, k * f)
       }
