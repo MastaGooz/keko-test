@@ -10788,3 +10788,6 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   - seule la tête rougit quand il prépare une attaque ; à la salve, chaque anneau rougit en 0,5 s avant SON tir et pâlit
     en 0,2 s après (`crachatA`) — la vague rouge court le long du corps ;
   - `&serpent=N` : un Léviathan de N anneaux (pour voir sa fin sans attendre).
+- **La tête reste jusqu'à la grande explosion** (Keko : « laisser la tête visible, et la faire disparaître au moment de
+  l'explosion finale ») : abattue, la tête du Léviathan reste peinte à sa place et à son cap (`segmentDetruit.cap`) pendant
+  la chaîne d'explosions, de plus en plus secouée, blanchie par éclats ; elle disparaît dans la grande. Vérifié en capture.

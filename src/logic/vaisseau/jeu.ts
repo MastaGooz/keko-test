@@ -2242,7 +2242,7 @@ export type Evenement =
   | { type: 'soin'; x: number; y: number }
   | { type: 'eclat'; x: number; y: number; rayon: number; graine: number; minerai: Minerai }
   /** UN SEGMENT DU LÉVIATHAN DÉTRUIT (voir `invasion.serpent`) ; `tete` : la sienne, la fin. */
-  | { type: 'segmentDetruit'; id: number; x: number; y: number; rayon: number; tete: boolean }
+  | { type: 'segmentDetruit'; id: number; x: number; y: number; rayon: number; tete: boolean; cap: number }
   | { type: 'ramasse'; x: number; y: number; par: 'joueur' | 'ennemi'; minerai: Minerai }
   /** Une pépite déposée à la station. */
   | { type: 'extrait'; x: number; y: number; pepites: number; cargaison: Cargaison }
@@ -2819,7 +2819,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   if (ro !== undefined) ev.push({ type: 'eclat', x: e.corps.x, y: e.corps.y, rayon: ro.rayon, graine: ro.graine, minerai: 'fer' })
   // (UN SEGMENT DU LÉVIATHAN : il explose, et NE LÂCHE PAS DE CRISTAUX — Keko, 29/11)
   else if (e.segment !== undefined) {
-    ev.push({ type: 'segmentDetruit', id: e.id, x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e), tete: e.segment.rang === 0 })
+    ev.push({ type: 'segmentDetruit', id: e.id, x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e), tete: e.segment.rang === 0, cap: e.corps.cap })
     return
   } else ev.push({ type: 'ennemiDetruit', id: e.id, x: e.corps.x, y: e.corps.y, vx: e.corps.vx, vy: e.corps.vy, brule: (e.bruleA ?? -1) > m.t, gele: (e.bruleA ?? -1) <= m.t && (e.geleA ?? -1) > m.t })
   // il rend sa cargaison, minerai par minerai, plus tant de pépites de fer

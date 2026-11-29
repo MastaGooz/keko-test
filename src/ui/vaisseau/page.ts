@@ -16228,7 +16228,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (typeof navigator.vibrate === 'function') vibrer(30 + 30 * force)
   }
   /** LA FIN DU LÉVIATHAN : sa tête détruite, une chaîne d'explosions qui court sur elle 1,6 s et grossit, puis la grande. */
-  let finDuLeviathan: { x: number; y: number; rayon: number; t0: number; prochaine: number; fini: boolean } | null = null
+  let finDuLeviathan: { x: number; y: number; rayon: number; cap: number; t0: number; prochaine: number; fini: boolean } | null = null
   /** Quand annoncer le boss abattu et ouvrir sa carte : après sa fin. */
   let bossAbattuA: number | null = null
   function menerLaFinDuLeviathan(): void {
@@ -17546,6 +17546,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX) {
       dessinerLesAspires(p)
       dessinerLesConsumes(p)
+      // (LA TÊTE DU LÉVIATHAN ABATTUE RESTE LÀ, qui tremble et blanchit par éclats sous la chaîne d'explosions, et ne
+      // disparaît qu'à la grande — Keko, 29/11 : « laisser la tête visible, et la faire disparaître au moment de l'explosion finale »)
+      if (finDuLeviathan !== null && !finDuLeviathan.fini) {
+        const f = finDuLeviathan
+        const tr = 1 + 2 * Math.min(1, (t - f.t0) / 1.6)
+        segmentDuDessin = { rang: 0, taille: CONF.invasion.serpent.tailleTete }
+        idDuDessin = -1
+        dessinerUnInsecte(p, Math.round(f.x - camera.x + W / 2 + (R.next() - 0.5) * tr), Math.round(f.y - camera.y + centreY() + (R.next() - 0.5) * tr), f.cap, 0, R.next() < 0.25, false, undefined, 'serpent')
+        segmentDuDessin = null
+      }
       for (const e of m.ennemis) {
         const b = e.corps
         const sx = b.x - camera.x + W / 2
@@ -21539,7 +21549,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (UN SEGMENT DU LÉVIATHAN EXPLOSE — Keko, 29/11 : « une animation de destruction des segments, et surtout une
           // animation finale de destruction de la tête » : l'obus, des éclats d'acier rouille, une gerbe ; LA TÊTE, une
           // chaîne d'explosions qui court sur elle et grossit, puis la grande — voir `menerLaFinDuLeviathan`)
-          if (ev.tete) finDuLeviathan = { x: ev.x, y: ev.y, rayon: ev.rayon, t0: t, prochaine: t, fini: false }
+          if (ev.tete) finDuLeviathan = { x: ev.x, y: ev.y, rayon: ev.rayon, cap: ev.cap, t0: t, prochaine: t, fini: false }
           else exploserUnSegment(ev.x, ev.y, ev.rayon, 1)
           break
         }
