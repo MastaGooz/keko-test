@@ -12902,8 +12902,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const rr = R0 * (1.5 - 0.7 * u)
     const phase = 3 * u + 9 * u * u * u
     const allume = phase - Math.floor(phase) < 0.6
-    const rouge = ROUGE_LASER[3]
-    p.glow(si.tx, si.ty, rr + 4, ROUGE_LASER[2], 0.12 + 0.25 * u)
+    // (… AMBRE, PAS ROUGE — Keko, 29/11 : « aucune arme ne doit utiliser un rouge trop proche de celui des ennemis » : la
+    // cible du silo était au rouge de la balise)
+    const rouge = AMBRE_DES_CIBLES[2]
+    p.glow(si.tx, si.ty, rr + 4, laserDeLaBalise()[2], 0.12 + 0.25 * u)
     if (ps.chute) p.circle(si.tx, si.ty, 1 + 3.5 * ps.s, N.hex('#0a0610'), 0.3 + 0.45 * ps.s)
     if (allume) {
       p.ring(si.tx, si.ty, rr, 1, rouge, 0.5 + 0.5 * u)
@@ -13453,7 +13455,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * elle se tend et vibre, et des GORGÉES remontent le long d'elle, de la proie vers la gueule, de plus en plus vite à
    * mesure qu'elle ronge ; au bout, UN DARD D'OS à deux barbes ; une lueur rouge grandit sur la proie.
    */
-  const ROUGE_DE_LANGUE = ['#2a0810', '#7a1626', '#b82c3c', '#e2565e', '#ff9c98', '#ffd6cc'].map((c) => N.hex(c))
+  // (… MAUVE, PAS ROUGE — Keko, 29/11 : « aucune arme ne doit utiliser un rouge trop proche de celui des ennemis » : la
+  // langue était d'une chair rouge)
+  const ROUGE_DE_LANGUE = ['#1e0a26', '#4e1a5a', '#80348a', '#b25ab8', '#e2a2e6', '#f6dcf8'].map((c) => N.hex(c))
   function dessinerLaLangue(p: Peintre, h: (typeof m.harpons)[number], hp: { montee: number; langue?: [number, number] }): void {
     const E = echelleVue()
     const ca = Math.cos(v.cap)
@@ -13532,7 +13536,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const qx = x0 + ux * q + nx * o
         const qy = y0 + uy * q + ny * o
         p.line(px, py, qx, qy, N.hex('#2a3044'))
-        p.line(px + nx * 0.5, py + ny * 0.5, qx + nx * 0.5, qy + ny * 0.5, tendu ? meler(COQUE[3], N.hex('#ff5a3a'), part * 0.5) : COQUE[3], 0.9)
+        p.line(px + nx * 0.5, py + ny * 0.5, qx + nx * 0.5, qy + ny * 0.5, tendu ? meler(COQUE[3], AMBRE_DES_CIBLES[2], part * 0.5) : COQUE[3], 0.9)
         px = qx
         py = qy
       }
@@ -13543,10 +13547,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const f = (t * (0.8 + 2.6 * part) + k / n) % 1
           const qx = x0 + ux * f * L
           const qy = y0 + uy * f * L
-          p.glow(qx, qy, 3 + 3 * part, N.hex('#ff3a2a'), 0.35 + 0.4 * part)
-          p.dot(qx, qy, part > 0.6 ? N.hex('#ffd0c0') : N.hex('#ff7a5a'))
+          p.glow(qx, qy, 3 + 3 * part, AMBRE_DES_CIBLES[2], 0.35 + 0.4 * part)
+          p.dot(qx, qy, part > 0.6 ? AMBRE_DES_CIBLES[4] : N.hex('#ff7a5a'))
         }
-        p.glow(h.x, h.y, 6 + 6 * part, N.hex('#ff3a2a'), 0.25 + 0.4 * part)
+        p.glow(h.x, h.y, 6 + 6 * part, AMBRE_DES_CIBLES[2], 0.25 + 0.4 * part)
       }
       // (la tête : la pointe d'acier, ses deux barbillons, cernée de sombre)
       const pt = (a: number, b: number): number[] => [h.x + ux * a + nx * b, h.y + uy * a + ny * b]
@@ -13570,7 +13574,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * monte en cloche au-dessus de son ombre, son œil éteint ; POSÉE, trois pieds se déploient, une onde rouge s'ouvre, et le
    * rayon jaillit d'elle jusqu'au vaisseau en 0,15 s)
    */
-  const ROUGE_LASER = ['#3a0808', '#8a1414', '#e02828', '#ff6a5a', '#ffd8d0'].map((c) => N.hex(c))
+  // (… VIOLET, OU BLEU GIVRÉ — Keko, 29/11 : « le rayon de la balise doit avoir une autre couleur que le rouge, le rouge
+  // est celui des télégraphes des ennemis ; un laser violet ; et avec la carte de givre, un bleu givré » : d'abord
+  // `ROUGE_LASER` ; tout ce qui est d'elle — rayon, onde, décharge, gerbes — prend `laserDeLaBalise()`)
+  const LASER_VIOLET = ['#1e0832', '#4a1478', '#9a3ae6', '#c890ff', '#f2e4ff'].map((c) => N.hex(c))
+  const LASER_GIVRE = ['#06202e', '#14587a', '#3ab4e6', '#a0e6ff', '#eafbff'].map((c) => N.hex(c))
+  /** L'ambre des cibles que posent nos armes (la Désignation de l'escorte, le silo des missiles) : rien de rouge, c'est la couleur des ennemis. */
+  const AMBRE_DES_CIBLES = ['#3a2206', '#8a5410', '#ffb42a', '#ffd870', '#fff4c8'].map((c) => N.hex(c))
+  /** Les teintes de la balise laser : violettes, bleu givré si elle porte le givre (sa carte « Cryogénique »). */
+  const laserDeLaBalise = (): number[] => (CONF.armes.some((a) => a.lien !== undefined && a.gel !== undefined) ? LASER_GIVRE : LASER_VIOLET)
   /**
    * LES DÉCHARGES DE BALISE (Keko, 25/11 : « une décharge énergétique assez large à l'endroit où la balise est posée » —
    * voir `lien.decharge`) : un éclair blanc, une lueur rouge sur toute la zone, un anneau de choc qui s'ouvre jusqu'à son
@@ -13586,11 +13598,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const u = age / DUREE_DE_LA_DECHARGE
       const k = 1 - u
       if (age < 0.08) p.glow(d.x, d.y, d.r * 0.7, N.WHITE, 0.8 * (1 - age / 0.08))
-      p.glow(d.x, d.y, d.r, ROUGE_LASER[2], 0.4 * k)
+      p.glow(d.x, d.y, d.r, laserDeLaBalise()[2], 0.4 * k)
       const r1 = d.r * (1 - (1 - Math.min(1, u * 1.4)) ** 3)
-      p.ring(d.x, d.y, r1, u < 0.4 ? 3 : 2, u < 0.25 ? ROUGE_LASER[4] : ROUGE_LASER[3], Math.min(1, 1.3 * k))
+      p.ring(d.x, d.y, r1, u < 0.4 ? 3 : 2, u < 0.25 ? laserDeLaBalise()[4] : laserDeLaBalise()[3], Math.min(1, 1.3 * k))
       p.ring(d.x, d.y, r1 - 1, 1, N.WHITE, u < 0.35 ? 0.8 * k : 0)
-      if (u > 0.15) p.ring(d.x, d.y, d.r * (1 - (1 - (u - 0.15) / 0.85) ** 3) * 0.75, 2, ROUGE_LASER[2], 0.85 * k)
+      if (u > 0.15) p.ring(d.x, d.y, d.r * (1 - (1 - (u - 0.15) / 0.85) ** 3) * 0.75, 2, laserDeLaBalise()[2], 0.85 * k)
       // (les arcs : six, brisés, du cœur jusqu'à l'anneau, un tirage neuf tous les vingtièmes)
       const R2 = new N.Rng((d.g * 7919 + Math.floor(age * 20) * 131) | 0)
       for (let n = 0; n < 6; n++) {
@@ -13601,11 +13613,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const q = (r1 * s) / pas
           const j = s === pas ? 0 : R2.range(-3, 3)
           const [bx, by] = [d.x + Math.cos(a) * q - Math.sin(a) * j, d.y + Math.sin(a) * q + Math.cos(a) * j]
-          p.line(ax + 0.7, ay + 0.7, bx + 0.7, by + 0.7, ROUGE_LASER[2], 0.8 * k)
-          p.line(ax, ay, bx, by, u < 0.3 ? N.WHITE : ROUGE_LASER[4], Math.min(1, 1.2 * k))
+          p.line(ax + 0.7, ay + 0.7, bx + 0.7, by + 0.7, laserDeLaBalise()[2], 0.8 * k)
+          p.line(ax, ay, bx, by, u < 0.3 ? N.WHITE : laserDeLaBalise()[4], Math.min(1, 1.2 * k))
           ;[ax, ay] = [bx, by]
         }
-        p.glow(ax, ay, 3, ROUGE_LASER[3], 0.6 * k)
+        p.glow(ax, ay, 3, laserDeLaBalise()[3], 0.6 * k)
       }
       p.glow(d.x, d.y, 6, N.WHITE, 0.6 * k)
     }
@@ -13623,7 +13635,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.circle(b.x, b.y - h, 2.8, N.hex('#2a3044'))
         p.circle(b.x, b.y - h, 2, COQUE[3])
         p.circle(b.x - 0.5, b.y - h - 0.5, 1, COQUE[5])
-        p.dot(b.x, b.y - h, ROUGE_LASER[1])
+        p.dot(b.x, b.y - h, laserDeLaBalise()[1])
         continue
       }
       const age = m.t - b.posee
@@ -13646,11 +13658,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // dehors, le rose au milieu, puis un cœur blanc qui s'élargit ; la lueur grandit et s'avive ; sans la carte, fu = 0)
       const fu = li.focale === undefined ? 0 : focaleDuLien(CONF, m, b).u
       const demi = Math.round(1 + 2 * fu)
-      for (let d = 4; d < L; d += 9) p.glow(x0 + ux * d, y0 + uy * d, 4 + 6 * fu, fu > 0.5 ? ROUGE_LASER[3] : ROUGE_LASER[2], (0.22 + 0.33 * fu) * k * fremit)
+      for (let d = 4; d < L; d += 9) p.glow(x0 + ux * d, y0 + uy * d, 4 + 6 * fu, fu > 0.5 ? laserDeLaBalise()[3] : laserDeLaBalise()[2], (0.22 + 0.33 * fu) * k * fremit)
       for (let o = -demi; o <= demi; o++) {
         const bord = Math.abs(o) === demi
         const blanc = fu > 0.35 && Math.abs(o) <= Math.floor((fu - 0.35) * 3.2)
-        const coul = blanc ? N.WHITE : bord ? ROUGE_LASER[2] : Math.abs(o) <= 1 ? ROUGE_LASER[4] : ROUGE_LASER[3]
+        const coul = blanc ? N.WHITE : bord ? laserDeLaBalise()[2] : Math.abs(o) <= 1 ? laserDeLaBalise()[4] : laserDeLaBalise()[3]
         p.line(x0 + nx * o, y0 + ny * o, b.x + nx * o, b.y + ny * o, coul, bord ? 0.65 * k * fremit : k)
       }
       // (SON ONDE, LA RÉSONANCE — Keko, 25/11, « la forme, je te laisse décider », voir `lien.onde` : une LENTILLE
@@ -13675,7 +13687,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const dMax = Math.min(W, sb)
           const env = (d: number): number => Math.cos((Math.PI * d) / (2 * W)) ** 2
           const brin = (d: number): number => A * env(d) * Math.sin(d * 0.4 + t * 18 * po.vers)
-          for (let d = dMin; d <= dMax; d += 3) p.glow(po.x + ux * d, po.y + uy * d, 4 + 7 * env(d), ROUGE_LASER[2], 0.55 * k * env(d))
+          for (let d = dMin; d <= dMax; d += 3) p.glow(po.x + ux * d, po.y + uy * d, 4 + 7 * env(d), laserDeLaBalise()[2], 0.55 * k * env(d))
           // (le brin sombre d'abord, en contrepoint, puis le vif par-dessus : une hélice, pas un fouillis ; chacun sur deux
           // pixels d'épaisseur)
           for (const sg of [-1, 1])
@@ -13684,8 +13696,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               for (let d = dMin + 1; d <= dMax; d += 1) {
                 const o = sg * brin(d) + e
                 const [bx, by] = [po.x + ux * d + nx * o, po.y + uy * d + ny * o]
-                if (sg < 0) p.line(ax, ay, bx, by, ROUGE_LASER[2], 0.8 * k * env(d))
-                else p.line(ax, ay, bx, by, env(d) > 0.5 ? (e === 0 ? N.WHITE : ROUGE_LASER[4]) : ROUGE_LASER[3], k * (0.45 + 0.55 * env(d)))
+                if (sg < 0) p.line(ax, ay, bx, by, laserDeLaBalise()[2], 0.8 * k * env(d))
+                else p.line(ax, ay, bx, by, env(d) > 0.5 ? (e === 0 ? N.WHITE : laserDeLaBalise()[4]) : laserDeLaBalise()[3], k * (0.45 + 0.55 * env(d)))
                 ;[ax, ay] = [bx, by]
               }
             }
@@ -13698,7 +13710,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const a = b.nee * 3 + (q * 2 * Math.PI) / 3
         p.line(b.x, b.y, b.x + Math.cos(a) * 4.5 * pieds, b.y + Math.sin(a) * 4.5 * pieds, COQUE[2])
       }
-      if (age < 0.35) p.ring(b.x, b.y, 3 + 14 * (age / 0.35), age < 0.1 ? 2 : 1, age < 0.12 ? ROUGE_LASER[4] : ROUGE_LASER[3], 0.9 * (1 - age / 0.35))
+      if (age < 0.35) p.ring(b.x, b.y, 3 + 14 * (age / 0.35), age < 0.1 ? 2 : 1, age < 0.12 ? laserDeLaBalise()[4] : laserDeLaBalise()[3], 0.9 * (1 - age / 0.35))
       // (SON COMPTE À REBOURS — Keko, 23/11 : « la durée de la balise semble aléatoire » : un arc rouge autour d'elle qui se
       // vide en 4 s, et qui clignote dans la dernière seconde)
       const reste = Math.max(0, 1 - age / li.duree)
@@ -13706,16 +13718,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const nArc = Math.max(1, Math.round(28 * reste))
         for (let q = 0; q < nArc; q++) {
           const a = -Math.PI / 2 + (q / 28) * Math.PI * 2
-          p.dot(b.x + Math.cos(a) * 7, b.y + Math.sin(a) * 7, ROUGE_LASER[3], 0.9 * k)
+          p.dot(b.x + Math.cos(a) * 7, b.y + Math.sin(a) * 7, laserDeLaBalise()[3], 0.9 * k)
         }
       }
       const pouls = (t * 2 + b.nee) % 1
-      p.ring(b.x, b.y, 3 + 4 * pouls, 1, ROUGE_LASER[3], 0.55 * (1 - pouls) * k)
-      p.glow(b.x, b.y, 7 + 5 * fu, fu > 0.5 ? ROUGE_LASER[3] : ROUGE_LASER[2], (0.5 + 0.3 * fu) * k)
+      p.ring(b.x, b.y, 3 + 4 * pouls, 1, laserDeLaBalise()[3], 0.55 * (1 - pouls) * k)
+      p.glow(b.x, b.y, 7 + 5 * fu, fu > 0.5 ? laserDeLaBalise()[3] : laserDeLaBalise()[2], (0.5 + 0.3 * fu) * k)
       p.circle(b.x, b.y, 2.8, N.hex('#2a3044'))
       p.circle(b.x, b.y, 2, COQUE[3])
       p.circle(b.x - 0.5, b.y - 0.5, 1, COQUE[5])
-      p.dot(b.x, b.y, Math.floor(t * 6 + b.nee * 7) % 2 === 0 ? ROUGE_LASER[4] : ROUGE_LASER[2])
+      p.dot(b.x, b.y, Math.floor(t * 6 + b.nee * 7) % 2 === 0 ? laserDeLaBalise()[4] : laserDeLaBalise()[2])
       // (L'INSECTE TRAVERSÉ : rien sur lui — sa gerbe d'étincelles rouges, au point de touche, est semée avec les autres
       // particules, voir « les insectes que brûle le rayon d'une balise laser »)
     }
@@ -17165,11 +17177,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const reste = (e.designeA ?? 0) - m.t
           const k = Math.min(1, reste / 0.5)
           const r = 3 + Math.max(0, reste - 2.85) * 30 + (Math.sin(t * 7 + e.id) > 0.5 ? 1 : 0)
-          // (ROUGE — Keko, 24/11 : « on peut mettre la cible rouge ? » ; d'abord orange)
-          const c = N.hex('#ff3a3a')
-          p.ring(sx, sy, r + 1, 1, N.hex('#3a0608'), 0.6 * k)
+          // (ROUGE — Keko, 24/11 : « on peut mettre la cible rouge ? » ; d'abord orange ; … PUIS AMBRE — Keko, 29/11 : « aucune
+          // arme ne doit utiliser un rouge trop proche de celui des ennemis, qui puisse confondre »)
+          const c = AMBRE_DES_CIBLES[2]
+          p.ring(sx, sy, r + 1, 1, AMBRE_DES_CIBLES[0], 0.6 * k)
           p.ring(sx, sy, r, 1, c, k)
-          p.dot(sx, sy, N.hex('#ffb0a8'), k)
+          p.dot(sx, sy, AMBRE_DES_CIBLES[4], k)
           p.glow(sx, sy, r + 3, c, 0.25 * k)
         }
         // (IL EST PONDU — l'Éclosion de la Nuée, voir `Arme.eclosion` : trois petits œufs pâles sur lui, qui battent ; ils
@@ -17413,8 +17426,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.circle(o.x, o.y, 2.6, N.hex('#1a1422'))
         p.ring(o.x, o.y, 2.6, 1, COQUE[4])
         if (phase - Math.floor(phase) < 0.5) {
-          p.glow(o.x, o.y, 5 + 8 * u, N.hex('#ff3a2a'), 0.5 + 0.4 * u)
-          p.circle(o.x, o.y, 1.2, u > 0.6 ? N.hex('#ffd0c0') : N.hex('#ff4a3a'))
+          p.glow(o.x, o.y, 5 + 8 * u, AMBRE_DES_CIBLES[2], 0.5 + 0.4 * u)
+          p.circle(o.x, o.y, 1.2, u > 0.6 ? AMBRE_DES_CIBLES[4] : AMBRE_DES_CIBLES[2])
         }
         continue
       }
@@ -17504,10 +17517,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const allume = phase - Math.floor(phase) < 0.5
         p.circle(o.x, o.y, 2.2, N.hex('#3d4a22'))
         p.circle(o.x - 0.5, o.y - 0.5, 1.3, N.hex('#7a8a44'))
-        if (u > 0.8) p.circle(o.x, o.y, 2.2, N.hex('#ff3a2a'), ((u - 0.8) / 0.2) * 0.6)
+        if (u > 0.8) p.circle(o.x, o.y, 2.2, AMBRE_DES_CIBLES[2], ((u - 0.8) / 0.2) * 0.6)
         if (allume) {
-          p.glow(o.x, o.y, 4 + 7 * u, N.hex('#ff3a2a'), 0.35 + 0.5 * u)
-          p.px(Math.round(o.x + 1), Math.round(o.y - 1), u > 0.6 ? N.hex('#ffd0c0') : N.hex('#ff4a3a'))
+          p.glow(o.x, o.y, 4 + 7 * u, AMBRE_DES_CIBLES[2], 0.35 + 0.5 * u)
+          p.px(Math.round(o.x + 1), Math.round(o.y - 1), u > 0.6 ? AMBRE_DES_CIBLES[4] : AMBRE_DES_CIBLES[2])
         }
       } else if (o.arme === 'escorte' && o.missile !== true) {
         // (une balle des drones d'escorte : un court trait clair)
@@ -17540,7 +17553,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const qy = o.y - uy * 6 * k
         p.line(qx, qy, o.x - ux, o.y - uy, deluge ? MITRAILLE[2] : COQUE[5])
         if (k >= 1) p.line(qx + nx, qy + ny, o.x - ux + nx, o.y - uy + ny, COQUE[3])
-        p.line(o.x - ux * 1.5 * k, o.y - uy * 1.5 * k, o.x + nx * 0.5, o.y + ny * 0.5, deluge ? N.WHITE : N.hex('#ff5a5a'))
+        p.line(o.x - ux * 1.5 * k, o.y - uy * 1.5 * k, o.x + nx * 0.5, o.y + ny * 0.5, deluge ? N.WHITE : AMBRE_DES_CIBLES[3])
         p.line(qx - nx * 1.6 * k, qy - ny * 1.6 * k, qx + nx * 2.6 * k, qy + ny * 2.6 * k, deluge ? MITRAILLE[1] : COQUE[4])
         const fl = (4 + Math.sin(t * 60 + o.id) * 1.2) * k
         const flamme = deluge ? FLAMME_DU_DELUGE : FEU[4]
@@ -19945,10 +19958,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // rouge, un éclair)
           if (ev.arme === 'lien') {
             jouer('lien', { dx: ev.x - v.x, dy: ev.y - v.y })
-            flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4, c: ROUGE_LASER })
+            flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4, c: laserDeLaBalise() })
             for (let i = 0; i < 8; i++) {
               const a = R.range(0, Math.PI * 2)
-              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(30, 80), Math.sin(a) * R.range(30, 80), R.range(0.12, 0.28), [N.WHITE, ROUGE_LASER[3], ROUGE_LASER[4]][Math.floor(R.next() * 3)], 1, 2)
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(30, 80), Math.sin(a) * R.range(30, 80), R.range(0.12, 0.28), [N.WHITE, laserDeLaBalise()[3], laserDeLaBalise()[4]][Math.floor(R.next() * 3)], 1, 2)
             }
             break
           }
@@ -19970,7 +19983,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           for (let i = 0; i < 14; i++) {
             const a = R.range(0, Math.PI * 2)
             const vit = R.range(50, 120)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.35), [N.WHITE, ROUGE_LASER[3], ROUGE_LASER[4]][Math.floor(R.next() * 3)], 1, 2)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.35), [N.WHITE, laserDeLaBalise()[3], laserDeLaBalise()[4]][Math.floor(R.next() * 3)], 1, 2)
           }
           secousse = Math.max(secousse, 0.18)
           break
@@ -21632,7 +21645,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               // (la normale au rayon, d'un côté ou de l'autre, et un éventail autour)
               const a = (R.next() < 0.5 ? Math.atan2(ux, -uy) : Math.atan2(-ux, uy)) + R.range(-0.9, 0.9)
               const vit = R.range(45, 110)
-              etincelles.ajouter('etincelle', tx, ty, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.14, 0.3), [ROUGE_LASER[3], ROUGE_LASER[3], ROUGE_LASER[4], N.hex('#ffeae4')][Math.floor(R.next() * 4)], 1, 2)
+              etincelles.ajouter('etincelle', tx, ty, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.14, 0.3), [laserDeLaBalise()[3], laserDeLaBalise()[3], laserDeLaBalise()[4], N.hex('#ffeae4')][Math.floor(R.next() * 4)], 1, 2)
             }
           }
         }

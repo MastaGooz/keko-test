@@ -1818,6 +1818,8 @@ export type Ennemi = {
   calmeA?: number
   mordA?: number
   parti?: boolean
+  /** LE CAP OÙ IL ERRE, le joueur abattu : tiré à sa mort, gardé jusqu'au retour (voir `conduireLInsecte`). */
+  errance?: number
   /** UNE ROCHE D'UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : laquelle, et son rang — menée le long de sa droite, pas par la dérive. */
   averse?: { id: number; k: number }
   roche: number | null
@@ -3609,9 +3611,14 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     // ennemis se déplacer un peu au hasard — à plusieurs joueurs, ils iraient vers les autres ; seul, ils déambulent, pour
     // éviter qu'ils se regroupent tous comme des idiots à l'endroit où on va respawn ») : chacun suit son cap, tiré de son
     // identité, qui tourne doucement au fil du temps (deux sinus lents : rien n'est gardé), à `errance` de sa poussée
-    const a = tire(m.graine, e.id, 61) * Math.PI * 2 + 1.3 * Math.sin(m.t * 0.23 + e.id * 1.7) + 0.8 * Math.sin(m.t * 0.51 + e.id * 0.37)
-    direction = { x: Math.cos(a) * I.errance, y: Math.sin(a) * I.errance }
+    // (… EN LIGNE DROITE, EN S'ÉLOIGNANT — Keko, 29/11 : « quand je meurs, les monstres n'arrêtent pas de changer de
+    // direction un peu au hasard, on dirait qu'ils font la boussole sur place ; qu'à la mort chacun prenne une direction au
+    // hasard, puis qu'ils arrêtent de changer et s'éloignent un peu en ligne droite » : plus de sinus ; chacun s'écarte de
+    // l'épave, de biais d'un angle tiré de son identité, une fois pour toutes — loin d'elle, ce cap ne bouge plus)
+    e.errance ??= Math.atan2(b.y - v.y, b.x - v.x) + (tire(m.graine, e.id, 61) * 2 - 1) * 0.9
+    direction = { x: Math.cos(e.errance) * I.errance, y: Math.sin(e.errance) * I.errance }
   } else if (e.fait === 'aggro') {
+    e.errance = undefined
     direction = { x: (v.x - b.x) / dj, y: (v.y - b.y) / dj }
     // (LE CRACHEUR : à portée, il tient sa place, vise, crache — voir `invasion.cracheur`)
     const tr = tirDuCracheur(c, e)

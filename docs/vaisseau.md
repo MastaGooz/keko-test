@@ -10551,3 +10551,22 @@ trois du Chasseur, la zone et la cible unique. Et supprime la partie de l'UI qui
   des insectes du vortex 120 → 60 (`INSECTE.pv` dans `page.ts`), et avec elle toutes les sortes (à pinces 240, foreur 480,
   broyeur 900, mortier 840, colosse 3 600). Un tir de laser (90) abat un petit, une grenade (34) en deux au lieu de quatre.
   Les roches ne changent pas ; la chance de plaque suit la sorte, pas les points de vie.
+
+### Mort, ils s'éloignent ; aucune arme rouge (29/11)
+
+- **Le joueur abattu, chacun s'éloigne en ligne droite** (Keko : « quand je meurs, les monstres n'arrêtent pas de changer
+  de direction, on dirait qu'ils font la boussole sur place ; qu'à la mort chacun prenne une direction au hasard, puis
+  s'éloigne un peu en ligne droite ») : la direction d'errance tournait avec le temps (deux sinus) ; elle est tirée UNE
+  FOIS à la mort (`Ennemi.errance`) — à l'opposé de l'épave, de biais d'un angle tiré de son identité (±0,9 rad) — et
+  gardée jusqu'au retour.
+- **La balise laser violette, bleu givré avec le givre** (Keko : « le rayon de la balise doit avoir une autre couleur que
+  le rouge, celui des télégraphes des ennemis ; un laser violet ; et avec la carte de givre, un bleu givré ») :
+  `ROUGE_LASER` devient `laserDeLaBalise()` — `LASER_VIOLET`, ou `LASER_GIVRE` si elle porte `gel` (« Cryogénique ») —
+  pour tout ce qui est d'elle : rayon, onde, décharge, gerbes. Vérifié en capture, les deux.
+- **Aucune arme dans le rouge des ennemis** (Keko : « repasse en revue toutes les armes, assure-toi qu'aucune n'utilise un
+  truc trop proche du rouge des ennemis ») — passées à l'ambre (`AMBRE_DES_CIBLES`) : la cible de la Désignation de
+  l'escorte (rouge depuis le 24/11, à la demande de Keko), la cible au sol du silo des missiles, le voyant des grenades à
+  retardement (rouge depuis le 23/11, à sa demande), celui de la mine de la Ventouse, le câble du harpon, la pointe des
+  missiles ; la langue du Kraken passe d'une chair rouge à une chair mauve. Restent, à juger : la chair rosée des
+  tentacules du Kraken (`CHAIR`, sa couleur à lui), le rayon thermique rouge de la Salamandre (fermée), et le verrou du
+  joueur en coins rouges (pas une arme). Les explosions restent au feu, orange et jaune.
