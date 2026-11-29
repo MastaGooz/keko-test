@@ -16239,7 +16239,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         return [Math.cos(b) * l * etire, Math.sin(b) * l]
       })
       const vit = R.range(30, 110) * (0.8 + 0.3 * force)
-      morceauxDuLeviathan.push({ x: x + Math.cos(a) * rayon * 0.3, y: y + Math.sin(a) * rayon * 0.3, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, a: R.range(0, Math.PI * 2), va: R.range(-4, 4), pts, sphere: taille > rayon * 0.15 && R.next() < 0.4 ? taille * 0.45 : 0, t0: t, vie: R.range(2, 3.4) })
+      morceauxDuLeviathan.push({ x: x + Math.cos(a) * rayon * 0.3, y: y + Math.sin(a) * rayon * 0.3, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, a: R.range(0, Math.PI * 2), va: R.range(-4, 4), pts, /* (plus d'éclat de sphère — Keko, 29/11 : « pas de sphère verte dans les débris ») */ sphere: 0, t0: t, vie: R.range(2, 3.4) })
     }
     if (morceauxDuLeviathan.length > 120) morceauxDuLeviathan = morceauxDuLeviathan.slice(-120)
   }

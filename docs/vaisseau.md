@@ -10807,3 +10807,4 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   trop grand nombre ») : leur taille de 7 à 32 % du rayon, tirée surtout petite (une puissance 2,2) ; trois à sept sommets
   à des angles au hasard, des pointes et des creux, étirés ou trapus ; l'éclat de sphère sur les plus grands seulement ;
   six par anneau, un par explosion de la chaîne de la tête, seize à la grande ; 120 au plus. Vérifié en capture.
+- **Plus de sphère dans les débris** (Keko : « ne mets pas de sphère verte dans les débris ») : rien que de l'acier.
