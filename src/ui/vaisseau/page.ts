@@ -16471,7 +16471,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'amincit et s'éteint (0,9 s).
    */
   let souffles: { x: number; y: number; dx: number; dy: number; L: number; t0: number; largeur: number }[] = []
-  const DUREE_DU_SOUFFLE = 0.9
+  const DUREE_DU_SOUFFLE = CONF.invasion.serpent.attaques.souffle.tenue
   function dessinerLesSouffles(p: Peintre): void {
     souffles = souffles.filter((r) => t - r.t0 < DUREE_DU_SOUFFLE)
     if (souffles.length === 0) return

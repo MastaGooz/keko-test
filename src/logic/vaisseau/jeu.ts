@@ -488,8 +488,8 @@ export const VAISSEAU = {
       anneaux: 15, vieTete: 40, ecart: 40, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
         charge: { prepare: 1.3, verrou: 0.4, longueur: 460, vitesse: 380, degats: 4 },
-        salve: { prepare: 0.9, pas: 0.07, vitesse: 110, vie: 2.6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss ») */ gros: 7 },
-        souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26 } } },
+        salve: { prepare: 0.9, pas: 0.07, vitesse: 110, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },
+        souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26, /** (IL SE FIGE LE TEMPS DU RAYON — Keko, 29/11 : « la naissance du rayon reste au même endroit alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon » : le dessin dure autant) */ tenue: 0.9 } } },
     /**
      * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —
      * soit un très large, soit trois d'affilée en rafale ; et il a la capacité de se téléporter près du joueur, pas trop près,
@@ -4474,10 +4474,13 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           at.vagues += 1
         }
         if (at.vagues >= vivants.length) (at.phase = 'repos'), (at.depuis = m.t)
-      } else if (age >= A.repos) (tete.attaque = undefined), (tete.attaqueA = m.t + A.pause)
+      } else if (at.sorte === 'large' && age < A.souffle.tenue) {
+        // (LE SOUFFLE : immobile tant que le rayon est là, le corps aussi)
+        vitesse = 0
+      } else if (age >= A.repos + (at.sorte === 'large' ? A.souffle.tenue : 0)) (tete.attaque = undefined), (tete.attaqueA = m.t + A.pause)
     }
     // (il tourne vers son cap voulu, de `virage` au plus — la charge, droit ; et reste dans l'arène)
-    if (c.arene.active && Math.hypot(b.x, b.y) > c.arene.rayon - 120) vers = Math.atan2(-b.y, -b.x)
+    if (c.arene.active && vitesse > 0 && Math.hypot(b.x, b.y) > c.arene.rayon - 120) vers = Math.atan2(-b.y, -b.x)
     if (vers !== null && !(at?.phase === 'agit' && at.sorte === 'charge')) {
       const ec = Math.atan2(Math.sin(vers - se.cap), Math.cos(vers - se.cap))
       se.cap += Math.sign(ec) * Math.min(Math.abs(ec), S.virage * dt * (at?.phase === 'prepare' ? 2.5 : 1))

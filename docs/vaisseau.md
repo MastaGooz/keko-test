@@ -10825,3 +10825,8 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   segments, et SA CHARGE S'ARRÊTE AU BORD DE L'ARÈNE (le couloir télégraphié peut donc paraître plus long que sa course) ;
   au repos, il tournait déjà vers le centre à 120 du bord. Vérifié : le vaisseau collé au bord, 40 s, ses seize segments
   restent, sa tête au plus à 18 dans la tempête (`jeu.verif.ts`).
+- **Immobile le temps du souffle ; des boules plus grosses qui durent** (Keko : « la naissance du rayon reste au même endroit
+  alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon ; grossis encore un peu les boules et
+  augmente beaucoup leur durée de vie ») : après le souffle, le Léviathan se fige `souffle.tenue` (0,9 s, la durée du
+  dessin), tête et corps, sans même tourner vers le centre de l'arène ; son repos suit. Les boules de la salve : rayon 7 →
+  9, vie 2,6 → 6 s. Vérifié en capture.
