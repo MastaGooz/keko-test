@@ -488,9 +488,9 @@ export const VAISSEAU = {
      * (… JUSQU'AU BOUT, ET PLUS LARGE — Keko, 29/11 : « quand on sort de sa portée, il annule son tir ; qu'il continue quand
      * même dans la direction du joueur : une fois le tir lancé, il va jusqu'au bout ; augmente un peu la largeur » : la règle
      * tirait bien, mais la bande s'arrêtait à 240 — hors de portée, le rayon tombait court ; elle file à 620, au-delà de
-     * l'écran ; 8 → 12 de large)
+     * l'écran ; 8 → 12 de large ; puis « l'animation où le télégraphe se remplit, un peu plus longue » : la visée 1,4 → 1,8 s)
      */
-    rayonneur: { vie: 5, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 20, plein: 20, part: 0.03, tir: { portee: 140, garde: 90, cadence: 4.5, charge: 1.4, verrou: 0.35, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    rayonneur: { vie: 5, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 20, plein: 20, part: 0.03, tir: { portee: 140, garde: 90, cadence: 4.5, charge: 1.8, verrou: 0.35, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 20, plein: 20, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis

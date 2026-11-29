@@ -10596,3 +10596,7 @@ bande rouge, et une fois chargé, il tire un rayon instantané dans la bande rou
   parti) — mais la bande s'arrêtait à 240 et le rayon tombait court ; elle file à 620, au-delà de l'écran. Largeur 8 → 12.
   La coque prend deux ailes en flèche rabattues et une échancrure à la queue, un capteur au bout de chaque aile ;
   l'émetteur devient deux bras courbes qui s'ouvrent puis se referment vers la lentille, une pince. Vérifié en capture.
+- **Plus lisible** (Keko : « le laser trop fugace, qu'on le voie assez longtemps, pas trop non plus ; l'animation où le
+  télégraphe se remplit, un peu plus longue ») : le rayon reste 0,6 s au lieu de 0,28 (`DUREE_DU_RAYON`), à pleine
+  largeur un instant puis s'amincit ; la visée 1,4 → 1,8 s (la bande se remplit d'autant plus lentement ; le verrou reste
+  ses 0,35 dernières secondes). Les dégâts ne changent pas : le rayon frappe à l'instant où il part.

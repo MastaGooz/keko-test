@@ -15998,15 +15998,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /**
    * LES RAYONS DES RAYONNEURS (voir `invasion.rayonneur`) : instantanés — un trait de lumière rouge, son cœur blanc, large au
-   * départ, qui s'amincit et s'éteint en un quart de seconde ; une lueur le long de lui ; un éclat à sa source.
+   * départ, qui s'amincit et s'éteint en `DUREE_DU_RAYON` ; une lueur le long de lui ; un éclat à sa source.
    */
   let rayonsEnnemis: { x: number; y: number; dx: number; dy: number; L: number; t0: number }[] = []
+  const DUREE_DU_RAYON = 0.6
   function dessinerLesRayonsEnnemis(p: Peintre): void {
-    rayonsEnnemis = rayonsEnnemis.filter((r) => t - r.t0 < 0.28)
+    // (… PLUS LONGTEMPS — Keko, 29/11 : « je le trouve trop fugace ; qu'on le voie assez longtemps, pas trop non plus » :
+    // 0,28 → 0,6 s ; il garde sa largeur pleine un instant, puis s'amincit)
+    rayonsEnnemis = rayonsEnnemis.filter((r) => t - r.t0 < DUREE_DU_RAYON)
     if (rayonsEnnemis.length === 0) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     for (const r of rayonsEnnemis) {
-      const k = 1 - (t - r.t0) / 0.28
+      const k = Math.min(1, 1.6 * (1 - (t - r.t0) / DUREE_DU_RAYON))
       const demi = Math.round(3 * k)
       const nx = -r.dy
       const ny = r.dx
