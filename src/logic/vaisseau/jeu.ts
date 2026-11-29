@@ -491,9 +491,10 @@ export const VAISSEAU = {
      * l'écran ; 8 → 12 de large ; puis « l'animation où le télégraphe se remplit, un peu plus longue » : la visée 1,4 → 1,8 s ;
      * puis « trop lent à se remplir, et c'est quasiment impossible de se faire toucher : ils n'anticipent pas la trajectoire »
      * : la visée 1,1 s, le verrou 0,3 ; et la bande VISE OÙ SERA LE VAISSEAU au moment du tir — sa vitesse comptée sur le
-     * temps qui reste —, comme la charge du colosse)
+     * temps qui reste —, comme la charge du colosse ; puis « qu'il tire de plus loin, dès que le joueur le voit à l'écran » :
+     * sa portée 140 → 210 — la vue debout fait 270 sur 480 au champ de 1,5 —, sa garde 90 → 150)
      */
-    rayonneur: { vie: 5, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 20, plein: 20, part: 0.03, tir: { portee: 140, garde: 90, cadence: 4.5, charge: 1.1, verrou: 0.3, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    rayonneur: { vie: 5, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 20, plein: 20, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.1, verrou: 0.3, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 20, plein: 20, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
@@ -2469,6 +2470,8 @@ export function asteroidesVisibles(c: ConfigVaisseau, m: Monde, x: number, y: nu
 export const solidite = (c: ConfigVaisseau, a: Asteroide): number => c.forage.durete * a.rayon * a.rayon
 
 /** L'écart d'angle le plus court de `de` vers `vers`, dans [−π, π]. */
+/** La vitesse à laquelle un tireur à portée pivote vers sa cible (radians par seconde — voir `conduireLInsecte`). */
+const PIVOT_DES_TIREURS = 4
 const ecartDAngle = (de: number, vers: number): number => Math.atan2(Math.sin(vers - de), Math.cos(vers - de))
 
 type Moteur = { poussee: number; vitesseMax: number; rotation: number; rayon: number; /** Il traverse les roches (le joueur déphasé — voir `dephasage`). */ fantome?: boolean; /** Sa masse, s'il peut traverser les roches légères (le joueur ; le rival n'en a pas). */ masse?: number; /** Son virage (voir `ConfigVaisseau.virage`) : le joueur seul. */ virage?: number }
@@ -3689,7 +3692,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
           ev.push({ type: 'cracheurCrache', id: e.id, x: x0, y: y0 })
           }
         }
-      } else if (!fige && dj <= tr.portee && m.t >= e.tirA) {
+      } else if (!fige && dj <= tr.portee && m.t >= e.tirA && (ry === undefined || Math.abs(ecartDAngle(b.cap, Math.atan2(v.y - b.y, v.x - b.x))) < 0.3)) {
+        // (le rayonneur n'ouvre sa bande qu'une fois tourné vers le vaisseau — il pivote, voir plus bas)
         e.viseA = m.t + tr.charge
         if (ry !== undefined) e.rayonVise = { dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj }
         ev.push({ type: 'cracheurVise', id: e.id, x: b.x, y: b.y })
@@ -3799,7 +3803,12 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   if (trc !== undefined && e.fait === 'aggro' && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= trc.portee) {
     const f = Math.exp(-4 * dt)
     // (le rayonneur fait face à sa bande — figée, elle ne suit plus le vaisseau)
-    e.corps = { ...e.corps, vx: e.corps.vx * f, vy: e.corps.vy * f, cap: e.rayonVise !== undefined ? Math.atan2(e.rayonVise.dy, e.rayonVise.dx) : Math.atan2(v.y - e.corps.y, v.x - e.corps.x) }
+    // (… ET IL PIVOTE, IL NE TOURNE PAS D'UN COUP — Keko, 29/11 : « l'ennemi tourne d'un seul coup et lance son télégraphe ;
+    // la rotation instantanée est bizarre » : son cap va vers sa cible à `PIVOT_DES_TIREURS` radians par seconde au plus)
+    const vers = e.rayonVise !== undefined ? Math.atan2(e.rayonVise.dy, e.rayonVise.dx) : Math.atan2(v.y - e.corps.y, v.x - e.corps.x)
+    // (depuis son cap d'AVANT le vol : à portée, il recule ou glisse sans que sa course lui tourne le nez)
+    const ec = ecartDAngle(b.cap, vers)
+    e.corps = { ...e.corps, vx: e.corps.vx * f, vy: e.corps.vy * f, cap: b.cap + Math.sign(ec) * Math.min(Math.abs(ec), PIVOT_DES_TIREURS * dt) }
   }
   const vit = Math.hypot(e.corps.vx, e.corps.vy)
   if (gele && vit > c.ennemi.vitesseMax * k) e.corps = { ...e.corps, vx: (e.corps.vx * c.ennemi.vitesseMax * k) / vit, vy: (e.corps.vy * c.ennemi.vitesseMax * k) / vit }

@@ -10607,3 +10607,8 @@ bande rouge, et une fois chargé, il tire un rayon instantané dans la bande rou
 - **Un gros laser** (Keko : « un son un peu plus grave au laser ; là on dirait un bébé laser, je veux un gros laser ») : le
   son du rail laisse place à `grosLaser` (`synthe.ts`) — un claquement d'ouverture, un gros bourdon saturé vers 95 Hz qui
   tombe d'une octave en 0,55 s, une quinte au-dessus, un souffle large qui descend avec lui, une grande salle.
+- **De plus loin, et il pivote** (Keko : « qu'il commence à tirer de plus loin, dès que le joueur voit l'ennemi ; et
+  l'ennemi tourne d'un seul coup et lance son télégraphe, la rotation instantanée est bizarre ») : portée 140 → 210 (la vue
+  debout fait 270 sur 480 au champ de 1,5 — sur les côtés, à 210, il peut encore être hors de l'écran), garde 90 → 150 ;
+  TOUS LES TIREURS à portée pivotent vers leur cible à 4 radians par seconde au plus (`PIVOT_DES_TIREURS`) au lieu d'y être
+  posés d'un coup, et le rayonneur n'ouvre sa bande qu'une fois tourné vers le vaisseau (à 0,3 rad près).
