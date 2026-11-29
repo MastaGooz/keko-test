@@ -10556,7 +10556,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LE SPECTRE, LE SECOND MINI-BOSS — Keko, 29/11, voir `invasion.spectre` : un grand drone de tireur, l'acier violet,
     // une coque large en croissant ouvert vers l'avant, ses deux cornes, une grosse sphère au cœur, et l'émetteur en pince
     // du rayonneur au creux du croissant ; cinq capteurs)
-    spectre: { vue: 1.64, coque: [[2.4, 0], [3.4, 1.1], [4.4, 2.6], [2.6, 3.4], [0.4, 4.2], [-2, 3.8], [-3.8, 2.6], [-4.6, 1.1], [-3.8, 0]], pli: -99, aretes: 1.3, joints: [-0.6, -2.4], yeux: [[3.6, 2.4], [0.8, 3.6], [-2.6, 3]], queues: [[-1.2, 7, 0.9], [0, 8, 0.9], [1.2, 7, 0.9]], arme: 'emetteur', nez: 2.2, sphere: [-0.8, 1.9], bouches: [[6.4, 0]] },
+    spectre: { vue: 1.4, coque: [[2.4, 0], [3.4, 1.1], [4.4, 2.6], [2.6, 3.4], [0.4, 4.2], [-2, 3.8], [-3.8, 2.6], [-4.6, 1.1], [-3.8, 0]], pli: -99, aretes: 1.3, joints: [-0.6, -2.4], yeux: [[3.6, 2.4], [0.8, 3.6], [-2.6, 3]], queues: [[-1.2, 7, 0.9], [0, 8, 0.9], [1.2, 7, 0.9]], arme: 'emetteur', nez: 2.2, sphere: [-0.8, 1.79], bouches: [[6.4, 0]] },
     // (LE RAYONNEUR, le tireur à rayon — Keko, 29/11 : voir `invasion.rayonneur` : une coque longue et fine à trois faces,
     // l'acier violet des tireurs, sa sphère au milieu, et devant elle L'ÉMETTEUR — deux longues branches parallèles,
     // une lentille au bout, entre lesquelles le rayon se forme ; en visant, elles rougissent de la base à la pointe)
@@ -10599,7 +10599,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // que le colosse, les deux à peu près à la même taille entre les deux » : MESURÉ, le colosse 46 × 69, le spectre 79 × 60,
     // une fois et demie sa surface ; le colosse grandi de 12 % (vue 1 → 1,12), le spectre réduit de 9 % (1,8 → 1,64) : la même
     // surface à peu près, celle du milieu)
-    colosse: { vue: 1.12, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.7] },
+    // (… LE COLOSSE PLUS GROS, LE SPECTRE MOINS — Keko, 29/11 : « on dirait toujours que le spectre est plus gros ; bizarre,
+    // il attaque à distance, le colosse charge et il est dangereux au corps à corps ; leur sphère de la même taille ; le
+    // corps du colosse un peu plus gros, celui du spectre un peu moins » : MESURÉ, leurs sphères 7,6 et 12,5 pixels de rayon ;
+    // les deux à 10 ; le colosse `vue` 1,12 → 1,3 (60 × 90), le spectre 1,64 → 1,4 (61 × 47))
+    colosse: { vue: 1.3, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.92] },
     cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'scies', nez: 3 },
   }
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
@@ -10611,6 +10615,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * vert à 88 %, le bleu à 105 %.
    */
   const METAL_DES_TIREURS = ['#08060c', '#120e19', '#1d1828', '#2c253b', '#403654', '#5a4d74', '#8372a0', '#bca5d6'].map((c) => N.hex(c))
+  /**
+   * L'ACIER DES MINI-BOSS, ROUILLE (Keko, 29/11 : « une teinte pour les différencier des autres : une pour la mêlée, une
+   * pour la distance, une pour les mini-boss — pourquoi pas un peu rougeâtre ») : le même acier, ses tons tirés vers le
+   * rouge sombre d'une rouille — le bleu passé au rouge, un peu moins de vert —, à 80 % ; assez loin du rouge vif des
+   * télégraphes, qui reste le danger.
+   */
+  const METAL_DES_GRANDS = ['#0b0607', '#160e0e', '#241818', '#352525', '#4c3636', '#6a4e4d', '#957475', '#cda7ad'].map((c) => N.hex(c))
   /** L'acier du traqueur qu'on peint — posé au début de son dessin (voir `METAL_DES_TIREURS`). */
   let metalDuDessin = METAL_DE_LA_TRAME
   /** Ses capteurs : un vert cyan au repos, le rouge des télégraphes à l'attaque. */
@@ -10633,7 +10644,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (IL ATTAQUE quand il est tout près du vaisseau : ses capteurs rougissent, son arme s'anime)
     const vx = v.x - camera.x + W / 2
     const vy = v.y - camera.y + centreY()
-    metalDuDessin = f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+    metalDuDessin = sorte === 'colosse' || sorte === 'spectre' ? METAL_DES_GRANDS : f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
     // (sa coque change de forme — le colosse qui replie ou ouvre ses ailes : peinte pour de bon, pas gardée)
     let deforme = false
     // (le colosse : son cœur rougit pour toute attaque, télégraphe compris)

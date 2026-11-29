@@ -10677,3 +10677,10 @@ gros que le colosse, les deux à peu près à la même taille entre les deux ».
 - Le rayonneur : taille 2 → 3 (son envergure 26 → 39, celle du mortier), vie 5 → 8 (300 → 480).
 - Le colosse grandi de 12 % (`vue` 1 → 1,12), le spectre réduit de 9 % (1,8 → 1,64) : à peu près la même surface, au milieu
   des deux. Leur corps dans la règle (la taille 4) ne change pas.
+- **Le colosse plus gros que le spectre, et leur teinte** (Keko : « on dirait toujours que le spectre est plus gros —
+  bizarre, il attaque à distance, le colosse charge et il est dangereux au corps à corps ; leur sphère de la même taille,
+  le corps du colosse un peu plus gros, celui du spectre un peu moins ; et une teinte pour les mini-boss, comme pour la
+  mêlée et la distance, pourquoi pas un peu rougeâtre ») : MESURÉ, leurs sphères 7,6 et 12,5 pixels de rayon — les deux à
+  10 ; le colosse `vue` 1,12 → 1,3 (60 × 90), le spectre 1,64 → 1,4 (61 × 47) ; L'ACIER DES MINI-BOSS (`METAL_DES_GRANDS`)
+  : rouille — les tons de l'acier tirés vers un rouge sombre (le bleu passé au rouge, un peu moins de vert), à 80 %, loin du
+  rouge vif des télégraphes. Vérifié en capture.
