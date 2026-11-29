@@ -1754,9 +1754,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerUneIcone(p, tx, ty, TETE_DE_MORT, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
     const en = pr.enCours
     if (en === null) return
-    const reste = en.sorte === 'boss' ? null : Math.max(0, Math.ceil(en.fin - m.t))
-    const texte = en.sorte === 'zone' ? `PURGE ${en.tues}/${en.objectif}` : en.sorte === 'defense' ? `DEFENSE ${Math.max(0, Math.round((100 * en.pv) / en.pvMax))}%` : 'BOSS'
-    ecrire(p, reste === null ? texte : `${texte}  ${reste}s`, W / 2, y + 6, OR_DES_OBJECTIFS[3], { align: 'center' })
+    // (PLUS DE LIGNE D'OR SOUS LA BARRE — Keko, 30/11 : « le nom boss et les avancées d'objectifs écrits en jaune, c'est
+    // moche » : « BOSS », « PURGE 3/12 41s », « DEFENSE 80% 22s » retirés ; la purge a son arc d'or, le boss sa barre)
     // (la flèche d'or vers l'objectif, hors de l'écran)
     if (en.sorte !== 'boss') {
       const dx = en.x - camera.x
