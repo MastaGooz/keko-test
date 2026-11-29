@@ -424,6 +424,15 @@ export const VAISSEAU = {
       // les astéroïdes sur sa course » : en course, il ne s'écarte de personne — ce sont eux qui s'écartent
       // (`ecarterLesInsectes`) —, et une roche qu'il touche éclate.)
       salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
+    /**
+     * LE MORTIER (Keko, 29/11 : « un nouveau tireur, plus gros que celui qui tire trois boules ; un vrai gros canon ; il tire
+     * une boule beaucoup plus grosse, qui se sépare en plusieurs petites en fin de course — quand elle arrive à une certaine
+     * portée, elle éclate ») : plus lent, de plus loin, une longue visée ; sa BOMBE (`tir.gros`, son rayon) file droit vers
+     * où était le vaisseau et ÉCLATE AVANT — aux `eclat.avant` de la distance qu'il avait au tir (pile à sa distance, elle le
+     * touchait avant d'éclater), entre `eclat.min` et `eclat.max` secondes de vol — en `eclat.n` éclats en couronne (la couronne tournée d'une moitié de pas d'un tir à l'autre). Touchée de plein fouet,
+     * elle fait `degats` ; chaque éclat, `eclat.degats`. *Chiffres de moi.*
+     */
+    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, debut: 200, montee: 300, part: 0.02, tir: { portee: 150, garde: 100, cadence: 5, charge: 1.1, vitesse: 70, vie: 3, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { avant: 0.72, min: 0.7, max: 2.2, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, debut: 120, montee: 300, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.2, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
@@ -468,7 +477,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, colosse: 50, eventreur: 9, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, colosse: 50, eventreur: 9, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -1741,7 +1750,7 @@ export type Pepite = { id: number; x: number; y: number; vx: number; vy: number;
 export type Choc = { x: number; y: number; force: number; asteroide: number; /** Le vaisseau a TRAVERSÉ la roche, trop légère pour lui : la part de sa vitesse qu'il y a laissée (roche ÷ vaisseau). */ perce?: number }
 /** Un trait tiré par l'ennemi. */
 /** (un trait du rival armé porte les dégâts de son arme, son nom, et s'il est guidé — absents : le trait d'avant, un point) */
-export type Tir = { id: number; x: number; y: number; vx: number; vy: number; vie: number; degats?: number; guide?: boolean; arme?: string }
+export type Tir = { id: number; x: number; y: number; vx: number; vy: number; vie: number; degats?: number; guide?: boolean; arme?: string; /** Une bombe de mortier : son rayon. */ gros?: number; /** … et son éclatement : dans `dans` secondes, `n` éclats (voir `invasion.mortier`). */ eclat?: { dans: number; n: number; vitesse: number; vie: number; degats: number } }
 /** Un obus du joueur : un trait qui porte des dégâts, de l'arme qui l'a tiré ; guidé, il tourne vers le rival. */
 export type Obus = Tir & { degats: number; guide: boolean; arme: string; /** Ses ricochets qui restent (voir `Arme.ricochet`), ceux qu'il a déjà touchés (il ne les retouche pas en repartant). */ rebonds?: { n: number; portee: number; part: number }; deja?: number[]; /** Ses dégâts sans le coup critique : un rebond retire le sien (voir `Arme.ricochet`). */ brut?: number; /** Ce qu'il enflamme (voir `Arme.incendiaire`). */ brule?: { duree: number; dps: number }; /** Les éclats de son explosion (voir `Arme.fragments`). */ fragments?: { nombre: number; degats: number; vitesse: number; vie: number }; /** L'insecte auquel il est accroché (voir `Arme.infaillible`). */ verrou?: number; /** Un coup critique (le passif du labo) : ses dégâts sont déjà multipliés. */ critique?: boolean; /** Il explose (voir `Arme.zone`) ; son cœur frappe plus fort (voir `Arme.epicentre`). */ zone?: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }; /** Il gèle ce qu'il touche (voir `Arme.gel`). */ gel?: { duree: number; ralenti: number }; /** Il ronge ce qu'il touche (voir `Arme.corrosif`). */ ronge?: { duree: number; bonus: number }; /** Il électrocute ce qu'il touche (voir `Arme.electrocution`). */ electrocution?: { duree: number; chance: number; degats: number; saut: number }; /** Il détone sur un coup critique (voir `Arme.detonation`). */ detonation?: { rayon: number; part: number }; /** Critique, il exécute (voir `Arme.execute`). */ execute?: boolean; /** Il laisse un sillon (voir `Arme.sillon`) : sa durée, ce qu'il fait par seconde, sa largeur, son gel. */ sillon?: { duree: number; dps: number; largeur: number; gel?: { duree: number; ralenti: number }; electrocution?: { duree: number; chance: number; degats: number; saut: number } }; /** Il traverse (voir `Arme.salve`) : les insectes déjà touchés. */ perce?: number[]; /** Une balle de railgun (voir `Arme.balle`) : la part de ses dégâts qu'elle garde à chaque insecte traversé, son calibre. */ balle?: { part: number; calibre: number }; /** Il se brise au premier insecte touché en petits fragments, en cône derrière lui (voir `Arme.salve`). */ eclatement?: { nombre: number; cone: number; vitesse: number; vie: number; degats: number }; /** Un missile d'essaim (voir `Arme.essaim`) : sa cible, sa naissance, sa vitesse de départ, et comment il fonce. */ traque?: { cible: number; nee: number; v0: number; acces: number; pointe: number; braquage: number; chaos: number; pas: number; calme: number; reprise: number; /** Son plus petit rayon de virage (voir `traquer`) ; sans lui, il braque sur place. */ virage?: number; /** L'instant où il a repris une autre cible (la sienne morte) : son chaos repart de là. */ depuis?: number }; /** Une boule de napalm, lancée en cloche (voir `Arme.napalm`) : sa durée de vol au départ ; elle ne touche rien en vol. */ napalm?: { rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }; vie0?: number; /** Un obus tiré en cloche (voir `Arme.cloche`) : il ne touche rien en vol, il explose en retombant. */ cloche?: boolean; /** Une grenade à retardement (voir `Arme.minuterie`) : son frein par seconde ; elle ne touche rien, elle explose au bout de sa vie. */ minuterie?: number; /** Il lâche des mini-obus au sommet de sa cloche (voir `Arme.grappe`). */ grappe?: { nombre: number; part: number; zone: number; ecart: number }; /** Ses critiques d'explosion en déclenchent de petites (voir `Arme.replique`). */ replique?: { rayon: number; part: number }; /** Sa taille à l'écran (un mini-obus de la grappe : 0,6). */ taille?: number; /** Son élément gagne toute sa zone quand il éclate, même au contact (l'obusier et ses drones — voir `elementsDansLaZone`). */ embrase?: boolean; /** Son explosion libère une onde de choc (voir `Arme.onde`). */ onde?: { portee: number; part: number; duree: number }; /** Une grenade téléguidée (voir `Arme.teleguidage`) : sa vitesse de chasse. */ teleguidage?: { vitesse: number }; /** Ses critiques d'explosion étourdissent (voir `Arme.etourdissement`). */ etourdissement?: { duree: number }; /** Il explose en chapelet (voir `Arme.chapelet`) ; `cap`, le sens de la ligne, posé à la première explosion. */ chapelet?: { nombre: number; delai: number; ecart: number; taille: number; part: number; cap?: number }; /** Ses critiques désignent (voir `Arme.designation`). */ designation?: { duree: number; bonus: number }; /** Ses critiques ripostent (voir `Arme.riposte`). */ riposte?: { nombre: number; part: number; vitesse: number }; /** Son explosion souffle un cône devant elle (voir `Arme.souffle`). */ souffle?: { allonge: number; ouverture: number; part: number }; /** Ses impacts critiques collent une mine (voir `Arme.ventouse`). */ ventouse?: { delai: number; rayon: number; part: number }; /** UN MISSILE DE SILO (voir `Arme.silo`) : sa cible, la durée de sa montée, et là où il retombera (la cible, tant qu'elle vit). */ silo?: { cible: number; montee: number; tx: number; ty: number }; /** UNE MINE COLLÉE (voir `Arme.ventouse`) : l'insecte qu'elle suit, et sa place sur lui. */ collee?: { cible: number; dx: number; dy: number }; /** Une traçante (voir `Arme.tracante`) : elle se dessine en grosse balle lumineuse. */ tracante?: boolean; /** Combien d'insectes il touche au plus en traversant (voir `Arme.traverse`). */ traverse?: number; /** Une explosion suivante d'un chapelet (voir `Arme.chapelet`) : elle attend là où elle éclatera, rien ne se dessine. */ echo?: boolean; /** Un petit missile de l'escorte (voir `Arme.missiles`) : il se dessine en missile. */ missile?: boolean }
 /** Une bombe en vol (la capacité active d'essai). */
@@ -2180,6 +2189,8 @@ export type Evenement =
   | { type: 'colosseCharge'; id: number; x: number; y: number }
   | { type: 'colosseSalve'; id: number; x: number; y: number }
   | { type: 'cracheurCrache'; id: number; x: number; y: number }
+  /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
+  | { type: 'bombeEclate'; x: number; y: number }
   /** Une larve explosive s'amorce, puis explose (voir `invasion.larve`) ; `touche` : le vaisseau était dans sa zone. */
   | { type: 'larveAmorcee'; id: number; x: number; y: number; rayon: number; delai: number }
   | { type: 'larveExplose'; x: number; y: number; rayon: number; touche: boolean }
@@ -2697,10 +2708,10 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
 export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'colosse' | 'eventreur'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'colosse', 'eventreur']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'colosse' | 'eventreur'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'colosse', 'eventreur']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
-export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : undefined)
+export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */
 export function gemmesDuButin(c: ConfigVaisseau, total: number): number[] {
   const g: number[] = []
@@ -3533,6 +3544,13 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
           const y0 = b.y + Math.sin(b.cap) * r0
           // (en éventail : `n` crachats, celui du milieu sur le vaisseau — voir `invasion.cracheurLourd`)
           const a0 = Math.atan2(v.y - y0, v.x - x0)
+          // (LE MORTIER : une seule grosse bombe, qui éclatera là où était le vaisseau — voir `invasion.mortier`)
+          const mo = e.sorte === 'mortier' ? c.invasion.mortier.tir : undefined
+          if (mo !== undefined) {
+            const ec = mo.eclat
+            const dans = Math.max(ec.min, Math.min(ec.max, (ec.avant * Math.hypot(v.x - x0, v.y - y0)) / mo.vitesse))
+            m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(a0) * mo.vitesse, vy: Math.sin(a0) * mo.vitesse, vie: dans + 0.5, degats: I.morsure * mo.degats, arme: 'bombe', gros: mo.gros, eclat: { dans, n: ec.n, vitesse: ec.vitesse, vie: ec.vie, degats: I.morsure * ec.degats } })
+          } else
           for (let q = 0; q < tr.eventail.n; q++) {
             const a = a0 + (q - (tr.eventail.n - 1) / 2) * tr.eventail.ecart
             m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(a) * tr.vitesse, vy: Math.sin(a) * tr.vitesse, vie: tr.vie, degats: I.morsure * tr.degats, arme: 'crachat' })
@@ -8748,7 +8766,21 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     tr.x += tr.vx * dt
     tr.y += tr.vy * dt
     let fini = tr.vie <= 0
-    if (!fini && m.phase === 'vol' && Math.hypot(tr.x - v.x, tr.y - v.y) <= c.rayon + 1) {
+    // (LA BOMBE DU MORTIER ÉCLATE, à son heure, en une couronne d'éclats — voir `invasion.mortier`)
+    if (tr.eclat !== undefined) {
+      tr.eclat.dans -= dt
+      if (tr.eclat.dans <= 0 && !fini) {
+        const ec = tr.eclat
+        const a0 = Math.atan2(tr.vy, tr.vx) + (tr.id % 2) * (Math.PI / ec.n)
+        for (let q = 0; q < ec.n; q++) {
+          const a = a0 + (q / ec.n) * Math.PI * 2
+          m.tirs.push({ id: m.prochainId++, x: tr.x, y: tr.y, vx: Math.cos(a) * ec.vitesse, vy: Math.sin(a) * ec.vitesse, vie: ec.vie, degats: ec.degats, arme: 'crachat' })
+        }
+        ev.push({ type: 'bombeEclate', x: tr.x, y: tr.y })
+        fini = true
+      }
+    }
+    if (!fini && m.phase === 'vol' && Math.hypot(tr.x - v.x, tr.y - v.y) <= c.rayon + (tr.gros ?? 1)) {
       fini = true
       encaisser(c, m, tr.x, tr.y, tr.degats ?? 1, ev)
     }

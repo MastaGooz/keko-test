@@ -10247,3 +10247,23 @@ Keko : « Retravailler le mini-boss pour lui donner la même texture et couleur 
   de forme ») : pendant la préparation (0,8 s) ses ailes s'écartent de 20 % et s'avancent, son cœur enfle d'un quart ; à
   chaque couronne tirée, la coque se contracte d'un coup (les ailes se rabattent un instant, le cœur bat) ; tout retombe
   en 0,5 s (`salveDuColosse`). Vérifié en capture pendant la préparation.
+
+### Le Mortier, le troisième tireur (29/11)
+
+Keko : « Un nouveau tireur, plus gros que celui qui tire trois boules. Lui, il aura vraiment un gros canon. Il tirera une
+boule beaucoup plus grosse, qui se sépare en plusieurs petites en fin de course : quand elle arrive à une certaine portée,
+elle éclate en plusieurs boules. »
+
+- `invasion.mortier` (`&mortiers=P`) : taille 3,4 (le Bastion 2,7), vie 14, lent ; il tient sa place à 100, vise de 150,
+  1,1 s de visée, un tir toutes les 5 s ; à partir de la 200ᵉ seconde, 2 % du flot. *Chiffres de moi.*
+- SA BOMBE (`Tir.gros`, `Tir.eclat`) : une grosse boule rouge (rayon 7), lente (70), qui file vers où était le vaisseau
+  et ÉCLATE aux 72 % de cette distance (pile à sa distance, elle touchait le vaisseau immobile avant d'éclater), entre 0,7
+  et 2,2 s de vol : DIX ÉCLATS en couronne (le crachat, 1,5 morsure chacun, vitesse 85, 1,4 s), la couronne tournée d'une
+  moitié de pas d'un tir à l'autre. De plein fouet, 3 morsures. Événement `bombeEclate`.
+- Son dessin (`TRAQUEURS.mortier`, `arme: 'mortier'`) : une coque massive et carrée à trois faces, l'acier violet des
+  tireurs, la sphère en arrière, et UN SEUL GROS FÛT cerclé d'anneaux, fini par un frein de bouche ; en visant il recule un
+  peu et ses anneaux s'allument en rouge de la culasse à la bouche, la charge enfle à la bouche (deux fois celle des
+  autres). Au tir, une lueur et une petite secousse.
+- La bombe en vol : le crachat en grand, une traînée ; dans sa dernière demi-seconde elle enfle, bat de plus en plus vite
+  et se fend de traits blancs, un par éclat à venir ; puis un éclair, des étincelles, une secousse.
+- Vérifié en capture : le tir, la bombe qui se fend, l'éclatement en couronne autour du vaisseau.
