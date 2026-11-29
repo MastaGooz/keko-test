@@ -482,10 +482,14 @@ export const VAISSEAU = {
      * marque sa destination, entre `min` et `max` du vaisseau, de son côté à ±1,2 rad ; au bout de `prepare`, il y est) —
      * celle-ci aussi dès qu'il est à plus de `loin` du vaisseau. Étourdi, l'attaque en cours est perdue. *Chiffres de moi.*
      */
-    spectre: { vie: 50, taille: 3.4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, part: 0,
-      attaques: { premiere: 2, pause: 1.6, repos: 0.6, garde: 120, loin: 230,
-        large: { prepare: 1.4, verrou: 0.35, largeur: 40, longueur: 700, degats: 4 },
-        rafale: { n: 3, prepare: 0.9, suite: 0.5, verrou: 0.25, largeur: 12, longueur: 700, degats: 3 },
+    // (… PLUS ESQUIVABLE, ET DE LA TAILLE DU COLOSSE — Keko, 29/11 : « je n'arrive pas du tout à éviter ses tirs, il est un
+    // peu trop précis ; à peu près la même taille que le colosse » : il n'anticipe plus que la moitié du chemin du vaisseau
+    // (`anticipe`) ; la bande se fige plus tôt — le rayon large 0,35 → 0,6 s avant, la rafale 0,25 → 0,4, ses suivants
+    // 0,5 → 0,65 s ; taille 3,4 → 4, celle du colosse)
+    spectre: { vie: 50, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, part: 0,
+      attaques: { premiere: 2, pause: 1.6, repos: 0.6, garde: 120, loin: 230, anticipe: 0.5,
+        large: { prepare: 1.4, verrou: 0.6, largeur: 40, longueur: 700, degats: 4 },
+        rafale: { n: 3, prepare: 0.9, suite: 0.65, verrou: 0.4, largeur: 12, longueur: 700, degats: 3 },
         teleport: { prepare: 1.1, min: 110, max: 160 } } },
     /**
      * LE MORTIER (Keko, 29/11 : « un nouveau tireur, plus gros que celui qui tire trois boules ; un vrai gros canon ; il tire
@@ -4131,7 +4135,7 @@ function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     const R = at.sorte === 'large' ? A.large : A.rafale
     // (la bande vise où sera le vaisseau au moment du tir, puis se fige ; il pivote vers elle)
     if (age < prep - R.verrou && vise) {
-      const reste = prep - age
+      const reste = (prep - age) * A.anticipe
       const px = v.x + v.vx * reste - b.x
       const py = v.y + v.vy * reste - b.y
       const d = Math.hypot(px, py) || 1

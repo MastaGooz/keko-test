@@ -10658,3 +10658,7 @@ indique la zone de téléportation. »
 - Vérifié (`jeu.verif.ts`) : un rayon large, trois fins en rafale, une téléportation à 120 du vaisseau, le vaisseau
   immobile touché, le colosse puis le spectre. Et en capture : la bande large, le rayon large, le cercle de téléportation.
   Grossi à l'écran après la capture (vue 1,2 → 1,8 : il paraissait de la taille d'un Bastion).
+- **Plus esquivable, de la taille du colosse** (Keko : « je n'arrive pas du tout à éviter ses tirs, il est un peu trop
+  précis ; à peu près la même taille que le colosse ») : il n'anticipe plus que la moitié du chemin du vaisseau
+  (`attaques.anticipe`) ; la bande se fige plus tôt — le rayon large 0,6 s avant le tir (0,35), la rafale 0,4 (0,25), ses
+  rayons suivants visés 0,65 s (0,5) ; taille 3,4 → 4, celle du colosse (son corps, sa zone de contact et son dessin).
