@@ -451,7 +451,7 @@ export const VAISSEAU = {
     // sa vitesse : `choc` pour une roche de 10 à pleine vitesse sur une cible immobile ; d'abord 1 200 au grand, rien à la
     // roche)
     averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 70, pres: 70, degats: 3, choc: 1200, egales: 1 },
-    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -471,6 +471,22 @@ export const VAISSEAU = {
       // les astéroïdes sur sa course » : en course, il ne s'écarte de personne — ce sont eux qui s'écartent
       // (`ecarterLesInsectes`) —, et une roche qu'il touche éclate.)
       salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
+    /**
+     * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —
+     * soit un très large, soit trois d'affilée en rafale ; et il a la capacité de se téléporter près du joueur, pas trop près,
+     * mais dans sa vision, avec un télégraphe qui indique la zone de téléportation ») : un GRAND, hors du flot (`part` 0) —
+     * il alterne avec le colosse (voir `colosse.ordre`). Il se tient à `garde` ; `pause` secondes après chaque attaque (la
+     * première à `premiere`), il en lance une, tour à tour : LE RAYON LARGE (une bande de `largeur`, qui vise où sera le
+     * vaisseau puis se fige ses `verrou` dernières secondes ; instantané, `degats` morsures), LA RAFALE (`n` rayons fins
+     * l'un après l'autre, chacun revisé — `prepare` pour le premier, `suite` pour les autres), LA TÉLÉPORTATION (un cercle
+     * marque sa destination, entre `min` et `max` du vaisseau, de son côté à ±1,2 rad ; au bout de `prepare`, il y est) —
+     * celle-ci aussi dès qu'il est à plus de `loin` du vaisseau. Étourdi, l'attaque en cours est perdue. *Chiffres de moi.*
+     */
+    spectre: { vie: 50, taille: 3.4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, part: 0,
+      attaques: { premiere: 2, pause: 1.6, repos: 0.6, garde: 120, loin: 230,
+        large: { prepare: 1.4, verrou: 0.35, largeur: 40, longueur: 700, degats: 4 },
+        rafale: { n: 3, prepare: 0.9, suite: 0.5, verrou: 0.25, largeur: 12, longueur: 700, degats: 3 },
+        teleport: { prepare: 1.1, min: 110, max: 160 } } },
     /**
      * LE MORTIER (Keko, 29/11 : « un nouveau tireur, plus gros que celui qui tire trois boules ; un vrai gros canon ; il tire
      * une boule beaucoup plus grosse, qui se sépare en plusieurs petites en fin de course — quand elle arrive à une certaine
@@ -543,7 +559,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, eventreur: 9, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, eventreur: 9, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -1894,7 +1910,7 @@ export type Ennemi = {
   staggerGivreA?: number
   stunA?: number
   /** L'ATTAQUE EN COURS DU COLOSSE (voir `menerLeColosse`) : laquelle, sa phase et depuis quand, sa direction et son départ, s'il a touché, combien de vagues parties. */
-  attaque?: { sorte: 'charge' | 'salve'; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number }
+  attaque?: { sorte: 'charge' | 'salve' | 'large' | 'rafale' | 'teleport'; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number }
   /** Quand le colosse pourra attaquer, et combien d'attaques il a lancées. */
   attaqueA?: number
   coups?: number
@@ -2074,6 +2090,8 @@ export type Monde = {
   prochainColosseA?: number
   /** Le niveau où naîtra le prochain colosse (voir `invasion.colosse.apparait`). */
   prochainColosseNiveau?: number
+  /** Combien de mini-boss sont nés (leur tour — voir `colosse.ordre`). */
+  grandsNes?: number
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
   larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number }[]
   /** LES TEMPÊTES D'ASTÉROÏDES en cours (voir `invasion.averse`, `rocheDeLAverse`). */
@@ -2283,7 +2301,10 @@ export type Evenement =
   /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
   | { type: 'bombeEclate'; x: number; y: number }
   /** Le rayon d'un rayonneur part, dans sa bande (voir `invasion.rayonneur`). */
-  | { type: 'rayonTire'; id: number; x: number; y: number; dx: number; dy: number; longueur: number }
+  | { type: 'rayonTire'; id: number; x: number; y: number; dx: number; dy: number; longueur: number; largeur?: number }
+  /** Le spectre prépare sa téléportation (`x`, `y` : où il ira), puis s'y téléporte (`x0`, `y0` : d'où il part). */
+  | { type: 'spectrePrepare'; id: number; sorte: 'large' | 'rafale' | 'teleport'; x: number; y: number }
+  | { type: 'spectreTeleporte'; id: number; x0: number; y0: number; x: number; y: number }
   /** Une tempête d'astéroïdes est annoncée : son télégraphe commence (voir `invasion.averse`). */
   | { type: 'averseAnnoncee'; id: number; x0: number; y0: number; dx: number; dy: number; longueur: number }
   /** Ses roches partent, au bout de son télégraphe. */
@@ -2807,8 +2828,8 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
 export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'eventreur'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'eventreur']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'eventreur'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'eventreur']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
 export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : e.sorte === 'rayonneur' ? c.invasion.rayonneur.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */
@@ -3294,7 +3315,7 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   if (force !== undefined) sorte = force
   const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }) }
   // (LE COLOSSE est un grand — voir `invasion.colosse`)
-  if (sorte === 'colosse') e.grand = true
+  if (sorte === 'colosse' || sorte === 'spectre') e.grand = true
   m.ennemis.push(e)
   ev.push({ type: 'ennemiApparait', id: e.id, x, y })
 }
@@ -3641,6 +3662,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   // LE COLOSSE ATTAQUE (voir `invasion.colosse.attaques`) : pendant une attaque, c'est elle qui le mène
   // (… ET LE CUIRASSIER, SA CHARGE — voir `invasion.cuirassier.attaques`)
   if ((e.sorte === 'colosse' || e.sorte === 'cuirassier') && menerLeColosse(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
+  // (LE SPECTRE, SES RAYONS ET SA TÉLÉPORTATION — voir `invasion.spectre`)
+  if (e.sorte === 'spectre' && menerLeSpectre(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
   let direction: Vecteur
   if (I.sansPortail && abattu) {
     // LE JOUEUR ABATTU, ILS ERRENT (Keko, 21/11 : « à partir du moment où un ennemi réussit à nous tuer, on laisse les
@@ -3718,6 +3741,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     }
     // (LE COLOSSE tient sa place à sa garde, entre deux attaques — voir `invasion.colosse.attaques`)
     if (e.sorte === 'colosse' && dj < I.colosse.attaques.garde) direction = { x: direction.x * 0.1, y: direction.y * 0.1 }
+    if (e.sorte === 'spectre' && dj < I.spectre.attaques.garde) direction = { x: -direction.x * 0.3, y: -direction.y * 0.3 }
     // (la larve explosive ne mord pas : elle explose — voir plus haut)
     if (enVol && !fige && e.sorte !== 'larve' && dj <= c.rayon + rayonDe(c, e) + 2 && m.t >= (e.mordA ?? 0)) {
       e.mordA = m.t + I.cadenceMorsure
@@ -4057,6 +4081,92 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   m.averses = m.averses.filter((a) => m.t - a.nee < A.telegraphe + Math.max(...a.roches.map((r) => r.retard)) + (a.longueur + A.rayonMax * 4) / A.vitesse + 0.1)
   m.ennemis = m.ennemis.filter((e) => e.averse === undefined || e.parti !== true)
 }
+/**
+ * LES ATTAQUES DU SPECTRE (voir `invasion.spectre.attaques`) : rend vrai tant qu'une attaque le mène. `vise` : le vaisseau
+ * qu'il chasse est en vol ; `k` : son pilote, à plusieurs.
+ */
+function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: Evenement[], vise: boolean, fige: boolean, v: Vaisseau, k?: number): boolean {
+  const I = c.invasion
+  const A = I.spectre.attaques
+  const b = e.corps
+  if (fige) {
+    if (e.attaque !== undefined) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
+    return false
+  }
+  const dj = Math.hypot(v.x - b.x, v.y - b.y) || 1
+  e.attaqueA ??= m.t + A.premiere
+  if (e.attaque === undefined) {
+    if (!vise || m.t < e.attaqueA) return false
+    const n = e.coups ?? 0
+    // (loin du vaisseau, ou une fois sur trois : il se téléporte ; sinon le rayon large et la rafale, tour à tour)
+    const sorte: 'large' | 'rafale' | 'teleport' = dj > A.loin || n % 3 === 2 ? 'teleport' : n % 3 === 0 ? 'large' : 'rafale'
+    e.coups = n + 1
+    let x0 = b.x
+    let y0 = b.y
+    if (sorte === 'teleport') {
+      const an = Math.atan2(b.y - v.y, b.x - v.x) + (tire(m.graine, e.id, 91, n) * 2 - 1) * 1.2
+      const d = A.teleport.min + (A.teleport.max - A.teleport.min) * tire(m.graine, e.id, 92, n)
+      x0 = v.x + Math.cos(an) * d
+      y0 = v.y + Math.sin(an) * d
+      // (dans l'arène, loin de la tempête)
+      const r = Math.hypot(x0, y0)
+      const lim = c.arene.active ? c.arene.rayon - 60 : Infinity
+      if (r > lim) (x0 = (x0 / r) * lim), (y0 = (y0 / r) * lim)
+    }
+    e.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0, y0, touche: false, vagues: 0, prep: sorte === 'large' ? A.large.prepare : sorte === 'rafale' ? A.rafale.prepare : A.teleport.prepare }
+    ev.push({ type: 'spectrePrepare', id: e.id, sorte, x: x0, y: y0 })
+  }
+  const at = e.attaque
+  const age = m.t - at.depuis
+  e.corps = { ...b, vx: b.vx * Math.exp(-6 * dt), vy: b.vy * Math.exp(-6 * dt) }
+  if (at.phase === 'prepare') {
+    const prep = at.prep ?? 1
+    if (at.sorte === 'teleport') {
+      if (age < prep) return true
+      ev.push({ type: 'spectreTeleporte', id: e.id, x0: b.x, y0: b.y, x: at.x0, y: at.y0 })
+      e.corps = { ...e.corps, x: at.x0, y: at.y0, vx: 0, vy: 0, cap: Math.atan2(v.y - at.y0, v.x - at.x0) }
+      ;(at.phase = 'repos'), (at.depuis = m.t)
+      return true
+    }
+    const R = at.sorte === 'large' ? A.large : A.rafale
+    // (la bande vise où sera le vaisseau au moment du tir, puis se fige ; il pivote vers elle)
+    if (age < prep - R.verrou && vise) {
+      const reste = prep - age
+      const px = v.x + v.vx * reste - b.x
+      const py = v.y + v.vy * reste - b.y
+      const d = Math.hypot(px, py) || 1
+      at.dx = px / d
+      at.dy = py / d
+    }
+    const ec = ecartDAngle(b.cap, Math.atan2(at.dy, at.dx))
+    e.corps = { ...e.corps, cap: b.cap + Math.sign(ec) * Math.min(Math.abs(ec), 6 * dt) }
+    if (age < prep) return true
+    // (LE RAYON PART, INSTANTANÉ, dans sa bande, de sa bouche)
+    const r0 = rayonDe(c, e)
+    const x0 = e.corps.x + at.dx * r0
+    const y0 = e.corps.y + at.dy * r0
+    const px = v.x - x0
+    const py = v.y - y0
+    const s = px * at.dx + py * at.dy
+    if (vise && s >= -c.rayon && s <= R.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= R.largeur / 2 + c.rayon) {
+      const degats = I.morsure * R.degats
+      if (m.equipage === undefined || k === undefined || k === m.equipage.actif) encaisser(c, m, v.x, v.y, degats, ev)
+      else m.equipage.pilotes[k].morsures.push({ x: v.x, y: v.y, degats })
+    }
+    ev.push({ type: 'rayonTire', id: e.id, x: x0, y: y0, dx: at.dx, dy: at.dy, longueur: R.longueur, largeur: R.largeur })
+    at.vagues += 1
+    // (LA RAFALE : le suivant, revisé, plus vite)
+    if (at.sorte === 'rafale' && at.vagues < A.rafale.n) {
+      at.depuis = m.t
+      at.prep = A.rafale.suite
+      return true
+    }
+    ;(at.phase = 'repos'), (at.depuis = m.t)
+    return true
+  }
+  if (age >= A.repos) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
+  return true
+}
 /** LES COLOSSES (voir `invasion.colosse`) : le prochain naît à son heure, un seul à la fois ; leur jauge fond sans contrôle. */
 function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const co = c.invasion.colosse
@@ -4067,7 +4177,12 @@ function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
   if (m.t >= m.prochainColosseA && m.invasion.niveau >= m.prochainColosseNiveau && m.ennemis.filter((e) => e.asteroide === undefined).length < c.invasion.continu.vivantsMax) {
     m.prochainColosseA = m.t + co.tous
     m.prochainColosseNiveau = m.invasion.niveau + co.tousNiveaux
-    if (!m.ennemis.some((e) => e.sorte === 'colosse')) faireNaitreUnInsecte(c, m, ev, 'colosse')
+    // (… À TOUR DE RÔLE, LE COLOSSE ET LE SPECTRE — voir `colosse.ordre`)
+    if (!m.ennemis.some((e) => e.sorte === 'colosse' || e.sorte === 'spectre')) {
+      const ordre = co.ordre
+      faireNaitreUnInsecte(c, m, ev, ordre[(m.grandsNes ?? 0) % ordre.length])
+      m.grandsNes = (m.grandsNes ?? 0) + 1
+    }
   }
   for (const e of m.ennemis) if (e.grand === true && (e.stagger ?? 0) > 0 && m.t - (e.staggerA ?? -1e9) > co.stagger.repit) e.stagger = Math.max(0, (e.stagger ?? 0) - co.stagger.fonte * dt)
 }

@@ -6351,4 +6351,37 @@ for (const vortex of [true, false]) {
   verifier(`les spéciaux plafonnés : au plus ${plus} à la fois (${cfg.invasion.speciauxMax}) ; au-delà, des petits naissent à leur place (${petits})`, plus === cfg.invasion.speciauxMax && petits > 0)
 }
 
+// LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 — voir `invasion.spectre`) : le rayon large, la rafale de trois, puis la
+// téléportation, à bonne distance du vaisseau ; le vaisseau immobile est touché ; il alterne avec le colosse
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const A = cfg.invasion.spectre.attaques
+  const w = nouveauMonde(cfg, 71)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  w.ennemis.push({ id: 996, corps: { ...nouveauVaisseau(), x: 150, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'spectre', grand: true })
+  const larges: number[] = []
+  let fins = 0
+  const sauts: number[] = []
+  for (let k = 0; k < 60 * 14; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+      if (ev.type === 'rayonTire') ev.largeur === A.large.largeur ? larges.push(w.t) : (fins += 1)
+      if (ev.type === 'spectreTeleporte') sauts.push(Math.round(Math.hypot(ev.x, ev.y)))
+    }
+  }
+  const perdu = 1e9 - w.coque
+  // (l'alternance : deux mini-boss d'affilée, le colosse puis le spectre)
+  const w2 = nouveauMonde({ ...cfg, invasion: { ...cfg.invasion, colosse: { ...cfg.invasion.colosse, premier: 0, apparait: 0, tous: 0, tousNiveaux: 0 } } } as ConfigVaisseau, 72)
+  w2.invasion.prochainA = 1e9
+  const nes: string[] = []
+  for (let k = 0; k < 20 && nes.length < 2; k++) {
+    avancerLeMonde({ ...cfg, invasion: { ...cfg.invasion, colosse: { ...cfg.invasion.colosse, premier: 0, apparait: 0, tous: 0, tousNiveaux: 0 } } } as ConfigVaisseau, w2, 1 / 60, { x: 0, y: 0 })
+    const g = w2.ennemis.find((e) => e.grand === true && e.asteroide === undefined)
+    if (g !== undefined) (nes.push(g.sorte!), (w2.ennemis = w2.ennemis.filter((e) => e !== g)))
+  }
+  verifier(`le spectre : ${larges.length} rayons larges, ${fins} fins (en rafales de ${A.rafale.n}), ${sauts.length} téléportations, à ${sauts.join(', ')} du vaisseau (${A.teleport.min} à ${A.teleport.max}) ; le vaisseau immobile touché (${perdu}) ; les mini-boss tour à tour : ${nes.join(', ')}`, larges.length >= 1 && fins >= A.rafale.n && fins % A.rafale.n === 0 && sauts.length >= 1 && sauts.every((d) => d >= A.teleport.min - 1 && d <= A.teleport.max + 1) && perdu > 0 && nes[0] === 'colosse' && nes[1] === 'spectre')
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

@@ -10628,3 +10628,33 @@ Keko : « le kamikaze devrait avoir au moins 120 points de vie, et son explosion
 0,6 → 2 (36 → 120 au vortex), morsure 4 → 3 (l'explosion 200 → 150 ; sur une roche, 240 → 180). Ce qu'elle fait aux
 insectes de sa zone passe d'une à deux fois la vie d'un petit (60 → 120) : sinon, une larve à 120 ne mourait plus dans
 l'explosion d'une autre, et la chaîne (son cadavre qui explose à son tour) disparaissait — le test l'a dit.
+
+### Le Spectre, le second mini-boss (29/11)
+
+Keko : « Un autre mini-boss. Il tire des rayons, un peu comme les rayonneurs : soit un très large, soit trois d'affilée en
+rafale. Et il a la capacité de se téléporter près du joueur — pas trop près, mais dans sa vision —, avec un télégraphe qui
+indique la zone de téléportation. »
+
+- `invasion.spectre` : un GRAND (vie 50, 3 000 au vortex ; taille 3,4 ; contact 150), hors du flot. LES MINI-BOSS
+  ALTERNENT (`colosse.ordre`, `Monde.grandsNes`) : le colosse au niveau 30, le spectre au 40, le colosse au 50… ;
+  `&spectre` le fait naître à 2 s. Sa jauge d'étourdissement est celle du colosse ; sa barre de vie dit « SPECTRE ».
+- SES ATTAQUES (`menerLeSpectre`), une toutes les 1,6 s après la précédente (la première à 2 s), à tour de rôle :
+  - LE RAYON LARGE : une bande de 40 de large, 700 de long, qui vise où sera le vaisseau, se fige ses 0,35 dernières
+    secondes, 1,4 s en tout ; le rayon part, instantané : 4 morsures (200) ;
+  - LA RAFALE : trois rayons fins (12 de large), le premier visé 0,9 s, les suivants 0,5 s, chacun revisé, verrou 0,25 s :
+    3 morsures chacun (150) — un seul porte par seconde ;
+  - LA TÉLÉPORTATION, une attaque sur trois, ou dès qu'il est à plus de 230 du vaisseau : un CERCLE ROUGE à sa
+    destination — entre 110 et 160 du vaisseau, de son côté à ±1,2 rad, dans l'arène —, qui se remplit en 1,1 s, des
+    tirets qui tournent autour, un anneau qui se resserre sur lui ; puis il y est : un éclair au départ et à l'arrivée, le
+    son du déphasage, des étincelles.
+  Il pivote vers sa bande (6 rad/s) ; il recule en deçà de 120 ; étourdi, l'attaque est perdue. Le grand ne se téléporte
+  pas comme les autres (le recyclage) : seulement par cette attaque.
+- SON DESSIN (`TRAQUEURS.spectre`) : un grand drone de tireur, l'acier violet, une coque large en croissant ouvert vers
+  l'avant, une grosse sphère au cœur qui rougit pendant qu'il prépare, l'émetteur en pince du rayonneur au creux du
+  croissant, trois capteurs par flanc, trois queues. LES BANDES (`dessinerUneBande`, celle du rayonneur aussi) et le RAYON
+  à la largeur de sa bande (`dessinerLesRayonsEnnemis`).
+- Corrigé au passage : la barre de vie du grand prenait le premier « grand » du monde — une roche qui dérive en est un —,
+  et pouvait disparaître ; elle prend le premier grand qui n'est pas une roche.
+- Vérifié (`jeu.verif.ts`) : un rayon large, trois fins en rafale, une téléportation à 120 du vaisseau, le vaisseau
+  immobile touché, le colosse puis le spectre. Et en capture : la bande large, le rayon large, le cercle de téléportation.
+  Grossi à l'écran après la capture (vue 1,2 → 1,8 : il paraissait de la taille d'un Bastion).
