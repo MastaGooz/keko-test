@@ -10588,6 +10588,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (sorte === 'colosse') {
       const rg = rougeDuColosse()
       viseeDuDessin = rg > 0 ? rg : -1
+      // (… ET POUR CHARGER, IL REPLIE SES AILES — Keko, 29/11 : « conserver une animation durant la charge : elle replie ses
+      // ailes sur les côtés pour gagner en aérodynamisme » : ce qui dépasse du fuselage (au-delà de 2,2) se rabat contre lui et
+      // file en arrière, capteurs des ailes compris ; sa coque est peinte à chaque image, rien à garder)
+      const sr = serreDuColosse()
+      if (sr > 0) {
+        const replie = ([u, w]: [number, number]): [number, number] => (w <= 2.2 ? [u, w] : [u - (w - 2.2) * 0.45 * sr, 2.2 + (w - 2.2) * (1 - 0.68 * sr)])
+        f = { ...f, coque: f.coque.map(replie), yeux: f.yeux.map(replie) }
+      }
     }
     if (f.arme === 'noyau') return peindreUnNoyau(p, x, y, cap + phase, S, t + phase, Math.hypot(x - vx, y - vy) <= 60, blanchi)
     const r = sorte === undefined ? CONF.ennemi.rayon : rayonDe(CONF, { sorte } as Ennemi)
@@ -11438,10 +11446,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
     return at === undefined ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.6) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.5)
   }
-  function peindreLeColosse(p: Peintre, x: number, y: number, cap: number, blanchi: boolean): void {
+  /** Combien il se resserre pour charger (0 à 1) : pendant le télégraphe de la charge, tenu pendant la course, rouvert après. */
+  function serreDuColosse(): number {
     const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
+    return at?.sorte !== 'charge' ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.5) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.4)
+  }
+  function peindreLeColosse(p: Peintre, x: number, y: number, cap: number, blanchi: boolean): void {
     const rouge = rougeDuColosse()
-    const serre = at?.sorte !== 'charge' ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.5) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.4)
+    const serre = serreDuColosse()
     peindreUneRaie(p, x, y, cap, RAIES.colosse!, CONF.invasion.colosse.taille, t, t * 5, blanchi, serre, rouge)
   }
   const POSES_DU_CAP = 48

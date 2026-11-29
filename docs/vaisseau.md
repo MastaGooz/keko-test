@@ -10239,3 +10239,7 @@ Keko : « Retravailler le mini-boss pour lui donner la même texture et couleur 
 - Pas d'arme au nez (`arme: 'aucune'`) : il charge de toute sa coque, la salve sort de lui. L'acier gris bleuté de la
   mêlée, pas le violet des tireurs (le violet ne tient qu'aux formes qui ont des `bouches`).
 - Vérifié en capture : cyan au repos, rouge pendant le télégraphe et la course de la charge.
+- **Il replie ses ailes pour charger** (Keko : « conserver une animation durant la charge : elle replie ses ailes sur les
+  côtés pour gagner en aérodynamisme ») : pendant le télégraphe de la charge (0,5 s), ce qui dépasse du fuselage se
+  rabat contre lui et file en arrière (`serreDuColosse`, la règle de la raie), capteurs des ailes compris ; tenu pendant la
+  course, rouvert en 0,4 s après. Vérifié en capture : une flèche fine pendant la charge.
