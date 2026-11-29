@@ -10596,6 +10596,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const replie = ([u, w]: [number, number]): [number, number] => (w <= 2.2 ? [u, w] : [u - (w - 2.2) * 0.45 * sr, 2.2 + (w - 2.2) * (1 - 0.68 * sr)])
         f = { ...f, coque: f.coque.map(replie), yeux: f.yeux.map(replie) }
       }
+      // (… ET POUR SA SALVE, IL S'OUVRE — Keko, 29/11 : « une animation sur son corps quand il se prépare et qu'il tire, un
+      // léger changement de forme » : pendant la préparation ses ailes s'écartent et s'avancent, son cœur enfle ; à chaque
+      // couronne tirée, la coque se contracte d'un coup — les ailes se rabattent un instant, le cœur bat)
+      const { ouvre, coup } = salveDuColosse()
+      if (ouvre > 0 || coup > 0) {
+        const ecarte = ([u, w]: [number, number]): [number, number] => (w <= 2.2 ? [u, w] : [u + (w - 2.2) * 0.14 * ouvre, 2.2 + (w - 2.2) * (1 + 0.2 * ouvre - 0.22 * coup)])
+        f = { ...f, coque: f.coque.map(ecarte), yeux: f.yeux.map(ecarte), sphere: f.sphere && [f.sphere[0], f.sphere[1] * (1 + 0.25 * ouvre + 0.2 * coup)] }
+      }
     }
     if (f.arme === 'noyau') return peindreUnNoyau(p, x, y, cap + phase, S, t + phase, Math.hypot(x - vx, y - vy) <= 60, blanchi)
     const r = sorte === undefined ? CONF.ennemi.rayon : rayonDe(CONF, { sorte } as Ennemi)
@@ -11450,6 +11458,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function serreDuColosse(): number {
     const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
     return at?.sorte !== 'charge' ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.5) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.4)
+  }
+  /** Sa salve : `ouvre` (0 à 1) monte pendant la préparation, tient pendant le tir, retombe après ; `coup` (0 à 1) bat à chaque couronne. */
+  function salveDuColosse(): { ouvre: number; coup: number } {
+    const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
+    if (at?.sorte !== 'salve') return { ouvre: 0, coup: 0 }
+    const sv = CONF.invasion.colosse.attaques.salve
+    const age = m.t - at.depuis
+    if (at.phase === 'prepare') return { ouvre: Math.min(1, age / sv.prepare), coup: 0 }
+    if (at.phase === 'agit') return { ouvre: 1, coup: Math.max(0, 1 - (age % sv.ecart) / 0.15) }
+    return { ouvre: Math.max(0, 1 - age / 0.5), coup: Math.max(0, 1 - age / 0.15) }
   }
   function peindreLeColosse(p: Peintre, x: number, y: number, cap: number, blanchi: boolean): void {
     const rouge = rougeDuColosse()

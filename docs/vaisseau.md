@@ -10243,3 +10243,7 @@ Keko : « Retravailler le mini-boss pour lui donner la même texture et couleur 
   côtés pour gagner en aérodynamisme ») : pendant le télégraphe de la charge (0,5 s), ce qui dépasse du fuselage se
   rabat contre lui et file en arrière (`serreDuColosse`, la règle de la raie), capteurs des ailes compris ; tenu pendant la
   course, rouvert en 0,4 s après. Vérifié en capture : une flèche fine pendant la charge.
+- **Il s'ouvre pour sa salve** (Keko : « une animation sur son corps quand il se prépare et qu'il tire, un léger changement
+  de forme ») : pendant la préparation (0,8 s) ses ailes s'écartent de 20 % et s'avancent, son cœur enfle d'un quart ; à
+  chaque couronne tirée, la coque se contracte d'un coup (les ailes se rabattent un instant, le cœur bat) ; tout retombe
+  en 0,5 s (`salveDuColosse`). Vérifié en capture pendant la préparation.
