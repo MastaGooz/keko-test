@@ -10385,3 +10385,7 @@ On peut pas optimiser un peu tout ça ? En armes, le laser, le railgun et l'esco
   4. La coque peinte pour de bon (le colosse déformé, une pose nouvelle) : hors du rond qui la contient, rien ; le cerne
      — quatre tests de polygone — ne se cherche qu'à moins d'un pixel et demi d'un bord.
 - Ce qui reste en tête : le compositage de pixelfx (fixe, la taille de l'écran), les lueurs.
+- **Plus tard** (Keko : « l'apparition progressive des ennemis et du mini-boss, beaucoup trop tôt ; le mini-boss ne devrait
+  pas apparaître avant au moins le niveau 30 ») : le colosse au niveau 30 (20), puis tous les 10 ; les paliers repoussés
+  d'environ moitié — le kamikaze 5 → 12, celui à pinces 5 → 14, la Vigie 7 → 15, le Foreur 12 → 20, le Bastion 15 → 23,
+  le Broyeur 19 → 27, le Mortier 23 → 30 (dès le niveau → pleine au niveau). Avant le niveau 5, rien que des petits.
