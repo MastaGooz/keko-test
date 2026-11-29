@@ -416,6 +416,18 @@ export const VAISSEAU = {
      * ÉTOURDI `duree` secondes — il ne bouge ni ne mord — et elle repart de zéro ; pendant ce temps, rien ne la remplit.
      * Sans contrôle depuis `repit` secondes, elle fond de `fonte` par seconde. *Chiffres de moi.*
      */
+    /**
+     * LES TEMPÊTES D'ASTÉROÏDES, UN ÉVÉNEMENT DE L'ARÈNE (Keko, 29/11 : « des tempêtes d'astéroïdes : un marqueur, un triangle
+     * et un point d'exclamation, un panneau d'alerte, avec la trajectoire des astéroïdes en télégraphe rouge ; la trajectoire
+     * traverse toute la carte, ensuite des astéroïdes à vitesse importante se déplacent le long de cette trajectoire ; par 4
+     * ou 5, de tailles un peu différentes, qui font quand même de gros dégâts ; un petit son d'alerte au moment où ils
+     * apparaissent ») : la première à `premiere` secondes de vol, puis toutes les `tousMin` à `tousMax` secondes ; une
+     * DROITE qui passe à moins de `pres` du vaisseau, d'un bord de l'arène à l'autre, TÉLÉGRAPHIÉE `telegraphe` secondes ;
+     * puis `nMin` à `nMax` roches de `rayonMin` à `rayonMax`, l'une derrière l'autre à `ecart` secondes, à ±`decale` de la
+     * droite, la parcourent à `vitesse` ; chacune qui touche le vaisseau lui ôte `degats` morsures, une fois. Elles ne
+     * blessent ni les insectes ni les roches, et rien ne les arrête. *Chiffres de moi.*
+     */
+    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 2.4, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, ecart: 0.16, decale: 12, pres: 70, degats: 3 },
     colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
@@ -1761,6 +1773,8 @@ export const cargaisonVide = (): Cargaison => ({ fer: 0, or: 0, cristal: 0 })
 /** Le nombre de pépites d'une cargaison. */
 export const totalDe = (c: Cargaison): number => c.fer + c.or + c.cristal
 /** Une roche : son minerai et sa richesse (0,25 à 1) disent ce qu'elle rend ; ses filons se voient dessus. */
+/** UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : sa droite — son départ (`x0`, `y0`), sa direction, sa longueur —, l'heure de son télégraphe, et ses roches. */
+export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean }[] }
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
@@ -2010,6 +2024,10 @@ export type Monde = {
   prochainColosseNiveau?: number
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
   larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number }[]
+  /** LES TEMPÊTES D'ASTÉROÏDES en cours (voir `invasion.averse`, `rocheDeLAverse`). */
+  averses?: Averse[]
+  /** L'heure de la prochaine tempête d'astéroïdes. */
+  prochaineAverseA?: number
   /** LES FLAQUES D'ACIDE (voir `Arme.crachat`) : un cône au sol — sa pointe, son cap, quand il est né, son arme. */
   flaquesAcides: { id: number; arme: number; x: number; y: number; cap: number; nee: number }[]
   /** LES MINES D'ACIDE (voir `Arme.mine`) : d'où elles partent, où elles tombent, quand elles ont été lancées. */
@@ -2212,6 +2230,10 @@ export type Evenement =
   | { type: 'cracheurCrache'; id: number; x: number; y: number }
   /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
   | { type: 'bombeEclate'; x: number; y: number }
+  /** Une tempête d'astéroïdes est annoncée : son télégraphe commence (voir `invasion.averse`). */
+  | { type: 'averseAnnoncee'; id: number; x0: number; y0: number; dx: number; dy: number; longueur: number }
+  /** Ses roches partent, au bout de son télégraphe. */
+  | { type: 'averseLancee'; id: number; x: number; y: number }
   /** Une larve explosive s'amorce, puis explose (voir `invasion.larve`) ; `touche` : le vaisseau était dans sa zone. */
   | { type: 'larveAmorcee'; id: number; x: number; y: number; rayon: number; delai: number }
   | { type: 'larveExplose'; x: number; y: number; rayon: number; touche: boolean }
@@ -3506,7 +3528,9 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   const attire = enVol && aPorteeDUnePose(c, m, e)
   // (LE TRAÎNARD REVIENT DEVANT — voir `continu.recycle` : resté trop loin derrière, il réapparaît hors de vue, dans l'axe
   // de vol du vaisseau)
-  if (I.continu.actif && enVol && dj > I.continu.recycle) {
+  // (… PAS LES GRANDS — Keko, 29/11 : « on empêche le boss de se téléporter ; il ne doit pas changer de position comme les
+  // autres ennemis »)
+  if (I.continu.actif && enVol && dj > I.continu.recycle && e.grand !== true) {
     const cle = Math.floor(m.t * 10)
     // (à plusieurs : devant celui qu'il chasse)
     const a = Math.hypot(v.vx, v.vy) > 20 ? angleDeNaissance(c, m, e.id * 7919 + cle, v) : Math.atan2(b.y - v.y, b.x - v.x) + (tire(m.graine, e.id, 53, cle) * 2 - 1) * I.continu.cone
@@ -3818,6 +3842,62 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   e.corps = { ...b, vx: 0, vy: 0 }
   if (age >= A.repos) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
   return true
+}
+/**
+ * OÙ EST UNE ROCHE D'UNE TEMPÊTE À L'INSTANT `t` (voir `invasion.averse`) : `null` tant qu'elle n'est pas partie, ou une
+ * fois la droite parcourue — partie du bord de l'arène un peu en arrière (son rayon), à `vitesse`, à `decale` de la droite.
+ */
+export function rocheDeLAverse(c: ConfigVaisseau, a: Averse, k: number, t: number): Vecteur | null {
+  const A = c.invasion.averse
+  const r = a.roches[k]
+  const s = (t - a.nee - A.telegraphe - r.retard) * A.vitesse - r.rayon * 2
+  if (t - a.nee - A.telegraphe - r.retard < 0 || s > a.longueur + r.rayon * 2) return null
+  return { x: a.x0 + a.dx * s - a.dy * r.decale, y: a.y0 + a.dy * s + a.dx * r.decale }
+}
+/** LES TEMPÊTES D'ASTÉROÏDES (voir `invasion.averse`) : la suivante annoncée à son heure ; les roches lancées frappent le vaisseau qu'elles touchent. */
+function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  const A = c.invasion.averse
+  if (!c.invasion.active || !c.invasion.sansPortail || m.phase !== 'vol') return
+  m.averses ??= []
+  m.prochaineAverseA ??= A.premiere
+  const v = m.vaisseau
+  if (m.t >= m.prochaineAverseA) {
+    const id = m.prochainId++
+    m.prochaineAverseA = m.t + A.tousMin + (A.tousMax - A.tousMin) * tire(m.graine, id, 81)
+    // (une droite au hasard, qui passe à moins de `pres` du vaisseau, d'un bord de l'arène à l'autre)
+    const th = tire(m.graine, id, 82) * Math.PI * 2
+    const dx = Math.cos(th)
+    const dy = Math.sin(th)
+    const o = (tire(m.graine, id, 83) * 2 - 1) * A.pres
+    const px = v.x - dy * o
+    const py = v.y + dx * o
+    let s0 = -700
+    let s1 = 700
+    if (c.arene.active) {
+      const R = c.arene.rayon
+      const b = px * dx + py * dy
+      const disc = Math.max(0, b * b - (px * px + py * py - R * R))
+      s0 = -b - Math.sqrt(disc)
+      s1 = -b + Math.sqrt(disc)
+    }
+    const n = A.nMin + Math.floor(tire(m.graine, id, 84) * (A.nMax - A.nMin + 1))
+    const roches = Array.from({ length: n }, (_, k) => ({ rayon: A.rayonMin + (A.rayonMax - A.rayonMin) * tire(m.graine, id, 85, k), retard: k * A.ecart, decale: (tire(m.graine, id, 86, k) * 2 - 1) * A.decale, graine: Math.floor(tire(m.graine, id, 87, k) * 1e6), touche: false }))
+    const a: Averse = { id, x0: px + dx * s0, y0: py + dy * s0, dx, dy, longueur: s1 - s0, nee: m.t, roches }
+    m.averses.push(a)
+    ev.push({ type: 'averseAnnoncee', id, x0: a.x0, y0: a.y0, dx, dy, longueur: a.longueur })
+  }
+  for (const a of m.averses) {
+    const age = m.t - a.nee - A.telegraphe
+    if (age >= 0 && a.lancee !== true) (a.lancee = true), ev.push({ type: 'averseLancee', id: a.id, x: a.x0, y: a.y0 })
+    a.roches.forEach((r, k) => {
+      const q = rocheDeLAverse(c, a, k, m.t)
+      if (q === null || r.touche || Math.hypot(q.x - v.x, q.y - v.y) > r.rayon + c.rayon) return
+      r.touche = true
+      encaisser(c, m, q.x, q.y, c.invasion.morsure * A.degats, ev)
+    })
+  }
+  // (finie : la dernière roche au bout de la droite)
+  m.averses = m.averses.filter((a) => m.t - a.nee < A.telegraphe + Math.max(...a.roches.map((r) => r.retard)) + (a.longueur + A.rayonMax * 4) / A.vitesse + 0.1)
 }
 /** LES COLOSSES (voir `invasion.colosse`) : le prochain naît à son heure, un seul à la fois ; leur jauge fond sans contrôle. */
 function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
@@ -7965,6 +8045,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     menerLesRochesPrises(c, m, dt)
     menerLesLarvesMortes(c, m, ev)
     menerLesColosses(c, m, dt, ev)
+    menerLesAverses(c, m, ev)
     for (const e of [...m.ennemis]) conduireLEnnemi(c, m, e, dt, ev)
     m.ennemis = m.ennemis.filter((e) => !e.parti)
     ecarterLesInsectes(c, m)
@@ -8158,6 +8239,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     menerLesRochesPrises(c, m, dt)
     menerLesLarvesMortes(c, m, ev)
     menerLesColosses(c, m, dt, ev)
+    menerLesAverses(c, m, ev)
     for (const e of [...m.ennemis]) {
       chocs.push(...conduireLEnnemi(c, m, e, dt, ev))
       // (il brûle encore : le lance-flammes l'a touché — mais à sa sortie seulement : dans la flamme, c'est elle qui brûle)

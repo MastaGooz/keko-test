@@ -10396,3 +10396,31 @@ On peut pas optimiser un peu tout ça ? En armes, le laser, le railgun et l'esco
   - 10 à 19 : + la Vigie, le Foreur ;
   - 20 à 29 : + le Bastion, le Broyeur ;
   - 30 et plus : + le Mortier, et le colosse (puis tous les 10 niveaux).
+
+### Les événements de l'arène : les marqueurs, et les tempêtes d'astéroïdes (29/11)
+
+Keko : « On va rajouter des événements environnementaux. D'abord un indicateur de position du mini-boss et du boss, avec
+une petite flèche et une tête de mort. Et surtout, on empêche le boss de se téléporter : il ne doit pas changer de
+position comme les autres ennemis. Ensuite, des tempêtes d'astéroïdes : de petits marqueurs, comme celui du boss, un
+triangle et un point d'exclamation, un panneau d'alerte, avec la trajectoire des astéroïdes en télégraphe rouge ; la
+trajectoire traverse toute la carte, puis des astéroïdes à vitesse importante la parcourent ; par 4 ou 5, de tailles un
+peu différentes, qui font quand même de gros dégâts, avec un petit son d'alerte au moment où ils apparaissent. »
+
+- LE MARQUEUR DU GRAND (`dessinerLesMarqueurs`) : hors de l'écran, au bord, la flèche rouge du bord vers lui et, juste en
+  deçà, sa TÊTE DE MORT au pixel, cernée (`TETE_DE_MORT`, `dessinerUneIcone`). Tout grand qui n'est pas une roche.
+- LE GRAND NE SE TÉLÉPORTE PLUS : le traînard laissé à `continu.recycle` réapparaissait devant le vaisseau — plus un grand.
+  Vérifié.
+- LES TEMPÊTES D'ASTÉROÏDES (`invasion.averse`, `menerLesAverses`, `rocheDeLAverse`) : la première à 70 s de vol, puis
+  toutes les 50 à 80 s. Une DROITE au hasard qui passe à moins de 70 du vaisseau, d'un bord de l'arène à l'autre,
+  TÉLÉGRAPHIÉE 2,4 s : un couloir rouge à peine rempli, ses deux bords fins, des chevrons qui y filent dans son sens, qui
+  bat en clair sur la fin et s'éteint pendant le passage. Puis 4 ou 5 roches de 7 à 15 de rayon, à 0,16 s l'une de l'autre,
+  à ±12 de la droite, la parcourent à 320 — la roche du vortex qui tourne vite, une traînée de poussière grise, une lueur
+  rouge sourde ; rien ne les arrête, elles ne blessent ni les insectes ni les roches. Chacune qui touche le vaisseau lui ôte
+  3 morsures (150 au vortex) — UNE SEULE PORTE : touché, il est intouchable une seconde, les suivantes passent. *Chiffres
+  de moi.*
+- LE PANNEAU D'ALERTE : un triangle rouge au point d'exclamation blanc, au pixel, cerné (`PANNEAU`), au bord de l'écran vers
+  le départ de la droite (ou dessus s'il est à l'écran), qui bat pendant l'annonce ; tant que les roches passent.
+- LES SONS : à l'annonce, une sirène brève (`alerte`, nouvelle dans `synthe.ts` : deux notes qui alternent, deux fois) ; au
+  départ, le sifflement de la météore.
+- `&averse` : la première à 3 s, puis toutes les 9 s. Vérifié (`jeu.verif.ts`) et en capture.
+- À plusieurs, les roches ne frappent que le vaisseau du pilote actif (comme les crachats).

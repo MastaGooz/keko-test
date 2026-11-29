@@ -677,6 +677,16 @@ const RECETTES = {
    * UN INSECTE EST DÉSIGNÉ (« Désignation » de l'escorte, Keko, 24/11 : un son à lui, pas celui du verrouillage) : un
    * « bip-bip » de marquage, deux notes rondes et brèves qui montent d'une quarte, sans souffle ; une petite pièce, bas.
    */
+  /**
+   * UNE TEMPÊTE D'ASTÉROÏDES EST ANNONCÉE (Keko, 29/11 : « un petit son d'alerte au moment où ils apparaissent ») : une
+   * sirène brève — deux notes qui alternent, deux fois, un peu de mordant —, centrée ; pas fort.
+   */
+  alerte: {
+    duree: 0.75, niveau: 0.09, salle: [0.2, 0.08], variantes: 1,
+    faire: (m) => {
+      for (let k = 0; k < 4; k++) note(m, k * 0.16, 0.8, 0, { f: k % 2 === 0 ? 988 : 740, a: 0.004, d: 0.13, partiels: [[1, 1, 1], [3, 0.35, 0.6], [5, 0.15, 0.4]] })
+    },
+  },
   designe: {
     duree: 0.3, niveau: 0.07, salle: [0.15, 0.06], variantes: 2,
     faire: (m, h, v) => {

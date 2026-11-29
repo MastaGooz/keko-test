@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree } from './talents.ts'
-import { ELEMENTAIRES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte } from './jeu.ts'
+import { ELEMENTAIRES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -6216,6 +6216,46 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 3; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const avantLeSuivant = colosses()
   verifier(`le colosse selon le niveau : au niveau 9, ${au9} (0) ; au niveau ${cfg.invasion.colosse.apparait}, ${auPremier} (1) ; abattu, le suivant attend ${cfg.invasion.colosse.tousNiveaux} niveaux (${avantLeSuivant})`, au9 === 0 && auPremier === 1 && avantLeSuivant === 0)
+}
+
+// LE GRAND NE SE TÉLÉPORTE PAS (Keko, 29/11 — voir `continu.recycle`) : un petit laissé loin derrière réapparaît devant ;
+// le colosse, non
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, continu: { ...VAISSEAU.invasion.continu, actif: true } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 41)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  const loin = cfg.invasion.continu.recycle + 100
+  const petit: Ennemi = { id: 990, corps: { ...nouveauVaisseau(), x: loin, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 } }
+  const grand: Ennemi = { ...petit, id: 991, corps: { ...nouveauVaisseau(), x: -loin, y: 0 }, sorte: 'colosse', grand: true }
+  w.ennemis.push(petit, grand)
+  avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const sautPetit = Math.hypot(petit.corps.x - loin, petit.corps.y)
+  const sautGrand = Math.hypot(grand.corps.x + loin, grand.corps.y)
+  verifier(`le grand ne se téléporte pas : le petit laissé à ${loin} a sauté de ${Math.round(sautPetit)}, le colosse de ${sautGrand.toFixed(1)}`, sautPetit > 50 && sautGrand < 5)
+}
+
+// LES TEMPÊTES D'ASTÉROÏDES (Keko, 29/11 — voir `invasion.averse`) : annoncée à son heure, sa droite passe près du
+// vaisseau et traverse l'arène ; rien ne part pendant le télégraphe ; puis 4 ou 5 roches de tailles différentes la
+// parcourent, et le vaisseau immobile sur elle est frappé
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, averse: { ...VAISSEAU.invasion.averse, premiere: 1, pres: 0, decale: 0 } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 42)
+  w.invasion.prochainA = 1e9
+  const A = cfg.invasion.averse
+  let annoncee = -1
+  let lancee = -1
+  let pendantLeTelegraphe = 0
+  for (let i = 0; i < 60 * 12; i++) {
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+      if (ev.type === 'averseAnnoncee' && annoncee < 0) annoncee = w.t
+      if (ev.type === 'averseLancee' && lancee < 0) lancee = w.t
+    }
+    const a = w.averses?.[0]
+    if (a !== undefined && w.t - a.nee < A.telegraphe) pendantLeTelegraphe += a.roches.filter((_, k) => rocheDeLAverse(cfg, a, k, w.t) !== null).length
+  }
+  const perdu = 1e9 - w.coque
+  verifier(`les tempêtes d'astéroïdes : annoncée à ${annoncee.toFixed(2)} s, lancée ${(lancee - annoncee).toFixed(2)} s plus tard (${A.telegraphe}), aucune roche pendant l'annonce (${pendantLeTelegraphe}) ; le vaisseau immobile sur sa droite perd ${Math.round(perdu)} (${A.degats} morsures : touché, il est intouchable une seconde, les suivantes passent)`, annoncee > 0.9 && annoncee < 1.1 && Math.abs(lancee - annoncee - A.telegraphe) < 0.05 && pendantLeTelegraphe === 0 && Math.abs(perdu - A.degats * cfg.invasion.morsure) < 1e-6)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
