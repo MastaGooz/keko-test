@@ -1113,6 +1113,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (parametres.has('festin')) conf = { ...conf, armes: conf.armes.map((a) => (a.nuee?.festin === undefined ? a : { ...a, nuee: { ...a.nuee, festin: { ...a.nuee.festin, depart: a.nuee.festin.max * Math.max(0, Math.min(1, Number(parametres.get('festin')) || 0)) } } })) }
       // (LA VIE DU VAISSEAU, FOIS `ECHELLE_DE_LA_VIE` — en dernier : tous les points posés plus haut, `&bouclier=N` compris)
       if (VORTEX) conf = vieMultipliee(conf, ECHELLE_DE_LA_VIE)
+      // (`&banc` : LE BANC DES FPS — Keko, 29/11, les FPS du colosse : des morsures d'un milliardième, pour ne pas mourir (une
+      // coque immense, elle, se dessine d'un trait par point), et jamais de niveau gagné (ses écrans de choix faussent la
+      // mesure) ; les sortes viennent des parts du lien, `&cracheurs=P`…)
+      if (parametres.has('banc')) conf = { ...conf, invasion: { ...conf.invasion, morsure: conf.invasion.morsure * 1e-9, xpBase: 1e12 }, collision: { ...conf.collision, degatsCoque: 0 }, arene: { ...conf.arene, dps: 0 } }
       // (LES BOUCHES ET LES ANCRES SUIVENT LE VAISSEAU PLUS GROS — voir `ECHELLE_EN_VOL`)
       if (echelle !== 1)
         conf = {
@@ -10591,6 +10595,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const vx = v.x - camera.x + W / 2
     const vy = v.y - camera.y + centreY()
     metalDuDessin = f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+    // (sa coque change de forme — le colosse qui replie ou ouvre ses ailes : peinte pour de bon, pas gardée)
+    let deforme = false
     // (le colosse : son cœur rougit pour toute attaque, télégraphe compris)
     if (sorte === 'colosse') {
       const rg = rougeDuColosse()
@@ -10602,6 +10608,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (sr > 0) {
         const replie = ([u, w]: [number, number]): [number, number] => (w <= 2.2 ? [u, w] : [u - (w - 2.2) * 0.45 * sr, 2.2 + (w - 2.2) * (1 - 0.68 * sr)])
         f = { ...f, coque: f.coque.map(replie), yeux: f.yeux.map(replie) }
+        deforme = true
       }
       // (… ET POUR SA SALVE, IL S'OUVRE — Keko, 29/11 : « une animation sur son corps quand il se prépare et qu'il tire, un
       // léger changement de forme » : pendant la préparation ses ailes s'écartent et s'avancent, son cœur enfle ; à chaque
@@ -10610,6 +10617,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (ouvre > 0 || coup > 0) {
         const ecarte = ([u, w]: [number, number]): [number, number] => (w <= 2.2 ? [u, w] : [u + (w - 2.2) * 0.14 * ouvre, 2.2 + (w - 2.2) * (1 + 0.2 * ouvre - 0.22 * coup)])
         f = { ...f, coque: f.coque.map(ecarte), yeux: f.yeux.map(ecarte), sphere: f.sphere && [f.sphere[0], f.sphere[1] * (1 + 0.25 * ouvre + 0.2 * coup)] }
+        deforme = true
       }
     }
     if (f.arme === 'noyau') return peindreUnNoyau(p, x, y, cap + phase, S, t + phase, Math.hypot(x - vx, y - vy) <= 60, blanchi)
@@ -10625,9 +10633,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LES SCIES, sous la coque : seul leur avant dépasse — Keko, 28/11 : « rentre un peu les lames à l'intérieur, que seuls
     // les deux tiers avant dépassent »)
     if (!blanchi && f.arme === 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
-    // SA COQUE : gardée en image par cap — sauf la plus grande, peinte à son cap exact
-    const poses = 64
-    if (blanchi || S >= 3.5) peindreUneCoque(p, x, y, cap, f, S, blanchi)
+    // SA COQUE : gardée en image par cap
+    // (… LES GRANDES AUSSI, EN 240 POSES — Keko, 29/11 : « au moment où le mini-boss apparaît, de grosses baisses de FPS » :
+    // MESURÉ, la scène du colosse avec le laser, le railgun et l'escorte — 33 images par seconde, et les deux tiers du temps
+    // dans le dessin pixel par pixel des coques peintes à chaque image (le colosse, le broyeur, le bastion, le mortier, qui
+    // l'étaient pour tourner sans cran) ; 240 poses, c'est un cran de 1,5° ; peintes pour de bon : blanchies, ou déformées)
+    const poses = S >= 3.5 ? 240 : 64
+    if (blanchi || deforme) peindreUneCoque(p, x, y, cap, f, S, blanchi)
     else {
       const q = ((Math.round((cap / (Math.PI * 2)) * poses) % poses) + poses) % poses
       const cle = `${sorte ?? 'petit'}:${q}`
@@ -10677,6 +10689,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const pts = coqueDe(f)
     const large = Math.max(...f.coque.map(([, w]) => w))
     const R = (Math.max(...pts.map(([u, w]) => Math.hypot(u, w))) + 1) * S
+    const rmax2 = (R / S) ** 2
     const biseau = Math.max(0.55, 1.6 / S)
     // (le bord le plus proche : sa distance et sa normale vers le dehors)
     const bord = (u: number, w: number): { d: number; nu: number; nw: number } => {
@@ -10710,14 +10723,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const dy = (py - y) / S
       const u = dx * ca + dy * sa
       const w = -dx * sa + dy * ca
+      // (… PLUS VITE — Keko, 29/11, les FPS : MESURÉ, le colosse qui se déforme et chaque pose nouvelle d'un grand passaient
+      // ici le gros de l'image ; hors du rond qui la contient, rien à tester ; et le cerne ne se cherche — quatre tests de
+      // polygone de plus — qu'à moins d'un pixel et demi d'un bord, que `bord` donne de toute façon)
+      if (u * u + w * w > rmax2) return 0
       if (!dansLePolygone(pts, u, w)) return 0
       if (blanchi) return N.WHITE
       const e = 1 / S
-      if (!dansLePolygone(pts, u + e, w) || !dansLePolygone(pts, u - e, w) || !dansLePolygone(pts, u, w + e) || !dansLePolygone(pts, u, w - e)) return metalDuDessin[0]
+      const b = bord(u, w)
+      if (b.d < e * 1.5 && (!dansLePolygone(pts, u + e, w) || !dansLePolygone(pts, u - e, w) || !dansLePolygone(pts, u, w + e) || !dansLePolygone(pts, u, w - e))) return metalDuDessin[0]
       const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
       const ton = (lum: number, haut: number): number => metalDuDessin[Math.max(1, Math.min(haut, Math.round(1 + Math.max(0, lum) * 6 + trame * 0.8)))]
       // LE CHANFREIN : un pan tourné vers le dehors, éclairé selon son bord ; sa crête intérieure, un trait
-      const b = bord(u, w)
       if (b.d < biseau) {
         const lum = eclaire(b.nu * 0.8, b.nw * 0.8, 0.6)
         if (b.d > biseau - e * 0.9) return metalDuDessin[lum > 0.45 ? 7 : 2]
@@ -10791,6 +10808,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
   }
+  /**
+   * UN ROND PLEIN ET OPAQUE, pixel par pixel (Keko, 29/11, les FPS quand le mini-boss apparaît — MESURÉ : cinq cents petits
+   * ronds par image, presque tous dans les queues de vertèbres et les bras des armes de la mêlée, chacun par `p.circle`,
+   * qui appelle une fonction par pixel, avec une racine et un arc tangent) : les mêmes pixels — ceux dont le centre est
+   * dans le rond —, sans rien d'autre.
+   */
+  function rond(p: Peintre, cx: number, cy: number, r: number, c: number): void {
+    if (r < 0.6) return p.dot(cx, cy, c)
+    const r2 = r * r
+    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+      const dy = y + 0.5 - cy
+      for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+        const dx = x + 0.5 - cx
+        if (dx * dx + dy * dy <= r2) p.px(x, y, c)
+      }
+    }
+  }
   /** UNE QUEUE de vertèbres d'acier : `n` vertèbres de `l` unités depuis l'arrière de la coque, qui ondulent, de plus en plus fines. */
   function peindreUneQueue(p: Peintre, ecran: (u: number, w: number) => [number, number], v0: number, n: number, l: number, temps: number, f: FormeDeTraqueur, S: number): void {
     const u0 = Math.min(...f.coque.map(([u]) => u)) + 0.6
@@ -10802,9 +10836,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const passe of [0, 1] as const)
       pts.forEach(([px, py], i) => {
         const rv = Math.max(0.6, (0.42 - 0.025 * i) * S)
-        if (passe === 0) p.circle(px, py, rv + 0.6, metalDuDessin[0])
+        if (passe === 0) rond(p, px, py, rv + 0.6, metalDuDessin[0])
         else {
-          p.circle(px, py, rv, metalDuDessin[i % 2 === 0 ? 4 : 3])
+          rond(p, px, py, rv, metalDuDessin[i % 2 === 0 ? 4 : 3])
           if (rv >= 1) p.px(Math.round(px - rv * 0.4), Math.round(py - rv * 0.4), metalDuDessin[6])
         }
       })
@@ -10823,7 +10857,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const [px, py] = ecran(a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr)
           const rr = Math.max(0.5, ((e * (1 - 0.5 * fr)) / 2) * S)
           // (un ton plus clair que la coque, et une arête qui prend la lumière — mesuré en capture : au ton de la coque, l'arme se perdait)
-          p.circle(px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[fr > 0.8 ? 7 : Math.min(7, ton + 1)])
+          rond(p, px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[fr > 0.8 ? 7 : Math.min(7, ton + 1)])
           if (passe === 1 && rr >= 1) p.px(Math.round(px - rr * 0.4), Math.round(py - rr * 0.4), M[7])
         }
     }
@@ -10862,13 +10896,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         for (const passe of [0, 1])
           for (let q = 0; q <= n; q++) {
             const [px, py] = ecran(...point(an, rc + ((d1 - rc) * q) / n))
-            p.circle(px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[q % 3 === 0 ? 4 : 5])
+            rond(p, px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[q % 3 === 0 ? 4 : 5])
             if (passe === 1 && rr >= 1) p.px(Math.round(px - rr * 0.4), Math.round(py - rr * 0.4), M[7])
           }
         const [mx, my] = ecran(...point(an, d1))
-        p.circle(mx, my, rr + 0.8, M[0])
-        p.circle(mx, my, rr + 0.2, M[6])
-        p.circle(mx, my, Math.max(0.5, rr * 0.35), attaque ? capteurEnAttaque()[0] : M[1])
+        rond(p, mx, my, rr + 0.8, M[0])
+        rond(p, mx, my, rr + 0.2, M[6])
+        rond(p, mx, my, Math.max(0.5, rr * 0.35), attaque ? capteurEnAttaque()[0] : M[1])
       }
       // (le collier : un arc épais devant la sphère)
       const n = Math.max(6, Math.round(rc * 2.2 * S))
@@ -10877,7 +10911,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const an = -1.1 + (2.2 * q) / n + balai
           const [px, py] = ecran(...point(an, rc))
           const rr = Math.max(0.8, 0.45 * S)
-          p.circle(px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[Math.cos(an + 2.3) > 0.3 ? 6 : 5])
+          rond(p, px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[Math.cos(an + 2.3) > 0.3 ? 6 : 5])
         }
       // (ses voyants, un par fût)
       for (const [bu, bw] of f.bouches ?? []) {
@@ -10926,10 +10960,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const fr = q / n
           const [px, py] = ecran(nez + fr * long, 0)
           const rr = Math.max(0.5, 1.7 * (1 - fr) * S)
-          if (passe === 0) p.circle(px, py, rr + 0.6, M[0])
+          if (passe === 0) rond(p, px, py, rr + 0.6, M[0])
           else {
             const rainure = Math.sin(fr * 9 - tour) > 0.3
-            p.circle(px, py, rr, M[fr > 0.88 ? 7 : rainure ? 6 : 4])
+            rond(p, px, py, rr, M[fr > 0.88 ? 7 : rainure ? 6 : 4])
           }
         }
       if (attaque) {
@@ -10950,7 +10984,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const rs = 1.7 * S
         const a0 = sg * tour
         // (la lame : un disque d'acier, plus clair vers le bord, cerné)
-        p.circle(cx, cy, rs + 0.8, M[0])
+        rond(p, cx, cy, rs + 0.8, M[0])
         p.disc(cx, cy, rs, (d, ang) => (d > 0.8 ? M[Math.cos(ang + 2.3) > 0 ? 7 : 5] : d > 0.35 ? M[(Math.floor(((ang - a0) / (Math.PI * 2)) * 6 + 60) & 1) === 0 ? 5 : 4] : M[2]), 1)
         // (les dents : des triangles sur le bord, qui tournent)
         const dents = 10
@@ -10966,7 +11000,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.poly(pts, M[q % 2 === 0 ? 7 : 6])
         }
         // (le moyeu)
-        p.circle(cx, cy, Math.max(1, rs * 0.28), M[1])
+        rond(p, cx, cy, Math.max(1, rs * 0.28), M[1])
         p.px(Math.round(cx), Math.round(cy), (attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS)[1])
         if (attaque) {
           const an = a0 + sg * 1.2
@@ -15629,6 +15663,30 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * chevrons qui y courent dans son sens ; LA SALVE, une couronne de traits
    * courts dans les directions des crachats, qui s'allongent. Dans le dernier quart, tout bat en clair.
    */
+  /**
+   * UN QUADRILATÈRE CONVEXE REMPLI, RANGÉE PAR RANGÉE (Keko, 29/11 : « de grosses baisses de FPS quand le mini-boss
+   * apparaît » — MESURÉ : `p.poly` teste chaque pixel du rectangle qui l'entoure contre chaque bord ; un couloir de charge
+   * en diagonale, c'est des dizaines de milliers de pixels pour quelques milliers de remplis) : pour chaque rangée, où elle
+   * entre et sort des bords, et un trait d'un pixel de haut entre les deux.
+   */
+  function remplirUnQuadrilatere(p: Peintre, pts: [number, number][], c: number, a: number): void {
+    const y0 = Math.floor(Math.min(...pts.map(([, y]) => y)))
+    const y1 = Math.ceil(Math.max(...pts.map(([, y]) => y)))
+    for (let y = y0; y <= y1; y++) {
+      const yc = y + 0.5
+      let xa = Infinity
+      let xb = -Infinity
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const [xi, yi] = pts[i]
+        const [xj, yj] = pts[j]
+        if (yi > yc === yj > yc) continue
+        const x = xi + ((yc - yi) / (yj - yi)) * (xj - xi)
+        xa = Math.min(xa, x)
+        xb = Math.max(xb, x)
+      }
+      if (xb >= xa) p.rect(Math.round(xa), y, Math.max(1, Math.round(xb) - Math.round(xa)), 1, c, a)
+    }
+  }
   function dessinerLesTelegraphesDuColosse(p: Peintre): void {
     for (const e of m.ennemis) {
       const at = e.attaque
@@ -15653,7 +15711,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const en = (l: number, c: number): [number, number] => [x0 + at.dx * l + nx * c, y0 + at.dy * l + ny * c]
         // (le remplissage, de lui vers le bout, et son front)
         const f = L * u
-        p.poly([en(0, -demi), en(f, -demi), en(f, demi), en(0, demi)], TOILE[3], 0.2 + 0.08 * u)
+        remplirUnQuadrilatere(p, [en(0, -demi), en(f, -demi), en(f, demi), en(0, demi)], TOILE[3], 0.2 + 0.08 * u)
         p.line(...en(f, -demi), ...en(f, demi), vif, 0.8)
         // (les chevrons qui courent dans le couloir, dans son sens)
         for (let q = 0; q < 6; q++) {

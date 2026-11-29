@@ -10363,3 +10363,25 @@ niveaux un peu plus hauts, et pas dès le début. »
   morsures au lieu de 2 : 6 000 par crachat, 12 000 par kamikaze. Ils se comptent maintenant EN MORSURES : 120 par
   crachat, 240 par kamikaze (une roche de 10 de rayon a 500, une géante plus de 6 000). Ces coups-là ne s'écrivent plus
   (`Ennemi.horsArmeA`, comme la tempête). La charge, elle, fait toujours éclater la roche. Vérifié au vortex.
+
+### Les FPS quand le colosse arrive (29/11)
+
+Keko : « Au moment où le mini-boss apparaît, de grosses baisses de FPS ; beaucoup d'ennemis, de projectiles, les charges.
+On peut pas optimiser un peu tout ça ? En armes, le laser, le railgun et l'escorte. »
+
+- UN BANC, `&banc` : des morsures d'un milliardième, pas de chocs, pas de tempête, jamais de niveau gagné (ses écrans de
+  choix faussaient la mesure) ; les sortes viennent des parts du lien. La scène mesurée : le Chasseur, `&spe=arme-railgun,
+  arme-escorte`, `&colosse`, `&flot=4`, des cracheurs, lourds, mortiers, cuirassiers, larves, des roches ; Chrome sans
+  tête, sans carte graphique, 390 × 844, images par seconde 50 s après le décollage.
+- MESURÉ, LE MÊME BANC : 5 images par seconde avant, une soixantaine après (57 à 81).
+- Ce qui coûtait, dans l'ordre (profil de 5 s, puis un compte des appels de dessin par appelant) :
+  1. LES COQUES DES GRANDS PEINTES À CHAQUE IMAGE (le colosse, le broyeur, le bastion, le mortier — `S ≥ 3,5`, pour tourner
+     sans cran) : les deux tiers du temps. Elles sont gardées en image comme les autres, en 240 poses (un cran de 1,5°) ;
+     peintes pour de bon seulement blanchies ou déformées (le colosse qui replie ou ouvre ses ailes).
+  2. CINQ CENTS PETITS RONDS PAR IMAGE, par `p.circle` (une fonction appelée par pixel, avec une racine et un arc tangent) :
+     les queues de vertèbres et les bras des armes de la mêlée. `rond` les peint pixel par pixel, les mêmes pixels.
+  3. LE COULOIR DE CHARGE REMPLI par `p.poly`, qui teste chaque pixel du rectangle qui l'entoure — en diagonale, des
+     dizaines de milliers : `remplirUnQuadrilatere`, rangée par rangée.
+  4. La coque peinte pour de bon (le colosse déformé, une pose nouvelle) : hors du rond qui la contient, rien ; le cerne
+     — quatre tests de polygone — ne se cherche qu'à moins d'un pixel et demi d'un bord.
+- Ce qui reste en tête : le compositage de pixelfx (fixe, la taille de l'écran), les lueurs.
