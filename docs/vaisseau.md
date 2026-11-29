@@ -10285,3 +10285,18 @@ elle éclate en plusieurs boules. »
 - **Plus loin, et toujours** (Keko : « exploser à une distance un peu plus grande du joueur — on attend qu'il soit trop
   proche ; et quand il arrive à sa portée maximale, il doit exploser dans tous les cas ») : à 75 du vaisseau au lieu de
   50, et au bout de sa course (4 s, 280) elle éclate aussi ; elle se fend dans sa dernière demi-seconde.
+
+### La charge du Broyeur (29/11)
+
+Keko : « Rajouter au gros vaisseau de mêlée une charge, un peu comme le mini-boss, sauf qu'il ne fait pas une double
+charge : une seule. Évidemment, on a un télégraphe. »
+
+- Le cuirassier a `attaques` (`invasion.cuirassier.attaques`), menées par la règle du colosse (`menerLeColosse`) : LA
+  CHARGE seule, jamais la salve ; une seule course (`enchaine: 1`) ; télégraphiée 1 s par le même couloir rouge, qui suit
+  le vaisseau puis se fige 0,3 s avant ; 100 à 190 de long, à 260, 3 morsures au choc ; une toutes les 4,5 s quand il
+  voit le vaisseau à 150 (la première 2 s après). En course, les autres s'écartent, les roches éclatent ; gelé ou étourdi,
+  la charge est perdue. *Chiffres de moi.*
+- Pendant qu'il prépare et mène sa charge, ses scies s'emballent et ses capteurs rougissent (`chargeDuDessin`) ; son
+  élan : le son de l'impulsion, une petite secousse, des étincelles rouges et d'acier (celles du colosse aussi, plus de
+  bile).
+- Vérifié en capture : les couloirs, puis les courses.

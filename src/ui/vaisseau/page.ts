@@ -10615,7 +10615,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (f.arme === 'noyau') return peindreUnNoyau(p, x, y, cap + phase, S, t + phase, Math.hypot(x - vx, y - vy) <= 60, blanchi)
     const r = sorte === undefined ? CONF.ennemi.rayon : rayonDe(CONF, { sorte } as Ennemi)
     // (un tireur, lui, attaque quand il VISE)
-    const attaque = f.sphere ? viseeDuDessin >= 0 : m.phase === 'vol' && Math.hypot(x - vx, y - vy) <= r + CONF.rayon + 14
+    const attaque = f.sphere ? viseeDuDessin >= 0 : (sorte === 'cuirassier' && chargeDuDessin) || (m.phase === 'vol' && Math.hypot(x - vx, y - vy) <= r + CONF.rayon + 14)
     const temps = t + phase
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
@@ -11037,6 +11037,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /** Où en est la visée du tireur qu'on dessine (−1 : il ne vise pas) — posée avant de le dessiner (voir `TRAQUEURS.cracheur`). */
   let viseeDuDessin = -1
+  /** Le gros de mêlée qu'on dessine prépare ou mène sa charge (voir `invasion.cuirassier.attaques`) : ses scies s'emballent, ses capteurs rougissent. */
+  let chargeDuDessin = false
   /** Où en est l'amorce du kamikaze qu'on dessine (−1 : pas amorcé) — posée avant de le dessiner (voir `peindreUnNoyau`). */
   let amorceDuDessin = -1
   /**
@@ -15628,10 +15630,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * courts dans les directions des crachats, qui s'allongent. Dans le dernier quart, tout bat en clair.
    */
   function dessinerLesTelegraphesDuColosse(p: Peintre): void {
-    const A = CONF.invasion.colosse.attaques
     for (const e of m.ennemis) {
       const at = e.attaque
-      if (e.sorte !== 'colosse' || at === undefined || at.phase !== 'prepare') continue
+      // (… et celui de la charge du cuirassier — voir `invasion.cuirassier.attaques`)
+      if ((e.sorte !== 'colosse' && e.sorte !== 'cuirassier') || at === undefined || at.phase !== 'prepare') continue
+      const A = e.sorte === 'cuirassier' ? CONF.invasion.cuirassier.attaques : CONF.invasion.colosse.attaques
       p.place(W / 2 - camera.x, centreY() - camera.y)
       const prep = at.sorte === 'charge' ? (at.prep ?? A.charge.prepare) : A.salve.prepare
       const u = Math.max(0, Math.min(1, (m.t - at.depuis) / prep))
@@ -16871,6 +16874,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (e.pv < ro.pvMax) dessinerUneJauge(p, sx, sy + ro.rayon + 4, Math.round(ro.rayon * 1.6), e.pv / ro.pvMax, GRIS_DE_ROCHE[0], GRIS_DE_ROCHE[1], false)
           continue
         }
+        chargeDuDessin = e.attaque !== undefined
         amorceDuDessin = e.amorceA === undefined ? -1 : Math.max(0, Math.min(1, (m.t - e.amorceA) / CONF.invasion.larve.explosion.delai))
         const tirIci = tirDuCracheur(CONF, e)
         viseeDuDessin = e.viseA === undefined || tirIci === undefined ? -1 : Math.max(0, Math.min(1, 1 - (e.viseA - m.t) / tirIci.charge))
@@ -20421,12 +20425,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         case 'colosseCharge':
-          // (IL CHARGE : son élan, une secousse, une gerbe de bile derrière lui)
-          jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
-          secouer(1.5)
-          for (let i = 0; i < 10; i++) {
-            const a = R.range(0, Math.PI * 2)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(30, 80), Math.sin(a) * R.range(30, 80), R.range(0.15, 0.35), i % 2 === 0 ? BILE[2] : BILE[1], 1, 1.5)
+          // (IL CHARGE : son élan, une secousse, une gerbe d'étincelles rouges et d'acier derrière lui — le cuirassier, en
+          // plus petit)
+          {
+            const petit = m.ennemis.find((e) => e.id === ev.id)?.sorte === 'cuirassier'
+            jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
+            secouer(petit ? 0.8 : 1.5)
+            for (let i = 0; i < (petit ? 6 : 10); i++) {
+              const a = R.range(0, Math.PI * 2)
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(30, 80), Math.sin(a) * R.range(30, 80), R.range(0.15, 0.35), i % 2 === 0 ? TOILE[4] : METAL_DE_LA_TRAME[6], 1, 1.5)
+            }
           }
           break
         case 'colosseSalve':

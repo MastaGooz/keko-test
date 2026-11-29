@@ -338,7 +338,12 @@ export const VAISSEAU = {
      * que le scarabée » — « un cuirassier à plaques », « ×10 de vie, ×2,2 de taille », « après trois minutes, rare » ;
      * choisis parmi trois) : les mêmes champs que le cornu.
      */
-    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, debut: 180, montee: 300, part: 0.04 },
+    // (… ET IL CHARGE — Keko, 29/11 : « rajouter au gros vaisseau de mêlée une charge, un peu comme le mini-boss, sauf
+    // qu'il ne fait pas une double charge : une seule ; évidemment, un télégraphe » : LA CHARGE DU COLOSSE, menée par la même
+    // règle (`menerLeColosse`) et télégraphiée pareil, plus courte, une seule course, une toutes les `pause` secondes quand il
+    // voit le vaisseau à `vue` ; pas de salve — la sienne n'est jamais tirée. *Chiffres de moi.*)
+    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, debut: 180, montee: 300, part: 0.04,
+      attaques: { premiere: 2, pause: 4.5, vue: 150, garde: 0, repos: 0.6, charge: { prepare: 1, verrou: 0.3, longueur: 100, depasse: 50, longueurMax: 190, vitesse: 260, degats: 3, enchaine: 1, prepareSuite: 0.6 }, salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
     /**
      * L'ÉVENTREUR, L'INTERMÉDIAIRE (Keko, 28/11 : « un ennemi intermédiaire entre le plus gros et celui d'avant, pour les
      * ennemis de corps à corps ; on a une étape qui passe un peu vite à la taille du plus gros ») : entre le cornu et le
@@ -3524,7 +3529,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     }
   }
   // LE COLOSSE ATTAQUE (voir `invasion.colosse.attaques`) : pendant une attaque, c'est elle qui le mène
-  if (e.sorte === 'colosse' && menerLeColosse(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
+  // (… ET LE CUIRASSIER, SA CHARGE — voir `invasion.cuirassier.attaques`)
+  if ((e.sorte === 'colosse' || e.sorte === 'cuirassier') && menerLeColosse(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
   let direction: Vecteur
   if (I.sansPortail && abattu) {
     // LE JOUEUR ABATTU, ILS ERRENT (Keko, 21/11 : « à partir du moment où un ennemi réussit à nous tuer, on laisse les
@@ -3694,7 +3700,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
  */
 function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: Evenement[], vise: boolean, fige: boolean, v: Vaisseau, k?: number): boolean {
   const I = c.invasion
-  const A = I.colosse.attaques
+  // (le cuirassier : la charge seule, voir `invasion.cuirassier.attaques`)
+  const A = e.sorte === 'cuirassier' ? I.cuirassier.attaques : I.colosse.attaques
   const b = e.corps
   // (étourdi, figé : l'attaque en cours est perdue)
   if (fige) {
@@ -3711,7 +3718,7 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     if (!vise || m.t < e.attaqueA || dj > A.vue) return false
     const n = e.coups ?? 0
     // (tour à tour la charge et la salve)
-    const sorte: 'charge' | 'salve' = n % 2 === 0 ? 'charge' : 'salve'
+    const sorte: 'charge' | 'salve' = n % 2 === 0 || e.sorte !== 'colosse' ? 'charge' : 'salve'
     e.coups = n + 1
     e.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0 }
     ev.push({ type: 'colossePrepare', id: e.id, sorte, x: b.x, y: b.y })
