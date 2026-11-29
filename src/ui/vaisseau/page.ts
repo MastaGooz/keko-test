@@ -10547,6 +10547,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
   const METAL_DE_LA_TRAME = ['#05070b', '#0b1018', '#131b26', '#1e2a38', '#2c3d50', '#42586e', '#6a8298', '#a8bccc'].map((c) => N.hex(c))
+  /**
+   * LE MÊME ACIER, TEINTÉ D'UN PEU DE VIOLET, pour ceux qui tirent (Keko, 29/11 : « teinter légèrement l'acier avec une teinte
+   * violette pour ceux qui tirent — très léger, pas remplacer le gris par le violet — qu'on voie rapidement : lui va me tirer
+   * dessus ») : le rouge rapproché du bleu de 35 %, un peu moins de vert.
+   */
+  const METAL_DES_TIREURS = ['#07070b', '#100f19', '#1a1927', '#27273a', '#393952', '#515271', '#7a799d', '#b5afd2'].map((c) => N.hex(c))
+  /** L'acier du traqueur qu'on peint — posé au début de son dessin (voir `METAL_DES_TIREURS`). */
+  let metalDuDessin = METAL_DE_LA_TRAME
   /** Ses capteurs : un vert cyan au repos, le rouge des télégraphes à l'attaque. */
   const CAPTEUR_AU_REPOS = ['#0e4a40', '#2ad6b0', '#a8fff0'].map((c) => N.hex(c))
   // (une fonction : `TOILE` est posée plus bas dans la page)
@@ -10567,6 +10575,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (IL ATTAQUE quand il est tout près du vaisseau : ses capteurs rougissent, son arme s'anime)
     const vx = v.x - camera.x + W / 2
     const vy = v.y - camera.y + centreY()
+    metalDuDessin = f.sphere ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
     if (f.arme === 'noyau') return peindreUnNoyau(p, x, y, cap + phase, S, t + phase, Math.hypot(x - vx, y - vy) <= 60, blanchi)
     const r = sorte === undefined ? CONF.ennemi.rayon : rayonDe(CONF, { sorte } as Ennemi)
     // (un tireur, lui, attaque quand il VISE)
@@ -10668,14 +10677,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (!dansLePolygone(pts, u, w)) return 0
       if (blanchi) return N.WHITE
       const e = 1 / S
-      if (!dansLePolygone(pts, u + e, w) || !dansLePolygone(pts, u - e, w) || !dansLePolygone(pts, u, w + e) || !dansLePolygone(pts, u, w - e)) return METAL_DE_LA_TRAME[0]
+      if (!dansLePolygone(pts, u + e, w) || !dansLePolygone(pts, u - e, w) || !dansLePolygone(pts, u, w + e) || !dansLePolygone(pts, u, w - e)) return metalDuDessin[0]
       const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
-      const ton = (lum: number, haut: number): number => METAL_DE_LA_TRAME[Math.max(1, Math.min(haut, Math.round(1 + Math.max(0, lum) * 6 + trame * 0.8)))]
+      const ton = (lum: number, haut: number): number => metalDuDessin[Math.max(1, Math.min(haut, Math.round(1 + Math.max(0, lum) * 6 + trame * 0.8)))]
       // LE CHANFREIN : un pan tourné vers le dehors, éclairé selon son bord ; sa crête intérieure, un trait
       const b = bord(u, w)
       if (b.d < biseau) {
         const lum = eclaire(b.nu * 0.8, b.nw * 0.8, 0.6)
-        if (b.d > biseau - e * 0.9) return METAL_DE_LA_TRAME[lum > 0.45 ? 7 : 2]
+        if (b.d > biseau - e * 0.9) return metalDuDessin[lum > 0.45 ? 7 : 2]
         return ton(lum * 0.9, 6)
       }
       // L'ARÊTE du dos, en relief : un trait clair du côté de la lumière, sombre de l'autre — ou DEUX ARÊTES, et trois faces
@@ -10684,33 +10693,33 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const cote = eclaire(0, 1, 0) > 0 ? 1 : -1
       const ar = f.aretes ?? 0
       const dA = (Math.abs(w) - ar) * S
-      if (Math.abs(dA) < 0.55) return METAL_DE_LA_TRAME[7]
-      if (Math.abs(dA) < 1.3) return METAL_DE_LA_TRAME[(ar > 0 ? Math.sign(w) * Math.sign(dA) : Math.sign(w)) === cote ? 6 : 2]
+      if (Math.abs(dA) < 0.55) return metalDuDessin[7]
+      if (Math.abs(dA) < 1.3) return metalDuDessin[(ar > 0 ? Math.sign(w) * Math.sign(dA) : Math.sign(w)) === cote ? 6 : 2]
       if (ar > 0 && Math.abs(w) < ar) {
         // (la face du milieu : à peine bombée, penchée vers l'avant ou l'arrière ; ses joints restent creusés)
         for (const jt of f.joints) {
           const dj = (u - jt) * S
-          if (Math.abs(dj) < 0.5) return METAL_DE_LA_TRAME[1]
-          if (dj < -0.5 && dj > -1.4) return METAL_DE_LA_TRAME[5]
+          if (Math.abs(dj) < 0.5) return metalDuDessin[1]
+          if (dj < -0.5 && dj > -1.4) return metalDuDessin[5]
         }
-        if (Math.abs(u - f.pli) * S < 0.6) return METAL_DE_LA_TRAME[eclaire(1, 0, 0) > 0 ? 6 : 2]
+        if (Math.abs(u - f.pli) * S < 0.6) return metalDuDessin[eclaire(1, 0, 0) > 0 ? 6 : 2]
         const lumM = eclaire(u > f.pli ? 0.25 : -0.18, (w / ar) * 0.12, 0.95)
-        return METAL_DE_LA_TRAME[Math.max(1, Math.min(6, Math.round(1 + Math.max(0, lumM) * 6 + trame * 0.8)))]
+        return metalDuDessin[Math.max(1, Math.min(6, Math.round(1 + Math.max(0, lumM) * 6 + trame * 0.8)))]
       }
       // LE PLI en travers : la marche d'une plaque à l'autre
-      if (Math.abs(u - f.pli) * S < 0.6) return METAL_DE_LA_TRAME[eclaire(1, 0, 0) > 0 ? 6 : 2]
+      if (Math.abs(u - f.pli) * S < 0.6) return metalDuDessin[eclaire(1, 0, 0) > 0 ? 6 : 2]
       // LES JOINTS DE PLAQUES, creusés : un trait sombre, une lèvre claire juste derrière
       for (const jt of f.joints) {
         const dj = (u - jt) * S
-        if (Math.abs(dj) < 0.5) return METAL_DE_LA_TRAME[1]
-        if (dj < -0.5 && dj > -1.4) return METAL_DE_LA_TRAME[5]
+        if (Math.abs(dj) < 0.5) return metalDuDessin[1]
+        if (dj < -0.5 && dj > -1.4) return metalDuDessin[5]
       }
       // LE TOIT : deux versants de part et d'autre de l'arête, qui s'inclinent vers les flancs ; penchés vers l'avant
       // devant le pli, vers l'arrière derrière
       const pente = (f.aretes ? 0.5 : 0.12) + 0.45 * Math.min(1, Math.abs(w) / large)
       const lum = eclaire(u > f.pli ? 0.3 : -0.22, Math.sign(w) * pente, 0.85)
       // (le reflet : ce qui fait face à la lumière)
-      if (lum > 0.93) return METAL_DE_LA_TRAME[7]
+      if (lum > 0.93) return metalDuDessin[7]
       return ton(lum, 6)
     })
   }
@@ -10720,7 +10729,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * suivante, sa face tournée vers le dehors et éclairée selon son flanc, un liseré sur son bord d'attaque, un rivet.
    */
   function peindreLesEcailles(p: Peintre, ecran: (u: number, w: number) => [number, number], n: number, cap: number, blanchi: boolean): void {
-    const M = METAL_DE_LA_TRAME
+    const M = metalDuDessin
     const L = LUMIERE_DU_VOL
     for (const sg of [-1, 1]) {
       // (sa lumière : le flanc, penché vers le dehors)
@@ -10757,18 +10766,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const passe of [0, 1] as const)
       pts.forEach(([px, py], i) => {
         const rv = Math.max(0.6, (0.42 - 0.025 * i) * S)
-        if (passe === 0) p.circle(px, py, rv + 0.6, METAL_DE_LA_TRAME[0])
+        if (passe === 0) p.circle(px, py, rv + 0.6, metalDuDessin[0])
         else {
-          p.circle(px, py, rv, METAL_DE_LA_TRAME[i % 2 === 0 ? 4 : 3])
-          if (rv >= 1) p.px(Math.round(px - rv * 0.4), Math.round(py - rv * 0.4), METAL_DE_LA_TRAME[6])
+          p.circle(px, py, rv, metalDuDessin[i % 2 === 0 ? 4 : 3])
+          if (rv >= 1) p.px(Math.round(px - rv * 0.4), Math.round(py - rv * 0.4), metalDuDessin[6])
         }
       })
     const [tx, ty] = pts[pts.length - 1]
-    p.px(Math.round(tx), Math.round(ty), METAL_DE_LA_TRAME[7])
+    p.px(Math.round(tx), Math.round(ty), metalDuDessin[7])
   }
   /** SON ARME, au nez : les mandibules, les pinces, la foreuse, la mâchoire ; elles s'animent quand il attaque. */
   function peindreUneArme(p: Peintre, ecran: (u: number, w: number) => [number, number], f: FormeDeTraqueur, S: number, temps: number, attaque: boolean): void {
-    const M = METAL_DE_LA_TRAME
+    const M = metalDuDessin
     const tige = (a: [number, number], b: [number, number], e: number, ton: number): void => {
       const n = Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * S))
       for (const passe of [0, 1])
@@ -10925,7 +10934,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (alerte) p.circle(x, y, R0 * S * 0.7, N.WHITE)
     }
     // LES PÉTALES : quatre quartiers de coquille, écartés de `ecart` du centre
-    const M = METAL_DE_LA_TRAME
+    const M = metalDuDessin
     const L = LUMIERE_DU_VOL
     const ln = Math.hypot(L.x, L.y, L.z)
     const fente = 0.16 + 0.1 * ouv
@@ -10982,8 +10991,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const C = rouge ? capteurEnAttaque() : CAPTEUR_AU_REPOS
     const VOLT_ICI = rouge ? ROUGE_VOLT : COULEURS_VOLT
     p.glow(cx, cy, r * (1.6 + k), C[1], 0.12 + 0.22 * k)
-    p.circle(cx, cy, r + 1.4, METAL_DE_LA_TRAME[0])
-    p.circle(cx, cy, r + 0.7, METAL_DE_LA_TRAME[3])
+    p.circle(cx, cy, r + 1.4, metalDuDessin[0])
+    p.circle(cx, cy, r + 0.7, metalDuDessin[3])
     p.disc(cx, cy, r, (d) => (d < 0.35 ? C[2] : d < 0.75 ? C[1] : C[0]), 1)
     const image = Math.floor(temps * 12)
     const R = new N.Rng((image * 131 + Math.round(cx * 7 + cy)) | 0)

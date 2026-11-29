@@ -10213,3 +10213,7 @@ et go. » La règle déjà posée : centrés sur une sphère qui devient rouge q
 - **Les étincelles des scies en rouge** (Keko, 29/11 : « l'effet jaune sur les lames du plus gros de mêlée quand il
   attaque, ça fait bizarre ; enlève-le ou change-le en rouge ») : l'éclat blanc et sa lueur blanche se lisaient jaunes ;
   ils sont au rouge des télégraphes (`TOILE`).
+- **L'acier des tireurs, teinté de violet** (Keko, 29/11 : « teinter légèrement l'acier avec une teinte violette pour
+  ceux qui tirent — très léger, pas remplacer le gris par le violet — qu'on voie rapidement : lui va me tirer dessus ») :
+  `METAL_DES_TIREURS`, le même acier, le rouge rapproché du bleu de 35 % et un peu moins de vert ; posé au début de chaque
+  dessin (`metalDuDessin`) pour ceux qui ont une sphère. La mêlée et le Noyau gardent le gris bleuté.
