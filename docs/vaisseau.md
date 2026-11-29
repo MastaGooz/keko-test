@@ -10436,3 +10436,7 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   normaux, pas besoin de les teinter en rouge ; le télégraphe disparaît trop tôt quand le joueur est loin du départ :
   qu'il s'éteigne au fur et à mesure de l'avancée des astéroïdes ») : plus de lueur rouge sous les roches ; le télégraphe
   reste DEVANT la première roche — derrière elle, plus rien — jusqu'à ce qu'elle sorte au bout. Vérifié en capture.
+- **En fondu devant elles** (Keko : « qu'il disparaisse un petit peu plus tôt que pile au bout de la ligne d'astéroïdes, un
+  fade progressif un peu devant eux ; on n'a pas envie de le voir s'arrêter d'un coup net ») : de la première roche à 140
+  devant elle (`FONDU_DES_AVERSES`), le télégraphe — couloir, bords, chevrons — monte de rien à plein, en huit tranches.
+  Vérifié en capture.
