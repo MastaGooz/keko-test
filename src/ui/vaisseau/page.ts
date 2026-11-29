@@ -10525,9 +10525,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     cracheur: { vue: 1.9, coque: [[3, 0], [1.6, 1.6], [-0.6, 2.4], [-2.4, 1.6], [-3.2, 0]], pli: -99, aretes: 0.9, joints: [-1.6], yeux: [], queues: [[0, 5, 0.7]], arme: 'canon', nez: 2.6, sphere: [0, 1.05], bouches: [[4.5, 0]] },
     cracheurLourd: { vue: 1.45, coque: [[2.6, 0], [2.2, 1.6], [0.6, 3], [-1.6, 3.2], [-3.4, 2], [-4, 0]], pli: -99, aretes: 0.95, joints: [-1.4, -2.6], yeux: [], queues: [[-0.8, 6, 0.8], [0.8, 6, 0.8]], arme: 'triple', nez: 1.2, sphere: [-0.4, 1.35], bouches: [[3.9, -1.8], [4.4, 0], [3.9, 1.8]] },
     // (LE MORTIER, le troisième tireur — Keko, 29/11 : « plus gros que celui qui tire trois boules ; il aura vraiment un gros
-    // canon » : une coque massive et carrée à trois faces, la sphère en arrière, et devant elle UN SEUL GROS FÛT, cerclé
-    // d'anneaux, fini par un frein de bouche ; en visant, ses anneaux s'allument en rouge de la culasse à la bouche)
-    mortier: { vue: 1.25, coque: [[3.2, 0], [3, 2.2], [1.4, 3.4], [-1.8, 3.8], [-3.8, 3], [-4.6, 1.4], [-4.2, 0]], pli: -99, aretes: 1.2, joints: [-0.6, -2.4], yeux: [], queues: [[-1.4, 6, 0.9], [0, 7, 0.9], [1.4, 6, 0.9]], arme: 'mortier', nez: 2.6, sphere: [-1, 1.5], bouches: [[7.6, 0]] },
+    // canon » ; d'abord un long fût plat à anneaux sur une coque carrée : « la grosse trompe à l'avant, très bizarre ; un canon
+    // beaucoup plus court, mais plus large, avec une texture bombée, qu'on voie que c'est un canon circulaire ; et le corps,
+    // quelque chose de plus original » : UNE FOURCHE — deux bras d'acier en avant qui enserrent LE CANON, un cylindre court
+    // et large ombré en volume, cerclé de deux bagues, sa bouche ronde vue de trois quarts (voir `peindreUnCanonRond`) ; de
+    // larges épaules, la sphère en arrière, trois queues)
+    mortier: { vue: 1.25, coque: [[0.2, 0], [2.6, 1.9], [4, 2.3], [3.6, 3.5], [1.2, 4.4], [-1.6, 4.6], [-3.4, 3.6], [-4.4, 2], [-3.6, 0.8], [-4.2, 0]], pli: -99, aretes: 1.25, joints: [-1.4], yeux: [[3.3, 2.9]], queues: [[-1.4, 6, 0.9], [0, 7, 0.9], [1.4, 6, 0.9]], arme: 'mortier', nez: 2.6, sphere: [-2.2, 1.35], bouches: [[3.9, 0]] },
     // (… LE TRIANGLE RETOURNÉ — Keko, 28/11 : « inverser le sens du triangle du corps du plus petit » : large devant, en pointe derrière)
     petit: { vue: 2, coque: [[2.6, 0], [2.5, 2.1], [0.8, 2.1], [-2.4, 0.9], [-4, 0]], pli: 0.6, joints: [-1], yeux: [[2, 0.7]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
@@ -10827,36 +10830,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const nez = f.nez
     const u = attaque ? Math.max(0, viseeDuDessin) : 0
     if (f.arme === 'mortier') {
-      // (LE GROS FÛT : de la sphère à la bouche, d'une seule largeur, cerné ; des anneaux tous les ~1,1 ; un frein de bouche
-      // plus large au bout ; au repos il respire à peine, en visant il recule un peu et ses anneaux s'allument un à un)
-      const recul = attaque ? 0.35 * u : 0.05 * Math.sin(temps * 1.6)
-      const u0 = (f.sphere?.[0] ?? 0) + 0.8 - recul
-      const u1 = (f.bouches?.[0]?.[0] ?? nez + 4) - 0.4 - recul
-      const rr = Math.max(1, 0.95 * S)
-      const n = Math.max(4, Math.round((u1 - u0) * S))
-      for (const passe of [0, 1])
-        for (let q = 0; q <= n; q++) {
-          const [px, py] = ecran(u0 + ((u1 - u0) * q) / n, 0)
-          p.circle(px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[q % 2 === 0 ? 4 : 5])
-          if (passe === 1) p.px(Math.round(px - rr * 0.45), Math.round(py - rr * 0.45), M[7])
-        }
-      const anneaux = Math.max(3, Math.round((u1 - u0) / 1.1))
-      for (let k = 1; k < anneaux; k++) {
-        const ua = u0 + ((u1 - u0) * k) / anneaux
-        const [a0, b0] = ecran(ua, -1.05)
-        const [a1, b1] = ecran(ua, 1.05)
-        const allume = attaque && k / anneaux <= u
-        p.line(a0, b0, a1, b1, allume ? capteurEnAttaque()[1] : M[2])
-        if (allume) p.glow((a0 + a1) / 2, (b0 + b1) / 2, 2 + 0.4 * S, capteurEnAttaque()[1], 0.35)
-      }
-      // (le frein de bouche)
-      for (const passe of [0, 1])
-        for (let q = 0; q <= 3; q++) {
-          const [px, py] = ecran(u1 + q * 0.2, 0)
-          p.circle(px, py, passe === 0 ? rr * 1.35 + 0.6 : rr * 1.35, passe === 0 ? M[0] : M[q === 3 ? 7 : 5])
-        }
-      const [bx, by] = ecran(u1 + 0.7, 0)
-      p.circle(bx, by, Math.max(0.8, rr * 0.55), attaque ? capteurEnAttaque()[0] : M[0])
+      // (le canon recule un peu en visant, respire à peine au repos)
+      peindreUnCanonRond(p, ecran, S, 0 - (attaque ? 0.3 * u : 0.04 * Math.sin(temps * 1.6)), 1.85, attaque ? u : -1)
       return
     }
     if (f.arme === 'canon') {
@@ -11001,6 +10976,64 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
       }
     }
+  }
+  /**
+   * LE CANON DU MORTIER (voir `TRAQUEURS.mortier`) : un CYLINDRE court et large couché sur l'axe, de `u0` à `u0 + 2,9`,
+   * de rayon `R`, peint pixel par pixel — sa normale de cylindre sous la lumière du vol, tramée : bombé, un reflet le long
+   * de son dos — ; deux BAGUES en relief (un peu plus larges, cernées) ; au bout, SA BOUCHE vue de trois quarts : une ellipse
+   * à la lèvre claire autour d'un trou noir, qui rougit quand il vise (`u`, 0 à 1 ; −1 au repos).
+   */
+  function peindreUnCanonRond(p: Peintre, ecran: (u: number, w: number) => [number, number], S: number, u0: number, R: number, u: number): void {
+    const M = metalDuDessin
+    const [ox, oy] = ecran(0, 0)
+    const [ax, ay] = ecran(1, 0)
+    const ca = (ax - ox) / S
+    const sa = (ay - oy) / S
+    const L = LUMIERE_DU_VOL
+    const ln = Math.hypot(L.x, L.y, L.z)
+    const u1 = u0 + 2.9
+    const bagues: [number, number][] = [[u0 + 0.55, 0.4], [u1 - 0.45, 0.45]]
+    const Rb = R * 1.12
+    const face = 0.95
+    const [cx, cy] = ecran((u0 + u1) / 2 + 0.3, 0)
+    const RR = (Math.hypot((u1 - u0) / 2 + face + 0.5, Rb) + 0.5) * S
+    const rouge = u >= 0 ? capteurEnAttaque() : null
+    p.shade(cx - RR, cy - RR, cx + RR, cy + RR, (px, py) => {
+      const dx = px - ox
+      const dy = py - oy
+      const a = (dx * ca + dy * sa) / S
+      const w = (-dx * sa + dy * ca) / S
+      const e = 1 / S
+      const bague = bagues.some(([b, l]) => Math.abs(a - b) <= l / 2)
+      const Rl = bague ? Rb : R
+      // (la bouche : une grande ellipse centrée sur le bout, vue de trois quarts — sa lèvre claire du côté de la lumière,
+      // sombre de l'autre, le trou noir dedans, qui rougit du fond quand il vise)
+      const q = ((a - u1) / face) ** 2 + (w / Rb) ** 2
+      if (q <= 1) {
+        if (q > 0.84) return M[0]
+        if (q > 0.38) {
+          const cote = (-sa * w * L.x + ca * w * L.y) / Rb
+          return M[cote > 0.15 ? 7 : cote > -0.25 ? 6 : 4]
+        }
+        if (q > 0.3) return M[0]
+        if (rouge !== null && q < 0.3 * u) return rouge[q < 0.1 * u ? 2 : 1]
+        return M[(a - u1) / face > 0.25 ? 1 : 0]
+      }
+      if (a > u1) return 0
+      if (a < u0 || Math.abs(w) > Rl) return 0
+      // (le cerne, et la couture de chaque bague)
+      if (Math.abs(w) > Rl - e || a < u0 + e) return M[0]
+      if (bagues.some(([b, l]) => Math.abs(Math.abs(a - b) - l / 2) < e * 0.8)) return M[1]
+      // (bombé : sa normale de cylindre, couchée sur l'axe, ramenée à l'écran)
+      const k = w / Rl
+      const h = Math.sqrt(Math.max(0, 1 - k * k))
+      const nx = -sa * k
+      const ny = ca * k
+      const lum = (nx * L.x + ny * L.y + h * L.z) / ln
+      if (lum > 0.8) return M[7]
+      const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
+      return M[Math.max(1, Math.min(6, Math.round(1 + Math.max(0, lum) * 7 + trame * 0.5 + (bague ? 0.8 : 0))))]
+    })
   }
   /** Où en est la visée du tireur qu'on dessine (−1 : il ne vise pas) — posée avant de le dessiner (voir `TRAQUEURS.cracheur`). */
   let viseeDuDessin = -1

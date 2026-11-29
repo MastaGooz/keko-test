@@ -10267,3 +10267,10 @@ elle éclate en plusieurs boules. »
 - La bombe en vol : le crachat en grand, une traînée ; dans sa dernière demi-seconde elle enfle, bat de plus en plus vite
   et se fend de traits blancs, un par éclat à venir ; puis un éclair, des étincelles, une secousse.
 - Vérifié en capture : le tir, la bombe qui se fend, l'éclatement en couronne autour du vaisseau.
+- **Refait** (Keko : « j'aime pas du tout l'aspect ; la grosse trompe à l'avant, très bizarre ; un canon beaucoup plus
+  court, mais plus large, avec une texture bombée, qu'on voie que c'est un canon circulaire — là, une bande plate avec des
+  segments ; et le corps, quelque chose de plus original ») : le corps devient UNE FOURCHE — deux bras d'acier en avant,
+  de larges épaules, la sphère reculée, un capteur au bout de chaque bras ; entre les bras, LE CANON
+  (`peindreUnCanonRond`) : un cylindre court et large, peint pixel par pixel sous sa normale de cylindre (bombé, un reflet
+  le long du dos), deux bagues en relief, et SA BOUCHE en grande ellipse vue de trois quarts — la lèvre claire du côté de
+  la lumière, un trou noir qui rougit du fond quand il vise. Il recule un peu en visant.
