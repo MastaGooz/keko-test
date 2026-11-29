@@ -10778,8 +10778,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       coquesDuLeviathanAPeindre = []
       for (let q = 0; q < 96; q++) for (const [f, S, t_] of formes) coquesDuLeviathanAPeindre.push(() => coqueGardee(`serpent:${t_}${Math.round(S * 20)}:${q}`, f, S, q, 96))
     }
+    // (… DANS SA ROUILLE — Keko, 30/11 : « parfois certaines parties deviennent grises, selon l'orientation » : la coque se
+    // peint dans `metalDuDessin`, que seul le dessin d'un ennemi pose ; peintes d'avance, elles prenaient l'acier du dernier
+    // insecte dessiné)
+    const avant = metalDuDessin
+    metalDuDessin = METAL_DES_GRANDS
     const t0 = performance.now()
     while (coquesDuLeviathanAPeindre.length > 0 && performance.now() - t0 < budget) coquesDuLeviathanAPeindre.pop()!()
+    metalDuDessin = avant
   }
   const dansLePolygone = (pts: [number, number][], u: number, v: number): boolean => {
     let dedans = false
