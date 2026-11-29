@@ -431,7 +431,10 @@ export const VAISSEAU = {
     // les bandes extérieures, dans laquelle les astéroïdes arrivent en groupe désorganisé plutôt qu'en ligne » : à ±`decale`
     // 12 → 50 de la droite, chacune partie au hasard dans les `etalement` secondes — d'abord l'une derrière l'autre, à
     // `ecart`)
-    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 2.4, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decale: 50, pres: 70, degats: 3 },
+    // (… D'UNE LARGEUR AU HASARD — Keko, 29/11 : « rendre la largeur aléatoire, plus ou moins large en fonction de la
+    // répartition » : chaque tempête tire son étalement entre ±`decaleMin` et ±`decale`, ses roches s'y répartissent, et sa
+    // bande est juste aussi large qu'elles — `Averse.demi`)
+    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 2.4, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 70, pres: 70, degats: 3 },
     colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
@@ -1778,7 +1781,7 @@ export const cargaisonVide = (): Cargaison => ({ fer: 0, or: 0, cristal: 0 })
 export const totalDe = (c: Cargaison): number => c.fer + c.or + c.cristal
 /** Une roche : son minerai et sa richesse (0,25 à 1) disent ce qu'elle rend ; ses filons se voient dessus. */
 /** UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : sa droite — son départ (`x0`, `y0`), sa direction, sa longueur —, l'heure de son télégraphe, et ses roches. */
-export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean }[] }
+export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean }[] }
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
@@ -3889,8 +3892,10 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     }
     const n = A.nMin + Math.floor(tire(m.graine, id, 84) * (A.nMax - A.nMin + 1))
     // (rangées de la première partie à la dernière : `roches[0]` mène — le télégraphe s'éteint devant elle)
-    const roches = Array.from({ length: n }, (_, k) => ({ rayon: A.rayonMin + (A.rayonMax - A.rayonMin) * tire(m.graine, id, 85, k), retard: k === 0 ? 0 : tire(m.graine, id, 88, k) * A.etalement, decale: (tire(m.graine, id, 86, k) * 2 - 1) * A.decale, graine: Math.floor(tire(m.graine, id, 87, k) * 1e6), touche: false })).sort((a, b) => a.retard - b.retard)
-    const a: Averse = { id, x0: px + dx * s0, y0: py + dy * s0, dx, dy, longueur: s1 - s0, nee: m.t, roches }
+    const etale = A.decaleMin + (A.decale - A.decaleMin) * tire(m.graine, id, 89)
+    const roches = Array.from({ length: n }, (_, k) => ({ rayon: A.rayonMin + (A.rayonMax - A.rayonMin) * tire(m.graine, id, 85, k), retard: k === 0 ? 0 : tire(m.graine, id, 88, k) * A.etalement, decale: (tire(m.graine, id, 86, k) * 2 - 1) * etale, graine: Math.floor(tire(m.graine, id, 87, k) * 1e6), touche: false })).sort((a, b) => a.retard - b.retard)
+    const demi = Math.max(...roches.map((r) => Math.abs(r.decale) + r.rayon)) + 4
+    const a: Averse = { id, x0: px + dx * s0, y0: py + dy * s0, dx, dy, longueur: s1 - s0, demi, nee: m.t, roches }
     m.averses.push(a)
     ev.push({ type: 'averseAnnoncee', id, x0: a.x0, y0: a.y0, dx, dy, longueur: a.longueur })
   }

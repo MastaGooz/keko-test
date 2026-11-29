@@ -15707,7 +15707,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.place(W / 2 - camera.x, centreY() - camera.y)
       const ouvre = 1 - (1 - Math.min(1, age / 0.25)) ** 3
       const L = a.longueur * ouvre
-      const demi = A.decale + A.rayonMax
+      const demi = a.demi
       const nx = -a.dy
       const ny = a.dx
       const en = (l: number, c: number): [number, number] => [a.x0 + a.dx * l + nx * c, a.y0 + a.dy * l + ny * c]

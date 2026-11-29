@@ -10448,3 +10448,6 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
 - **Un fond léger, à l'essai** (Keko : « un fond léger sur la bande, sous les astéroïdes et les ennemis, pour tester ») :
   la bande remplie du rouge sombre des télégraphes, à peine (6 % qui montent à 10 % pendant l'annonce), au sol, sous les
   ennemis et les roches ; il s'efface avec elle, en fondu devant la première roche.
+- **Une largeur au hasard** (Keko : « rendre la largeur aléatoire, plus ou moins large en fonction de la répartition ») :
+  chaque tempête tire son étalement entre ±20 et ±70 (`decaleMin`, `decale`) ; ses roches s'y répartissent, et sa bande
+  est juste aussi large qu'elles (`Averse.demi` : jusqu'au bord de la roche la plus écartée, et 4). Vérifié en capture.

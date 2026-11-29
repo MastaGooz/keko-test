@@ -6239,7 +6239,7 @@ for (const vortex of [true, false]) {
 // vaisseau et traverse l'arène ; rien ne part pendant le télégraphe ; puis 4 ou 5 roches de tailles différentes la
 // parcourent, et le vaisseau immobile sur elle est frappé
 {
-  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, averse: { ...VAISSEAU.invasion.averse, premiere: 1, pres: 0, decale: 0 } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, averse: { ...VAISSEAU.invasion.averse, premiere: 1, pres: 0, decale: 0, decaleMin: 0 } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
   const w = nouveauMonde(cfg, 42)
   w.invasion.prochainA = 1e9
   const A = cfg.invasion.averse
