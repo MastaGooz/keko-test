@@ -10751,3 +10751,23 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   sur la gauche ; l'écran est déjà assez réduit sur les côtés ») : en portrait, la barre de la partie est couchée sur la
   ligne du bouton menu, de 10 jusqu'à sa gauche, la tête de mort contre lui ; les côtés retrouvent leurs flèches (le cadre ne
   rétrécit plus qu'en haut, pour la ligne de l'événement, et en bas si la barre est dans la vue). Vérifié en capture.
+- **LE LÉVIATHAN, LE PREMIER BOSS — premier essai** (Keko : « un énorme serpent mécanique ; pour le tuer, il faut toujours
+  attaquer sa queue, toutes les autres parties sont invincibles ; le joueur peut sélectionner ces segments, mais il ne fait
+  de dégâts qu'au dernier et doit remonter jusqu'à la tête ; au moins trois patterns intéressants ; immense ») —
+  `invasion.serpent`, `faireNaitreLeSerpent`, `menerLeSerpent` :
+  - il est le boss du bout de la barre de la partie (à la place des deux mini-boss) ; `&serpent` le fait naître à 3 s ;
+  - une TÊTE et 15 ANNEAUX, chacun un ennemi (`Ennemi.segment`), qui suivent la trace de la tête tous les 40, de plus en plus
+    fins (taille 8, puis 7 → 4) : à peu près 600 de long, plus que l'écran ; l'acier rouille des grands, une vertèbre
+    hexagonale et sa sphère par anneau, une tête longue à mâchoires (`TETE_DU_SERPENT`) ;
+  - SEUL LE DERNIER EN VIE EST VULNÉRABLE (`Ennemi.invincible` sur les autres : leur vie revient, ils ne meurent pas, sans
+    chiffres de dégâts, les armes ne les visent pas d'elles-mêmes — le verrou les prend, sans effet) ; sa queue est cerclée
+    d'or (`dessinerLaCibleDuSerpent`) ; abattue, l'anneau d'avant prend sa place, jusqu'à la tête ; ses anneaux arrêtent
+    les tirs (un bouclier vivant) ;
+  - il nage autour du vaisseau (orbite 150, 78/s, il tourne de 1,3 rad/s au plus), son corps mord au contact (3 morsures) ;
+  - TROIS ATTAQUES, tour à tour, 2,2 s entre deux : LA CHARGE (la tête file 460 à 380/s dans un couloir télégraphié large
+    comme elle, qui vise où sera le vaisseau puis se fige ; le corps suit en fouet), LA SALVE DORSALE (chaque anneau crache
+    vers le vaisseau, l'un après l'autre de la tête à la queue, tout le corps rougit avant), LE SOUFFLE (un rayon de 40 de
+    large et 700 de long, de sa gueule, télégraphié en bande) ;
+  - sa barre : tout lui (la vie de ses segments en vie) ; une seule tête de mort au bord ;
+  - ses segments ne s'écartent de personne (`ecarterLesInsectes`) : c'était ce qui le faisait filer à 600/s ;
+  - 96 poses gardées par taille (sept tailles par demi-crans). *Tous les chiffres sont de moi.*

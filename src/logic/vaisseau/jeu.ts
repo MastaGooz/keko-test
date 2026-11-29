@@ -472,6 +472,25 @@ export const VAISSEAU = {
       // (`ecarterLesInsectes`) —, et une roche qu'il touche éclate.)
       salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
     /**
+     * LE LÉVIATHAN, LE PREMIER BOSS (Keko, 29/11 : « un premier essai de boss : un énorme serpent mécanique ; pour le tuer, il
+     * faut toujours attaquer sa queue — toutes les autres parties sont invincibles ; le joueur peut sélectionner ces segments,
+     * mais il ne fait de dégâts qu'au dernier et doit remonter jusqu'à la tête ; au moins trois patterns d'attaque ; immense »)
+     * : une TÊTE et `anneaux` ANNEAUX qui suivent sa trace, à `ecart` l'un de l'autre, de plus en plus fins (`tailleTete`,
+     * `tailleAnneau` → `tailleQueue`) — chacun un ennemi (`Ennemi.segment`), le GRAND de la partie (`boss`). SEUL LE DERNIER
+     * EN VIE EST VULNÉRABLE (`Ennemi.invincible` sur les autres : leurs points de vie reviennent, ils ne meurent pas, les armes
+     * ne les visent pas d'elles-mêmes — on peut les verrouiller) ; la tête, quand il n'y a plus d'anneau. Il nage à `vitesse`
+     * autour du vaisseau, à `orbite`, en tournant de `virage` au plus ; son corps mord au contact. `pause` secondes après
+     * chaque attaque, une autre, tour à tour : LA CHARGE (sa tête file dans un couloir télégraphié, le corps suit), LA SALVE
+     * DORSALE (chaque anneau crache, l'un après l'autre de la tête à la queue), LE SOUFFLE (un rayon large de sa gueule,
+     * comme celui du spectre). *Chiffres de moi.*
+     */
+    serpent: { vie: 20, taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, part: 0,
+      anneaux: 15, vieTete: 40, ecart: 40, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
+      attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
+        charge: { prepare: 1.3, verrou: 0.4, longueur: 460, vitesse: 380, degats: 4 },
+        salve: { prepare: 0.9, pas: 0.07, vitesse: 110, vie: 2.6, degats: 2 },
+        souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4 } } },
+    /**
      * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —
      * soit un très large, soit trois d'affilée en rafale ; et il a la capacité de se téléporter près du joueur, pas trop près,
      * mais dans sa vision, avec un télégraphe qui indique la zone de téléportation ») : un GRAND, hors du flot (`part` 0) —
@@ -566,7 +585,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, eventreur: 9, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, serpent: 20, eventreur: 9, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -1892,6 +1911,10 @@ export type Ennemi = {
   calmeA?: number
   mordA?: number
   parti?: boolean
+  /** UN SEGMENT DU LÉVIATHAN (voir `invasion.serpent`) : son rang (0, la tête) ; sa taille à lui ; sa vie pleine. */
+  segment?: { rang: number; taille: number; pvMax: number }
+  /** INVINCIBLE : ses points de vie reviennent, il ne meurt pas, les armes ne le visent pas d'elles-mêmes (le Léviathan, sauf sa queue). */
+  invincible?: boolean
   /** UN ASSAILLANT DE LA DÉFENSE : il va au relais, pas au vaisseau (voir `invasion.progression.defense`). */
   assaut?: boolean
   /** LE RAYONNEUR : la direction de sa bande, tant qu'il vise — elle suit le vaisseau, puis se fige (voir `invasion.rayonneur`). */
@@ -2130,6 +2153,8 @@ export type Monde = {
   progression?: { temps: number; prochain: number; reussis: number; resultats: ('reussi' | 'rate')[]; enCours: EvenementDeLaPartie | null }
   /** Combien de mini-boss sont nés (leur tour — voir `colosse.ordre`). */
   grandsNes?: number
+  /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
+  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
   larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number }[]
   /** LES TEMPÊTES D'ASTÉROÏDES en cours (voir `invasion.averse`, `rocheDeLAverse`). */
@@ -2734,6 +2759,11 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   // (DÉJÀ PARTI, il ne meurt pas deux fois : mort dans la tempête, un coup de la même image le retrouvait à zéro et lui
   // faisait lâcher son butin — mesuré)
   if (!m.ennemis.includes(e)) return
+  // (INVINCIBLE — le Léviathan, sauf sa queue : il ne meurt pas, sa vie revient — voir `invasion.serpent`)
+  if (e.invincible === true) {
+    e.pv = e.segment?.pvMax ?? Math.max(1, e.pv)
+    return
+  }
   m.ennemis = m.ennemis.filter((x) => x !== e)
   m.prochainEnnemiA = m.t + c.ennemi.revient
   // (LA PURGE : un ennemi qui meurt dans sa zone y compte, de quoi qu'il meure — voir `invasion.progression.zone`)
@@ -2872,11 +2902,11 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
  * LE RAYON D'UN ENNEMI, pour qu'on le touche : celui des insectes (`ennemi.rayon`), ou celui de la roche qui dérive —
  * toute sa surface se touche, pas seulement son cœur (Keko, 20/11 : des roches plus grosses, jusqu'à 34).
  */
-export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)
+export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.segment?.taille ?? (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille))
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'eventreur'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'eventreur']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'serpent', 'eventreur']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
 export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : e.sorte === 'rayonneur' ? c.invasion.rayonneur.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */
@@ -3501,7 +3531,8 @@ function ecarterLesInsectes(c: ConfigVaisseau, m: Monde): void {
     else l.push(e)
   }
   // (… ET LE COLOSSE EN CHARGE : il ne s'écarte de personne, ce sont eux qui s'écartent — voir `invasion.colosse.attaques`)
-  const tenu = (e: Ennemi): boolean => ((e.tenuA ?? -1) > m.t && e.grand !== true) || (e.attaque?.sorte === 'charge' && e.attaque.phase === 'agit')
+  // (… ET LE LÉVIATHAN, toujours : il suit sa trace, ses anneaux se chevauchent — voir `invasion.serpent`)
+  const tenu = (e: Ennemi): boolean => ((e.tenuA ?? -1) > m.t && e.grand !== true) || (e.attaque?.sorte === 'charge' && e.attaque.phase === 'agit') || e.segment !== undefined
   for (const e of m.ennemis) {
     if (e.asteroide !== undefined) continue
     const i0 = Math.floor(e.corps.x / cas)
@@ -3706,6 +3737,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
       return []
     }
   }
+  // (LE LÉVIATHAN est mené tout entier par `menerLeSerpent`)
+  if (e.sorte === 'serpent') return []
   // LE COLOSSE ATTAQUE (voir `invasion.colosse.attaques`) : pendant une attaque, c'est elle qui le mène
   // (… ET LE CUIRASSIER, SA CHARGE — voir `invasion.cuirassier.attaques`)
   if ((e.sorte === 'colosse' || e.sorte === 'cuirassier') && menerLeColosse(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
@@ -4286,11 +4319,8 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
     return { x, y }
   }
   if (rang >= P.etapes.length) {
-    // (LE BOSS — en attendant le sien, les deux mini-boss à la fois)
-    const avant = m.ennemis.length
-    faireNaitreUnInsecte(c, m, ev, 'colosse')
-    faireNaitreUnInsecte(c, m, ev, 'spectre')
-    const ids = m.ennemis.slice(avant).map((e) => e.id)
+    // (LE BOSS : le Léviathan — voir `invasion.serpent` ; d'abord, en attendant, les deux mini-boss à la fois)
+    const ids = faireNaitreLeSerpent(c, m, ev)
     pr.enCours = { sorte: 'boss', rang, x: v.x, y: v.y, ids, debut: m.t }
   } else if (rang % 2 === 0) {
     const Z = P.zone
@@ -4302,6 +4332,172 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
     pr.enCours = { sorte: 'defense', rang, x: o.x, y: o.y, pv: D.pv, pvMax: D.pv, debut: m.t, fin: m.t + D.duree, prochainA: m.t }
   }
   ev.push({ type: 'evenementCommence', sorte: pr.enCours.sorte, rang, x: pr.enCours.x, y: pr.enCours.y })
+}
+/**
+ * LE LÉVIATHAN NAÎT (voir `invasion.serpent`) : sa tête hors de vue, à `naissance` du vaisseau, et ses anneaux en ligne derrière
+ * elle (sa trace, droite) ; il rend les identités de ses segments.
+ */
+export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[]): number[] {
+  const S = c.invasion.serpent
+  const v = m.vaisseau
+  const a = tire(m.graine, m.prochainId, 98) * Math.PI * 2
+  const hx = v.x + Math.cos(a) * c.invasion.naissance
+  const hy = v.y + Math.sin(a) * c.invasion.naissance
+  const cap = a + Math.PI
+  const n = S.anneaux
+  const longueur = S.ecart * (n + 2)
+  const trace: Vecteur[] = []
+  for (let d = 0; d <= longueur; d += 3) trace.push({ x: hx - Math.cos(cap) * d, y: hy - Math.sin(cap) * d })
+  const ids: number[] = []
+  for (let k = 0; k <= n; k++) {
+    // (par demi-crans : chaque taille a ses images gardées, au dessin)
+    const taille = k === 0 ? S.tailleTete : Math.round(2 * (S.tailleAnneau + ((S.tailleQueue - S.tailleAnneau) * (k - 1)) / Math.max(1, n - 1))) / 2
+    const pv = c.ennemi.pv * (k === 0 ? S.vieTete : S.vie)
+    const q = trace[Math.min(trace.length - 1, Math.round((k * S.ecart) / 3))]
+    const id = m.prochainId++
+    m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: q.x, y: q.y, cap }, pv, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), mordA: 0, sorte: 'serpent', grand: true, boss: true, segment: { rang: k, taille, pvMax: pv } })
+    ids.push(id)
+    ev.push({ type: 'ennemiApparait', id, x: q.x, y: q.y })
+  }
+  m.serpent = { trace, cap, ids, tour: a }
+  return ids
+}
+/**
+ * LE LÉVIATHAN (voir `invasion.serpent`) : sa tête nage autour du vaisseau — ou mène une attaque —, ses anneaux suivent sa
+ * trace ; seul le dernier en vie est vulnérable ; son corps mord au contact.
+ */
+function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
+  const se = m.serpent
+  if (se === undefined) return
+  const S = c.invasion.serpent
+  const A = S.attaques
+  const vivants = se.ids.map((id) => m.ennemis.find((e) => e.id === id)).filter((e): e is Ennemi => e !== undefined)
+  if (vivants.length === 0) {
+    m.serpent = undefined
+    return
+  }
+  // (SEUL LE DERNIER EN VIE EST VULNÉRABLE ; les autres, invincibles, retrouvent leur vie)
+  vivants.forEach((e, k) => {
+    e.invincible = k < vivants.length - 1 ? true : undefined
+    if (e.invincible === true) e.pv = e.segment!.pvMax
+  })
+  const tete = vivants[0].segment!.rang === 0 ? vivants[0] : null
+  const v = m.vaisseau
+  const enVol = m.phase === 'vol'
+  // LA TÊTE : elle nage, ou mène son attaque
+  if (tete !== null) {
+    const b = tete.corps
+    const dj = Math.hypot(v.x - b.x, v.y - b.y) || 1
+    const fige = (tete.figeA ?? -1) > m.t
+    tete.attaqueA ??= m.t + A.premiere
+    let vitesse = S.vitesseNage
+    let vers: number | null = null
+    const at = tete.attaque
+    if (fige) {
+      tete.attaque = undefined
+      vitesse = 0
+    } else if (at === undefined) {
+      // (il tourne autour du vaisseau, à son orbite ; une attaque à son heure, tour à tour)
+      se.tour += dt * 0.35
+      const ox = v.x + Math.cos(se.tour) * S.orbite
+      const oy = v.y + Math.sin(se.tour) * S.orbite
+      vers = Math.atan2(oy - b.y, ox - b.x)
+      if (enVol && m.t >= tete.attaqueA) {
+        const n = tete.coups ?? 0
+        const sorte = (['charge', 'salve', 'large'] as const)[n % 3]
+        tete.coups = n + 1
+        tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep: sorte === 'charge' ? A.charge.prepare : sorte === 'salve' ? A.salve.prepare : A.souffle.prepare }
+        ev.push({ type: 'colossePrepare', id: tete.id, sorte: sorte === 'salve' ? 'salve' : 'charge', x: b.x, y: b.y })
+      }
+    } else {
+      const age = m.t - at.depuis
+      const prep = at.prep ?? 1
+      if (at.phase === 'prepare') {
+        // (il ralentit et se tourne vers sa cible ; la bande vise où sera le vaisseau, puis se fige)
+        vitesse = S.vitesseNage * 0.35
+        const R = at.sorte === 'charge' ? A.charge : at.sorte === 'large' ? A.souffle : null
+        if (R !== null && age < prep - R.verrou) {
+          const reste = (prep - age) * A.anticipe
+          const px = v.x + v.vx * reste - b.x
+          const py = v.y + v.vy * reste - b.y
+          const d = Math.hypot(px, py) || 1
+          at.dx = px / d
+          at.dy = py / d
+        }
+        vers = Math.atan2(at.dy, at.dx)
+        if (age >= prep) {
+          at.phase = 'agit'
+          at.depuis = m.t
+          at.x0 = b.x
+          at.y0 = b.y
+          if (at.sorte === 'charge') ev.push({ type: 'colosseCharge', id: tete.id, x: b.x, y: b.y })
+          if (at.sorte === 'large') {
+            // (LE SOUFFLE, instantané, de sa gueule)
+            const r0 = rayonDe(c, tete)
+            const x0 = b.x + at.dx * r0
+            const y0 = b.y + at.dy * r0
+            const px = v.x - x0
+            const py = v.y - y0
+            const s = px * at.dx + py * at.dy
+            if (enVol && s >= -c.rayon && s <= A.souffle.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= A.souffle.largeur / 2 + c.rayon) encaisser(c, m, v.x, v.y, c.invasion.morsure * A.souffle.degats, ev)
+            ev.push({ type: 'rayonTire', id: tete.id, x: x0, y: y0, dx: at.dx, dy: at.dy, longueur: A.souffle.longueur, largeur: A.souffle.largeur })
+            ;(at.phase = 'repos'), (at.depuis = m.t)
+          }
+        }
+      } else if (at.phase === 'agit' && at.sorte === 'charge') {
+        // (LA CHARGE : il file droit dans son couloir ; la tête qui percute le vaisseau le frappe, une fois)
+        vitesse = A.charge.vitesse
+        vers = Math.atan2(at.dy, at.dx)
+        se.cap = vers
+        if (!at.touche && enVol && Math.hypot(v.x - b.x, v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.touche = true), encaisser(c, m, v.x, v.y, c.invasion.morsure * A.charge.degats, ev)
+        if (Math.hypot(b.x - at.x0, b.y - at.y0) >= A.charge.longueur) (at.phase = 'repos'), (at.depuis = m.t)
+      } else if (at.phase === 'agit' && at.sorte === 'salve') {
+        // (LA SALVE DORSALE : chaque anneau crache vers le vaisseau, l'un après l'autre, de la tête à la queue)
+        while (at.vagues < vivants.length && age >= at.vagues * A.salve.pas) {
+          const e = vivants[at.vagues]
+          const a0 = Math.atan2(v.y - e.corps.y, v.x - e.corps.x)
+          m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats, arme: 'crachat' })
+          if (at.vagues % 3 === 0) ev.push({ type: 'cracheurCrache', id: e.id, x: e.corps.x, y: e.corps.y })
+          at.vagues += 1
+        }
+        if (at.vagues >= vivants.length) (at.phase = 'repos'), (at.depuis = m.t)
+      } else if (age >= A.repos) (tete.attaque = undefined), (tete.attaqueA = m.t + A.pause)
+    }
+    // (il tourne vers son cap voulu, de `virage` au plus — la charge, droit ; et reste dans l'arène)
+    if (c.arene.active && Math.hypot(b.x, b.y) > c.arene.rayon - 120) vers = Math.atan2(-b.y, -b.x)
+    if (vers !== null && !(at?.phase === 'agit' && at.sorte === 'charge')) {
+      const ec = Math.atan2(Math.sin(vers - se.cap), Math.cos(vers - se.cap))
+      se.cap += Math.sign(ec) * Math.min(Math.abs(ec), S.virage * dt * (at?.phase === 'prepare' ? 2.5 : 1))
+    }
+    tete.corps = { ...b, x: b.x + Math.cos(se.cap) * vitesse * dt, y: b.y + Math.sin(se.cap) * vitesse * dt, vx: Math.cos(se.cap) * vitesse, vy: Math.sin(se.cap) * vitesse, cap: se.cap }
+    // (la trace : un point tous les 3 parcourus)
+    const p0 = se.trace[0]
+    let d0 = Math.hypot(tete.corps.x - p0.x, tete.corps.y - p0.y)
+    while (d0 >= 3) {
+      const u = 3 / d0
+      const q = se.trace[0]
+      se.trace.unshift({ x: q.x + (tete.corps.x - q.x) * u, y: q.y + (tete.corps.y - q.y) * u })
+      d0 -= 3
+    }
+    const garde = Math.ceil((S.ecart * (S.anneaux + 2)) / 3) + 2
+    if (se.trace.length > garde) se.trace.length = garde
+  }
+  // LES ANNEAUX : chacun à sa place sur la trace, tourné vers celui d'avant
+  for (const e of vivants) {
+    const k = e.segment!.rang
+    if (k === 0 && tete !== null) continue
+    const i = Math.min(se.trace.length - 1, Math.round((k * S.ecart) / 3))
+    const q = se.trace[i]
+    const avant = se.trace[Math.max(0, i - 2)]
+    e.corps = { ...e.corps, x: q.x, y: q.y, vx: 0, vy: 0, cap: Math.atan2(avant.y - q.y, avant.x - q.x) }
+  }
+  // SON CORPS MORD AU CONTACT, une fois par `cadenceMorsure` par segment
+  if (enVol)
+    for (const e of vivants)
+      if (Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) + c.rayon && m.t >= (e.mordA ?? 0)) {
+        e.mordA = m.t + c.invasion.cadenceMorsure
+        encaisser(c, m, v.x, v.y, c.invasion.morsure * S.morsure, ev)
+      }
 }
 /** LES COLOSSES (voir `invasion.colosse`) : le prochain naît à son heure, un seul à la fois ; leur jauge fond sans contrôle. */
 function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
@@ -8205,7 +8401,7 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
 }
 
 /** UNE CIBLE QU'UNE ARME PEUT CHOISIR : tout, sauf une roche masquée (voir `rochesMasquees`) — qu'elle blesse pourtant si elle passe dessus. */
-const choisissable = (m: Monde, e: Ennemi): boolean => m.masquees === undefined || !m.masquees.has(e.id)
+const choisissable = (m: Monde, e: Ennemi): boolean => (m.masquees === undefined || !m.masquees.has(e.id)) && e.invincible !== true
 
 /** LE RANG D'UNE PROIE pour les chasseurs (voir `orbite.chasse`) : boss, mini-boss, cuirassier, cornu, moucheron, roche. */
 export function rangDeChasse(e: Ennemi): number {
@@ -8459,6 +8655,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
     menerLaProgression(c, m, dt, ev)
+    menerLeSerpent(c, m, dt, ev)
     for (const e of [...m.ennemis]) conduireLEnnemi(c, m, e, dt, ev)
     m.ennemis = m.ennemis.filter((e) => !e.parti)
     ecarterLesInsectes(c, m)
@@ -8654,6 +8851,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
     menerLaProgression(c, m, dt, ev)
+    menerLeSerpent(c, m, dt, ev)
     for (const e of [...m.ennemis]) {
       chocs.push(...conduireLEnnemi(c, m, e, dt, ev))
       // (il brûle encore : le lance-flammes l'a touché — mais à sa sortie seulement : dans la flamme, c'est elle qui brûle)

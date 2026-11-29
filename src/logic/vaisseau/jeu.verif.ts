@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse } from './jeu.ts'
+import { ELEMENTAIRES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -6386,7 +6386,7 @@ for (const vortex of [true, false]) {
 
 // LA PROGRESSION DE LA PARTIE (Keko, 29/11 — voir `invasion.progression`) : la barre en 100 s ; à 20 s, LA PURGE — des
 // insectes abattus dans sa zone la réussissent ; à 40 s de barre — elle s'arrête pendant un événement —, LA DÉFENSE — sans arme, les assaillants détruisent le relais :
-// ratée ; à 100 s, LE BOSS — les deux mini-boss ; un événement réussi rend une carte spéciale due
+// ratée ; à 100 s, LE BOSS — le Léviathan ; un événement réussi rend une carte spéciale due
 {
   const P = { ...VAISSEAU.invasion.progression, duree: 100 }
   const canon = { id: 'canon', cadence: 0.05, degats: 1e6, portee: 2000, vitesse: 1e5, vie: 1, dispersion: 0, guide: false, infaillible: true }
@@ -6414,7 +6414,39 @@ for (const vortex of [true, false]) {
   const boss = w.progression?.enCours
   const ids = boss?.sorte === 'boss' ? boss.ids.map((id) => w.ennemis.find((e) => e.id === id)?.sorte) : []
   const dues = proposer(1, 1, 0, cfg.armes[0] ?? (canon as never), 'humains', [], [canon as never], 1)
-  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 20') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && ids.includes('colosse') && ids.includes('spectre') && dues.some((ta) => ta.rarete === 'speciale'))
+  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 20') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && ids.length === VAISSEAU.invasion.serpent.anneaux + 1 && ids.every((x) => x === 'serpent') && dues.some((ta) => ta.rarete === 'speciale'))
+}
+
+// LE LÉVIATHAN (Keko, 29/11 — voir `invasion.serpent`) : il nage près du vaisseau, ses anneaux à la file ; seule sa queue
+// perd sa vie ; abattue, l'anneau d'avant devient vulnérable ; il attaque (charge, salve, souffle)
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 82)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const ids = faireNaitreLeSerpent(cfg, w, [])
+  const sortes = new Set<string>()
+  let dmin = 1e9
+  let dmax = 0
+  for (let k = 0; k < 60 * 20; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    const r = avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    for (const ev of r.evenements) if (ev.type === 'colossePrepare' || ev.type === 'rayonTire' || ev.type === 'cracheurCrache') sortes.add(ev.type)
+    const t0 = w.ennemis.find((e) => e.id === ids[0])!
+    const d = Math.hypot(t0.corps.x, t0.corps.y)
+    if (k > 60 * 6) (dmin = Math.min(dmin, d)), (dmax = Math.max(dmax, d))
+  }
+  const seg = ids.map((id) => w.ennemis.find((e) => e.id === id)!)
+  const long = seg.slice(1).reduce((s2, e, i) => s2 + Math.hypot(e.corps.x - seg[i].corps.x, e.corps.y - seg[i].corps.y), 0)
+  // (un coup sur la tête : rien ; la queue abattue : l'anneau d'avant devient vulnérable)
+  seg[0].pv = 1
+  seg[seg.length - 1].pv = 0
+  avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const vivants = ids.filter((id) => w.ennemis.some((e) => e.id === id))
+  avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const avantDerniere = w.ennemis.find((e) => e.id === ids[ids.length - 2])!
+  verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true})`, dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

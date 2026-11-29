@@ -1092,7 +1092,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (VORTEX) conf = { ...conf, armes: conf.armes.map((a) => corrosionPosee(a, CORROSION_DU_VORTEX)) }
       // (SES ARMES ÉLECTRIQUES ÉLECTROCUTENT — Keko, 24/11 — voir `ELECTROCUTION_DU_VORTEX` ; après l'échelle : ses dégâts y sont)
       if (VORTEX) conf = { ...conf, armes: conf.armes.map(electrocutionPosee) }
-      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, niveau: 0, plein: 0, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, niveau: 0, plein: 0, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, niveau: 0, plein: 0, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('averse') ? { averse: { ...conf.invasion.averse, premiere: 3, tousMin: 9, tousMax: 9 } } : {}) /* (`&averse` : une tempête d'astéroïdes à 3 s, puis toutes les 9 s) */, ...(parametres.has('spectre') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0, ordre: ['spectre', 'colosse'] as SorteDInsecte[] } } : {}) /* (`&spectre` : le spectre, le second mini-boss, à deux secondes) */, ...(parametres.has('quetes') ? { progression: { ...conf.invasion.progression, duree: Number(parametres.get('quetes')) || 100 } } : {}) /* (`&quetes=N` : la barre de la partie remplie en N secondes — 100 sans nombre —, pour juger les événements) */, ...(parametres.has('rayonneurs') ? { rayonneur: { ...conf.invasion.rayonneur, niveau: 0, plein: 0, part: Number(parametres.get('rayonneurs')) || 0.2 } } : {}) /* (`&rayonneurs=P` : cette part de rayonneurs dès le départ) */, ...(parametres.has('mortiers') ? { mortier: { ...conf.invasion.mortier, niveau: 0, plein: 0, part: Number(parametres.get('mortiers')) || 0.2 } } : {}) /* (`&mortiers=P` : cette part de mortiers dès le départ) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, niveau: 0, plein: 0, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, niveau: 0, plein: 0, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, niveau: 0, plein: 0, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
+      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, niveau: 0, plein: 0, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, niveau: 0, plein: 0, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, niveau: 0, plein: 0, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('averse') ? { averse: { ...conf.invasion.averse, premiere: 3, tousMin: 9, tousMax: 9 } } : {}) /* (`&averse` : une tempête d'astéroïdes à 3 s, puis toutes les 9 s) */, ...(parametres.has('spectre') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0, ordre: ['spectre', 'colosse'] as SorteDInsecte[] } } : {}) /* (`&spectre` : le spectre, le second mini-boss, à deux secondes) */, ...(parametres.has('serpent') ? { progression: { ...conf.invasion.progression, duree: 3, etapes: [] as unknown as readonly [number, number, number, number] } } : {}) /* (`&serpent` : le boss, le Léviathan, à trois secondes — la barre de la partie sans événement) */, ...(parametres.has('quetes') ? { progression: { ...conf.invasion.progression, duree: Number(parametres.get('quetes')) || 100 } } : {}) /* (`&quetes=N` : la barre de la partie remplie en N secondes — 100 sans nombre —, pour juger les événements) */, ...(parametres.has('rayonneurs') ? { rayonneur: { ...conf.invasion.rayonneur, niveau: 0, plein: 0, part: Number(parametres.get('rayonneurs')) || 0.2 } } : {}) /* (`&rayonneurs=P` : cette part de rayonneurs dès le départ) */, ...(parametres.has('mortiers') ? { mortier: { ...conf.invasion.mortier, niveau: 0, plein: 0, part: Number(parametres.get('mortiers')) || 0.2 } } : {}) /* (`&mortiers=P` : cette part de mortiers dès le départ) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, niveau: 0, plein: 0, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, niveau: 0, plein: 0, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, niveau: 0, plein: 0, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
       // LE RIVAL EST UN CUIRASSÉ LOURDEMENT ARMÉ (Keko, 14/11, à l'essai : « pour voir si je peux arriver à le tuer avec mon
       // chasseur ») : gros, lent, qui vire mal, très solide, et qui tire trois fois plus souvent, de plus loin ; il ne
       // fuit plus. `&rival=serie` rend le petit rival d'avant. *Chiffres au jugé.*
@@ -1771,12 +1771,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   function dessinerLaBarreDuGrand(p: Peintre): void {
     // (un grand qui n'est pas une roche — les roches qui dérivent en sont aussi)
-    const e = m.ennemis.find((x) => x.grand === true && x.asteroide === undefined)
-    if (e === undefined || e.sorte === undefined) {
+    const e0 = m.ennemis.find((x) => x.grand === true && x.asteroide === undefined)
+    if (e0 === undefined || e0.sorte === undefined) {
       grandVu = null
       return
     }
-    const pvMax = CONF.ennemi.pv * CONF.invasion[e.sorte].vie
+    // (LE LÉVIATHAN : sa barre, c'est tout lui — la vie de ses segments en vie, sur celle de tous)
+    const S_ = CONF.invasion.serpent
+    const serpent = e0.sorte === 'serpent' && m.serpent !== undefined
+    const e = serpent ? { ...e0, id: m.serpent!.ids[0], pv: m.ennemis.filter((x) => x.sorte === 'serpent').reduce((s, x) => s + (x.invincible === true ? x.segment!.pvMax : x.pv), 0) } : e0
+    const pvMax = serpent ? CONF.ennemi.pv * (S_.vieTete + S_.vie * S_.anneaux) : CONF.ennemi.pv * CONF.invasion[e.sorte!].vie
     if (grandVu === null || grandVu.id !== e.id) grandVu = { id: e.id, pv: e.pv, depuis: t, traine: e.pv }
     // (la traîne : la vie perdue reste blanche 0,4 s, puis fond)
     if (e.pv < grandVu.pv) grandVu.depuis = Math.max(grandVu.depuis, t - 0.0001)
@@ -1790,7 +1794,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… SUR UNE SEULE LIGNE, JUSTE SOUS L'INTERFACE DU HAUT — mesuré en capture : au-dessus d'elle, il n'y a pas de place,
     // l'expérience est au bord du tampon ; le nom à gauche, les barres à sa droite, l'ensemble centré)
     // (… LE NOM PLUS PETIT — Keko, 28/11 : « écrire le nom un petit peu plus petit » : la mini du dépôt, cinq pixels de haut)
-    const nom = e.sorte === 'spectre' ? 'SPECTRE' : 'COLOSSE'
+    const nom = e.sorte === 'serpent' ? 'LEVIATHAN' : e.sorte === 'spectre' ? 'SPECTRE' : 'COLOSSE'
     const wn = textWidth(nom, 'mini')
     const bw = Math.min(80, W - 70 - wn)
     const x0 = Math.round((W - (wn + 4 + bw)) / 2)
@@ -2024,7 +2028,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const e of m.ennemis) {
       vus.add(e.id)
       const avant = pvVus.get(e.id)
-      if (avant !== undefined && e.pv < avant.pv && parUneArme(e)) ajouter(e.id, e.corps.x, e.corps.y, avant.pv - e.pv)
+      // (… ni sur un segment invincible du Léviathan : sa vie revient)
+      if (avant !== undefined && e.pv < avant.pv && parUneArme(e) && e.invincible !== true) ajouter(e.id, e.corps.x, e.corps.y, avant.pv - e.pv)
       pvVus.set(e.id, { e, pv: e.pv })
     }
     // (MORT ENTRE DEUX IMAGES : TOUT CE QU'IL A PRIS, L'EXCÈS COMPRIS — Keko, 20/11 : « affiche l'overkill : s'il reste 3
@@ -10525,11 +10530,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     return r
   }
   function dessinerUnInsecte(p: Peintre, x: number, y: number, cap: number, phase: number, blanchi: boolean, aggro: boolean, deforme?: { axe: number; long: number; large: number; part: number }, sorte?: SorteDInsecte, ronge = false, gele = false): void {
-    const taille = sorte === undefined ? 1 : CONF.invasion[sorte].taille
+    // (UN SEGMENT DU LÉVIATHAN : sa taille à lui, sa forme selon son rang — la tête, ou un anneau — voir `segmentDuDessin`)
+    const taille = segmentDuDessin !== null ? segmentDuDessin.taille : sorte === undefined ? 1 : CONF.invasion[sorte].taille
     const marche = t * (aggro ? 22 : 13) + phase
     const morsure = t * 18 + phase
     // (LES TRAQUEURS DE LA TRAME, les drones du corps à corps — voir `TRAQUEURS`, `dessinerUnTraqueur`)
-    const tq = TRAQUEURS[sorte ?? 'petit']
+    const tq = segmentDuDessin?.rang === 0 ? TETE_DU_SERPENT : TRAQUEURS[sorte ?? 'petit']
     if (tq !== undefined && deforme === undefined) return dessinerUnTraqueur(p, x, y, cap, phase, tq, taille * tq.vue, blanchi, ronge, gele, sorte)
     // (UNE IMAGE PAR POSE — Keko, 21/11, les FPS dézoomé au plus : MESURÉ, cent vingt insectes peints polygone par polygone
     // prenaient un quart de l'image. Un insecte ni blanchi ni pris par le portail est peint une fois par pose — son cap
@@ -10649,6 +10655,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // TROIS POINTES en éventail — une par crachat — qui s'allongent en visant. Cyan au repos, ROUGES QUAND ILS VISENT.)
     cracheur: { vue: 1.9, coque: [[3, 0], [1.6, 1.6], [-0.6, 2.4], [-2.4, 1.6], [-3.2, 0]], pli: -99, aretes: 0.9, joints: [-1.6], yeux: [], queues: [[0, 5, 0.7]], arme: 'canon', nez: 2.6, sphere: [0, 1.05], bouches: [[4.5, 0]] },
     cracheurLourd: { vue: 1.45, coque: [[2.6, 0], [2.2, 1.6], [0.6, 3], [-1.6, 3.2], [-3.4, 2], [-4, 0]], pli: -99, aretes: 0.95, joints: [-1.4, -2.6], yeux: [], queues: [[-0.8, 6, 0.8], [0.8, 6, 0.8]], arme: 'triple', nez: 1.2, sphere: [-0.4, 1.35], bouches: [[3.9, -1.8], [4.4, 0], [3.9, 1.8]] },
+    // (LE LÉVIATHAN, LE BOSS — Keko, 29/11, voir `invasion.serpent` : chaque ANNEAU, une vertèbre d'acier hexagonale à trois
+    // faces, sa sphère au cœur, un capteur de chaque côté ; ils se chevauchent, un corps continu ; la tête : `TETE_DU_SERPENT`)
+    serpent: { vue: 1.67, coque: [[2.6, 0], [2.1, 2.2], [0.7, 3], [-0.7, 3], [-2.1, 2.2], [-2.6, 0]], pli: -99, aretes: 0.8, joints: [0], yeux: [[0, 2.5]], queues: [], arme: 'aucune', nez: 0, sphere: [0, 1.05] },
     // (LE SPECTRE, LE SECOND MINI-BOSS — Keko, 29/11, voir `invasion.spectre` : un grand drone de tireur, l'acier violet,
     // une coque large en croissant ouvert vers l'avant, ses deux cornes, une grosse sphère au cœur, et l'émetteur en pince
     // du rayonneur au creux du croissant ; cinq capteurs)
@@ -10705,6 +10714,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     colosse: { vue: 1.3, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, chevrons: -0.55, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.92] },
     cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'scies', nez: 3 },
   }
+  /** LA TÊTE DU LÉVIATHAN (voir `TRAQUEURS.serpent`) : une tête anguleuse et longue, ses mâchoires d'acier, sa sphère, deux capteurs par côté. */
+  const TETE_DU_SERPENT: FormeDeTraqueur = { vue: 1.5, coque: [[5.4, 0], [4.2, 1.3], [2.8, 2.5], [0.6, 3.3], [-1.8, 3], [-3.2, 1.8], [-3.6, 0]], pli: 1.4, aretes: 1.1, joints: [0.4, -1.6], yeux: [[3.4, 1.6], [2, 2.5]], queues: [], arme: 'mandibules', nez: 4.4, sphere: [-0.7, 1.3] }
+  /** Le segment du Léviathan qu'on dessine (sa taille, son rang), posé avant de le dessiner ; `null` sinon. */
+  let segmentDuDessin: { rang: number; taille: number } | null = null
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
   const METAL_DE_LA_TRAME = ['#05070b', '#0b1018', '#131b26', '#1e2a38', '#2c3d50', '#42586e', '#6a8298', '#a8bccc'].map((c) => N.hex(c))
   /**
@@ -10743,10 +10756,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (IL ATTAQUE quand il est tout près du vaisseau : ses capteurs rougissent, son arme s'anime)
     const vx = v.x - camera.x + W / 2
     const vy = v.y - camera.y + centreY()
-    metalDuDessin = sorte === 'colosse' || sorte === 'spectre' ? METAL_DES_GRANDS : f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+    metalDuDessin = sorte === 'colosse' || sorte === 'spectre' || sorte === 'serpent' ? METAL_DES_GRANDS : f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
     // (sa coque change de forme — le colosse qui replie ou ouvre ses ailes : peinte pour de bon, pas gardée)
     let deforme = false
     // (le colosse : son cœur rougit pour toute attaque, télégraphe compris)
+    if (sorte === 'serpent') {
+      // (LE LÉVIATHAN : sa tête rougit quand elle prépare ; tout son corps pour la salve)
+      const at = m.ennemis.find((e) => e.sorte === 'serpent' && e.segment?.rang === 0)?.attaque
+      const tout = at?.sorte === 'salve' || segmentDuDessin?.rang === 0
+      viseeDuDessin = at !== undefined && at.phase === 'prepare' && tout ? Math.min(1, (m.t - at.depuis) / (at.prep ?? 1)) : -1
+    }
     if (sorte === 'spectre') {
       const at = m.ennemis.find((e) => e.sorte === 'spectre')?.attaque
       const age = at === undefined ? 0 : m.t - at.depuis
@@ -10793,11 +10812,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // MESURÉ, la scène du colosse avec le laser, le railgun et l'escorte — 33 images par seconde, et les deux tiers du temps
     // dans le dessin pixel par pixel des coques peintes à chaque image (le colosse, le broyeur, le bastion, le mortier, qui
     // l'étaient pour tourner sans cran) ; 240 poses, c'est un cran de 1,5° ; peintes pour de bon : blanchies, ou déformées)
-    const poses = S >= 3.5 ? 240 : 64
+    // (le Léviathan : 96 poses — il a seize segments, et sept tailles)
+    const poses = sorte === 'serpent' ? 96 : S >= 3.5 ? 240 : 64
     if (blanchi || deforme) peindreUneCoque(p, x, y, cap, f, S, blanchi)
     else {
       const q = ((Math.round((cap / (Math.PI * 2)) * poses) % poses) + poses) % poses
-      const cle = `${sorte ?? 'petit'}:${q}`
+      // (… par forme et par taille aussi : les anneaux du Léviathan ont chacun la leur)
+      const cle = `${sorte ?? 'petit'}:${f === TETE_DU_SERPENT ? 't' : ''}${Math.round(S * 20)}:${q}`
       let im = imagesDesCoques.get(cle)
       if (im === undefined) {
         const rmax = Math.max(...f.coque.map(([u, w]) => Math.hypot(u, w)))
@@ -15991,7 +16012,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const e = couvreApplique ? 2 : 1
     const bat = Math.sin(t * 8) > 0
     for (const g of m.ennemis) {
-      if (g.grand !== true || g.asteroide !== undefined) continue
+      // (le Léviathan : une seule tête de mort, sur sa tête — ou sur ce qui reste de lui)
+      if (g.grand !== true || g.asteroide !== undefined || (g.segment !== undefined && g.id !== m.serpent?.ids.find((id) => m.ennemis.some((x) => x.id === id)))) continue
       const dx = g.corps.x - camera.x
       const dy = g.corps.y - camera.y
       const ou = auBord(dx / champApplique, dy / champApplique)
@@ -16064,6 +16086,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const A = CONF.invasion.spectre.attaques
     for (const e of m.ennemis) {
       const at = e.attaque
+      if (e.sorte === 'serpent' && e.segment?.rang === 0 && at !== undefined && at.phase === 'prepare' && at.sorte !== 'salve') {
+        // (LE LÉVIATHAN : le couloir de sa charge, large comme sa tête ; la bande de son souffle)
+        const SA = CONF.invasion.serpent.attaques
+        const prep = at.prep ?? 1
+        const age = m.t - at.depuis
+        const R = at.sorte === 'charge' ? { longueur: SA.charge.longueur, largeur: rayonDe(CONF, e) * 2, verrou: SA.charge.verrou } : SA.souffle
+        const r0 = rayonDe(CONF, e)
+        p.place(W / 2 - camera.x, centreY() - camera.y)
+        dessinerUneBande(p, e.corps.x + at.dx * (at.sorte === 'charge' ? 0 : r0), e.corps.y + at.dy * (at.sorte === 'charge' ? 0 : r0), at.dx, at.dy, R.longueur, R.largeur, Math.max(0, Math.min(1, age / prep)), age >= prep - R.verrou)
+        p.place(0, 0)
+        continue
+      }
       if (e.sorte !== 'spectre' || at === undefined || at.phase !== 'prepare') continue
       p.place(W / 2 - camera.x, centreY() - camera.y)
       const prep = at.prep ?? 1
@@ -16151,6 +16185,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const a = -Math.PI / 2 + (q / 40) * Math.PI * 2
         p.px(Math.round(en.x + Math.cos(a) * (R + 4)), Math.round(en.y + Math.sin(a) * (R + 4)), part < 0.25 ? TOILE[4] : O[3])
       }
+    }
+    p.place(0, 0)
+  }
+  /**
+   * LA CIBLE DU LÉVIATHAN (voir `invasion.serpent`) : son segment vulnérable — la queue, puis le suivant, jusqu'à la tête —
+   * cerclé d'or, un anneau qui bat et des tirets qui tournent autour, d'or, la couleur des objectifs.
+   */
+  function dessinerLaCibleDuSerpent(p: Peintre): void {
+    const cible = m.ennemis.find((e) => e.sorte === 'serpent' && e.invincible !== true)
+    if (cible === undefined || m.serpent === undefined) return
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    const R = rayonDe(CONF, cible) + 5 + Math.sin(m.t * 6)
+    const O = OR_DES_OBJECTIFS
+    p.ring(cible.corps.x, cible.corps.y, R, 1, O[3], 0.9)
+    for (let q = 0; q < 6; q++) {
+      const a = (q / 6) * Math.PI * 2 - m.t * 2
+      p.line(cible.corps.x + Math.cos(a) * (R + 3), cible.corps.y + Math.sin(a) * (R + 3), cible.corps.x + Math.cos(a) * (R + 7), cible.corps.y + Math.sin(a) * (R + 7), O[4], 0.9)
     }
     p.place(0, 0)
   }
@@ -17454,7 +17505,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         amorceDuDessin = e.amorceA === undefined ? -1 : Math.max(0, Math.min(1, (m.t - e.amorceA) / CONF.invasion.larve.explosion.delai))
         const tirIci = tirDuCracheur(CONF, e)
         viseeDuDessin = e.viseA === undefined || tirIci === undefined ? -1 : Math.max(0, Math.min(1, 1 - (e.viseA - m.t) / tirIci.charge))
+        segmentDuDessin = e.segment ?? null
         dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
+        segmentDuDessin = null
         // (SES ÉTATS À SA TAILLE — Keko, 23/11 : « quand un ennemi est enflammé, gelé ou sous l'effet de la corrosion, que
         // l'effet s'adapte également à sa taille », comme le crépitement de la balise laser : `ech`, sa taille rapportée à
         // celle d'un insecte — le moucheron 0,6, le cornu 1,5, le cuirassier 2,2 ; plus de braises, d'éclats, de bulles sur
@@ -22352,6 +22405,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesTelegraphesDesAverses(p)
     dessinerLesTelegraphesDuSpectre(p)
     dessinerLEvenementAuSol(p)
+    dessinerLaCibleDuSerpent(p)
     dessinerLesMines(p)
     dessinerLesOmbresDesHypercubes(p)
     dessinerLesDesAuSol(p)
