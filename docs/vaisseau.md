@@ -10485,3 +10485,7 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
     `menerLesAverses`, pas par la dérive ; elle ne compte pas parmi les roches qui dérivent, ne rebondit pas sur elles
     (elle les brise ou s'y brise), et le vaisseau ne rebondit pas sur elle (elle le frappe). Vérifié (`jeu.verif.ts`) et
     en capture.
+- **Un souffle continu** (Keko : « je voulais un son woosh continu ») : le souffle ponctuel au passage (`woosh`) est retiré ;
+  un son CONTINU suit la roche de tempête la plus proche (`voixDuSouffle` dans `sons.ts`, réglé par `regler` comme le
+  rayon de la balise laser ; `rocheQuiSouffle`) : un bruit filtré en bande, d'autant plus fort et plus aigu qu'elle est
+  près (rien au-delà de 380), placé à gauche ou à droite d'où elle est ; il se tait sans roche, en pause, au hangar.

@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { ELEMENTAIRES, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, rocheDeLAverse, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone,focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { ELEMENTAIRES, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone,focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -15757,23 +15757,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Devant la première roche d'une tempête, la longueur où son télégraphe monte de rien à plein (voir `dessinerLesTelegraphesDesAverses`). */
   const FONDU_DES_AVERSES = 140
   /**
-   * LES ROCHES D'UNE TEMPÊTE, LANCÉES (voir `rocheDeLAverse`) : ce sont des roches du vortex parmi les ennemis — la
-   * boucle des ennemis les peint (Keko, 29/11 : « destructibles par le joueur, verrouillables ») ; ici, LEUR SOUFFLE :
-   * chacune qui passe à moins de `PRES_DU_WOOSH` du vaisseau souffle une fois, posée là où elle est (Keko : « un son woosh
-   * à la position des astéroïdes, en 3D »).
+   * LE SOUFFLE D'UNE TEMPÊTE (Keko, 29/11 : « un son woosh continu ») : où est, par rapport au vaisseau, la roche d'une
+   * tempête la plus proche — le son continu la suit (voir `voixDuSouffle` dans `sons.ts`) ; `null` sans roche.
    */
-  const PRES_DU_WOOSH = 130
-  const wooshes = new Set<string>()
-  function dessinerLesRochesDesAverses(): void {
-    for (const a of m.averses ?? [])
-      a.roches.forEach((r, k) => {
-        const q = rocheDeLAverse(CONF, a, k, m.t)
-        const cle = `${a.id}:${k}`
-        if (q === null || wooshes.has(cle) || Math.hypot(q.x - v.x, q.y - v.y) > PRES_DU_WOOSH + r.rayon) return
-        wooshes.add(cle)
-        if (wooshes.size > 200) wooshes.delete(wooshes.values().next().value as string)
-        jouer('woosh', { dx: q.x - v.x, dy: q.y - v.y })
-      })
+  function rocheQuiSouffle(): { dx: number; dy: number } | null {
+    let mieux: { dx: number; dy: number } | null = null
+    let dmin = Infinity
+    for (const e of m.ennemis) {
+      if (e.averse === undefined) continue
+      const dx = e.corps.x - v.x
+      const dy = e.corps.y - v.y
+      const d = Math.hypot(dx, dy)
+      if (d < dmin) (dmin = d), (mieux = { dx, dy })
+    }
+    return mieux
   }
   /** Une petite icône au pixel, d'après son motif (un caractère par pixel, `.` vide) et ses couleurs ; `e` fois plus grande. Centrée en (x, y). */
   function dessinerUneIcone(p: Peintre, x: number, y: number, motif: string[], couleurs: Record<string, number>, e: number): void {
@@ -20671,8 +20668,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('alerte')
           break
         case 'averseLancee':
-          // (… PAS DE SECOND SON AU DÉPART — Keko, 29/11 : « ne joue pas de deuxième son au moment où ça part » ; chaque roche
-          // souffle à son passage, voir `dessinerLesRochesDesAverses`)
+          // (… PAS DE SECOND SON AU DÉPART — Keko, 29/11 : « ne joue pas de deuxième son au moment où ça part » ; les roches
+          // soufflent en continu, voir `rocheQuiSouffle`)
           break
         case 'bombeEclate':
           // (LA BOMBE ÉCLATE — voir `invasion.mortier` : un éclair, un anneau rouge, des éclats, une petite secousse)
@@ -21759,7 +21756,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // de l'extraction monte avec l'arc d'or (et se tait quand le compte est au bout : le son de l'extraction la relève)
       if (m.extraction !== compteVu) compteMonte = m.extraction > compteVu
       compteVu = m.extraction
-      regler(m.phase === 'vol' ? Math.max(flamme, 0.6 * v.poussee) : 0, m.phase === 'vol' && (m.forage !== null || m.canal !== null), m.phase === 'vol' ? m.extraction / CONF.extraction.duree : 0, compteMonte, m.phase === 'vol' && m.crache, monteeA(hangar, 'coque').cran === 10 ? 'nage' : genreDePropulsion(), bourdonDeLaNuee(), m.phase === 'vol' ? laserQuiBrule() : null, m.phase === 'vol' ? rayonConcentre() : null)
+      regler(m.phase === 'vol' ? Math.max(flamme, 0.6 * v.poussee) : 0, m.phase === 'vol' && (m.forage !== null || m.canal !== null), m.phase === 'vol' ? m.extraction / CONF.extraction.duree : 0, compteMonte, m.phase === 'vol' && m.crache, monteeA(hangar, 'coque').cran === 10 ? 'nage' : genreDePropulsion(), bourdonDeLaNuee(), m.phase === 'vol' ? laserQuiBrule() : null, m.phase === 'vol' ? rayonConcentre() : null, m.phase === 'vol' ? rocheQuiSouffle() : null)
       if (m.phase === 'vol') annoncerLesSons()
       for (const e of m.ennemis) {
         const f = flammesEnnemies.get(e.id) ?? 0
@@ -21951,7 +21948,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesEnnemis(p)
     dessinerLesPochesAmorcees(p)
     dessinerLesVisees(p)
-    dessinerLesRochesDesAverses()
     dessinerLesBulles(p)
     dessinerLesOndes(p)
     dessinerLesTentacules(p)

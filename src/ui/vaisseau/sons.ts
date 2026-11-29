@@ -243,6 +243,34 @@ let flamme: Voix | null = null
 let bourdon: Voix | null = null
 let laser: (Voix & { pan: StereoPannerNode }) | null = null
 let laserVert: (Voix & { pan: StereoPannerNode }) | null = null
+let souffle: (Voix & { pan: StereoPannerNode }) | null = null
+/** Au-delà, la roche d'une tempête ne s'entend plus (voir `voixDuSouffle`). */
+const PORTEE_DU_SOUFFLE = 380
+/**
+ * LE SOUFFLE D'UNE TEMPÊTE D'ASTÉROÏDES (Keko, 29/11 : « un son woosh à la position des astéroïdes, en 3D », puis « je
+ * voulais un son woosh continu ») : un bruit qui file, en continu, porté par la roche la plus proche — d'autant plus fort
+ * et plus aigu qu'elle est près, placé à gauche ou à droite d'où elle est ; il se tait sans roche. (D'abord un souffle
+ * ponctuel à son passage.)
+ */
+function voixDuSouffle(ctx: AudioContext): Voix & { pan: StereoPannerNode } {
+  const n = ctx.sampleRate
+  const b = ctx.createBuffer(1, n, n)
+  const d = b.getChannelData(0)
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
+  const bruit = ctx.createBufferSource()
+  bruit.buffer = b
+  bruit.loop = true
+  const filtre = ctx.createBiquadFilter()
+  filtre.type = 'bandpass'
+  filtre.frequency.value = 600
+  filtre.Q.value = 0.8
+  const pan = ctx.createStereoPanner()
+  const gain = ctx.createGain()
+  gain.gain.value = 0
+  bruit.connect(filtre).connect(pan).connect(gain).connect(ctx.destination)
+  bruit.start()
+  return { gain, filtre, pan }
+}
 
 /**
  * LE RAYON DE LA BALISE LASER QUI BRÛLE, UNE VOIX CONTINUE (Keko, 23/11 : « trop percutant, plein de petites
@@ -767,7 +795,7 @@ function voixDeCharge(ctx: AudioContext): NonNullable<typeof charge> {
  * Règle les sons continus, à chaque image : la poussée du vaisseau (0 à 1), si la foreuse creuse, où en est le compte
  * de l'extraction (`compte`, de 0 à 1) et s'il monte (à quai) ou redescend (hors du parvis).
  */
-export function regler(poussee: number, creuse: boolean, compte: number, monte: boolean, crache = false, genre: GenreDePropulsion = 'souffle', nuee: { taille: number; mord: boolean } | null = null, brule: { fort: number; dx: number; dy: number } | null = null, concentre: { dx: number; dy: number } | null = null): void {
+export function regler(poussee: number, creuse: boolean, compte: number, monte: boolean, crache = false, genre: GenreDePropulsion = 'souffle', nuee: { taille: number; mord: boolean } | null = null, brule: { fort: number; dx: number; dy: number } | null = null, concentre: { dx: number; dy: number } | null = null, averse: { dx: number; dy: number } | null = null): void {
   try {
     const ctx = ZZFX.audioContext
     if (ctx.state !== 'running') return
@@ -782,6 +810,7 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
     if (bourdon === null && nuee !== null) bourdon = voixDeLaNuee(ctx)
     if (laser === null && brule !== null) laser = voixDuLaser(ctx)
     if (laserVert === null && concentre !== null) laserVert = voixDuLaser(ctx, 147, 1400)
+    if (souffle === null && averse !== null) souffle = voixDuSouffle(ctx)
     const t = ctx.currentTime
     // (le rayon de la balise laser : tant qu'il brûle, éloigné et placé comme un son ponctuel ; il se tait sans lui)
     if (laser !== null) {
@@ -800,6 +829,14 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
       const fort = concentre === null ? 0 : ZZFX.volume * 0.3 * loin
       laserVert.gain.gain.setTargetAtTime(fort, t, fort > 0 ? 0.02 : 0.06)
       if (concentre !== null) laserVert.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, concentre.dx / 160)), t, 0.05)
+    }
+    // (le souffle d'une tempête : sa roche la plus proche, plus forte et plus aiguë de près, placée ; il se tait sans elle)
+    if (souffle !== null) {
+      const d = averse === null ? PORTEE_DU_SOUFFLE : Math.hypot(averse.dx, averse.dy)
+      const pres = d >= PORTEE_DU_SOUFFLE ? 0 : 1 - d / PORTEE_DU_SOUFFLE
+      souffle.gain.gain.setTargetAtTime(ZZFX.volume * 0.32 * pres * pres, t, 0.05)
+      souffle.filtre!.frequency.setTargetAtTime(450 + 1800 * pres, t, 0.06)
+      if (averse !== null) souffle.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, averse.dx / 160)), t, 0.05)
     }
     // (la nuée : à peine au repos, un peu plus quand elle mord, et avec sa taille ; elle se tait sans nuée)
     if (bourdon !== null) {
