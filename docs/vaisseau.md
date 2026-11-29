@@ -10600,3 +10600,7 @@ bande rouge, et une fois chargé, il tire un rayon instantané dans la bande rou
   télégraphe se remplit, un peu plus longue ») : le rayon reste 0,6 s au lieu de 0,28 (`DUREE_DU_RAYON`), à pleine
   largeur un instant puis s'amincit ; la visée 1,4 → 1,8 s (la bande se remplit d'autant plus lentement ; le verrou reste
   ses 0,35 dernières secondes). Les dégâts ne changent pas : le rayon frappe à l'instant où il part.
+- **Plus vif, et il anticipe** (Keko : « le télégraphe trop lent à se remplir ; c'est quasiment impossible de se faire
+  toucher, ils sont trop lents et n'anticipent pas la trajectoire du vaisseau ») : la visée 1,8 → 1,1 s, le verrou 0,35 →
+  0,3 ; la bande vise OÙ SERA LE VAISSEAU au moment du tir (sa vitesse comptée sur le temps qui reste), comme la charge du
+  colosse — pour l'esquiver, il faut changer de cap une fois la bande figée.
