@@ -2123,7 +2123,7 @@ export type Monde = {
    * LA PROGRESSION DE LA PARTIE (voir `invasion.progression`) : le prochain événement (0 à 3, puis 4, le boss ; 5, finie),
    * ce qu'ont donné les passés, l'événement en cours, et combien sont réussis (une carte spéciale chacun).
    */
-  progression?: { prochain: number; reussis: number; resultats: ('reussi' | 'rate')[]; enCours: EvenementDeLaPartie | null }
+  progression?: { temps: number; prochain: number; reussis: number; resultats: ('reussi' | 'rate')[]; enCours: EvenementDeLaPartie | null }
   /** Combien de mini-boss sont nés (leur tour — voir `colosse.ordre`). */
   grandsNes?: number
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
@@ -4226,11 +4226,14 @@ function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
  * LA PROGRESSION DE LA PARTIE (voir `invasion.progression`) : l'événement en cours se mène — réussi ou raté —, le suivant
  * part à son heure, le vaisseau en vol. Un événement réussi ajoute une carte spéciale due (`reussis`).
  */
-function menerLaProgression(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const P = c.invasion.progression
   if (!c.invasion.active || !c.invasion.sansPortail || !P.active) return
-  m.progression ??= { prochain: 0, reussis: 0, resultats: [], enCours: null }
+  m.progression ??= { temps: 0, prochain: 0, reussis: 0, resultats: [], enCours: null }
   const pr = m.progression
+  // (… ELLE S'ARRÊTE PENDANT UN ÉVÉNEMENT — Keko, 29/11 : « lorsqu'un événement est actif, on bloque la progression de la
+  // barre » : son temps à elle, qui n'avance qu'entre deux)
+  if (pr.enCours === null) pr.temps += dt
   const v = m.vaisseau
   const en = pr.enCours
   const finir = (ok: boolean): void => {
@@ -4266,7 +4269,7 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void 
   }
   if (m.phase !== 'vol' || pr.prochain > P.etapes.length) return
   const seuil = pr.prochain < P.etapes.length ? P.etapes[pr.prochain] : 1
-  if (m.t < seuil * P.duree) return
+  if (pr.temps < seuil * P.duree) return
   const rang = pr.prochain
   // (là où il se passe : à sa distance du vaisseau, au hasard autour, dans l'arène)
   const place = (d: number): Vecteur => {
@@ -8451,7 +8454,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     menerLesLarvesMortes(c, m, ev)
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
-    menerLaProgression(c, m, ev)
+    menerLaProgression(c, m, dt, ev)
     for (const e of [...m.ennemis]) conduireLEnnemi(c, m, e, dt, ev)
     m.ennemis = m.ennemis.filter((e) => !e.parti)
     ecarterLesInsectes(c, m)
@@ -8646,7 +8649,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     menerLesLarvesMortes(c, m, ev)
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
-    menerLaProgression(c, m, ev)
+    menerLaProgression(c, m, dt, ev)
     for (const e of [...m.ennemis]) {
       chocs.push(...conduireLEnnemi(c, m, e, dt, ev))
       // (il brûle encore : le lance-flammes l'a touché — mais à sa sortie seulement : dans la flamme, c'est elle qui brûle)

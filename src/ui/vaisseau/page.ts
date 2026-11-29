@@ -1707,21 +1707,33 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLaProgression(p: Peintre): void {
     const P = CONF.invasion.progression
     if (!P.active || !enJeu || m.phase === 'perdu' && m.progression === undefined) return
-    const pr = m.progression ?? { prochain: 0, reussis: 0, resultats: [], enCours: null }
+    const pr = m.progression ?? { temps: 0, prochain: 0, reussis: 0, resultats: [], enCours: null }
     p.place(0, 0)
-    const y = paysage ? (interfaceEnBande() ? 4 : 13) + 9 : hautDuHud() - RANG_DE_L_EXPERIENCE + 33
+    const y = paysage ? (interfaceEnBande() ? 4 : 13) + 3 : hautDuHud() - RANG_DE_L_EXPERIENCE + 27
     const L = Math.min(150, W - 40)
     const x0 = Math.round(W / 2 - L / 2)
-    const u = Math.min(1, m.t / P.duree)
+    const u = Math.min(1, pr.temps / P.duree)
     p.rect(x0 - 1, y - 1, L + 2, 4, MATIERES.encre.contour)
     p.rect(x0, y, L, 2, COQUE[1])
     p.rect(x0, y, Math.round(L * u), 2, OR_DES_OBJECTIFS[2])
     const bat = Math.sin(t * 8) > 0
+    // (… UN SYMBOLE PAR SORTE D'ÉVÉNEMENT — Keko, 29/11 : « des symboles mieux que tes petits plus, pas assez visibles ni
+    // jolis ; un symbole propre au type d'événement, comme la tête de mort du boss ; un point d'interrogation, et quand on
+    // arrive à l'événement, boum, le symbole est révélé » : à venir, « ? » ; atteint, sa cible (la purge) ou son bouclier
+    // (la défense), qui frappe en grossissant, d'or qui bat en cours, vert réussi, rouge raté)
     P.etapes.forEach((e, i) => {
       const cx = x0 + Math.round(L * e)
       const res = pr.resultats[i]
-      const c = res === 'reussi' ? N.hex('#4ae07a') : res === 'rate' ? TOILE[4] : pr.enCours?.rang === i ? (bat ? OR_DES_OBJECTIFS[4] : OR_DES_OBJECTIFS[3]) : COQUE[3]
-      dessinerUneIcone(p, cx, y + 1, ['.x.', 'xxx', '.x.'], { x: c }, 1)
+      const enCours = pr.enCours?.rang === i
+      if (res === undefined && !enCours) {
+        dessinerUneIcone(p, cx, y + 1, SYMBOLE_INCONNU, { '#': COQUE[4] }, 1)
+        return
+      }
+      const c = res === 'reussi' ? N.hex('#4ae07a') : res === 'rate' ? TOILE[4] : bat ? OR_DES_OBJECTIFS[4] : OR_DES_OBJECTIFS[3]
+      // (révélé : il frappe — deux fois plus grand, puis à sa taille, en un quart de seconde ; un éclat)
+      const depuis = enCours && pr.enCours !== null ? m.t - pr.enCours.debut : 9
+      if (depuis < 0.25) p.glow(cx, y + 1, 12, OR_DES_OBJECTIFS[3], 0.7 * (1 - depuis / 0.25))
+      dessinerUneIcone(p, cx, y + 1, i % 2 === 0 ? SYMBOLE_PURGE : SYMBOLE_DEFENSE, { '#': c, o: OR_DES_OBJECTIFS[0] }, depuis < 0.12 ? 2 : 1)
     })
     dessinerUneIcone(p, x0 + L + 6, y + 1, TETE_DE_MORT, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
     const en = pr.enCours
@@ -1734,7 +1746,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const dx = en.x - camera.x
       const dy = en.y - camera.y
       const ou = auBord(dx / champApplique, dy / champApplique)
-      if (ou !== null) dessinerUneFleche(p, ou.x, ou.y, Math.atan2(dy, dx), OR_DES_OBJECTIFS[2], OR_DES_OBJECTIFS[4], 0.45)
+      if (ou !== null) {
+        const a = Math.atan2(dy, dx)
+        const e2 = couvreApplique ? 2 : 1
+        dessinerUneFleche(p, ou.x, ou.y, a, OR_DES_OBJECTIFS[2], OR_DES_OBJECTIFS[4], 0.45)
+        // (son symbole, à côté de la flèche — Keko, 29/11)
+        dessinerUneIcone(p, ou.x - Math.cos(a) * 14 * e2, ou.y - Math.sin(a) * 14 * e2, en.sorte === 'zone' ? SYMBOLE_PURGE : SYMBOLE_DEFENSE, { '#': OR_DES_OBJECTIFS[3], o: OR_DES_OBJECTIFS[0] }, e2)
+      }
     }
   }
   function dessinerLaBarreDuGrand(p: Peintre): void {
@@ -1765,7 +1783,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const x = x0 + wn + 4
     // (couché, collée sous l'expérience — Keko, 28/11 : « en paysage, tu peux la remonter un petit peu »)
     // (l'expérience rangée dans le bandeau de côté, rien n'est au-dessus : tout en haut — mesuré en capture)
-    const y0 = paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24
+    // (… SOUS LA BARRE DE LA PARTIE — Keko, 29/11 : « la barre de vie du boss devrait être en dessous de la barre des
+    // événements » : elle prend sa place, et descend sous elle et sa ligne)
+    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active ? 18 : 0)
     p.text(nom, x0, y0, N.hex('#b89cd8'), { font: 'mini' })
     const encre = MATIERES.encre.contour
     // (la vie : deux pixels, cernés d'encre, à hauteur du nom)
@@ -15934,6 +15954,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (!plein(i, j) && (plein(i - 1, j) || plein(i + 1, j) || plein(i, j - 1) || plein(i, j + 1))) p.rect(x0 + i * e, y0 + j * e, e, e, MATIERES.encre.contour)
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (plein(i, j)) p.rect(x0 + i * e, y0 + j * e, e, e, couleurs[motif[j][i]])
   }
+  /** Les symboles des événements de la partie (voir `dessinerLaProgression`) : à venir, la purge (une cible), la défense (un bouclier). */
+  const SYMBOLE_INCONNU = ['.###.', '#...#', '...#.', '..#..', '.....', '..#..']
+  const SYMBOLE_PURGE = ['..###..', '.#...#.', '#..#..#', '#.###.#', '#..#..#', '.#...#.', '..###..']
+  const SYMBOLE_DEFENSE = ['#######', '#ooooo#', '#ooooo#', '#ooooo#', '.#ooo#.', '..#o#..', '...#...']
   const TETE_DE_MORT = ['.#####.', '#######', '#oo#oo#', '#oo#oo#', '###o###', '.#####.', '.#.#.#.']
   const PANNEAU = ['....r....', '...rrr...', '...rwr...', '..rrwrr..', '..rrwrr..', '.rrrrrrr.', '.rrrwrrr.', 'rrrrrrrrr']
   /**

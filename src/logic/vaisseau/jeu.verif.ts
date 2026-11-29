@@ -6385,7 +6385,7 @@ for (const vortex of [true, false]) {
 }
 
 // LA PROGRESSION DE LA PARTIE (Keko, 29/11 — voir `invasion.progression`) : la barre en 100 s ; à 20 s, LA PURGE — des
-// insectes abattus dans sa zone la réussissent ; à 40 s, LA DÉFENSE — sans arme, les assaillants détruisent le relais :
+// insectes abattus dans sa zone la réussissent ; à 40 s de barre — elle s'arrête pendant un événement —, LA DÉFENSE — sans arme, les assaillants détruisent le relais :
 // ratée ; à 100 s, LE BOSS — les deux mini-boss ; un événement réussi rend une carte spéciale due
 {
   const P = { ...VAISSEAU.invasion.progression, duree: 100 }
@@ -6397,7 +6397,8 @@ for (const vortex of [true, false]) {
   w.prochaineAverseA = 1e9
   const vus: string[] = []
   let purge = false
-  for (let k = 0; k < 60 * 101; k++) {
+  // (la barre s'arrête pendant un événement : le temps de vol va au-delà de 100 s)
+  for (let k = 0; k < 60 * 140; k++) {
     w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
     const en = w.progression?.enCours
     // (la purge : des insectes posés dans sa zone, abattus par un canon infaillible)
@@ -6413,7 +6414,7 @@ for (const vortex of [true, false]) {
   const boss = w.progression?.enCours
   const ids = boss?.sorte === 'boss' ? boss.ids.map((id) => w.ennemis.find((e) => e.id === id)?.sorte) : []
   const dues = proposer(1, 1, 0, cfg.armes[0] ?? (canon as never), 'humains', [], [canon as never], 1)
-  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 20') && vus.some((x) => x.startsWith('Reussi zone')) && vus.includes('Commence defense 40') && vus.some((x) => x.startsWith('Rate defense')) && ids.includes('colosse') && ids.includes('spectre') && dues.some((ta) => ta.rarete === 'speciale'))
+  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 20') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && ids.includes('colosse') && ids.includes('spectre') && dues.some((ta) => ta.rarete === 'speciale'))
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

@@ -10718,3 +10718,14 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
 - Vérifié (`jeu.verif.ts`, la barre en 100 s) : la purge réussie (des insectes abattus dans sa zone), la défense ratée (sans
   arme, le relais tombe), le boss — le colosse et le spectre —, et la carte due : au niveau 1, trois spéciales. En
   capture : la barre, « PURGE 2/18 34s », la zone et sa flèche.
+- **Retouches** (Keko : « la barre de vie du boss en dessous de la barre des événements ; quand un événement est actif, on
+  bloque la progression de la barre ; des symboles mieux que tes petits plus — un symbole propre au type d'événement, comme
+  la tête de mort du boss ; un point d'interrogation, et quand on arrive à l'événement, boum, il est révélé ; et le symbole à
+  côté de la flèche jaune ») :
+  - la barre de la partie prend la place de celle du grand, qui descend de 18 dessous ;
+  - LA BARRE S'ARRÊTE PENDANT UN ÉVÉNEMENT : son temps à elle (`Monde.progression.temps`), qui n'avance qu'entre deux ;
+  - LES SYMBOLES (`SYMBOLE_INCONNU`, `SYMBOLE_PURGE` — une cible —, `SYMBOLE_DEFENSE` — un bouclier) : « ? » à venir ;
+    atteint, son symbole est RÉVÉLÉ — deux fois plus grand un instant, un éclat d'or —, d'or qui bat en cours, vert
+    réussi, rouge raté ; la tête de mort au bout ;
+  - le symbole de l'événement à côté de la flèche d'or qui montre sa zone ou son relais.
+  Vérifié (`jeu.verif.ts`, la défense part à 41 s de vol pour 40 de barre : la purge a duré une seconde) et en capture.
