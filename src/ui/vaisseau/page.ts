@@ -16472,6 +16472,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   let souffles: { x: number; y: number; dx: number; dy: number; L: number; t0: number; largeur: number }[] = []
   const DUREE_DU_SOUFFLE = CONF.invasion.serpent.attaques.souffle.tenue
+  /** Les ondes à la naissance des boules de la salve du Léviathan (0,3 s). */
+  let ondesDeTir: { x: number; y: number; t0: number }[] = []
+  function dessinerLesOndesDeTir(p: Peintre): void {
+    ondesDeTir = ondesDeTir.filter((o) => t - o.t0 < 0.3)
+    if (ondesDeTir.length === 0) return
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (const o of ondesDeTir) {
+      const u = (t - o.t0) / 0.3
+      // (à la taille d'un anneau : elle sort de lui)
+      const r = 10 + 30 * (1 - (1 - u) * (1 - u))
+      p.glow(o.x, o.y, r, ROUGE_PLASMA[3], 0.35 * (1 - u))
+      p.ring(o.x, o.y, r, Math.max(1, 4 * (1 - u)), u < 0.2 ? N.WHITE : ROUGE_PLASMA[4], 1 - u)
+      if (u < 0.6) p.ring(o.x, o.y, r * 0.65, Math.max(1, 2 * (1 - u)), ROUGE_PLASMA[5], 0.9 * (1 - u / 0.6))
+    }
+    p.place(0, 0)
+  }
   function dessinerLesSouffles(p: Peintre): void {
     souffles = souffles.filter((r) => t - r.t0 < DUREE_DU_SOUFFLE)
     if (souffles.length === 0) return
@@ -21357,6 +21373,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // plus petit)
           {
             const petit = m.ennemis.find((e) => e.id === ev.id)?.sorte === 'cuirassier'
+            // (… LE LÉVIATHAN CRIE — Keko, 29/11 : une machine qui grince, un grondement dessous)
+            if (m.ennemis.find((e) => e.id === ev.id)?.sorte === 'serpent') jouer('criDuLeviathan', { dx: ev.x - v.x, dy: ev.y - v.y })
             jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
             secouer(petit ? 0.8 : 1.5)
             for (let i = 0; i < (petit ? 6 : 10); i++) {
@@ -21401,7 +21419,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LE SOUFFLE DU LÉVIATHAN a son dessin à lui — voir `dessinerLesSouffles`)
           if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'serpent')) {
             souffles.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t, largeur: ev.largeur ?? 40 })
-            jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
+            jouer('souffleDuLeviathan', { dx: ev.x - v.x, dy: ev.y - v.y })
             secouer(1.2)
             break
           }
@@ -21420,6 +21438,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.12, 0.25), i % 3 === 0 ? N.WHITE : TOILE[4 + (i % 2)], 1, 1.5)
           }
           break
+        case 'serpentTire': {
+          // (UN ANNEAU DU LÉVIATHAN TIRE — Keko, 29/11 : « une petite animation à la naissance de chaque projectile, comme une
+          // petite onde, et un petit bruit de tir énergétique » : une onde rouge qui s'ouvre, un éclair, trois étincelles
+          // vers l'avant)
+          jouer('tirDuLeviathan', { dx: ev.x - v.x, dy: ev.y - v.y })
+          ondesDeTir.push({ x: ev.x, y: ev.y, t0: t })
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 7, c: [N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4], ROUGE_PLASMA[3]] })
+          for (let i = 0; i < 3; i++) etincelles.ajouter('etincelle', ev.x, ev.y, ev.dx * R.range(60, 120) + R.range(-25, 25), ev.dy * R.range(60, 120) + R.range(-25, 25), R.range(0.12, 0.25), i === 0 ? N.WHITE : ROUGE_PLASMA[4], 1, 2)
+          break
+        }
         case 'cracheurCrache':
           // (IL CRACHE : le son du crachat, une petite giclée rouge à la gueule)
           jouer('crachat', { dx: ev.x - v.x, dy: ev.y - v.y })
@@ -22702,6 +22730,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesVisees(p)
     dessinerLesRayonsEnnemis(p)
     dessinerLesSouffles(p)
+    dessinerLesOndesDeTir(p)
     dessinerLesBulles(p)
     dessinerLesOndes(p)
     dessinerLesTentacules(p)

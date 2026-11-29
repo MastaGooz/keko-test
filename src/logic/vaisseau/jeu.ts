@@ -2243,6 +2243,8 @@ export type Evenement =
   | { type: 'eclat'; x: number; y: number; rayon: number; graine: number; minerai: Minerai }
   /** UN SEGMENT DU LÉVIATHAN DÉTRUIT (voir `invasion.serpent`) ; `tete` : la sienne, la fin. */
   | { type: 'segmentDetruit'; id: number; x: number; y: number; rayon: number; tete: boolean; cap: number }
+  /** UN ANNEAU DU LÉVIATHAN TIRE (la salve) : d'où, et vers où. */
+  | { type: 'serpentTire'; id: number; x: number; y: number; dx: number; dy: number }
   | { type: 'ramasse'; x: number; y: number; par: 'joueur' | 'ennemi'; minerai: Minerai }
   /** Une pépite déposée à la station. */
   | { type: 'extrait'; x: number; y: number; pepites: number; cargaison: Cargaison }
@@ -4470,7 +4472,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           e.crachatA = m.t
           const a0 = Math.atan2(v.y - e.corps.y, v.x - e.corps.x)
           m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats, arme: 'crachat', gros: A.salve.gros })
-          if (at.vagues % 3 === 0) ev.push({ type: 'cracheurCrache', id: e.id, x: e.corps.x, y: e.corps.y })
+          ev.push({ type: 'serpentTire', id: e.id, x: e.corps.x, y: e.corps.y, dx: Math.cos(a0), dy: Math.sin(a0) })
           at.vagues += 1
         }
         if (at.vagues >= vivants.length) (at.phase = 'repos'), (at.depuis = m.t)

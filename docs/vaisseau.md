@@ -10830,3 +10830,16 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   augmente beaucoup leur durée de vie ») : après le souffle, le Léviathan se fige `souffle.tenue` (0,9 s, la durée du
   dessin), tête et corps, sans même tourner vers le centre de l'arène ; son repos suit. Les boules de la salve : rayon 7 →
   9, vie 2,6 → 6 s. Vérifié en capture.
+- **Les sons du Léviathan, l'onde de ses tirs** (Keko : « il nous manque le son ; quand on tire le rayon laser, un gros bruit
+  sourd d'énergie de laser ; quand il charge, que le ver crie — un cri qui rappelle une machine qui grince, avec un son
+  grave derrière ; quand il tire, une petite animation à la naissance de chaque projectile, comme une petite onde, et un
+  petit bruit de tir énergétique ; niveau sonore, le boss paraît très fade ») — trois sons composés (`synthe.ts`) :
+  - `criDuLeviathan`, à sa charge : deux GRINCEMENTS de métal (une nouvelle voix, `grincement` : des partiels
+    inharmoniques dont la hauteur tombe et tremble au hasard, une rugosité d'amplitude vers 38 Hz, saturés), un grondement
+    très grave et saturé qui descend de 58 à 38 Hz, le souffle de la tôle ; 1,4 s ;
+  - `souffleDuLeviathan`, à son rayon : un coup sourd, un bourdon très grave saturé (46 Hz, une jumelle qui bat), sa
+    quinte haute pour les téléphones, le crépitement du plasma, un souffle qui descend ; 1,1 s ;
+  - `tirDuLeviathan`, à chaque boule : un « tsiou » bref saturé, un claquement, un petit coup grave ; bas, quatre variantes ;
+  - chaque boule naît dans UNE ONDE rouge qui s'ouvre à la taille de l'anneau (`ondesDeTir`, 0,3 s), un éclair, trois
+    étincelles vers l'avant (l'événement `serpentTire`, à chaque tir).
+  Mesurés hors navigateur (crête, aucun NaN) ; l'onde vérifiée en capture ; les sons restent à juger à l'oreille.
