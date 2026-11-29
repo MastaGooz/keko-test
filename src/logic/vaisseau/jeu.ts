@@ -3852,9 +3852,11 @@ function ebranler(c: ConfigVaisseau, m: Monde, e: Ennemi, quantite: number, ev: 
 function soufflerLesInsectes(c: ConfigVaisseau, m: Monde, x: number, y: number, ev: Evenement[], sauf?: Ennemi): void {
   const ex = c.invasion.larve.explosion
   const degats = c.ennemi.pv * ex.auxInsectes
-  const auxRoches = c.invasion.morsure * c.invasion.larve.morsure * c.derive.tirEnnemi
+  // (en morsures : `invasion.morsure` est multipliée par la vie des vaisseaux au vortex — voir les traits ennemis)
+  const auxRoches = c.invasion.larve.morsure * c.derive.tirEnnemi
   for (const o of [...m.ennemis]) {
     if (o === sauf || Math.hypot(o.corps.x - x, o.corps.y - y) > ex.rayon + (o.asteroide !== undefined ? o.asteroide.rayon : rayonDe(c, o))) continue
+    if (o.asteroide !== undefined) o.horsArmeA = m.t
     o.pv -= o.asteroide !== undefined ? auxRoches : degats
     ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
     if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
@@ -8825,7 +8827,11 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     if (!fini && c.invasion.active)
       for (const o of [...m.ennemis]) {
         if (o.asteroide === undefined || Math.hypot(tr.x - o.corps.x, tr.y - o.corps.y) > o.asteroide.rayon + (tr.gros ?? 1)) continue
-        o.pv -= (tr.degats ?? 1) * c.derive.tirEnnemi
+        // (… EN MORSURES, pas en points de vie du vaisseau — Keko, 29/11 : « les tirs et le kamikaze détruisent les rochers en
+        // un seul coup ; j'ai vu du 6000 ou du 12000 » : au vortex, `degats` est multiplié par la vie des vaisseaux (fois
+        // cinquante, `vieMultipliee`) ; et pas de chiffre — `horsArmeA` : ce n'est pas une de nos armes)
+        o.pv -= ((tr.degats ?? c.invasion.morsure) / c.invasion.morsure) * c.derive.tirEnnemi
+        o.horsArmeA = m.t
         ev.push({ type: 'ennemiTouche', id: o.id, x: tr.x, y: tr.y, critique: false })
         if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
         if (tr.eclat !== undefined) eclater()

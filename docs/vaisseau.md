@@ -10356,3 +10356,10 @@ niveaux un peu plus hauts, et pas dès le début. »
 - **Le colosse aussi, selon le niveau** (Keko : « le miniboss m'explose, il apparaît, je suis niveau 9 ») : il arrivait à
   2 min 30 de vol, quel que soit le niveau. Le premier naît au niveau 20 (`colosse.apparait`), le suivant 10 niveaux plus
   tard (`tousNiveaux`), jamais moins de 3 min après le précédent. `&colosse` le fait toujours naître à 2 s. Vérifié.
+- **Corrigé : ils les détruisaient d'un coup** (Keko : « les tirs des ennemis et l'explosion du kamikaze détruisent les
+  rochers en un seul coup ; j'ai vu du 6000 ou du 12000 ; je ne veux pas voir les chiffres des dégâts que font les ennemis
+  sur les astéroïdes ; seule la charge peut exploser un énorme astéroïde en un coup ») : au vortex, les dégâts d'un tir
+  ennemi sont multipliés par la vie des vaisseaux (fois cinquante, `vieMultipliee`) — je les comptais tels quels, 100
+  morsures au lieu de 2 : 6 000 par crachat, 12 000 par kamikaze. Ils se comptent maintenant EN MORSURES : 120 par
+  crachat, 240 par kamikaze (une roche de 10 de rayon a 500, une géante plus de 6 000). Ces coups-là ne s'écrivent plus
+  (`Ennemi.horsArmeA`, comme la tempête). La charge, elle, fait toujours éclater la roche. Vérifié au vortex.

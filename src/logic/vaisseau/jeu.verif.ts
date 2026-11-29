@@ -6183,7 +6183,18 @@ for (const vortex of [true, false]) {
   w3.larvesMortes.push({ id: 977, x: 200 - cfg.invasion.larve.explosion.rayon + 5, y: 0, cap: 0, amorceA: 0 })
   for (let i = 0; i < 90; i++) avancerLeMonde(cfg, w3, 1 / 60, { x: 0, y: 0 })
   const souffle = 500 - r4.pv
-  verifier(`… et l'explosion d'un kamikaze aussi : la roche à la lisière de sa zone perd ${souffle} (${cfg.invasion.morsure * cfg.invasion.larve.morsure * cfg.derive.tirEnnemi})`, souffle === cfg.invasion.morsure * cfg.invasion.larve.morsure * cfg.derive.tirEnnemi)
+  verifier(`… et l'explosion d'un kamikaze aussi : la roche à la lisière de sa zone perd ${souffle} (${cfg.invasion.larve.morsure * cfg.derive.tirEnnemi})`, souffle === cfg.invasion.larve.morsure * cfg.derive.tirEnnemi)
+  // (AU VORTEX, la vie des vaisseaux fois cinquante : la roche perd pareil — Keko, 29/11 : « j'ai vu du 6000 ou du 12000 »)
+  const cv = vieMultipliee(cfg, 50)
+  const w5 = nouveauMonde(cv, 25)
+  w5.invasion.prochainA = 1e9
+  const r5 = roche(978, 0, -60)
+  const r6 = roche(979, 200, 0)
+  w5.ennemis.push(r5, r6)
+  w5.tirs.push({ id: 980, x: 0, y: -120, vx: 0, vy: 100, vie: 3, degats: cv.invasion.morsure * 2, arme: 'crachat' })
+  w5.larvesMortes.push({ id: 981, x: 200 - cv.invasion.larve.explosion.rayon + 5, y: 0, cap: 0, amorceA: 0 })
+  for (let i = 0; i < 90; i++) avancerLeMonde(cv, w5, 1 / 60, { x: 0, y: 0 })
+  verifier(`… au vortex aussi (la vie des vaisseaux fois 50) : le crachat ôte ${500 - r5.pv} (${2 * cv.derive.tirEnnemi}), le kamikaze ${500 - r6.pv} (${cv.invasion.larve.morsure * cv.derive.tirEnnemi}) — une roche de 500 tient ; sans chiffre (${r5.horsArmeA !== undefined && r6.horsArmeA !== undefined})`, 500 - r5.pv === 2 * cv.derive.tirEnnemi && 500 - r6.pv === cv.invasion.larve.morsure * cv.derive.tirEnnemi && r5.horsArmeA !== undefined && r6.horsArmeA !== undefined)
   verifier(`les tirs ennemis blessent les roches : le crachat lui ôte ${500 - r1.pv} (${2 * cfg.derive.tirEnnemi}) et s'arrête (${w.tirs.some((t) => t.id === 972)}), la bombe éclate sur la sienne (${eclate}, ${500 - r2.pv} ôtés) ; la roche sur la charge du cuirassier éclate (${!w2.ennemis.includes(r3)})`, 500 - r1.pv >= 2 * cfg.derive.tirEnnemi && !w.tirs.some((t) => t.id === 972) && eclate === 1 && r2.pv < 500 && !w2.ennemis.includes(r3) && coque0 >= 0)
 }
 
