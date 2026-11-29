@@ -1123,6 +1123,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (parametres.has('bestiaire')) conf = { ...conf, ennemi: { ...conf.ennemi, poussee: 0, vitesseMax: 0 }, invasion: { ...conf.invasion, colosse: { ...conf.invasion.colosse, premier: 1e9, attaques: { ...conf.invasion.colosse.attaques, premiere: 1e9 } }, cuirassier: { ...conf.invasion.cuirassier, attaques: { ...conf.invasion.cuirassier.attaques, premiere: 1e9 } }, spectre: { ...conf.invasion.spectre, attaques: { ...conf.invasion.spectre.attaques, premiere: 1e9 } } } }
       // (`&festin=P` : la nuée part nourrie à P de son maximum — pour voir son nuage grand sans mordre longtemps)
       if (parametres.has('festin')) conf = { ...conf, armes: conf.armes.map((a) => (a.nuee?.festin === undefined ? a : { ...a, nuee: { ...a.nuee, festin: { ...a.nuee.festin, depart: a.nuee.festin.max * Math.max(0, Math.min(1, Number(parametres.get('festin')) || 0)) } } })) }
+      // (`&puissance=N` : les dégâts des armes du vaisseau fois N — 20 sans nombre —, pour juger un boss sans y passer la partie)
+      if (parametres.has('puissance')) conf = { ...conf, armes: conf.armes.map((a) => ({ ...a, degats: a.degats * (Number(parametres.get('puissance')) || 20) })) }
       // (LA VIE DU VAISSEAU, FOIS `ECHELLE_DE_LA_VIE` — en dernier : tous les points posés plus haut, `&bouclier=N` compris)
       if (VORTEX) conf = vieMultipliee(conf, ECHELLE_DE_LA_VIE)
       // (`&mesure` : LA MESURE DES FPS (d'abord `&banc`, déjà pris par le panneau des réglages) — Keko, 29/11, les FPS du colosse : des morsures d'un milliardième, pour ne pas mourir (une

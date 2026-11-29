@@ -10771,3 +10771,5 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   - sa barre : tout lui (la vie de ses segments en vie) ; une seule tête de mort au bord ;
   - ses segments ne s'écartent de personne (`ecarterLesInsectes`) : c'était ce qui le faisait filer à 600/s ;
   - 96 poses gardées par taille (sept tailles par demi-crans). *Tous les chiffres sont de moi.*
+- **`&puissance=N`** (Keko : « une puissance de feu lourde pour tester le boss ») : les dégâts des armes du vaisseau fois N
+  (20 sans nombre). Avec ×20, le Chasseur ôte un cinquième de la barre du Léviathan en 45 s (mesuré en capture).
