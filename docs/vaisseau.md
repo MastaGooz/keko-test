@@ -10514,3 +10514,32 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   grandissent pas tous avec lui (le haut garde la hauteur de l'interface quand le surplus est petit). Le réticule, la tape
   qui verrouille, la souris et les marqueurs du bord prenaient le centre de l'interface. Ils prennent celui du monde,
   relevé quand il se peint (`centreYDuMonde`). Vérifié en capture, le champ élargi : le réticule sur la cible.
+
+### Le zoom fixé, et la puissance des armes mesurée (29/11)
+
+Keko (niveau 58) : « on manque cruellement de puissance de feu ; beaucoup d'ennemis meurent par les astéroïdes, le respawn
+ou les kamikazes ; mes attaques sont un peu faibles. Un comparatif des dégâts des six armes communes de l'Empire et des
+trois du Chasseur, la zone et la cible unique. Et supprime la partie de l'UI qui gère le zoom, laisse-le à la moitié. »
+
+- LA RÉGLETTE DU ZOOM RETIRÉE (`ZOOM_REGLABLE`, `&zoom=reglette` la rend) : le champ reste à 1,5, le bouton du menu à sa
+  place. Vérifié en capture.
+- LE COMPARATIF, `npm run equilibrage` (les armes seules, sans carte ; dégâts par seconde à l'échelle du vortex ; MONO :
+  une cible qui défile à 15, 35, 60, 90, 120 ; FOULE : douze serrées ; BOSS : une qui poursuit, le meilleur d'immobile ou
+  en rond ; VAGUE : de vrais petits, abattus par seconde) :
+
+  | arme | mono (15 → 120) | foule | boss | vague |
+  |---|---|---|---|---|
+  | canon laser | 76 (84 jusqu'à 90, 45 à 120) | 84 | 81 | 0,42 |
+  | mitrailleuse | 64 (80, rien à 120) | 81 | 82 (47 immobile) | 0,60 |
+  | mini-missiles | 33 (40) | 223 | 52 | 1,52 |
+  | railgun | 57 (à toute portée) | 173 | 56 | 0,65 |
+  | obusier | 22 | 233 | 34 | 1,45 |
+  | bobine tesla | 46 (33 à 66) | 273 | 46 | 1,00 |
+  | lance-grenades | 20 | 215 | 63 | 1,02 |
+  | escorte | 43 (99 de près, rien au-delà de 90) | 95 | 106 | 0,78 |
+  | balise laser | 11 | 89 | 94 immobile, 4 en bougeant | 1,35 immobile, 0,40 en bougeant |
+
+- CE QUE LE FLOT DEMANDE (les parts pleines, à partir du niveau 30) : en moyenne 377 points de vie par ennemi
+  (51 % de petits à 120, 20 % à pinces à 480, des foreurs à 960, des broyeurs à 1 800, des mortiers à 1 680…), 4,5 par
+  seconde au plus fort — environ 1 700 points de vie par seconde à abattre. Une arme seule en fait 80 à 270 sur une foule ;
+  quatre armes, sans carte, de l'ordre de 800. La vie des ennemis ne monte pas avec le temps.

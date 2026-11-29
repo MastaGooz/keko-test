@@ -636,6 +636,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * le tampon de l'interface — `a0` le bout « + » de la course, `a1` le bout « − », `axe` la colonne (ou la rangée).
    */
   const ZOOM_PAR_PINCE = parametres.get('zoom') === 'pince'
+  /**
+   * (… RETIRÉE — Keko, 29/11 : « supprime la partie de l'UI qui gère le zoom et laisse le zoom à la moitié, le défaut ; je
+   * trouve que ce n'est pas une bonne idée de permettre de le changer » : le champ reste à 1,5 ; le bouton du menu reste à
+   * sa place ; `&zoom=reglette` la rend, pour l'essayer)
+   */
+  const ZOOM_REGLABLE = parametres.get('zoom') === 'reglette'
   let regletteFixe: { verticale: boolean; axe: number; a0: number; a1: number } | null = null
   let regletteTenue: number | null = null
   const PLAQUE_DE_REGLETTE = 14
@@ -18811,7 +18817,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const yMenu = H - 6 - PLAQUE_DE_REGLETTE
         const a0 = yHud + BAISSE + BH + 6 + PLAQUE_DE_REGLETTE + ECART_DE_REGLETTE
         const a1 = a0 + Math.min(40, yMenu - 4 - PLAQUE_DE_REGLETTE - ECART_DE_REGLETTE - a0)
-        regletteFixe = a1 - a0 >= 16 ? { verticale: true, axe, a0, a1 } : null
+        regletteFixe = ZOOM_REGLABLE && a1 - a0 >= 16 ? { verticale: true, axe, a0, a1 } : null
         if (regletteFixe !== null) peindreLaReglette(p, true, axe, a0, a1)
         dessinerLeBoutonMenu(p, axe - 7, yMenu)
       }
@@ -18910,8 +18916,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const xMenu = W - 6 - PLAQUE_DE_REGLETTE
       const a0 = xMenu - 6 - PLAQUE_DE_REGLETTE - ECART_DE_REGLETTE
       const a1 = a0 - 44
-      regletteFixe = { verticale: false, axe, a0, a1 }
-      peindreLaReglette(p, false, axe, a0, a1)
+      regletteFixe = ZOOM_REGLABLE ? { verticale: false, axe, a0, a1 } : null
+      if (regletteFixe !== null) peindreLaReglette(p, false, axe, a0, a1)
       dessinerLeBoutonMenu(p, xMenu, axe - 7)
     }
     if (dc > TIENT && dc < VIDE) {
