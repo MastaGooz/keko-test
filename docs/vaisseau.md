@@ -10859,3 +10859,5 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   longues (2,2 → 2,6 s audibles) ; le souffle 0,8 → 0,95.
 - **Les segments de l'avant par-dessus** (Keko : « mettre les segments de l'avant par-dessus plutôt qu'en dessous ») : le
   Léviathan se peint de la queue à la tête, après les autres ennemis (`ordre` dans `dessinerLesEnnemis`). Vérifié en capture.
+
+**LA QUEUE DU LÉVIATHAN COLLÉE AU CORPS** (Keko, 29/11 : « les derniers anneaux semblent détachés du reste du corps ») : les anneaux étaient posés sur la trace à pas fixe (`ecart`, 40) alors qu'ils s'amincissent de 7 à 4 — la queue, deux fois plus fine, s'espaçait. L'écart entre deux anneaux suit maintenant leurs tailles (la moyenne des deux, rapportée à `tailleAnneau` ; `placeDuSegment`, `tailleDuSegment`) ; la tête et le premier anneau gardent 40. Vérifié en capture : la queue est jointive.

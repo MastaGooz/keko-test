@@ -4345,6 +4345,20 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
   }
   ev.push({ type: 'evenementCommence', sorte: pr.enCours.sorte, rang, x: pr.enCours.x, y: pr.enCours.y })
 }
+/** La taille du segment de rang `k` du Léviathan : la tête, puis des anneaux de plus en plus fins, par demi-crans (chaque taille a ses images gardées, au dessin). */
+function tailleDuSegment(S: ConfigVaisseau['invasion']['serpent'], k: number): number {
+  return k === 0 ? S.tailleTete : Math.round(2 * (S.tailleAnneau + ((S.tailleQueue - S.tailleAnneau) * (k - 1)) / Math.max(1, S.anneaux - 1))) / 2
+}
+/**
+ * OÙ EST LE SEGMENT DE RANG `k` sur la trace, en distance derrière la tête (Keko, 29/11 : « les derniers anneaux semblent
+ * détachés du reste du corps ») : `ecart` entre la tête et le premier anneau, puis un écart qui s'amincit AVEC les anneaux
+ * (la moyenne des deux tailles, rapportée à `tailleAnneau`) — à pas fixe, la queue, deux fois plus fine, s'espaçait.
+ */
+function placeDuSegment(S: ConfigVaisseau['invasion']['serpent'], k: number): number {
+  let d = k >= 1 ? S.ecart : 0
+  for (let j = 2; j <= k; j++) d += (S.ecart * (tailleDuSegment(S, j - 1) + tailleDuSegment(S, j))) / (2 * S.tailleAnneau)
+  return d
+}
 /**
  * LE LÉVIATHAN NAÎT (voir `invasion.serpent`) : sa tête hors de vue, à `naissance` du vaisseau, et ses anneaux en ligne derrière
  * elle (sa trace, droite) ; il rend les identités de ses segments.
@@ -4362,10 +4376,9 @@ export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[
   for (let d = 0; d <= longueur; d += 3) trace.push({ x: hx - Math.cos(cap) * d, y: hy - Math.sin(cap) * d })
   const ids: number[] = []
   for (let k = 0; k <= n; k++) {
-    // (par demi-crans : chaque taille a ses images gardées, au dessin)
-    const taille = k === 0 ? S.tailleTete : Math.round(2 * (S.tailleAnneau + ((S.tailleQueue - S.tailleAnneau) * (k - 1)) / Math.max(1, n - 1))) / 2
+    const taille = tailleDuSegment(S, k)
     const pv = c.ennemi.pv * (k === 0 ? S.vieTete : S.vie)
-    const q = trace[Math.min(trace.length - 1, Math.round((k * S.ecart) / 3))]
+    const q = trace[Math.min(trace.length - 1, Math.round(placeDuSegment(S, k) / 3))]
     const id = m.prochainId++
     m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: q.x, y: q.y, cap }, pv, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), mordA: 0, sorte: 'serpent', grand: true, boss: true, segment: { rang: k, taille, pvMax: pv } })
     ids.push(id)
@@ -4504,7 +4517,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   for (const e of vivants) {
     const k = e.segment!.rang
     if (k === 0 && tete !== null) continue
-    const i = Math.min(se.trace.length - 1, Math.round((k * S.ecart) / 3))
+    const i = Math.min(se.trace.length - 1, Math.round(placeDuSegment(S, k) / 3))
     const q = se.trace[i]
     const avant = se.trace[Math.max(0, i - 2)]
     e.corps = { ...e.corps, x: q.x, y: q.y, vx: 0, vy: 0, cap: Math.atan2(avant.y - q.y, avant.x - q.x) }
