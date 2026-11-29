@@ -1874,7 +1874,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   function dessinerLeVerrou(p: Peintre): void {
-    const versEcran = (x: number, y: number): [number, number] => [(x - camera.x) / champApplique + W / 2, (y - camera.y) / champApplique + centreY()]
+    const versEcran = (x: number, y: number): [number, number] => [(x - camera.x) / champApplique + W / 2, (y - camera.y) / champApplique + centreYDuMonde()]
     const rs = CONF.ennemi.rayon / champApplique
     if (deverrou !== null) {
       const u = (t - deverrou.t0) / 0.2
@@ -2013,7 +2013,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (son côté : chaque insecte le sien, tiré de son identité — les chiffres voisins ne s'empilent pas)
       const cote = ((c.id * 37) % 7) / 3 - 1
       const bx = (c.x - camera.x) / champApplique + W / 2
-      const by = (c.y - camera.y) / champApplique + centreY() - rs - 5 * G
+      const by = (c.y - camera.y) / champApplique + centreYDuMonde() - rs - 5 * G
       // (il s'efface en finissant : les 0,2 dernières secondes)
       const a = repos < 0.4 ? 1 : 1 - (repos - 0.4) / 0.2
       if (!c.critique) {
@@ -2057,7 +2057,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // tournent, et un arc qui se remplit à mesure que le retour approche)
     const o = CONF.invasion.sansPortail ? pointDeRetour(CONF, m) : { x: 0, y: 0 }
     const sx = (o.x - camera.x) / champApplique + W / 2
-    const sy = (o.y - camera.y) / champApplique + centreY()
+    const sy = (o.y - camera.y) / champApplique + centreYDuMonde()
     if (CONF.invasion.sansPortail) {
       const R = CONF.invasion.retour.rayon / champApplique
       const fait = 1 - reste / CONF.invasion.penalite
@@ -2400,6 +2400,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /** Combien de secondes tenir une carte de talent pour la prendre (voir `tenue`). *De moi.* */
   const TENIR_LE_TALENT = 0.5
+  /** Après l'ouverture d'un choix de talents, le temps où un appui sur une carte ne compte pas (voir la tenue). */
+  const GARDE_DES_CARTES = 0.45
   /**
    * LE CHOIX DU PREMIER FINI, CELUI DU SECOND (l'équipage) : ses choix qui attendent, et ceux que le délai lui avait mis de
    * côté ; le sien fini, on rejoue.
@@ -9165,6 +9167,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (z !== undefined) {
         // (une zone à tenir : l'appui commence, l'action viendra — voir `tenue`)
         if (z.tenir !== undefined) {
+          // (… PAS UN APPUI DE LA PREMIÈRE PARTIE DE SECONDE — Keko, 29/11 : « empêche une carte d'être sélectionnée si elle
+          // tombe sous le pouce : si je vole le pouce enfoncé et que la carte apparaît, le pouce l'active ; qu'on ait besoin
+          // d'enlever et de réappuyer » : un doigt resté posé ne peut déjà pas la prendre — la tenue ne naît qu'à l'appui —,
+          // mais un appui qui tombe pendant que les cartes paraissent ne compte pas : il faut relever le doigt et réappuyer)
+          if (tReel - talentA < GARDE_DES_CARTES) return
           tenue = { x: z.x, y: z.y, w: z.w, h: z.h, a: tReel, id: ev.pointerId, tenir: z.tenir }
           racine.setPointerCapture(ev.pointerId)
           jouer('clic')
@@ -9334,7 +9341,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function ennemiSous(clientX: number, clientY: number): number | null {
     const q = enTampon(clientX, clientY)
     const wx = camera.x + (q.x - W / 2) * champApplique
-    const wy = camera.y + (q.y - centreY()) * champApplique
+    const wy = camera.y + (q.y - centreYDuMonde()) * champApplique
     const marge = Math.max(6, 12 * champApplique - CONF.ennemi.rayon)
     const margeRoche = MARGE_DU_ROCHER * champApplique
     let meilleur: number | null = null
@@ -9629,7 +9636,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // et qu'elle ne tient pas le manche.
     if (souris === null || manche !== null || !enJeu) return undefined
     const dx = souris.x - ((v.x - camera.x) / champApplique + W / 2)
-    const dy = souris.y - ((v.y - camera.y) / champApplique + centreY())
+    const dy = souris.y - ((v.y - camera.y) / champApplique + centreYDuMonde())
     const d = Math.hypot(dx, dy)
     if (d < 8) return undefined
     const force = Math.min(1, (d - 8) / 52)
@@ -15830,10 +15837,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         else t1 = Math.min(t1, r / q)
       }
       let ou: { x: number; y: number }
-      if (t0 <= t1) ou = { x: W / 2 + sx + av.dx * t0, y: centreY() + sy + av.dy * t0 }
+      if (t0 <= t1) ou = { x: W / 2 + sx + av.dx * t0, y: centreYDuMonde() + sy + av.dy * t0 }
       else {
         const k = Math.max(0, Math.min(L, -(sx * av.dx + sy * av.dy)))
-        ou = auBord(sx + av.dx * k, sy + av.dy * k) ?? { x: W / 2 + sx + av.dx * k, y: centreY() + sy + av.dy * k }
+        ou = auBord(sx + av.dx * k, sy + av.dy * k) ?? { x: W / 2 + sx + av.dx * k, y: centreYDuMonde() + sy + av.dy * k }
       }
       dessinerUneIcone(p, ou.x, ou.y, PANNEAU, { r: bat ? TOILE[5] : TOILE[4], w: N.WHITE }, e)
       p.glow(ou.x, ou.y, 10 * e, TOILE[4], bat ? 0.5 : 0.25)
@@ -18095,6 +18102,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function centreY(): number {
     return bandeHaut() + Math.min(H, vueH()) / 2
   }
+  /**
+   * OÙ LE POINT QUE VISE LA CAMÉRA TOMBE À L'ÉCRAN, dans le tampon de l'interface (Keko, 29/11 : « en portrait, le
+   * verrouillage des objets est un peu vers le bas, au lieu d'être bien sur la cible ») : le champ élargi, le monde se peint
+   * dans son tampon à lui, plus grand, puis est réduit à l'écran — son centre, `centreY()` de CE tampon divisé par le
+   * champ, n'est pas toujours celui de l'interface (ses bandeaux ne grandissent pas tous avec lui). Relevé quand le monde
+   * se peint ; c'est lui que suivent le réticule, la tape qui verrouille, la souris et les marqueurs du bord.
+   */
+  let yDuMondeALEcran = -1
+  const centreYDuMonde = (): number => (yDuMondeALEcran >= 0 ? yDuMondeALEcran : centreY())
   /** Le haut de l'interface du vol (la plaque de soute), et son bas (sous les pastilles du porté). */
   /** (debout, dans le jeu du vortex, la barre d'expérience prend la première rangée de l'écran : le reste de l'interface descend d'autant) */
   const RANG_DE_L_EXPERIENCE = 11
@@ -18240,7 +18256,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const { cote, haut, bas } = cadreDuBord()
     if (Math.abs(dx) < cote && dy > -haut && dy < bas) return null
     const k = Math.min(cote / Math.max(1e-6, Math.abs(dx)), (dy < 0 ? haut : bas) / Math.max(1e-6, Math.abs(dy)))
-    return { x: W / 2 + dx * k, y: centreY() + dy * k }
+    return { x: W / 2 + dx * k, y: centreYDuMonde() + dy * k }
   }
   /** Le cadre où se posent les marqueurs du bord, autour du centre de la vue : sa demi-largeur, sa hauteur au-dessus, au-dessous (voir `auBord`). */
   function cadreDuBord(): { cote: number; haut: number; bas: number } {
@@ -18252,8 +18268,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (SUR PC, EN DEÇÀ DES COLONNES D'INTERFACE posées sur le jeu — 15/11 : grossie, la flèche mordait la barre de vie)
     const cote = couvreApplique && paysage ? W / 2 - largeurDeBande() - marge : interfaceEnBande() && bandeCote() >= 44 ? W / 2 - 7 : W / 2 - bandeCote() - marge
     // (dans la vue : sous l'interface du haut ou le bandeau, au-dessus du bandeau du bas)
-    const haut = centreY() - (interfaceEnBande() ? bandeHaut() : Math.max(bandeHaut(), basDuHud())) - 9
-    const bas = H - bandeBas() - centreY() - marge
+    const haut = centreYDuMonde() - (interfaceEnBande() ? bandeHaut() : Math.max(bandeHaut(), basDuHud())) - 9
+    const bas = H - bandeBas() - centreYDuMonde() - marge
     return { cote, haut, bas }
   }
   /**
@@ -21890,11 +21906,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // siens le temps de le peindre ; l'interface retrouvera les siens ensuite
     const separe = champApplique !== 1
     const interface_ = { frame, W, H }
+    if (!separe) yDuMondeALEcran = -1
     if (separe) {
       frame = frameMonde
       W = frame.w
       H = frame.h
       champDeLaVue = champApplique
+      yDuMondeALEcran = centreY() / champApplique
       N.clearFrame(frame)
       p = N.painterFor(frame)
       ancrer(p)

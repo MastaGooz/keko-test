@@ -10499,3 +10499,18 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   brisée sur une roche ou un grand, la roche de tempête ne lâchait rien ; elle lâche les siens (comme abattue par le joueur).
   Les roches normales les lâchaient déjà, abattues de toutes les façons. Celle qui sort au bout de sa droite n'est pas
   détruite : rien ne tombe. Vérifié.
+
+### Deux corrections du doigt (29/11)
+
+- **Une carte ne se prend pas sous un pouce qui était déjà là** (Keko : « empêche une carte d'être sélectionnée si elle
+  tombe sous le pouce : si je vole le pouce enfoncé et que la carte apparaît, le pouce l'active ; qu'on ait besoin
+  d'enlever et de réappuyer ») : mesuré d'abord, un doigt RESTÉ posé avant l'ouverture du choix ne prend pas la carte
+  (la tenue ne naît qu'à l'appui, 5 s tenues sans effet) ; le cas est un appui qui tombe pendant que les cartes paraissent
+  — au manche flottant, on repose souvent le pouce. Pendant les 0,45 s qui suivent l'ouverture d'un choix (et chaque
+  nouvelle carte), un appui sur une carte ne compte pas (`GARDE_DES_CARTES`) : il faut relever le doigt et réappuyer.
+- **Le verrou bien sur la cible, en portrait** (Keko : « en portrait, le verrouillage des objets est un peu vers le bas,
+  au lieu d'être bien sur la cible ») : le champ élargi, le monde se peint dans son tampon, plus grand, réduit à l'écran ;
+  son centre (`centreY()` de CE tampon, divisé par le champ) n'est pas toujours celui de l'interface — ses bandeaux ne
+  grandissent pas tous avec lui (le haut garde la hauteur de l'interface quand le surplus est petit). Le réticule, la tape
+  qui verrouille, la souris et les marqueurs du bord prenaient le centre de l'interface. Ils prennent celui du monde,
+  relevé quand il se peint (`centreYDuMonde`). Vérifié en capture, le champ élargi : le réticule sur la cible.
