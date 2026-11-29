@@ -518,7 +518,10 @@ export const VAISSEAU = {
      * temps qui reste —, comme la charge du colosse ; puis « qu'il tire de plus loin, dès que le joueur le voit à l'écran » :
      * sa portée 140 → 210 — la vue debout fait 270 sur 480 au champ de 1,5 —, sa garde 90 → 150)
      */
-    rayonneur: { vie: 5, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 20, plein: 20, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.1, verrou: 0.3, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    // (… PLUS GRAND, PLUS DUR — Keko, 29/11 : « augmenter sa taille pour qu'il corresponde à peu près à l'envergure du
+    // mortier ; forcément, un peu ses PV aussi » : MESURÉ, son envergure 26 contre 39 au mortier — taille 2 → 3 (39) ;
+    // vie 5 → 8, 300 → 480 au vortex)
+    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 20, plein: 20, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.1, verrou: 0.3, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 20, plein: 20, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis

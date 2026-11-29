@@ -10556,7 +10556,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LE SPECTRE, LE SECOND MINI-BOSS — Keko, 29/11, voir `invasion.spectre` : un grand drone de tireur, l'acier violet,
     // une coque large en croissant ouvert vers l'avant, ses deux cornes, une grosse sphère au cœur, et l'émetteur en pince
     // du rayonneur au creux du croissant ; cinq capteurs)
-    spectre: { vue: 1.8, coque: [[2.4, 0], [3.4, 1.1], [4.4, 2.6], [2.6, 3.4], [0.4, 4.2], [-2, 3.8], [-3.8, 2.6], [-4.6, 1.1], [-3.8, 0]], pli: -99, aretes: 1.3, joints: [-0.6, -2.4], yeux: [[3.6, 2.4], [0.8, 3.6], [-2.6, 3]], queues: [[-1.2, 7, 0.9], [0, 8, 0.9], [1.2, 7, 0.9]], arme: 'emetteur', nez: 2.2, sphere: [-0.8, 1.9], bouches: [[6.4, 0]] },
+    spectre: { vue: 1.64, coque: [[2.4, 0], [3.4, 1.1], [4.4, 2.6], [2.6, 3.4], [0.4, 4.2], [-2, 3.8], [-3.8, 2.6], [-4.6, 1.1], [-3.8, 0]], pli: -99, aretes: 1.3, joints: [-0.6, -2.4], yeux: [[3.6, 2.4], [0.8, 3.6], [-2.6, 3]], queues: [[-1.2, 7, 0.9], [0, 8, 0.9], [1.2, 7, 0.9]], arme: 'emetteur', nez: 2.2, sphere: [-0.8, 1.9], bouches: [[6.4, 0]] },
     // (LE RAYONNEUR, le tireur à rayon — Keko, 29/11 : voir `invasion.rayonneur` : une coque longue et fine à trois faces,
     // l'acier violet des tireurs, sa sphère au milieu, et devant elle L'ÉMETTEUR — deux longues branches parallèles,
     // une lentille au bout, entre lesquelles le rayon se forme ; en visant, elles rougissent de la base à la pointe)
@@ -10595,7 +10595,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // D'ACIER à trois faces, ses joints de plaques, un pli en travers ; son CŒUR, une grosse sphère, cyan au repos, qui
     // rougit pour toute attaque, télégraphe compris (`rougeDuColosse`) ; trois capteurs au nez, un au bout de chaque aile ;
     // quatre queues de vertèbres ; pas d'arme au nez : il charge de toute sa coque, et la salve sort de lui)
-    colosse: { vue: 1, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.7] },
+    // (… ENTRE LES DEUX MINI-BOSS — Keko, 29/11 : « un écart de taille assez important ; plus petit que le spectre, plus gros
+    // que le colosse, les deux à peu près à la même taille entre les deux » : MESURÉ, le colosse 46 × 69, le spectre 79 × 60,
+    // une fois et demie sa surface ; le colosse grandi de 12 % (vue 1 → 1,12), le spectre réduit de 9 % (1,8 → 1,64) : la même
+    // surface à peu près, celle du milieu)
+    colosse: { vue: 1.12, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.7] },
     cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'scies', nez: 3 },
   }
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */

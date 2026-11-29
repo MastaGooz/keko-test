@@ -10666,3 +10666,14 @@ indique la zone de téléportation. »
   colosse et le spectre sur une rangée à eux, sous le vaisseau, à 90 l'un de l'autre (`&bestiaire=colosse,spectre` les
   choisit) ; dans le bestiaire, leurs attaques — et la charge du broyeur — ne partent jamais, ils restent à leur place.
   Vérifié en capture : les neuf sortes et les deux mini-boss.
+
+### Les tailles réglées à la mesure (29/11)
+
+Keko : « augmenter la taille du rayonneur pour qu'il corresponde à peu près à l'envergure du mortier, et donc un peu ses
+PV ; les deux mini-boss ont un écart de taille assez important : quelque chose de plus petit que le spectre mais de plus
+gros que le colosse, les deux à peu près à la même taille entre les deux ». MESURÉ à l'écran, d'après leurs coques
+(longueur × largeur, en pixels du jeu) : le mortier 36 × 39, le rayonneur 39 × 26, le colosse 46 × 69, le spectre 79 × 60.
+
+- Le rayonneur : taille 2 → 3 (son envergure 26 → 39, celle du mortier), vie 5 → 8 (300 → 480).
+- Le colosse grandi de 12 % (`vue` 1 → 1,12), le spectre réduit de 9 % (1,8 → 1,64) : à peu près la même surface, au milieu
+  des deux. Leur corps dans la règle (la taille 4) ne change pas.
