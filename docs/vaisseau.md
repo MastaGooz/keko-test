@@ -10621,3 +10621,10 @@ en bullet hell : cinq ou six à la fois au plus par joueur ». `invasion.speciau
 la fois au plus, PAR JOUEUR (à plusieurs, fois leur nombre) ; au-delà, un petit naît à leur place. Les tireurs simples (la
 Vigie, le Bastion) gardent leur plafond à eux, `tireursMax` (5, où comptent aussi le rayonneur et le mortier). Le colosse,
 hors du flot, n'y compte pas. Vérifié.
+
+### Le kamikaze, plus dur et moins fort (29/11)
+
+Keko : « le kamikaze devrait avoir au moins 120 points de vie, et son explosion infliger 150 ». `invasion.larve` : vie
+0,6 → 2 (36 → 120 au vortex), morsure 4 → 3 (l'explosion 200 → 150 ; sur une roche, 240 → 180). Ce qu'elle fait aux
+insectes de sa zone passe d'une à deux fois la vie d'un petit (60 → 120) : sinon, une larve à 120 ne mourait plus dans
+l'explosion d'une autre, et la chaîne (son cadavre qui explose à son tour) disparaissait — le test l'a dit.

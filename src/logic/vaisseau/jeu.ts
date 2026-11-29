@@ -382,7 +382,11 @@ export const VAISSEAU = {
     // (… SA ZONE UN PEU PLUS GRANDE — Keko, 28/11 : « augmenter un tout petit peu l'aire de l'attaque » : 36 → 42)
     // (… DOUBLÉE, ET PLUS TÔT — Keko, 29/11 : « les kamikazes sont complètement inefficaces, ils ne s'activent que très près
     // du joueur ; doubler leur zone d'effet et qu'ils s'activent plus tôt » : zone 42 → 84, amorce à 22 → 55)
-    larve: { vie: 0.6, taille: 1.8, vitesse: 46 / 40, morsure: 4, butin: 2, niveau: 1, plein: 1, part: 0.05, max: 3, explosion: { declenche: 55, rayon: 84, delai: 0.9, auxInsectes: 1 } },
+    // (… PLUS DUR, MOINS FORT — Keko, 29/11 : « le kamikaze devrait avoir au moins 120 points de vie, et son explosion
+    // infliger 150 » : vie 0,6 → 2 (36 → 120 au vortex), morsure 4 → 3 (200 → 150) ; et pour garder la chaîne — une larve
+    // abattue par l'explosion d'une autre explose à son tour —, ce qu'elle fait aux insectes de sa zone 1 → 2 fois la vie
+    // d'un petit (120 : les petits et les larves en meurent))
+    larve: { vie: 2, taille: 1.8, vitesse: 46 / 40, morsure: 3, butin: 2, niveau: 1, plein: 1, part: 0.05, max: 3, explosion: { declenche: 55, rayon: 84, delai: 0.9, auxInsectes: 2 } },
     /**
      * LE CRACHEUR, L'INSECTE QUI TIRE (Keko, 28/11 : « un ennemi qui tire un projectile, dans les tons du télégraphe, rouge,
      * mais un peu plus en avant, qu'on comprenne bien que c'est un projectile. L'ennemi s'approche ; quand il est à portée de
