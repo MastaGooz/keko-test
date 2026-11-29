@@ -742,15 +742,17 @@ const RECETTES = {
    * accrochent ; un coup d'impact à l'attaque ; une grande salle, longue.
    */
   criDuLeviathan: {
-    duree: 2.2, niveau: 0.75, salle: [0.75, 0.3], variantes: 2,
+    // (… PLUS FORT ET PLUS LONG — Keko, 29/11 : « augmenter un peu le volume, et faire durer le son de la charge un peu plus
+    // longtemps » : 0,75 → 0,95 ; ses voix tiennent 1,5 fois plus, 2,2 → 3,2 s)
+    duree: 3.2, niveau: 0.95, salle: [0.75, 0.3], variantes: 2,
     faire: (m, h) => {
-      note(m, 0, 1, 0, { f: 140, glisse: { vers: 38, en: 0.12 }, a: 0.001, d: 0.35, partiels: CORPS, sature: 2.6 })
-      note(m, 0.02, 1, 0, { f: 55, glisse: { vers: 41, en: 1.1 }, a: 0.08, d: 1.6, battement: 25, partiels: [[1, 1, 1], [2, 0.8, 0.9], [3, 0.6, 0.8], [4, 0.4, 0.7], [5, 0.25, 0.6]], sature: 3.5 })
-      note(m, 0.04, 0.8, 0, { f: 82, glisse: { vers: 61, en: 1.1 }, a: 0.1, d: 1.4, battement: 15, partiels: [[1, 1, 1], [2, 0.6, 0.8], [3, 0.4, 0.7]], sature: 3 })
-      souffle(m, h, 0, 0.9, 0, { f: 320, glisse: { vers: 90, en: 1 }, q: 0.7, a: 0.03, d: 1.5, large: true })
-      grincement(m, h, 0.06, 0.45, -0.25, { f: 380 + 30 * h.next(), vers: 200, a: 0.1, d: 1.3, tremble: 0.06 })
-      grincement(m, h, 0.1, 0.32, 0.25, { f: 560 + 40 * h.next(), vers: 290, a: 0.12, d: 1.15, tremble: 0.08 })
-      souffle(m, h, 0.05, 0.25, 0, { f: 1200, glisse: { vers: 400, en: 0.9 }, q: 2, bande: true, a: 0.06, d: 1, large: true })
+      note(m, 0, 1, 0, { f: 140, glisse: { vers: 38, en: 0.12 }, a: 0.001, d: 0.45, partiels: CORPS, sature: 2.6 })
+      note(m, 0.02, 1, 0, { f: 55, glisse: { vers: 41, en: 1.6 }, a: 0.08, d: 2.4, battement: 25, partiels: [[1, 1, 1], [2, 0.8, 0.9], [3, 0.6, 0.8], [4, 0.4, 0.7], [5, 0.25, 0.6]], sature: 3.5 })
+      note(m, 0.04, 0.8, 0, { f: 82, glisse: { vers: 61, en: 1.6 }, a: 0.1, d: 2.1, battement: 15, partiels: [[1, 1, 1], [2, 0.6, 0.8], [3, 0.4, 0.7]], sature: 3 })
+      souffle(m, h, 0, 0.9, 0, { f: 320, glisse: { vers: 90, en: 1.5 }, q: 0.7, a: 0.03, d: 2.2, large: true })
+      grincement(m, h, 0.06, 0.45, -0.25, { f: 380 + 30 * h.next(), vers: 200, a: 0.1, d: 1.95, tremble: 0.06 })
+      grincement(m, h, 0.1, 0.32, 0.25, { f: 560 + 40 * h.next(), vers: 290, a: 0.12, d: 1.7, tremble: 0.08 })
+      souffle(m, h, 0.05, 0.25, 0, { f: 1200, glisse: { vers: 400, en: 1.3 }, q: 2, bande: true, a: 0.06, d: 1.5, large: true })
     },
   },
   /**
@@ -760,7 +762,8 @@ const RECETTES = {
    * souffle grave qui roule dessous, un crépitement de plasma discret ; une grande salle.
    */
   souffleDuLeviathan: {
-    duree: 1.9, niveau: 0.8, salle: [0.7, 0.28], variantes: 2,
+    // (… plus fort — Keko, 29/11 : 0,8 → 0,95)
+    duree: 1.9, niveau: 0.95, salle: [0.7, 0.28], variantes: 2,
     faire: (m, h) => {
       const f = 41 + 3 * h.next()
       note(m, 0, 1, 0, { f: 160, glisse: { vers: 35, en: 0.1 }, a: 0.001, d: 0.4, partiels: CORPS, sature: 2.8 })

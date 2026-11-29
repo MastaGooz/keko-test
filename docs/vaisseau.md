@@ -10854,3 +10854,6 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
     de 420 à 110 Hz sur un coup à 45 Hz ; des salles plus grandes ;
   - MESURÉS hors navigateur : le cri et le souffle ont 2,4 fois l'énergie de l'explosion d'obus (RMS 0,099 et 0,092 contre
     0,041), et 78 à 87 % de leur énergie sous 250 Hz ; le tir, celle du gros laser.
+- **Le cri et le souffle plus forts, le cri plus long** (Keko : « beaucoup mieux ; augmenter un peu le volume du souffle et
+  de la charge, et faire durer le son de la charge un peu plus longtemps ») : le cri 0,75 → 0,95 et ses voix 1,5 fois plus
+  longues (2,2 → 2,6 s audibles) ; le souffle 0,8 → 0,95.
