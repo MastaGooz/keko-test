@@ -10604,3 +10604,6 @@ bande rouge, et une fois chargé, il tire un rayon instantané dans la bande rou
   toucher, ils sont trop lents et n'anticipent pas la trajectoire du vaisseau ») : la visée 1,8 → 1,1 s, le verrou 0,35 →
   0,3 ; la bande vise OÙ SERA LE VAISSEAU au moment du tir (sa vitesse comptée sur le temps qui reste), comme la charge du
   colosse — pour l'esquiver, il faut changer de cap une fois la bande figée.
+- **Un gros laser** (Keko : « un son un peu plus grave au laser ; là on dirait un bébé laser, je veux un gros laser ») : le
+  son du rail laisse place à `grosLaser` (`synthe.ts`) — un claquement d'ouverture, un gros bourdon saturé vers 95 Hz qui
+  tombe d'une octave en 0,55 s, une quinte au-dessus, un souffle large qui descend avec lui, une grande salle.

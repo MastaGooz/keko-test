@@ -20786,7 +20786,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'rayonTire':
           // (LE RAYON PART — voir `invasion.rayonneur` : son trait, le son du rail, une petite secousse)
           rayonsEnnemis.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t })
-          jouer('rail', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (… UN GROS LASER — Keko, 29/11 : « un son plus grave ; là on dirait un bébé laser » : d'abord le son du rail)
+          jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
           secouer(0.6)
           break
         case 'bombeEclate':

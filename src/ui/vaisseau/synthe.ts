@@ -689,6 +689,22 @@ const RECETTES = {
       for (let k = 0; k < 2; k++) note(m, k * 0.5, 0.85, 0, { f: 440, glisse: { vers: 880, en: 0.36 }, a: 0.01, d: 0.06, battement: 7, partiels: [[1, 1, 1], [3, 0.45, 0.7], [5, 0.25, 0.5], [7, 0.12, 0.4]] })
     },
   },
+  /**
+   * LE RAYON D'UN RAYONNEUR PART (Keko, 29/11 : « un son un peu plus grave au laser ; là on dirait un bébé laser, je veux un
+   * gros laser » ; d'abord le son du rail) : un claquement d'ouverture, puis un GROS BOURDON SATURÉ qui tombe d'une octave
+   * — grave, épais, ses harmoniques au complet, qui bat —, sous un souffle large qui descend avec lui, le temps que le rayon
+   * reste à l'écran ; une grande salle.
+   */
+  grosLaser: {
+    duree: 0.9, niveau: 0.3, salle: [0.4, 0.16], variantes: 2,
+    faire: (m, h) => {
+      const f = 92 + 10 * h.next()
+      souffle(m, h, 0, 0.6, 0, { f: 4200, glisse: { vers: 1500, en: 0.05 }, q: 1, bande: true, a: 0.001, d: 0.05 })
+      note(m, 0, 1, 0, { f, glisse: { vers: f * 0.5, en: 0.55 }, a: 0.006, d: 0.45, battement: 18, partiels: CORPS, sature: 2.2 })
+      note(m, 0, 0.45, 0, { f: f * 1.5, glisse: { vers: f * 0.75, en: 0.55 }, a: 0.006, d: 0.35, partiels: [[1, 1, 1], [2, 0.4, 0.7]], sature: 1.5 })
+      souffle(m, h, 0.02, 0.7, 0, { f: 900, glisse: { vers: 220, en: 0.55 }, q: 0.7, bande: true, a: 0.02, d: 0.4 })
+    },
+  },
   designe: {
     duree: 0.3, niveau: 0.07, salle: [0.15, 0.06], variantes: 2,
     faire: (m, h, v) => {
