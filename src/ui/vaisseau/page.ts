@@ -15698,9 +15698,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const a of m.averses ?? []) {
       const age = m.t - a.nee
       const u = Math.min(1, age / A.telegraphe)
-      // (… ET IL DISPARAÎT QUAND ELLES PARTENT — Keko, 29/11 : « le télégraphe annonce le passage ; une fois que les
-      // astéroïdes arrivent, il disparaît »)
-      if (age >= A.telegraphe) continue
+      // (… ET IL S'ÉTEINT DEVANT ELLES — Keko, 29/11 : « une fois que les astéroïdes arrivent, il disparaît », puis « il
+      // s'éteint trop tôt quand le joueur est loin du départ : qu'il s'éteigne au fur et à mesure de l'avancée des
+      // astéroïdes » : derrière la première roche, plus rien ; devant elle, il reste)
+      const tete = age < A.telegraphe ? 0 : (age - A.telegraphe) * A.vitesse - a.roches[0].rayon * 2
+      if (tete >= a.longueur) continue
       const fin = 1
       p.place(W / 2 - camera.x, centreY() - camera.y)
       const ouvre = 1 - (1 - Math.min(1, age / 0.25)) ** 3
@@ -15711,14 +15713,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const en = (l: number, c: number): [number, number] => [a.x0 + a.dx * l + nx * c, a.y0 + a.dy * l + ny * c]
       const alerte = age < A.telegraphe && u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
       const vif = alerte ? TOILE[6] : TOILE[4]
-      remplirUnQuadrilatere(p, [en(0, -demi), en(L, -demi), en(L, demi), en(0, demi)], TOILE[3], (0.1 + 0.08 * u) * fin)
+      const l0 = Math.max(0, tete)
+      remplirUnQuadrilatere(p, [en(l0, -demi), en(L, -demi), en(L, demi), en(l0, demi)], TOILE[3], (0.1 + 0.08 * u) * fin)
       const k = (0.5 + 0.5 * u) * fin
-      p.line(...en(0, -demi), ...en(L, -demi), vif, k)
-      p.line(...en(0, demi), ...en(L, demi), vif, k)
+      p.line(...en(l0, -demi), ...en(L, -demi), vif, k)
+      p.line(...en(l0, demi), ...en(L, demi), vif, k)
       // (les chevrons qui filent dans son sens, vite)
       for (let q = 0; q < Math.ceil(L / 60); q++) {
         const l = (q * 60 + m.t * 140) % Math.max(1, L)
-        if (l < 6) continue
+        if (l < 6 + l0) continue
         p.line(...en(l - 6, -demi * 0.55), ...en(l, 0), TOILE[4], 0.4 * fin)
         p.line(...en(l - 6, demi * 0.55), ...en(l, 0), TOILE[4], 0.4 * fin)
       }
@@ -15726,8 +15729,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /**
-   * LES ROCHES D'UNE TEMPÊTE, LANCÉES (voir `rocheDeLAverse`) : la roche du vortex, qui tourne vite, sous une lueur rouge
-   * sourde — elles filent et ne s'arrêtent pour rien.
+   * LES ROCHES D'UNE TEMPÊTE, LANCÉES (voir `rocheDeLAverse`) : la roche du vortex, telle quelle, qui tourne vite — elles
+   * filent et ne s'arrêtent pour rien.
    */
   function dessinerLesRochesDesAverses(p: Peintre): void {
     if ((m.averses ?? []).length === 0) return
@@ -15741,8 +15744,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const sx = q.x + ox
         const sy = q.y + oy
         if (sx < -r.rayon * 4 - 40 || sx > W + r.rayon * 4 + 40 || sy < -r.rayon * 4 - 40 || sy > H + r.rayon * 4 + 40) return
-        // (… SANS TRAÎNÉE — Keko, 29/11 : « la traînée des astéroïdes est moche, ne mets pas de traînée »)
-        p.glow(sx, sy, r.rayon * 2.2, TOILE[3], 0.35)
+        // (… SANS TRAÎNÉE — Keko, 29/11 : « la traînée des astéroïdes est moche, ne mets pas de traînée » ; ni lueur rouge :
+        // « exactement la même teinte que les astéroïdes normaux »)
         poserUneRoche(p, -1, 2_000_000 + a.id * 8 + k, { rayon: r.rayon, graine: r.graine, angle0: r.graine, vitesseAngulaire: 5 }, Math.round(sx), Math.round(sy), [])
       })
   }

@@ -10432,3 +10432,7 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   son point le plus proche si elle ne passe pas dans l'écran, et seulement pendant l'annonce ; la droite part de l'autre
   côté de l'anneau de la tempête (sa largeur et 40 de plus) ; plus de traînée ; le télégraphe s'efface au départ des
   roches. Vérifié en capture.
+- **La même teinte, et le télégraphe mangé par les roches** (Keko : « exactement la même teinte que les astéroïdes
+  normaux, pas besoin de les teinter en rouge ; le télégraphe disparaît trop tôt quand le joueur est loin du départ :
+  qu'il s'éteigne au fur et à mesure de l'avancée des astéroïdes ») : plus de lueur rouge sous les roches ; le télégraphe
+  reste DEVANT la première roche — derrière elle, plus rien — jusqu'à ce qu'elle sorte au bout. Vérifié en capture.
