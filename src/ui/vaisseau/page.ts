@@ -536,6 +536,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const y = monde.vaisseau.y - 90 + Math.floor(i / 4) * 50
         monde.ennemis.push({ id: 2e6 + i, corps: { ...monde.vaisseau, x, y, vx: 0, vy: 0, cap: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, ...(sorte === undefined ? {} : { sorte }) })
       })
+    // (… ET LES MINI-BOSS, sur une rangée à eux, sous le vaisseau, plus espacés — `colosse`, `spectre` dans `&bestiaire=…`)
+    if (parametres.has('bestiaire') && CONF.invasion.active)
+      (['colosse', 'spectre'] as const).filter((so) => !parametres.get('bestiaire') || (parametres.get('bestiaire') ?? '').split(',').includes(so)).forEach((sorte, i) => {
+        monde.ennemis.push({ id: 2e6 + 50 + i, corps: { ...monde.vaisseau, x: monde.vaisseau.x - 45 + i * 90, y: monde.vaisseau.y + 80, vx: 0, vy: 0, cap: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte, grand: true })
+      })
     return monde
   }
   let m = monterLeMonde()
@@ -1114,7 +1119,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (`&paix` : le vaisseau sans aucune arme — pour juger un ennemi sans l'abattre : la larve explosive, son télégraphe)
       if (parametres.has('paix')) conf = { ...conf, armes: [] }
       // (`&bestiaire` : les insectes ne bougent plus — leur ligne est posée avec le monde)
-      if (parametres.has('bestiaire')) conf = { ...conf, ennemi: { ...conf.ennemi, poussee: 0, vitesseMax: 0 } }
+      // (… ET SANS ATTAQUE QUI LES DÉPLACE — la charge, la téléportation : ils restent à leur place)
+      if (parametres.has('bestiaire')) conf = { ...conf, ennemi: { ...conf.ennemi, poussee: 0, vitesseMax: 0 }, invasion: { ...conf.invasion, colosse: { ...conf.invasion.colosse, premier: 1e9, attaques: { ...conf.invasion.colosse.attaques, premiere: 1e9 } }, cuirassier: { ...conf.invasion.cuirassier, attaques: { ...conf.invasion.cuirassier.attaques, premiere: 1e9 } }, spectre: { ...conf.invasion.spectre, attaques: { ...conf.invasion.spectre.attaques, premiere: 1e9 } } } }
       // (`&festin=P` : la nuée part nourrie à P de son maximum — pour voir son nuage grand sans mordre longtemps)
       if (parametres.has('festin')) conf = { ...conf, armes: conf.armes.map((a) => (a.nuee?.festin === undefined ? a : { ...a, nuee: { ...a.nuee, festin: { ...a.nuee.festin, depart: a.nuee.festin.max * Math.max(0, Math.min(1, Number(parametres.get('festin')) || 0)) } } })) }
       // (LA VIE DU VAISSEAU, FOIS `ECHELLE_DE_LA_VIE` — en dernier : tous les points posés plus haut, `&bouclier=N` compris)

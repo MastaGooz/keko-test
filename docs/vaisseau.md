@@ -10662,3 +10662,7 @@ indique la zone de téléportation. »
   précis ; à peu près la même taille que le colosse ») : il n'anticipe plus que la moitié du chemin du vaisseau
   (`attaques.anticipe`) ; la bande se fige plus tôt — le rayon large 0,6 s avant le tir (0,35), la rafale 0,4 (0,25), ses
   rayons suivants visés 0,65 s (0,5) ; taille 3,4 → 4, celle du colosse (son corps, sa zone de contact et son dessin).
+- **Le bestiaire montre les mini-boss** (Keko : « affiche le bestiaire avec tous les ennemis et les mini-boss ») : le
+  colosse et le spectre sur une rangée à eux, sous le vaisseau, à 90 l'un de l'autre (`&bestiaire=colosse,spectre` les
+  choisit) ; dans le bestiaire, leurs attaques — et la charge du broyeur — ne partent jamais, ils restent à leur place.
+  Vérifié en capture : les neuf sortes et les deux mini-boss.
