@@ -16147,7 +16147,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (le souffle part de la sphère de sa tête — `souffle.depuis`)
         const r0 = at.sorte === 'charge' ? 0 : rayonDe(CONF, e) * SA.souffle.depuis
         p.place(W / 2 - camera.x, centreY() - camera.y)
-        dessinerUneBande(p, e.corps.x + Math.cos(e.corps.cap) * r0, e.corps.y + Math.sin(e.corps.cap) * r0, at.dx, at.dy, R.longueur, R.largeur, Math.max(0, Math.min(1, age / prep)), age >= prep - R.verrou)
+        // (… SA CHARGE, LE COULOIR DES CHARGES, FERMÉ AU BOUT — Keko, 30/11 : « le télégraphe de charge du boss n'est pas fermé
+        // au bout ; le même mécanisme que celui des ennemis de mêlée qui chargent »)
+        if (at.sorte === 'charge') dessinerUnCouloirDeCharge(p, e.corps.x, e.corps.y, at.dx, at.dy, R.longueur * (1 - (1 - Math.min(1, age / 0.12)) ** 3), R.largeur / 2, Math.max(0, Math.min(1, age / prep)), age >= prep - R.verrou)
+        else dessinerUneBande(p, e.corps.x + Math.cos(e.corps.cap) * r0, e.corps.y + Math.sin(e.corps.cap) * r0, at.dx, at.dy, R.longueur, R.largeur, Math.max(0, Math.min(1, age / prep)), age >= prep - R.verrou)
         p.place(0, 0)
         continue
       }
@@ -16382,6 +16385,38 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     p.place(0, 0)
   }
+  /**
+   * LE COULOIR D'UNE CHARGE (le colosse, le cuirassier, le Léviathan) : de (x0, y0) dans la direction (dx, dy), long de `L`,
+   * de demi-largeur `demi` — rempli de lui vers le bout (`u`, 0 à 1) derrière un front, des chevrons qui y courent dans son
+   * sens, ses deux bords ET SON BOUT ; figé, ses bords s'épaississent ; dans le dernier quart, il bat en clair.
+   */
+  function dessinerUnCouloirDeCharge(p: Peintre, x0: number, y0: number, dx: number, dy: number, L: number, demi: number, u: number, fige: boolean): void {
+    const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
+    const vif = alerte ? TOILE[6] : TOILE[4]
+    const nx = -dy
+    const ny = dx
+    const en = (l: number, c: number): [number, number] => [x0 + dx * l + nx * c, y0 + dy * l + ny * c]
+    // (le remplissage, de lui vers le bout, et son front)
+    const f = L * u
+    remplirUnQuadrilatere(p, [en(0, -demi), en(f, -demi), en(f, demi), en(0, demi)], TOILE[3], 0.2 + 0.08 * u)
+    p.line(...en(f, -demi), ...en(f, demi), vif, 0.8)
+    // (les chevrons qui courent dans le couloir, dans son sens)
+    for (let q = 0; q < 6; q++) {
+      const l = ((q / 6 + m.t * 0.9) % 1) * f
+      if (l < 4) continue
+      p.line(...en(l - 4, -demi * 0.5), ...en(l, 0), TOILE[4], 0.35)
+      p.line(...en(l - 4, demi * 0.5), ...en(l, 0), TOILE[4], 0.35)
+    }
+    // (les deux bords et le bout)
+    const a = 0.55 + 0.45 * u
+    p.line(...en(0, -demi), ...en(L, -demi), vif, a)
+    p.line(...en(0, demi), ...en(L, demi), vif, a)
+    p.line(...en(L, -demi), ...en(L, demi), vif, a)
+    if (fige) {
+      p.line(...en(0, -demi - 1), ...en(L, -demi - 1), vif, a * 0.6)
+      p.line(...en(0, demi + 1), ...en(L, demi + 1), vif, a * 0.6)
+    }
+  }
   function dessinerLesTelegraphesDuColosse(p: Peintre): void {
     for (const e of m.ennemis) {
       const at = e.attaque
@@ -16396,35 +16431,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ouvre = 1 - (1 - Math.min(1, (m.t - at.depuis) / 0.12)) ** 3
       const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
       const vif = alerte ? TOILE[6] : TOILE[4]
-      if (at.sorte === 'charge') {
-        const L = (at.longueur ?? A.charge.longueur) * ouvre
-        const demi = rayonDe(CONF, e)
-        const nx = -at.dy
-        const ny = at.dx
-        const x0 = e.corps.x
-        const y0 = e.corps.y
-        const en = (l: number, c: number): [number, number] => [x0 + at.dx * l + nx * c, y0 + at.dy * l + ny * c]
-        // (le remplissage, de lui vers le bout, et son front)
-        const f = L * u
-        remplirUnQuadrilatere(p, [en(0, -demi), en(f, -demi), en(f, demi), en(0, demi)], TOILE[3], 0.2 + 0.08 * u)
-        p.line(...en(f, -demi), ...en(f, demi), vif, 0.8)
-        // (les chevrons qui courent dans le couloir, dans son sens)
-        for (let q = 0; q < 6; q++) {
-          const l = ((q / 6 + m.t * 0.9) % 1) * f
-          if (l < 4) continue
-          p.line(...en(l - 4, -demi * 0.5), ...en(l, 0), TOILE[4], 0.35)
-          p.line(...en(l - 4, demi * 0.5), ...en(l, 0), TOILE[4], 0.35)
-        }
-        // (les deux bords et le bout)
-        const a = 0.55 + 0.45 * u
-        p.line(...en(0, -demi), ...en(L, -demi), vif, a)
-        p.line(...en(0, demi), ...en(L, demi), vif, a)
-        p.line(...en(L, -demi), ...en(L, demi), vif, a)
-        if (fige) {
-          p.line(...en(0, -demi - 1), ...en(L, -demi - 1), vif, a * 0.6)
-          p.line(...en(0, demi + 1), ...en(L, demi + 1), vif, a * 0.6)
-        }
-      } else {
+      if (at.sorte === 'charge') dessinerUnCouloirDeCharge(p, e.corps.x, e.corps.y, at.dx, at.dy, (at.longueur ?? A.charge.longueur) * ouvre, rayonDe(CONF, e), u, fige)
+      else {
         const sv = A.salve
         const r0 = rayonDe(CONF, e) + 3
         for (let q = 0; q < sv.n * 2; q++) {
