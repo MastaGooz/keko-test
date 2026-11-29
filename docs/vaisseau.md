@@ -10803,3 +10803,7 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   une couture, et pour un sur trois un éclat de sa sphère cyan qui s'éteint en 1,2 s —, projetées, freinées, qui tournent,
   et rapetissent dans leur dernière demi-seconde (2 à 3,4 s de vie) ; neuf par anneau, deux à chaque explosion de la chaîne
   de la tête, vingt-deux à la grande ; 160 au plus. Leur course est une fonction du temps. Vérifié en capture.
+- **Des morceaux plus petits, biscornus, moins nombreux** (Keko : « trop gros, et trop réguliers dans leur forme ; et en
+  trop grand nombre ») : leur taille de 7 à 32 % du rayon, tirée surtout petite (une puissance 2,2) ; trois à sept sommets
+  à des angles au hasard, des pointes et des creux, étirés ou trapus ; l'éclat de sphère sur les plus grands seulement ;
+  six par anneau, un par explosion de la chaîne de la tête, seize à la grande ; 120 au plus. Vérifié en capture.

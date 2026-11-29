@@ -16228,18 +16228,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function semerDesMorceaux(x: number, y: number, rayon: number, n: number, force: number): void {
     for (let i = 0; i < n; i++) {
       const a = R.range(0, Math.PI * 2)
-      const taille = rayon * R.range(0.3, 0.55) * (0.85 + 0.15 * force)
-      const k = 4 + Math.floor(R.next() * 3)
-      const pts: [number, number][] = []
-      for (let q = 0; q < k; q++) {
-        const b = (q / k) * Math.PI * 2 + R.range(-0.3, 0.3)
-        const l = taille * R.range(0.55, 1.1) * (q % 2 === 0 ? 1 : R.range(0.6, 1))
-        pts.push([Math.cos(b) * l * 1.3, Math.sin(b) * l * 0.8])
-      }
+      // (… PLUS PETITS, ET DE TAILLES TRÈS INÉGALES — Keko, 29/11 : « trop gros, et trop réguliers dans leur forme » : beaucoup
+      // de petits, quelques grands ; des éclats biscornus — des angles au hasard, des pointes et des creux, étirés ou trapus)
+      const taille = rayon * (0.07 + 0.25 * Math.pow(R.next(), 2.2)) * (0.85 + 0.15 * force)
+      const k = 3 + Math.floor(R.next() * 5)
+      const etire = R.range(0.45, 2.2)
+      const angles = Array.from({ length: k }, () => R.range(0, Math.PI * 2)).sort((x, y) => x - y)
+      const pts: [number, number][] = angles.map((b, q) => {
+        const l = taille * (q % 3 === 0 ? R.range(0.9, 1.5) : R.range(0.3, 0.9))
+        return [Math.cos(b) * l * etire, Math.sin(b) * l]
+      })
       const vit = R.range(30, 110) * (0.8 + 0.3 * force)
-      morceauxDuLeviathan.push({ x: x + Math.cos(a) * rayon * 0.3, y: y + Math.sin(a) * rayon * 0.3, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, a: R.range(0, Math.PI * 2), va: R.range(-4, 4), pts, sphere: R.next() < 0.3 ? taille * 0.45 : 0, t0: t, vie: R.range(2, 3.4) })
+      morceauxDuLeviathan.push({ x: x + Math.cos(a) * rayon * 0.3, y: y + Math.sin(a) * rayon * 0.3, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, a: R.range(0, Math.PI * 2), va: R.range(-4, 4), pts, sphere: taille > rayon * 0.15 && R.next() < 0.4 ? taille * 0.45 : 0, t0: t, vie: R.range(2, 3.4) })
     }
-    if (morceauxDuLeviathan.length > 160) morceauxDuLeviathan = morceauxDuLeviathan.slice(-160)
+    if (morceauxDuLeviathan.length > 120) morceauxDuLeviathan = morceauxDuLeviathan.slice(-120)
   }
   function dessinerLesMorceauxDuLeviathan(p: Peintre): void {
     morceauxDuLeviathan = morceauxDuLeviathan.filter((o) => t - o.t0 < o.vie)
@@ -16321,7 +16323,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const u = age / 1.6
         const a = R.range(0, Math.PI * 2)
         const d = R.range(0.2, 1.1) * f.rayon
-        exploserUnSegment(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, f.rayon * (0.35 + 0.35 * u), 0.6 + 0.6 * u, 2)
+        exploserUnSegment(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, f.rayon * (0.35 + 0.35 * u), 0.6 + 0.6 * u, 1)
         f.prochaine = t + 0.18 - 0.1 * u
       }
       return
@@ -16329,7 +16331,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (la grande : tout blanc, l'onde, le cratère, une pluie d'acier)
     f.fini = true
     exploserUnSegment(f.x, f.y, f.rayon * 1.4, 3, 0)
-    semerDesMorceaux(f.x, f.y, f.rayon * 1.3, 22, 2)
+    semerDesMorceaux(f.x, f.y, f.rayon * 1.3, 16, 2)
     flashs.push({ x: f.x, y: f.y, t0: t, r: f.rayon * 3, c: [N.WHITE, N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4]] })
     secousse = Math.max(secousse, 2)
   }
@@ -21626,7 +21628,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // animation finale de destruction de la tête » : l'obus, des éclats d'acier rouille, une gerbe ; LA TÊTE, une
           // chaîne d'explosions qui court sur elle et grossit, puis la grande — voir `menerLaFinDuLeviathan`)
           if (ev.tete) finDuLeviathan = { x: ev.x, y: ev.y, rayon: ev.rayon, cap: ev.cap, t0: t, prochaine: t, fini: false }
-          else exploserUnSegment(ev.x, ev.y, ev.rayon, 1, 9)
+          else exploserUnSegment(ev.x, ev.y, ev.rayon, 1, 6)
           break
         }
         case 'impactDuSilo': {
