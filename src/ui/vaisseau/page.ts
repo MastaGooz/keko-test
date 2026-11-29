@@ -1710,32 +1710,49 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const pr = m.progression ?? { temps: 0, prochain: 0, reussis: 0, resultats: [], enCours: null }
     p.place(0, 0)
     const y = paysage ? (interfaceEnBande() ? 4 : 13) + 3 : hautDuHud() - RANG_DE_L_EXPERIENCE + 27
-    const L = Math.min(150, W - 40)
-    const x0 = Math.round(W / 2 - L / 2)
     const u = Math.min(1, pr.temps / P.duree)
-    p.rect(x0 - 1, y - 1, L + 2, 4, MATIERES.encre.contour)
-    p.rect(x0, y, L, 2, COQUE[1])
-    p.rect(x0, y, Math.round(L * u), 2, OR_DES_OBJECTIFS[2])
+    // (… DEBOUT, LE LONG DU BORD GAUCHE, EN PORTRAIT — Keko, 29/11 : « les indicateurs de position — celui du mini-boss, d'un
+    // événement en cours — passent par-dessus la barre de progression ; placer la barre en bas à gauche sous l'XP, en mode
+    // vertical, pour ne gêner ni la visibilité ni les autres éléments » : elle descend le long du bord gauche, de sous
+    // l'expérience ; le cadre des flèches du bord s'en écarte, voir `cadreDuBord`. Couché, elle reste en travers, en haut)
+    const debout = !paysage
+    const L = debout ? LONGUEUR_DE_LA_PROGRESSION_DEBOUT : Math.min(150, W - 40)
+    const x0 = debout ? 7 : Math.round(W / 2 - L / 2)
+    const y0 = debout ? y + 8 : y
+    // (le point de la barre à la part `e` : sur son axe)
+    const ou_ = (e: number): [number, number] => (debout ? [x0, y0 + Math.round(L * e)] : [x0 + Math.round(L * e), y + 1])
+    if (debout) {
+      p.rect(x0 - 2, y0 - 1, 4, L + 2, MATIERES.encre.contour)
+      p.rect(x0 - 1, y0, 2, L, COQUE[1])
+      p.rect(x0 - 1, y0, 2, Math.round(L * u), OR_DES_OBJECTIFS[2])
+    } else {
+      p.rect(x0 - 1, y - 1, L + 2, 4, MATIERES.encre.contour)
+      p.rect(x0, y, L, 2, COQUE[1])
+      p.rect(x0, y, Math.round(L * u), 2, OR_DES_OBJECTIFS[2])
+    }
     const bat = Math.sin(t * 8) > 0
     // (… UN SYMBOLE PAR SORTE D'ÉVÉNEMENT — Keko, 29/11 : « des symboles mieux que tes petits plus, pas assez visibles ni
     // jolis ; un symbole propre au type d'événement, comme la tête de mort du boss ; un point d'interrogation, et quand on
     // arrive à l'événement, boum, le symbole est révélé » : à venir, « ? » ; atteint, sa cible (la purge) ou son bouclier
     // (la défense), qui frappe en grossissant, d'or qui bat en cours, vert réussi, rouge raté)
     P.etapes.forEach((e, i) => {
-      const cx = x0 + Math.round(L * e)
+      const [cx, cy] = ou_(e)
       const res = pr.resultats[i]
       const enCours = pr.enCours?.rang === i
       if (res === undefined && !enCours) {
-        dessinerUneIcone(p, cx, y + 1, SYMBOLE_INCONNU, { '#': COQUE[4] }, 1)
+        // (… DANS UN PETIT LOSANGE — Keko, 29/11 : « un petit losange derrière le point d'interrogation, pour faire conteneur »)
+        dessinerUneIcone(p, cx, cy, LOSANGE, { '#': COQUE[1] }, 1)
+        dessinerUneIcone(p, cx, cy, SYMBOLE_INCONNU, { '#': COQUE[5] }, 1)
         return
       }
       const c = res === 'reussi' ? N.hex('#4ae07a') : res === 'rate' ? TOILE[4] : bat ? OR_DES_OBJECTIFS[4] : OR_DES_OBJECTIFS[3]
       // (révélé : il frappe — deux fois plus grand, puis à sa taille, en un quart de seconde ; un éclat)
       const depuis = enCours && pr.enCours !== null ? m.t - pr.enCours.debut : 9
-      if (depuis < 0.25) p.glow(cx, y + 1, 12, OR_DES_OBJECTIFS[3], 0.7 * (1 - depuis / 0.25))
-      dessinerUneIcone(p, cx, y + 1, i % 2 === 0 ? SYMBOLE_PURGE : SYMBOLE_DEFENSE, { '#': c, o: OR_DES_OBJECTIFS[0] }, depuis < 0.12 ? 2 : 1)
+      if (depuis < 0.25) p.glow(cx, cy, 12, OR_DES_OBJECTIFS[3], 0.7 * (1 - depuis / 0.25))
+      dessinerUneIcone(p, cx, cy, i % 2 === 0 ? SYMBOLE_PURGE : SYMBOLE_DEFENSE, { '#': c, o: OR_DES_OBJECTIFS[0] }, depuis < 0.12 ? 2 : 1)
     })
-    dessinerUneIcone(p, x0 + L + 6, y + 1, TETE_DE_MORT, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
+    const [tx, ty] = debout ? [x0, y0 + L + 6] : [x0 + L + 6, y + 1]
+    dessinerUneIcone(p, tx, ty, TETE_DE_MORT, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
     const en = pr.enCours
     if (en === null) return
     const reste = en.sorte === 'boss' ? null : Math.max(0, Math.ceil(en.fin - m.t))
@@ -15954,11 +15971,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (!plein(i, j) && (plein(i - 1, j) || plein(i + 1, j) || plein(i, j - 1) || plein(i, j + 1))) p.rect(x0 + i * e, y0 + j * e, e, e, MATIERES.encre.contour)
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (plein(i, j)) p.rect(x0 + i * e, y0 + j * e, e, e, couleurs[motif[j][i]])
   }
+  /** La longueur de la barre de la partie, debout (en pixels de l'interface). */
+  const LONGUEUR_DE_LA_PROGRESSION_DEBOUT = 120
+  /** Le bleu des panneaux solaires du relais (voir `dessinerLEvenementAuSol`). */
+  const PANNEAU_SOLAIRE = ['#0e2244', '#2a5aa8', '#a8d4ff'].map((c) => N.hex(c))
+  /** UN LOSANGE, le conteneur du « ? » sur la barre de la partie. */
+  const LOSANGE = ['....#....', '...###...', '..#####..', '.#######.', '#########', '.#######.', '..#####..', '...###...', '....#....']
   /** Les symboles des événements de la partie (voir `dessinerLaProgression`) : à venir, la purge (une cible), la défense (un bouclier). */
   const SYMBOLE_INCONNU = ['.###.', '#...#', '...#.', '..#..', '.....', '..#..']
   const SYMBOLE_PURGE = ['..###..', '.#...#.', '#..#..#', '#.###.#', '#..#..#', '.#...#.', '..###..']
   const SYMBOLE_DEFENSE = ['#######', '#ooooo#', '#ooooo#', '#ooooo#', '.#ooo#.', '..#o#..', '...#...']
   const TETE_DE_MORT = ['.#####.', '#######', '#oo#oo#', '#oo#oo#', '###o###', '.#####.', '.#.#.#.']
+  const PANNEAU_DES_AVERSES = parametres.has('panneau')
   const PANNEAU = ['....r....', '...rrr...', '...rwr...', '..rrwrr..', '..rrwrr..', '.rrrrrrr.', '.rrrwrrr.', 'rrrrrrrrr']
   /**
    * LES MARQUEURS DU BORD (Keko, 29/11) : LE GRAND — mini-boss, boss — hors de l'écran, une flèche rouge vers lui et sa
@@ -15988,7 +16012,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // télégraphe que le joueur voit » : la droite, coupée par le cadre du bord, y entre — un peu en deçà ; si elle ne passe
     // pas dans l'écran, au bord vers son point le plus proche. Seulement pendant l'annonce : les roches passées, il part)
     const { cote, haut, bas } = cadreDuBord()
-    for (const av of m.averses ?? []) {
+    // (… RETIRÉ — Keko, 29/11 : « enlever le petit point d'exclamation dans le panneau triangulaire : on a déjà toutes les
+    // informations visuellement sur la trajectoire des astéroïdes » ; le panneau entier, un triangle vide n'aurait plus de
+    // sens ; `&panneau` le rend)
+    for (const av of PANNEAU_DES_AVERSES ? m.averses ?? [] : []) {
       if (m.t - av.nee >= A.telegraphe) continue
       const sx = (av.x0 - camera.x) / champApplique
       const sy = (av.y0 - camera.y) / champApplique
@@ -16097,11 +16124,32 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const part = Math.max(0, en.pv / en.pvMax)
       const R = CONF.invasion.progression.defense.rayon
       const bat = 0.5 + 0.5 * Math.sin(m.t * 5)
-      p.glow(en.x, en.y, R * 2.5, O[2], 0.25 + 0.2 * bat)
-      p.circle(en.x, en.y, R + 1, METAL_DE_LA_TRAME[0])
-      p.circle(en.x, en.y, R, COQUE[3])
-      p.circle(en.x - 1, en.y - 1, R * 0.6, COQUE[5])
-      p.circle(en.x, en.y, 2.5, bat > 0.5 ? O[4] : O[3])
+      // (… UN PETIT SATELLITE — Keko, 29/11 : « le relais est moche ; qu'il ressemble à un relais, un petit satellite » : deux
+      // panneaux solaires bleus quadrillés de part et d'autre d'un corps d'acier, une parabole et son antenne, un voyant d'or
+      // qui bat ; il tourne lentement sur lui-même)
+      const a = m.t * 0.5
+      const ux = Math.cos(a)
+      const uy = Math.sin(a)
+      const pt = (l: number, w: number): [number, number] => [en.x + ux * l - uy * w, en.y + uy * l + ux * w]
+      p.glow(en.x, en.y, R * 2.5, O[2], 0.2 + 0.15 * bat)
+      for (const sg of [-1, 1]) {
+        // (le bras, puis le panneau : son cadre, son bleu, ses cellules)
+        p.line(...pt(sg * 4, 0), ...pt(sg * 6, 0), COQUE[4])
+        p.poly([pt(sg * 6, -3.5), pt(sg * 15, -3.5), pt(sg * 15, 3.5), pt(sg * 6, 3.5)], METAL_DE_LA_TRAME[0])
+        p.poly([pt(sg * 6.6, -2.8), pt(sg * 14.4, -2.8), pt(sg * 14.4, 2.8), pt(sg * 6.6, 2.8)], PANNEAU_SOLAIRE[1])
+        for (const l of [9.2, 11.8]) p.line(...pt(sg * l, -2.8), ...pt(sg * l, 2.8), PANNEAU_SOLAIRE[0])
+        p.line(...pt(sg * 6.6, 0), ...pt(sg * 14.4, 0), PANNEAU_SOLAIRE[0])
+        p.px(Math.round(pt(sg * 8, -1.6)[0]), Math.round(pt(sg * 8, -1.6)[1]), PANNEAU_SOLAIRE[2])
+      }
+      // (le corps, un pavé d'acier ; la parabole devant lui, son antenne ; le voyant)
+      p.poly([pt(-4, -4), pt(4, -4), pt(4, 4), pt(-4, 4)], METAL_DE_LA_TRAME[0])
+      p.poly([pt(-3.2, -3.2), pt(3.2, -3.2), pt(3.2, 3.2), pt(-3.2, 3.2)], COQUE[3])
+      p.poly([pt(-3.2, -3.2), pt(3.2, -3.2), pt(3.2, -0.6), pt(-3.2, -0.6)], COQUE[4])
+      const [dx_, dy_] = pt(0, -6)
+      p.circle(dx_, dy_, 2.8, METAL_DE_LA_TRAME[0])
+      p.circle(dx_, dy_, 2.1, COQUE[5])
+      p.line(dx_, dy_, ...pt(0, -9.5), COQUE[4])
+      p.circle(en.x, en.y, 1.3, bat > 0.5 ? O[4] : O[3])
       // (son anneau de vie : d'or, qui rougit sous le quart)
       const n = Math.round(40 * part)
       for (let q = 0; q < n; q++) {
@@ -18586,6 +18634,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (dans la vue : sous l'interface du haut ou le bandeau, au-dessus du bandeau du bas)
     const haut = centreYDuMonde() - (interfaceEnBande() ? bandeHaut() : Math.max(bandeHaut(), basDuHud())) - 9
     const bas = H - bandeBas() - centreYDuMonde() - marge
+    // (… EN PORTRAIT, LOIN DE LA BARRE DE LA PARTIE, debout le long du bord gauche, et de la ligne de son événement en haut
+    // — Keko, 29/11 : les flèches passaient par-dessus)
+    if (VORTEX && !paysage && CONF.invasion.progression.active) return { cote: cote - 12, haut: haut - 14, bas }
     return { cote, haut, bas }
   }
   /**

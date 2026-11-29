@@ -638,8 +638,12 @@ export const VAISSEAU = {
      * (`Monde.progression.reussis`, voir `proposer`). *Chiffres de moi.*
      */
     progression: { active: true as boolean, duree: 900, etapes: [0.2, 0.4, 0.6, 0.8],
-      zone: { rayon: 75, distance: 120, tues: 18, tuesEnPlus: 6, duree: 45 },
-      defense: { pv: 24, rayon: 9, distance: 90, cadence: 0.8, naissance: 240, cornus: 0.3, duree: 40 } },
+      // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
+      // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
+      // → 12 abattus (+6 → +4 par rang), 45 → 60 s ; le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 %
+      // de cornus, tenir 40 → 30 s)
+      zone: { rayon: 120, distance: 140, tues: 12, tuesEnPlus: 4, duree: 60 },
+      defense: { pv: 40, rayon: 9, distance: 90, cadence: 1.5, naissance: 250, cornus: 0.15, duree: 30 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;

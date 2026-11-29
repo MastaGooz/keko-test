@@ -10729,3 +10729,21 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
     réussi, rouge raté ; la tête de mort au bout ;
   - le symbole de l'événement à côté de la flèche d'or qui montre sa zone ou son relais.
   Vérifié (`jeu.verif.ts`, la défense part à 41 s de vol pour 40 de barre : la purge a duré une seconde) et en capture.
+- **Plus facile, un satellite, un losange ; plus de panneau aux tempêtes** (Keko : « un petit losange derrière le point
+  d'interrogation, pour faire conteneur ; les objectifs sont beaucoup trop difficiles — la zone beaucoup trop petite, le
+  relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer ; le relais est moche, qu'il ressemble
+  à un relais, un petit satellite ; et enlever le petit point d'exclamation du panneau triangulaire des astéroïdes, on a
+  déjà toutes les informations sur leur trajectoire ») :
+  - la purge : sa zone 75 → 120 de rayon, à 140 du vaisseau, 18 → 12 abattus (+6 → +4 par rang), 45 → 60 s ;
+  - la défense : le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 % de cornus, tenir 40 → 30 s ;
+  - le relais devient UN PETIT SATELLITE : deux panneaux solaires bleus quadrillés, un corps d'acier, une parabole et son
+    antenne, un voyant d'or, qui tourne lentement (`PANNEAU_SOLAIRE`) ;
+  - le « ? » dans un petit losange (`LOSANGE`) ;
+  - le panneau d'alerte des tempêtes RETIRÉ en entier (un triangle vide n'aurait plus de sens) ; `&panneau` le rend.
+- **Debout, le long du bord gauche** (Keko : « les indicateurs de position — celui du mini-boss, d'un événement en cours —
+  passent par-dessus la barre de progression ; la placer en bas à gauche sous l'XP, en mode vertical, pour ne gêner ni la
+  visibilité ni les autres éléments ») : en portrait, la barre de la partie descend le long du bord gauche, de sous
+  l'expérience (120 de long, `LONGUEUR_DE_LA_PROGRESSION_DEBOUT`), ses symboles dessus, la tête de mort au pied ; la ligne
+  de l'événement reste en haut au milieu, la barre du grand dessous. LE CADRE DES FLÈCHES DU BORD S'EN ÉCARTE (`cadreDuBord`
+  : 12 de moins sur les côtés, 14 de moins en haut). Couchée, elle reste en travers, en haut. Vérifié en capture, le
+  colosse présent.
