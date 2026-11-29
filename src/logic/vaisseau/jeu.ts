@@ -381,7 +381,10 @@ export const VAISSEAU = {
      * secondes et vaut `degats` morsures d'insecte. Le projectile traverse les insectes (les tirs ennemis ne touchent que le
      * vaisseau). Figé, sa visée attend. *Chiffres de moi.*
      */
-    cracheur: { vie: 1.5, taille: 1.3, vitesse: 34 / 40, morsure: 1, butin: 4, debut: 45, montee: 240, part: 0.07, tir: { portee: 95, garde: 60, cadence: 2.4, charge: 0.45, vitesse: 105, vie: 2.2, degats: 2, eventail: { n: 1, ecart: 0 } } },
+    // (PLUS GRANDS — Keko, 29/11 : « le petit tireur prend la taille du plus gros, et celui qui tire trois boules devient
+    // plus gros encore ; c'est un tireur, il est dangereux, il doit être plus visible » : 1,3 → 1,9, la taille à l'écran
+    // qu'avait le lourd ; le lourd 2 → 2,7)
+    cracheur: { vie: 1.5, taille: 1.9, vitesse: 34 / 40, morsure: 1, butin: 4, debut: 45, montee: 240, part: 0.07, tir: { portee: 95, garde: 60, cadence: 2.4, charge: 0.45, vitesse: 105, vie: 2.2, degats: 2, eventail: { n: 1, ecart: 0 } } },
     /**
      * LE CRACHEUR LOURD (Keko, 28/11 : « un nouveau type d'ennemi qui tire 3 projectiles en éventail ; la version plus grosse
      * du tireur numéro 1 ») : les champs du cracheur ; `eventail` : `n` crachats à la fois, écartés de `ecart` radians l'un
@@ -421,7 +424,7 @@ export const VAISSEAU = {
       // les astéroïdes sur sa course » : en course, il ne s'écarte de personne — ce sont eux qui s'écartent
       // (`ecarterLesInsectes`) —, et une roche qu'il touche éclate.)
       salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
-    cracheurLourd: { vie: 6, taille: 2, vitesse: 28 / 40, morsure: 2, butin: 12, debut: 120, montee: 300, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.2, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
+    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, debut: 120, montee: 300, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.2, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
      * lootent des ensembles un peu plus variés » — « 1 / 3 / 10 », « chaque ennemi a son butin propre ») : leurs valeurs

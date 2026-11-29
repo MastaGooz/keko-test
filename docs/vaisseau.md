@@ -10218,3 +10218,7 @@ et go. » La règle déjà posée : centrés sur une sphère qui devient rouge q
   `METAL_DES_TIREURS`, le même acier, le rouge rapproché du bleu de 35 % et un peu moins de vert ; posé au début de chaque
   dessin (`metalDuDessin`) pour ceux qui ont une sphère. La mêlée et le Noyau gardent le gris bleuté.
   Renforcée (Keko : « encore un petit peu ») : le rouge rapproché du bleu de 55 %, le vert à 88 %, le bleu à 105 %.
+- **Les tireurs plus grands** (Keko, 29/11 : « le petit tireur prend la taille du plus gros, et celui qui tire trois
+  boules devient plus gros encore ; c'est un tireur, il est dangereux, il doit être plus visible ») : la Vigie 1,3 → 1,9
+  (à l'écran, la coque du Bastion d'avant : environ 11,5 pixels de rayon), le Bastion 2 → 2,7 (environ 15,5). La taille
+  fait aussi leur corps : ils se touchent plus facilement.
