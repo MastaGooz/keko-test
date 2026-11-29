@@ -10544,7 +10544,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (LES TIREURS DE LA TRAME — Keko, 28/11 : « propose-moi quelque chose pour ceux qui tirent ; les mêmes tons, les mêmes
     // couleurs » ; la règle déjà posée : « centrés sur une sphère qui devient rouge quand ils tirent ». LA VIGIE, le cracheur :
@@ -10603,7 +10603,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // il attaque à distance, le colosse charge et il est dangereux au corps à corps ; leur sphère de la même taille ; le
     // corps du colosse un peu plus gros, celui du spectre un peu moins » : MESURÉ, leurs sphères 7,6 et 12,5 pixels de rayon ;
     // les deux à 10 ; le colosse `vue` 1,12 → 1,3 (60 × 90), le spectre 1,64 → 1,4 (61 × 47))
-    colosse: { vue: 1.3, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.92] },
+    // (… SES JOINTS EN CHEVRONS — Keko, 29/11 : « sur les ailes du colosse, les traits sont dans l'axe des ailes ; changer
+    // les rainures pour casser un peu et les mettre en avant » : ils AVANCENT de 0,55 par unité d'écart à l'axe — en travers
+    // de l'aile en flèche, ils filent vers l'avant ; dans l'autre sens, ils sortaient des ailes — `chevrons`)
+    colosse: { vue: 1.3, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, chevrons: -0.55, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.92] },
     cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'scies', nez: 3 },
   }
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
@@ -10807,7 +10810,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (ar > 0 && Math.abs(w) < ar) {
         // (la face du milieu : à peine bombée, penchée vers l'avant ou l'arrière ; ses joints restent creusés)
         for (const jt of f.joints) {
-          const dj = (u - jt) * S
+          const dj = (u - jt + (f.chevrons ?? 0) * Math.abs(w)) * S
           if (Math.abs(dj) < 0.5) return metalDuDessin[1]
           if (dj < -0.5 && dj > -1.4) return metalDuDessin[5]
         }
@@ -10819,7 +10822,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (Math.abs(u - f.pli) * S < 0.6) return metalDuDessin[eclaire(1, 0, 0) > 0 ? 6 : 2]
       // LES JOINTS DE PLAQUES, creusés : un trait sombre, une lèvre claire juste derrière
       for (const jt of f.joints) {
-        const dj = (u - jt) * S
+        const dj = (u - jt + (f.chevrons ?? 0) * Math.abs(w)) * S
         if (Math.abs(dj) < 0.5) return metalDuDessin[1]
         if (dj < -0.5 && dj > -1.4) return metalDuDessin[5]
       }

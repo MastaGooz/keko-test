@@ -10684,3 +10684,7 @@ gros que le colosse, les deux à peu près à la même taille entre les deux ».
   10 ; le colosse `vue` 1,12 → 1,3 (60 × 90), le spectre 1,64 → 1,4 (61 × 47) ; L'ACIER DES MINI-BOSS (`METAL_DES_GRANDS`)
   : rouille — les tons de l'acier tirés vers un rouge sombre (le bleu passé au rouge, un peu moins de vert), à 80 %, loin du
   rouge vif des télégraphes. Vérifié en capture.
+- **Les rainures des ailes du colosse en biais** (Keko : « sur les ailes du colosse, les traits sont dans l'axe des ailes ;
+  changer les rainures pour casser un peu et les mettre en avant ») : ses joints de plaques avancent de 0,55 par unité
+  d'écart à l'axe (`FormeDeTraqueur.chevrons`, -0,55) — en travers de ses ailes en flèche, ils filent vers l'avant ; dans
+  l'autre sens (essayé, 0,5), ils sortaient des ailes, nues. Vérifié en capture.
