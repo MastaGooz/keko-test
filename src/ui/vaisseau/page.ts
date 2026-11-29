@@ -16472,6 +16472,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   let souffles: { x: number; y: number; dx: number; dy: number; L: number; t0: number; largeur: number }[] = []
   const DUREE_DU_SOUFFLE = CONF.invasion.serpent.attaques.souffle.tenue
+  /**
+   * D'OÙ SONNE LE LÉVIATHAN (Keko, 29/11 : « les sons sont trop faibles ») : MESURÉ, le volume tombe avec le carré de la
+   * distance et s'éteint à 320 — sa tête, d'ordinaire à 150 du vaisseau, ne rendait plus qu'un quart du son, ses anneaux
+   * lointains presque rien. Un boss immense porte : ses sons gardent leur côté (le panoramique), à une distance ramenée au
+   * dixième (au moins les trois quarts du volume).
+   */
+  const depuisLeBoss = (x: number): { dx: number; dy: number } => ({ dx: Math.max(-160, Math.min(160, (x - v.x) * 0.6)) * 0.25, dy: 0 })
   /** Les ondes à la naissance des boules de la salve du Léviathan (0,3 s). */
   let ondesDeTir: { x: number; y: number; t0: number }[] = []
   function dessinerLesOndesDeTir(p: Peintre): void {
@@ -21374,7 +21381,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           {
             const petit = m.ennemis.find((e) => e.id === ev.id)?.sorte === 'cuirassier'
             // (… LE LÉVIATHAN CRIE — Keko, 29/11 : une machine qui grince, un grondement dessous)
-            if (m.ennemis.find((e) => e.id === ev.id)?.sorte === 'serpent') jouer('criDuLeviathan', { dx: ev.x - v.x, dy: ev.y - v.y })
+            if (m.ennemis.find((e) => e.id === ev.id)?.sorte === 'serpent') jouer('criDuLeviathan', depuisLeBoss(ev.x))
             jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
             secouer(petit ? 0.8 : 1.5)
             for (let i = 0; i < (petit ? 6 : 10); i++) {
@@ -21419,7 +21426,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LE SOUFFLE DU LÉVIATHAN a son dessin à lui — voir `dessinerLesSouffles`)
           if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'serpent')) {
             souffles.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t, largeur: ev.largeur ?? 40 })
-            jouer('souffleDuLeviathan', { dx: ev.x - v.x, dy: ev.y - v.y })
+            jouer('souffleDuLeviathan', depuisLeBoss(ev.x))
             secouer(1.2)
             break
           }
@@ -21442,7 +21449,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (UN ANNEAU DU LÉVIATHAN TIRE — Keko, 29/11 : « une petite animation à la naissance de chaque projectile, comme une
           // petite onde, et un petit bruit de tir énergétique » : une onde rouge qui s'ouvre, un éclair, trois étincelles
           // vers l'avant)
-          jouer('tirDuLeviathan', { dx: ev.x - v.x, dy: ev.y - v.y })
+          jouer('tirDuLeviathan', depuisLeBoss(ev.x))
           ondesDeTir.push({ x: ev.x, y: ev.y, t0: t })
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 7, c: [N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4], ROUGE_PLASMA[3]] })
           for (let i = 0; i < 3; i++) etincelles.ajouter('etincelle', ev.x, ev.y, ev.dx * R.range(60, 120) + R.range(-25, 25), ev.dy * R.range(60, 120) + R.range(-25, 25), R.range(0.12, 0.25), i === 0 ? N.WHITE : ROUGE_PLASMA[4], 1, 2)

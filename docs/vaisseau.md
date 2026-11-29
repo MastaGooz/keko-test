@@ -10843,3 +10843,14 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   - chaque boule naît dans UNE ONDE rouge qui s'ouvre à la taille de l'anneau (`ondesDeTir`, 0,3 s), un éclair, trois
     étincelles vers l'avant (l'événement `serpentTire`, à chaque tir).
   Mesurés hors navigateur (crête, aucun NaN) ; l'onde vérifiée en capture ; les sons restent à juger à l'oreille.
+- **Des sons plus forts, plus graves, plus profonds** (Keko : « trop faibles, trop aigus, pas de profondeur, ça manque de
+  puissance, trop superficiel ») :
+  - LA CAUSE DU « TROP FAIBLE » : le volume tombe avec le carré de la distance, muet à 320 — la tête du Léviathan,
+    d'ordinaire à 150, ne rendait qu'un quart du son, ses anneaux lointains presque rien. Ses sons portent désormais
+    (`depuisLeBoss` : le panoramique gardé, la distance ramenée — au moins les trois quarts du volume) ;
+  - refaits, LE GRAVE D'ABORD : le cri, un rugissement saturé à deux étages (55 et 82 Hz) sous un coup d'impact et une
+    masse de souffle qui gronde, les grincements descendus (380 et 560 Hz) et en retrait ; le souffle, un impact puis un
+    bourdon d'énergie sur trois étages (41, 62, 92 Hz) qui battent, le souffle grave dessous ; le tir, un « voum » qui tombe
+    de 420 à 110 Hz sur un coup à 45 Hz ; des salles plus grandes ;
+  - MESURÉS hors navigateur : le cri et le souffle ont 2,4 fois l'énergie de l'explosion d'obus (RMS 0,099 et 0,092 contre
+    0,041), et 78 à 87 % de leur énergie sous 250 Hz ; le tir, celle du gros laser.

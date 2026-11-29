@@ -735,49 +735,55 @@ const RECETTES = {
     },
   },
   /**
-   * LE LÉVIATHAN CHARGE (Keko, 29/11 : « quand il charge, il faudrait que le ver crie ; un cri qui rappelle une machine qui
-   * grince, mais avec un son grave derrière ») : DEUX GRINCEMENTS de métal qui tombent ensemble, à une quinte et demie, qui
-   * tremblent et accrochent ; dessous, UN GRONDEMENT très grave et saturé qui descend, et le souffle de la tôle qui frotte ;
-   * une grande salle.
+   * LE LÉVIATHAN CHARGE (Keko, 29/11 : « que le ver crie ; un cri qui rappelle une machine qui grince, avec un son grave
+   * derrière » ; puis « trop faibles, trop aigus, pas de profondeur, ça manque de puissance, trop superficiel ») : LE GRAVE
+   * D'ABORD — un rugissement saturé à deux étages (55 puis 82 Hz) qui tombe d'une quarte, une masse de souffle grave qui
+   * gronde et roule ; DANS LE MÉDIUM, deux grincements de métal plus bas (380 et 560 Hz qui tombent d'une octave), qui
+   * accrochent ; un coup d'impact à l'attaque ; une grande salle, longue.
    */
   criDuLeviathan: {
-    duree: 1.8, niveau: 0.32, salle: [0.55, 0.2], variantes: 2,
+    duree: 2.2, niveau: 0.75, salle: [0.75, 0.3], variantes: 2,
     faire: (m, h) => {
-      grincement(m, h, 0, 0.75, -0.2, { f: 760 + 60 * h.next(), vers: 430, a: 0.06, d: 1.25, tremble: 0.05 })
-      grincement(m, h, 0.04, 0.5, 0.2, { f: 1150 + 80 * h.next(), vers: 640, a: 0.08, d: 1.1, tremble: 0.07 })
-      note(m, 0, 1, 0, { f: 58, glisse: { vers: 38, en: 0.9 }, a: 0.05, d: 1.3, battement: 22, partiels: CORPS, sature: 3 })
-      souffle(m, h, 0.02, 0.4, 0, { f: 2200, glisse: { vers: 700, en: 0.8 }, q: 2.2, bande: true, a: 0.05, d: 1.1, large: true })
-      souffle(m, h, 0, 0.5, 0, { f: 260, glisse: { vers: 120, en: 0.8 }, q: 0.9, bande: true, a: 0.04, d: 1.2 })
+      note(m, 0, 1, 0, { f: 140, glisse: { vers: 38, en: 0.12 }, a: 0.001, d: 0.35, partiels: CORPS, sature: 2.6 })
+      note(m, 0.02, 1, 0, { f: 55, glisse: { vers: 41, en: 1.1 }, a: 0.08, d: 1.6, battement: 25, partiels: [[1, 1, 1], [2, 0.8, 0.9], [3, 0.6, 0.8], [4, 0.4, 0.7], [5, 0.25, 0.6]], sature: 3.5 })
+      note(m, 0.04, 0.8, 0, { f: 82, glisse: { vers: 61, en: 1.1 }, a: 0.1, d: 1.4, battement: 15, partiels: [[1, 1, 1], [2, 0.6, 0.8], [3, 0.4, 0.7]], sature: 3 })
+      souffle(m, h, 0, 0.9, 0, { f: 320, glisse: { vers: 90, en: 1 }, q: 0.7, a: 0.03, d: 1.5, large: true })
+      grincement(m, h, 0.06, 0.45, -0.25, { f: 380 + 30 * h.next(), vers: 200, a: 0.1, d: 1.3, tremble: 0.06 })
+      grincement(m, h, 0.1, 0.32, 0.25, { f: 560 + 40 * h.next(), vers: 290, a: 0.12, d: 1.15, tremble: 0.08 })
+      souffle(m, h, 0.05, 0.25, 0, { f: 1200, glisse: { vers: 400, en: 0.9 }, q: 2, bande: true, a: 0.06, d: 1, large: true })
     },
   },
   /**
-   * LE SOUFFLE DU LÉVIATHAN (Keko, 29/11 : « un gros bruit sourd d'énergie de laser ») : un coup sourd à l'ouverture, puis
-   * UN BOURDON TRÈS GRAVE ET SATURÉ qui tient le temps du rayon, épaissi d'une jumelle qui bat (l'énergie qui vibre), une
-   * quinte au-dessus pour qu'un téléphone l'entende, le crépitement du plasma, un souffle large qui descend ; une grande salle.
+   * LE SOUFFLE DU LÉVIATHAN (Keko, 29/11 : « un gros bruit sourd d'énergie de laser » ; puis « plus de puissance, de
+   * profondeur ») : UN IMPACT à l'ouverture (un coup qui tombe de 160 à 35 Hz, saturé), puis LE BOURDON d'énergie sur trois
+   * étages — 41, 62 et 92 Hz, saturés, chacun sa jumelle qui bat (l'énergie qui vibre) — le temps du rayon, une masse de
+   * souffle grave qui roule dessous, un crépitement de plasma discret ; une grande salle.
    */
   souffleDuLeviathan: {
-    duree: 1.5, niveau: 0.34, salle: [0.5, 0.18], variantes: 2,
+    duree: 1.9, niveau: 0.8, salle: [0.7, 0.28], variantes: 2,
     faire: (m, h) => {
-      const f = 46 + 4 * h.next()
-      note(m, 0, 0.9, 0, { f: 160, glisse: { vers: 42, en: 0.08 }, a: 0.002, d: 0.22, partiels: CORPS, sature: 2.5 })
-      note(m, 0.01, 1, 0, { f, glisse: { vers: f * 0.85, en: 0.9 }, a: 0.02, d: 1.05, battement: 30, partiels: [[1, 1, 1], [2, 0.6, 0.9], [3, 0.45, 0.8], [4, 0.3, 0.7], [5, 0.2, 0.6]], sature: 3.2 })
-      note(m, 0.01, 0.4, 0, { f: f * 3, glisse: { vers: f * 2.55, en: 0.9 }, a: 0.02, d: 0.9, battement: 12, partiels: [[1, 1, 1], [2, 0.3, 0.7]], sature: 1.6 })
-      souffle(m, h, 0.01, 0.35, 0, { f: 3400, q: 3, bande: true, a: 0.02, d: 0.8, large: true })
-      souffle(m, h, 0, 0.6, 0, { f: 1400, glisse: { vers: 260, en: 0.7 }, q: 0.8, bande: true, a: 0.01, d: 0.9 })
+      const f = 41 + 3 * h.next()
+      note(m, 0, 1, 0, { f: 160, glisse: { vers: 35, en: 0.1 }, a: 0.001, d: 0.4, partiels: CORPS, sature: 2.8 })
+      note(m, 0.01, 1, 0, { f, glisse: { vers: f * 0.9, en: 1 }, a: 0.03, d: 1.25, battement: 35, partiels: [[1, 1, 1], [2, 0.8, 0.9], [3, 0.6, 0.8], [4, 0.45, 0.7], [5, 0.3, 0.6], [6, 0.2, 0.5]], sature: 3.8 })
+      note(m, 0.01, 0.75, 0, { f: f * 1.5, glisse: { vers: f * 1.35, en: 1 }, a: 0.03, d: 1.15, battement: 20, partiels: CORPS, sature: 3 })
+      note(m, 0.01, 0.55, 0, { f: f * 2.25, glisse: { vers: f * 2, en: 1 }, a: 0.03, d: 1, battement: 12, partiels: [[1, 1, 1], [2, 0.4, 0.7]], sature: 2 })
+      souffle(m, h, 0, 0.8, 0, { f: 500, glisse: { vers: 110, en: 0.9 }, q: 0.7, a: 0.01, d: 1.2, large: true })
+      souffle(m, h, 0.02, 0.18, 0, { f: 2400, q: 2.5, bande: true, a: 0.02, d: 0.8, large: true })
     },
   },
   /**
-   * UN ANNEAU DU LÉVIATHAN TIRE (Keko, 29/11 : « un petit bruit de tir un peu énergétique ») : un « tsiou » bref qui tombe
-   * vite, un peu saturé, un claquement clair, un petit coup grave ; bas, la salve en tire seize.
+   * UN ANNEAU DU LÉVIATHAN TIRE (Keko, 29/11 : « un petit bruit de tir un peu énergétique » ; puis « plus de puissance ») :
+   * UN « VOUM » d'énergie, une note saturée qui tombe vite de 420 à 110 Hz, posée sur un coup grave qui tombe à 45 Hz, un
+   * souffle bref et rond ; seize à la suite, il reste court.
    */
   tirDuLeviathan: {
-    duree: 0.25, niveau: 0.09, salle: [0.2, 0.08], variantes: 4,
+    duree: 0.4, niveau: 0.28, salle: [0.4, 0.14], variantes: 4,
     faire: (m, h) => {
-      const pan = (h.next() - 0.5) * 0.7
-      const f = 950 + 250 * h.next()
-      note(m, 0, 0.8, pan, { f, glisse: { vers: f * 0.28, en: 0.05 }, a: 0.001, d: 0.1, partiels: [[1, 1, 1], [2, 0.4, 0.7], [3, 0.25, 0.5]], sature: 1.6 })
-      souffle(m, h, 0, 0.4, pan, { f: 2800, q: 1.4, bande: true, a: 0.001, d: 0.035 })
-      note(m, 0, 0.5, pan, { f: 170, glisse: { vers: 90, en: 0.04 }, a: 0.001, d: 0.07, sature: 1.4 })
+      const pan = (h.next() - 0.5) * 0.5
+      const f = 400 + 60 * h.next()
+      note(m, 0, 0.8, pan, { f, glisse: { vers: 110, en: 0.06 }, a: 0.002, d: 0.16, partiels: CORPS, sature: 2.2 })
+      note(m, 0, 1, pan, { f: 120, glisse: { vers: 45, en: 0.06 }, a: 0.002, d: 0.18, partiels: [[1, 1, 1], [2, 0.5, 0.7]], sature: 2.4 })
+      souffle(m, h, 0, 0.45, pan, { f: 900, glisse: { vers: 250, en: 0.08 }, q: 0.8, bande: true, a: 0.002, d: 0.12 })
     },
   },
   designe: {
