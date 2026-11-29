@@ -10217,3 +10217,4 @@ et go. » La règle déjà posée : centrés sur une sphère qui devient rouge q
   ceux qui tirent — très léger, pas remplacer le gris par le violet — qu'on voie rapidement : lui va me tirer dessus ») :
   `METAL_DES_TIREURS`, le même acier, le rouge rapproché du bleu de 35 % et un peu moins de vert ; posé au début de chaque
   dessin (`metalDuDessin`) pour ceux qui ont une sphère. La mêlée et le Noyau gardent le gris bleuté.
+  Renforcée (Keko : « encore un petit peu ») : le rouge rapproché du bleu de 55 %, le vert à 88 %, le bleu à 105 %.

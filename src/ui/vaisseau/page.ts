@@ -10550,9 +10550,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /**
    * LE MÊME ACIER, TEINTÉ D'UN PEU DE VIOLET, pour ceux qui tirent (Keko, 29/11 : « teinter légèrement l'acier avec une teinte
    * violette pour ceux qui tirent — très léger, pas remplacer le gris par le violet — qu'on voie rapidement : lui va me tirer
-   * dessus ») : le rouge rapproché du bleu de 35 %, un peu moins de vert.
+   * dessus ») : le rouge rapproché du bleu de 35 %, un peu moins de vert ; renforcée (« encore un petit peu ») : 55 %, le
+   * vert à 88 %, le bleu à 105 %.
    */
-  const METAL_DES_TIREURS = ['#07070b', '#100f19', '#1a1927', '#27273a', '#393952', '#515271', '#7a799d', '#b5afd2'].map((c) => N.hex(c))
+  const METAL_DES_TIREURS = ['#08060c', '#120e19', '#1d1828', '#2c253b', '#403654', '#5a4d74', '#8372a0', '#bca5d6'].map((c) => N.hex(c))
   /** L'acier du traqueur qu'on peint — posé au début de son dessin (voir `METAL_DES_TIREURS`). */
   let metalDuDessin = METAL_DE_LA_TRAME
   /** Ses capteurs : un vert cyan au repos, le rouge des télégraphes à l'attaque. */
