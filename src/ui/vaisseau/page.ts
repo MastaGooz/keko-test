@@ -15735,8 +15735,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // sur un fond léger, puis « on prend la texture de la bande pour réaliser de grandes flèches, et entre les flèches on
       // laisse du vide » : la bande n'est plus remplie que par de GRANDS CHEVRONS qui la prennent d'un bord à l'autre,
       // pointés vers où vont les roches, tous les `pas`, qui y glissent dans ce sens ; entre eux, rien. Ils suivent le fondu)
-      const pas = 110
-      const epais = 20
+      // (… PLUS ÉPAISSES ET MOINS NOMBREUSES — Keko, 29/11 : 20 → 34 d'épaisseur, une tous les 110 → 170)
+      const pas = 170
+      const epais = 34
       const recul = demi * 0.75
       const glisse = (m.t * 70) % pas
       for (let l = l0 + glisse; l < L + recul + epais; l += pas) {

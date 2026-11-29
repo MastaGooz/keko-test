@@ -10464,3 +10464,11 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   pendant l'annonce) ne remplit plus que de GRANDS CHEVRONS qui la prennent d'un bord à l'autre — deux bras de 20
   d'épaisseur, le sommet sur l'axe, tous les 110 —, pointés vers où vont les roches, qui glissent dans ce sens (70 par
   seconde) et suivent le fondu ; entre eux, rien. Les deux bords restent. Vérifié en capture.
+- **Des flèches plus épaisses, moins nombreuses** (Keko) : 20 → 34 d'épaisseur, une tous les 110 → 170.
+- **Elles heurtent ce qu'elles croisent** (Keko : « que les astéroïdes se détruisent en collisionnant avec les astéroïdes
+  normaux : le plus gros détruit toujours le plus petit, et à grosseur égale ils sont détruits tous les deux ; et qu'ils
+  frappent les ennemis — sans afficher les chiffres ; si l'ennemi ne meurt pas (mini-boss, boss), l'astéroïde se détruit à
+  la collision ») : contre une roche qui dérive, la plus grosse brise l'autre, toutes deux à 1 de rayon près (`egales`) —
+  la roche brisée lâche ses cristaux, celle de la tempête éclate (l'événement `eclat`) ; un insecte qu'elle touche meurt ;
+  un grand perd 1 200 (`auxGrands`, un sixième d'un colosse) et elle se brise. Sans chiffres (`Ennemi.horsArmeA`).
+  Vérifié (`jeu.verif.ts`), les cinq cas.

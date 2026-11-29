@@ -435,7 +435,13 @@ export const VAISSEAU = {
     // répartition » : chaque tempête tire son étalement entre ±`decaleMin` et ±`decale`, ses roches s'y répartissent, et sa
     // bande est juste aussi large qu'elles — `Averse.demi`)
     // (… L'ANNONCE PLUS COURTE — Keko, 29/11 : « réduire un poil le temps du télégraphe, c'est un peu long » : 2,4 → 1,8 s)
-    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 70, pres: 70, degats: 3 },
+    // (… ET ELLES HEURTENT CE QU'ELLES CROISENT — Keko, 29/11 : « que les astéroïdes se détruisent en collisionnant avec les
+    // astéroïdes normaux : le plus gros détruit toujours le plus petit, et à grosseur égale ils sont détruits tous les deux ;
+    // et les astéroïdes frappent les ennemis — on n'affiche pas les chiffres ; si l'ennemi ne meurt pas (mini-boss, boss),
+    // l'astéroïde se détruit à la collision » : une roche de la tempête contre une roche qui dérive, la plus grosse brise
+    // l'autre, et toutes deux à `egales` de rayon près ; contre un insecte, il meurt ; contre un grand, il perd `auxGrands`,
+    // et elle se brise. Sans chiffres (`Ennemi.horsArmeA`))
+    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 70, pres: 70, degats: 3, auxGrands: 1200, egales: 1 },
     colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
@@ -1782,7 +1788,7 @@ export const cargaisonVide = (): Cargaison => ({ fer: 0, or: 0, cristal: 0 })
 export const totalDe = (c: Cargaison): number => c.fer + c.or + c.cristal
 /** Une roche : son minerai et sa richesse (0,25 à 1) disent ce qu'elle rend ; ses filons se voient dessus. */
 /** UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : sa droite — son départ (`x0`, `y0`), sa direction, sa longueur —, l'heure de son télégraphe, et ses roches. */
-export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean }[] }
+export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean; /** Brisée sur une roche plus grosse, ou sur un grand. */ brisee?: boolean }[] }
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
@@ -3858,6 +3864,7 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
 export function rocheDeLAverse(c: ConfigVaisseau, a: Averse, k: number, t: number): Vecteur | null {
   const A = c.invasion.averse
   const r = a.roches[k]
+  if (r.brisee === true) return null
   const s = (t - a.nee - A.telegraphe - r.retard) * A.vitesse - r.rayon * 2
   if (t - a.nee - A.telegraphe - r.retard < 0 || s > a.longueur + r.rayon * 2) return null
   return { x: a.x0 + a.dx * s - a.dy * r.decale, y: a.y0 + a.dy * s + a.dx * r.decale }
@@ -3905,7 +3912,32 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (age >= 0 && a.lancee !== true) (a.lancee = true), ev.push({ type: 'averseLancee', id: a.id, x: a.x0, y: a.y0 })
     a.roches.forEach((r, k) => {
       const q = rocheDeLAverse(c, a, k, m.t)
-      if (q === null || r.touche || Math.hypot(q.x - v.x, q.y - v.y) > r.rayon + c.rayon) return
+      if (q === null) return
+      // (CE QU'ELLE CROISE : une roche qui dérive — la plus grosse brise l'autre ; un insecte — il meurt ; un grand — il
+      // encaisse, elle se brise)
+      const briser = (): void => {
+        r.brisee = true
+        ev.push({ type: 'eclat', x: q.x, y: q.y, rayon: r.rayon, graine: r.graine, minerai: 'fer' })
+      }
+      for (const o of [...m.ennemis]) {
+        if (r.brisee === true) break
+        const ro = o.asteroide
+        if (Math.hypot(o.corps.x - q.x, o.corps.y - q.y) > r.rayon + (ro !== undefined ? ro.rayon : rayonDe(c, o))) continue
+        o.horsArmeA = m.t
+        if (ro !== undefined) {
+          if (ro.rayon <= r.rayon + A.egales) abattreLEnnemi(c, m, o, ev)
+          if (ro.rayon >= r.rayon - A.egales) briser()
+        } else if (o.grand === true) {
+          o.pv -= A.auxGrands
+          ev.push({ type: 'ennemiTouche', id: o.id, x: q.x, y: q.y, critique: false })
+          if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
+          briser()
+        } else {
+          o.pv = Math.min(o.pv, 0)
+          abattreLEnnemi(c, m, o, ev)
+        }
+      }
+      if (r.brisee === true || r.touche || Math.hypot(q.x - v.x, q.y - v.y) > r.rayon + c.rayon) return
       r.touche = true
       encaisser(c, m, q.x, q.y, c.invasion.morsure * A.degats, ev)
     })
