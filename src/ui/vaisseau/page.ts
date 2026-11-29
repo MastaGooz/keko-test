@@ -10515,7 +10515,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'aucune'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (LES TIREURS DE LA TRAME — Keko, 28/11 : « propose-moi quelque chose pour ceux qui tirent ; les mêmes tons, les mêmes
     // couleurs » ; la règle déjà posée : « centrés sur une sphère qui devient rouge quand ils tirent ». LA VIGIE, le cracheur :
@@ -10543,6 +10543,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… UNE SILHOUETTE MOINS SIMPLE — Keko, 28/11 : « on peut changer la forme globale du plus gros ? je le trouve un peu
     // basique, mais les trois facettes c'est cool » : des épaules en pointe vers l'avant, un aileron sur chaque flanc, deux
     // nacelles à l'arrière autour d'une échancrure)
+    // (LE COLOSSE, LE MINI-BOSS, À SON TOUR UN DRONE DE LA TRAME — Keko, 29/11 : « retravailler le mini-boss pour lui donner
+    // la même texture et couleur que le reste des ennemis, l'harmoniser » ; d'abord la reine des raies du vide, son manteau
+    // indigo : sa silhouette gardée — un nez, deux grandes ailes rabattues, une échancrure à la queue —, mais en COQUE
+    // D'ACIER à trois faces, ses joints de plaques, un pli en travers ; son CŒUR, une grosse sphère, cyan au repos, qui
+    // rougit pour toute attaque, télégraphe compris (`rougeDuColosse`) ; trois capteurs au nez, un au bout de chaque aile ;
+    // quatre queues de vertèbres ; pas d'arme au nez : il charge de toute sa coque, et la salve sort de lui)
+    colosse: { vue: 1, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.7] },
     cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'scies', nez: 3 },
   }
   /** Le métal de la Trame : un noir bleuté, de l'ombre au reflet de ses arêtes. */
@@ -10576,7 +10583,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (IL ATTAQUE quand il est tout près du vaisseau : ses capteurs rougissent, son arme s'anime)
     const vx = v.x - camera.x + W / 2
     const vy = v.y - camera.y + centreY()
-    metalDuDessin = f.sphere ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+    metalDuDessin = f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+    // (le colosse : son cœur rougit pour toute attaque, télégraphe compris)
+    if (sorte === 'colosse') {
+      const rg = rougeDuColosse()
+      viseeDuDessin = rg > 0 ? rg : -1
+    }
     if (f.arme === 'noyau') return peindreUnNoyau(p, x, y, cap + phase, S, t + phase, Math.hypot(x - vx, y - vy) <= 60, blanchi)
     const r = sorte === undefined ? CONF.ennemi.rayon : rayonDe(CONF, { sorte } as Ennemi)
     // (un tireur, lui, attaque quand il VISE)
@@ -10778,6 +10790,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /** SON ARME, au nez : les mandibules, les pinces, la foreuse, la mâchoire ; elles s'animent quand il attaque. */
   function peindreUneArme(p: Peintre, ecran: (u: number, w: number) => [number, number], f: FormeDeTraqueur, S: number, temps: number, attaque: boolean): void {
+    if (f.arme === 'aucune') return
     const M = metalDuDessin
     const tige = (a: [number, number], b: [number, number], e: number, ton: number): void => {
       const n = Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * S))
@@ -11420,9 +11433,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * ROUGIT pour toute attaque, télégraphe compris (Keko : « que la sphère rouge s'active aussi quand il télégraphe sa
    * charge et qu'il l'exécute »).
    */
+  /** Combien le cœur du colosse rougit (0 à 1) : il monte pendant le télégraphe, tient pendant l'attaque, retombe après. */
+  function rougeDuColosse(): number {
+    const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
+    return at === undefined ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.6) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.5)
+  }
   function peindreLeColosse(p: Peintre, x: number, y: number, cap: number, blanchi: boolean): void {
     const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
-    const rouge = at === undefined ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.6) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.5)
+    const rouge = rougeDuColosse()
     const serre = at?.sorte !== 'charge' ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.5) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.4)
     peindreUneRaie(p, x, y, cap, RAIES.colosse!, CONF.invasion.colosse.taille, t, t * 5, blanchi, serre, rouge)
   }

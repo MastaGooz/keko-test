@@ -10226,3 +10226,16 @@ et go. » La règle déjà posée : centrés sur une sphère qui devient rouge q
   du premier tireur ») : les trois pointes effilées laissent place à un COLLIER d'acier en arc devant la sphère et trois
   FÛTS droits et épais, finis par une bouche cerclée ; au repos la tourelle balaie doucement, en visant elle se fige, les
   fûts reculent, et le collier allume un voyant rouge par fût.
+
+### Le Colosse de la Trame (29/11)
+
+Keko : « Retravailler le mini-boss pour lui donner la même texture et couleur que le reste des ennemis, pour l'harmoniser. »
+
+- Le colosse quitte les raies du vide (`peindreLeColosse`, gardé pour les raies) pour les drones de la Trame
+  (`TRAQUEURS.colosse`) : sa silhouette gardée — un nez, deux grandes ailes rabattues, une échancrure à la queue —, en
+  COQUE D'ACIER à trois faces (le même métal, le même biseau, ses joints, un pli en travers), quatre queues de vertèbres.
+- Son CŒUR, une grosse sphère au milieu : cyan au repos, ROUGE pour toute attaque, télégraphe compris (`rougeDuColosse`,
+  la règle d'avant) ; ses capteurs — trois au nez, un au bout de chaque aile — rougissent avec lui.
+- Pas d'arme au nez (`arme: 'aucune'`) : il charge de toute sa coque, la salve sort de lui. L'acier gris bleuté de la
+  mêlée, pas le violet des tireurs (le violet ne tient qu'aux formes qui ont des `bouches`).
+- Vérifié en capture : cyan au repos, rouge pendant le télégraphe et la course de la charge.
