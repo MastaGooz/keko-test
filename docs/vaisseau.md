@@ -10320,3 +10320,15 @@ Keko : « Tu peux t'assurer que les projectiles des ennemis et les charges des e
 - **Et l'explosion du kamikaze** (Keko : « que les projectiles et les kamikazes endommagent les astéroïdes, et les charges
   aussi ») : une roche dans sa zone perd ce que vaut sa morsure (4 × 60 = 240), vivant ou cadavre (`soufflerLesInsectes`).
   Vérifié.
+
+### Moins dense, moins dur (29/11)
+
+Keko : « Je me fais très vite atomiser avec les nouveaux monstres qui tirent et ceux qui chargent. Réduire un peu la densité
+d'ennemis et revoir un peu l'équilibrage, car c'est très difficile. » *Tous les chiffres sont de moi, à rejuger.*
+
+- LE FLOT (`continu`) : 0,4 par seconde au départ (0,5), +0,35 par minute (+0,5), 4,5 au plus (6). Mesuré (`jeu.verif.ts`) :
+  35 naissances la première minute, 77 la troisième, 116 la cinquième — environ 45, 105, 165 avant.
+- LES TIREURS NE S'ACCUMULENT PLUS (`invasion.tireursMax`) : cinq au plus à la fois, cracheurs, lourds et mortiers
+  ensemble — ils restent à distance et ne meurent pas d'eux-mêmes ; au-delà, un petit naît à leur place.
+- Ils tirent moins vite : le cracheur toutes les 3 s (2,4), le lourd 3,8 (3,2), le mortier 6 (5).
+- LA CHARGE DU CUIRASSIER : une toutes les 6,5 s (4,5), télégraphiée 1,2 s (1), 2 morsures (3).
