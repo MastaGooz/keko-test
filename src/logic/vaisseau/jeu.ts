@@ -599,6 +599,12 @@ export const VAISSEAU = {
     /** LES TIREURS — cracheurs, lourds, mortiers — JAMAIS PLUS DE TANT À LA FOIS (Keko, 29/11 : ils restent à distance et s'accumulent ; au-delà, un petit naît à leur place). */
     tireursMax: 5,
     /**
+     * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
+     * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
+     * je ne parle pas des tireurs simples ; cinq ou six à la fois au plus par joueur ») : au-delà, un petit naît à leur place.
+     */
+    speciauxMax: 5,
+    /**
      * LES INSECTES ÉVITENT LA TEMPÊTE, TOUJOURS (Keko, 21/11 : « quand je meurs, les ennemis se dispersent et vont dans le
      * vortex ; on veut absolument éviter ça ; il faut toujours que les ennemis évitent le vortex ») : à moins de
      * `eviteTempete` de son bord, l'insecte est repoussé vers le centre, d'autant plus qu'il en est près — en chasse comme
@@ -3277,6 +3283,9 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   // (LES TIREURS, `tireursMax` au plus à la fois)
   const tireur = (s?: SorteDInsecte): boolean => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier' || s === 'rayonneur'
   if (tireur(sorte) && m.ennemis.filter((x) => tireur(x.sorte)).length >= c.invasion.tireursMax) sorte = undefined
+  // (LES SPÉCIAUX, `speciauxMax` au plus à la fois par joueur)
+  const special = (s?: SorteDInsecte): boolean => s === 'cuirassier' || s === 'rayonneur' || s === 'mortier'
+  if (special(sorte) && m.ennemis.filter((x) => special(x.sorte)).length >= c.invasion.speciauxMax * (m.equipage?.pilotes.length ?? 1)) sorte = undefined
   // (une sorte imposée : le colosse, à son heure — voir `menerLesColosses`)
   if (force !== undefined) sorte = force
   const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }) }

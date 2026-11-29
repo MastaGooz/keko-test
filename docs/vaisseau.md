@@ -10612,3 +10612,12 @@ bande rouge, et une fois chargé, il tire un rayon instantané dans la bande rou
   debout fait 270 sur 480 au champ de 1,5 — sur les côtés, à 210, il peut encore être hors de l'écran), garde 90 → 150 ;
   TOUS LES TIREURS à portée pivotent vers leur cible à 4 radians par seconde au plus (`PIVOT_DES_TIREURS`) au lieu d'y être
   posés d'un coup, et le rayonneur n'ouvre sa bande qu'une fois tourné vers le vaisseau (à 0,3 rad près).
+
+### Les spéciaux plafonnés (29/11)
+
+Keko : « qu'il n'y ait pas trop d'ennemis spéciaux — ceux qui chargent, qui lancent des rayons, ou la boule qui se sépare
+en mini-boules ; pas les tireurs simples ; un certain nombre à la fois au plus, pour ne pas transformer le champ de bataille
+en bullet hell : cinq ou six à la fois au plus par joueur ». `invasion.speciauxMax` : 5 broyeurs, rayonneurs et mortiers à
+la fois au plus, PAR JOUEUR (à plusieurs, fois leur nombre) ; au-delà, un petit naît à leur place. Les tireurs simples (la
+Vigie, le Bastion) gardent leur plafond à eux, `tireursMax` (5, où comptent aussi le rayonneur et le mortier). Le colosse,
+hors du flot, n'y compte pas. Vérifié.

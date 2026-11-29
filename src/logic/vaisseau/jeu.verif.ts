@@ -6333,4 +6333,22 @@ for (const vortex of [true, false]) {
   verifier(`le rayonneur : il tire (${reste.tire}) et touche le vaisseau immobile (${reste.perdu} perdu, ${R.degats} morsures) ; sorti de la bande après le verrou, rien (${fuit.tire}, ${fuit.perdu})`, reste.tire && Math.abs(reste.perdu - R.degats * cfg.invasion.morsure) < 1e-6 && fuit.tire && fuit.perdu === 0)
 }
 
+// LES SPÉCIAUX PLAFONNÉS (Keko, 29/11 — voir `invasion.speciauxMax`) : un flot fait tout de broyeurs, de rayonneurs et de
+// mortiers, pendant vingt secondes — jamais plus de cinq à la fois ; au-delà, des petits naissent à leur place
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 4, max: 4 }, moucheron: { ...VAISSEAU.invasion.moucheron, part: 0 }, cuirassier: { ...VAISSEAU.invasion.cuirassier, niveau: 0, plein: 0, part: 0.34 }, rayonneur: { ...VAISSEAU.invasion.rayonneur, niveau: 0, plein: 0, part: 0.33 }, mortier: { ...VAISSEAU.invasion.mortier, niveau: 0, plein: 0, part: 0.33 } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 61)
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  let plus = 0
+  let petits = 0
+  for (let k = 0; k < 60 * 20; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    plus = Math.max(plus, w.ennemis.filter((e) => e.sorte === 'cuirassier' || e.sorte === 'rayonneur' || e.sorte === 'mortier').length)
+    petits = Math.max(petits, w.ennemis.filter((e) => e.sorte === undefined).length)
+  }
+  verifier(`les spéciaux plafonnés : au plus ${plus} à la fois (${cfg.invasion.speciauxMax}) ; au-delà, des petits naissent à leur place (${petits})`, plus === cfg.invasion.speciauxMax && petits > 0)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
