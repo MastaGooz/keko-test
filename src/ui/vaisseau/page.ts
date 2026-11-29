@@ -16212,13 +16212,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * LA CIBLE DU LÉVIATHAN (voir `invasion.serpent`) : son segment vulnérable — la queue, puis le suivant, jusqu'à la tête —
    * cerclé d'or, un anneau qui bat et des tirets qui tournent autour, d'or, la couleur des objectifs.
    */
+  /** Le plasma rouge des explosions du Léviathan : sa palette, la lisière de sa boule. */
+  const PLASMA_DU_LEVIATHAN = ['#1a0206', '#4a0612', '#8a0e1e', '#d02a34', '#ff6a5a', '#ffd0c4', '#ffffff']
+  const PLASMA_DU_LEVIATHAN_BORD = ['#14020a', '#4a0a24', '#8a1440', '#ff4a78', '#ffd8e4']
+  const ROUGE_PLASMA = PLASMA_DU_LEVIATHAN.map((c) => N.hex(c))
   /** Un segment du Léviathan qui explose, de `force` 1 (un anneau) à 3 (la fin de la tête). */
   function exploserUnSegment(x: number, y: number, rayon: number, force: number): void {
+    // (… EN PLASMA ROUGE, SA SIGNATURE — Keko, 29/11 : « des explosions de couleur rougeâtre, un peu signature, plutôt que
+    // couleur feu ; dans le style plasma explosion de pixelfx, pas feu et fumée, mais en gardant un côté explosif plein de
+    // particules » : `keko/explosion-laser` — le plasma du dépôt à la taille du jeu — en rouge, deux fois plus d'éclats ;
+    // des étincelles rouges et blanches, les éclats d'acier)
     jouer('impactObus', { dx: x - v.x, dy: y - v.y })
-    effets.push({ fx: N.createFx(EXPLOSION_OBUS as Module, { x: x - camera.x + W / 2, y: y - camera.y + centreY(), size: (rayon * (0.9 + 0.5 * force)) / 54, seed: Math.round(x * 7 + y) }), x, y })
-    flashs.push({ x, y, t0: t, r: rayon * 0.5 * force, c: [N.WHITE, N.WHITE, FEU[6], FEU[7], FEU[6]] })
-    coeursDeBaril.push({ x, y, t0: t + 0.04, r: rayon * 0.6 * force })
-    gerbeDeBaril(x, y, rayon * 0.5 * force, force)
+    effets.push({ fx: N.createFx(EXPLOSION_LASER as Module, { x: x - camera.x + W / 2, y: y - camera.y + centreY(), size: (rayon * (0.9 + 0.5 * force)) / 40, eclats: 2, palette: PLASMA_DU_LEVIATHAN, accent: PLASMA_DU_LEVIATHAN_BORD, seed: Math.round(x * 7 + y) }), x, y })
+    flashs.push({ x, y, t0: t, r: rayon * 0.5 * force, c: [N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4], ROUGE_PLASMA[3]] })
+    for (let i = 0; i < 30 * force; i++) {
+      const a = R.range(0, Math.PI * 2)
+      const vit = R.range(50, 200) * (0.7 + 0.3 * force)
+      etincelles.ajouter('etincelle', x + Math.cos(a) * rayon * 0.3, y + Math.sin(a) * rayon * 0.3, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.25, 0.7), R.next() < 0.3 ? N.WHITE : ROUGE_PLASMA[3 + Math.floor(R.next() * 3)], 1, 3)
+    }
     for (let i = 0; i < 14 * force; i++) {
       const a = R.range(0, Math.PI * 2)
       const vit = R.range(40, 140) * (0.7 + 0.3 * force)
@@ -16254,8 +16265,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (la grande : tout blanc, l'onde, le cratère, une pluie d'acier)
     f.fini = true
     exploserUnSegment(f.x, f.y, f.rayon * 1.4, 3)
-    impactsDuSilo.push({ x: f.x, y: f.y, t0: t, r: f.rayon * 2.5 })
-    flashs.push({ x: f.x, y: f.y, t0: t, r: f.rayon * 3, c: [N.WHITE, N.WHITE, N.WHITE, FEU[7], FEU[6]] })
+    flashs.push({ x: f.x, y: f.y, t0: t, r: f.rayon * 3, c: [N.WHITE, N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4]] })
     secousse = Math.max(secousse, 2)
   }
   function dessinerLaCibleDuSerpent(p: Peintre): void {

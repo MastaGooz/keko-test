@@ -10791,3 +10791,9 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
 - **La tête reste jusqu'à la grande explosion** (Keko : « laisser la tête visible, et la faire disparaître au moment de
   l'explosion finale ») : abattue, la tête du Léviathan reste peinte à sa place et à son cap (`segmentDetruit.cap`) pendant
   la chaîne d'explosions, de plus en plus secouée, blanchie par éclats ; elle disparaît dans la grande. Vérifié en capture.
+- **Les explosions du Léviathan en plasma rouge** (Keko : « des explosions de couleur rougeâtre, un peu signature, plutôt
+  que couleur feu ; dans le style plasma explosion de pixelfx, pas feu et fumée, mais en gardant un côté explosif plein de
+  particules ») : `keko/explosion-laser` (le plasma du dépôt à la taille du jeu) en rouge — `PLASMA_DU_LEVIATHAN`, sa
+  lisière d'un rouge rosé —, deux fois plus d'éclats (`eclats`, une option nouvelle de l'effet ; plus grand que le dépôt,
+  ses particules vont plus loin), trente étincelles rouges et blanches par force, l'éclair rouge et blanc, les éclats
+  d'acier ; plus de boule de feu, de cratère ni de fumée. Vérifié en capture, la finale comprise.

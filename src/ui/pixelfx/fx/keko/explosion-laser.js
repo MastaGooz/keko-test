@@ -24,6 +24,8 @@ export const meta = {
     palette: ["#04200a", "#0a5a1c", "#16a032", "#36d856", "#8dffa0", "#d8ffe0", "#ffffff"],
     accent: ["#021808", "#0a4a2a", "#14806a", "#5ae8b8", "#c8fff0"],
     size: 0.45,
+    // (combien de fois plus de particules — le Léviathan, Keko 29/11 : « en gardant un côté explosif plein de particules »)
+    eclats: 1,
     seed: 7,
   },
 };
@@ -37,11 +39,12 @@ export function create(o) {
   lights.add(0, 0, 96 * S, C[4], 1, 0.5);
   lights.add(0, 0, 40 * S, WHITE, 0.9, 0.1);
   lights.add(0, 0, 70 * S, V[2], 0.5, 0.9);
-  for (let i = 0; i < Math.round(46 * Math.min(1, S + 0.3)); i++) {
+  const E = o.eclats ?? 1;
+  for (let i = 0; i < Math.round(46 * E * Math.min(1, S + 0.3)); i++) {
     const a = R.range(0, TAU), sp = R.range(140, 360) * S;
     ps.spawn(P.MOTE, Math.cos(a) * 4 * S, Math.sin(a) * 4 * S, Math.cos(a) * sp, Math.sin(a) * sp, R.range(0.2, 0.42), R.pick([C[6], C[5], C[4], V[3]]), R.range(0.7, 1.1));
   }
-  for (let i = 0; i < Math.round(26 * Math.min(1, S + 0.3)); i++) {
+  for (let i = 0; i < Math.round(26 * E * Math.min(1, S + 0.3)); i++) {
     const a = R.range(0, TAU), sp = R.range(40, 140) * S;
     ps.spawn(P.FLAKE, Math.cos(a) * 10 * S, Math.sin(a) * 10 * S, Math.cos(a) * sp, Math.sin(a) * sp, R.range(0.5, 1.1), R.pick([C[5], V[3], V[4]]), R.range(0.6, 1.6));
   }
@@ -50,12 +53,14 @@ export function create(o) {
     update(dt) {
       t += dt;
       // (la coquille perd des étincelles en s'amincissant)
-      if (t > 0.12 && t < 0.8 && R.chance(30 * dt)) {
+      if (t > 0.12 && t < 0.8 && R.chance(30 * E * dt)) {
         const a = R.range(0, TAU), r = shell(t);
         ps.spawn(P.STAR, Math.cos(a) * r, Math.sin(a) * r, Math.cos(a) * R.range(10, 40) * S, Math.sin(a) * R.range(10, 40) * S, R.range(0.3, 0.6), R.chance(0.5) ? C[5] : V[4], R.range(0.5, 1.8));
       }
       ps.update(dt);
-      cull(ps, -meta.origin[0] + 3, -meta.origin[1] + 3, meta.size[0] - meta.origin[0] - 3, meta.size[1] - meta.origin[1] - 3);
+      // (plus grande que le dépôt, ses particules vont plus loin)
+      const k = Math.max(1, S);
+      cull(ps, (-meta.origin[0] + 3) * k, (-meta.origin[1] + 3) * k, (meta.size[0] - meta.origin[0] - 3) * k, (meta.size[1] - meta.origin[1] - 3) * k);
       lights.update(dt);
     },
     drawBack(p) {
