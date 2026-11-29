@@ -10543,3 +10543,11 @@ trois du Chasseur, la zone et la cible unique. Et supprime la partie de l'UI qui
   (51 % de petits à 120, 20 % à pinces à 480, des foreurs à 960, des broyeurs à 1 800, des mortiers à 1 680…), 4,5 par
   seconde au plus fort — environ 1 700 points de vie par seconde à abattre. Une arme seule en fait 80 à 270 sur une foule ;
   quatre armes, sans carte, de l'ordre de 800. La vie des ennemis ne monte pas avec le temps.
+- **Les ennemis deux fois moins résistants** (Keko : « ce n'est pas le late game : du début jusqu'au niveau 58, la
+  sensation que mes armes ne font pas beaucoup de dégâts ; on bouge toujours, il y a beaucoup d'ennemis, on met rarement
+  beaucoup de tirs sur le même ; on fait perdre un peu de vie à ceux qu'on croise sans vraiment en détruire ; toute mon
+  XP, je l'ai eue par des moyens détournés » ; des quatre leviers proposés — garder la cible, ennemis deux fois moins
+  résistants, armes deux fois plus fortes, moins d'ennemis —, « les ennemis deux fois moins résistants ») : la vie de base
+  des insectes du vortex 120 → 60 (`INSECTE.pv` dans `page.ts`), et avec elle toutes les sortes (à pinces 240, foreur 480,
+  broyeur 900, mortier 840, colosse 3 600). Un tir de laser (90) abat un petit, une grenade (34) en deux au lieu de quatre.
+  Les roches ne changent pas ; la chance de plaque suit la sorte, pas les points de vie.
