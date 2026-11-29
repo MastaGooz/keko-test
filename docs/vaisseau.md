@@ -10282,3 +10282,6 @@ elle éclate en plusieurs boules. »
 - **Le Noyau, zone doublée et amorce plus tôt** (Keko : « les kamikazes sont complètement inefficaces, ils ne s'activent
   que très près du joueur ; doubler leur zone d'effet et qu'ils s'activent plus tôt ») : zone 42 → 84, amorce à 22 → 55
   du vaisseau (`invasion.larve.explosion`). Vérifié en capture.
+- **Plus loin, et toujours** (Keko : « exploser à une distance un peu plus grande du joueur — on attend qu'il soit trop
+  proche ; et quand il arrive à sa portée maximale, il doit exploser dans tous les cas ») : à 75 du vaisseau au lieu de
+  50, et au bout de sa course (4 s, 280) elle éclate aussi ; elle se fend dans sa dernière demi-seconde.

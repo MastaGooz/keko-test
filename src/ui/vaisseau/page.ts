@@ -17095,11 +17095,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (LA BOMBE DU MORTIER — Keko, 29/11 : « une boule beaucoup plus grosse, qui éclate en plusieurs petites » : le crachat
         // en grand — cerne sombre, rouge vif, cœur clair, lueur, une traînée —, qui tourne ; à l'approche de l'éclatement elle
         // enfle, bat de plus en plus vite et se fend de traits blancs, un par éclat à venir)
-        // (… elle se fend à l'approche du vaisseau — elle éclate à `eclat.pres` de lui ; jamais arrivée, elle s'éteint)
-        const fin = Math.min(1, tr.vie / 0.35)
-        const r = (tr.gros ?? 5) * fin
+        // (… elle se fend à l'approche du vaisseau — elle éclate à `eclat.pres` de lui — ou au bout de sa course)
+        const r = tr.gros ?? 5
         const reste = Math.hypot(tr.x - v.x, tr.y - v.y) - (tr.eclat?.pres ?? 0)
-        const k = Math.max(0, 1 - reste / 35)
+        const k = Math.max(0, 1 - reste / 35, 1 - tr.vie / 0.5)
         const bat = (0.25 + 0.6 * k) * Math.sin(m.t * (18 + 40 * k) + tr.id)
         const R_ = r * (1 + 0.25 * k) + bat
         for (let q = 4; q >= 1; q--) p.circle(tr.x - ux * q * 3, tr.y - uy * q * 3, r * (0.7 - q * 0.12), TOILE[3], 0.5 - q * 0.1)

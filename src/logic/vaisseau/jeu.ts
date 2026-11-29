@@ -432,10 +432,11 @@ export const VAISSEAU = {
      * portée, elle éclate ») : plus lent, de plus loin, une longue visée ; sa BOMBE (`tir.gros`, son rayon) file droit vers
      * où était le vaisseau, SOLIDAIRE, et N'ÉCLATE QU'ARRIVÉE À `eclat.pres` DU VAISSEAU (Keko, 29/11 : « la boule rouge
      * reste solidaire, et quand elle arrive à une certaine distance du joueur, c'est là qu'elle explose » ; d'abord à une
-     * distance fixée au tir) — en `eclat.n` éclats en couronne (la couronne tournée d'une moitié de pas d'un tir à l'autre). Touchée de plein fouet,
+     * distance fixée au tir ; à 50, puis 75 : « on attend un peu que le joueur soit trop proche »), OU AU BOUT DE SA COURSE
+     * (`vie`), dans tous les cas (« quand il arrive à sa portée maximale, il doit exploser ») — en `eclat.n` éclats en couronne (la couronne tournée d'une moitié de pas d'un tir à l'autre). Touchée de plein fouet,
      * elle fait `degats` ; chaque éclat, `eclat.degats`. *Chiffres de moi.*
      */
-    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, debut: 200, montee: 300, part: 0.02, tir: { portee: 150, garde: 100, cadence: 5, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 50, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
+    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, debut: 200, montee: 300, part: 0.02, tir: { portee: 150, garde: 100, cadence: 5, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, debut: 120, montee: 300, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.2, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
@@ -8770,7 +8771,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     let fini = tr.vie <= 0
     // (LA BOMBE DU MORTIER ÉCLATE, à son heure, en une couronne d'éclats — voir `invasion.mortier`)
     if (tr.eclat !== undefined && m.phase === 'vol') {
-      if (!fini && Math.hypot(tr.x - v.x, tr.y - v.y) <= tr.eclat.pres) {
+      if (Math.hypot(tr.x - v.x, tr.y - v.y) <= tr.eclat.pres || tr.vie <= 0) {
         const ec = tr.eclat
         const a0 = Math.atan2(tr.vy, tr.vx) + (tr.id % 2) * (Math.PI / ec.n)
         for (let q = 0; q < ec.n; q++) {
