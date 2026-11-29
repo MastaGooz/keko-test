@@ -10369,7 +10369,7 @@ niveaux un peu plus hauts, et pas dès le début. »
 Keko : « Au moment où le mini-boss apparaît, de grosses baisses de FPS ; beaucoup d'ennemis, de projectiles, les charges.
 On peut pas optimiser un peu tout ça ? En armes, le laser, le railgun et l'escorte. »
 
-- UN BANC, `&banc` : des morsures d'un milliardième, pas de chocs, pas de tempête, jamais de niveau gagné (ses écrans de
+- UN BANC, `&mesure` (d'abord `&banc`, déjà pris par le panneau des réglages) : des morsures d'un milliardième, pas de chocs, pas de tempête, jamais de niveau gagné (ses écrans de
   choix faussaient la mesure) ; les sortes viennent des parts du lien. La scène mesurée : le Chasseur, `&spe=arme-railgun,
   arme-escorte`, `&colosse`, `&flot=4`, des cracheurs, lourds, mortiers, cuirassiers, larves, des roches ; Chrome sans
   tête, sans carte graphique, 390 × 844, images par seconde 50 s après le décollage.
@@ -10424,3 +10424,11 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   départ, le sifflement de la météore.
 - `&averse` : la première à 3 s, puis toutes les 9 s. Vérifié (`jeu.verif.ts`) et en capture.
 - À plusieurs, les roches ne frappent que le vaisseau du pilote actif (comme les crachats).
+- **Retouches** (Keko : « le pointeur du boss un peu plus vif, rouge vif, pas trop ; le panneau d'alerte toujours sur la
+  trajectoire du télégraphe, là où il arrive dans l'écran — parfois il indiquait l'endroit de naissance, loin du télégraphe
+  que le joueur voit ; que les astéroïdes spawnent en dehors du vortex ; pas de traînée, elle est moche ; et quand les
+  astéroïdes passent, le télégraphe disparaît ») : la flèche du grand au rouge des télégraphes (`TOILE`) ; le panneau là
+  où la droite ENTRE dans le cadre des marqueurs (`cadreDuBord`, coupée comme un segment par un rectangle), au bord vers
+  son point le plus proche si elle ne passe pas dans l'écran, et seulement pendant l'annonce ; la droite part de l'autre
+  côté de l'anneau de la tempête (sa largeur et 40 de plus) ; plus de traînée ; le télégraphe s'efface au départ des
+  roches. Vérifié en capture.

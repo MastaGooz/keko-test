@@ -3877,8 +3877,11 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       const R = c.arene.rayon
       const b = px * dx + py * dy
       const disc = Math.max(0, b * b - (px * px + py * py - R * R))
-      s0 = -b - Math.sqrt(disc)
-      s1 = -b + Math.sqrt(disc)
+      // (… DEHORS DE LA TEMPÊTE — Keko, 29/11 : « que les astéroïdes spawnent en dehors du vortex ; là, ils commencent pile à
+      // sa limite, c'est bizarre » : la droite part de l'autre côté de l'anneau de la tempête, et y ressort)
+      const hors = c.arene.largeur + 40
+      s0 = -b - Math.sqrt(disc) - hors
+      s1 = -b + Math.sqrt(disc) + hors
     }
     const n = A.nMin + Math.floor(tire(m.graine, id, 84) * (A.nMax - A.nMin + 1))
     const roches = Array.from({ length: n }, (_, k) => ({ rayon: A.rayonMin + (A.rayonMax - A.rayonMin) * tire(m.graine, id, 85, k), retard: k * A.ecart, decale: (tire(m.graine, id, 86, k) * 2 - 1) * A.decale, graine: Math.floor(tire(m.graine, id, 87, k) * 1e6), touche: false }))

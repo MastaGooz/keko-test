@@ -1113,10 +1113,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (parametres.has('festin')) conf = { ...conf, armes: conf.armes.map((a) => (a.nuee?.festin === undefined ? a : { ...a, nuee: { ...a.nuee, festin: { ...a.nuee.festin, depart: a.nuee.festin.max * Math.max(0, Math.min(1, Number(parametres.get('festin')) || 0)) } } })) }
       // (LA VIE DU VAISSEAU, FOIS `ECHELLE_DE_LA_VIE` — en dernier : tous les points posés plus haut, `&bouclier=N` compris)
       if (VORTEX) conf = vieMultipliee(conf, ECHELLE_DE_LA_VIE)
-      // (`&banc` : LE BANC DES FPS — Keko, 29/11, les FPS du colosse : des morsures d'un milliardième, pour ne pas mourir (une
+      // (`&mesure` : LA MESURE DES FPS (d'abord `&banc`, déjà pris par le panneau des réglages) — Keko, 29/11, les FPS du colosse : des morsures d'un milliardième, pour ne pas mourir (une
       // coque immense, elle, se dessine d'un trait par point), et jamais de niveau gagné (ses écrans de choix faussent la
       // mesure) ; les sortes viennent des parts du lien, `&cracheurs=P`…)
-      if (parametres.has('banc')) conf = { ...conf, invasion: { ...conf.invasion, morsure: conf.invasion.morsure * 1e-9, xpBase: 1e12 }, collision: { ...conf.collision, degatsCoque: 0 }, arene: { ...conf.arene, dps: 0 } }
+      if (parametres.has('mesure')) conf = { ...conf, invasion: { ...conf.invasion, morsure: conf.invasion.morsure * 1e-9, xpBase: 1e12 }, collision: { ...conf.collision, degatsCoque: 0 }, arene: { ...conf.arene, dps: 0 } }
       // (LES BOUCHES ET LES ANCRES SUIVENT LE VAISSEAU PLUS GROS — voir `ECHELLE_EN_VOL`)
       if (echelle !== 1)
         conf = {
@@ -15698,9 +15698,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const a of m.averses ?? []) {
       const age = m.t - a.nee
       const u = Math.min(1, age / A.telegraphe)
-      const passe = Math.max(0, age - A.telegraphe)
-      const fin = age < A.telegraphe ? 1 : Math.max(0, 1 - passe / ((a.longueur / A.vitesse) * 0.8 + 0.3))
-      if (fin <= 0) continue
+      // (… ET IL DISPARAÎT QUAND ELLES PARTENT — Keko, 29/11 : « le télégraphe annonce le passage ; une fois que les
+      // astéroïdes arrivent, il disparaît »)
+      if (age >= A.telegraphe) continue
+      const fin = 1
       p.place(W / 2 - camera.x, centreY() - camera.y)
       const ouvre = 1 - (1 - Math.min(1, age / 0.25)) ** 3
       const L = a.longueur * ouvre
@@ -15725,8 +15726,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /**
-   * LES ROCHES D'UNE TEMPÊTE, LANCÉES (voir `rocheDeLAverse`) : la roche du vortex, qui tourne vite, une traînée de poussière
-   * grise derrière elle et une lueur rouge sourde — elles filent et ne s'arrêtent pour rien.
+   * LES ROCHES D'UNE TEMPÊTE, LANCÉES (voir `rocheDeLAverse`) : la roche du vortex, qui tourne vite, sous une lueur rouge
+   * sourde — elles filent et ne s'arrêtent pour rien.
    */
   function dessinerLesRochesDesAverses(p: Peintre): void {
     if ((m.averses ?? []).length === 0) return
@@ -15740,12 +15741,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const sx = q.x + ox
         const sy = q.y + oy
         if (sx < -r.rayon * 4 - 40 || sx > W + r.rayon * 4 + 40 || sy < -r.rayon * 4 - 40 || sy > H + r.rayon * 4 + 40) return
-        for (let j = 1; j <= 5; j++) p.circle(sx - a.dx * j * r.rayon * 0.7, sy - a.dy * j * r.rayon * 0.7, r.rayon * (0.9 - j * 0.14), POUSSIERE_DES_AVERSES, 0.35 - j * 0.06)
+        // (… SANS TRAÎNÉE — Keko, 29/11 : « la traînée des astéroïdes est moche, ne mets pas de traînée »)
         p.glow(sx, sy, r.rayon * 2.2, TOILE[3], 0.35)
         poserUneRoche(p, -1, 2_000_000 + a.id * 8 + k, { rayon: r.rayon, graine: r.graine, angle0: r.graine, vitesseAngulaire: 5 }, Math.round(sx), Math.round(sy), [])
       })
   }
-  const POUSSIERE_DES_AVERSES = N.hex('#8a8494')
   /** Une petite icône au pixel, d'après son motif (un caractère par pixel, `.` vide) et ses couleurs ; `e` fois plus grande. Centrée en (x, y). */
   function dessinerUneIcone(p: Peintre, x: number, y: number, motif: string[], couleurs: Record<string, number>, e: number): void {
     const h = motif.length
@@ -15779,17 +15779,38 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ou = auBord(dx / champApplique, dy / champApplique)
       if (ou === null) continue
       const a = Math.atan2(dy, dx)
-      dessinerUneFleche(p, ou.x, ou.y, a, ROUGE[4], ROUGE[5], 0.4)
+      // (… UN ROUGE PLUS VIF — Keko, 29/11 : « un petit peu plus vive, rouge vif ; pas trop » : le rouge des télégraphes)
+      dessinerUneFleche(p, ou.x, ou.y, a, TOILE[4], TOILE[5], 0.45)
       dessinerUneIcone(p, ou.x - Math.cos(a) * 14 * e, ou.y - Math.sin(a) * 14 * e, TETE_DE_MORT, { '#': OS_DU_MARQUEUR, o: N.hex('#2a0610') }, e)
     }
     const A = CONF.invasion.averse
+    // (… SUR LE TÉLÉGRAPHE, LÀ OÙ IL ENTRE DANS L'ÉCRAN — Keko, 29/11 : « le panneau devrait toujours se trouver sur la
+    // trajectoire du télégraphe, à l'endroit de l'écran où il arrive ; parfois il indiquait l'endroit de naissance, loin du
+    // télégraphe que le joueur voit » : la droite, coupée par le cadre du bord, y entre — un peu en deçà ; si elle ne passe
+    // pas dans l'écran, au bord vers son point le plus proche. Seulement pendant l'annonce : les roches passées, il part)
+    const { cote, haut, bas } = cadreDuBord()
     for (const av of m.averses ?? []) {
-      const dx = av.x0 - camera.x
-      const dy = av.y0 - camera.y
-      const ou = auBord(dx / champApplique, dy / champApplique) ?? { x: W / 2 + dx / champApplique, y: centreY() + dy / champApplique }
-      const annonce = m.t - av.nee < A.telegraphe
-      dessinerUneIcone(p, ou.x, ou.y, PANNEAU, { r: annonce && bat ? TOILE[5] : TOILE[4], w: N.WHITE }, e)
-      if (annonce) p.glow(ou.x, ou.y, 10 * e, TOILE[4], bat ? 0.5 : 0.25)
+      if (m.t - av.nee >= A.telegraphe) continue
+      const sx = (av.x0 - camera.x) / champApplique
+      const sy = (av.y0 - camera.y) / champApplique
+      const L = av.longueur / champApplique
+      const retrait = 9 * e
+      let t0 = 0
+      let t1 = L
+      for (const [q, r] of [[-av.dx, sx + cote - retrait], [av.dx, cote - retrait - sx], [-av.dy, sy + haut - retrait], [av.dy, bas - retrait - sy]]) {
+        if (Math.abs(q) < 1e-9) {
+          if (r < 0) t0 = Infinity
+        } else if (q < 0) t0 = Math.max(t0, r / q)
+        else t1 = Math.min(t1, r / q)
+      }
+      let ou: { x: number; y: number }
+      if (t0 <= t1) ou = { x: W / 2 + sx + av.dx * t0, y: centreY() + sy + av.dy * t0 }
+      else {
+        const k = Math.max(0, Math.min(L, -(sx * av.dx + sy * av.dy)))
+        ou = auBord(sx + av.dx * k, sy + av.dy * k) ?? { x: W / 2 + sx + av.dx * k, y: centreY() + sy + av.dy * k }
+      }
+      dessinerUneIcone(p, ou.x, ou.y, PANNEAU, { r: bat ? TOILE[5] : TOILE[4], w: N.WHITE }, e)
+      p.glow(ou.x, ou.y, 10 * e, TOILE[4], bat ? 0.5 : 0.25)
     }
   }
   const OS_DU_MARQUEUR = N.hex('#f2ecdc')
@@ -18190,6 +18211,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /** Le point du bord de l'écran dans la direction (dx, dy) depuis son centre ; `null` si la cible est à l'écran. */
   function auBord(dx: number, dy: number): { x: number; y: number } | null {
+    const { cote, haut, bas } = cadreDuBord()
+    if (Math.abs(dx) < cote && dy > -haut && dy < bas) return null
+    const k = Math.min(cote / Math.max(1e-6, Math.abs(dx)), (dy < 0 ? haut : bas) / Math.max(1e-6, Math.abs(dy)))
+    return { x: W / 2 + dx * k, y: centreY() + dy * k }
+  }
+  /** Le cadre où se posent les marqueurs du bord, autour du centre de la vue : sa demi-largeur, sa hauteur au-dessus, au-dessous (voir `auBord`). */
+  function cadreDuBord(): { cote: number; haut: number; bas: number } {
     const marge = 10
     // (COUCHÉ, LES FLÈCHES VONT AUX BORDS DE L'ÉCRAN — Keko, 13/11 : elles restaient au bord de la vue, à cinquante pixels
     // du bord de l'écran, et sous la place de l'interface du haut, qui n'y est plus : sur les côtés elles sont dans les
@@ -18200,9 +18228,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (dans la vue : sous l'interface du haut ou le bandeau, au-dessus du bandeau du bas)
     const haut = centreY() - (interfaceEnBande() ? bandeHaut() : Math.max(bandeHaut(), basDuHud())) - 9
     const bas = H - bandeBas() - centreY() - marge
-    if (Math.abs(dx) < cote && dy > -haut && dy < bas) return null
-    const k = Math.min(cote / Math.max(1e-6, Math.abs(dx)), (dy < 0 ? haut : bas) / Math.max(1e-6, Math.abs(dy)))
-    return { x: W / 2 + dx * k, y: centreY() + dy * k }
+    return { cote, haut, bas }
   }
   /**
    * UNE FLÈCHE DU BORD, dans la langue des plaques : un fer de flèche (une pointe autour d'une encoche), cerné
