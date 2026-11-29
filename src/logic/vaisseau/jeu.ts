@@ -3945,7 +3945,9 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       const briser = (): void => {
         r.brisee = true
         if (m.verrou === elle.id) m.verrou = null
-        abattreLEnnemi(c, m, elle, ev, true)
+        // (… SES CRISTAUX TOMBENT — Keko, 29/11 : « les astéroïdes, de la vague ou normaux, doivent toujours lâcher leurs
+        // cristaux » ; brisée, elle n'en lâchait pas)
+        abattreLEnnemi(c, m, elle, ev)
       }
       for (const o of [...m.ennemis]) {
         if (r.brisee === true) break

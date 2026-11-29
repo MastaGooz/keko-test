@@ -10495,3 +10495,7 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   / 10)² × (leur vitesse relative / 320) — sa masse et sa vitesse : 1 200 pour une roche de 10 à pleine vitesse sur une
   cible immobile ; de 7 à 15 de rayon, de 590 à 2 700 environ. La plus grosse peut en être abattue (ses cristaux tombent).
   Sans chiffres. Vérifié.
+- **Leurs cristaux tombent toujours** (Keko : « les astéroïdes, de la vague ou normaux, doivent toujours lâcher leurs cristaux ») :
+  brisée sur une roche ou un grand, la roche de tempête ne lâchait rien ; elle lâche les siens (comme abattue par le joueur).
+  Les roches normales les lâchaient déjà, abattues de toutes les façons. Celle qui sort au bout de sa droite n'est pas
+  détruite : rien ne tombe. Vérifié.
