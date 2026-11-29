@@ -10590,3 +10590,9 @@ bande rouge, et une fois chargé, il tire un rayon instantané dans la bande rou
   éclat à sa source ; le son du rail, une petite secousse.
 - Vérifié (`jeu.verif.ts`) : le vaisseau immobile dans la bande est touché ; sorti de la bande après le verrou, rien. Et en
   capture : la bande, puis le rayon.
+- **Jusqu'au bout, plus large, une autre silhouette** (Keko : « quand on sort de sa portée, il annule son tir ; qu'il
+  continue quand même dans la direction du joueur, une fois lancé il va jusqu'au bout ; augmente un peu la largeur ; change
+  la structure, trop rectiligne, trop fine ») : mesuré d'abord, la règle tirait bien hors de portée (à 371, le rayon est
+  parti) — mais la bande s'arrêtait à 240 et le rayon tombait court ; elle file à 620, au-delà de l'écran. Largeur 8 → 12.
+  La coque prend deux ailes en flèche rabattues et une échancrure à la queue, un capteur au bout de chaque aile ;
+  l'émetteur devient deux bras courbes qui s'ouvrent puis se referment vers la lentille, une pince. Vérifié en capture.

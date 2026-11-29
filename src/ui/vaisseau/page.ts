@@ -10549,7 +10549,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LE RAYONNEUR, le tireur à rayon — Keko, 29/11 : voir `invasion.rayonneur` : une coque longue et fine à trois faces,
     // l'acier violet des tireurs, sa sphère au milieu, et devant elle L'ÉMETTEUR — deux longues branches parallèles,
     // une lentille au bout, entre lesquelles le rayon se forme ; en visant, elles rougissent de la base à la pointe)
-    rayonneur: { vue: 1.8, coque: [[4.4, 0], [2.4, 1], [0.2, 1.7], [-2.6, 1.4], [-3.9, 0.6], [-3.4, 0]], pli: -99, aretes: 0.6, joints: [-1.4], yeux: [], queues: [[-0.5, 6, 0.7], [0.5, 6, 0.7]], arme: 'emetteur', nez: 2.2, sphere: [-0.5, 1], bouches: [[6.6, 0]] },
+    // (… MOINS RECTILIGNE, MOINS FIN — Keko, 29/11 : « je le trouve trop rectiligne, trop fin » : deux ailes en flèche
+    // rabattues, une échancrure à la queue ; l'émetteur en deux bras courbes qui s'ouvrent puis se referment, une pince)
+    rayonneur: { vue: 1.8, coque: [[4.2, 0], [2.8, 1.2], [1.2, 1.7], [0.4, 3.1], [-1.4, 3.6], [-1.8, 2.2], [-3.2, 1.7], [-4.3, 0.9], [-3.5, 0]], pli: -99, aretes: 0.8, joints: [-1.6], yeux: [[-0.9, 3]], queues: [[-0.6, 6, 0.7], [0.6, 6, 0.7]], arme: 'emetteur', nez: 2.2, sphere: [-0.4, 1.1], bouches: [[6.4, 0]] },
     // (LE MORTIER, le troisième tireur — Keko, 29/11 : « plus gros que celui qui tire trois boules ; il aura vraiment un gros
     // canon » ; d'abord un long fût plat à anneaux sur une coque carrée : « la grosse trompe à l'avant, très bizarre ; un canon
     // beaucoup plus court, mais plus large, avec une texture bombée, qu'on voie que c'est un canon circulaire ; et le corps,
@@ -10888,9 +10890,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (f.arme === 'emetteur') {
       // (L'ÉMETTEUR : deux longues branches parallèles de part et d'autre de l'axe, une lentille cerclée au bout ; en visant,
       // un trait rouge s'allume entre elles, de la base à la pointe, à mesure que le rayon se charge)
+      // (… EN DEUX BRAS COURBES, une pince : ils s'ouvrent depuis la coque, puis se referment vers la lentille)
       for (const sg of [-1, 1]) {
-        tige([0.4, sg * 0.75], [nez + 3.6, sg * 0.75], 0.55, 4)
-        tige([nez + 3.6, sg * 0.75], [nez + 4.1, sg * 0.35], 0.45, 6)
+        tige([0.8, sg * 1], [nez + 0.6, sg * 1.7], 0.75, 4)
+        tige([nez + 0.6, sg * 1.7], [nez + 2.6, sg * 1.5], 0.65, 4)
+        tige([nez + 2.6, sg * 1.5], [nez + 3.9, sg * 0.5], 0.5, 6)
       }
       if (attaque) {
         const [a0, b0] = ecran(0.6, 0)
