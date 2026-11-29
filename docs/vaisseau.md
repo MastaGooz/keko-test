@@ -10819,3 +10819,9 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
     à la lisière tramée qui ondule, des impulsions blanches qui courent, trois brins qui s'enroulent, l'éclat aux rayons
     qui tournent à la source, l'éclat au bout, des étincelles arrachées ; 0,9 s, il s'amincit en s'éteignant ;
   - il part de la sphère de la tête (`souffle.depuis`, son télégraphe aussi).
+- **Le Léviathan et la tempête** (Keko : « si le boss charge dans le vortex, ça peut le faire buger ? ») : rien ne
+  plantait, mais la tempête rongeait ce qui y entrait AVANT que le serpent soit mené — son segment vulnérable (la queue, ou
+  la tête à la fin) pouvait y mourir tout seul, et sa charge ignorait le bord. Désormais la tempête ne ronge pas ses
+  segments, et SA CHARGE S'ARRÊTE AU BORD DE L'ARÈNE (le couloir télégraphié peut donc paraître plus long que sa course) ;
+  au repos, il tournait déjà vers le centre à 120 du bord. Vérifié : le vaisseau collé au bord, 40 s, ses seize segments
+  restent, sa tête au plus à 18 dans la tempête (`jeu.verif.ts`).

@@ -3683,7 +3683,9 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   // DANS LA TEMPÊTE, IL SUBIT CE QUE SUBIT LE JOUEUR (Keko, 21/11 : « si les ennemis vont dans le vortex, ils doivent subir
   // les mêmes dégâts que le joueur ; un ennemi qui meurt dans le vortex ne lâche aucune pépite ») : `arene.dps` unités de
   // vie par seconde ; il y meurt sans butin
-  if (c.arene.active && Math.hypot(b.x, b.y) > c.arene.rayon) {
+  // (… PAS LE LÉVIATHAN — Keko, 29/11 : « si le boss charge dans le vortex, ça peut le faire buger ? » : sa queue, ou sa tête
+  // à la fin, y mourait toute seule ; il se tient hors de la tempête, voir `menerLeSerpent`)
+  if (c.arene.active && Math.hypot(b.x, b.y) > c.arene.rayon && e.segment === undefined) {
     e.horsArmeA = m.t
     e.pv -= c.arene.dps * c.uniteDeVie * dt
     if (e.pv <= 0) {
@@ -4458,7 +4460,9 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         vers = Math.atan2(at.dy, at.dx)
         se.cap = vers
         if (!at.touche && enVol && Math.hypot(v.x - b.x, v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.touche = true), encaisser(c, m, v.x, v.y, c.invasion.morsure * A.charge.degats, ev)
-        if (Math.hypot(b.x - at.x0, b.y - at.y0) >= A.charge.longueur) (at.phase = 'repos'), (at.depuis = m.t)
+        // (elle s'arrête au bord de l'arène : il ne charge pas dans la tempête)
+        const auBord = c.arene.active && Math.hypot(b.x, b.y) > c.arene.rayon - rayonDe(c, tete) && b.x * at.dx + b.y * at.dy > 0
+        if (Math.hypot(b.x - at.x0, b.y - at.y0) >= A.charge.longueur || auBord) (at.phase = 'repos'), (at.depuis = m.t)
       } else if (at.phase === 'agit' && at.sorte === 'salve') {
         // (LA SALVE DORSALE : chaque anneau crache vers le vaisseau, l'un après l'autre, de la tête à la queue)
         while (at.vagues < vivants.length && age >= at.vagues * A.salve.pas) {

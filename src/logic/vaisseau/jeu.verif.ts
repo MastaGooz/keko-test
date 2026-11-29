@@ -6449,4 +6449,26 @@ for (const vortex of [true, false]) {
   verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true})`, dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
 }
 
+// LE LÉVIATHAN AU BORD DE L'ARÈNE (Keko, 29/11 : « si le boss charge dans le vortex, ça peut le faire buger ? ») : le vaisseau
+// collé au bord, il charge vers lui ; sa charge s'arrête au bord, la tempête ne le tue pas
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 83)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const bord = cfg.arene.rayon - 30
+  w.vaisseau = { ...w.vaisseau, x: bord, y: 0 }
+  const ids = faireNaitreLeSerpent(cfg, w, [])
+  let plusLoin = 0
+  for (let k = 0; k < 60 * 40; k++) {
+    w.vaisseau = { ...w.vaisseau, x: bord, y: 0, vx: 0, vy: 0 }
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    const t0 = w.ennemis.find((e) => e.id === ids[0])
+    if (t0 !== undefined) plusLoin = Math.max(plusLoin, Math.hypot(t0.corps.x, t0.corps.y) - cfg.arene.rayon)
+  }
+  const restent = ids.filter((id) => w.ennemis.some((e) => e.id === id)).length
+  verifier(`le Léviathan au bord de l'arène : ${restent}/${ids.length} segments restent en 40 s, sa tête au plus à ${Math.round(plusLoin)} dans la tempête`, restent === ids.length && plusLoin < 40)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
