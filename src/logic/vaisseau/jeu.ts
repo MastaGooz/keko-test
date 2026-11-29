@@ -327,14 +327,14 @@ export const VAISSEAU = {
      * `vitesse` fois sa pointe et sa poussée, `morsure` fois sa morsure, `butin` pépites. Sa part dans le flot : rien avant
      * `debut` secondes de vol, puis elle monte en ligne droite jusqu'à `part` en `montee` secondes.
      */
-    cornu: { vie: 4, taille: 1.5, vitesse: 35 / 40, morsure: 1.5, butin: 16 / 3, debut: 60, montee: 240, part: 0.2 },
+    cornu: { vie: 4, taille: 1.5, vitesse: 35 / 40, morsure: 1.5, butin: 16 / 3, niveau: 3, plein: 10, part: 0.2 },
     /**
      * LE MOUCHERON, LE MENU FRETIN (Keko, 21/11 : « des ennemis encore plus petits que les plus petits, vraiment des trash ;
      * en revanche un peu plus rapides » — un moucheron ; « ¼ de vie, ×0,6 de taille, vitesse 52 » ; « dès le début, en
      * nombre » ; choisis parmi trois) : `butin` peut être fractionnaire — une pépite une fois sur deux.
      */
     // (… SUPPRIMÉ DU FLOT — Keko, 28/11 : « supprime le plus petit » : il ne naît plus — part 0 ; `&moucherons=P` le rend)
-    moucheron: { vie: 0.25, taille: 0.6, vitesse: 52 / 40, morsure: 0.5, butin: 0.25, debut: 0, montee: 1e-6, part: 0 },
+    moucheron: { vie: 0.25, taille: 0.6, vitesse: 52 / 40, morsure: 0.5, butin: 0.25, niveau: 0, plein: 0, part: 0 },
     /**
      * LE CUIRASSIER, L'INSECTE BLINDÉ (Keko, 21/11 : « un troisième type d'ennemi blindé, plus gros et plus résistant encore
      * que le scarabée » — « un cuirassier à plaques », « ×10 de vie, ×2,2 de taille », « après trois minutes, rare » ;
@@ -347,14 +347,14 @@ export const VAISSEAU = {
     // (… ADOUCIE — Keko, 29/11, « très difficile » : une toutes les 6,5 s au lieu de 4,5, télégraphiée 1,2 s au lieu de 1,
     // 2 morsures au lieu de 3 ; et les tireurs tirent moins vite — le cracheur toutes les 3 s (2,4), le lourd 3,8 (3,2),
     // le mortier 6 (5))
-    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, debut: 180, montee: 300, part: 0.04,
+    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, niveau: 13, plein: 19, part: 0.04,
       attaques: { premiere: 2, pause: 6.5, vue: 150, garde: 0, repos: 0.6, charge: { prepare: 1.2, verrou: 0.3, longueur: 100, depasse: 50, longueurMax: 190, vitesse: 260, degats: 2, enchaine: 1, prepareSuite: 0.6 }, salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
     /**
      * L'ÉVENTREUR, L'INTERMÉDIAIRE (Keko, 28/11 : « un ennemi intermédiaire entre le plus gros et celui d'avant, pour les
      * ennemis de corps à corps ; on a une étape qui passe un peu vite à la taille du plus gros ») : entre le cornu et le
      * cuirassier — sa vie, sa taille, sa vitesse, sa morsure ; après deux minutes. *Chiffres de moi.*
      */
-    eventreur: { vie: 8, taille: 1.8, vitesse: 31 / 40, morsure: 2, butin: 11, debut: 120, montee: 300, part: 0.08 },
+    eventreur: { vie: 8, taille: 1.8, vitesse: 31 / 40, morsure: 2, butin: 11, niveau: 8, plein: 14, part: 0.08 },
     /**
      * LA LARVE EXPLOSIVE (Keko, 28/11 : « un genre de larve volante qui s'approche du joueur et, une fois assez proche,
      * explose dans un genre d'explosion biologique. Elle n'explose pas dès que le joueur est à portée de l'explosion : elle
@@ -382,7 +382,7 @@ export const VAISSEAU = {
     // (… SA ZONE UN PEU PLUS GRANDE — Keko, 28/11 : « augmenter un tout petit peu l'aire de l'attaque » : 36 → 42)
     // (… DOUBLÉE, ET PLUS TÔT — Keko, 29/11 : « les kamikazes sont complètement inefficaces, ils ne s'activent que très près
     // du joueur ; doubler leur zone d'effet et qu'ils s'activent plus tôt » : zone 42 → 84, amorce à 22 → 55)
-    larve: { vie: 0.6, taille: 1.8, vitesse: 46 / 40, morsure: 4, butin: 2, debut: 30, montee: 240, part: 0.05, max: 3, explosion: { declenche: 55, rayon: 84, delai: 0.9, auxInsectes: 1 } },
+    larve: { vie: 0.6, taille: 1.8, vitesse: 46 / 40, morsure: 4, butin: 2, niveau: 3, plein: 8, part: 0.05, max: 3, explosion: { declenche: 55, rayon: 84, delai: 0.9, auxInsectes: 1 } },
     /**
      * LE CRACHEUR, L'INSECTE QUI TIRE (Keko, 28/11 : « un ennemi qui tire un projectile, dans les tons du télégraphe, rouge,
      * mais un peu plus en avant, qu'on comprenne bien que c'est un projectile. L'ennemi s'approche ; quand il est à portée de
@@ -396,7 +396,7 @@ export const VAISSEAU = {
     // (PLUS GRANDS — Keko, 29/11 : « le petit tireur prend la taille du plus gros, et celui qui tire trois boules devient
     // plus gros encore ; c'est un tireur, il est dangereux, il doit être plus visible » : 1,3 → 1,9, la taille à l'écran
     // qu'avait le lourd ; le lourd 2 → 2,7)
-    cracheur: { vie: 1.5, taille: 1.9, vitesse: 34 / 40, morsure: 1, butin: 4, debut: 45, montee: 240, part: 0.07, tir: { portee: 95, garde: 60, cadence: 3, charge: 0.45, vitesse: 105, vie: 2.2, degats: 2, eventail: { n: 1, ecart: 0 } } },
+    cracheur: { vie: 1.5, taille: 1.9, vitesse: 34 / 40, morsure: 1, butin: 4, niveau: 4, plein: 10, part: 0.07, tir: { portee: 95, garde: 60, cadence: 3, charge: 0.45, vitesse: 105, vie: 2.2, degats: 2, eventail: { n: 1, ecart: 0 } } },
     /**
      * LE CRACHEUR LOURD (Keko, 28/11 : « un nouveau type d'ennemi qui tire 3 projectiles en éventail ; la version plus grosse
      * du tireur numéro 1 ») : les champs du cracheur ; `eventail` : `n` crachats à la fois, écartés de `ecart` radians l'un
@@ -416,7 +416,7 @@ export const VAISSEAU = {
      * ÉTOURDI `duree` secondes — il ne bouge ni ne mord — et elle repart de zéro ; pendant ce temps, rien ne la remplit.
      * Sans contrôle depuis `repit` secondes, elle fond de `fonte` par seconde. *Chiffres de moi.*
      */
-    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, debut: 0, montee: 1e-6, part: 0, premier: 150, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, premier: 150, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -446,8 +446,8 @@ export const VAISSEAU = {
      * (`vie`), dans tous les cas (« quand il arrive à sa portée maximale, il doit exploser ») — en `eclat.n` éclats en couronne (la couronne tournée d'une moitié de pas d'un tir à l'autre). Touchée de plein fouet,
      * elle fait `degats` ; chaque éclat, `eclat.degats`. *Chiffres de moi.*
      */
-    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, debut: 200, montee: 300, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
-    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, debut: 120, montee: 300, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
+    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, niveau: 16, plein: 22, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
+    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 10, plein: 16, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
      * lootent des ensembles un peu plus variés » — « 1 / 3 / 10 », « chaque ennemi a son butin propre ») : leurs valeurs
@@ -3160,9 +3160,14 @@ function angleDeNaissance(c: ConfigVaisseau, m: Monde, k: number, v: Vaisseau = 
 
 /** Un insecte de l'invasion naît sur le cercle de naissance, dans une direction tirée de la graine du monde, tourné vers le portail. */
 /** La part d'une sorte d'insectes parmi ceux qui naissent à l'instant `t` du vol (voir `invasion.cornu`). */
-export function partDe(c: ConfigVaisseau, sorte: SorteDInsecte, t: number): number {
+// (… SELON LE NIVEAU DU JOUEUR, PLUS LE TEMPS — Keko, 29/11 : « faire spawn les ennemis en fonction du niveau du joueur :
+// les gros arriveraient dans les niveaux un peu plus hauts, pas dès le début » : une sorte naît à partir du niveau `niveau`,
+// sa part monte jusqu'à `plein`, où elle vaut `part` ; d'abord en secondes de vol, `debut` et `montee`. Le colosse, hors du
+// flot, garde son heure — voir `invasion.colosse.premier`)
+export function partDe(c: ConfigVaisseau, sorte: SorteDInsecte, niveau: number): number {
   const C = c.invasion[sorte]
-  return C.part * Math.max(0, Math.min(1, (t - C.debut) / C.montee))
+  if (niveau < C.niveau) return 0
+  return C.part * Math.min(1, (niveau - C.niveau + 1) / Math.max(1, C.plein - C.niveau + 1))
 }
 
 function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], force?: SorteDInsecte): void {
@@ -3183,7 +3188,7 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   let u = tire(m.graine, m.prochainId, 71)
   let sorte: SorteDInsecte | undefined
   for (const s of SORTES_D_INSECTES) {
-    const pa = partDe(c, s, m.t)
+    const pa = partDe(c, s, m.invasion.niveau)
     if (u < pa) {
       sorte = s
       break

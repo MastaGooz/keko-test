@@ -10332,3 +10332,24 @@ d'ennemis et revoir un peu l'équilibrage, car c'est très difficile. » *Tous l
   ensemble — ils restent à distance et ne meurent pas d'eux-mêmes ; au-delà, un petit naît à leur place.
 - Ils tirent moins vite : le cracheur toutes les 3 s (2,4), le lourd 3,8 (3,2), le mortier 6 (5).
 - LA CHARGE DU CUIRASSIER : une toutes les 6,5 s (4,5), télégraphiée 1,2 s (1), 2 morsures (3).
+
+### Les ennemis selon le niveau du joueur (29/11)
+
+Keko : « On devrait faire spawn les ennemis en fonction du niveau du joueur : les gros ennemis arriveraient dans les
+niveaux un peu plus hauts, et pas dès le début. »
+
+- `partDe` lit LE NIVEAU (`m.invasion.niveau`, celui de l'équipe), plus le temps de vol : chaque sorte a `niveau` (où elle
+  commence à naître) et `plein` (où sa part atteint `part`), à la place de `debut` et `montee` en secondes. *Chiffres de moi* :
+
+  | sorte | dès le niveau | pleine au niveau | part |
+  |---|---|---|---|
+  | le kamikaze (larve) | 3 | 8 | 5 % |
+  | celui à pinces (cornu) | 3 | 10 | 20 % |
+  | la Vigie (cracheur) | 4 | 10 | 7 % |
+  | le Foreur (éventreur) | 8 | 14 | 8 % |
+  | le Bastion (lourd) | 10 | 16 | 3 % |
+  | le Broyeur (cuirassier) | 13 | 19 | 4 % |
+  | le Mortier | 16 | 22 | 2 % |
+
+- Avant le niveau 3, il ne naît que des petits. Le colosse, hors du flot, garde son heure (2 min 30, puis toutes les 3 min).
+- Les liens d'essai (`&cornus=P`, `&mortiers=P`…) posent `niveau: 0, plein: 0` : la sorte dès le départ, comme avant.
