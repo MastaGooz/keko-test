@@ -15725,26 +15725,31 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // tester » : dessinée au sol, avant eux)
       const tranche = (la: number, lb: number, f: number): void => {
         if (lb <= la || f <= 0) return
-        // (… plus léger — Keko, 29/11 : « diminue un peu l'opacité de la bande » : 6 → 3,5 %, 10 → 6 % pendant l'annonce)
-        remplirUnQuadrilatere(p, [en(la, -demi), en(lb, -demi), en(lb, demi), en(la, demi)], TOILE[3], (0.035 + 0.025 * u) * f)
         p.line(...en(la, -demi), ...en(lb, -demi), vif, k * f)
         p.line(...en(la, demi), ...en(lb, demi), vif, k * f)
       }
       const n = 8
       for (let j = 0; j < n && fondu > 0; j++) tranche(Math.min(L, l0 + (fondu * j) / n), Math.min(L, l0 + (fondu * (j + 1)) / n), (j + 0.5) / n)
       tranche(Math.min(L, l0 + fondu), L, 1)
-      // (LE SENS, DANS SA TEXTURE — Keko, 29/11 : « indique le sens via la texture » : un semis de petits chevrons pâles dans
-      // la bande, en quinconce, pointés vers où vont les roches, qui y glissent doucement ; ils suivent son fondu)
-      const pasL = 34
-      const pasC = 22
-      const glisse = (m.t * 70) % pasL
-      for (let c = -demi + pasC / 2, rang = 0; c < demi - 4; c += pasC, rang++)
-        for (let l = l0 + glisse + (rang % 2) * (pasL / 2); l < L; l += pasL) {
-          const f = fondu > 0 ? Math.min(1, (l - l0) / fondu) : 1
-          if (f <= 0) continue
-          p.line(...en(l - 5, c - 4.5), ...en(l, c), TOILE[4], 0.55 * f * (0.6 + 0.4 * u))
-          p.line(...en(l - 5, c + 4.5), ...en(l, c), TOILE[4], 0.55 * f * (0.6 + 0.4 * u))
+      // (LE SENS, DANS SA TEXTURE — Keko, 29/11 : « indique le sens via la texture » ; d'abord un semis de petits chevrons
+      // sur un fond léger, puis « on prend la texture de la bande pour réaliser de grandes flèches, et entre les flèches on
+      // laisse du vide » : la bande n'est plus remplie que par de GRANDS CHEVRONS qui la prennent d'un bord à l'autre,
+      // pointés vers où vont les roches, tous les `pas`, qui y glissent dans ce sens ; entre eux, rien. Ils suivent le fondu)
+      const pas = 110
+      const epais = 20
+      const recul = demi * 0.75
+      const glisse = (m.t * 70) % pas
+      for (let l = l0 + glisse; l < L + recul + epais; l += pas) {
+        const f = fondu > 0 ? Math.max(0, Math.min(1, (l - recul - l0) / fondu)) : 1
+        if (f <= 0 || l - recul - epais > L) continue
+        const a0 = (0.07 + 0.05 * u) * f
+        const borne = (x: number): number => Math.max(l0, Math.min(L, x))
+        // (ses deux bras : du sommet sur l'axe au bord, épais de `epais` le long de la bande — chacun un parallélogramme)
+        for (const sg of [-1, 1]) {
+          const pts: [number, number][] = [en(borne(l), 0), en(borne(l - recul), sg * demi), en(borne(l - recul - epais), sg * demi), en(borne(l - epais), 0)]
+          remplirUnQuadrilatere(p, pts, TOILE[3], a0)
         }
+      }
       p.place(0, 0)
     }
   }

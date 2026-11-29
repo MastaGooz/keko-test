@@ -10458,3 +10458,9 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   texture ») : le fond à 3,5 % (6 % pendant l'annonce), au lieu de 6 et 10 ; dedans, un semis de petits chevrons pâles en
   quinconce (tous les 34 le long, 22 en travers), pointés vers où vont les roches, qui glissent dans ce sens et suivent le
   fondu. Vérifié en capture (à 22 % d'abord, invisibles sous la trame du fond : 55 %).
+- **De grandes flèches, du vide entre elles** (Keko : « plutôt de grosses flèches qui prennent le long de la bande, plus
+  espacées ; ou mieux, on prend la texture de la bande pour réaliser de grandes flèches, et entre les flèches on laisse du
+  vide ») : plus de fond uniforme ni de petits chevrons ; la texture de la bande (le rouge sombre, 7 % qui montent à 12 %
+  pendant l'annonce) ne remplit plus que de GRANDS CHEVRONS qui la prennent d'un bord à l'autre — deux bras de 20
+  d'épaisseur, le sommet sur l'axe, tous les 110 —, pointés vers où vont les roches, qui glissent dans ce sens (70 par
+  seconde) et suivent le fondu ; entre eux, rien. Les deux bords restent. Vérifié en capture.
