@@ -441,7 +441,12 @@ export const VAISSEAU = {
     // l'astéroïde se détruit à la collision » : une roche de la tempête contre une roche qui dérive, la plus grosse brise
     // l'autre, et toutes deux à `egales` de rayon près ; contre un insecte, il meurt ; contre un grand, il perd `auxGrands`,
     // et elle se brise. Sans chiffres (`Ennemi.horsArmeA`))
-    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 70, pres: 70, degats: 3, auxGrands: 1200, egales: 1 },
+    // (… LE CHOC SELON SA TAILLE ET SA VITESSE — Keko, 29/11 : « le petit se détruit, mais le gros subit des dégâts qui
+    // dépendent de la taille et de la vitesse de l'autre astéroïde ; pareil pour un mini-boss ou un boss » : la roche plus
+    // grosse qu'elle, et le grand, perdent `choc` × (son rayon / 10)² × (leur vitesse relative / `vitesse`) — sa masse et
+    // sa vitesse : `choc` pour une roche de 10 à pleine vitesse sur une cible immobile ; d'abord 1 200 au grand, rien à la
+    // roche)
+    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 70, pres: 70, degats: 3, choc: 1200, egales: 1 },
     colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
@@ -3948,13 +3953,18 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
         const ro = o.asteroide
         if (Math.hypot(o.corps.x - q.x, o.corps.y - q.y) > r.rayon + (ro !== undefined ? ro.rayon : rayonDe(c, o))) continue
         o.horsArmeA = m.t
-        if (ro !== undefined) {
-          if (ro.rayon <= r.rayon + A.egales) abattreLEnnemi(c, m, o, ev)
-          if (ro.rayon >= r.rayon - A.egales) briser()
-        } else if (o.grand === true) {
-          o.pv -= A.auxGrands
+        const choc = A.choc * (r.rayon / 10) ** 2 * (Math.hypot(a.dx * A.vitesse - o.corps.vx, a.dy * A.vitesse - o.corps.vy) / A.vitesse)
+        const encaisse = (): void => {
+          o.pv -= choc
           ev.push({ type: 'ennemiTouche', id: o.id, x: q.x, y: q.y, critique: false })
           if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
+        }
+        if (ro !== undefined) {
+          if (ro.rayon <= r.rayon + A.egales) abattreLEnnemi(c, m, o, ev)
+          else encaisse()
+          if (ro.rayon >= r.rayon - A.egales) briser()
+        } else if (o.grand === true) {
+          encaisse()
           briser()
         } else {
           o.pv = Math.min(o.pv, 0)

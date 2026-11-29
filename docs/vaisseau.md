@@ -10489,3 +10489,9 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   un son CONTINU suit la roche de tempête la plus proche (`voixDuSouffle` dans `sons.ts`, réglé par `regler` comme le
   rayon de la balise laser ; `rocheQuiSouffle`) : un bruit filtré en bande, d'autant plus fort et plus aigu qu'elle est
   près (rien au-delà de 380), placé à gauche ou à droite d'où elle est ; il se tait sans roche, en pause, au hangar.
+- **Le choc selon la taille et la vitesse** (Keko : « quand deux astéroïdes entrent en collision, le petit se détruit, mais
+  le gros subit des dégâts qui dépendent de la taille et de la vitesse de l'autre ; pareil pour un mini-boss ou un boss ») :
+  la roche plus grosse qu'elle (elle n'avait rien) et le grand (1 200 fixes) perdent `choc` × (rayon de la roche de tempête
+  / 10)² × (leur vitesse relative / 320) — sa masse et sa vitesse : 1 200 pour une roche de 10 à pleine vitesse sur une
+  cible immobile ; de 7 à 15 de rayon, de 590 à 2 700 environ. La plus grosse peut en être abattue (ses cristaux tombent).
+  Sans chiffres. Vérifié.
