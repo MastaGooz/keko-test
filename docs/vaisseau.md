@@ -10440,3 +10440,8 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   fade progressif un peu devant eux ; on n'a pas envie de le voir s'arrêter d'un coup net ») : de la première roche à 140
   devant elle (`FONDU_DES_AVERSES`), le télégraphe — couloir, bords, chevrons — monte de rien à plein, en huit tranches.
   Vérifié en capture.
+- **Une large bande, un groupe désordonné** (Keko : « ou alors une bande beaucoup plus large, signalée uniquement par les
+  bandes extérieures, dans laquelle les astéroïdes arrivent en groupe désorganisé plutôt qu'en ligne ») : les roches à
+  ±50 de la droite (12), chacune partie au hasard dans les 0,6 s (`etalement`, plus `ecart`) — la première part tout de
+  suite et mène, le fondu du télégraphe s'éteint devant elle ; le télégraphe n'est plus que ses deux bords, à 65 de part
+  et d'autre (plus de remplissage ni de chevrons). Toujours 4 ou 5 roches. Vérifié en capture.

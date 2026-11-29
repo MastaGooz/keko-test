@@ -423,11 +423,15 @@ export const VAISSEAU = {
      * ou 5, de tailles un peu différentes, qui font quand même de gros dégâts ; un petit son d'alerte au moment où ils
      * apparaissent ») : la première à `premiere` secondes de vol, puis toutes les `tousMin` à `tousMax` secondes ; une
      * DROITE qui passe à moins de `pres` du vaisseau, d'un bord de l'arène à l'autre, TÉLÉGRAPHIÉE `telegraphe` secondes ;
-     * puis `nMin` à `nMax` roches de `rayonMin` à `rayonMax`, l'une derrière l'autre à `ecart` secondes, à ±`decale` de la
-     * droite, la parcourent à `vitesse` ; chacune qui touche le vaisseau lui ôte `degats` morsures, une fois. Elles ne
+     * puis `nMin` à `nMax` roches de `rayonMin` à `rayonMax`, en groupe désordonné (parties dans les `etalement` secondes,
+     * à ±`decale` de la droite), la parcourent à `vitesse` ; chacune qui touche le vaisseau lui ôte `degats` morsures, une fois. Elles ne
      * blessent ni les insectes ni les roches, et rien ne les arrête. *Chiffres de moi.*
      */
-    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 2.4, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, ecart: 0.16, decale: 12, pres: 70, degats: 3 },
+    // (… EN GROUPE DÉSORDONNÉ DANS UNE LARGE BANDE — Keko, 29/11 : « une bande beaucoup plus large, signalée uniquement par
+    // les bandes extérieures, dans laquelle les astéroïdes arrivent en groupe désorganisé plutôt qu'en ligne » : à ±`decale`
+    // 12 → 50 de la droite, chacune partie au hasard dans les `etalement` secondes — d'abord l'une derrière l'autre, à
+    // `ecart`)
+    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 2.4, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decale: 50, pres: 70, degats: 3 },
     colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
@@ -3884,7 +3888,8 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       s1 = -b + Math.sqrt(disc) + hors
     }
     const n = A.nMin + Math.floor(tire(m.graine, id, 84) * (A.nMax - A.nMin + 1))
-    const roches = Array.from({ length: n }, (_, k) => ({ rayon: A.rayonMin + (A.rayonMax - A.rayonMin) * tire(m.graine, id, 85, k), retard: k * A.ecart, decale: (tire(m.graine, id, 86, k) * 2 - 1) * A.decale, graine: Math.floor(tire(m.graine, id, 87, k) * 1e6), touche: false }))
+    // (rangées de la première partie à la dernière : `roches[0]` mène — le télégraphe s'éteint devant elle)
+    const roches = Array.from({ length: n }, (_, k) => ({ rayon: A.rayonMin + (A.rayonMax - A.rayonMin) * tire(m.graine, id, 85, k), retard: k === 0 ? 0 : tire(m.graine, id, 88, k) * A.etalement, decale: (tire(m.graine, id, 86, k) * 2 - 1) * A.decale, graine: Math.floor(tire(m.graine, id, 87, k) * 1e6), touche: false })).sort((a, b) => a.retard - b.retard)
     const a: Averse = { id, x0: px + dx * s0, y0: py + dy * s0, dx, dy, longueur: s1 - s0, nee: m.t, roches }
     m.averses.push(a)
     ev.push({ type: 'averseAnnoncee', id, x0: a.x0, y0: a.y0, dx, dy, longueur: a.longueur })

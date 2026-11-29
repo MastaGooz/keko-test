@@ -15707,7 +15707,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.place(W / 2 - camera.x, centreY() - camera.y)
       const ouvre = 1 - (1 - Math.min(1, age / 0.25)) ** 3
       const L = a.longueur * ouvre
-      const demi = A.rayonMax + A.decale * 0.6
+      const demi = A.decale + A.rayonMax
       const nx = -a.dy
       const ny = a.dx
       const en = (l: number, c: number): [number, number] => [a.x0 + a.dx * l + nx * c, a.y0 + a.dy * l + ny * c]
@@ -15719,23 +15719,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const l0 = Math.max(0, tete + (age < A.telegraphe ? 0 : a.roches[0].rayon * 2))
       const fondu = age < A.telegraphe ? 0 : FONDU_DES_AVERSES
       const k = (0.5 + 0.5 * u) * fin
+      // (… RIEN QUE SES DEUX BORDS — Keko, 29/11 : « une bande beaucoup plus large, signalée uniquement par les bandes
+      // extérieures » : plus de remplissage ni de chevrons)
       const tranche = (la: number, lb: number, f: number): void => {
         if (lb <= la || f <= 0) return
-        remplirUnQuadrilatere(p, [en(la, -demi), en(lb, -demi), en(lb, demi), en(la, demi)], TOILE[3], (0.1 + 0.08 * u) * fin * f)
         p.line(...en(la, -demi), ...en(lb, -demi), vif, k * f)
         p.line(...en(la, demi), ...en(lb, demi), vif, k * f)
       }
       const n = 8
       for (let j = 0; j < n && fondu > 0; j++) tranche(Math.min(L, l0 + (fondu * j) / n), Math.min(L, l0 + (fondu * (j + 1)) / n), (j + 0.5) / n)
       tranche(Math.min(L, l0 + fondu), L, 1)
-      // (les chevrons qui filent dans son sens, vite)
-      for (let q = 0; q < Math.ceil(L / 60); q++) {
-        const l = (q * 60 + m.t * 140) % Math.max(1, L)
-        if (l < 6 + l0) continue
-        const f = fondu > 0 ? Math.min(1, (l - l0) / fondu) : 1
-        p.line(...en(l - 6, -demi * 0.55), ...en(l, 0), TOILE[4], 0.4 * fin * f)
-        p.line(...en(l - 6, demi * 0.55), ...en(l, 0), TOILE[4], 0.4 * fin * f)
-      }
       p.place(0, 0)
     }
   }
