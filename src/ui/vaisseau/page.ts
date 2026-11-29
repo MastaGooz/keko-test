@@ -10888,7 +10888,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.px(Math.round(cx), Math.round(cy), (attaque ? capteurEnAttaque() : CAPTEUR_AU_REPOS)[1])
         if (attaque) {
           const an = a0 + sg * 1.2
-          N.sparkle(p, cx + Math.cos(an) * rs, cy + Math.sin(an) * rs, 2.5, N.WHITE, capteurEnAttaque()[1], 0.6)
+          // (… en rouge — Keko, 29/11 : « l'effet jaune sur les lames quand il attaque, ça fait bizarre » : l'éclat blanc et sa
+          // lueur blanche se lisaient jaunes sur l'acier ; tout est au rouge des télégraphes)
+          N.sparkle(p, cx + Math.cos(an) * rs, cy + Math.sin(an) * rs, 2.5, TOILE[4], TOILE[3], 0.6)
         }
       }
     }

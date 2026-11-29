@@ -10210,3 +10210,6 @@ et go. » La règle déjà posée : centrés sur une sphère qui devient rouge q
   crachat. Le crachat lui-même ne change pas.
 - **Sans crépitement** (Keko, 29/11 : « enlève le crépitement jaune sur les boules des tireurs ») : leurs sphères ne lancent
   plus d'arcs (`peindreUnOrbe`, `crepite`) ; le Noyau garde les siens.
+- **Les étincelles des scies en rouge** (Keko, 29/11 : « l'effet jaune sur les lames du plus gros de mêlée quand il
+  attaque, ça fait bizarre ; enlève-le ou change-le en rouge ») : l'éclat blanc et sa lueur blanche se lisaient jaunes ;
+  ils sont au rouge des télégraphes (`TOILE`).
