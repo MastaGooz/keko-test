@@ -678,13 +678,26 @@ const RECETTES = {
    * « bip-bip » de marquage, deux notes rondes et brèves qui montent d'une quarte, sans souffle ; une petite pièce, bas.
    */
   /**
-   * UNE TEMPÊTE D'ASTÉROÏDES EST ANNONCÉE (Keko, 29/11 : « un petit son d'alerte au moment où ils apparaissent ») : une
-   * sirène brève — deux notes qui alternent, deux fois, un peu de mordant —, centrée ; pas fort.
+   * UNE TEMPÊTE D'ASTÉROÏDES EST ANNONCÉE (Keko, 29/11 : « un petit son d'alerte au moment où ils apparaissent », puis
+   * « un truc qui évoque plutôt une alarme de danger dans un vaisseau ») : LE « WHOOP » D'UNE ALARME DE BORD — deux fois une
+   * note qui monte d'une octave en se tenant, riche en harmoniques impaires (presque carrée), qui bat un peu ; la salle d'une
+   * coursive de métal ; centrée, pas fort. (D'abord deux notes qui alternaient, une sirène.)
    */
   alerte: {
-    duree: 0.75, niveau: 0.09, salle: [0.2, 0.08], variantes: 1,
+    duree: 1.1, niveau: 0.08, salle: [0.25, 0.1], variantes: 1,
     faire: (m) => {
-      for (let k = 0; k < 4; k++) note(m, k * 0.16, 0.8, 0, { f: k % 2 === 0 ? 988 : 740, a: 0.004, d: 0.13, partiels: [[1, 1, 1], [3, 0.35, 0.6], [5, 0.15, 0.4]] })
+      for (let k = 0; k < 2; k++) note(m, k * 0.5, 0.85, 0, { f: 440, glisse: { vers: 880, en: 0.36 }, a: 0.01, d: 0.06, battement: 7, partiels: [[1, 1, 1], [3, 0.45, 0.7], [5, 0.25, 0.5], [7, 0.12, 0.4]] })
+    },
+  },
+  /**
+   * UNE ROCHE D'UNE TEMPÊTE PASSE TOUT PRÈS (Keko, 29/11 : « un son woosh à la position des astéroïdes, en 3D ») : un
+   * souffle qui enfle et retombe en descendant, posé là où elle est — joué à son passage près du vaisseau.
+   */
+  woosh: {
+    duree: 0.6, niveau: 0.16, salle: [0.2, 0.08], variantes: 3,
+    faire: (m, h) => {
+      const f = 1500 + 500 * h.next()
+      souffle(m, h, 0, 0.9, 0, { f, glisse: { vers: f * 0.35, en: 0.5 }, q: 1.1, bande: true, a: 0.18, d: 0.3 })
     },
   },
   designe: {

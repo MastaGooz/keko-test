@@ -1788,7 +1788,7 @@ export const cargaisonVide = (): Cargaison => ({ fer: 0, or: 0, cristal: 0 })
 export const totalDe = (c: Cargaison): number => c.fer + c.or + c.cristal
 /** Une roche : son minerai et sa richesse (0,25 à 1) disent ce qu'elle rend ; ses filons se voient dessus. */
 /** UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : sa droite — son départ (`x0`, `y0`), sa direction, sa longueur —, l'heure de son télégraphe, et ses roches. */
-export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean; /** Brisée sur une roche plus grosse, ou sur un grand. */ brisee?: boolean }[] }
+export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean; /** Brisée sur une roche plus grosse, ou sur un grand — ou détruite par le joueur. */ brisee?: boolean; /** L'ennemi qui la porte, une fois partie. */ ennemi?: number }[] }
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
@@ -1813,6 +1813,8 @@ export type Ennemi = {
   calmeA?: number
   mordA?: number
   parti?: boolean
+  /** UNE ROCHE D'UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : laquelle, et son rang — menée le long de sa droite, pas par la dérive. */
+  averse?: { id: number; k: number }
   roche: number | null
   forage: Forage | null
   tirA: number
@@ -2955,7 +2957,7 @@ function menerLesDerives(c: ConfigVaisseau, m: Monde): void {
   if (!D.active || m.t < m.prochaineDeriveA) return
   const id = m.prochainId++
   m.prochaineDeriveA = m.t + D.tousMin + (D.tousMax - D.tousMin) * tire(m.graine, id, 41)
-  if (m.ennemis.filter((e) => e.asteroide !== undefined).length >= D.max) return
+  if (m.ennemis.filter((e) => e.asteroide !== undefined && e.averse === undefined).length >= D.max) return
   const a = tire(m.graine, id, 42) * Math.PI * 2
   const loin = c.invasion.naissance + D.marge
   // (à plusieurs, autour de l'un d'eux, à tour de rôle)
@@ -3114,7 +3116,8 @@ function menerLesRochesPrises(c: ConfigVaisseau, m: Monde, dt: number): void {
  * le choc garde `derive.rebond` de leur vitesse relative.
  */
 function heurterLesDerives(c: ConfigVaisseau, m: Monde): void {
-  const roches = m.ennemis.filter((e) => e.asteroide !== undefined)
+  // (pas les roches d'une tempête : elles brisent ou se brisent — voir `menerLesAverses`)
+  const roches = m.ennemis.filter((e) => e.asteroide !== undefined && e.averse === undefined)
   for (let i = 0; i < roches.length; i++)
     for (let j = i + 1; j < roches.length; j++) {
       const a = roches[i]
@@ -3911,16 +3914,37 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     const age = m.t - a.nee - A.telegraphe
     if (age >= 0 && a.lancee !== true) (a.lancee = true), ev.push({ type: 'averseLancee', id: a.id, x: a.x0, y: a.y0 })
     a.roches.forEach((r, k) => {
+      // (… DESTRUCTIBLES PAR LE JOUEUR — Keko, 29/11 : « rends les astéroïdes destructibles par le joueur, verrouillables,
+      // etc. » : partie, chaque roche est UN ENNEMI, une roche du vortex — visée, verrouillée, blessée, abattue comme
+      // les autres, ses cristaux compris —, menée ici le long de sa droite ; abattue, elle est brisée ; au bout, elle part)
+      let e = r.ennemi === undefined ? undefined : m.ennemis.find((o) => o.id === r.ennemi)
+      if (r.ennemi !== undefined && e === undefined) r.brisee = true
       const q = rocheDeLAverse(c, a, k, m.t)
-      if (q === null) return
+      if (q === null) {
+        if (e !== undefined) {
+          if (m.verrou === e.id) m.verrou = null
+          e.parti = true
+        }
+        return
+      }
+      if (e === undefined) {
+        const pv = Math.round(c.derive.pvA10 * (r.rayon / 10) ** c.derive.exposant)
+        e = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x: q.x, y: q.y }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon: r.rayon, graine: r.graine, angle0: r.graine, vitesseAngulaire: 5, pvMax: pv }, averse: { id: a.id, k } }
+        r.ennemi = e.id
+        m.ennemis.push(e)
+      }
+      e.corps = { ...e.corps, x: q.x, y: q.y, vx: a.dx * A.vitesse, vy: a.dy * A.vitesse, cap: Math.atan2(a.dy, a.dx) }
+      const elle = e
       // (CE QU'ELLE CROISE : une roche qui dérive — la plus grosse brise l'autre ; un insecte — il meurt ; un grand — il
       // encaisse, elle se brise)
       const briser = (): void => {
         r.brisee = true
-        ev.push({ type: 'eclat', x: q.x, y: q.y, rayon: r.rayon, graine: r.graine, minerai: 'fer' })
+        if (m.verrou === elle.id) m.verrou = null
+        abattreLEnnemi(c, m, elle, ev, true)
       }
       for (const o of [...m.ennemis]) {
         if (r.brisee === true) break
+        if (o === elle || o.averse !== undefined || !m.ennemis.includes(o)) continue
         const ro = o.asteroide
         if (Math.hypot(o.corps.x - q.x, o.corps.y - q.y) > r.rayon + (ro !== undefined ? ro.rayon : rayonDe(c, o))) continue
         o.horsArmeA = m.t
@@ -3944,6 +3968,7 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   }
   // (finie : la dernière roche au bout de la droite)
   m.averses = m.averses.filter((a) => m.t - a.nee < A.telegraphe + Math.max(...a.roches.map((r) => r.retard)) + (a.longueur + A.rayonMax * 4) / A.vitesse + 0.1)
+  m.ennemis = m.ennemis.filter((e) => e.averse === undefined || e.parti !== true)
 }
 /** LES COLOSSES (voir `invasion.colosse`) : le prochain naît à son heure, un seul à la fois ; leur jauge fond sans contrôle. */
 function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
@@ -4016,7 +4041,8 @@ function menerLesLarvesMortes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): voi
 /** Ce que fait un ennemi pendant `dt` : il chasse le joueur s'il le voit, sinon il mine la roche la plus proche de lui. Rend ses chocs. */
 function conduireLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: Evenement[]): Choc[] {
   if (e.asteroide !== undefined) {
-    deriver(c, m, e, dt)
+    // (une roche d'une tempête est menée le long de sa droite — voir `menerLesAverses`)
+    if (e.averse === undefined) deriver(c, m, e, dt)
     return []
   }
   // (TENU PAR UNE VRILLE, un petit ne bouge plus, ne mord ni ne tire — voir `Arme.vrille`)
@@ -4177,6 +4203,8 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
     const d = Math.hypot(dx, dy) || 0.001
     const minimum = c.rayon + rayonDe(c, e)
     if (d >= minimum) continue
+    // (UNE ROCHE D'UNE TEMPÊTE : elle le frappe, sans rebond — voir `menerLesAverses`)
+    if (e.averse !== undefined) continue
     // (UNE ROCHE QUI DÉRIVE : bien plus lourde que lui — il rebondit sur elle, elle ne dévie pas ; un choc franc lui coûte
     // `derive.choc` unités de vie, la roche n'a rien)
     if (e.asteroide !== undefined) {

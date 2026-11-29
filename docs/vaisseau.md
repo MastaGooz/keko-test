@@ -10472,3 +10472,16 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
   la roche brisée lâche ses cristaux, celle de la tempête éclate (l'événement `eclat`) ; un insecte qu'elle touche meurt ;
   un grand perd 1 200 (`auxGrands`, un sixième d'un colosse) et elle se brise. Sans chiffres (`Ennemi.horsArmeA`).
   Vérifié (`jeu.verif.ts`), les cinq cas.
+- **Une alarme de bord, un souffle en 3D, des roches destructibles** (Keko : « change le son d'alerte pour un truc qui
+  évoque plutôt une alarme de danger dans un vaisseau ; ne joue pas de deuxième son au moment où ça part ; par contre un son
+  woosh à la position des astéroïdes, en 3D ; et rends les astéroïdes destructibles par le joueur, verrouillables, etc. ») :
+  - `alerte` (`synthe.ts`) devient le « whoop » d'une alarme de bord : deux fois une note qui monte d'une octave en se
+    tenant, presque carrée, qui bat un peu, la salle d'une coursive ;
+  - plus de son au départ des roches ; `woosh` (nouveau : un souffle qui enfle et retombe en descendant), posé là où elle
+    est, joué une fois quand une roche passe à moins de 130 du vaisseau (`PRES_DU_WOOSH`) ;
+  - PARTIE, CHAQUE ROCHE EST UN ENNEMI, une roche du vortex (`Ennemi.averse`, ses points de vie comme une roche qui dérive
+    de son rayon — 245 à 1 125) : peinte par la boucle des ennemis, visée quand aucun insecte n'est à portée ou
+    verrouillée, blessée, abattue — ses cristaux tombent, elle est brisée ; menée le long de sa droite par
+    `menerLesAverses`, pas par la dérive ; elle ne compte pas parmi les roches qui dérivent, ne rebondit pas sur elles
+    (elle les brise ou s'y brise), et le vaisseau ne rebondit pas sur elle (elle le frappe). Vérifié (`jeu.verif.ts`) et
+    en capture.

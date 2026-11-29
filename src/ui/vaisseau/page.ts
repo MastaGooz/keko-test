@@ -15754,27 +15754,25 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.place(0, 0)
     }
   }
-  /**
-   * LES ROCHES D'UNE TEMPÊTE, LANCÉES (voir `rocheDeLAverse`) : la roche du vortex, telle quelle, qui tourne vite — elles
-   * filent et ne s'arrêtent pour rien.
-   */
   /** Devant la première roche d'une tempête, la longueur où son télégraphe monte de rien à plein (voir `dessinerLesTelegraphesDesAverses`). */
   const FONDU_DES_AVERSES = 140
-  function dessinerLesRochesDesAverses(p: Peintre): void {
-    if ((m.averses ?? []).length === 0) return
-    p.place(0, 0)
-    const ox = W / 2 - camera.x
-    const oy = centreY() - camera.y
+  /**
+   * LES ROCHES D'UNE TEMPÊTE, LANCÉES (voir `rocheDeLAverse`) : ce sont des roches du vortex parmi les ennemis — la
+   * boucle des ennemis les peint (Keko, 29/11 : « destructibles par le joueur, verrouillables ») ; ici, LEUR SOUFFLE :
+   * chacune qui passe à moins de `PRES_DU_WOOSH` du vaisseau souffle une fois, posée là où elle est (Keko : « un son woosh
+   * à la position des astéroïdes, en 3D »).
+   */
+  const PRES_DU_WOOSH = 130
+  const wooshes = new Set<string>()
+  function dessinerLesRochesDesAverses(): void {
     for (const a of m.averses ?? [])
       a.roches.forEach((r, k) => {
         const q = rocheDeLAverse(CONF, a, k, m.t)
-        if (q === null) return
-        const sx = q.x + ox
-        const sy = q.y + oy
-        if (sx < -r.rayon * 4 - 40 || sx > W + r.rayon * 4 + 40 || sy < -r.rayon * 4 - 40 || sy > H + r.rayon * 4 + 40) return
-        // (… SANS TRAÎNÉE — Keko, 29/11 : « la traînée des astéroïdes est moche, ne mets pas de traînée » ; ni lueur rouge :
-        // « exactement la même teinte que les astéroïdes normaux »)
-        poserUneRoche(p, -1, 2_000_000 + a.id * 8 + k, { rayon: r.rayon, graine: r.graine, angle0: r.graine, vitesseAngulaire: 5 }, Math.round(sx), Math.round(sy), [])
+        const cle = `${a.id}:${k}`
+        if (q === null || wooshes.has(cle) || Math.hypot(q.x - v.x, q.y - v.y) > PRES_DU_WOOSH + r.rayon) return
+        wooshes.add(cle)
+        if (wooshes.size > 200) wooshes.delete(wooshes.values().next().value as string)
+        jouer('woosh', { dx: q.x - v.x, dy: q.y - v.y })
       })
   }
   /** Une petite icône au pixel, d'après son motif (un caractère par pixel, `.` vide) et ses couleurs ; `e` fois plus grande. Centrée en (x, y). */
@@ -20673,7 +20671,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('alerte')
           break
         case 'averseLancee':
-          jouer('meteore')
+          // (… PAS DE SECOND SON AU DÉPART — Keko, 29/11 : « ne joue pas de deuxième son au moment où ça part » ; chaque roche
+          // souffle à son passage, voir `dessinerLesRochesDesAverses`)
           break
         case 'bombeEclate':
           // (LA BOMBE ÉCLATE — voir `invasion.mortier` : un éclair, un anneau rouge, des éclats, une petite secousse)
@@ -21952,7 +21951,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesEnnemis(p)
     dessinerLesPochesAmorcees(p)
     dessinerLesVisees(p)
-    dessinerLesRochesDesAverses(p)
+    dessinerLesRochesDesAverses()
     dessinerLesBulles(p)
     dessinerLesOndes(p)
     dessinerLesTentacules(p)

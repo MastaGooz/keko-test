@@ -6286,4 +6286,23 @@ for (const vortex of [true, false]) {
   verifier(`les roches d'une tempête heurtent : une plus petite éclate (${!petite.vivant}), elle file (${!petite.brisee}) ; une plus grosse la brise (${grosse.brisee}) et tient (${grosse.vivant}) ; à grosseur égale, toutes deux (${!egale.vivant}, ${egale.brisee}) ; un cuirassier meurt (${!insecte.vivant}), elle file ; le colosse perd ${1e6 - grand.o.pv} (${A.auxGrands}) et la brise (${grand.brisee}) ; sans chiffres (${grand.o.horsArmeA !== undefined})`, !petite.vivant && !petite.brisee && grosse.brisee && grosse.vivant && !egale.vivant && egale.brisee && !insecte.vivant && !insecte.brisee && 1e6 - grand.o.pv === A.auxGrands && grand.brisee && grand.o.horsArmeA !== undefined)
 }
 
+// LES ROCHES D'UNE TEMPÊTE SONT DESTRUCTIBLES PAR LE JOUEUR (Keko, 29/11 : « verrouillables, etc. ») : partie, chacune
+// est une roche du vortex parmi les ennemis ; verrouillée, l'arme la vise et l'abat ; elle est brisée, ses cristaux tombent
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, armes: [{ id: 'canon', cadence: 0.05, degats: 400, portee: 400, vitesse: 4000, vie: 1, dispersion: 0, guide: false, infaillible: true }], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, averse: { ...VAISSEAU.invasion.averse, premiere: 1e9, telegraphe: 0 } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 44)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  w.averses = [{ id: 800, x0: -600, y0: 150, dx: 1, dy: 0, longueur: 1200, demi: 14, nee: 0, roches: [{ rayon: 10, retard: 0, decale: 0, graine: 1, touche: false }] }]
+  let ennemi = false
+  for (let k = 0; k < 60 * 3; k++) {
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    const e = w.ennemis.find((o) => o.averse !== undefined)
+    if (e !== undefined) (ennemi = true), (w.verrou = e.id)
+  }
+  const r = w.averses?.[0]?.roches[0]
+  verifier(`les roches d'une tempête sont destructibles : partie, c'est un ennemi (${ennemi}), verrouillée, abattue — brisée (${r?.brisee === true}), ${w.pepites.length} cristaux tombés`, ennemi && r?.brisee === true && w.pepites.length > 0)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
