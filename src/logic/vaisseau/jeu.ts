@@ -434,7 +434,8 @@ export const VAISSEAU = {
     // (… D'UNE LARGEUR AU HASARD — Keko, 29/11 : « rendre la largeur aléatoire, plus ou moins large en fonction de la
     // répartition » : chaque tempête tire son étalement entre ±`decaleMin` et ±`decale`, ses roches s'y répartissent, et sa
     // bande est juste aussi large qu'elles — `Averse.demi`)
-    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 2.4, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 70, pres: 70, degats: 3 },
+    // (… L'ANNONCE PLUS COURTE — Keko, 29/11 : « réduire un poil le temps du télégraphe, c'est un peu long » : 2,4 → 1,8 s)
+    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 70, pres: 70, degats: 3 },
     colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il

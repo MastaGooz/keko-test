@@ -10451,3 +10451,6 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
 - **Une largeur au hasard** (Keko : « rendre la largeur aléatoire, plus ou moins large en fonction de la répartition ») :
   chaque tempête tire son étalement entre ±20 et ±70 (`decaleMin`, `decale`) ; ses roches s'y répartissent, et sa bande
   est juste aussi large qu'elles (`Averse.demi` : jusqu'au bord de la roche la plus écartée, et 4). Vérifié en capture.
+- **L'annonce plus courte** (Keko : « réduire un poil le temps du télégraphe avant l'arrivée des astéroïdes, c'est un peu
+  long ») : 2,4 → 1,8 s. Après elle, les roches mettent encore le temps de leur course jusqu'au vaisseau — elles partent
+  de l'autre côté de la tempête : vers 1 300 à 320, environ 4 s s'il est au milieu de l'arène.
