@@ -15725,13 +15725,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // tester » : dessinée au sol, avant eux)
       const tranche = (la: number, lb: number, f: number): void => {
         if (lb <= la || f <= 0) return
-        remplirUnQuadrilatere(p, [en(la, -demi), en(lb, -demi), en(lb, demi), en(la, demi)], TOILE[3], (0.06 + 0.04 * u) * f)
+        // (… plus léger — Keko, 29/11 : « diminue un peu l'opacité de la bande » : 6 → 3,5 %, 10 → 6 % pendant l'annonce)
+        remplirUnQuadrilatere(p, [en(la, -demi), en(lb, -demi), en(lb, demi), en(la, demi)], TOILE[3], (0.035 + 0.025 * u) * f)
         p.line(...en(la, -demi), ...en(lb, -demi), vif, k * f)
         p.line(...en(la, demi), ...en(lb, demi), vif, k * f)
       }
       const n = 8
       for (let j = 0; j < n && fondu > 0; j++) tranche(Math.min(L, l0 + (fondu * j) / n), Math.min(L, l0 + (fondu * (j + 1)) / n), (j + 0.5) / n)
       tranche(Math.min(L, l0 + fondu), L, 1)
+      // (LE SENS, DANS SA TEXTURE — Keko, 29/11 : « indique le sens via la texture » : un semis de petits chevrons pâles dans
+      // la bande, en quinconce, pointés vers où vont les roches, qui y glissent doucement ; ils suivent son fondu)
+      const pasL = 34
+      const pasC = 22
+      const glisse = (m.t * 70) % pasL
+      for (let c = -demi + pasC / 2, rang = 0; c < demi - 4; c += pasC, rang++)
+        for (let l = l0 + glisse + (rang % 2) * (pasL / 2); l < L; l += pasL) {
+          const f = fondu > 0 ? Math.min(1, (l - l0) / fondu) : 1
+          if (f <= 0) continue
+          p.line(...en(l - 5, c - 4.5), ...en(l, c), TOILE[4], 0.55 * f * (0.6 + 0.4 * u))
+          p.line(...en(l - 5, c + 4.5), ...en(l, c), TOILE[4], 0.55 * f * (0.6 + 0.4 * u))
+        }
       p.place(0, 0)
     }
   }

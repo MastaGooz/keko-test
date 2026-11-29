@@ -10454,3 +10454,7 @@ peu différentes, qui font quand même de gros dégâts, avec un petit son d'ale
 - **L'annonce plus courte** (Keko : « réduire un poil le temps du télégraphe avant l'arrivée des astéroïdes, c'est un peu
   long ») : 2,4 → 1,8 s. Après elle, les roches mettent encore le temps de leur course jusqu'au vaisseau — elles partent
   de l'autre côté de la tempête : vers 1 300 à 320, environ 4 s s'il est au milieu de l'arène.
+- **Plus léger, et le sens dans la texture** (Keko : « diminue un peu l'opacité de la bande et indique le sens via la
+  texture ») : le fond à 3,5 % (6 % pendant l'annonce), au lieu de 6 et 10 ; dedans, un semis de petits chevrons pâles en
+  quinconce (tous les 34 le long, 22 en travers), pointés vers où vont les roches, qui glissent dans ce sens et suivent le
+  fondu. Vérifié en capture (à 22 % d'abord, invisibles sous la trame du fond : 55 %).
