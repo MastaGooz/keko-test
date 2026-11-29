@@ -642,7 +642,7 @@ export const VAISSEAU = {
    * c'était 6 à 13, et 5 × rayon² : une grosse roche aurait demandé une minute) ; détruite, elle lâche `pepitesParPv` pépite par point de vie (un
    * insecte, une pour 120) ; elle heurte le vaisseau de `choc` unités de vie. *Les chiffres sont de moi, à rejuger.*
    */
-  derive: { active: false as boolean, /** Ce que garde un choc entre deux roches qui dérivent (voir `heurterLesDerives`). */ rebond: 0.6, premier: 12, tousMin: 8, tousMax: 16, max: 3, marge: 60, visee: 200, rayonMin: 8, rayonMax: 46, vitesseMin: 10, vitesseMax: 42, pvA10: 500, exposant: 2, pepitesParPv: 1 / 60, choc: 2,
+  derive: { active: false as boolean, /** Ce que garde un choc entre deux roches qui dérivent (voir `heurterLesDerives`). */ rebond: 0.6, premier: 12, tousMin: 8, tousMax: 16, max: 3, marge: 60, visee: 200, rayonMin: 8, rayonMax: 46, vitesseMin: 10, vitesseMax: 42, pvA10: 500, exposant: 2, pepitesParPv: 1 / 60, choc: 2, /** Ce qu'un tir ennemi ôte à une roche, par morsure qu'il vaut (voir les traits plus bas — Keko, 29/11). */ tirEnnemi: 60,
     /**
      * LES TAILLES (Keko, 21/11 : « rendre les gros astéroïdes un peu plus rares ; on en fait vraiment de toutes les
      * tailles ; plus on avance dans la partie, plus les gros deviennent un peu plus fréquents, mais pas tout le temps ;
@@ -8779,18 +8779,34 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     tr.y += tr.vy * dt
     let fini = tr.vie <= 0
     // (LA BOMBE DU MORTIER ÉCLATE, à son heure, en une couronne d'éclats — voir `invasion.mortier`)
+    const eclater = (): void => {
+      const ec = tr.eclat!
+      const a0 = Math.atan2(tr.vy, tr.vx) + (tr.id % 2) * (Math.PI / ec.n)
+      for (let q = 0; q < ec.n; q++) {
+        const a = a0 + (q / ec.n) * Math.PI * 2
+        m.tirs.push({ id: m.prochainId++, x: tr.x, y: tr.y, vx: Math.cos(a) * ec.vitesse, vy: Math.sin(a) * ec.vitesse, vie: ec.vie, degats: ec.degats, arme: 'crachat' })
+      }
+      ev.push({ type: 'bombeEclate', x: tr.x, y: tr.y })
+    }
     if (tr.eclat !== undefined && m.phase === 'vol') {
       if (Math.hypot(tr.x - v.x, tr.y - v.y) <= tr.eclat.pres || tr.vie <= 0) {
-        const ec = tr.eclat
-        const a0 = Math.atan2(tr.vy, tr.vx) + (tr.id % 2) * (Math.PI / ec.n)
-        for (let q = 0; q < ec.n; q++) {
-          const a = a0 + (q / ec.n) * Math.PI * 2
-          m.tirs.push({ id: m.prochainId++, x: tr.x, y: tr.y, vx: Math.cos(a) * ec.vitesse, vy: Math.sin(a) * ec.vitesse, vie: ec.vie, degats: ec.degats, arme: 'crachat' })
-        }
-        ev.push({ type: 'bombeEclate', x: tr.x, y: tr.y })
+        eclater()
         fini = true
       }
     }
+    // (LES TIRS ENNEMIS BLESSENT LES ROCHES QUI DÉRIVENT — Keko, 29/11 : « que les projectiles des ennemis endommagent bien
+    // les astéroïdes » : ils les traversaient ; touchée, la roche perd `derive.tirEnnemi` par morsure du tir, et le tir
+    // s'arrête — la bombe du mortier y éclate)
+    if (!fini && c.invasion.active)
+      for (const o of [...m.ennemis]) {
+        if (o.asteroide === undefined || Math.hypot(tr.x - o.corps.x, tr.y - o.corps.y) > o.asteroide.rayon + (tr.gros ?? 1)) continue
+        o.pv -= (tr.degats ?? 1) * c.derive.tirEnnemi
+        ev.push({ type: 'ennemiTouche', id: o.id, x: tr.x, y: tr.y, critique: false })
+        if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
+        if (tr.eclat !== undefined) eclater()
+        fini = true
+        break
+      }
     if (!fini && m.phase === 'vol' && Math.hypot(tr.x - v.x, tr.y - v.y) <= c.rayon + (tr.gros ?? 1)) {
       fini = true
       encaisser(c, m, tr.x, tr.y, tr.degats ?? 1, ev)

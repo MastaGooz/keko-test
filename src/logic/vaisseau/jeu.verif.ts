@@ -6152,4 +6152,28 @@ for (const vortex of [true, false]) {
   verifier(`la charge du cuirassier : ${sortes.join(', ')} télégraphiée, ${courses} course (1), le vaisseau immobile percuté (${perdu} perdu)`, sortes.length === 1 && sortes[0] === 'charge' && courses === 1 && perdu > 0)
 }
 
+// LES TIRS ET LES CHARGES DES ENNEMIS BLESSENT LES ROCHES (Keko, 29/11) : un crachat qui rencontre une roche y perd sa course
+// et lui ôte `derive.tirEnnemi` par morsure ; une bombe de mortier y éclate ; une roche sur la course d'un cuirassier éclate
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const roche = (id: number, x: number, y: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 500, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, grand: true, asteroide: { rayon: 10, graine: 1, angle0: 0, vitesseAngulaire: 0, pvMax: 500 } })
+  const w = nouveauMonde(cfg, 22)
+  w.invasion.prochainA = 1e9
+  const r1 = roche(970, 60, 0)
+  const r2 = roche(971, 0, 60)
+  w.ennemis.push(r1, r2)
+  w.tirs.push({ id: 972, x: 120, y: 0, vx: -100, vy: 0, vie: 3, degats: 2, arme: 'crachat' })
+  w.tirs.push({ id: 973, x: 0, y: 120, vx: 0, vy: -70, vie: 4, degats: 3, arme: 'bombe', gros: 7, eclat: { pres: 20, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } })
+  let eclate = 0
+  for (let i = 0; i < 60; i++) for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'bombeEclate') eclate += 1
+  const coque0 = w.coque
+  // (la charge : une roche entre le cuirassier et le vaisseau)
+  const w2 = nouveauMonde(cfg, 23)
+  w2.invasion.prochainA = 1e9
+  const r3 = roche(974, 40, 0)
+  w2.ennemis.push(r3, { id: 975, corps: { ...nouveauVaisseau(), x: 150, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'cuirassier' })
+  for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
+  verifier(`les tirs ennemis blessent les roches : le crachat lui ôte ${500 - r1.pv} (${2 * cfg.derive.tirEnnemi}) et s'arrête (${w.tirs.some((t) => t.id === 972)}), la bombe éclate sur la sienne (${eclate}, ${500 - r2.pv} ôtés) ; la roche sur la charge du cuirassier éclate (${!w2.ennemis.includes(r3)})`, 500 - r1.pv >= 2 * cfg.derive.tirEnnemi && !w.tirs.some((t) => t.id === 972) && eclate === 1 && r2.pv < 500 && !w2.ennemis.includes(r3) && coque0 >= 0)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

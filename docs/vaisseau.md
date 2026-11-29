@@ -10306,3 +10306,14 @@ charge : une seule. Évidemment, on a un télégraphe. »
 Keko : « raccourcir un petit peu le temps où le magnétisme se redéclenche quand on respawn ; il tarde un petit peu ». Au
 retour, les cristaux ne s'aimantaient qu'à la fin de l'invincibilité (2 s) ; ils reprennent à 1 s (`invasion.retour.aimante`),
 l'invincibilité ne change pas.
+
+### Les tirs ennemis blessent les roches (29/11)
+
+Keko : « Tu peux t'assurer que les projectiles des ennemis et les charges des ennemis endommagent bien les astéroïdes. »
+
+- Mesuré d'abord : les tirs ennemis TRAVERSAIENT les roches qui dérivent (ils ne s'arrêtaient que sur les roches du champ,
+  absentes au vortex) ; les charges, elles, les faisaient déjà éclater.
+- Un tir ennemi qui rencontre une roche s'y arrête et lui ôte `derive.tirEnnemi` (60) par morsure qu'il vaut — un crachat
+  120, un éclat 90, la bombe 180 ; la bombe du mortier y éclate en couronne. *Chiffre de moi.*
+- La charge du colosse et du cuirassier : toute roche sur sa course éclate, géantes comprises (inchangé).
+- Vérifié (`jeu.verif.ts`) : le crachat, la bombe, la charge.
