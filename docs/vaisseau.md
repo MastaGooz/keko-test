@@ -10300,3 +10300,9 @@ charge : une seule. Évidemment, on a un télégraphe. »
   élan : le son de l'impulsion, une petite secousse, des étincelles rouges et d'acier (celles du colosse aussi, plus de
   bile).
 - Vérifié en capture : les couloirs, puis les courses.
+
+### L'aimant au retour, plus tôt (29/11)
+
+Keko : « raccourcir un petit peu le temps où le magnétisme se redéclenche quand on respawn ; il tarde un petit peu ». Au
+retour, les cristaux ne s'aimantaient qu'à la fin de l'invincibilité (2 s) ; ils reprennent à 1 s (`invasion.retour.aimante`),
+l'invincibilité ne change pas.

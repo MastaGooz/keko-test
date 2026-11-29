@@ -5388,9 +5388,10 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) {
     avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     if (semees === 0 && w.pepites.length > 0) semees = w.pepites.length
-    if (pendant < 0 && w.renaitJusque > -100 && w.t > w.renaitJusque - 0.1) pendant = w.invasion.xp
+    // (… jusqu'à `retour.aimante` — Keko, 29/11 : d'abord toute l'invincibilité)
+    if (pendant < 0 && w.renaitJusque > -100 && w.t > w.renaitJusque - cfg.invasion.retour.invincible + cfg.invasion.retour.aimante - 0.1) pendant = w.invasion.xp
   }
-  verifier(`au retour, les pépites attendent : ${semees} semées, ${pendant} ramassées pendant l'invincibilité, ${w.pepites.length} restées après, hors de l'aimant (niveau ${w.invasion.niveau}) — semées en gerbe, elles ont dérivé le temps d'attendre`, semees >= 8 && pendant === 0 && w.pepites.length <= 3 && w.invasion.niveau >= 2)
+  verifier(`au retour, les pépites attendent : ${semees} semées, ${pendant} ramassées pendant la première seconde, ${w.pepites.length} restées après, hors de l'aimant (niveau ${w.invasion.niveau}) — semées en gerbe, elles ont dérivé le temps d'attendre`, semees >= 8 && pendant === 0 && w.pepites.length <= 3 && w.invasion.niveau >= 2)
 }
 
 // LES TROIS PÉPITES ET L'AIMANT (Keko, 21/11 : « une petite, une moyenne, une grosse » — 1 / 3 / 10 ; « chaque ennemi a son

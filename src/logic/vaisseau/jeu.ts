@@ -305,7 +305,9 @@ export const VAISSEAU = {
      * tout ; à leur fin, ce qui le recouvre est écarté (`degager`). Le rayon (110) choisi par Keko parmi trois.
      */
     // (`vitesse` : celle de la zone que le manche déplace pendant le compte — la moitié de la pointe d'un vaisseau ; de moi)
-    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 55 },
+    // (`aimante` : au retour, l'aimant reprend après ce temps — Keko, 29/11 : « raccourcir un peu le temps où le magnétisme
+    // se redéclenche quand on respawn ; il tarde un peu » : d'abord toute l'invincibilité, 2 s ; 1 s)
+    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 55, aimante: 1 },
     /**
      * LES VIES (Keko, 22/11 : « on a 5 vies au départ d'une partie, et à chaque fois qu'on est ressuscité, on consomme une
      * vie ; quand toutes les vies ont été épuisées, c'est game over ») : COMMUNES À L'ÉQUIPAGE (Keko) — chaque retour, de
@@ -8843,7 +8845,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     // (LE JOUEUR QUI REVIENT N'AIMANTE RIEN TANT QU'IL EST INVINCIBLE — Keko, 21/11 : « que les pépites ne soient pas attirées
     // immédiatement quand on respawn, qu'on attende la fin de l'animation : pile au retour, ça lance un gain de niveau la
     // plupart du temps » — l'explosion du retour en sème tout autour ; voir `invasion.retour`)
-    const attend = c.invasion.active && m.t < m.renaitJusque
+    const attend = c.invasion.active && m.t < m.renaitJusque - c.invasion.retour.invincible + c.invasion.retour.aimante
     // (UNE PLAQUE, UN SOIN NE S'AIMANTENT PAS — Keko, 22/11 : « je veux pas que les soins soient attirés par l'aimant, ni le
     // surblindage » : on les prend en passant dessus, le vaisseau les touche)
     // (… NI L'AIMANT LUI-MÊME — Keko, 22/11 : « je veux pas que l'aimant soit lui-même aimanté non plus »)
