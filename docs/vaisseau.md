@@ -10353,3 +10353,6 @@ niveaux un peu plus hauts, et pas dès le début. »
 
 - Avant le niveau 3, il ne naît que des petits. Le colosse, hors du flot, garde son heure (2 min 30, puis toutes les 3 min).
 - Les liens d'essai (`&cornus=P`, `&mortiers=P`…) posent `niveau: 0, plein: 0` : la sorte dès le départ, comme avant.
+- **Le colosse aussi, selon le niveau** (Keko : « le miniboss m'explose, il apparaît, je suis niveau 9 ») : il arrivait à
+  2 min 30 de vol, quel que soit le niveau. Le premier naît au niveau 20 (`colosse.apparait`), le suivant 10 niveaux plus
+  tard (`tousNiveaux`), jamais moins de 3 min après le précédent. `&colosse` le fait toujours naître à 2 s. Vérifié.

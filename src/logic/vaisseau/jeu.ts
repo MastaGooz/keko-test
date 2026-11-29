@@ -416,7 +416,7 @@ export const VAISSEAU = {
      * ÉTOURDI `duree` secondes — il ne bouge ni ne mord — et elle repart de zéro ; pendant ce temps, rien ne la remplit.
      * Sans contrôle depuis `repit` secondes, elle fond de `fonte` par seconde. *Chiffres de moi.*
      */
-    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, premier: 150, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 20, tousNiveaux: 10, premier: 0, tous: 180, stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -2006,6 +2006,8 @@ export type Monde = {
   rejetons: Rejeton[]
   /** Quand naîtra le prochain colosse (voir `invasion.colosse`). */
   prochainColosseA?: number
+  /** Le niveau où naîtra le prochain colosse (voir `invasion.colosse.apparait`). */
+  prochainColosseNiveau?: number
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
   larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number }[]
   /** LES FLAQUES D'ACIDE (voir `Arme.crachat`) : un cône au sol — sa pointe, son cap, quand il est né, son arme. */
@@ -3816,9 +3818,11 @@ function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
   const co = c.invasion.colosse
   if (!c.invasion.active || !c.invasion.sansPortail || m.phase !== 'vol') return
   m.prochainColosseA ??= co.premier
+  m.prochainColosseNiveau ??= co.apparait
   // (il compte dans le plafond des vivants du flot : au plafond, il attend une place)
-  if (m.t >= m.prochainColosseA && m.ennemis.filter((e) => e.asteroide === undefined).length < c.invasion.continu.vivantsMax) {
+  if (m.t >= m.prochainColosseA && m.invasion.niveau >= m.prochainColosseNiveau && m.ennemis.filter((e) => e.asteroide === undefined).length < c.invasion.continu.vivantsMax) {
     m.prochainColosseA = m.t + co.tous
+    m.prochainColosseNiveau = m.invasion.niveau + co.tousNiveaux
     if (!m.ennemis.some((e) => e.sorte === 'colosse')) faireNaitreUnInsecte(c, m, ev, 'colosse')
   }
   for (const e of m.ennemis) if (e.grand === true && (e.stagger ?? 0) > 0 && m.t - (e.staggerA ?? -1e9) > co.stagger.repit) e.stagger = Math.max(0, (e.stagger ?? 0) - co.stagger.fonte * dt)

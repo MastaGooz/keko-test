@@ -6030,7 +6030,7 @@ for (const vortex of [true, false]) {
 // givre ne le ralentit pas mais remplit sa jauge (une fois par quart de seconde au plus), le gel la remplit davantage ;
 // pleine, il est étourdi trois secondes et elle repart de zéro ; étourdi, rien ne la remplit
 {
-  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, colosse: { ...VAISSEAU.invasion.colosse, premier: 1, tous: 2 } }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, arene: { ...VAISSEAU.arene, active: false } }
+  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, colosse: { ...VAISSEAU.invasion.colosse, premier: 1, tous: 2, apparait: 0, tousNiveaux: 0 } }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, arene: { ...VAISSEAU.arene, active: false } }
   const st = cfg.invasion.colosse.stagger
   const w = nouveauMonde(cfg, 5)
   w.invasion.prochainA = 1e9
@@ -6185,6 +6185,26 @@ for (const vortex of [true, false]) {
   const souffle = 500 - r4.pv
   verifier(`… et l'explosion d'un kamikaze aussi : la roche à la lisière de sa zone perd ${souffle} (${cfg.invasion.morsure * cfg.invasion.larve.morsure * cfg.derive.tirEnnemi})`, souffle === cfg.invasion.morsure * cfg.invasion.larve.morsure * cfg.derive.tirEnnemi)
   verifier(`les tirs ennemis blessent les roches : le crachat lui ôte ${500 - r1.pv} (${2 * cfg.derive.tirEnnemi}) et s'arrête (${w.tirs.some((t) => t.id === 972)}), la bombe éclate sur la sienne (${eclate}, ${500 - r2.pv} ôtés) ; la roche sur la charge du cuirassier éclate (${!w2.ennemis.includes(r3)})`, 500 - r1.pv >= 2 * cfg.derive.tirEnnemi && !w.tirs.some((t) => t.id === 972) && eclate === 1 && r2.pv < 500 && !w2.ennemis.includes(r3) && coque0 >= 0)
+}
+
+// LE COLOSSE SELON LE NIVEAU (Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » — voir
+// `invasion.colosse.apparait`) : pas avant son niveau, quelle que soit l'heure ; à son niveau, il naît ; le suivant attend
+// `tousNiveaux` niveaux de plus
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, colosse: { ...VAISSEAU.invasion.colosse, tous: 1 } }, derive: { ...VAISSEAU.derive, active: false } }
+  const w = nouveauMonde(cfg, 31)
+  w.invasion.prochainA = 1e9
+  const colosses = (): number => w.ennemis.filter((e) => e.sorte === 'colosse').length
+  w.invasion.niveau = 9
+  for (let i = 0; i < 60 * 5; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const au9 = colosses()
+  w.invasion.niveau = cfg.invasion.colosse.apparait
+  for (let i = 0; i < 60 * 2; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const auPremier = colosses()
+  w.ennemis = w.ennemis.filter((e) => e.sorte !== 'colosse')
+  for (let i = 0; i < 60 * 3; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const avantLeSuivant = colosses()
+  verifier(`le colosse selon le niveau : au niveau 9, ${au9} (0) ; au niveau ${cfg.invasion.colosse.apparait}, ${auPremier} (1) ; abattu, le suivant attend ${cfg.invasion.colosse.tousNiveaux} niveaux (${avantLeSuivant})`, au9 === 0 && auPremier === 1 && avantLeSuivant === 0)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
