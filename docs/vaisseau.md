@@ -10797,3 +10797,9 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   lisière d'un rouge rosé —, deux fois plus d'éclats (`eclats`, une option nouvelle de l'effet ; plus grand que le dépôt,
   ses particules vont plus loin), trente étincelles rouges et blanches par force, l'éclair rouge et blanc, les éclats
   d'acier ; plus de boule de feu, de cratère ni de fumée. Vérifié en capture, la finale comprise.
+- **Les morceaux du Léviathan** (Keko : « générer des morceaux qui rappellent la texture du boss quand un segment et la tête
+  sont détruits ; juste visuels, pour diminuer ce côté disparition ») : des plaques de sa coque (`semerDesMorceaux`,
+  `dessinerLesMorceauxDuLeviathan`) — un polygone irrégulier d'acier rouille, son ombre, ses arêtes éclairées d'un côté,
+  une couture, et pour un sur trois un éclat de sa sphère cyan qui s'éteint en 1,2 s —, projetées, freinées, qui tournent,
+  et rapetissent dans leur dernière demi-seconde (2 à 3,4 s de vie) ; neuf par anneau, deux à chaque explosion de la chaîne
+  de la tête, vingt-deux à la grande ; 160 au plus. Leur course est une fonction du temps. Vérifié en capture.

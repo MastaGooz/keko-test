@@ -16216,8 +16216,72 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const PLASMA_DU_LEVIATHAN = ['#1a0206', '#4a0612', '#8a0e1e', '#d02a34', '#ff6a5a', '#ffd0c4', '#ffffff']
   const PLASMA_DU_LEVIATHAN_BORD = ['#14020a', '#4a0a24', '#8a1440', '#ff4a78', '#ffd8e4']
   const ROUGE_PLASMA = PLASMA_DU_LEVIATHAN.map((c) => N.hex(c))
+  /**
+   * LES MORCEAUX DU LÉVIATHAN (Keko, 29/11 : « générer des morceaux qui rappellent la texture du boss quand un segment et la
+   * tête sont détruits ; juste visuels, pour diminuer ce côté disparition ») : des plaques de sa coque d'acier rouille — un
+   * polygone irrégulier, son ombre, sa face, un reflet sur l'arête du haut, une couture —, quelques-unes avec un éclat de sa
+   * sphère cyan qui s'éteint ; projetées, freinées, elles tournent sur elles-mêmes et s'émiettent en fin de vie. Leur course
+   * est une fonction du temps : rien à faire avancer.
+   */
+  let morceauxDuLeviathan: { x: number; y: number; vx: number; vy: number; a: number; va: number; pts: [number, number][]; sphere: number; t0: number; vie: number }[] = []
+  const FREIN_DES_MORCEAUX = 1.6
+  function semerDesMorceaux(x: number, y: number, rayon: number, n: number, force: number): void {
+    for (let i = 0; i < n; i++) {
+      const a = R.range(0, Math.PI * 2)
+      const taille = rayon * R.range(0.3, 0.55) * (0.85 + 0.15 * force)
+      const k = 4 + Math.floor(R.next() * 3)
+      const pts: [number, number][] = []
+      for (let q = 0; q < k; q++) {
+        const b = (q / k) * Math.PI * 2 + R.range(-0.3, 0.3)
+        const l = taille * R.range(0.55, 1.1) * (q % 2 === 0 ? 1 : R.range(0.6, 1))
+        pts.push([Math.cos(b) * l * 1.3, Math.sin(b) * l * 0.8])
+      }
+      const vit = R.range(30, 110) * (0.8 + 0.3 * force)
+      morceauxDuLeviathan.push({ x: x + Math.cos(a) * rayon * 0.3, y: y + Math.sin(a) * rayon * 0.3, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, a: R.range(0, Math.PI * 2), va: R.range(-4, 4), pts, sphere: R.next() < 0.3 ? taille * 0.45 : 0, t0: t, vie: R.range(2, 3.4) })
+    }
+    if (morceauxDuLeviathan.length > 160) morceauxDuLeviathan = morceauxDuLeviathan.slice(-160)
+  }
+  function dessinerLesMorceauxDuLeviathan(p: Peintre): void {
+    morceauxDuLeviathan = morceauxDuLeviathan.filter((o) => t - o.t0 < o.vie)
+    if (morceauxDuLeviathan.length === 0) return
+    const M = METAL_DES_GRANDS
+    for (const o of morceauxDuLeviathan) {
+      const age = t - o.t0
+      const d = (1 - Math.exp(-FREIN_DES_MORCEAUX * age)) / FREIN_DES_MORCEAUX
+      const cx = o.x + o.vx * d - camera.x + W / 2
+      const cy = o.y + o.vy * d - camera.y + centreY()
+      const an = o.a + o.va * d
+      const ca = Math.cos(an)
+      const sa = Math.sin(an)
+      // (en fin de vie, il s'émiette : plus petit)
+      const fin = Math.max(0, (age - (o.vie - 0.6)) / 0.6)
+      const ech = 1 - 0.7 * fin
+      const pts = o.pts.map(([u, w]): [number, number] => [cx + (u * ca - w * sa) * ech, cy + (u * sa + w * ca) * ech])
+      p.poly(pts.map(([px, py]): [number, number] => [px + 1, py + 1]), M[0])
+      p.poly(pts, M[4])
+      // (le reflet de l'arête tournée vers la lumière, en haut à gauche ; l'ombre en face)
+      for (let q = 0; q < pts.length; q++) {
+        const [ax, ay] = pts[q]
+        const [bx, by] = pts[(q + 1) % pts.length]
+        const nx = by - ay
+        const ny = ax - bx
+        p.line(ax, ay, bx, by, nx + ny < 0 ? M[7] : M[2])
+      }
+      // (une couture de la coque, en travers)
+      p.line((pts[0][0] + cx) / 2, (pts[0][1] + cy) / 2, (pts[2][0] + cx) / 2, (pts[2][1] + cy) / 2, M[3])
+      if (o.sphere > 0) {
+        const lum = Math.max(0, 1 - age / 1.2)
+        p.circle(cx, cy, o.sphere * ech, M[1])
+        if (lum > 0) (p.circle(cx, cy, o.sphere * ech * 0.8, ECLAT_DE_SPHERE[0], lum), p.glow(cx, cy, o.sphere * 3, ECLAT_DE_SPHERE[1], 0.35 * lum))
+      }
+      // (et quelques étincelles qui s'en échappent, au début)
+      if (age < 0.6 && R.next() < 0.08) etincelles.ajouter('etincelle', o.x + o.vx * d, o.y + o.vy * d, R.range(-20, 20), R.range(-20, 20), R.range(0.15, 0.3), ROUGE_PLASMA[4], 1, 2)
+    }
+  }
+  const ECLAT_DE_SPHERE = [N.hex('#5af0d8'), N.hex('#2ab8b0')]
   /** Un segment du Léviathan qui explose, de `force` 1 (un anneau) à 3 (la fin de la tête). */
-  function exploserUnSegment(x: number, y: number, rayon: number, force: number): void {
+  function exploserUnSegment(x: number, y: number, rayon: number, force: number, plaques = 0): void {
+    if (plaques > 0) semerDesMorceaux(x, y, rayon, plaques, force)
     // (… EN PLASMA ROUGE, SA SIGNATURE — Keko, 29/11 : « des explosions de couleur rougeâtre, un peu signature, plutôt que
     // couleur feu ; dans le style plasma explosion de pixelfx, pas feu et fumée, mais en gardant un côté explosif plein de
     // particules » : `keko/explosion-laser` — le plasma du dépôt à la taille du jeu — en rouge, deux fois plus d'éclats ;
@@ -16257,14 +16321,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const u = age / 1.6
         const a = R.range(0, Math.PI * 2)
         const d = R.range(0.2, 1.1) * f.rayon
-        exploserUnSegment(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, f.rayon * (0.35 + 0.35 * u), 0.6 + 0.6 * u)
+        exploserUnSegment(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, f.rayon * (0.35 + 0.35 * u), 0.6 + 0.6 * u, 2)
         f.prochaine = t + 0.18 - 0.1 * u
       }
       return
     }
     // (la grande : tout blanc, l'onde, le cratère, une pluie d'acier)
     f.fini = true
-    exploserUnSegment(f.x, f.y, f.rayon * 1.4, 3)
+    exploserUnSegment(f.x, f.y, f.rayon * 1.4, 3, 0)
+    semerDesMorceaux(f.x, f.y, f.rayon * 1.3, 22, 2)
     flashs.push({ x: f.x, y: f.y, t0: t, r: f.rayon * 3, c: [N.WHITE, N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4]] })
     secousse = Math.max(secousse, 2)
   }
@@ -17556,6 +17621,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX) {
       dessinerLesAspires(p)
       dessinerLesConsumes(p)
+      dessinerLesMorceauxDuLeviathan(p)
       // (LA TÊTE DU LÉVIATHAN ABATTUE RESTE LÀ, qui tremble et blanchit par éclats sous la chaîne d'explosions, et ne
       // disparaît qu'à la grande — Keko, 29/11 : « laisser la tête visible, et la faire disparaître au moment de l'explosion finale »)
       if (finDuLeviathan !== null && !finDuLeviathan.fini) {
@@ -21560,7 +21626,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // animation finale de destruction de la tête » : l'obus, des éclats d'acier rouille, une gerbe ; LA TÊTE, une
           // chaîne d'explosions qui court sur elle et grossit, puis la grande — voir `menerLaFinDuLeviathan`)
           if (ev.tete) finDuLeviathan = { x: ev.x, y: ev.y, rayon: ev.rayon, cap: ev.cap, t0: t, prochaine: t, fini: false }
-          else exploserUnSegment(ev.x, ev.y, ev.rayon, 1)
+          else exploserUnSegment(ev.x, ev.y, ev.rayon, 1, 9)
           break
         }
         case 'impactDuSilo': {
