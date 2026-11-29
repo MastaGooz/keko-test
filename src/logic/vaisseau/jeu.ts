@@ -626,6 +626,21 @@ export const VAISSEAU = {
     /** LES TIREURS — cracheurs, lourds, mortiers — JAMAIS PLUS DE TANT À LA FOIS (Keko, 29/11 : ils restent à distance et s'accumulent ; au-delà, un petit naît à leur place). */
     tireursMax: 5,
     /**
+     * LA PROGRESSION DE LA PARTIE (Keko, 29/11 : « une barre de continuité dans la partie, une métrique qui considère le temps
+     * de la partie qui avance ; à des intervalles réguliers, des événements à résoudre — tuer un certain nombre d'ennemis dans
+     * une zone, empêcher les ennemis de détruire quelque chose… ; quatre événements, le cinquième serait le boss ; à chaque
+     * événement réussi, une carte spéciale — en plus de celles des dix niveaux ») : la barre se remplit en `duree` secondes de
+     * vol ; à chaque `etapes` (en part de la barre), un ÉVÉNEMENT — tour à tour LA PURGE (`zone` : abattre `tues` ennemis, plus
+     * `tuesEnPlus` par événement, dans un cercle de `rayon` posé à `distance` du vaisseau, en `duree` secondes) et LA DÉFENSE
+     * (`defense` : un relais de `pv` morsures posé à `distance`, que des ASSAILLANTS — un toutes les `cadence` secondes, nés à
+     * `naissance` de lui, une part `cornus` de cornus — viennent mordre ; tenir `duree` secondes) ; au bout, LE BOSS (en
+     * attendant le sien, les deux mini-boss à la fois ; abattus, c'est gagné). Réussi, un choix de cartes spéciales
+     * (`Monde.progression.reussis`, voir `proposer`). *Chiffres de moi.*
+     */
+    progression: { active: true as boolean, duree: 900, etapes: [0.2, 0.4, 0.6, 0.8],
+      zone: { rayon: 75, distance: 120, tues: 18, tuesEnPlus: 6, duree: 45 },
+      defense: { pv: 24, rayon: 9, distance: 90, cadence: 0.8, naissance: 240, cornus: 0.3, duree: 40 } },
+    /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
      * je ne parle pas des tireurs simples ; cinq ou six à la fois au plus par joueur ») : au-delà, un petit naît à leur place.
@@ -1844,6 +1859,11 @@ export const totalDe = (c: Cargaison): number => c.fer + c.or + c.cristal
 /** Une roche : son minerai et sa richesse (0,25 à 1) disent ce qu'elle rend ; ses filons se voient dessus. */
 /** UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : sa droite — son départ (`x0`, `y0`), sa direction, sa longueur —, l'heure de son télégraphe, et ses roches. */
 export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean; /** Brisée sur une roche plus grosse, ou sur un grand — ou détruite par le joueur. */ brisee?: boolean; /** L'ennemi qui la porte, une fois partie. */ ennemi?: number }[] }
+/** UN ÉVÉNEMENT DE LA PARTIE (voir `invasion.progression`) : la purge, la défense, ou le boss. */
+export type EvenementDeLaPartie =
+  | { sorte: 'zone'; rang: number; x: number; y: number; rayon: number; tues: number; objectif: number; debut: number; fin: number }
+  | { sorte: 'defense'; rang: number; x: number; y: number; pv: number; pvMax: number; debut: number; fin: number; prochainA: number }
+  | { sorte: 'boss'; rang: number; x: number; y: number; ids: number[]; debut: number }
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
@@ -1868,6 +1888,8 @@ export type Ennemi = {
   calmeA?: number
   mordA?: number
   parti?: boolean
+  /** UN ASSAILLANT DE LA DÉFENSE : il va au relais, pas au vaisseau (voir `invasion.progression.defense`). */
+  assaut?: boolean
   /** LE RAYONNEUR : la direction de sa bande, tant qu'il vise — elle suit le vaisseau, puis se fige (voir `invasion.rayonneur`). */
   rayonVise?: { dx: number; dy: number }
   /** LE CAP OÙ IL ERRE, le joueur abattu : tiré à sa mort, gardé jusqu'au retour (voir `conduireLInsecte`). */
@@ -2097,6 +2119,11 @@ export type Monde = {
   prochainColosseA?: number
   /** Le niveau où naîtra le prochain colosse (voir `invasion.colosse.apparait`). */
   prochainColosseNiveau?: number
+  /**
+   * LA PROGRESSION DE LA PARTIE (voir `invasion.progression`) : le prochain événement (0 à 3, puis 4, le boss ; 5, finie),
+   * ce qu'ont donné les passés, l'événement en cours, et combien sont réussis (une carte spéciale chacun).
+   */
+  progression?: { prochain: number; reussis: number; resultats: ('reussi' | 'rate')[]; enCours: EvenementDeLaPartie | null }
   /** Combien de mini-boss sont nés (leur tour — voir `colosse.ordre`). */
   grandsNes?: number
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
@@ -2307,6 +2334,12 @@ export type Evenement =
   | { type: 'cracheurCrache'; id: number; x: number; y: number }
   /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
   | { type: 'bombeEclate'; x: number; y: number }
+  /** Un événement de la partie commence, réussit ou échoue (voir `invasion.progression`). */
+  | { type: 'evenementCommence'; sorte: 'zone' | 'defense' | 'boss'; rang: number; x: number; y: number }
+  | { type: 'evenementReussi'; sorte: 'zone' | 'defense' | 'boss'; rang: number; x: number; y: number }
+  | { type: 'evenementRate'; sorte: 'zone' | 'defense' | 'boss'; rang: number; x: number; y: number }
+  /** Un assaillant mord le relais de la défense. */
+  | { type: 'relaisMordu'; x: number; y: number }
   /** Le rayon d'un rayonneur part, dans sa bande (voir `invasion.rayonneur`). */
   | { type: 'rayonTire'; id: number; x: number; y: number; dx: number; dy: number; longueur: number; largeur?: number }
   /** Le spectre prépare sa téléportation (`x`, `y` : où il ira), puis s'y téléporte (`x0`, `y0` : d'où il part). */
@@ -2699,6 +2732,9 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   if (!m.ennemis.includes(e)) return
   m.ennemis = m.ennemis.filter((x) => x !== e)
   m.prochainEnnemiA = m.t + c.ennemi.revient
+  // (LA PURGE : un ennemi qui meurt dans sa zone y compte, de quoi qu'il meure — voir `invasion.progression.zone`)
+  const pz = m.progression?.enCours
+  if (pz?.sorte === 'zone' && e.asteroide === undefined && Math.hypot(e.corps.x - pz.x, e.corps.y - pz.y) <= pz.rayon + rayonDe(c, e)) pz.tues += 1
   // (UNE LARVE EXPLOSIVE ABATTUE LAISSE SON CADAVRE, qui explosera — voir `invasion.larve`, `menerLesLarvesMortes`)
   if (e.sorte === 'larve' && !sansButin && c.invasion.active) {
     m.larvesMortes.push({ id: e.id, x: e.corps.x, y: e.corps.y, cap: e.corps.cap, amorceA: e.amorceA ?? m.t })
@@ -3672,7 +3708,19 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   // (LE SPECTRE, SES RAYONS ET SA TÉLÉPORTATION — voir `invasion.spectre`)
   if (e.sorte === 'spectre' && menerLeSpectre(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
   let direction: Vecteur
-  if (I.sansPortail && abattu) {
+  // (UN ASSAILLANT DE LA DÉFENSE : il va au relais et le mord — voir `invasion.progression.defense`)
+  const relais = e.assaut === true && m.progression?.enCours?.sorte === 'defense' ? m.progression.enCours : null
+  if (relais !== null) {
+    const rx = relais.x - b.x
+    const ry = relais.y - b.y
+    const dr = Math.hypot(rx, ry) || 1
+    direction = { x: rx / dr, y: ry / dr }
+    if (!fige && dr <= I.progression.defense.rayon + rayonDe(c, e) + 2 && m.t >= (e.mordA ?? 0)) {
+      e.mordA = m.t + I.cadenceMorsure
+      relais.pv -= gabaritDInsecte(c, e).morsure
+      ev.push({ type: 'relaisMordu', x: relais.x, y: relais.y })
+    }
+  } else if (I.sansPortail && abattu) {
     // LE JOUEUR ABATTU, ILS ERRENT (Keko, 21/11 : « à partir du moment où un ennemi réussit à nous tuer, on laisse les
     // ennemis se déplacer un peu au hasard — à plusieurs joueurs, ils iraient vers les autres ; seul, ils déambulent, pour
     // éviter qu'ils se regroupent tous comme des idiots à l'endroit où on va respawn ») : chacun suit son cap, tiré de son
@@ -4174,14 +4222,88 @@ function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   if (age >= A.repos) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
   return true
 }
+/**
+ * LA PROGRESSION DE LA PARTIE (voir `invasion.progression`) : l'événement en cours se mène — réussi ou raté —, le suivant
+ * part à son heure, le vaisseau en vol. Un événement réussi ajoute une carte spéciale due (`reussis`).
+ */
+function menerLaProgression(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  const P = c.invasion.progression
+  if (!c.invasion.active || !c.invasion.sansPortail || !P.active) return
+  m.progression ??= { prochain: 0, reussis: 0, resultats: [], enCours: null }
+  const pr = m.progression
+  const v = m.vaisseau
+  const en = pr.enCours
+  const finir = (ok: boolean): void => {
+    pr.resultats.push(ok ? 'reussi' : 'rate')
+    if (ok) pr.reussis += 1
+    ev.push({ type: ok ? 'evenementReussi' : 'evenementRate', sorte: en!.sorte, rang: en!.rang, x: en!.x, y: en!.y })
+    // (les assaillants qui restent chassent le vaisseau, comme les autres)
+    for (const e of m.ennemis) if (e.assaut === true) e.assaut = undefined
+    pr.enCours = null
+    pr.prochain += 1
+  }
+  if (en !== null) {
+    if (en.sorte === 'zone') {
+      if (en.tues >= en.objectif) finir(true)
+      else if (m.t >= en.fin) finir(false)
+    } else if (en.sorte === 'defense') {
+      if (en.pv <= 0) finir(false)
+      else if (m.t >= en.fin) finir(true)
+      else if (m.t >= en.prochainA && m.ennemis.filter((e) => e.asteroide === undefined).length < c.invasion.continu.vivantsMax) {
+        // (UN ASSAILLANT naît à `naissance` du relais, au hasard autour, et va droit sur lui)
+        const D = P.defense
+        en.prochainA = m.t + D.cadence
+        const id = m.prochainId++
+        const a = tire(m.graine, id, 95) * Math.PI * 2
+        const x = en.x + Math.cos(a) * D.naissance
+        const y = en.y + Math.sin(a) * D.naissance
+        const cornu = tire(m.graine, id, 96) < D.cornus
+        m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, cap: a + Math.PI }, pv: c.ennemi.pv * (cornu ? c.invasion.cornu.vie : 1), fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), assaut: true, ...(cornu ? { sorte: 'cornu' as SorteDInsecte } : {}) })
+        ev.push({ type: 'ennemiApparait', id, x, y })
+      }
+    } else if (!en.ids.some((id) => m.ennemis.some((e) => e.id === id))) finir(true)
+    return
+  }
+  if (m.phase !== 'vol' || pr.prochain > P.etapes.length) return
+  const seuil = pr.prochain < P.etapes.length ? P.etapes[pr.prochain] : 1
+  if (m.t < seuil * P.duree) return
+  const rang = pr.prochain
+  // (là où il se passe : à sa distance du vaisseau, au hasard autour, dans l'arène)
+  const place = (d: number): Vecteur => {
+    const a = tire(m.graine, 900 + rang, 97) * Math.PI * 2
+    let x = v.x + Math.cos(a) * d
+    let y = v.y + Math.sin(a) * d
+    const lim = c.arene.active ? c.arene.rayon - 80 : Infinity
+    const rr = Math.hypot(x, y)
+    if (rr > lim) (x = (x / rr) * lim), (y = (y / rr) * lim)
+    return { x, y }
+  }
+  if (rang >= P.etapes.length) {
+    // (LE BOSS — en attendant le sien, les deux mini-boss à la fois)
+    const avant = m.ennemis.length
+    faireNaitreUnInsecte(c, m, ev, 'colosse')
+    faireNaitreUnInsecte(c, m, ev, 'spectre')
+    const ids = m.ennemis.slice(avant).map((e) => e.id)
+    pr.enCours = { sorte: 'boss', rang, x: v.x, y: v.y, ids, debut: m.t }
+  } else if (rang % 2 === 0) {
+    const Z = P.zone
+    const o = place(Z.distance)
+    pr.enCours = { sorte: 'zone', rang, x: o.x, y: o.y, rayon: Z.rayon, tues: 0, objectif: Z.tues + Z.tuesEnPlus * rang, debut: m.t, fin: m.t + Z.duree }
+  } else {
+    const D = P.defense
+    const o = place(D.distance)
+    pr.enCours = { sorte: 'defense', rang, x: o.x, y: o.y, pv: D.pv, pvMax: D.pv, debut: m.t, fin: m.t + D.duree, prochainA: m.t }
+  }
+  ev.push({ type: 'evenementCommence', sorte: pr.enCours.sorte, rang, x: pr.enCours.x, y: pr.enCours.y })
+}
 /** LES COLOSSES (voir `invasion.colosse`) : le prochain naît à son heure, un seul à la fois ; leur jauge fond sans contrôle. */
 function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const co = c.invasion.colosse
   if (!c.invasion.active || !c.invasion.sansPortail || m.phase !== 'vol') return
   m.prochainColosseA ??= co.premier
   m.prochainColosseNiveau ??= co.apparait
-  // (il compte dans le plafond des vivants du flot : au plafond, il attend une place)
-  if (m.t >= m.prochainColosseA && m.invasion.niveau >= m.prochainColosseNiveau && m.ennemis.filter((e) => e.asteroide === undefined).length < c.invasion.continu.vivantsMax) {
+  // (il compte dans le plafond des vivants du flot : au plafond, il attend une place ; pendant le boss de la partie, rien)
+  if (m.progression?.enCours?.sorte !== 'boss' && m.t >= m.prochainColosseA && m.invasion.niveau >= m.prochainColosseNiveau && m.ennemis.filter((e) => e.asteroide === undefined).length < c.invasion.continu.vivantsMax) {
     m.prochainColosseA = m.t + co.tous
     m.prochainColosseNiveau = m.invasion.niveau + co.tousNiveaux
     // (… À TOUR DE RÔLE, LE COLOSSE ET LE SPECTRE — voir `colosse.ordre`)
@@ -8329,6 +8451,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     menerLesLarvesMortes(c, m, ev)
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
+    menerLaProgression(c, m, ev)
     for (const e of [...m.ennemis]) conduireLEnnemi(c, m, e, dt, ev)
     m.ennemis = m.ennemis.filter((e) => !e.parti)
     ecarterLesInsectes(c, m)
@@ -8523,6 +8646,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     menerLesLarvesMortes(c, m, ev)
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
+    menerLaProgression(c, m, ev)
     for (const e of [...m.ennemis]) {
       chocs.push(...conduireLEnnemi(c, m, e, dt, ev))
       // (il brûle encore : le lance-flammes l'a touché — mais à sa sortie seulement : dans la flamme, c'est elle qui brûle)

@@ -1,7 +1,7 @@
 /**
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
-import { armeAmelioree } from './talents.ts'
+import { armeAmelioree, proposer } from './talents.ts'
 import { ELEMENTAIRES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
@@ -6382,6 +6382,38 @@ for (const vortex of [true, false]) {
     if (g !== undefined) (nes.push(g.sorte!), (w2.ennemis = w2.ennemis.filter((e) => e !== g)))
   }
   verifier(`le spectre : ${larges.length} rayons larges, ${fins} fins (en rafales de ${A.rafale.n}), ${sauts.length} téléportations, à ${sauts.join(', ')} du vaisseau (${A.teleport.min} à ${A.teleport.max}) ; le vaisseau immobile touché (${perdu}) ; les mini-boss tour à tour : ${nes.join(', ')}`, larges.length >= 1 && fins >= A.rafale.n && fins % A.rafale.n === 0 && sauts.length >= 1 && sauts.every((d) => d >= A.teleport.min - 1 && d <= A.teleport.max + 1) && perdu > 0 && nes[0] === 'colosse' && nes[1] === 'spectre')
+}
+
+// LA PROGRESSION DE LA PARTIE (Keko, 29/11 — voir `invasion.progression`) : la barre en 100 s ; à 20 s, LA PURGE — des
+// insectes abattus dans sa zone la réussissent ; à 40 s, LA DÉFENSE — sans arme, les assaillants détruisent le relais :
+// ratée ; à 100 s, LE BOSS — les deux mini-boss ; un événement réussi rend une carte spéciale due
+{
+  const P = { ...VAISSEAU.invasion.progression, duree: 100 }
+  const canon = { id: 'canon', cadence: 0.05, degats: 1e6, portee: 2000, vitesse: 1e5, vie: 1, dispersion: 0, guide: false, infaillible: true }
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: P }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 81)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const vus: string[] = []
+  let purge = false
+  for (let k = 0; k < 60 * 101; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    const en = w.progression?.enCours
+    // (la purge : des insectes posés dans sa zone, abattus par un canon infaillible)
+    let c2 = cfg
+    if (en?.sorte === 'zone') {
+      purge = true
+      if (w.ennemis.length === 0) for (let q = 0; q < 6; q++) w.ennemis.push({ id: 5000 + k * 10 + q, corps: { ...nouveauVaisseau(), x: en.x + q, y: en.y }, pv: 1, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
+      c2 = { ...cfg, armes: [canon] } as ConfigVaisseau
+    }
+    for (const ev of avancerLeMonde(c2, w, 1 / 60, { x: 0, y: 0 }).evenements)
+      if (ev.type === 'evenementCommence' || ev.type === 'evenementReussi' || ev.type === 'evenementRate') vus.push(`${ev.type.replace('evenement', '')} ${ev.sorte} ${Math.round(w.t)}`)
+  }
+  const boss = w.progression?.enCours
+  const ids = boss?.sorte === 'boss' ? boss.ids.map((id) => w.ennemis.find((e) => e.id === id)?.sorte) : []
+  const dues = proposer(1, 1, 0, cfg.armes[0] ?? (canon as never), 'humains', [], [canon as never], 1)
+  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 20') && vus.some((x) => x.startsWith('Reussi zone')) && vus.includes('Commence defense 40') && vus.some((x) => x.startsWith('Rate defense')) && ids.includes('colosse') && ids.includes('spectre') && dues.some((ta) => ta.rarete === 'speciale'))
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

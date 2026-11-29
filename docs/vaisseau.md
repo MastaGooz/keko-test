@@ -10688,3 +10688,33 @@ gros que le colosse, les deux à peu près à la même taille entre les deux ».
   changer les rainures pour casser un peu et les mettre en avant ») : ses joints de plaques avancent de 0,55 par unité
   d'écart à l'axe (`FormeDeTraqueur.chevrons`, -0,55) — en travers de ses ailes en flèche, ils filent vers l'avant ; dans
   l'autre sens (essayé, 0,5), ils sortaient des ailes, nues. Vérifié en capture.
+
+### La progression de la partie : quatre événements, puis le boss (29/11)
+
+Keko : « une barre de continuité dans la partie : une métrique qui considère le temps de la partie qui avance ; à des
+intervalles réguliers, des événements à résoudre — tuer un certain nombre d'ennemis dans une zone, empêcher les ennemis de
+détruire quelque chose… ; quatre événements, le cinquième serait le boss ; à chaque événement réussi, une carte spéciale —
+on les a toujours tous les dix niveaux, mais en plus, à la résolution des quêtes. Je te laisse mettre en place ce système. »
+*Tous les choix et les chiffres sont de moi.*
+
+- LA MESURE : le temps de vol. La barre (`invasion.progression`, `Monde.progression`) se remplit en 15 min ; les
+  événements à 3, 6, 9, 12 min (`etapes`, en part de la barre), le boss à 15. Un événement part le vaisseau en vol.
+- LA PURGE (rangs 0 et 2, `zone`) : un cercle d'or de 75 à 120 du vaisseau ; abattre 18 ennemis dedans (24 au troisième
+  événement — `tuesEnPlus` 6 par rang), de quoi qu'ils meurent (`abattreLEnnemi` les compte), en 45 s.
+- LA DÉFENSE (rangs 1 et 3, `defense`) : un relais de 24 morsures à 90 du vaisseau ; des ASSAILLANTS (`Ennemi.assaut`) —
+  un toutes les 0,8 s, nés à 240 de lui, 30 % de cornus — vont droit sur lui et le mordent ; tenir 40 s. Fini, les
+  assaillants restants chassent le vaisseau.
+- LE BOSS (rang 4) : il n'existe pas encore — EN ATTENDANT, LES DEUX MINI-BOSS À LA FOIS ; abattus, c'est réussi. Pendant
+  ce temps, pas d'autre mini-boss.
+- RÉUSSI, UN CHOIX DE CARTES SPÉCIALES, comme à un niveau (`ouvrirUnChoixDeTalent`) : chaque réussite ajoute une spéciale
+  due à celles des dix niveaux (`proposer(…, enPlus)`, `Monde.progression.reussis`). Raté, rien ; la barre continue.
+- L'INTERFACE (`dessinerLaProgression`) : une fine barre d'or sous l'interface du haut, quatre losanges — éteints à venir,
+  d'or qui bat en cours, verts réussis, rouges ratés — et une tête de mort au bout ; dessous, « PURGE 12/18 31s »,
+  « DEFENSE 80% 22s », « BOSS » ; une flèche d'or au bord vers la zone ou le relais. AU SOL (`dessinerLEvenementAuSol`) :
+  la zone, un cercle d'or, des tirets qui tournent, un voile, un arc plein à mesure qu'on la purge ; le relais, une petite
+  balise d'acier à la lumière d'or, son anneau de vie qui rougit sous le quart. L'OR (`OR_DES_OBJECTIFS`) : ni le rouge des
+  ennemis, ni le cyan de leurs capteurs. L'annonce de chaque événement, de sa réussite ou de son échec (`annoncer`).
+- `&quetes=N` : la barre remplie en N secondes (100 sans nombre), pour juger les événements.
+- Vérifié (`jeu.verif.ts`, la barre en 100 s) : la purge réussie (des insectes abattus dans sa zone), la défense ratée (sans
+  arme, le relais tombe), le boss — le colosse et le spectre —, et la carte due : au niveau 1, trois spéciales. En
+  capture : la barre, « PURGE 2/18 34s », la zone et sa flèche.

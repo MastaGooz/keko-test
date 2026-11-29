@@ -861,12 +861,14 @@ function proposerLesSpeciales(graine: number, niveau: number, k: number, princip
  * niveaux — et qu'il en reste, trois spéciales.
  */
 // (`armes` : toutes celles que porte le vaisseau — CHAQUE NOUVELLE ARME A SON POOL, réuni à celui de l'arme principale)
-export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme]): Talent[] {
+// (`enPlus` : des spéciales dues en plus de celles des niveaux — les événements réussis de la partie, voir
+// `invasion.progression` dans `jeu.ts`)
+export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme], enPlus = 0): Talent[] {
   const portees = armesPortees(armes.length > 0 ? armes : arme === undefined ? [] : [arme])
   // (AU CHOIX OÙ ELLE EST DUE, quel que soit son rang : plusieurs dues à la fois — un banc au niveau 60 —, elles se suivent ;
   // prise, la suivante n'est plus due et le choix d'après est ordinaire)
   let speciales: Talent[] = []
-  if (arme !== undefined && Math.floor(niveau / NIVEAU_SPECIAL) > prises.length) {
+  if (arme !== undefined && Math.floor(niveau / NIVEAU_SPECIAL) + enPlus > prises.length) {
     speciales = proposerLesSpeciales(graine, niveau, prises.length + 1, arme.id, portees, race, prises)
     if (speciales.length >= 3) return speciales
   }
