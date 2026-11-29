@@ -478,6 +478,15 @@ export const VAISSEAU = {
      * elle fait `degats` ; chaque éclat, `eclat.degats`. *Chiffres de moi.*
      */
     mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, niveau: 30, plein: 30, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
+    /**
+     * LE RAYONNEUR, UN TIREUR À RAYON (Keko, 29/11 : « un nouveau type d'ennemi, pas un mini-boss : un ennemi qui tire un
+     * rayon ; un télégraphe, une bande rouge ; une fois chargé, il tire un rayon instantané dans la bande ») : il approche
+     * à `portee`, tient sa place (recule sous `garde`), et VISE `charge` secondes, immobile — la bande, large de `largeur`,
+     * longue de `longueur`, le suit d'abord (le vaisseau où il est), puis se FIGE les `verrou` dernières secondes ; au bout,
+     * le rayon part, INSTANTANÉ, dans la bande : le vaisseau dedans encaisse `degats` morsures. Un toutes les `cadence`
+     * secondes. Il compte parmi les tireurs (`tireursMax`). *Chiffres de moi.*
+     */
+    rayonneur: { vie: 5, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 20, plein: 20, part: 0.03, tir: { portee: 140, garde: 90, cadence: 4.5, charge: 1.4, verrou: 0.35, longueur: 240, largeur: 8, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 20, plein: 20, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
@@ -522,7 +531,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, colosse: 50, eventreur: 9, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, eventreur: 9, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -1818,6 +1827,8 @@ export type Ennemi = {
   calmeA?: number
   mordA?: number
   parti?: boolean
+  /** LE RAYONNEUR : la direction de sa bande, tant qu'il vise — elle suit le vaisseau, puis se fige (voir `invasion.rayonneur`). */
+  rayonVise?: { dx: number; dy: number }
   /** LE CAP OÙ IL ERRE, le joueur abattu : tiré à sa mort, gardé jusqu'au retour (voir `conduireLInsecte`). */
   errance?: number
   /** UNE ROCHE D'UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : laquelle, et son rang — menée le long de sa droite, pas par la dérive. */
@@ -2253,6 +2264,8 @@ export type Evenement =
   | { type: 'cracheurCrache'; id: number; x: number; y: number }
   /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
   | { type: 'bombeEclate'; x: number; y: number }
+  /** Le rayon d'un rayonneur part, dans sa bande (voir `invasion.rayonneur`). */
+  | { type: 'rayonTire'; id: number; x: number; y: number; dx: number; dy: number; longueur: number }
   /** Une tempête d'astéroïdes est annoncée : son télégraphe commence (voir `invasion.averse`). */
   | { type: 'averseAnnoncee'; id: number; x0: number; y0: number; dx: number; dy: number; longueur: number }
   /** Ses roches partent, au bout de son télégraphe. */
@@ -2774,10 +2787,10 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
 export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'colosse' | 'eventreur'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'colosse', 'eventreur']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'eventreur'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'eventreur']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
-export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : undefined)
+export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : e.sorte === 'rayonneur' ? c.invasion.rayonneur.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */
 export function gemmesDuButin(c: ConfigVaisseau, total: number): number[] {
   const g: number[] = []
@@ -3252,7 +3265,7 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   // (LES LARVES EXPLOSIVES, TROIS AU PLUS À LA FOIS, cadavres compris — voir `invasion.larve.max`)
   if (sorte === 'larve' && m.ennemis.filter((x) => x.sorte === 'larve').length + m.larvesMortes.length >= c.invasion.larve.max) sorte = undefined
   // (LES TIREURS, `tireursMax` au plus à la fois)
-  const tireur = (s?: SorteDInsecte): boolean => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier'
+  const tireur = (s?: SorteDInsecte): boolean => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier' || s === 'rayonneur'
   if (tireur(sorte) && m.ennemis.filter((x) => tireur(x.sorte)).length >= c.invasion.tireursMax) sorte = undefined
   // (une sorte imposée : le colosse, à son heure — voir `menerLesColosses`)
   if (force !== undefined) sorte = force
@@ -3623,6 +3636,9 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     // (LE CRACHEUR : à portée, il tient sa place, vise, crache — voir `invasion.cracheur`)
     const tr = tirDuCracheur(c, e)
     if (tr !== undefined && enVol) {
+      const ry = e.sorte === 'rayonneur' ? I.rayonneur.tir : undefined
+      // (LE RAYONNEUR : sa bande suit le vaisseau, sauf ses `verrou` dernières secondes — voir `invasion.rayonneur`)
+      if (ry !== undefined && e.viseA !== undefined && !fige && m.t < e.viseA - ry.verrou) e.rayonVise = { dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj }
       if (e.viseA !== undefined) {
         if (fige) e.viseA += dt
         else if (m.t >= e.viseA) {
@@ -3631,6 +3647,20 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
           const r0 = rayonDe(c, e)
           const x0 = b.x + Math.cos(b.cap) * r0
           const y0 = b.y + Math.sin(b.cap) * r0
+          // (LE RAYON PART, INSTANTANÉ, DANS SA BANDE : le vaisseau dedans encaisse)
+          if (ry !== undefined) {
+            const d = e.rayonVise ?? { dx: Math.cos(b.cap), dy: Math.sin(b.cap) }
+            e.rayonVise = undefined
+            const px = v.x - x0
+            const py = v.y - y0
+            const s = px * d.dx + py * d.dy
+            if (s >= -c.rayon && s <= ry.longueur + c.rayon && Math.abs(px * d.dy - py * d.dx) <= ry.largeur / 2 + c.rayon) {
+              const degats = I.morsure * ry.degats
+              if (m.equipage === undefined || cible!.k === m.equipage.actif) encaisser(c, m, v.x, v.y, degats, ev)
+              else m.equipage.pilotes[cible!.k].morsures.push({ x: v.x, y: v.y, degats })
+            }
+            ev.push({ type: 'rayonTire', id: e.id, x: x0, y: y0, dx: d.dx, dy: d.dy, longueur: ry.longueur })
+          } else {
           // (en éventail : `n` crachats, celui du milieu sur le vaisseau — voir `invasion.cracheurLourd`)
           const a0 = Math.atan2(v.y - y0, v.x - x0)
           // (LE MORTIER : une seule grosse bombe, qui éclatera là où était le vaisseau — voir `invasion.mortier`)
@@ -3644,9 +3674,11 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
             m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(a) * tr.vitesse, vy: Math.sin(a) * tr.vitesse, vie: tr.vie, degats: I.morsure * tr.degats, arme: 'crachat' })
           }
           ev.push({ type: 'cracheurCrache', id: e.id, x: x0, y: y0 })
+          }
         }
       } else if (!fige && dj <= tr.portee && m.t >= e.tirA) {
         e.viseA = m.t + tr.charge
+        if (ry !== undefined) e.rayonVise = { dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj }
         ev.push({ type: 'cracheurVise', id: e.id, x: b.x, y: b.y })
       }
       // (il tient sa place : il glisse vers le vaisseau jusqu'à sa portée, recule en deçà de sa garde, ne bouge pas en visant)
@@ -3753,7 +3785,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   const trc = tirDuCracheur(c, e)
   if (trc !== undefined && e.fait === 'aggro' && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= trc.portee) {
     const f = Math.exp(-4 * dt)
-    e.corps = { ...e.corps, vx: e.corps.vx * f, vy: e.corps.vy * f, cap: Math.atan2(v.y - e.corps.y, v.x - e.corps.x) }
+    // (le rayonneur fait face à sa bande — figée, elle ne suit plus le vaisseau)
+    e.corps = { ...e.corps, vx: e.corps.vx * f, vy: e.corps.vy * f, cap: e.rayonVise !== undefined ? Math.atan2(e.rayonVise.dy, e.rayonVise.dx) : Math.atan2(v.y - e.corps.y, v.x - e.corps.x) }
   }
   const vit = Math.hypot(e.corps.vx, e.corps.vy)
   if (gele && vit > c.ennemi.vitesseMax * k) e.corps = { ...e.corps, vx: (e.corps.vx * c.ennemi.vitesseMax * k) / vit, vy: (e.corps.vy * c.ennemi.vitesseMax * k) / vit }

@@ -531,7 +531,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // profil vers la droite ; avec `&paix`, rien ne les abat : pour juger leurs dessins d'un lien)
     if (parametres.has('bestiaire') && CONF.invasion.active)
       // (`&bestiaire=cornu,larve` : seulement ces sortes — `petit` pour le petit)
-      ([undefined, 'cornu', 'eventreur', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier'] as const).filter((so) => !parametres.get('bestiaire') || (parametres.get('bestiaire') ?? '').split(',').includes(so ?? 'petit')).forEach((sorte, i) => {
+      ([undefined, 'cornu', 'eventreur', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur'] as const).filter((so) => !parametres.get('bestiaire') || (parametres.get('bestiaire') ?? '').split(',').includes(so ?? 'petit')).forEach((sorte, i) => {
         const x = monde.vaisseau.x - 66 + (i % 4) * 44
         const y = monde.vaisseau.y - 90 + Math.floor(i / 4) * 50
         monde.ennemis.push({ id: 2e6 + i, corps: { ...monde.vaisseau, x, y, vx: 0, vy: 0, cap: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, ...(sorte === undefined ? {} : { sorte }) })
@@ -1087,7 +1087,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (VORTEX) conf = { ...conf, armes: conf.armes.map((a) => corrosionPosee(a, CORROSION_DU_VORTEX)) }
       // (SES ARMES ÉLECTRIQUES ÉLECTROCUTENT — Keko, 24/11 — voir `ELECTROCUTION_DU_VORTEX` ; après l'échelle : ses dégâts y sont)
       if (VORTEX) conf = { ...conf, armes: conf.armes.map(electrocutionPosee) }
-      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, niveau: 0, plein: 0, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, niveau: 0, plein: 0, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, niveau: 0, plein: 0, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('averse') ? { averse: { ...conf.invasion.averse, premiere: 3, tousMin: 9, tousMax: 9 } } : {}) /* (`&averse` : une tempête d'astéroïdes à 3 s, puis toutes les 9 s) */, ...(parametres.has('mortiers') ? { mortier: { ...conf.invasion.mortier, niveau: 0, plein: 0, part: Number(parametres.get('mortiers')) || 0.2 } } : {}) /* (`&mortiers=P` : cette part de mortiers dès le départ) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, niveau: 0, plein: 0, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, niveau: 0, plein: 0, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, niveau: 0, plein: 0, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
+      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, niveau: 0, plein: 0, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, niveau: 0, plein: 0, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, niveau: 0, plein: 0, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('averse') ? { averse: { ...conf.invasion.averse, premiere: 3, tousMin: 9, tousMax: 9 } } : {}) /* (`&averse` : une tempête d'astéroïdes à 3 s, puis toutes les 9 s) */, ...(parametres.has('rayonneurs') ? { rayonneur: { ...conf.invasion.rayonneur, niveau: 0, plein: 0, part: Number(parametres.get('rayonneurs')) || 0.2 } } : {}) /* (`&rayonneurs=P` : cette part de rayonneurs dès le départ) */, ...(parametres.has('mortiers') ? { mortier: { ...conf.invasion.mortier, niveau: 0, plein: 0, part: Number(parametres.get('mortiers')) || 0.2 } } : {}) /* (`&mortiers=P` : cette part de mortiers dès le départ) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, niveau: 0, plein: 0, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, niveau: 0, plein: 0, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, niveau: 0, plein: 0, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
       // LE RIVAL EST UN CUIRASSÉ LOURDEMENT ARMÉ (Keko, 14/11, à l'essai : « pour voir si je peux arriver à le tuer avec mon
       // chasseur ») : gros, lent, qui vire mal, très solide, et qui tire trois fois plus souvent, de plus loin ; il ne
       // fuit plus. `&rival=serie` rend le petit rival d'avant. *Chiffres au jugé.*
@@ -10537,7 +10537,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'aucune'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (LES TIREURS DE LA TRAME — Keko, 28/11 : « propose-moi quelque chose pour ceux qui tirent ; les mêmes tons, les mêmes
     // couleurs » ; la règle déjà posée : « centrés sur une sphère qui devient rouge quand ils tirent ». LA VIGIE, le cracheur :
@@ -10546,6 +10546,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // TROIS POINTES en éventail — une par crachat — qui s'allongent en visant. Cyan au repos, ROUGES QUAND ILS VISENT.)
     cracheur: { vue: 1.9, coque: [[3, 0], [1.6, 1.6], [-0.6, 2.4], [-2.4, 1.6], [-3.2, 0]], pli: -99, aretes: 0.9, joints: [-1.6], yeux: [], queues: [[0, 5, 0.7]], arme: 'canon', nez: 2.6, sphere: [0, 1.05], bouches: [[4.5, 0]] },
     cracheurLourd: { vue: 1.45, coque: [[2.6, 0], [2.2, 1.6], [0.6, 3], [-1.6, 3.2], [-3.4, 2], [-4, 0]], pli: -99, aretes: 0.95, joints: [-1.4, -2.6], yeux: [], queues: [[-0.8, 6, 0.8], [0.8, 6, 0.8]], arme: 'triple', nez: 1.2, sphere: [-0.4, 1.35], bouches: [[3.9, -1.8], [4.4, 0], [3.9, 1.8]] },
+    // (LE RAYONNEUR, le tireur à rayon — Keko, 29/11 : voir `invasion.rayonneur` : une coque longue et fine à trois faces,
+    // l'acier violet des tireurs, sa sphère au milieu, et devant elle L'ÉMETTEUR — deux longues branches parallèles,
+    // une lentille au bout, entre lesquelles le rayon se forme ; en visant, elles rougissent de la base à la pointe)
+    rayonneur: { vue: 1.8, coque: [[4.4, 0], [2.4, 1], [0.2, 1.7], [-2.6, 1.4], [-3.9, 0.6], [-3.4, 0]], pli: -99, aretes: 0.6, joints: [-1.4], yeux: [], queues: [[-0.5, 6, 0.7], [0.5, 6, 0.7]], arme: 'emetteur', nez: 2.2, sphere: [-0.5, 1], bouches: [[6.6, 0]] },
     // (LE MORTIER, le troisième tireur — Keko, 29/11 : « plus gros que celui qui tire trois boules ; il aura vraiment un gros
     // canon » ; d'abord un long fût plat à anneaux sur une coque carrée : « la grosse trompe à l'avant, très bizarre ; un canon
     // beaucoup plus court, mais plus large, avec une texture bombée, qu'on voie que c'est un canon circulaire ; et le corps,
@@ -10881,6 +10885,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     const nez = f.nez
     const u = attaque ? Math.max(0, viseeDuDessin) : 0
+    if (f.arme === 'emetteur') {
+      // (L'ÉMETTEUR : deux longues branches parallèles de part et d'autre de l'axe, une lentille cerclée au bout ; en visant,
+      // un trait rouge s'allume entre elles, de la base à la pointe, à mesure que le rayon se charge)
+      for (const sg of [-1, 1]) {
+        tige([0.4, sg * 0.75], [nez + 3.6, sg * 0.75], 0.55, 4)
+        tige([nez + 3.6, sg * 0.75], [nez + 4.1, sg * 0.35], 0.45, 6)
+      }
+      if (attaque) {
+        const [a0, b0] = ecran(0.6, 0)
+        const [a1, b1] = ecran(0.6 + (nez + 3.6) * u, 0)
+        p.line(a0, b0, a1, b1, capteurEnAttaque()[1], 0.8)
+      }
+      return
+    }
     if (f.arme === 'mortier') {
       // (le canon recule un peu en visant, respire à peine au repos)
       peindreUnCanonRond(p, ecran, S, 0 - (attaque ? 0.3 * u : 0.04 * Math.sin(temps * 1.6)), 1.85, attaque ? u : -1)
@@ -15936,6 +15954,30 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (e.viseA === undefined || tr === undefined || f?.bouches === undefined) continue
       if (!place) (p.place(W / 2 - camera.x, centreY() - camera.y), (place = true))
       const u = Math.max(0, Math.min(1, 1 - (e.viseA - m.t) / tr.charge))
+      // (LA BANDE DU RAYONNEUR — Keko, 29/11 : « un télégraphe, une bande rouge ; une fois chargé, il tire un rayon
+      // instantané dans la bande » : rouge et sobre comme les autres — ses deux bords fins, à peine remplie, qui se remplit de
+      // lui vers son bout à mesure qu'il charge ; figée, ses bords s'épaississent ; dans le dernier quart, elle bat en clair)
+      if (e.sorte === 'rayonneur' && e.rayonVise !== undefined) {
+        const ry = CONF.invasion.rayonneur.tir
+        const d = e.rayonVise
+        const r0 = rayonDe(CONF, e)
+        const x0 = e.corps.x + Math.cos(e.corps.cap) * r0
+        const y0 = e.corps.y + Math.sin(e.corps.cap) * r0
+        const demi = ry.largeur / 2
+        const en = (l: number, cc: number): [number, number] => [x0 + d.dx * l - d.dy * cc, y0 + d.dy * l + d.dx * cc]
+        const fige = e.viseA - m.t <= ry.verrou
+        const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
+        const vif = alerte ? TOILE[6] : TOILE[4]
+        const L = ry.longueur
+        remplirUnQuadrilatere(p, [en(0, -demi), en(L * u, -demi), en(L * u, demi), en(0, demi)], TOILE[3], 0.22 + 0.1 * u)
+        const a = 0.5 + 0.5 * u
+        p.line(...en(0, -demi), ...en(L, -demi), vif, a)
+        p.line(...en(0, demi), ...en(L, demi), vif, a)
+        if (fige) {
+          p.line(...en(0, -demi - 1), ...en(L, -demi - 1), vif, a * 0.6)
+          p.line(...en(0, demi + 1), ...en(L, demi + 1), vif, a * 0.6)
+        }
+      }
       const S = CONF.invasion[e.sorte!].taille * f.vue
       const ca = Math.cos(e.corps.cap)
       const sa = Math.sin(e.corps.cap)
@@ -15949,6 +15991,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
     if (place) p.place(0, 0)
+  }
+  /**
+   * LES RAYONS DES RAYONNEURS (voir `invasion.rayonneur`) : instantanés — un trait de lumière rouge, son cœur blanc, large au
+   * départ, qui s'amincit et s'éteint en un quart de seconde ; une lueur le long de lui ; un éclat à sa source.
+   */
+  let rayonsEnnemis: { x: number; y: number; dx: number; dy: number; L: number; t0: number }[] = []
+  function dessinerLesRayonsEnnemis(p: Peintre): void {
+    rayonsEnnemis = rayonsEnnemis.filter((r) => t - r.t0 < 0.28)
+    if (rayonsEnnemis.length === 0) return
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (const r of rayonsEnnemis) {
+      const k = 1 - (t - r.t0) / 0.28
+      const demi = Math.round(3 * k)
+      const nx = -r.dy
+      const ny = r.dx
+      for (let d = 0; d < r.L; d += 10) p.glow(r.x + r.dx * d, r.y + r.dy * d, 6 + 4 * k, TOILE[4], 0.45 * k)
+      for (let o = -demi; o <= demi; o++) {
+        const bord = Math.abs(o) === demi && demi > 0
+        p.line(r.x + nx * o, r.y + ny * o, r.x + r.dx * r.L + nx * o, r.y + r.dy * r.L + ny * o, bord ? TOILE[4] : Math.abs(o) <= demi - 2 ? N.WHITE : TOILE[6], bord ? 0.7 * k : k)
+      }
+      p.glow(r.x, r.y, 9 * k + 3, N.WHITE, 0.7 * k)
+    }
+    p.place(0, 0)
   }
   /** Les larves explosives amorcées : les vivantes, et les cadavres (voir `invasion.larve`). */
   const amorcees = (): { id: number; x: number; y: number; cap: number; amorceA: number; morte: boolean }[] => [
@@ -20711,6 +20776,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (… PAS DE SECOND SON AU DÉPART — Keko, 29/11 : « ne joue pas de deuxième son au moment où ça part » ; les roches
           // soufflent en continu, voir `rocheQuiSouffle`)
           break
+        case 'rayonTire':
+          // (LE RAYON PART — voir `invasion.rayonneur` : son trait, le son du rail, une petite secousse)
+          rayonsEnnemis.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t })
+          jouer('rail', { dx: ev.x - v.x, dy: ev.y - v.y })
+          secouer(0.6)
+          break
         case 'bombeEclate':
           // (LA BOMBE ÉCLATE — voir `invasion.mortier` : un éclair, un anneau rouge, des éclats, une petite secousse)
           jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
@@ -21990,6 +22061,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesEnnemis(p)
     dessinerLesPochesAmorcees(p)
     dessinerLesVisees(p)
+    dessinerLesRayonsEnnemis(p)
     dessinerLesBulles(p)
     dessinerLesOndes(p)
     dessinerLesTentacules(p)

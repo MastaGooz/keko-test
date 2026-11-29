@@ -10570,3 +10570,23 @@ trois du Chasseur, la zone et la cible unique. Et supprime la partie de l'UI qui
   missiles ; la langue du Kraken passe d'une chair rouge à une chair mauve. Restent, à juger : la chair rosée des
   tentacules du Kraken (`CHAIR`, sa couleur à lui), le rayon thermique rouge de la Salamandre (fermée), et le verrou du
   joueur en coins rouges (pas une arme). Les explosions restent au feu, orange et jaune.
+
+### Le Rayonneur, un tireur à rayon (29/11)
+
+Keko : « Un nouveau type d'ennemi — pas un mini-boss ni un boss : un ennemi qui tire un rayon. Un télégraphe avec une
+bande rouge, et une fois chargé, il tire un rayon instantané dans la bande rouge. »
+
+- `invasion.rayonneur` (`&rayonneurs=P`) : vie 5 (300 au vortex), taille 2 ; dans le pool au palier du niveau 20 (avec le
+  Bastion et le Broyeur), 3 % ; il compte parmi les tireurs (`tireursMax`). Il approche à 140, tient sa place (recule
+  sous 90), VISE 1,4 s immobile : la bande — 8 de large, 240 de long — suit le vaisseau (`Ennemi.rayonVise`), puis se
+  FIGE ses 0,35 dernières secondes ; le rayon part, INSTANTANÉ, dans la bande : le vaisseau dedans encaisse 3 morsures
+  (150). Un toutes les 4,5 s. *Chiffres de moi.*
+- Son dessin (`TRAQUEURS.rayonneur`, `arme: 'emetteur'`) : une coque longue et fine à trois faces, l'acier violet des
+  tireurs, sa sphère au milieu, et devant elle L'ÉMETTEUR — deux longues branches parallèles, refermées au bout ; en
+  visant, un trait rouge s'y allume de la base à la pointe, la charge enfle à la bouche, la sphère rougit.
+- LE TÉLÉGRAPHE (`dessinerLesVisees`) : ses deux bords fins, la bande qui se remplit de lui vers son bout à mesure qu'il
+  charge ; figée, ses bords s'épaississent ; dans le dernier quart, elle bat en clair. LE RAYON (`dessinerLesRayonsEnnemis`)
+  : un trait rouge à cœur blanc, large au départ, qui s'amincit et s'éteint en 0,28 s, une lueur le long de lui, un
+  éclat à sa source ; le son du rail, une petite secousse.
+- Vérifié (`jeu.verif.ts`) : le vaisseau immobile dans la bande est touché ; sorti de la bande après le verrou, rien. Et en
+  capture : la bande, puis le rayon.

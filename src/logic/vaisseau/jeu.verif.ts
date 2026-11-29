@@ -6305,4 +6305,32 @@ for (const vortex of [true, false]) {
   verifier(`les roches d'une tempête sont destructibles : partie, c'est un ennemi (${ennemi}), verrouillée, abattue — brisée (${r?.brisee === true}), ${w.pepites.length} cristaux tombés`, ennemi && r?.brisee === true && w.pepites.length > 0)
 }
 
+// LE RAYONNEUR (Keko, 29/11 — voir `invasion.rayonneur`) : à portée, il vise ; sa bande suit le vaisseau, puis se fige ;
+// le rayon part, instantané : le vaisseau immobile dedans est touché ; celui qui en sort après le verrou ne l'est pas
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const R = cfg.invasion.rayonneur.tir
+  const essai = (fuite: boolean): { tire: boolean; perdu: number } => {
+    const w = nouveauMonde(cfg, 51)
+    w.invasion.prochainA = 1e9
+    w.prochainColosseA = 1e9
+    w.prochaineAverseA = 1e9
+    w.ennemis.push({ id: 995, corps: { ...nouveauVaisseau(), x: 120, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'rayonneur' })
+    let tire = false
+    let viseA = -1
+    for (let k = 0; k < 60 * 3 && !tire; k++) {
+      const e = w.ennemis[0]
+      if (viseA < 0 && e.viseA !== undefined) viseA = e.viseA
+      // (après le verrou, il file en travers, hors de la bande)
+      if (fuite && viseA > 0 && w.t > viseA - R.verrou + 0.05) w.vaisseau = { ...w.vaisseau, y: w.vaisseau.y + 1.2 }
+      else w.vaisseau = { ...w.vaisseau, vx: 0, vy: 0 }
+      for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'rayonTire') tire = true
+    }
+    return { tire, perdu: 1e9 - w.coque }
+  }
+  const reste = essai(false)
+  const fuit = essai(true)
+  verifier(`le rayonneur : il tire (${reste.tire}) et touche le vaisseau immobile (${reste.perdu} perdu, ${R.degats} morsures) ; sorti de la bande après le verrou, rien (${fuit.tire}, ${fuit.perdu})`, reste.tire && Math.abs(reste.perdu - R.degats * cfg.invasion.morsure) < 1e-6 && fuit.tire && fuit.perdu === 0)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
