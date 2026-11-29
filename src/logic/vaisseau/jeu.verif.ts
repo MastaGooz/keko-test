@@ -3889,7 +3889,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
 {
   const escadrille = (chasse: boolean): Arme[] => [0, 1].map((k) => ({ id: 'escorte', cadence: 0.45, degats: 24, portee: 110, vitesse: 320, vie: 0.5, dispersion: 0, guide: false, tousSens: true, place: 20 + k, orbite: { rayon: 30, vitesse: 2.6, phase: k * Math.PI, vol: 230, braquage: 9, autour: 34, formation: { x: -5, y: k === 0 ? -16 : 16 }, ...(chasse ? { ailier: false, chasse: true, laisse: 160 } : { ailier: true }) } }) as Arme)
   const essai = (chasse: boolean, verrou: number | null): { pres: number; loin: number; horsLaisse: number; dist: number[] } => {
-    const cm = { ...VAISSEAU, coque: 1e9, armes: escadrille(chasse), champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+    const cm = { ...VAISSEAU, coque: 1e9, armes: escadrille(chasse), champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, cuirassier: { ...VAISSEAU.invasion.cuirassier, attaques: { ...VAISSEAU.invasion.cuirassier.attaques, vue: 0 } } }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
     const w = nouveauMonde(cm, 11)
     w.invasion.prochainA = 1e9
     const insecte = (id: number, x: number, sorte?: SorteDInsecte): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, ...(sorte === undefined ? {} : { sorte }) })
@@ -5300,7 +5300,8 @@ for (const vortex of [true, false]) {
 // LE CUIRASSIER, L'INSECTE BLINDÉ (Keko, 21/11) : aucun avant trois minutes, puis une part qui monte jusqu'au vingt-
 // cinquième vers la huitième ; dix fois la vie, 2,2 fois la taille, plus lent encore ; il rend dix pépites
 {
-  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0 }, ennemi: { ...VAISSEAU.ennemi, pv: 120, butinRendu: 1, apparait: 1e9, poussee: 90, vitesseMax: 40, rotation: 6, rayon: 5 } }
+  // (sans sa charge : on mesure sa marche — voir plus bas)
+  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, cuirassier: { ...VAISSEAU.invasion.cuirassier, attaques: { ...VAISSEAU.invasion.cuirassier.attaques, vue: 0 } } }, ennemi: { ...VAISSEAU.ennemi, pv: 120, butinRendu: 1, apparait: 1e9, poussee: 90, vitesseMax: 40, rotation: 6, rayon: 5 } }
   const p = (t: number): number => partDe(cfg, 'cuirassier', t)
   const petit: Ennemi = { id: 500, corps: { ...nouveauVaisseau(), x: 200, y: 0 }, pv: 120, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 } }
   const blinde: Ennemi = { ...petit, id: 501, corps: { ...nouveauVaisseau(), x: 200, y: 60 }, sorte: 'cuirassier' }
@@ -6129,4 +6130,25 @@ for (const vortex of [true, false]) {
 }
 
 // (TOUJOURS EN DERNIER : des blocs ajoutés après cette ligne échouaient sans faire échouer `npm run verif` — 17/11)
+// LA CHARGE DU CUIRASSIER (Keko, 29/11 — voir `invasion.cuirassier.attaques`) : à portée de vue, il télégraphie (immobile),
+// puis UNE SEULE course, qui percute le vaisseau immobile ; jamais de salve
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 21)
+  w.invasion.prochainA = 1e9
+  const cu: Ennemi = { id: 960, corps: { ...nouveauVaisseau(), x: 120, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'cuirassier' }
+  w.ennemis.push(cu)
+  const sortes: string[] = []
+  let courses = 0
+  let perdu = 0
+  const coque0 = w.coque
+  for (let i = 0; i < 60 * 4.5; i++)
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+      if (ev.type === 'colossePrepare') sortes.push(ev.sorte)
+      if (ev.type === 'colosseCharge') courses += 1
+    }
+  perdu = coque0 - w.coque
+  verifier(`la charge du cuirassier : ${sortes.join(', ')} télégraphiée, ${courses} course (1), le vaisseau immobile percuté (${perdu} perdu)`, sortes.length === 1 && sortes[0] === 'charge' && courses === 1 && perdu > 0)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
