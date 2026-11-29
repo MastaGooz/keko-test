@@ -10747,3 +10747,7 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   de l'événement reste en haut au milieu, la barre du grand dessous. LE CADRE DES FLÈCHES DU BORD S'EN ÉCARTE (`cadreDuBord`
   : 12 de moins sur les côtés, 14 de moins en haut). Couchée, elle reste en travers, en haut. Vérifié en capture, le
   colosse présent.
+- **Puis tout en bas, à gauche du menu** (Keko : « en portrait, la barre tout en bas, à gauche du bouton menu, plutôt que
+  sur la gauche ; l'écran est déjà assez réduit sur les côtés ») : en portrait, la barre de la partie est couchée sur la
+  ligne du bouton menu, de 10 jusqu'à sa gauche, la tête de mort contre lui ; les côtés retrouvent leurs flèches (le cadre ne
+  rétrécit plus qu'en haut, pour la ligne de l'événement, et en bas si la barre est dans la vue). Vérifié en capture.

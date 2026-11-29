@@ -1715,21 +1715,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // événement en cours — passent par-dessus la barre de progression ; placer la barre en bas à gauche sous l'XP, en mode
     // vertical, pour ne gêner ni la visibilité ni les autres éléments » : elle descend le long du bord gauche, de sous
     // l'expérience ; le cadre des flèches du bord s'en écarte, voir `cadreDuBord`. Couché, elle reste en travers, en haut)
-    const debout = !paysage
-    const L = debout ? LONGUEUR_DE_LA_PROGRESSION_DEBOUT : Math.min(150, W - 40)
-    const x0 = debout ? 7 : Math.round(W / 2 - L / 2)
-    const y0 = debout ? y + 8 : y
+    // (… PUIS TOUT EN BAS, À GAUCHE DU BOUTON MENU — Keko, 29/11 : « en portrait, la barre tout en bas, à gauche du bouton
+    // menu, plutôt que sur la gauche ; l'écran est déjà assez réduit sur les côtés » : couchée, sur la ligne du menu)
+    const enBas = !paysage
+    const xMenu = W - 6 - PLAQUE_DE_REGLETTE
+    const yb = enBas ? (bandeBas() >= 22 ? H - Math.round(bandeBas() / 2) : H - 12) - 1 : y
+    const L = enBas ? Math.max(40, xMenu - 22 - 10) : Math.min(150, W - 40)
+    const x0 = enBas ? 10 : Math.round(W / 2 - L / 2)
     // (le point de la barre à la part `e` : sur son axe)
-    const ou_ = (e: number): [number, number] => (debout ? [x0, y0 + Math.round(L * e)] : [x0 + Math.round(L * e), y + 1])
-    if (debout) {
-      p.rect(x0 - 2, y0 - 1, 4, L + 2, MATIERES.encre.contour)
-      p.rect(x0 - 1, y0, 2, L, COQUE[1])
-      p.rect(x0 - 1, y0, 2, Math.round(L * u), OR_DES_OBJECTIFS[2])
-    } else {
-      p.rect(x0 - 1, y - 1, L + 2, 4, MATIERES.encre.contour)
-      p.rect(x0, y, L, 2, COQUE[1])
-      p.rect(x0, y, Math.round(L * u), 2, OR_DES_OBJECTIFS[2])
-    }
+    const ou_ = (e: number): [number, number] => [x0 + Math.round(L * e), yb + 1]
+    p.rect(x0 - 1, yb - 1, L + 2, 4, MATIERES.encre.contour)
+    p.rect(x0, yb, L, 2, COQUE[1])
+    p.rect(x0, yb, Math.round(L * u), 2, OR_DES_OBJECTIFS[2])
     const bat = Math.sin(t * 8) > 0
     // (… UN SYMBOLE PAR SORTE D'ÉVÉNEMENT — Keko, 29/11 : « des symboles mieux que tes petits plus, pas assez visibles ni
     // jolis ; un symbole propre au type d'événement, comme la tête de mort du boss ; un point d'interrogation, et quand on
@@ -1751,7 +1748,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (depuis < 0.25) p.glow(cx, cy, 12, OR_DES_OBJECTIFS[3], 0.7 * (1 - depuis / 0.25))
       dessinerUneIcone(p, cx, cy, i % 2 === 0 ? SYMBOLE_PURGE : SYMBOLE_DEFENSE, { '#': c, o: OR_DES_OBJECTIFS[0] }, depuis < 0.12 ? 2 : 1)
     })
-    const [tx, ty] = debout ? [x0, y0 + L + 6] : [x0 + L + 6, y + 1]
+    const [tx, ty] = [x0 + L + 6, yb + 1]
     dessinerUneIcone(p, tx, ty, TETE_DE_MORT, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
     const en = pr.enCours
     if (en === null) return
@@ -15971,8 +15968,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (!plein(i, j) && (plein(i - 1, j) || plein(i + 1, j) || plein(i, j - 1) || plein(i, j + 1))) p.rect(x0 + i * e, y0 + j * e, e, e, MATIERES.encre.contour)
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (plein(i, j)) p.rect(x0 + i * e, y0 + j * e, e, e, couleurs[motif[j][i]])
   }
-  /** La longueur de la barre de la partie, debout (en pixels de l'interface). */
-  const LONGUEUR_DE_LA_PROGRESSION_DEBOUT = 120
   /** Le bleu des panneaux solaires du relais (voir `dessinerLEvenementAuSol`). */
   const PANNEAU_SOLAIRE = ['#0e2244', '#2a5aa8', '#a8d4ff'].map((c) => N.hex(c))
   /** UN LOSANGE, le conteneur du « ? » sur la barre de la partie. */
@@ -18634,9 +18629,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (dans la vue : sous l'interface du haut ou le bandeau, au-dessus du bandeau du bas)
     const haut = centreYDuMonde() - (interfaceEnBande() ? bandeHaut() : Math.max(bandeHaut(), basDuHud())) - 9
     const bas = H - bandeBas() - centreYDuMonde() - marge
-    // (… EN PORTRAIT, LOIN DE LA BARRE DE LA PARTIE, debout le long du bord gauche, et de la ligne de son événement en haut
-    // — Keko, 29/11 : les flèches passaient par-dessus)
-    if (VORTEX && !paysage && CONF.invasion.progression.active) return { cote: cote - 12, haut: haut - 14, bas }
+    // (… EN PORTRAIT, LOIN DE LA LIGNE DE L'ÉVÉNEMENT EN HAUT, et de la barre de la partie en bas si elle est dans la vue —
+    // Keko, 29/11 : les flèches passaient par-dessus)
+    if (VORTEX && !paysage && CONF.invasion.progression.active) return { cote, haut: haut - 14, bas: bandeBas() >= 22 ? bas : bas - 10 }
     return { cote, haut, bas }
   }
   /**
