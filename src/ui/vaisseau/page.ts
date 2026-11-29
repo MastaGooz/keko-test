@@ -9470,6 +9470,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     let meilleur: number | null = null
     let dm = Infinity
     for (const e of m.ennemis) {
+      // (un segment invincible du Léviathan ne se verrouille pas — Keko, 29/11)
+      if (e.invincible === true) continue
       const bord = Math.max(0, Math.hypot(e.corps.x - wx, e.corps.y - wy) - rayonDe(CONF, e))
       if (bord <= (e.asteroide !== undefined ? margeRoche : marge) && bord < dm) (dm = bord), (meilleur = e.id)
     }
@@ -16112,9 +16114,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const prep = at.prep ?? 1
         const age = m.t - at.depuis
         const R = at.sorte === 'charge' ? { longueur: SA.charge.longueur, largeur: rayonDe(CONF, e) * 2, verrou: SA.charge.verrou } : SA.souffle
-        const r0 = rayonDe(CONF, e)
+        // (le souffle part de la sphère de sa tête — `souffle.depuis`)
+        const r0 = at.sorte === 'charge' ? 0 : rayonDe(CONF, e) * SA.souffle.depuis
         p.place(W / 2 - camera.x, centreY() - camera.y)
-        dessinerUneBande(p, e.corps.x + at.dx * (at.sorte === 'charge' ? 0 : r0), e.corps.y + at.dy * (at.sorte === 'charge' ? 0 : r0), at.dx, at.dy, R.longueur, R.largeur, Math.max(0, Math.min(1, age / prep)), age >= prep - R.verrou)
+        dessinerUneBande(p, e.corps.x + Math.cos(e.corps.cap) * r0, e.corps.y + Math.sin(e.corps.cap) * r0, at.dx, at.dy, R.longueur, R.largeur, Math.max(0, Math.min(1, age / prep)), age >= prep - R.verrou)
         p.place(0, 0)
         continue
       }
@@ -16459,6 +16462,109 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   let rayonsEnnemis: { x: number; y: number; dx: number; dy: number; L: number; t0: number; largeur: number }[] = []
   const DUREE_DU_RAYON = 0.6
+  /**
+   * LE SOUFFLE DU LÉVIATHAN (Keko, 29/11 : « un aspect plus travaillé au rayon du souffle, c'est trop basique ; fouille dans
+   * pixelfx ») : l'« Arcane beam » du dépôt, en plasma rouge, à sa taille — un corps en bandes, du cœur blanc à la lisière
+   * rouge sombre tramée, qui ondule ; des impulsions blanches qui courent de la gueule vers le bout ; trois brins qui
+   * s'enroulent autour, clairs devant, cachés derrière ; à la gueule, un éclat aux rayons qui tournent, l'énergie aspirée ;
+   * au bout, un éclat qui crache des rayons ; des étincelles arrachées tout du long. Il naît en un éclair, tient, puis
+   * s'amincit et s'éteint (0,9 s).
+   */
+  let souffles: { x: number; y: number; dx: number; dy: number; L: number; t0: number; largeur: number }[] = []
+  const DUREE_DU_SOUFFLE = 0.9
+  function dessinerLesSouffles(p: Peintre): void {
+    souffles = souffles.filter((r) => t - r.t0 < DUREE_DU_SOUFFLE)
+    if (souffles.length === 0) return
+    const C = ROUGE_PLASMA
+    const LV = [N.WHITE, C[5], C[4], C[3], C[2], C[1]]
+    // (ce qu'on voit du monde, et un peu plus : on ne dessine pas ce qui sort de l'écran)
+    const x0 = camera.x - W / 2 - 30
+    const x1 = camera.x + W / 2 + 30
+    const y0 = camera.y - centreY() - 30
+    const y1 = camera.y + H - centreY() + 30
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (const r of souffles) {
+      const age = t - r.t0
+      const u = age / DUREE_DU_SOUFFLE
+      const k = Math.min(1, age / 0.06) * (u < 0.55 ? 1 : Math.max(0, 1 - (u - 0.55) / 0.45))
+      const ph = age
+      const nx = -r.dy
+      const ny = r.dx
+      const W0 = (r.largeur / 2) * (0.35 + 0.65 * k)
+      const en = (d: number, o: number): [number, number] => [r.x + r.dx * d + nx * o, r.y + r.dy * d + ny * o]
+      const vu = (x: number, y: number): boolean => x > x0 && x < x1 && y > y0 && y < y1
+      // (la lueur)
+      for (let d = 0; d < r.L; d += 12) {
+        const [gx, gy] = en(d, 0)
+        if (vu(gx, gy)) p.glow(gx, gy, W0 * 1.6 + 6, C[3], 0.4 * k)
+      }
+      // (le corps en bandes, de la lisière au cœur)
+      const w = Math.max(1, Math.round(W0))
+      // (au demi-pixel : en biais, des lignes à un pixel d'écart laissaient des trous)
+      for (let o = -w; o <= w; o += 0.5) {
+        const q = Math.abs(o) / w
+        const lv = q < 0.2 ? 0 : q < 0.4 ? 1 : q < 0.62 ? 2 : q < 0.85 ? 3 : 4
+        const [ax, ay] = en(0, o)
+        const [bx, by] = en(r.L, o)
+        p.line(ax, ay, bx, by, LV[lv], lv === 4 ? 0.75 * k : Math.max(0.35, k))
+      }
+      // (sa lisière tramée qui ondule ; les impulsions qui courent ; les trois brins)
+      for (let d = 0; d < r.L; d += 1) {
+        const [cx, cy] = en(d, 0)
+        if (!vu(cx, cy)) continue
+        const ond = W0 * (1 + 0.14 * Math.sin(d * 0.35 - ph * 50)) * Math.min(1, (d + 3) / 7)
+        for (const sg of [-1, 1]) {
+          const [ex, ey] = en(d, sg * (ond + 1))
+          if ((Math.round(ex) + Math.round(ey)) % 2 === 0) p.px(Math.round(ex), Math.round(ey), LV[5])
+        }
+        if ((((d * 0.025 - ph * 4) % 1) + 1) % 1 < 0.06) {
+          const [ax, ay] = en(d, -ond * 0.9)
+          const [bx, by] = en(d, ond * 0.9)
+          p.line(ax, ay, bx, by, N.WHITE, 0.8 * k)
+        }
+        for (let sb = 0; sb < 3; sb++) {
+          const a = d * 0.12 - ph * 38 + (sb * Math.PI * 2) / 3
+          if (Math.cos(a) <= -0.15) continue
+          const [sx, sy] = en(d, Math.sin(a) * ond * 1.05)
+          p.px(Math.round(sx), Math.round(sy), Math.cos(a) > 0.55 ? N.WHITE : C[5])
+        }
+      }
+      // (à la gueule : l'éclat et ses rayons qui tournent, l'énergie aspirée)
+      const fr = (4.5 + Math.sin(ph * 60) * 0.8) * (0.6 + 0.4 * k) * (r.largeur / 28)
+      for (let i = 0; i < 5; i++) {
+        const a = ph * 16 + (i * Math.PI * 2) / 5
+        const l = (9 + 4 * Math.sin(ph * 40 + i)) * (r.largeur / 28) * k
+        p.line(r.x, r.y, r.x + Math.cos(a) * l, r.y + Math.sin(a) * l, N.WHITE, k)
+      }
+      p.circle(r.x, r.y, fr + 1.5, C[3])
+      p.circle(r.x, r.y, fr, C[5])
+      p.circle(r.x, r.y, fr * 0.6, N.WHITE)
+      p.glow(r.x, r.y, 34 * (r.largeur / 28), C[4], 0.8 * k)
+      // (au bout : l'éclat qui crache ses rayons vers l'arrière)
+      const [fx, fy] = en(r.L, 0)
+      if (vu(fx, fy)) {
+        for (let i = 0; i < 7; i++) {
+          const a = Math.atan2(-r.dy, -r.dx) + (i - 3) * 0.36
+          const l = (8 + 8 * Math.abs(Math.sin(ph * 30 + i * 2.1))) * k
+          p.line(fx, fy, fx + Math.cos(a) * l, fy + Math.sin(a) * l, i % 2 ? C[4] : C[5], k)
+        }
+        p.circle(fx, fy, 5 * k + 1, C[5])
+        p.circle(fx, fy, 3 * k, N.WHITE)
+        p.glow(fx, fy, 30, C[4], 0.8 * k)
+      }
+      // (des étincelles arrachées tout du long, tant qu'il est plein)
+      if (k > 0.5)
+        for (let i = 0; i < 4; i++) {
+          const d = R.range(0, r.L)
+          const o = R.range(-1, 1) * W0
+          const [sx, sy] = en(d, o)
+          if (!vu(sx, sy)) continue
+          const sgn = o >= 0 ? 1 : -1
+          etincelles.ajouter('etincelle', sx, sy, nx * sgn * R.range(30, 90) + r.dx * R.range(20, 80), ny * sgn * R.range(30, 90) + r.dy * R.range(20, 80), R.range(0.15, 0.35), R.next() < 0.4 ? N.WHITE : C[4 + Math.floor(R.next() * 2)], 1, 2)
+        }
+    }
+    p.place(0, 0)
+  }
   function dessinerLesRayonsEnnemis(p: Peintre): void {
     // (… PLUS LONGTEMPS — Keko, 29/11 : « je le trouve trop fugace ; qu'on le voie assez longtemps, pas trop non plus » :
     // 0,28 → 0,6 s ; il garde sa largeur pleine un instant, puis s'amincit)
@@ -17909,6 +18015,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (EN FIN DE COURSE, IL SE DISSOUT — Keko, 28/11 : « quand un projectile arrive en fin de course, il disparaît d'un
         // seul coup ; ce serait bien d'avoir une petite animation de dissolution » : dans ses 0,35 dernières secondes, il
         // ralentit à l'œil, rapetisse, pâlit, et s'effrite en grains rouges qui s'écartent et s'éteignent)
+        // (… LES BOULES DE LA SALVE DU LÉVIATHAN, plus grosses — `gros`, Keko 29/11)
+        const g = (tr.gros ?? 3.3) / 3.3
         const fin = Math.min(1, tr.vie / 0.35)
         if (fin < 1) {
           const k = 1 - fin
@@ -17918,9 +18026,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             if (Math.sin(q * 7.1 + tr.id) * 0.5 + 0.5 > fin + 0.15) continue
             p.dot(tr.x + Math.cos(an) * d, tr.y + Math.sin(an) * d, q % 2 === 0 ? TOILE[5] : TOILE[4], fin)
           }
-          p.glow(tr.x, tr.y, 10 * fin, TOILE[4], 0.6 * fin)
-          p.circle(tr.x, tr.y, 3.3 * fin, TOILE[1], fin)
-          p.circle(tr.x, tr.y, 2.6 * fin, TOILE[4], fin)
+          p.glow(tr.x, tr.y, 10 * g * fin, TOILE[4], 0.6 * fin)
+          p.circle(tr.x, tr.y, 3.3 * g * fin, TOILE[1], fin)
+          p.circle(tr.x, tr.y, 2.6 * g * fin, TOILE[4], fin)
           if (fin > 0.4) p.px(Math.round(tr.x), Math.round(tr.y), TOILE[6])
           continue
         }
@@ -17928,11 +18036,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // en avant, qu'on comprenne bien que c'est un projectile » : une boule rouge vif au cœur blanc, cernée de sombre,
         // une lueur, et une courte traînée qui s'éteint derrière elle ; elle bat un peu)
         const bat = 0.15 * Math.sin(m.t * 30 + tr.id)
-        for (let q = 3; q >= 1; q--) p.circle(tr.x - ux * q * 2.2, tr.y - uy * q * 2.2, 1.6 - q * 0.35, TOILE[3], 0.5 - q * 0.12)
-        p.glow(tr.x, tr.y, 10, TOILE[4], 0.6)
-        p.circle(tr.x, tr.y, 3.3 + bat, TOILE[1])
-        p.circle(tr.x, tr.y, 2.6 + bat, TOILE[4])
-        p.circle(tr.x + ux * 0.5, tr.y + uy * 0.5, 1.3, TOILE[6])
+        for (let q = 3; q >= 1; q--) p.circle(tr.x - ux * q * 2.2 * g, tr.y - uy * q * 2.2 * g, (1.6 - q * 0.35) * g, TOILE[3], 0.5 - q * 0.12)
+        p.glow(tr.x, tr.y, 10 * g, TOILE[4], 0.6)
+        p.circle(tr.x, tr.y, (3.3 + bat) * g, TOILE[1])
+        p.circle(tr.x, tr.y, (2.6 + bat) * g, TOILE[4])
+        p.circle(tr.x + ux * 0.5 * g, tr.y + uy * 0.5 * g, 1.3 * g, TOILE[6])
         p.px(Math.round(tr.x + ux * 0.6), Math.round(tr.y + uy * 0.6), N.WHITE)
         continue
       }
@@ -21290,6 +21398,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'rayonTire':
           // (LE RAYON PART — voir `invasion.rayonneur` : son trait, le son du rail, une petite secousse)
+          // (LE SOUFFLE DU LÉVIATHAN a son dessin à lui — voir `dessinerLesSouffles`)
+          if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'serpent')) {
+            souffles.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t, largeur: ev.largeur ?? 40 })
+            jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
+            secouer(1.2)
+            break
+          }
           rayonsEnnemis.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t, largeur: ev.largeur ?? 12 })
           // (… UN GROS LASER — Keko, 29/11 : « un son plus grave ; là on dirait un bébé laser » : d'abord le son du rail)
           jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
@@ -22586,6 +22701,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesPochesAmorcees(p)
     dessinerLesVisees(p)
     dessinerLesRayonsEnnemis(p)
+    dessinerLesSouffles(p)
     dessinerLesBulles(p)
     dessinerLesOndes(p)
     dessinerLesTentacules(p)

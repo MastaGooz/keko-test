@@ -488,8 +488,8 @@ export const VAISSEAU = {
       anneaux: 15, vieTete: 40, ecart: 40, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
         charge: { prepare: 1.3, verrou: 0.4, longueur: 460, vitesse: 380, degats: 4 },
-        salve: { prepare: 0.9, pas: 0.07, vitesse: 110, vie: 2.6, degats: 2 },
-        souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4 } } },
+        salve: { prepare: 0.9, pas: 0.07, vitesse: 110, vie: 2.6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss ») */ gros: 7 },
+        souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26 } } },
     /**
      * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —
      * soit un très large, soit trois d'affilée en rafale ; et il a la capacité de se téléporter près du joueur, pas trop près,
@@ -4441,9 +4441,9 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           if (at.sorte === 'charge') ev.push({ type: 'colosseCharge', id: tete.id, x: b.x, y: b.y })
           if (at.sorte === 'large') {
             // (LE SOUFFLE, instantané, de sa gueule)
-            const r0 = rayonDe(c, tete)
-            const x0 = b.x + at.dx * r0
-            const y0 = b.y + at.dy * r0
+            const r0 = rayonDe(c, tete) * A.souffle.depuis
+            const x0 = b.x + Math.cos(se.cap) * r0
+            const y0 = b.y + Math.sin(se.cap) * r0
             const px = v.x - x0
             const py = v.y - y0
             const s = px * at.dx + py * at.dy
@@ -4465,7 +4465,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           const e = vivants[at.vagues]
           e.crachatA = m.t
           const a0 = Math.atan2(v.y - e.corps.y, v.x - e.corps.x)
-          m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats, arme: 'crachat' })
+          m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats, arme: 'crachat', gros: A.salve.gros })
           if (at.vagues % 3 === 0) ev.push({ type: 'cracheurCrache', id: e.id, x: e.corps.x, y: e.corps.y })
           at.vagues += 1
         }
@@ -8563,7 +8563,7 @@ function menerLesDrones(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
 /** Verrouille l'ennemi `id` — ou le déverrouille, s'il l'était déjà. Un id qui n'est pas un ennemi ne change rien. */
 export function verrouiller(m: Monde, id: number): void {
   if (m.verrou === id) m.verrou = null
-  else if (m.ennemis.some((e) => e.id === id)) m.verrou = id
+  else if (m.ennemis.some((e) => e.id === id && e.invincible !== true)) m.verrou = id
 }
 
 /** L'ennemi verrouillé, s'il est encore là. */
@@ -8906,6 +8906,11 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   const masquees = rochesMasquees(c, m)
   if (masquees.length > 0) m.masquees = new Set(masquees.map((e) => e.id))
   else delete m.masquees
+  // (… ET LES SEGMENTS INVINCIBLES DU LÉVIATHAN N'Y SONT PAS — Keko, 29/11 : « empêche le tir et le verrouillage sur les
+  // parties invulnérables du boss, ça induit en erreur » : les armes ne les voient pas, leurs tirs les traversent ; ils
+  // reviennent au monde après elles)
+  const intangibles = m.ennemis.filter((e) => e.invincible === true)
+  if (intangibles.length > 0) m.ennemis = m.ennemis.filter((e) => e.invincible !== true)
   m.crache = false
   menerLesDrones(c, m, dt, ev)
   menerLesTourelles(c, m, dt, ev)
@@ -9473,6 +9478,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLAuraGlaciale(c, m, ev)
   majorerParLAcide(c, m, avantLAcide, ev)
   delete m.masquees
+  if (intangibles.length > 0) m.ennemis.push(...intangibles)
 
   // L'EXTRACTION, à la station la plus proche : à quai (après être sorti une fois d'un parvis), le compte monte ; hors
   // du parvis il redescend ; au bout, la partie est extraite et tout le minerai porté passe en banque

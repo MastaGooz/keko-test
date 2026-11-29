@@ -10808,3 +10808,14 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
   à des angles au hasard, des pointes et des creux, étirés ou trapus ; l'éclat de sphère sur les plus grands seulement ;
   six par anneau, un par explosion de la chaîne de la tête, seize à la grande ; 120 au plus. Vérifié en capture.
 - **Plus de sphère dans les débris** (Keko : « ne mets pas de sphère verte dans les débris ») : rien que de l'acier.
+- **La salve plus grosse, les segments intouchables, le souffle travaillé** (Keko : « augmente la taille des boules de la
+  salve, ça fait trop ridicule comparé à la taille du boss ; empêche le tir et le verrouillage sur les parties
+  invulnérables, ça induit en erreur ; donne un aspect plus travaillé au rayon du souffle, c'est trop basique, fouille dans
+  pixelfx ; le souffle doit venir de la sphère verte sur la tête ») :
+  - les boules de la salve ont un rayon de 7 (`salve.gros`, le contact compris) : le crachat dessiné à cette échelle ;
+  - LES SEGMENTS INVINCIBLES SORTENT DU MONDE LE TEMPS DES ARMES (`intangibles` dans `avancerLeMonde`) : aucune ne les
+    voit, leurs tirs les traversent ; ils ne se verrouillent plus (`verrouiller`, `ennemiSous`) ;
+  - LE SOUFFLE est l'« Arcane beam » de pixelfx en plasma rouge (`dessinerLesSouffles`) : un corps en bandes du cœur blanc
+    à la lisière tramée qui ondule, des impulsions blanches qui courent, trois brins qui s'enroulent, l'éclat aux rayons
+    qui tournent à la source, l'éclat au bout, des étincelles arrachées ; 0,9 s, il s'amincit en s'éteignant ;
+  - il part de la sphère de la tête (`souffle.depuis`, son télégraphe aussi).
