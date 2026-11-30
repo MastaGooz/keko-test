@@ -487,8 +487,12 @@ export const VAISSEAU = {
     serpent: { vie: 20, taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, part: 0,
       anneaux: 15, vieTete: 40, ecart: 40, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
-        charge: { prepare: 1.3, verrou: 0.4, longueur: 460, vitesse: 380, degats: 4 },
-        salve: { prepare: 0.9, pas: 0.07, vitesse: 110, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },
+        /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
+         * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
+        charge: { prepare: 1.3, verrou: 0.4, longueur: 460, vitesse: 380, degats: 4, enchaine: 3, prepareSuite: 0.7 },
+        /** (… PLUS RAPIDES — Keko, 30/11 : « l'attaque la plus inutile du boss, on n'est jamais touché » : 110 → 170 ; les
+         * vaisseaux plafonnent entre 70 et 105) */
+        salve: { prepare: 0.9, pas: 0.07, vitesse: 170, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },
         souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26, /** (IL SE FIGE LE TEMPS DU RAYON — Keko, 29/11 : « la naissance du rayon reste au même endroit alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon » : le dessin dure autant) */ tenue: 0.9 } } },
     /**
      * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —
@@ -4501,7 +4505,17 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         if (!at.touche && enVol && Math.hypot(v.x - b.x, v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.touche = true), encaisser(c, m, v.x, v.y, c.invasion.morsure * A.charge.degats, ev)
         // (elle s'arrête au bord de l'arène : il ne charge pas dans la tempête)
         const auBord = c.arene.active && Math.hypot(b.x, b.y) > c.arene.rayon - rayonDe(c, tete) && b.x * at.dx + b.y * at.dy > 0
-        if (Math.hypot(b.x - at.x0, b.y - at.y0) >= A.charge.longueur || auBord) (at.phase = 'repos'), (at.depuis = m.t)
+        if (Math.hypot(b.x - at.x0, b.y - at.y0) >= A.charge.longueur || auBord) {
+          // (ELLE ENCHAÎNE : une course de plus, retélégraphiée de là où il est arrivé — voir `charge.enchaine`)
+          if (at.vagues + 1 < A.charge.enchaine) {
+            at.vagues += 1
+            at.phase = 'prepare'
+            at.depuis = m.t
+            at.prep = A.charge.prepareSuite
+            at.touche = false
+            ev.push({ type: 'colossePrepare', id: tete.id, sorte: 'charge', x: b.x, y: b.y })
+          } else (at.phase = 'repos'), (at.depuis = m.t)
+        }
       } else if (at.phase === 'agit' && at.sorte === 'salve') {
         // (LA SALVE DORSALE : chaque anneau crache vers le vaisseau, l'un après l'autre, de la tête à la queue)
         while (at.vagues < vivants.length && age >= at.vagues * A.salve.pas) {

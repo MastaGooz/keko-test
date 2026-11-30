@@ -6464,10 +6464,15 @@ for (const vortex of [true, false]) {
   const sortes = new Set<string>()
   let dmin = 1e9
   let dmax = 0
+  // (TROIS CHARGES D'AFFILÉE avant la salve — Keko, 30/11, voir `charge.enchaine`)
+  let charges = 0
+  let salves = 0
   for (let k = 0; k < 60 * 20; k++) {
     w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
     const r = avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     for (const ev of r.evenements) if (ev.type === 'colossePrepare' || ev.type === 'rayonTire' || ev.type === 'cracheurCrache') sortes.add(ev.type)
+    for (const ev of r.evenements) if (ev.type === 'serpentTire') salves++
+    for (const ev of r.evenements) if (ev.type === 'colosseCharge' && salves === 0) charges++
     const t0 = w.ennemis.find((e) => e.id === ids[0])!
     const d = Math.hypot(t0.corps.x, t0.corps.y)
     if (k > 60 * 6) (dmin = Math.min(dmin, d)), (dmax = Math.max(dmax, d))
@@ -6481,7 +6486,7 @@ for (const vortex of [true, false]) {
   const vivants = ids.filter((id) => w.ennemis.some((e) => e.id === id))
   avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const avantDerniere = w.ennemis.find((e) => e.id === ids[ids.length - 2])!
-  verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true})`, dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
+  verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true}) ; ${charges} charges d'affilée (3), puis la salve (${salves > 0})`, charges === 3 && salves > 0 && dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
 }
 
 // LE LÉVIATHAN AU BORD DE L'ARÈNE (Keko, 29/11 : « si le boss charge dans le vortex, ça peut le faire buger ? ») : le vaisseau
