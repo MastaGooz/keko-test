@@ -10905,3 +10905,5 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
 **UN FOND LÉGER DERRIÈRE LE FRONT DU COULOIR (Keko, 30/11 : « on a du mal à voir quand la jauge est remplie ; un léger fond entre les flèches, pour mieux voir le pourcentage rempli »).** Le couloir de charge se remplit de nouveau derrière son front, à 0,09 seulement (le fond d'avant, 0,2 à 0,28, noyait les flèches) ; en capture, la part remplie se lit d'un coup d'œil et les flèches ressortent.
 
 **RIEN DEVANT LE FRONT DU COULOIR (Keko, 30/11 : « la partie pas encore chargée complètement vide ; on dessine le contour et l'intérieur en cours de chargement ; les dessins dans la partie pas chargée altèrent la lisibilité, surtout quand il y en a plusieurs »).** Les flèches sont coupées au front : devant lui, seulement le contour ; derrière, le fond léger et les flèches franches.
+
+**… RETIRÉ (Keko, 30/11 : « rollback, ça le rend trop visible, ça surcharge l'écran, c'était mieux avant »).** Les flèches des tempêtes restent pâles pendant toute la tempête, comme avant.
