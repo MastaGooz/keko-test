@@ -421,6 +421,24 @@ const RECETTES = {
    * se referme — la chair qui cède), UN GARGOUILLIS (de petites résonances serrées, entre 300 et 800 Hz, en rafale), DES
    * BULLES QUI ÉCLATENT (des notes qui montent vite, le bruit d'un liquide) et quelques gouttes qui retombent)
    */
+  /**
+   * UNE MACHINE DE LA TRAME COURT-CIRCUITE (Keko, 30/11 — voir `ennemiDetruit`, à la place du « splash » des insectes) : un
+   * GRÉSILLEMENT — une rafale de claquements en bande haute, serrés puis espacés —, UN TINTEMENT DE TÔLE (des partiels
+   * inharmoniques brefs, le métal qui se fend) et un CHOC SOURD dessous, qui tombe ; une petite salle.
+   */
+  courtCircuit: {
+    duree: 0.6, niveau: 0.55, salle: [0.3, 0.1], variantes: 4,
+    faire: (m, h) => {
+      const pan = (h.next() - 0.5) * 0.4
+      note(m, 0, 0.8, 0, { f: 140 * (0.9 + 0.2 * h.next()), glisse: { vers: 50, en: 0.08 }, a: 0.002, d: 0.16, partiels: [[1, 1, 1], [2, 0.2, 0.6]], sature: 1.4 })
+      note(m, 0.004, 0.32, pan, { f: 900 + 500 * h.next(), a: 0.001, d: 0.14, partiels: [[1, 1, 1], [2.76, 0.6, 0.6], [5.4, 0.35, 0.4], [8.9, 0.2, 0.3]] })
+      let t0 = 0
+      for (let k = 0; k < 9; k++) {
+        souffle(m, h, t0, 0.5 * (1 - k / 11), (h.next() - 0.5) * 0.7, { f: 2600 + 2400 * h.next(), q: 5, bande: true, a: 0.001, d: 0.012 + 0.01 * h.next() })
+        t0 += 0.008 + k * 0.006 * (0.6 + 0.8 * h.next())
+      }
+    },
+  },
   splash: {
     duree: 0.8, niveau: 0.7, salle: [0.3, 0.1], variantes: 4,
     faire: (m, h) => {

@@ -788,8 +788,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const BRAISES_VERTES = ['#f0ffd8', '#c8f77a', '#96e04a', '#62bd34', '#3f9428', '#2a6c20', '#1a4818', '#0e2a10'].map((h) => N.hex(h))
   // (L'EXPÉRIENCE EST AUX COULEURS DU CRISTAL, la barre comme les pépites — Keko, 15/11 ; elles ont été violettes un jour)
   const XP = TEINTES_MINERAI.cristal
-  const SANG_VERT = [N.hex('#d8ff8a'), N.hex('#8ee03c'), N.hex('#4aa82a'), N.hex('#2a6c20')]
-  /** Les taches que laissent les insectes écrasés (dans le monde) : elles pâlissent et s'en vont en quelques secondes. */
+  /**
+   * LE FLUIDE DES MACHINES DE LA TRAME, ROUGE (Keko, 30/11 : « les ennemis lâchent encore du sang vert, qui date des
+   * insectoïdes ; plutôt des petits débris discrets et des petits résidus rouges, comme si le sang des machines était
+   * rouge — vas-y, surprends-moi ») : du blanc chaud au rouge sombre, le métal en fusion qui refroidit.
+   */
+  const FLUIDE_ROUGE = ['#fff0c8', '#ffb060', '#ff5a3a', '#d0202e', '#7a0e1c', '#3a0810'].map((h) => N.hex(h))
+  const BRAISES_ROUGES = [FLUIDE_ROUGE[0], FLUIDE_ROUGE[1], FLUIDE_ROUGE[2], FLUIDE_ROUGE[2], FLUIDE_ROUGE[3], FLUIDE_ROUGE[3], FLUIDE_ROUGE[4], FLUIDE_ROUGE[5]]
+  /**
+   * LES SCORIES QUE LAISSENT LES MACHINES ABATTUES (dans le monde) : une brûlure sombre, piquée de grains de métal en fusion
+   * qui refroidissent — du rouge-orange au rouge sombre — puis s'éteignent ; le tout pâlit et s'en va en quelques secondes.
+   */
   let taches: { x: number; y: number; t0: number; graine: number }[] = []
   const VIE_D_UNE_TACHE = 5
   function dessinerLesTaches(p: Peintre): void {
@@ -797,15 +806,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     for (const ta of taches) {
       const age = t - ta.t0
-      const k = Math.min(1, age / 0.12)
+      const k = Math.min(1, age / 0.1)
       const fondu = age > VIE_D_UNE_TACHE - 1.5 ? (VIE_D_UNE_TACHE - age) / 1.5 : 1
-      for (let i = 0; i < 7; i++) {
+      // (la brûlure : un disque sombre, à peine posé)
+      p.circle(ta.x, ta.y, 3.6 * k, FLUIDE_ROUGE[5], 0.5 * fondu)
+      // (les grains de métal en fusion : ils refroidissent un à un)
+      for (let i = 0; i < 6; i++) {
         const a = ((ta.graine * 37 + i * 131) % 360) * (Math.PI / 180)
-        const d = i === 0 ? 0 : (2 + ((ta.graine * 13 + i * 7) % 6)) * k
-        const r = i === 0 ? 3.2 * k : 0.8 + ((ta.graine + i * 5) % 3) * 0.6
-        p.circle(ta.x + Math.cos(a) * d, ta.y + Math.sin(a) * d, r, i % 3 === 0 ? SANG_VERT[2] : SANG_VERT[3], 0.85 * fondu)
+        const d = (1.5 + ((ta.graine * 13 + i * 7) % 7)) * k
+        const refroidi = Math.min(1, age / (1.2 + ((ta.graine + i * 3) % 5) * 0.4))
+        const c = refroidi < 0.3 ? FLUIDE_ROUGE[2] : refroidi < 0.6 ? FLUIDE_ROUGE[3] : refroidi < 1 ? FLUIDE_ROUGE[4] : FLUIDE_ROUGE[5]
+        const x = ta.x + Math.cos(a) * d
+        const y = ta.y + Math.sin(a) * d
+        p.px(Math.round(x), Math.round(y), c)
+        if (refroidi < 0.6) p.glow(x, y, 2.5, FLUIDE_ROUGE[3], 0.35 * (1 - refroidi / 0.6) * fondu)
       }
-      if (age < 0.25) p.circle(ta.x, ta.y, 2.2, SANG_VERT[0], 1 - age / 0.25)
     }
     p.place(0, 0)
   }
@@ -22636,17 +22651,27 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // UN INSECTE S'ÉCRASE (Keko, 14/11 : « pas une animation d'explosion : une destruction d'insecte, avec du sang
             // vert et un bruit de splash ») : une giclée de gouttes vertes, des éclaboussures qui retombent, une
             // tache qui reste quelques secondes
-            jouer('splash', { dx: ev.x - v.x, dy: ev.y - v.y })
+            // (… UNE MACHINE QUI COURT-CIRCUITE — Keko, 30/11 : « plus du sang vert ; des petits débris discrets et des petits
+            // résidus rouges ; surprends-moi » : ses capteurs lâchent dans un éclair blanc-cyan qui vire au rouge ; quelques
+            // éclats d'acier sombre qui tournent ; une giclée de fluide rouge, des braises de métal chauffé qui dérivent ;
+            // une scorie au sol, ses grains qui refroidissent — voir `dessinerLesTaches` ; un grésillement, un tintement de tôle)
+            jouer('courtCircuit', { dx: ev.x - v.x, dy: ev.y - v.y })
             compter('rivaux', 1)
-            for (let i = 0; i < 22; i++) {
+            flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4, c: [N.WHITE, CAPTEUR_AU_REPOS[2], CAPTEUR_AU_REPOS[1], FLUIDE_ROUGE[3], FLUIDE_ROUGE[4]] })
+            for (let i = 0; i < 5; i++) {
               const a = R.range(0, Math.PI * 2)
-              const vit = R.range(25, 120)
-              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit + ev.vx * 0.3, Math.sin(a) * vit + ev.vy * 0.3, R.range(0.2, 0.55), SANG_VERT[Math.floor(R.next() * 3)], 1, 4)
+              const vit = R.range(25, 80)
+              morceaux.add({ kind: N.B.SHARD, x: ev.x, y: ev.y, vx: Math.cos(a) * vit + ev.vx * 0.3, vy: Math.sin(a) * vit + ev.vy * 0.3, g: 0, drag: 2.2, bounce: 0, life: R.range(0.4, 0.8), a: R.range(0, Math.PI * 2), va: R.range(-14, 14), s: R.range(0.8, 1.5), c: METAL_DE_LA_TRAME[3 + Math.floor(R.next() * 4)] })
             }
-            for (let i = 0; i < 10; i++) {
+            for (let i = 0; i < 12; i++) {
               const a = R.range(0, Math.PI * 2)
-              const vit = R.range(8, 40)
-              braises.ajouter('braise', ev.x + R.range(-2, 2), ev.y + R.range(-2, 2), Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.5, 1), BRAISES_VERTES, 1, 3)
+              const vit = R.range(20, 90)
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit + ev.vx * 0.3, Math.sin(a) * vit + ev.vy * 0.3, R.range(0.15, 0.4), FLUIDE_ROUGE[1 + Math.floor(R.next() * 3)], 1, 3)
+            }
+            for (let i = 0; i < 6; i++) {
+              const a = R.range(0, Math.PI * 2)
+              const vit = R.range(6, 30)
+              braises.ajouter('braise', ev.x + R.range(-2, 2), ev.y + R.range(-2, 2), Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.5, 1), BRAISES_ROUGES, 1, 3)
             }
             taches.push({ x: ev.x, y: ev.y, t0: t, graine: ev.id })
             flammesEnnemies.delete(ev.id)
