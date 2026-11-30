@@ -21650,7 +21650,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('trouNoirOuvre', depuisLeBoss(ev.x))
           break
         case 'serpentSort':
-          jouer('criDuLeviathan', depuisLeBoss(ev.x))
+          // (… TENU TOUTE LA SORTIE — Keko, 30/11 : voir `criDeSortie`)
+          jouer('criDeSortie', depuisLeBoss(ev.x))
           break
         case 'trouNoirEffondre': {
           // (LE TROU S'EFFONDRE, le Léviathan né : son vrombissement qui s'écrase, un éclair violet, une gerbe d'éclats,

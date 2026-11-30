@@ -756,6 +756,28 @@ const RECETTES = {
     },
   },
   /**
+   * LE CRI DE SA SORTIE DU TROU NOIR (Keko, 30/11 : « fais durer plus longtemps le cri, durant toute la sortie ») : le cri de
+   * la charge (`criDuLeviathan`), mais TENU sept secondes et demie, le temps que tout le corps sorte — son coup d'attaque,
+   * puis cinq vagues qui se chevauchent toutes les 1,4 s, chacune son rugissement à deux étages un peu plus bas que la
+   * précédente, ses deux grincements de métal, son souffle ; la dernière s'éteint ; une grande salle.
+   */
+  criDeSortie: {
+    duree: 8.6, niveau: 0.95, salle: [0.8, 0.32], variantes: 1,
+    faire: (m, h) => {
+      note(m, 0, 1, 0, { f: 140, glisse: { vers: 38, en: 0.12 }, a: 0.001, d: 0.45, partiels: CORPS, sature: 2.6 })
+      for (let k = 0; k < 5; k++) {
+        const t0 = 0.02 + k * 1.4
+        const b = 1 - 0.05 * k
+        const niv = k === 0 ? 1 : 0.85
+        note(m, t0, niv, 0, { f: 55 * b, glisse: { vers: 43 * b, en: 2 }, a: k === 0 ? 0.08 : 0.45, d: 2.6, battement: 25, partiels: [[1, 1, 1], [2, 0.8, 0.9], [3, 0.6, 0.8], [4, 0.4, 0.7], [5, 0.25, 0.6]], sature: 3.5 })
+        note(m, t0 + 0.02, niv * 0.8, 0, { f: 82 * b, glisse: { vers: 63 * b, en: 2 }, a: k === 0 ? 0.1 : 0.5, d: 2.3, battement: 15, partiels: [[1, 1, 1], [2, 0.6, 0.8], [3, 0.4, 0.7]], sature: 3 })
+        souffle(m, h, t0, niv * 0.85, 0, { f: 320 * b, glisse: { vers: 110, en: 2 }, q: 0.7, a: k === 0 ? 0.03 : 0.4, d: 2.4, large: true })
+        grincement(m, h, t0 + 0.06, niv * 0.45, -0.25, { f: (380 + 30 * h.next()) * b, vers: 210 * b, a: 0.3, d: 2.1, tremble: 0.06 })
+        grincement(m, h, t0 + 0.5, niv * 0.32, 0.25, { f: (560 + 40 * h.next()) * b, vers: 300 * b, a: 0.3, d: 1.8, tremble: 0.08 })
+      }
+    },
+  },
+  /**
    * LE TROU NOIR S'OUVRE (Keko, 30/11 : « un effet sonore à la création du trou noir et à sa destruction, un vrombissement
    * assez grave ») : DEUX BOURDONS GRAVES qui gonflent lentement et montent d'une quinte (32 → 48 Hz, et sa quinte), saturés,
    * chacun sa jumelle désaccordée qui les fait vrombir ; un souffle en bande qui monte avec eux — l'aspiration ; une grande
@@ -770,15 +792,17 @@ const RECETTES = {
     },
   },
   /**
-   * LE TROU NOIR S'EFFONDRE (Keko, 30/11, voir `trouNoirOuvre`) : UN COUP qui tombe de 140 à 28 Hz, saturé ; LE BOURDON qui
-   * s'écrase, 52 → 24 Hz, sa jumelle qui vrombit fort ; un souffle large qui retombe — l'onde qui part ; une grande salle.
+   * LE TROU NOIR S'EFFONDRE (Keko, 30/11, voir `trouNoirOuvre`) : LE BOURDON qui s'écrase, 52 → 24 Hz, sa jumelle qui
+   * vrombit fort ; un souffle large qui retombe — l'onde qui part ; une grande salle. (… MOINS CLAQUANT — Keko : « à la fin
+   * du trou noir, un bruit moins claquant » : plus de coup sec à 140 Hz ; tout entre en douceur, un dixième de seconde,
+   * une masse sourde à 60 Hz au lieu du coup)
    */
   trouNoirEffondre: {
     duree: 2.8, niveau: 0.9, salle: [0.75, 0.3], variantes: 1,
     faire: (m, h) => {
-      note(m, 0, 1, 0, { f: 140, glisse: { vers: 28, en: 0.15 }, a: 0.001, d: 0.6, partiels: CORPS, sature: 3 })
-      note(m, 0.01, 1, 0, { f: 52, glisse: { vers: 24, en: 1.2 }, a: 0.02, d: 1.9, battement: 22, partiels: [[1, 1, 1], [2, 0.8, 0.9], [3, 0.55, 0.8], [4, 0.35, 0.7]], sature: 3.5 })
-      souffle(m, h, 0, 0.8, 0, { f: 900, glisse: { vers: 70, en: 1 }, q: 0.7, a: 0.005, d: 1.6, large: true })
+      note(m, 0, 0.8, 0, { f: 60, glisse: { vers: 26, en: 0.5 }, a: 0.09, d: 1.2, partiels: [[1, 1, 1], [2, 0.4, 0.8]], sature: 1.6 })
+      note(m, 0.02, 1, 0, { f: 52, glisse: { vers: 24, en: 1.2 }, a: 0.12, d: 2, battement: 22, partiels: [[1, 1, 1], [2, 0.7, 0.9], [3, 0.4, 0.8], [4, 0.2, 0.7]], sature: 2.5 })
+      souffle(m, h, 0, 0.6, 0, { f: 420, glisse: { vers: 60, en: 1 }, q: 0.7, a: 0.1, d: 1.6, large: true })
     },
   },
   /**
