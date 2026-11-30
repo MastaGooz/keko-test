@@ -3443,8 +3443,9 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  *   30 % moins fort ; les cartes « Corrosion » grandissent la réduction, jusqu'à 60 % (« −30 % » et le nom : Keko) ;
  * - FOUDRE (à la place de la Paralysie, le même jour — Keko : « ça fait doublon avec le gel ; je préfère garder le givre pour
  *   le contrôle ; quand l'effet d'électrocution est appliqué, une chance pour qu'un éclair tombe du ciel sur la cible ») :
- *   chaque fois qu'un coup électrique ou un arc électrocute un insecte, 10 % de chance que la foudre tombe sur lui : 150,
- *   et la moitié à ce qui est à 20 autour — « 10 %, 150, petite zone », choisi par Keko. Les mêmes partout, comme l'arc.
+ *   chaque coup — DE TOUTE SORTE (30/11, voir `appelerLaFoudre`) — que prend un insecte électrocuté, 10 % de chance que
+ *   la foudre tombe sur lui : 150, et la moitié à ce qui est à 20 autour — « 10 %, 150, petite zone », choisi par Keko.
+ *   Les mêmes partout, comme l'arc.
  * LA SECONDE CARTE DE CHAQUE ÉTAT (Keko, 24/11 : « une carte de plus spéciale pour chaque état, à commencer par la
  * corrosion ») :
  * - DISSOLUTION : un insecte qui meurt rongé laisse une flaque d'acide là où il est mort, d'un rayon de 1,5 fois le sien,
@@ -3724,6 +3725,15 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   else e.fait = 'marche'
   // (FIGÉ — pris dans la glace, paralysé —, il ne mord pas, et ne bouge pas : voir plus bas)
   const fige = (e.figeA ?? -1) > m.t
+  // (SOUS GIVRE, SES ATTAQUES RALENTISSENT AUSSI — voir `givreDesAttaques`)
+  const kg = givreDesAttaques(m, e)
+  if (kg < 1 && !fige) {
+    const retard = dt * (1 - kg)
+    if (e.viseA !== undefined) e.viseA += retard
+    else if (m.t < e.tirA) e.tirA += retard
+    if (e.attaque !== undefined) e.attaque.depuis += retard
+    else if (e.attaqueA !== undefined && m.t < e.attaqueA) e.attaqueA += retard
+  }
   // LA LARVE EXPLOSIVE (voir `invasion.larve`) : assez près, elle s'arrête et s'amorce ; son délai passé, elle explose
   if (e.sorte === 'larve') {
     const ex = I.larve.explosion
@@ -3973,6 +3983,18 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
  * LES ATTAQUES DU COLOSSE (voir `invasion.colosse.attaques`) : rend vrai tant qu'une attaque le mène (il ne se conduit pas
  * lui-même). `vise` : le vaisseau qu'il chasse est en vol ; `k` : son pilote, à plusieurs.
  */
+/**
+ * LE GIVRE RALENTIT AUSSI LE RYTHME DES ATTAQUES (Keko, 30/11 : « il faut qu'il ralentisse la vitesse de déplacement des
+ * ennemis, mais aussi leur rythme d'attaque ; les monstres qui chargent ou qui tirent sont ralentis au niveau du temps de
+ * recharge de leur attaque ») : sous givre, ses minuteurs d'attaque n'avancent qu'à sa part de vitesse — la recharge et la
+ * visée du cracheur, du cracheur lourd, du mortier, du rayonneur ; la pause, le télégraphe, la course et le repos de la
+ * charge du cuirassier — : on les repousse du reste, à chaque pas. PAS LA LARVE (« elle déclenche son attaque en fonction
+ * de la position du joueur »), PAS UN GRAND (le givre remplit sa jauge, `geler` le laisse à 1). Rend la part, 1 sans givre.
+ */
+function givreDesAttaques(m: Monde, e: Ennemi): number {
+  if (e.sorte === 'larve' || e.grand === true || (e.geleA ?? -1) <= m.t) return 1
+  return Math.max(0, Math.min(1, e.ralenti ?? 1))
+}
 function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: Evenement[], vise: boolean, fige: boolean, v: Vaisseau, k?: number): boolean {
   const I = c.invasion
   // (le cuirassier : la charge seule, voir `invasion.cuirassier.attaques`)
@@ -4026,8 +4048,10 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   if (at.phase === 'agit' && at.sorte === 'charge') {
     // (il file dans son couloir ; le vaisseau qu'il percute encaisse, une fois ; au bout, ou au bord de la tempête, il s'arrête)
     const ch = A.charge
-    const pas = ch.vitesse * dt
-    e.corps = { ...b, x: b.x + at.dx * pas, y: b.y + at.dy * pas, vx: at.dx * ch.vitesse, vy: at.dy * ch.vitesse, cap: Math.atan2(at.dy, at.dx) }
+    // (sous givre, sa course aussi ralentit — voir `givreDesAttaques`)
+    const vit = ch.vitesse * givreDesAttaques(m, e)
+    const pas = vit * dt
+    e.corps = { ...b, x: b.x + at.dx * pas, y: b.y + at.dy * pas, vx: at.dx * vit, vy: at.dy * vit, cap: Math.atan2(at.dy, at.dx) }
     if (!at.touche && vise && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) + c.rayon) (at.touche = true), frapper(ch.degats)
     // (LES ROCHES SUR SA COURSE ÉCLATENT)
     for (const o of [...m.ennemis]) if (o.asteroide !== undefined && Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) <= rayonDe(c, e) + o.asteroide.rayon) abattreLEnnemi(c, m, o, ev)
@@ -6140,8 +6164,7 @@ function propagerLeFeu(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
  * sa chance de faire sauter un arc (voir `propagerLElectrocution`) ; une zone qui électrocute sans cesse (la tempête, le
  * sillon) ou l'arc lui-même ne le sont pas.
  */
-// (`arc` : c'est un arc d'électrocution qui le pose — avec un coup électrique, il peut faire tomber la foudre, voir `foudroyer`)
-function electrocuter(c: ConfigVaisseau, m: Monde, e: Ennemi, el: { duree: number; chance: number; degats: number; saut: number }, ev: Evenement[], direct = false, arc = false): void {
+function electrocuter(c: ConfigVaisseau, m: Monde, e: Ennemi, el: { duree: number; chance: number; degats: number; saut: number }, ev: Evenement[], direct = false): void {
   if (e.asteroide !== undefined) return
   const encore = e.electrocute !== undefined && e.electrocute.jusque > m.t
   if (!encore) ev.push({ type: 'electrocute', id: e.id, x: e.corps.x, y: e.corps.y })
@@ -6152,8 +6175,26 @@ function electrocuter(c: ConfigVaisseau, m: Monde, e: Ennemi, el: { duree: numbe
     saut: Math.max(encore ? e.electrocute!.saut : 0, el.saut),
   }
   if (direct && encore) ev.push({ type: 'coupElectrique', id: e.id, x: e.corps.x, y: e.corps.y, ...e.electrocute })
-  // (« FOUDRE » : un coup électrique ou un arc qui électrocute — pas la tempête, pas le sillon, qui l'appliquent sans cesse)
-  if ((direct || arc) && c.elementaires.foudre && tire(m.graine, m.prochainId++, 96) < ELEMENTAIRES.foudre.chance) foudroyer(c, m, e, ev)
+  // (« FOUDRE » ne se tire plus ici : sur tout coup que prend un électrocuté — voir `appelerLaFoudre`)
+}
+/**
+ * « FOUDRE » : CHAQUE COUP QUE PREND UN INSECTE ÉLECTROCUTÉ, QUEL QU'IL SOIT, tire sa chance que la foudre tombe sur lui
+ * (Keko, 30/11 : « on n'a pas besoin de faire des dégâts de foudre pour provoquer l'effet de la foudre ; n'importe quel
+ * type de dégâts peut le provoquer, du moment que la cible est affectée par l'électrocution » — d'abord, seuls un coup
+ * électrique ou un arc la tiraient). Un coup, c'est un `ennemiTouche` de ce pas — les arcs compris, pas ce qui ronge ou
+ * brûle sur la durée, qui n'en pousse pas. La foudre elle-même n'en appelle pas d'autre (ses coups viennent après).
+ */
+function appelerLaFoudre(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  if (!c.elementaires.foudre) return
+  const parId = new Map(m.ennemis.map((e) => [e.id, e]))
+  const coups = ev.length
+  for (let i = 0; i < coups; i++) {
+    const x = ev[i]
+    if (x.type !== 'ennemiTouche') continue
+    const e = parId.get(x.id)
+    if (e === undefined || e.pv <= 0 || e.asteroide !== undefined || e.electrocute === undefined || e.electrocute.jusque <= m.t) continue
+    if (tire(m.graine, m.prochainId++, 96) < ELEMENTAIRES.foudre.chance) foudroyer(c, m, e, ev)
+  }
 }
 /**
  * LA FOUDRE TOMBE DU CIEL (« Foudre » — voir `ELEMENTAIRES`) sur `e` : ses dégâts, et leur part à ce qui est autour, dans
@@ -6197,7 +6238,7 @@ function propagerLElectrocution(c: ConfigVaisseau, m: Monde, ev: Evenement[]): v
     arcs++
     for (const proche of vises) {
       ev.push({ type: 'arcDElectrocution', de: x.id, vers: proche.id, x0: x.x, y0: x.y, x1: proche.corps.x, y1: proche.corps.y })
-      electrocuter(c, m, proche, { duree: Math.max(0, x.jusque - m.t), chance: x.chance, degats: x.degats, saut: x.saut }, ev, false, true)
+      electrocuter(c, m, proche, { duree: Math.max(0, x.jusque - m.t), chance: x.chance, degats: x.degats, saut: x.saut }, ev)
       // (au vortex, l'arc fait partout la même chose — voir `ConfigVaisseau.arcDElectrocution`)
       proche.pv -= (c.arcDElectrocution > 0 ? c.arcDElectrocution : x.degats) * (1 + c.renforts.electrocution)
       ev.push({ type: 'ennemiTouche', id: proche.id, x: proche.corps.x, y: proche.corps.y, critique: false })
@@ -9496,6 +9537,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     }
   }
   propagerLElectrocution(c, m, ev)
+  appelerLaFoudre(c, m, ev)
   propagerLeFeu(c, m, dt, ev)
   menerLAuraGlaciale(c, m, ev)
   majorerParLAcide(c, m, avantLAcide, ev)

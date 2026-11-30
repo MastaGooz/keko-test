@@ -4702,7 +4702,20 @@ for (const vortex of [true, false]) {
     return { cible: 1e6 - e.pv, voisin: 1e6 - o.pv, loin: 1e6 - l.pv }
   }
   const [fOui, fNon] = [foudre(true), foudre(false)]
+  // (… ET UN COUP QUI N'EST PAS ÉLECTRIQUE — Keko, 30/11 : un canon nu sur un insecte déjà électrocuté fait tomber la foudre ;
+  // sur un sain, non)
+  const foudreNue = (electrocute: boolean): number => {
+    const cfg = { ...base, armes: [{ ...canon, cadence: 99 }], elementaires: regles({ foudre: true }), ennemi: { ...base.ennemi, poussee: 0, vitesseMax: 0 } }
+    const e = insecte(2533, 40, 0)
+    if (electrocute) e.electrocute = { jusque: 1e9, chance: 0, degats: 20, saut: 45 }
+    const w = monde(cfg, e)
+    w.armesA = [0]
+    for (let i = 0; i < 40; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    return 1e6 - e.pv
+  }
+  const [nueOui, nueNon] = [foudreNue(true), foudreNue(false)]
   Object.assign(ELEMENTAIRES.foudre, sauveF)
+  verifier(`la foudre, d'un coup qui n'est pas électrique : l'électrocuté perd ${nueOui} (160), le sain ${nueNon} (10)`, nueOui === 160 && nueNon === 10)
   verifier(`les cartes d'élément : gel profond, figé ${gelOui.fige} et immobile (${gelOui.bouge.toFixed(2)}), sans la carte ${gelNon.fige} ; propagation, le voisin collé brûle (${feuOui.voisin}), le lointain non (${feuOui.loin}), sans la carte ${feuNon.voisin} ; point faible, un coup de 10 ôte ${faibleOui} au rongé (${10 * (base.passifs.critiqueFacteur + 0.5)}), ${faibleNon} au sain (10) ; foudre, la cible perd ${fOui.cible} (160), le voisin ${fOui.voisin} (75), le lointain ${fOui.loin} (0) ; sans la carte, ${fNon.cible} (10)`,
     gelOui.fige && gelOui.bouge === 0 && !gelNon.fige && feuOui.voisin && !feuOui.loin && !feuNon.voisin && Math.abs(faibleOui - 10 * (base.passifs.critiqueFacteur + 0.5)) < 1e-9 && faibleNon === 10 && fOui.cible === 160 && fOui.voisin === 75 && fOui.loin === 0 && fNon.cible === 10)
 }
@@ -6007,6 +6020,28 @@ for (const vortex of [true, false]) {
   const reste = jouer(false)
   const esquive = jouer(true)
   verifier(`le cracheur : il approche jusqu'à ${reste.auPlusPres.toFixed(0)} (portée ${tr.portee}, garde ${tr.garde}) sans venir au contact, crache à ${(reste.crache / 60).toFixed(1)} s ; son crachat traverse l'insecte entre eux (${reste.ecran} perdu) et touche le vaisseau immobile (${reste.perdu.toFixed(0)} perdu) ; un pas de côté de 24 l'évite (${esquive.perdu} perdu)`, reste.crache > 0 && reste.auPlusPres > tr.garde * 0.75 && reste.auPlusPres <= tr.portee && reste.vole && reste.ecran === 0 && reste.perdu > 0 && esquive.crache > 0 && esquive.perdu === 0)
+}
+
+// LE GIVRE RALENTIT LE RYTHME DES ATTAQUES (Keko, 30/11 — voir `givreDesAttaques`) : un cracheur sous givre à 0,5 met
+// deux fois plus de temps entre deux crachats
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, arene: { ...VAISSEAU.arene, active: false } }
+  const ecart = (givre: boolean): number => {
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    const e: Ennemi = { id: 935, corps: { ...nouveauVaisseau(), x: 80, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'cracheur' }
+    w.ennemis.push(e)
+    const t: number[] = []
+    for (let i = 0; i < 60 * 30 && t.length < 2; i++) {
+      w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+      if (givre) (e.geleA = 1e9), (e.ralenti = 0.5)
+      for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'cracheurCrache') t.push(w.t)
+    }
+    return t.length < 2 ? -1 : t[1] - t[0]
+  }
+  const [sain, gele] = [ecart(false), ecart(true)]
+  const attendu = cfg.invasion.cracheur.tir.cadence + cfg.invasion.cracheur.tir.charge
+  verifier(`le givre ralentit les attaques : un cracheur crache toutes les ${sain.toFixed(2)} s (${attendu.toFixed(2)}), sous givre à 0,5 toutes les ${gele.toFixed(2)} s (${(2 * attendu).toFixed(2)})`, Math.abs(sain - attendu) < 0.05 && Math.abs(gele - 2 * attendu) < 0.1)
 }
 
 // LE CRACHEUR LOURD (Keko, 28/11 — voir `invasion.cracheurLourd`) : trois crachats à la fois, en éventail, celui du

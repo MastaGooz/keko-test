@@ -769,7 +769,7 @@ export const MUTATIONS: Mutation[] = [
   // de corrosion » — voir `ELEMENTAIRES`)
   element('element-affaiblissement', 'corrosion', 'Affaiblissement', 'Les ennemis sous corrosion infligent moins de dégâts.', 'affaiblissement'),
   // (« FOUDRE », à la place de « Paralysie » — Keko, 24/11 : « ça fait doublon avec le gel »)
-  element('element-electrocution', 'electrocution', 'Foudre', 'L’électrocution peut faire tomber la foudre sur l’ennemi.', 'foudre'),
+  element('element-electrocution', 'electrocution', 'Foudre', 'Tout coup sur un ennemi électrocuté peut appeler la foudre.', 'foudre'),
 ]
 /**
  * LES ARMES MISES DE CÔTÉ — LES ROQUETTES (Keko, 23/11 : « on va enlever les mini-roquettes, car ça, on va plutôt le mettre comme
