@@ -431,11 +431,13 @@ const RECETTES = {
     duree: 0.6, niveau: 0.55, salle: [0.3, 0.1], variantes: 4,
     faire: (m, h) => {
       const pan = (h.next() - 0.5) * 0.4
-      note(m, 0, 0.8, 0, { f: 140 * (0.9 + 0.2 * h.next()), glisse: { vers: 50, en: 0.08 }, a: 0.002, d: 0.16, partiels: [[1, 1, 1], [2, 0.2, 0.6]], sature: 1.4 })
-      note(m, 0.004, 0.32, pan, { f: 900 + 500 * h.next(), a: 0.001, d: 0.14, partiels: [[1, 1, 1], [2.76, 0.6, 0.6], [5.4, 0.35, 0.4], [8.9, 0.2, 0.3]] })
+      // (… PLUS GRAVE — Keko, 30/11 : « un petit peu trop aigu » : une quinte plus bas — le choc 140 → 95 Hz, le tintement
+      // 900–1 400 → 600–930, le grésillement 2 600–5 000 → 1 700–3 300 ; le choc un peu plus fort)
+      note(m, 0, 1, 0, { f: 95 * (0.9 + 0.2 * h.next()), glisse: { vers: 36, en: 0.09 }, a: 0.002, d: 0.2, partiels: [[1, 1, 1], [2, 0.25, 0.6]], sature: 1.5 })
+      note(m, 0.004, 0.3, pan, { f: 600 + 330 * h.next(), a: 0.001, d: 0.14, partiels: [[1, 1, 1], [2.76, 0.6, 0.6], [5.4, 0.35, 0.4], [8.9, 0.2, 0.3]] })
       let t0 = 0
       for (let k = 0; k < 9; k++) {
-        souffle(m, h, t0, 0.5 * (1 - k / 11), (h.next() - 0.5) * 0.7, { f: 2600 + 2400 * h.next(), q: 5, bande: true, a: 0.001, d: 0.012 + 0.01 * h.next() })
+        souffle(m, h, t0, 0.45 * (1 - k / 11), (h.next() - 0.5) * 0.7, { f: 1700 + 1600 * h.next(), q: 5, bande: true, a: 0.001, d: 0.012 + 0.01 * h.next() })
         t0 += 0.008 + k * 0.006 * (0.6 + 0.8 * h.next())
       }
     },

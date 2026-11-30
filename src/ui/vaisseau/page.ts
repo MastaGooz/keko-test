@@ -16487,6 +16487,43 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     p.px(Math.round(sx - iris * 0.6), Math.round(sy - iris * 0.6), V[7])
   }
+  /**
+   * L'ONDE ROUGE D'UNE MACHINE ABATTUE (Keko, 30/11 : « une légère onde ou une petite décharge, très temporaire ») : un
+   * anneau rouge qui s'ouvre de sa taille à trois fois et s'éteint en 0,22 s ; trois petits arcs en zigzag qui partent de
+   * son cœur, le premier dixième de seconde.
+   */
+  const dechargesRouges: { x: number; y: number; r: number; t0: number; g: number }[] = []
+  const DUREE_DE_L_ONDE_ROUGE = 0.22
+  function dessinerLesOndesRouges(p: Peintre): void {
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (let i = dechargesRouges.length - 1; i >= 0; i--) {
+      const d = dechargesRouges[i]
+      const u = (t - d.t0) / DUREE_DE_L_ONDE_ROUGE
+      if (u >= 1) {
+        dechargesRouges.splice(i, 1)
+        continue
+      }
+      const e = 1 - (1 - u) ** 2
+      p.ring(d.x, d.y, d.r * (1 + 2 * e), 1, ROUGE_PLASMA[u < 0.4 ? 4 : 3], 0.9 * (1 - u))
+      if (u < 0.45) {
+        for (let k = 0; k < 3; k++) {
+          const a = d.g + (k / 3) * Math.PI * 2
+          let x0 = d.x
+          let y0 = d.y
+          const L = d.r * (1.4 + 1.6 * e)
+          for (let q = 1; q <= 3; q++) {
+            const aa = a + (((d.g * 7 + k * 13 + q * 5) % 10) / 10 - 0.5) * 0.9
+            const x1 = d.x + Math.cos(aa) * (L * q) / 3
+            const y1 = d.y + Math.sin(aa) * (L * q) / 3
+            p.line(x0, y0, x1, y1, q === 1 ? ROUGE_PLASMA[4] : ROUGE_PLASMA[3], 1 - u / 0.45)
+            ;(x0 = x1), (y0 = y1)
+          }
+        }
+        p.glow(d.x, d.y, d.r * 2, ROUGE_PLASMA[3], 0.45 * (1 - u / 0.45))
+      }
+    }
+    p.place(0, 0)
+  }
   /** Le dernier instant où une âme a atteint la balise (elle s'illumine). */
   let dernierAmeA = -9
   /**
@@ -22638,6 +22675,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               const vit = R.range(40, 110)
               etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit + ev.vx * 0.3, Math.sin(a) * vit + ev.vy * 0.3, R.range(0.08, 0.2), i % 2 === 0 ? N.WHITE : CAPTEUR_AU_REPOS[2], 1, 2)
             }
+            // (… ET UNE ONDE ROUGE, TRÈS BRÈVE — Keko, 30/11 : « un petit effet lors de la destruction, rouge : une légère onde
+            // ou une petite décharge, très temporaire, pas aussi longtemps que les débris » — voir `dessinerLesOndesRouges`)
+            dechargesRouges.push({ x: ev.x, y: ev.y, r: ev.rayon ?? CONF.ennemi.rayon, t0: t, g: R.range(0, 1000) })
             flammesEnnemies.delete(ev.id)
             if (typeof navigator.vibrate === 'function') vibrer(15)
             break
@@ -23396,6 +23436,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesTelegraphesDuSpectre(p)
     dessinerLEvenementAuSol(p)
     dessinerLesAmes(p)
+    dessinerLesOndesRouges(p)
     dessinerLesOeufsAvales(p)
     dessinerLaCibleDuSerpent(p)
     // (… PLUS DE BUDGET quand le trou est ouvert : ses crans de naissance se peignent d'abord — voir `demanderLesCrans`)
