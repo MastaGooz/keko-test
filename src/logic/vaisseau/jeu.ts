@@ -500,7 +500,8 @@ export const VAISSEAU = {
        * `onde.rayon` de `onde.recul` (la moitié à son bord ; d'un coup, comme l'Envergure : un élan était aussitôt plafonné
        * par leur vitesse — MESURÉ, 160 donnés, 72 gardés). *Chiffres de moi.*
        */
-      trou: { ouverture: 2.5, emballe: 1.2, vitesse: 1.8, croissance: 120, fermeture: 0.6, onde: { rayon: 200, recul: 60 } },
+      // (`vitesse` 1,8 → 1 — Keko, 30/11 : « le faire sortir moins vite » : il sort à sa nage)
+      trou: { ouverture: 2.5, emballe: 1.2, vitesse: 1, croissance: 120, fermeture: 0.6, onde: { rayon: 200, recul: 60 } },
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
