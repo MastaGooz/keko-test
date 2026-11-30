@@ -16145,12 +16145,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let l = l0 + glisse; l < L + recul + epais; l += pas) {
         const f = fondu > 0 ? Math.max(0, Math.min(1, (l - recul - l0) / fondu)) : 1
         if (f <= 0 || l - recul - epais > L) continue
-        const a0 = (0.07 + 0.05 * u) * f
+        // (… AU TON D'UNE CHARGE REMPLIE QUAND LES ROCHES ARRIVENT — Keko, 30/11 : « quand les flèches accélèrent, au moment où
+        // les astéroïdes sont plus proches, passe-les dans le même ton qu'une barre de charge remplie » : elles suivent alors
+        // la première roche ; le ton et la force des flèches derrière le front de `dessinerUnCouloirDeCharge`)
+        const arrivent = age >= A.telegraphe
+        const a0 = (arrivent ? 0.55 : 0.07 + 0.05 * u) * f
         const borne = (x: number): number => Math.max(l0, Math.min(L, x))
         // (ses deux bras : du sommet sur l'axe au bord, épais de `epais` le long de la bande — chacun un parallélogramme)
         for (const sg of [-1, 1]) {
           const pts: [number, number][] = [en(borne(l), 0), en(borne(l - recul), sg * demi), en(borne(l - recul - epais), sg * demi), en(borne(l - epais), 0)]
-          remplirUnQuadrilatere(p, pts, TOILE[3], a0)
+          remplirUnQuadrilatere(p, pts, TOILE[arrivent ? 4 : 3], a0)
         }
       }
       p.place(0, 0)
