@@ -424,7 +424,9 @@ export const ARMES_DE_FACTION: ArmeDeFaction[] = [
   { id: 'railgun', nom: 'Railgun', dit: 'Une balle très rapide qui transperce les ennemis, un peu moins forte à chacun.', race: 'humains', icone: 'imp-railgun', armes: () => [nouvelle({ id: 'railgun', cadence: 3, degats: 160, portee: 190, vitesse: 900, vie: 190 / 900, perforant: true, balle: { part: 0.75, calibre: 2 } })] },
   // (TIRÉ EN CLOCHE — Keko, 23/11 : « pour le distinguer un peu des missiles » : il passe au-dessus des insectes et
   // explose en retombant, là où sera sa cible — voir `Arme.cloche`)
-  { id: 'obusier', nom: 'Obusier', dit: 'De lourds obus tirés en cloche, qui explosent en retombant sur une large zone.', race: 'humains', icone: 'imp-obusier', armes: () => [nouvelle({ id: 'obusier', cadence: 2.4, degats: 86, portee: 150, vitesse: 110, vie: 2.2, dispersion: 0.05, zone: { rayon: 40 }, cloche: { vol: 0.8 }, sansCible: SANS_CIBLE })] },
+  // (NOMMÉ « MORTIER », plus « Obusier » — Keko, 30/11 : « on devrait pas renommer obusier mortier ? » : un mortier tire en
+  // cloche, très haut — c'est le sien ; l'ennemi qui portait ce nom devient le Bombardier ; l'identifiant reste `obusier`)
+  { id: 'obusier', nom: 'Mortier', dit: 'De lourds obus tirés en cloche, qui explosent en retombant sur une large zone.', race: 'humains', icone: 'imp-obusier', armes: () => [nouvelle({ id: 'obusier', cadence: 2.4, degats: 86, portee: 150, vitesse: 110, vie: 2.2, dispersion: 0.05, zone: { rayon: 40 }, cloche: { vol: 0.8 }, sansCible: SANS_CIBLE })] },
   // (LA BOBINE TESLA — Keko, 22/11 : « l'arc tesla, c'est une chaîne d'éclair bis » : une boule de foudre lente qui
   // traverse la mêlée en foudroyant les trois insectes les plus proches toutes les 0,6 s ; l'identifiant reste `tesla`)
   { id: 'tesla', nom: 'Bobine tesla', dit: 'Une boule de foudre lente qui foudroie les ennemis autour d’elle.', race: 'humains', icone: 'imp-tesla', armes: () => [nouvelle({ id: 'tesla', cadence: 2.6, degats: 58, portee: 120, sphere: { vitesse: 45, duree: 3, rayon: 42, periode: 0.6, vitesseTir: 0, foudre: { cibles: 3 } }, electrocution: { ...ELECTROCUTION_DU_VORTEX }, sansCible: SANS_CIBLE })] },
@@ -562,7 +564,10 @@ export const MUTATIONS: Mutation[] = [
   // voir `Arme.silo`. La cadence des missiles le presse, comme le Déluge)
   // (… ET UNE EXPLOSION PLUS PUISSANTE QUE CELLE DU MISSILE — Keko, 27/11 : elle était de ×3 sur 16, plus petite que les
   // 18 du missile ; ×4 sur 30)
-  variation('missile-silo', 'minimissile', 'Silo', 'Régulièrement, un missile s’abat à la verticale sur l’ennemi le plus fort.', ajouterA('minimissile', (a) => [ajoutee(a, 9, { cadence: 6, degats: fois(a, 4), portee: 200, guide: false, dispersion: 0, zone: { rayon: 30 }, silo: { montee: 0.45, chute: 0.75 } })])),
+  // (… UNE FRAPPE DE PRÉCISION — Keko, 30/11 : « le silo ne marche pas sur les plates-bandes de l'obusier ? » — les deux tombent
+  // du ciel, l'un arrose large, l'autre doit percer un point : « ok pour le silo en mode restreint et plus ciblé » : sa
+  // zone de 30 à 12, ses dégâts de ×4 à ×6)
+  variation('missile-silo', 'minimissile', 'Silo', 'Régulièrement, un missile s’abat à la verticale sur l’ennemi le plus fort.', ajouterA('minimissile', (a) => [ajoutee(a, 9, { cadence: 6, degats: fois(a, 6), portee: 200, guide: false, dispersion: 0, zone: { rayon: 12 }, silo: { montee: 0.45, chute: 0.75 } })])),
   // LE RAILGUN
   // (L'EXÉCUTION, SA CARTE SUR COUP CRITIQUE, À LA PLACE D'INCENDIAIRE — Keko, 23/11 : « on ne fait pas incendiaire : un seul
   // élément par arme » ; « les coups critiques tuent instantanément les ennemis faibles » — voir `Arme.execute`)
