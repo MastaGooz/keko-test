@@ -1075,13 +1075,14 @@ export type Arme = {
    */
   tracante?: { tous: number; facteur: number }
   /**
-   * L'INTERCEPTION (la mitrailleuse — Keko, 30/11, voir `MUTATIONS`) : prête (`recharge` s après la dernière, quelle que soit
-   * la cadence — « ça risque pas de rendre le vaisseau immunisé aux projectiles ? »), l'aile qui tire abat à la place de sa
-   * balle le projectile ennemi le plus menaçant à `rayon` du vaisseau (voir `menaceAIntercepter`) ; l'autre aile garde sa
-   * cible. Les projectiles ne se verrouillent jamais. Le projectile tombe quand la balle l'atteint (`Tir.intercepteA`) ; une
-   * bombe de mortier, sans éclater. L'état : `Monde.interceptions`.
+   * L'INTERCEPTION (la mitrailleuse — Keko, 30/11, voir `MUTATIONS`) : LA PREMIÈRE AILE qui la porte abat, à la place de sa
+   * balle, le projectile ennemi le plus menaçant à `rayon` du vaisseau ET DANS UN CÔNE DE ±`cone` DEVANT SON NEZ (voir
+   * `menaceAIntercepter`) — « on ne peut tirer sur les projectiles que quand ils font face au vaisseau » ; l'autre aile
+   * garde sa cible. Pas de recharge (d'abord une par seconde : « on vire le cooldown ») : l'aile qui intercepte ne tire plus
+   * sur les ennemis, c'est le prix. Les projectiles ne se verrouillent jamais. Le projectile tombe quand la balle l'atteint
+   * (`Tir.intercepteA`) ; une bombe de mortier, sans éclater.
    */
-  interception?: { rayon: number; recharge: number }
+  interception?: { rayon: number; cone: number }
   /**
    * UN TIR QUI TRAVERSE NE TOUCHE QUE `traverse` INSECTES (les Perforantes de la mitrailleuse — Keko, 26/11 : « limiter les
    * transpercements à 3 ennemis maximum ; quand il y a d'énormes packs en late game, tu découpes absolument tout ») : le
@@ -2173,8 +2174,6 @@ export type Monde = {
   salveDesAiles: number
   /** LE TIR CONTINU DE CHAQUE ARME QUI S'EMBALLE (voir `Arme.emballement`), par identifiant d'arme — ses ailes le partagent : depuis quand il dure, son dernier tir. */
   emballements: Record<string, { depuis: number; dernier: number }>
-  /** L'INTERCEPTION de chaque arme qui l'a (voir `Arme.interception`) : l'instant où elle sera prête. */
-  interceptions: Record<string, number>
   /** LES TIRS DE CHAQUE ARME QUI TIRE DES TRAÇANTES depuis la dernière (voir `Arme.tracante`), par identifiant d'arme — ses ailes les partagent. */
   tracantes: Record<string, number>
   /** LES ROCHES MASQUÉES AU CHOIX DES CIBLES le temps que les armes tirent (voir `rochesMasquees`) : leurs identifiants ; absent hors de ce temps. */
@@ -2576,7 +2575,7 @@ export function nouveauVaisseau(): Vaisseau {
 }
 
 export function nouveauMonde(c: ConfigVaisseau = VAISSEAU, graine = 1): Monde {
-  return { t: 0, phase: 'vol', vaisseau: nouveauVaisseau(), coque: c.coque, coqueMax: c.coque, tableau: tableauVide(), bouclier: c.bouclier.points, plaques: Array.from({ length: c.plaques }, () => true), intouchableJusque: -1, corruption: 0, dephaseJusque: -100, plaqueCasseeA: 0, renaitJusque: -100, rochesPrises: [], toucheA: -100, forage: null, forages: [], ennemis: [], prochainEnnemiA: c.ennemi.apparait, prochaineDeriveA: c.derive.premier, invasion: { vague: 0, aNaitre: 0, prochainA: c.invasion.premiere, passes: 0, abattus: 0, xp: 0, niveau: 1, retourA: 0, vie: c.invasion.viePortail, vies: c.invasion.vies, miniBoss: 0, boss: 0, finie: false, cadrans: [], nes: 0 }, tirs: [], obus: [], armesA: [], creuse: new Map(), fore: new Map(), detruits: new Set(), pepites: [], minerai: 0, banque: 0, cargaison: cargaisonVide(), refuses: { fer: false, or: false, cristal: false }, tresor: cargaisonVide(), extraction: 0, sorti: false, boostA: -1000, bombes: [], charges: c.bombe.charges, prochainId: 1, graine: graine >>> 0 || 1, verrou: null, crache: false, drones: [], tourelles: [], flaques: [], balayage: null, canal: null, harpons: [], rafales: [], rafaleDesAiles: 0, salveDesAiles: -1e9, emballements: {}, interceptions: {}, tracantes: {}, faisceaux: [], sillons: [], ondes: [], balisesLaser: [], scies: [], balises: [], givres: [], tornades: [], novas: [], echardes: [], spheres: [], puits: [], meteores: [], tentacules: [], fouets: [], boutures: [], eclosions: [], nueesFilles: [], deploiement: 0, nuees: [], rejetons: [], larvesMortes: [], flaquesAcides: [], mines: [], fleaux: [], parasites: [], vrilles: [], liens: [], oeufs: [], brochettes: [], miniVers: [], hypercubes: [], des: [], coupes: [], rayonVu: null }
+  return { t: 0, phase: 'vol', vaisseau: nouveauVaisseau(), coque: c.coque, coqueMax: c.coque, tableau: tableauVide(), bouclier: c.bouclier.points, plaques: Array.from({ length: c.plaques }, () => true), intouchableJusque: -1, corruption: 0, dephaseJusque: -100, plaqueCasseeA: 0, renaitJusque: -100, rochesPrises: [], toucheA: -100, forage: null, forages: [], ennemis: [], prochainEnnemiA: c.ennemi.apparait, prochaineDeriveA: c.derive.premier, invasion: { vague: 0, aNaitre: 0, prochainA: c.invasion.premiere, passes: 0, abattus: 0, xp: 0, niveau: 1, retourA: 0, vie: c.invasion.viePortail, vies: c.invasion.vies, miniBoss: 0, boss: 0, finie: false, cadrans: [], nes: 0 }, tirs: [], obus: [], armesA: [], creuse: new Map(), fore: new Map(), detruits: new Set(), pepites: [], minerai: 0, banque: 0, cargaison: cargaisonVide(), refuses: { fer: false, or: false, cristal: false }, tresor: cargaisonVide(), extraction: 0, sorti: false, boostA: -1000, bombes: [], charges: c.bombe.charges, prochainId: 1, graine: graine >>> 0 || 1, verrou: null, crache: false, drones: [], tourelles: [], flaques: [], balayage: null, canal: null, harpons: [], rafales: [], rafaleDesAiles: 0, salveDesAiles: -1e9, emballements: {}, tracantes: {}, faisceaux: [], sillons: [], ondes: [], balisesLaser: [], scies: [], balises: [], givres: [], tornades: [], novas: [], echardes: [], spheres: [], puits: [], meteores: [], tentacules: [], fouets: [], boutures: [], eclosions: [], nueesFilles: [], deploiement: 0, nuees: [], rejetons: [], larvesMortes: [], flaquesAcides: [], mines: [], fleaux: [], parasites: [], vrilles: [], liens: [], oeufs: [], brochettes: [], miniVers: [], hypercubes: [], des: [], coupes: [], rayonVu: null }
 }
 
 /** Un hachage entier déterministe (celui de pixelfx), et un réel dans [0, 1) qui en sort. */
@@ -6601,13 +6600,16 @@ function propagerLElectrocution(c: ConfigVaisseau, m: Monde, ev: Evenement[]): v
   }
 }
 
+/** L'AILE QUI INTERCEPTE (voir `Arme.interception`) : la première arme qui la porte, hors armes ajoutées ; −1 sans elle. */
+export const intercepteur = (c: ConfigVaisseau): number => c.armes.findIndex((a) => a.interception !== undefined && a.ajoutee !== true)
 /**
  * LE PROJECTILE ENNEMI LE PLUS MENAÇANT, à `rayon` du vaisseau (voir `Arme.interception`) — Keko, 30/11 : « ceux qui
  * représentent particulièrement un danger » : seulement s'il VA TOUCHER (sa trajectoire, prolongée par rapport au vaisseau,
  * passe sur la coque — ou, une bombe de mortier, assez près pour qu'elle éclate) ; LES BOMBES D'ABORD (abattue avant, toute
  * sa gerbe d'éclats évitée), puis celui qui arrive le plus tôt, puis le plus fort. Un projectile déjà intercepté, non.
+ * DE FACE SEULEMENT (Keko, 30/11) : à ±`cone` du nez du vaisseau.
  */
-export function menaceAIntercepter(c: ConfigVaisseau, m: Monde, rayon: number): Tir | null {
+export function menaceAIntercepter(c: ConfigVaisseau, m: Monde, rayon: number, cone = Math.PI): Tir | null {
   const v = m.vaisseau
   let meilleur: Tir | null = null
   let rang: [number, number, number] = [9, Infinity, 0]
@@ -6615,7 +6617,7 @@ export function menaceAIntercepter(c: ConfigVaisseau, m: Monde, rayon: number): 
     if (tr.intercepteA !== undefined) continue
     const rx = tr.x - v.x
     const ry = tr.y - v.y
-    if (Math.hypot(rx, ry) > rayon) continue
+    if (Math.hypot(rx, ry) > rayon || Math.abs(ecartDAngle(v.cap, Math.atan2(ry, rx))) > cone) continue
     const wx = tr.vx - v.vx
     const wy = tr.vy - v.vy
     const w2 = wx * wx + wy * wy
@@ -9459,8 +9461,8 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         cible = { id: -1, corps: { ...v, x: bx + Math.cos(v.cap) * loin, y: by + Math.sin(v.cap) * loin, vx: 0, vy: 0 } } as Ennemi
       }
       // (PERSONNE EN VUE, MAIS UN PROJECTILE MENACE : l'Interception tire quand même — voir `Arme.interception`)
-      if (cible === null && arme.interception !== undefined && m.phase === 'vol' && m.t >= (m.interceptions[arme.id] ?? 0)) {
-        const menace = menaceAIntercepter(c, m, arme.interception.rayon)
+      if (cible === null && arme.interception !== undefined && m.phase === 'vol' && intercepteur(c) === i) {
+        const menace = menaceAIntercepter(c, m, arme.interception.rayon, arme.interception.cone)
         if (menace !== null) cible = { id: -1, corps: { ...v, x: menace.x, y: menace.y, vx: menace.vx, vy: menace.vy } } as Ennemi
       }
       if (cible === null) return
@@ -9537,13 +9539,12 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         })
       }
     }
-    // (L'INTERCEPTION, PRÊTE, ABAT UN PROJECTILE QUI MENACE à la place de cette balle — voir `Arme.interception` : visé là où
-    // la balle le rencontrera)
+    // (L'INTERCEPTION ABAT UN PROJECTILE QUI MENACE DE FACE à la place de cette balle — voir `Arme.interception` : visé là où
+    // la balle le rencontrera ; la première aile seulement)
     const ic = arme.interception
-    if (ic !== undefined && m.phase === 'vol' && m.t >= (m.interceptions[arme.id] ?? 0)) {
-      const menace = menaceAIntercepter(c, m, ic.rayon)
+    if (ic !== undefined && m.phase === 'vol' && intercepteur(c) === i) {
+      const menace = menaceAIntercepter(c, m, ic.rayon, ic.cone)
       if (menace !== null) {
-        m.interceptions[arme.id] = m.t + ic.recharge
         let tt = Math.hypot(menace.x - bx, menace.y - by) / Math.max(1, arme.vitesse)
         for (let k = 0; k < 2; k++) tt = Math.hypot(menace.x + menace.vx * tt - bx, menace.y + menace.vy * tt - by) / Math.max(1, arme.vitesse)
         menace.intercepteA = m.t + tt
@@ -10175,7 +10176,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'interceptions', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

@@ -10497,8 +10497,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * orange, la bouche jaune-blanc à fond —, une lueur à la bouche, et à fond un filet de chaleur qui s'en échappe. Leur place
    * se lit sur la bouche de l'arme (`Arme.bouche`, ses fûts à 5,4 et 7 de l'axe pour 6,2, longs de 5,6 — voir `formesDeLArme`).
    */
-  /** Le blanc bleuté de l'Interception prête, à la bouche des canons (voir `dessinerLesCanonsQuiChauffent`). */
-  const LUEUR_D_INTERCEPTION = N.hex('#bfe6ff')
   /**
    * LES BALLES D'INTERCEPTION EN VOL (voir `Arme.interception`) : de la bouche au point de rencontre, le temps qu'il faut ;
    * une bombe en prend trois, serrées. Dessinées dans le monde, en tiret jaune comme les balles de la mitrailleuse.
@@ -10532,18 +10530,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const ecran = (x: number, y: number): [number, number] => [v.x + fx * x - fy * y - camera.x + W / 2, v.y + fy * x + fx * y - camera.y + centreY()]
     for (const a of CONF.armes) {
       if (a.bouche === undefined) continue
-      // (L'INTERCEPTION PRÊTE — Keko, 30/11 : « une petite lueur sur le canon quand l'interception est prête » : un halo blanc
-      // bleuté qui respire à la bouche ; il s'allume d'un éclat quand elle revient — voir `Arme.interception`)
-      if (a.interception !== undefined) {
-        const pretA = m.interceptions[a.id] ?? 0
-        if (m.t >= pretA) {
-          const k0 = Math.abs(a.bouche.y) / 6.2
-          const [gx, gy] = ecran(a.bouche.x + 0.6 * k0, a.bouche.y)
-          const revient = Math.max(0, 1 - (m.t - pretA) / 0.25)
-          p.glow(gx, gy, 4 + 3 * revient, LUEUR_D_INTERCEPTION, 0.45 + 0.15 * Math.sin(t * 6) + 0.4 * revient)
-          p.px(Math.round(gx), Math.round(gy), N.WHITE)
-        }
-      }
+      // (le halo de l'Interception prête est parti avec sa recharge — Keko, 30/11 : « on vire le cooldown »)
       if (a.emballement === undefined) continue
       const u = emballementDe(a, m)
       if (u <= 0.05) continue

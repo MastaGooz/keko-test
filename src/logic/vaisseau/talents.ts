@@ -488,9 +488,10 @@ export const MUTATIONS: Mutation[] = [
   // (L'INTERCEPTION, À LA PLACE DES CANONS JUMELÉS — Keko, 30/11 : « les canons jumelés ne sont pas très intéressants » ; de
   // quatre pistes, « j'aime beaucoup Interception » ; « on ne permet pas de verrouiller les projectiles ; si un projectile
   // approche à une certaine distance, la mitraillette le prend automatiquement pour cible — ceux qui représentent un
-  // danger » ; « ça risque pas de rendre le vaisseau immunisé ? » : UNE PAR SECONDE AU PLUS, quelle que soit la cadence —
-  // voir `Arme.interception`)
-  variation('mitraille-interception', 'mitraille', 'Interception', 'Une fois par seconde, abat un projectile ennemi menaçant à proximité.', changerA('mitraille', (a) => ({ ...a, interception: { rayon: 60, recharge: 1 } }))),
+  // danger » ; « ça risque pas de rendre le vaisseau immunisé ? » : d'abord une par seconde au plus ; puis « on ne peut
+  // tirer sur les projectiles que quand ils font face au vaisseau, dans un angle de vue en face ; et on vire le cooldown » :
+  // DANS UN CÔNE DE ±40° DEVANT LE NEZ, sans recharge, une seule aile — voir `Arme.interception`)
+  variation('mitraille-interception', 'mitraille', 'Interception', 'Abat les projectiles ennemis menaçants qui arrivent de face.', changerA('mitraille', (a) => ({ ...a, interception: { rayon: 60, cone: (40 * Math.PI) / 180 } }))),
   // (LA REVUE DE LA MITRAILLEUSE — Keko, 26/11 : Canons jumelés et Perforantes validées ; « le drone, la tourelle, on le met
   // de côté pour l'instant », la Percussion aussi — « les balles transperçantes permettent déjà de faire l'équivalent de
   // dégâts sur des groupes » : dans `VARIATIONS_EN_RESERVE` ; la variation sur coup critique est à venir)

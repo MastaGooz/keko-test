@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, menaceAIntercepter, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
+import { ELEMENTAIRES, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -3800,35 +3800,33 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`la Traçante : sur ${tirs.length} tirs des deux ailes, les traçantes sont les n° ${rangs.join(', ')} (7, 8, 15, 16, 23, 24 — une à chaque aile)`, rangs.join() === '7,8,15,16,23,24' && perdu > 0)
 }
 
-// L'INTERCEPTION (Keko, 30/11 — voir `Arme.interception`) : sans aucun ennemi, trois crachats foncent sur le vaisseau
-// depuis 50 (à 0,2 s d'écart), un quatrième passe à côté, un cinquième s'éloigne : la mitrailleuse en abat un par seconde
-// au plus — le premier qui arrive, pas ceux qui ne menacent pas ; une bombe de mortier passe avant tout
+// L'INTERCEPTION (Keko, 30/11 — voir `Arme.interception`) : DE FACE SEULEMENT, sans recharge. Le vaisseau regarde vers +x ;
+// sans ennemi, deux crachats foncent sur lui de face (à 50 et 55, un peu décalés), un de dos, un de côté, un de face qui
+// passe à côté : les deux de face qui menacent sont abattus, vite, par la même aile ; les autres non. Une bombe de face
+// passe avant tout.
 {
-  const mitraille = (place: number) => ({ id: 'mitraille', cadence: 0.18, degats: 10, portee: 100, vitesse: 300, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true, place, bouche: { x: 0.6, y: (place === 0 ? -1 : 1) * 6.2 }, interception: { rayon: 60, recharge: 1 } }) as Arme
+  const mitraille = (place: number) => ({ id: 'mitraille', cadence: 0.18, degats: 10, portee: 100, vitesse: 300, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true, place, bouche: { x: 0.6, y: (place === 0 ? -1 : 1) * 6.2 }, interception: { rayon: 60, cone: (40 * Math.PI) / 180 } }) as Arme
   const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, alternance: true, armes: [mitraille(0), mitraille(1)], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false } }
-  const essai = (bombe: boolean): { abattus: number[]; touches: number; menaceDAbord: boolean; tirs: number[] } => {
+  const essai = (bombe: boolean) => {
     const w = nouveauMonde(cfg, 6)
     w.invasion.prochainA = 1e9
-    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    const fixe = () => (w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0, cap: 0 })
+    fixe()
     const crachat = (id: number, x: number, y: number, vx: number, vy: number) => ({ id, x, y, vx, vy, vie: 3, degats: 10, arme: 'crachat' })
-    w.tirs.push(crachat(9001, 50, 0, -40, 0), crachat(9002, 0, 58, 0, -40), crachat(9003, -55, 0, 40, 0), crachat(9004, 40, 30, 0, -40), crachat(9005, 30, -30, 30, -30))
-    if (bombe) w.tirs.push({ id: 9006, x: 0, y: -59, vx: 0, vy: 20, vie: 5, degats: 10, arme: 'bombe', gros: 3, eclat: { pres: 20, n: 6, vitesse: 60, vie: 1, degats: 5 } })
-    const menaceDAbord = bombe ? menaceAIntercepter(cfg, w, 60)?.id === 9006 : menaceAIntercepter(cfg, w, 60)?.id === 9001
+    w.tirs.push(crachat(9001, 50, 3, -40, 0), crachat(9002, 55, -4, -40, 0), crachat(9003, -50, 0, 40, 0), crachat(9004, 0, 55, 0, -40), crachat(9005, 50, 30, -40, 0))
+    if (bombe) w.tirs.push({ id: 9006, x: 58, y: 0, vx: -20, vy: 0, vie: 5, degats: 10, arme: 'bombe', gros: 3, eclat: { pres: 20, n: 6, vitesse: 60, vie: 1, degats: 5 } })
+    const premier = menaceAIntercepter(cfg, w, 60, (40 * Math.PI) / 180)?.id
     const abattus: number[] = []
-    let touches = 0
-    const tirs: number[] = []
-    for (let i = 0; i < 60 * 2.2; i++) {
-      w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-      for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
-        if (ev.type === 'projectileAbattu') abattus.push(Math.round(w.t * 10) / 10)
-        if (ev.type === 'interception') (touches++, tirs.push(Math.round(w.t * 100) / 100))
-      }
+    let fin = 0
+    for (let i = 0; i < 60 * 1.6; i++) {
+      fixe()
+      for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'projectileAbattu') (abattus.push(Math.round(ev.x)), (fin = w.t))
     }
-    return { abattus, touches, menaceDAbord, tirs }
+    return { premier, abattus, fin, intercepteur: intercepteur(cfg) }
   }
   const sans = essai(false)
   const avec = essai(true)
-  verifier(`l'Interception, sans ennemi : tirés aux instants ${sans.tirs.join(', ')} (le premier tout de suite, puis une seconde au moins entre deux), abattus à ${sans.abattus.join(', ')} ; ${sans.touches} interceptions en 2,2 s (2 ou 3) ; le premier visé, celui qui arrive le plus tôt : ${sans.menaceDAbord} ; une bombe de mortier passe avant : ${avec.menaceDAbord}`, sans.abattus.length >= 2 && sans.abattus.length <= 3 && sans.tirs.every((x, k) => k === 0 || x - sans.tirs[k - 1] >= 0.99) && sans.tirs[0] < 0.1 && sans.abattus.length === sans.tirs.length && sans.menaceDAbord && avec.menaceDAbord)
+  verifier(`l'Interception, de face, sans recharge : abattus ${sans.abattus.length} (2 — les deux de face qui menacent ; ni celui de dos, ni celui de côté, ni celui qui passe à côté), le dernier à ${sans.fin.toFixed(2)} s (moins d'une demi-seconde) ; l'aile qui intercepte : ${sans.intercepteur} (0) ; une bombe de face d'abord : ${avec.premier === 9006}`, sans.abattus.length === 2 && sans.fin < 0.5 && sans.intercepteur === 0 && avec.premier === 9006)
 }
 
 // L'EMBALLEMENT (Keko, 26/11 — voir `Arme.emballement`) : à tirer sans s'arrêter, la cadence double en 4 s ; un arrêt de
