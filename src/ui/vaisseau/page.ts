@@ -2038,6 +2038,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const AVEC_DEGATS = parametres.get('degats') !== '0'
   const pvVus = new Map<number, { e: Ennemi; pv: number }>()
   const critiqueA = new Map<number, number>()
+  /** (le dernier éclair de critique de chaque insecte : un tous les quinze centièmes au plus — voir `ennemiTouche`) */
+  const eclairCritiqueA = new Map<number, number>()
   const chiffres: { id: number; x: number; y: number; total: number; nait: number; dernier: number; critique: boolean }[] = []
   function suivreLesDegats(): void {
     if (!AVEC_DEGATS || !VORTEX) return
@@ -2045,8 +2047,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const ajouter = (id: number, x: number, y: number, d: number): void => {
       if (d <= 1e-6) return
       const critique = t - (critiqueA.get(id) ?? -10) < 0.05
-      // (UN CRITIQUE A TOUJOURS SON CHIFFRE À LUI, qui frappe : il ne se fond pas dans le compte des coups, ni eux en lui)
-      const ch = critique ? undefined : chiffres.find((c) => c.id === id && !c.critique && t - c.dernier < 0.35 && t - c.nait < 0.8)
+      // (UN CRITIQUE A SON CHIFFRE À LUI, qui frappe : il ne se fond pas dans le compte des coups, ni eux en lui)
+      // (… MAIS LES CRITIQUES S'ADDITIONNENT ENTRE EUX — Keko, 30/11, la Gatling : « quand on fait des coups normaux, le chiffre
+      // s'accumule ; quand je fais un critique, chaque critique a son propre chiffre ; il faudrait également cumuler le chiffre
+      // critique sur un ennemi » : un compte des coups, un compte des critiques, par insecte)
+      const ch = chiffres.find((c) => c.id === id && c.critique === critique && t - c.dernier < 0.35 && t - c.nait < 0.8)
       if (ch !== undefined) {
         ch.total += d
         ch.dernier = t
@@ -2076,6 +2081,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (!vus.has(id)) {
         if (a.e.pv < a.pv && parUneArme(a.e)) ajouter(id, a.e.corps.x, a.e.corps.y, a.pv - a.e.pv)
         pvVus.delete(id)
+        // (… ET SES DERNIERS CRITIQUES : un insecte parti ne garde rien)
+        critiqueA.delete(id)
+        eclairCritiqueA.delete(id)
       }
     for (let i = chiffres.length - 1; i >= 0; i--) if (t - chiffres[i].dernier > 0.7) chiffres.splice(i, 1)
   }
@@ -21666,7 +21674,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LA COHÉRENCE ALOURDIT LE LASER — Keko, 30/11 : un palier de son tous les 20 % de chauffe, voir `laserCoherent`)
           else if (ev.arme === 'laser' && (ev.chauffe ?? 0) > 0) jouer('laserCoherent', undefined, 0, Math.min(4, Math.ceil((ev.chauffe ?? 0) * 5) - 1))
           else jouer(sonDeLArme(ev.arme) as Son)
-          for (let i = 0; i < 2; i++) etincelles.ajouter('etincelle', ev.x, ev.y, R.range(-20, 20), R.range(-20, 20), 0.12, N.WHITE, 1, 1.5)
+          // (… PAS POUR LA GATLING — Keko, 30/11 : « l'effet de feu sur les canons reste sur place ; quand je me déplace, on dirait
+          // qu'ils sont laissés derrière moi » : ces deux étincelles restent dans le monde, et à ~37 tirs par seconde elles
+          // traçaient une traînée ; sa flamme de bouche, elle, suit les canons — voir `dessinerLesCanonsQuiChauffent`)
+          if (ev.vers === undefined) for (let i = 0; i < 2; i++) etincelles.ajouter('etincelle', ev.x, ev.y, R.range(-20, 20), R.range(-20, 20), 0.12, N.WHITE, 1, 1.5)
           // (UNE TRAÇANTE PART — voir `Arme.tracante` : l'éclair de la bouche, une gerbe, et le coup du canon par-dessus la rafale)
           if (ev.tracante === true) {
             flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4 })
@@ -21702,12 +21713,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (un insecte, dans le jeu du vortex : un son organique — Keko, 15/11)
           jouer(VORTEX ? 'insecteTouche' : 'ennemiTouche', { dx: ev.x - v.x, dy: ev.y - v.y })
           toucheEnnemiA.set(ev.id, t)
-          if (ev.critique) critiqueA.set(ev.id, t)
           // (un coup critique : un éclair de plus, une petite secousse)
-          if (ev.critique) {
+          // (… UN ÉCLAIR PAR ENNEMI TOUS LES QUINZE CENTIÈMES AU PLUS — Keko, 30/11, la Gatling : « l'effet de lumière se cumule
+          // sur les ennemis, on ne voit plus rien » : à ~37 tirs par seconde, ses critiques s'empilaient en un blanc continu)
+          if (ev.critique && t - (eclairCritiqueA.get(ev.id) ?? -10) > 0.15) {
+            eclairCritiqueA.set(ev.id, t)
             flashs.push({ x: ev.x, y: ev.y, t0: t, r: 6 })
             secousse = Math.max(secousse, 0.35)
           }
+          if (ev.critique) critiqueA.set(ev.id, t)
           for (let i = 0; i < 6; i++) {
             const a = R.range(0, Math.PI * 2)
             const vit = R.range(30, 90)
@@ -22438,8 +22452,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'rebondDeBalle':
           // (UNE BALLE REBONDIT — voir `Arme.rebond` : une balle de Gatling, son trait tout de suite, comme au départ ; une balle
           // ordinaire vole, elle se dessine seule ; un éclat à l'ennemi qu'elle quitte)
-          if (ev.trait) traitsDeGatling.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, t0: t, electrique: CONF.armes.some((a) => a.id === 'mitraille' && a.electrocution !== undefined), tracante: false })
-          for (let i = 0; i < 3; i++) etincelles.ajouter('etincelle', ev.x0, ev.y0, R.range(-40, 40), R.range(-40, 40), R.range(0.08, 0.16), i === 0 ? N.WHITE : MITRAILLE[2], 1, 1.5)
+          // (… JUSTE DES ÉTINCELLES — Keko, 30/11 : « comme la Gatling tire très vite, l'effet de lumière se cumule sur les ennemis
+          // et on ne voit plus rien ; faire rebondir le ricochet avec un petit effet d'étincelle sur l'ennemi, tout simplement » :
+          // plus de trait ni de lueur ; trois étincelles jaunes qui partent vers l'ennemi suivant)
+          {
+            const d = Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) || 1
+            for (let i = 0; i < 3; i++) etincelles.ajouter('etincelle', ev.x0, ev.y0, ((ev.x1 - ev.x0) / d) * R.range(60, 120) + R.range(-25, 25), ((ev.y1 - ev.y0) / d) * R.range(60, 120) + R.range(-25, 25), R.range(0.08, 0.15), i === 0 ? N.WHITE : MITRAILLE[2], 1, 1)
+          }
           break
         case 'bombeEclate':
           // (LA BOMBE ÉCLATE — voir `invasion.mortier` : un éclair, un anneau rouge, des éclats, une petite secousse)
