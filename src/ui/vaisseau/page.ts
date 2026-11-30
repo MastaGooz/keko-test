@@ -1024,6 +1024,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * petit monde à part avec la même configuration que le vrai vol) : les pièces montées, le labo, l'arme du vortex et sa
    * place sur le vaisseau, l'espace du vortex, la vie de la race. `graine` : celle de l'espace.
    */
+  /** Une arme choisie au panneau de debug lève `&paix`, le temps de la session. */
+  let paixLevee = false
   function configDuVol(arme: string, graine: number, echelle = ECHELLE_EN_VOL): ConfigVaisseau {
       let conf = configDuLabo(regleAuVortex(configDuHangar(BASE, hangar), flotte.actif), labo) // (les passifs et les mécaniques du labo par-dessus les pièces montées)
       // UN AUTRE ESPACE À CHAQUE VOL (Keko : « randomiser à chaque vol pour l'instant, histoire de tester ») : une graine
@@ -1101,7 +1103,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (VORTEX) conf = { ...conf, arene: { ...conf.arene, active: true } }
       if (VORTEX) conf = { ...conf, derive: { ...conf.derive, active: parametres.get('roche') !== '0', ...(parametres.has('roche') && parametres.get('roche') !== '0' ? { premier: 2, tousMin: 4, tousMax: 4 } : {}), ...(parametres.has('geante') ? { tailles: { ...conf.derive.tailles, apres: 0, partDebut: 1, partFin: 1 } } : {}) /* (`&geante` : rien que des géantes) */ } }
       // (`&paix` : le vaisseau sans aucune arme — pour juger un ennemi sans l'abattre : la larve explosive, son télégraphe)
-      if (parametres.has('paix')) conf = { ...conf, armes: [] }
+      // (… sauf une fois une arme choisie au panneau de debug — Keko, 30/11 : « j'arrive pas à tirer » : `&paix` retirait
+      // aussi l'arme qu'il venait de monter ; voir `paixLevee`)
+      if (parametres.has('paix') && !paixLevee) conf = { ...conf, armes: [] }
       // (`&bestiaire` : les insectes ne bougent plus — leur ligne est posée avec le monde)
       // (… ET SANS ATTAQUE QUI LES DÉPLACE — la charge, la téléportation : ils restent à leur place)
       // (`&evenement=balise|station|portails|couveuse` : la partie commence par cet événement, à 4 s — Keko, 30/11 ; les
@@ -3779,6 +3783,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function changerDArmeEnDebug(piece: string): void {
     // (une arme pas encore ouverte s'ouvre, le temps de la session — sinon le vaisseau retombait sur la première)
     ouvertesEnDebug.add(piece)
+    paixLevee = true
     armesChoisies[flotte.actif] = piece
     confSansTalents = configDuVol(piece, graineDuVol)
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
