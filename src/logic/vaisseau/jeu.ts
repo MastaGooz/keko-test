@@ -4645,10 +4645,23 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     if (se.trace.length > garde) se.trace.length = garde
   }
   // LES ANNEAUX : chacun à sa place sur la trace, tourné vers celui d'avant
+  // (… RESSERRÉS TANT QU'ILS NAISSENT — Keko, 30/11 : « avec le grossissement des anneaux, certains ne touchent pas les
+  // autres car ils sont rétrécis ; resserrer un peu leur position durant l'apparition » : l'écart entre deux segments est
+  // multiplié par la moyenne de leurs tailles — au moins 0,15, qu'ils ne s'empilent pas)
+  const placeIci = new Map<number, number>()
+  if (se.naissance !== undefined) {
+    const parRang = new Map(vivants.map((e) => [e.segment!.rang, e]))
+    const taille = (k: number): number => parRang.get(k)?.segment!.croissance ?? 0
+    let d = 0
+    for (let k = 1; k <= S.anneaux; k++) {
+      d += (placeDuSegment(S, k) - placeDuSegment(S, k - 1)) * Math.max(0.15, (taille(k - 1) + taille(k)) / 2)
+      placeIci.set(k, d)
+    }
+  }
   for (const e of vivants) {
     const k = e.segment!.rang
     if (k === 0 && tete !== null) continue
-    const i = Math.min(se.trace.length - 1, Math.round(placeDuSegment(S, k) / 3))
+    const i = Math.min(se.trace.length - 1, Math.round((placeIci.get(k) ?? placeDuSegment(S, k)) / 3))
     const q = se.trace[i]
     const avant = se.trace[Math.max(0, i - 2)]
     e.corps = { ...e.corps, x: q.x, y: q.y, vx: 0, vy: 0, cap: Math.atan2(avant.y - q.y, avant.x - q.x) }

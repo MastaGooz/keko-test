@@ -5677,8 +5677,9 @@ for (const vortex of [true, false]) {
     const se = w.serpent
     if (se?.naissance !== undefined) {
       invincibles &&= w.ennemis.filter((e) => e.sorte === 'serpent').every((e) => e.invincible === true)
-      if (w.coque < coque) mordu = true
       const tete = w.ennemis.find((e) => e.id === se.ids[0])!
+      // (tant que la tête grandit encore : un segment déjà à sa taille peut mordre — il est sorti)
+      if (w.coque < coque && croissanceDuSegment(cfg, w, tete) < 1) mordu = true
       if (w.t < se.naissance.debut - 0.02) {
         if (tete0 !== undefined && Math.hypot(tete.corps.x - tete0.x, tete.corps.y - tete0.y) > 1e-6) immobile = false
         croitAvant = Math.max(croitAvant, croissanceDuSegment(cfg, w, tete))
@@ -5700,7 +5701,7 @@ for (const vortex of [true, false]) {
   t2.segment!.croissance = croissanceDuSegment(cfg, w2, t2)
   t2.corps = { ...t2.corps, x: 0, y: 0 }
   const garde = croissanceDuSegment(cfg, w2, t2)
-  verifier(`le trou noir : ouvert à ${ouvertA.toFixed(1)} s, le Léviathan au fond, immobile (${immobile}), à la taille ${croitAvant} tant que le trou s'emballe ; une demi-seconde après sa sortie, ses tailles de la tête à la queue : ${tailles} ; invincible (${invincibles}), sans mordre le vaisseau posé sur le trou (${!mordu}) ; effondré ${(effondreA - ouvertA).toFixed(1)} s après l'ouverture, la queue à sa taille (${queueAuBout}), l'insecte proche repoussé de ${Math.round(dInsecte)} ; parti ${(partiA - effondreA).toFixed(1)} s plus tard (${T.fermeture}) ; le boss nage (${Math.round(nage)}) ; repassé sur le trou, un segment garde sa taille (${garde})`,
+  verifier(`le trou noir : ouvert à ${ouvertA.toFixed(1)} s, le Léviathan au fond, immobile (${immobile}), à la taille ${croitAvant} tant que le trou s'emballe ; une demi-seconde après sa sortie, ses tailles de la tête à la queue : ${tailles} ; invincible (${invincibles}), sans mordre en grandissant (${!mordu}) ; effondré ${(effondreA - ouvertA).toFixed(1)} s après l'ouverture, la queue à sa taille (${queueAuBout}), l'insecte proche repoussé de ${Math.round(dInsecte)} ; parti ${(partiA - effondreA).toFixed(1)} s plus tard (${T.fermeture}) ; le boss nage (${Math.round(nage)}) ; repassé sur le trou, un segment garde sa taille (${garde})`,
     garde === 1 && ouvertA >= 0 && croitAvant === 0 && immobile && parts[0] > 0.3 && parts.at(-1) === 0 && parts.every((x, i) => i === 0 || x <= parts[i - 1]) && invincibles && !mordu && effondreA > ouvertA + T.ouverture + T.emballe && queueAuBout && dInsecte >= T.onde.recul * 0.5 && Math.abs(partiA - effondreA - T.fermeture) < 0.05 && nage > 10 && w.progression?.enCours?.sorte === 'boss')
 }
 
