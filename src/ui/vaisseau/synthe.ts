@@ -833,6 +833,17 @@ const RECETTES = {
     },
   },
   /**
+   * UNE ÂME AUX YHG'THARR (Keko, 30/11 — voir `ameAspiree`) : un souffle en bande qui monte, aspiré, et un sinus très doux
+   * qui glisse d'une octave vers le haut ; un murmure, pas une note ; une salle.
+   */
+  ame: {
+    duree: 0.9, niveau: 0.12, salle: [0.5, 0.2], variantes: 3,
+    faire: (m, h) => {
+      souffle(m, h, 0, 1, 0, { f: 300 + 80 * h.next(), glisse: { vers: 1500, en: 0.5, droit: true }, q: 3, bande: true, a: 0.12, d: 0.4 })
+      note(m, 0.05, 0.35, 0, { f: 330 + 40 * h.next(), glisse: { vers: 700, en: 0.45, droit: true }, a: 0.1, d: 0.35, battement: 14 })
+    },
+  },
+  /**
    * LE TROU NOIR S'OUVRE (Keko, 30/11 : « un effet sonore à la création du trou noir et à sa destruction, un vrombissement
    * assez grave ») : DEUX BOURDONS GRAVES qui gonflent lentement et montent d'une quinte (32 → 48 Hz, et sa quinte), saturés,
    * chacun sa jumelle désaccordée qui les fait vrombir ; un souffle en bande qui monte avec eux — l'aspiration ; une grande

@@ -168,7 +168,9 @@ export function dessinerStation(p: PeintreStation, sx: number, sy: number, t: nu
 export const ENVERGURE_BASE = 92
 /** La part du déplacement de la caméra que l'arrière de la base NE suit PAS : il est plus loin, il glisse moins. */
 export const RECUL_DE_LA_BASE = 0.12 // (0,18 d'abord : à cent pixels du centre, le pont sortait de son anneau)
-export function dessinerBase(p: PeintreStation, x: number, y: number, t: number, aQuai: boolean, T: TeintesStation, recul: { x: number; y: number } = { x: 0, y: 0 }): void {
+// (`pont` : CE QUI REMPLACE LE PONT, dessiné à sa place au plan du vol — Keko, 30/11 : le dispositif de l'événement de
+// l'Empire, « à la place de la petite plateforme qu'on avait en haut » ; l'ombre et la tranche du pont restent)
+export function dessinerBase(p: PeintreStation, x: number, y: number, t: number, aQuai: boolean, T: TeintesStation, recul: { x: number; y: number } = { x: 0, y: 0 }, pont?: (ax: number, ay: number) => void): void {
   // DEUX PLANS (Keko, 11/11 : « donner un relief à la station, avec la plateforme au premier plan et le reste de la
   // structure en arrière ; que le joueur comprenne qu'il peut voler au-dessus, et un effet de profondeur ») : LE PONT
   // est au plan du vol, en (ax, ay), dans ses vraies teintes ; TOUT LE RESTE est plus bas, en (sx, sy) — décalé de
@@ -348,34 +350,37 @@ export function dessinerBase(p: PeintreStation, x: number, y: number, t: number,
   p.circle(sx + 6, sy + 8, 29, AV[0], 0.6)
   p.circle(ax + 1.5, ay + 2.5, 28.6, AV[0])
   p.circle(ax + 1, ay + 2, 27.4, AV[1])
-  // LE PONT : un disque de tôles (huit secteurs, une gorge), son bord biseauté, le marquage d'or en tirets, la mire
-  const RP = 27
-  p.circle(ax, ay, RP + 1.4, AV[0])
-  p.circle(ax, ay, RP, (d, ang) => {
-    const r = d * RP
-    if (r > RP - 1.6) return tonDe(AV, lum(Math.cos(ang), Math.sin(ang)) * 0.9 + 0.1) // le biseau du bord
-    if (r > 17.4 && r < 19.6) return mod(ang / (Math.PI / 8) + 0.25, 1) < 0.5 ? (aQuai ? T.or[2] : T.or[1]) : AV[2] // le marquage
-    const secteur = mod(ang / (Math.PI / 4) + 0.5, 1)
-    if (r > 6 && Math.abs(secteur - 0.5) * r * (Math.PI / 4) < 0.55) return AV[1] // les joints des secteurs
-    if (Math.abs(r - 11.5) < 0.6) return AV[1] // la gorge
-    if (r < 5.2) return r > 3.8 ? AV[5] : AV[2] // la mire
-    return r > 11.5 ? AV[3] : AV[2]
-  })
-  p.px(ax, ay, V[2])
-  // la BALISE du pont : une onde part de la mire et s'éteint en gagnant le marquage (plus pressée à quai)
-  {
-    const u = mod(t * (aQuai ? 0.9 : 0.42), 1)
-    p.ring(ax, ay, 5 + u * 12, 1, V[1], (1 - u) * 0.55)
-  }
-  // la rampe de feux : douze, sur le bord du pont, un feu qui court (deux à quai, plus vite)
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 - Math.PI / 2
-    const phase = mod(t * (aQuai ? 9 : 5) - i, aQuai ? 4 : 6)
-    const allume = phase < 2
-    const fx = ax + Math.cos(a) * 22.5
-    const fy = ay + Math.sin(a) * 22.5
-    p.px(fx, fy, allume ? V[phase < 1 ? 3 : 2] : AV[1])
-    if (allume) p.glow(fx, fy, 4, V[1], 0.4)
+  if (pont !== undefined) pont(ax, ay)
+  else {
+    // LE PONT : un disque de tôles (huit secteurs, une gorge), son bord biseauté, le marquage d'or en tirets, la mire
+    const RP = 27
+    p.circle(ax, ay, RP + 1.4, AV[0])
+    p.circle(ax, ay, RP, (d, ang) => {
+      const r = d * RP
+      if (r > RP - 1.6) return tonDe(AV, lum(Math.cos(ang), Math.sin(ang)) * 0.9 + 0.1) // le biseau du bord
+      if (r > 17.4 && r < 19.6) return mod(ang / (Math.PI / 8) + 0.25, 1) < 0.5 ? (aQuai ? T.or[2] : T.or[1]) : AV[2] // le marquage
+      const secteur = mod(ang / (Math.PI / 4) + 0.5, 1)
+      if (r > 6 && Math.abs(secteur - 0.5) * r * (Math.PI / 4) < 0.55) return AV[1] // les joints des secteurs
+      if (Math.abs(r - 11.5) < 0.6) return AV[1] // la gorge
+      if (r < 5.2) return r > 3.8 ? AV[5] : AV[2] // la mire
+      return r > 11.5 ? AV[3] : AV[2]
+    })
+    p.px(ax, ay, V[2])
+    // la BALISE du pont : une onde part de la mire et s'éteint en gagnant le marquage (plus pressée à quai)
+    {
+      const u = mod(t * (aQuai ? 0.9 : 0.42), 1)
+      p.ring(ax, ay, 5 + u * 12, 1, V[1], (1 - u) * 0.55)
+    }
+    // la rampe de feux : douze, sur le bord du pont, un feu qui court (deux à quai, plus vite)
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2
+      const phase = mod(t * (aQuai ? 9 : 5) - i, aQuai ? 4 : 6)
+      const allume = phase < 2
+      const fx = ax + Math.cos(a) * 22.5
+      const fy = ay + Math.sin(a) * 22.5
+      p.px(fx, fy, allume ? V[phase < 1 ? 3 : 2] : AV[1])
+      if (allume) p.glow(fx, fy, 4, V[1], 0.4)
+    }
   }
 
   // LES DRONES DE SERVICE : deux petits engins font le tour de la station, chacun sur son ovale et dans son sens — un

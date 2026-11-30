@@ -690,13 +690,25 @@ export const VAISSEAU = {
      * attendant le sien, les deux mini-boss à la fois ; abattus, c'est gagné). Réussi, un choix de cartes spéciales
      * (`Monde.progression.reussis`, voir `proposer`). *Chiffres de moi.*
      */
-    progression: { active: true as boolean, duree: 900, etapes: [0.2, 0.4, 0.6, 0.8],
+    // (… QUATRE ÉVÉNEMENTS, UN PAR RACE — Keko, 30/11 : « chaque événement va être lié à une race » : LA BALISE DES
+    // YHG'THARR (`zone` : on la nourrit des âmes des ennemis tués dans son cercle — le joueur n'a pas à y être), LE
+    // DISPOSITIF DE L'EMPIRE (`defense` : sur une station d'extraction, les assaillants l'entourent et le mordent ; le
+    // joueur à leur portée, ils le chassent, puis y reviennent), LES PORTAILS DES VECTRANS (`portails` : `nombre` portails,
+    // plus `parJoueur` par joueur en plus, à activer en restant `duree` secondes dans leur cercle), LA COUVEUSE DES XÉNOÏDES
+    // (`couveuse` : des œufs semés autour d'elle, qu'on attrape d'un tentacule, qu'on traîne — chacun alourdit le vaisseau
+    // selon son poids — jusqu'à elle ; `oeufs` + `oeufsParJoueur` à lui rendre). `ordre` : leur suite dans la partie)
+    progression: { active: true as boolean, duree: 900, etapes: [0.2, 0.4, 0.6, 0.8], ordre: ['zone', 'defense', 'portails', 'couveuse'] as SorteDEvenement[],
       // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
       // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
       // → 12 abattus (+6 → +4 par rang), 45 → 60 s ; le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 %
       // de cornus, tenir 40 → 30 s)
-      zone: { rayon: 120, distance: 140, tues: 12, tuesEnPlus: 4, duree: 60 },
-      defense: { pv: 40, rayon: 9, distance: 90, cadence: 1.5, naissance: 250, cornus: 0.15, duree: 30 } },
+      // (… ENCORE PLUS GRAND — Keko, 30/11 : 120 → 160)
+      zone: { rayon: 160, distance: 160, tues: 12, tuesEnPlus: 4, duree: 60 },
+      // (`rayon` 9 → 26 : le dispositif sur le pont de la station ; les assaillants s'arrêtent à son bord ; `chasse` : le
+      // joueur à cette distance d'un assaillant, il le chasse ; à `lache`, il retourne au dispositif)
+      defense: { pv: 40, rayon: 26, distance: 150, cadence: 1.5, naissance: 250, cornus: 0.15, duree: 30, chasse: 120, lache: 240 },
+      portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, distanceMin: 200, distanceMax: 480, temps: 100 },
+      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 4, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: 120 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
@@ -1916,10 +1928,16 @@ export const totalDe = (c: Cargaison): number => c.fer + c.or + c.cristal
 /** Une roche : son minerai et sa richesse (0,25 à 1) disent ce qu'elle rend ; ses filons se voient dessus. */
 /** UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : sa droite — son départ (`x0`, `y0`), sa direction, sa longueur —, l'heure de son télégraphe, et ses roches. */
 export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean; /** Brisée sur une roche plus grosse, ou sur un grand — ou détruite par le joueur. */ brisee?: boolean; /** L'ennemi qui la porte, une fois partie. */ ennemi?: number }[] }
-/** UN ÉVÉNEMENT DE LA PARTIE (voir `invasion.progression`) : la purge, la défense, ou le boss. */
+/** LES SORTES D'ÉVÉNEMENT (voir `invasion.progression.ordre`). */
+export type SorteDEvenement = 'zone' | 'defense' | 'portails' | 'couveuse'
+/** UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : où il est, son élan, sa taille, son poids ; `lie` : le pilote qui le traîne ; `absorbe` : rendu à la couveuse. */
+export type Oeuf = { id: number; x: number; y: number; vx: number; vy: number; taille: number; poids: number; lie?: number; absorbe?: boolean }
+/** UN ÉVÉNEMENT DE LA PARTIE (voir `invasion.progression`) : la balise, le dispositif, les portails, la couveuse, ou le boss. */
 export type EvenementDeLaPartie =
   | { sorte: 'zone'; rang: number; x: number; y: number; rayon: number; tues: number; objectif: number; debut: number; fin: number }
   | { sorte: 'defense'; rang: number; x: number; y: number; pv: number; pvMax: number; debut: number; fin: number; prochainA: number }
+  | { sorte: 'portails'; rang: number; x: number; y: number; rayon: number; portails: { x: number; y: number; charge: number; actif: boolean }[]; debut: number; fin: number }
+  | { sorte: 'couveuse'; rang: number; x: number; y: number; oeufs: Oeuf[]; absorbes: number; objectif: number; debut: number; fin: number }
   | { sorte: 'boss'; rang: number; x: number; y: number; ids: number[]; debut: number }
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
@@ -1953,6 +1971,8 @@ export type Ennemi = {
   crachatA?: number
   /** UN ASSAILLANT DE LA DÉFENSE : il va au relais, pas au vaisseau (voir `invasion.progression.defense`). */
   assaut?: boolean
+  /** … qui chasse le joueur venu à sa portée, plutôt que le dispositif (voir `defense.chasse`). */
+  chasse?: boolean
   /** LE RAYONNEUR : la direction de sa bande, tant qu'il vise — elle suit le vaisseau, puis se fige (voir `invasion.rayonneur`). */
   rayonVise?: { dx: number; dy: number }
   /** LE CAP OÙ IL ERRE, le joueur abattu : tiré à sa mort, gardé jusqu'au retour (voir `conduireLInsecte`). */
@@ -2406,9 +2426,16 @@ export type Evenement =
   /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
   | { type: 'bombeEclate'; x: number; y: number }
   /** Un événement de la partie commence, réussit ou échoue (voir `invasion.progression`). */
-  | { type: 'evenementCommence'; sorte: 'zone' | 'defense' | 'boss'; rang: number; x: number; y: number }
-  | { type: 'evenementReussi'; sorte: 'zone' | 'defense' | 'boss'; rang: number; x: number; y: number }
-  | { type: 'evenementRate'; sorte: 'zone' | 'defense' | 'boss'; rang: number; x: number; y: number }
+  | { type: 'evenementCommence'; sorte: SorteDEvenement | 'boss'; rang: number; x: number; y: number }
+  | { type: 'evenementReussi'; sorte: SorteDEvenement | 'boss'; rang: number; x: number; y: number }
+  | { type: 'evenementRate'; sorte: SorteDEvenement | 'boss'; rang: number; x: number; y: number }
+  /** UNE ÂME AUX YHG'THARR : un ennemi tué dans le cercle de la balise, son âme qui y est aspirée (voir `invasion.progression.zone`). */
+  | { type: 'ameAspiree'; x: number; y: number; vers: { x: number; y: number } }
+  /** UN PORTAIL VECTRAN S'ACTIVE (voir `invasion.progression.portails`). */
+  | { type: 'portailActive'; x: number; y: number }
+  /** UN ŒUF XÉNOÏDE se lie à un vaisseau ; est rendu à la couveuse ; tombe d'un vaisseau abattu (voir `invasion.progression.couveuse`). */
+  | { type: 'oeufLie'; x: number; y: number }
+  | { type: 'oeufAbsorbe'; x: number; y: number; vers: { x: number; y: number } }
   /** Un assaillant mord le relais de la défense. */
   | { type: 'relaisMordu'; x: number; y: number }
   /** Le rayon d'un rayonneur part, dans sa bande (voir `invasion.rayonneur`). */
@@ -2814,7 +2841,11 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   m.prochainEnnemiA = m.t + c.ennemi.revient
   // (LA PURGE : un ennemi qui meurt dans sa zone y compte, de quoi qu'il meure — voir `invasion.progression.zone`)
   const pz = m.progression?.enCours
-  if (pz?.sorte === 'zone' && e.asteroide === undefined && Math.hypot(e.corps.x - pz.x, e.corps.y - pz.y) <= pz.rayon + rayonDe(c, e)) pz.tues += 1
+  if (pz?.sorte === 'zone' && e.asteroide === undefined && Math.hypot(e.corps.x - pz.x, e.corps.y - pz.y) <= pz.rayon + rayonDe(c, e)) {
+    pz.tues += 1
+    // (… SON ÂME AUX YHG'THARR — Keko, 30/11 : « quand on tue un ennemi dans la zone, une âme aspirée par la balise »)
+    ev.push({ type: 'ameAspiree', x: e.corps.x, y: e.corps.y, vers: { x: pz.x, y: pz.y } })
+  }
   // (UNE LARVE EXPLOSIVE ABATTUE LAISSE SON CADAVRE, qui explosera — voir `invasion.larve`, `menerLesLarvesMortes`)
   if (e.sorte === 'larve' && !sansButin && c.invasion.active) {
     m.larvesMortes.push({ id: e.id, x: e.corps.x, y: e.corps.y, cap: e.corps.cap, amorceA: e.amorceA ?? m.t })
@@ -3773,7 +3804,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   // de vol du vaisseau)
   // (… PAS LES GRANDS — Keko, 29/11 : « on empêche le boss de se téléporter ; il ne doit pas changer de position comme les
   // autres ennemis »)
-  if (I.continu.actif && enVol && dj > I.continu.recycle && e.grand !== true) {
+  if (I.continu.actif && enVol && dj > I.continu.recycle && e.grand !== true && e.assaut !== true) {
     const cle = Math.floor(m.t * 10)
     // (à plusieurs : devant celui qu'il chasse)
     const a = Math.hypot(v.vx, v.vy) > 20 ? angleDeNaissance(c, m, e.id * 7919 + cle, v) : Math.atan2(b.y - v.y, b.x - v.x) + (tire(m.graine, e.id, 53, cle) * 2 - 1) * I.continu.cone
@@ -3839,12 +3870,23 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   if (e.sorte === 'spectre' && menerLeSpectre(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
   let direction: Vecteur
   // (UN ASSAILLANT DE LA DÉFENSE : il va au relais et le mord — voir `invasion.progression.defense`)
-  const relais = e.assaut === true && m.progression?.enCours?.sorte === 'defense' ? m.progression.enCours : null
+  // (… ET LE JOUEUR À SA PORTÉE, IL LE CHASSE — Keko, 30/11 : « si le joueur est à portée d'aggro, le monstre se détache
+  // de la balise pour foncer sur lui ; s'il s'éloigne trop, il retourne sur la balise » : à `chasse`, il le prend ; à
+  // `lache`, il le lâche — `Ennemi.chasse`)
+  const enDefense = e.assaut === true && m.progression?.enCours?.sorte === 'defense' ? m.progression.enCours : null
+  if (enDefense !== null) {
+    const D_ = I.progression.defense
+    if (enVol && !abattu && dj <= D_.chasse) e.chasse = true
+    else if (!enVol || abattu || dj > D_.lache) e.chasse = undefined
+  }
+  const relais = enDefense !== null && e.chasse !== true ? enDefense : null
   if (relais !== null) {
     const rx = relais.x - b.x
     const ry = relais.y - b.y
     const dr = Math.hypot(rx, ry) || 1
-    direction = { x: rx / dr, y: ry / dr }
+    // (… IL NE SE MET PAS DESSUS : il s'arrête à son bord, et en est repoussé s'il y entre — Keko, 30/11)
+    const bord = I.progression.defense.rayon + rayonDe(c, e)
+    direction = dr < bord + 3 ? { x: 0, y: 0 } : { x: rx / dr, y: ry / dr }
     if (!fige && dr <= I.progression.defense.rayon + rayonDe(c, e) + 2 && m.t >= (e.mordA ?? 0)) {
       e.mordA = m.t + I.cadenceMorsure
       relais.pv -= gabaritDInsecte(c, e).morsure
@@ -4019,6 +4061,20 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   // (UN CORNU, UN CUIRASSIER vont moins vite — voir `invasion.cornu`)
   const k = (gele ? (e.ralenti ?? 1) : 1) * gabaritDInsecte(c, e).vitesse
   e.corps = voler(c, k !== 1 ? { ...c.ennemi, poussee: c.ennemi.poussee * k, vitesseMax: c.ennemi.vitesseMax * k } : c.ennemi, b, dt, direction, m.detruits).vaisseau
+  // (L'ASSAILLANT NE SE MET PAS SUR LE DISPOSITIF — Keko, 30/11 : « les monstres ne peuvent pas se mettre dessus ; ils se
+  // collent autour » : passé son bord, il y est ramené, sa vitesse vers lui annulée)
+  if (relais !== null) {
+    const bord = I.progression.defense.rayon + rayonDe(c, e)
+    const qx = e.corps.x - relais.x
+    const qy = e.corps.y - relais.y
+    const dq = Math.hypot(qx, qy) || 1
+    if (dq < bord) {
+      const ux = qx / dq
+      const uy = qy / dq
+      const vn = Math.min(0, e.corps.vx * ux + e.corps.vy * uy)
+      e.corps = { ...e.corps, x: relais.x + ux * bord, y: relais.y + uy * bord, vx: e.corps.vx - ux * vn, vy: e.corps.vy - uy * vn }
+    }
+  }
   // (LE CRACHEUR À PORTÉE FREINE : le vide ne freine presque pas, et sans cela il filait sur le vaisseau — et il fait face
   // à sa cible pour viser)
   const trc = tirDuCracheur(c, e)
@@ -4410,6 +4466,21 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, cap: a + Math.PI }, pv: c.ennemi.pv * (cornu ? c.invasion.cornu.vie : 1), fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), assaut: true, ...(cornu ? { sorte: 'cornu' as SorteDInsecte } : {}) })
         ev.push({ type: 'ennemiApparait', id, x, y })
       }
+    } else if (en.sorte === 'portails') {
+      // (LES PORTAILS : chacun se charge tant qu'un vaisseau en vol est dans son cercle ; tous actifs, c'est gagné)
+      const PT = P.portails
+      const vs = vaisseauxEnVol(m)
+      for (const po of en.portails) {
+        if (po.actif) continue
+        if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / PT.duree)
+        if (po.charge >= 1) (po.actif = true), ev.push({ type: 'portailActive', x: po.x, y: po.y })
+      }
+      if (en.portails.every((po) => po.actif)) finir(true)
+      else if (m.t >= en.fin) finir(false)
+    } else if (en.sorte === 'couveuse') {
+      menerLesOeufsXenoides(c, m, en, dt, ev)
+      if (en.absorbes >= en.objectif) finir(true)
+      else if (m.t >= en.fin) finir(false)
     } else if (!en.ids.some((id) => m.ennemis.some((e) => e.id === id))) finir(true)
     return
   }
@@ -4435,16 +4506,108 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
     ev.push({ type: 'trouNoir', x: 0, y: 0 })
     const ids = faireNaitreLeSerpent(c, m, ev, { x: 0, y: 0 })
     pr.enCours = { sorte: 'boss', rang, x: 0, y: 0, ids, debut: m.t }
-  } else if (rang % 2 === 0) {
-    const Z = P.zone
-    const o = place(Z.distance)
-    pr.enCours = { sorte: 'zone', rang, x: o.x, y: o.y, rayon: Z.rayon, tues: 0, objectif: Z.tues + Z.tuesEnPlus * rang, debut: m.t, fin: m.t + Z.duree }
   } else {
-    const D = P.defense
-    const o = place(D.distance)
-    pr.enCours = { sorte: 'defense', rang, x: o.x, y: o.y, pv: D.pv, pvMax: D.pv, debut: m.t, fin: m.t + D.duree, prochainA: m.t }
+    pr.enCours = poserLEvenement(c, m, P.ordre[rang % P.ordre.length], rang, place)
   }
   ev.push({ type: 'evenementCommence', sorte: pr.enCours.sorte, rang, x: pr.enCours.x, y: pr.enCours.y })
+}
+/** POSE L'ÉVÉNEMENT `sorte` de rang `rang` (voir `invasion.progression`) ; `place(d)` : un point à `d` du vaisseau, dans l'arène. */
+function poserLEvenement(c: ConfigVaisseau, m: Monde, sorte: SorteDEvenement, rang: number, place: (d: number) => Vecteur): EvenementDeLaPartie {
+  const P = c.invasion.progression
+  const joueurs = m.equipage?.pilotes.length ?? 1
+  const dansLArene_ = (x: number, y: number): Vecteur => {
+    const lim = c.arene.active ? c.arene.rayon - 80 : Infinity
+    const rr = Math.hypot(x, y)
+    return rr > lim ? { x: (x / rr) * lim, y: (y / rr) * lim } : { x, y }
+  }
+  if (sorte === 'zone') {
+    const Z = P.zone
+    const o = place(Z.distance)
+    return { sorte, rang, x: o.x, y: o.y, rayon: Z.rayon, tues: 0, objectif: Z.tues + Z.tuesEnPlus * rang, debut: m.t, fin: m.t + Z.duree }
+  }
+  if (sorte === 'defense') {
+    const D = P.defense
+    const o = place(D.distance)
+    return { sorte, rang, x: o.x, y: o.y, pv: D.pv, pvMax: D.pv, debut: m.t, fin: m.t + D.duree, prochainA: m.t }
+  }
+  const v = m.vaisseau
+  if (sorte === 'portails') {
+    // (LES PORTAILS : `nombre`, plus `parJoueur` par joueur en plus, répartis tout autour du vaisseau, chacun à sa distance)
+    const PT = P.portails
+    const n = PT.nombre + PT.parJoueur * (joueurs - 1)
+    const a0 = tire(m.graine, 910 + rang, 1) * Math.PI * 2
+    const portails = Array.from({ length: n }, (_, k) => {
+      const a = a0 + (k / n) * Math.PI * 2 + (tire(m.graine, 910 + rang, 2, k) - 0.5) * (Math.PI / n)
+      const d = PT.distanceMin + (PT.distanceMax - PT.distanceMin) * tire(m.graine, 910 + rang, 3, k)
+      return { ...dansLArene_(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d), charge: 0, actif: false }
+    })
+    return { sorte, rang, x: portails[0].x, y: portails[0].y, rayon: PT.rayon, portails, debut: m.t, fin: m.t + PT.temps }
+  }
+  // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)
+  const C = P.couveuse
+  const o = place(C.distance)
+  const objectif = C.oeufs + C.oeufsParJoueur * (joueurs - 1)
+  const oeufs: Oeuf[] = Array.from({ length: objectif + C.enPlus }, (_, k) => {
+    const a = tire(m.graine, 920 + rang, 1, k) * Math.PI * 2
+    const d = C.semeMin + (C.semeMax - C.semeMin) * Math.sqrt(tire(m.graine, 920 + rang, 2, k))
+    const taille = C.tailleMin + (C.tailleMax - C.tailleMin) * tire(m.graine, 920 + rang, 3, k)
+    return { id: m.prochainId++, ...dansLArene_(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d), vx: 0, vy: 0, taille, poids: (taille / 7) ** 2 }
+  })
+  return { sorte, rang, x: o.x, y: o.y, oeufs, absorbes: 0, objectif, debut: m.t, fin: m.t + C.temps }
+}
+/**
+ * LES ŒUFS XÉNOÏDES (voir `invasion.progression.couveuse` — Keko, 30/11 : « quand on approche d'un œuf, il se lie à nous
+ * par un tentacule et on le traîne derrière nous avec une physique sympa, comme un boulet ; près de la couveuse, il se
+ * détache et elle l'absorbe » ; puis « on peut en attraper plusieurs à la fois, mais chacun ralentit le vaisseau ; des
+ * tailles et des poids différents ; quand on meurt, ils restent là où on est mort ») : un œuf libre à `prise` d'un vaisseau
+ * en vol s'y lie ; lié, il est tiré par une corde élastique (`corde`, plus `cordeEnPlus` par œuf déjà traîné : ils
+ * s'étagent), amortie ; un vaisseau qui n'est plus en vol les lâche, là où ils sont ; à `rayon` de la couveuse, il lui est
+ * rendu.
+ */
+function menerLesOeufsXenoides(c: ConfigVaisseau, m: Monde, en: Extract<EvenementDeLaPartie, { sorte: 'couveuse' }>, dt: number, ev: Evenement[]): void {
+  const C = c.invasion.progression.couveuse
+  const vs = vaisseauxEnVol(m)
+  const parPilote = new Map<number, number>()
+  for (const o of en.oeufs) {
+    if (o.absorbe === true) continue
+    if (o.lie !== undefined && !vs.some((x) => x.k === o.lie)) o.lie = undefined
+    if (o.lie === undefined) {
+      const pris = vs.find((x) => Math.hypot(x.v.x - o.x, x.v.y - o.y) <= C.prise + o.taille)
+      if (pris !== undefined) (o.lie = pris.k), ev.push({ type: 'oeufLie', x: o.x, y: o.y })
+    }
+    const lien = o.lie === undefined ? undefined : vs.find((x) => x.k === o.lie)
+    if (lien !== undefined) {
+      const rang = parPilote.get(lien.k) ?? 0
+      parPilote.set(lien.k, rang + 1)
+      const dx = lien.v.x - o.x
+      const dy = lien.v.y - o.y
+      const d = Math.hypot(dx, dy) || 1
+      const L = C.corde + C.cordeEnPlus * rang
+      // (la corde ne tire que tendue ; plus il est lourd, moins elle le secoue)
+      if (d > L) {
+        const k = (C.raideur * (d - L)) / Math.max(0.5, o.poids)
+        o.vx += (dx / d) * k * dt
+        o.vy += (dy / d) * k * dt
+      }
+    }
+    const frein = Math.exp(-(lien !== undefined ? C.amorti : C.amorti * 1.5) * dt)
+    o.vx *= frein
+    o.vy *= frein
+    o.x += o.vx * dt
+    o.y += o.vy * dt
+    if (o.lie !== undefined && Math.hypot(o.x - en.x, o.y - en.y) <= C.rayon) {
+      o.absorbe = true
+      o.lie = undefined
+      en.absorbes += 1
+      ev.push({ type: 'oeufAbsorbe', x: o.x, y: o.y, vers: { x: en.x, y: en.y } })
+    }
+  }
+}
+/** LE POIDS DES ŒUFS QUE TRAÎNE LE PILOTE `k` (voir `menerLesOeufsXenoides`) : il ralentit son vaisseau (voir `couveuse.ralenti`). */
+export function poidsDesOeufs(m: Monde, k: number): number {
+  const en = m.progression?.enCours
+  if (en?.sorte !== 'couveuse') return 0
+  return en.oeufs.reduce((s, o) => s + (o.lie === k && o.absorbe !== true ? o.poids : 0), 0)
 }
 /** La taille du segment de rang `k` du Léviathan : la tête, puis des anneaux de plus en plus fins, par demi-crans (chaque taille a ses images gardées, au dessin). */
 function tailleDuSegment(S: ConfigVaisseau['invasion']['serpent'], k: number): number {
@@ -9041,7 +9204,10 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // manche, elle pousse droit devant
   const boost = partDeLaPostcombustion(c, m)
   const pousse = boost > 0 && m.t - m.boostA < c.postcombustion.duree
-  const moteur = boost > 0 ? { poussee: c.poussee * (pousse ? c.postcombustion.poussee : 1), vitesseMax: c.vitesseMax * (1 + (c.postcombustion.vitesse - 1) * boost), rotation: c.rotation, rayon: c.rayon, masse: c.masse, virage: c.virage } : c
+  const moteur0 = boost > 0 ? { poussee: c.poussee * (pousse ? c.postcombustion.poussee : 1), vitesseMax: c.vitesseMax * (1 + (c.postcombustion.vitesse - 1) * boost), rotation: c.rotation, rayon: c.rayon, masse: c.masse, virage: c.virage } : c
+  // (LES ŒUFS QU'IL TRAÎNE L'ALOURDISSENT — voir `poidsDesOeufs`, `couveuse.ralenti`)
+  const lest = poidsDesOeufs(m, m.equipage?.actif ?? 0)
+  const moteur = lest > 0 ? { ...moteur0, poussee: moteur0.poussee / (1 + c.invasion.progression.couveuse.ralenti * lest), vitesseMax: moteur0.vitesseMax / (1 + c.invasion.progression.couveuse.ralenti * lest) } : moteur0
   const dir = pousse && Math.hypot(direction.x, direction.y) < 0.2 ? { x: Math.cos(m.vaisseau.cap), y: Math.sin(m.vaisseau.cap) } : direction
   // (un vaisseau à tourelles ne tourne pas vers son regard : il ne sert plus bas qu'à viser)
   // (REVENU, il traverse les roches — voir `invasion.retour` ; déphasé, plus — voir `dephasage`)
