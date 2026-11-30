@@ -110,6 +110,43 @@ function souffle(m: Table, h: Rng, t0: number, niveau: number, pan: number, s: S
 }
 
 /**
+ * UNE PLAINTE DE SIRÈNE (une sirène d'alerte, le disque qui tourne) : sa hauteur MONTE de `de` à `vers` en `montee`
+ * secondes (vite, puis posée), TIENT `tenue` secondes en ondulant à peine, puis RETOMBE vers `de` en `descente` pendant que
+ * le son s'éteint ; un timbre riche (les harmoniques d'un disque percé, les impaires fortes), doublé d'une jumelle à 9
+ * cents qui le fait battre, et un peu saturé — une sirène, pas une note.
+ */
+function sirene(m: Table, t0: number, niveau: number, pan: number, s: { de: number; vers: number; montee: number; tenue: number; descente: number }): void {
+  const duree = s.montee + s.tenue + s.descente
+  const len = Math.ceil(duree * m.sr)
+  const x = new Float32Array(len)
+  const partiels: [number, number][] = [[1, 1], [2, 0.3], [3, 0.55], [4, 0.15], [5, 0.32], [7, 0.16], [9, 0.08]]
+  for (const desaccord of [1, 2 ** (9 / 1200)]) {
+    const phases = partiels.map(() => 0)
+    for (let i = 0; i < len; i++) {
+      const t = i / m.sr
+      let f: number
+      if (t < s.montee) f = s.de + (s.vers - s.de) * (1 - Math.exp((-3 * t) / s.montee))
+      else if (t < s.montee + s.tenue) f = s.vers * (1 + 0.006 * Math.sin(TAU * 5 * t))
+      else {
+        const u = (t - s.montee - s.tenue) / s.descente
+        f = s.vers + (s.de - s.vers) * u * u
+      }
+      const att = Math.min(1, t / 0.1)
+      const fin = t < s.montee + s.tenue ? 1 : 0.5 + 0.5 * Math.cos((Math.PI * (t - s.montee - s.tenue)) / s.descente)
+      for (let k = 0; k < partiels.length; k++) {
+        const fk = f * partiels[k][0] * desaccord
+        phases[k] += (TAU * fk) / m.sr
+        if (fk < m.sr * 0.45) x[i] += partiels[k][1] * att * fin * Math.sin(phases[k])
+      }
+    }
+  }
+  let crete = 0
+  for (let i = 0; i < len; i++) crete = Math.max(crete, Math.abs(x[i]))
+  for (let i = 0; i < len; i++) x[i] = Math.tanh((x[i] / crete) * 1.6)
+  poser(m, x, t0, niveau, pan)
+}
+
+/**
  * UN GRINCEMENT DE MACHINE : des partiels inharmoniques (le métal), leur hauteur qui glisse et tremble au hasard (une
  * marche lissée : la tôle qui frotte), une rugosité d'amplitude vers 38 Hz (les dents qui accrochent), saturé.
  */
@@ -711,11 +748,19 @@ const RECETTES = {
    * « un truc qui évoque plutôt une alarme de danger dans un vaisseau ») : LE « WHOOP » D'UNE ALARME DE BORD — deux fois une
    * note qui monte d'une octave en se tenant, riche en harmoniques impaires (presque carrée), qui bat un peu ; la salle d'une
    * coursive de métal ; centrée, pas fort. (D'abord deux notes qui alternaient, une sirène.)
+   * (… UNE VRAIE SIRÈNE D'ALARME — Keko, 30/11 : « pas du tout correct, ça fait juste deux petits clics ; comme une sirène
+   * d'un camp militaire qui sonne, un son vraiment d'alarme » : MESURÉ, ses deux notes duraient 60 ms, à 0,08 — des clics.
+   * Maintenant DEUX PLAINTES DE SIRÈNE (`sirene`) sur l'annonce (1,8 s) : chacune monte de 260 à 620 Hz, tient, retombe ;
+   * À DEUX TONS, comme les sirènes d'alerte (la seconde voix une tierce mineure au-dessus) ; une grande salle, dehors ; 0,32.)
    */
   alerte: {
-    duree: 1.1, niveau: 0.08, salle: [0.25, 0.1], variantes: 1,
+    duree: 3.2, niveau: 0.32, salle: [0.7, 0.28], variantes: 1,
     faire: (m) => {
-      for (let k = 0; k < 2; k++) note(m, k * 0.5, 0.85, 0, { f: 440, glisse: { vers: 880, en: 0.36 }, a: 0.01, d: 0.06, battement: 7, partiels: [[1, 1, 1], [3, 0.45, 0.7], [5, 0.25, 0.5], [7, 0.12, 0.4]] })
+      for (let k = 0; k < 2; k++) {
+        const t0 = k * 1.15
+        sirene(m, t0, 1, 0, { de: 260, vers: 620, montee: 0.45, tenue: 0.35, descente: 0.6 })
+        sirene(m, t0, 0.6, 0, { de: 260 * 1.19, vers: 620 * 1.19, montee: 0.45, tenue: 0.35, descente: 0.6 })
+      }
     },
   },
   /**
