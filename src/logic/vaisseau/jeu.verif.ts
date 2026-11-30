@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, croissanceDuSegment, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
+import { ELEMENTAIRES, croissanceDuSegment, type Averse, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -5703,6 +5703,34 @@ for (const vortex of [true, false]) {
   const garde = croissanceDuSegment(cfg, w2, t2)
   verifier(`le trou noir : ouvert à ${ouvertA.toFixed(1)} s, le Léviathan au fond, immobile (${immobile}), à la taille ${croitAvant} tant que le trou s'emballe ; une demi-seconde après sa sortie, ses tailles de la tête à la queue : ${tailles} ; invincible (${invincibles}), sans mordre en grandissant (${!mordu}) ; effondré ${(effondreA - ouvertA).toFixed(1)} s après l'ouverture, la queue à sa taille (${queueAuBout}), l'insecte proche repoussé de ${Math.round(dInsecte)} ; parti ${(partiA - effondreA).toFixed(1)} s plus tard (${T.fermeture}) ; le boss nage (${Math.round(nage)}) ; repassé sur le trou, un segment garde sa taille (${garde})`,
     garde === 1 && ouvertA >= 0 && croitAvant === 0 && immobile && parts[0] > 0.3 && parts.at(-1) === 0 && parts.every((x, i) => i === 0 || x <= parts[i - 1]) && invincibles && !mordu && effondreA > ouvertA + T.ouverture + T.emballe && queueAuBout && dInsecte >= T.onde.recul * 0.5 && Math.abs(partiA - effondreA - T.fermeture) < 0.05 && nage > 10 && w.progression?.enCours?.sorte === 'boss')
+}
+
+// LES TEMPÊTES VARIÉES, ET TOUJOURS HORS DE LA VUE À LEURS BOUTS (Keko, 30/11 — voir `invasion.averse`) : soixante tempêtes,
+// le vaisseau au bord de l'arène ; des grosses roches, des bandes plus larges parfois (jamais sous le minimum), et le bout
+// de chaque bande loin de lui
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true, roches: 0 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false }, averse: { ...VAISSEAU.invasion.averse, premiere: 0.1, tousMin: 0.5, tousMax: 0.5 } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const A = cfg.invasion.averse
+  const w = nouveauMonde(cfg, 86)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.intouchableJusque = Infinity
+  const vues: Averse[] = []
+  let bout = Infinity
+  for (let k = 0; k < 60 * 31 && vues.length < 60; k++) {
+    w.vaisseau = { ...w.vaisseau, x: cfg.arene.rayon - 20, y: 0, vx: 0, vy: 0 }
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    for (const a of w.averses ?? [])
+      if (!vues.includes(a)) {
+        vues.push(a)
+        for (const l of [0, a.longueur]) bout = Math.min(bout, Math.hypot(a.x0 + a.dx * l - w.vaisseau.x, a.y0 + a.dy * l - w.vaisseau.y))
+      }
+  }
+  const roches = vues.flatMap((a) => a.roches)
+  const grosses = roches.filter((r) => r.rayon >= A.grosses.min).length
+  const demis = vues.map((a) => a.demi).sort((x, y) => x - y)
+  verifier(`${vues.length} tempêtes : ${grosses} grosses roches sur ${roches.length} (${A.grosses.min} à ${A.grosses.max} ; ${Math.round(100 * A.grosses.part)} % attendus), la plus grosse ${Math.max(...roches.map((r) => r.rayon)).toFixed(0)} ; la demi-largeur des bandes de ${Math.round(demis[0])} à ${Math.round(demis.at(-1)!)}, médiane ${Math.round(demis[demis.length >> 1])} ; le vaisseau au bord de l'arène, le bout d'une bande au plus près à ${Math.round(bout)} (au moins 400)`,
+    vues.length >= 50 && grosses / roches.length > 0.12 && grosses / roches.length < 0.28 && demis[0] >= A.decaleMin && demis.at(-1)! > 100 && bout >= 400)
 }
 
 // LE JEU À DISTANCE (Keko, 22/11) : le monde en texte et retour, vu depuis le second, l'équipage défait

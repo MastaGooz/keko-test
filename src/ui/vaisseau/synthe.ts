@@ -753,9 +753,10 @@ const RECETTES = {
    * Maintenant DEUX PLAINTES DE SIRÈNE (`sirene`) sur l'annonce (1,8 s) : chacune monte de 260 à 620 Hz, tient, retombe ;
    * À DEUX TONS, comme les sirènes d'alerte (la seconde voix une tierce mineure au-dessus) ; une grande salle, dehors ; 0,32.)
    */
-  // (… UN PEU MOINS FORTE — Keko, 30/11 : « baisser un petit peu le volume » : 0,32 → 0,22, trois décibels de moins)
+  // (… UN PEU MOINS FORTE — Keko, 30/11 : « baisser un petit peu le volume » : 0,32 → 0,22, trois décibels de moins ;
+  // puis « encore un petit peu » : 0,15)
   alerte: {
-    duree: 3.2, niveau: 0.22, salle: [0.7, 0.28], variantes: 1,
+    duree: 3.2, niveau: 0.15, salle: [0.7, 0.28], variantes: 1,
     faire: (m) => {
       for (let k = 0; k < 2; k++) {
         const t0 = k * 1.15
