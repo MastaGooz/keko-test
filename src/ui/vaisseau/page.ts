@@ -17245,31 +17245,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.ring(d.x, d.y, rr * 0.67, 1, ENERGIE_ROUGE_N[4], 0.6 * f)
       if (age < 0.1) p.circle(d.x, d.y, d.r * 0.45 * (1 - age / 0.1) + 2, N.WHITE)
       p.glow(d.x, d.y, d.r * 0.5, N.WHITE, Math.max(0, 0.9 - age * 6))
-      // (… PLUS RICHE, TOUJOURS EN UN TEMPS — Keko, 30/11 : « rends l'explosion des kamikazes un peu plus riche » : UNE ÉTOILE
-      // DE LUMIÈRE au cœur, le premier dixième de seconde ; UNE SECONDE ONDE, blanche et fine, qui part un souffle après et
-      // passe le bord ; DES ARCS BRISÉS qui crépitent du cœur au front, retirés tous les vingtièmes de seconde ; rien ne
-      // naît après — les éclats de sa coque partent avec l'onde, voir `larveExplose`)
-      if (age < 0.12) N.flare(p, d.x, d.y, d.r * 1.4 * (1 - age / 0.12), 1 - age / 0.12, ENERGIE_ROUGE_N)
-      if (age > 0.05) {
-        const u2 = Math.min(1, (age - 0.05) / 0.3)
-        p.ring(d.x, d.y, d.r * 1.25 * (1 - (1 - u2) ** 2), 1, N.WHITE, 0.7 * (1 - u2))
-      }
-      if (age < 0.3) {
-        const R2 = new N.Rng((d.g * 7919 + Math.floor(age * 20) * 131) | 0)
-        const ka = 1 - age / 0.3
-        for (let n = 0; n < 7; n++) {
-          const a = R2.range(0, Math.PI * 2)
-          let [ax, ay] = [d.x, d.y]
-          for (let s = 1; s <= 4; s++) {
-            const q = (rr * s) / 4
-            const j = s === 4 ? 0 : R2.range(-3, 3)
-            const [bx, by] = [d.x + Math.cos(a) * q - Math.sin(a) * j, d.y + Math.sin(a) * q + Math.cos(a) * j]
-            p.line(ax, ay, bx, by, age < 0.1 ? N.WHITE : ENERGIE_ROUGE_N[6], ka)
-            ;[ax, ay] = [bx, by]
-          }
-          p.glow(ax, ay, 3, ENERGIE_ROUGE_N[5], 0.6 * ka)
-        }
-      }
+      // (… PLUS RICHE, TOUJOURS EN UN TEMPS — Keko, 30/11 : « rends l'explosion des kamikazes un peu plus riche », puis
+      // « enlève les arcs blancs, rajoute des débris et des particules » : l'étoile, la seconde onde blanche et les arcs
+      // brisés, essayés, sont retirés ; ses éclats et ses particules partent avec l'onde — voir `larveExplose`)
     }
     p.place(0, 0)
   }
@@ -22169,11 +22147,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const vi = R.range(120, 220)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.18, 0.3), i % 3 === 0 ? N.WHITE : ENERGIE_ROUGE_N[i % 2 ? 5 : 6], 1, 4)
           }
-          // (… ET LES ÉCLATS DE SA COQUE, lancés avec l'onde — Keko, 30/11 : plus riche)
-          for (let i = 0; i < 12; i++) {
+          // (… ET LES ÉCLATS DE SA COQUE, lancés avec l'onde — Keko, 30/11 : plus riche ; puis « rajoute des débris et des
+          // particules » : vingt-quatre éclats de toutes tailles, les gros plus lents ; une gerbe d'étincelles fines, rapides
+          // et brèves ; des grains d'énergie qui ralentissent et s'éteignent en moins d'une seconde)
+          for (let i = 0; i < 24; i++) {
             const a = R.range(0, Math.PI * 2)
-            const vi = R.range(70, 170)
-            morceaux.add({ kind: i % 3 === 0 ? N.B.CHUNK : N.B.SHARD, x: ev.x, y: ev.y, vx: Math.cos(a) * vi, vy: Math.sin(a) * vi, g: 0, drag: 2.6, bounce: 0, life: R.range(0.35, 0.7), a: R.range(0, Math.PI * 2), va: R.range(-18, 18), s: R.range(1.1, 2), c: i % 4 === 0 ? ENERGIE_ROUGE_N[5] : METAL_DE_LA_TRAME[3 + Math.floor(R.next() * 4)] })
+            const gros = i % 4 === 0
+            const vi = gros ? R.range(40, 100) : R.range(80, 200)
+            morceaux.add({ kind: gros ? N.B.CHUNK : N.B.SHARD, x: ev.x + R.range(-3, 3), y: ev.y + R.range(-3, 3), vx: Math.cos(a) * vi, vy: Math.sin(a) * vi, g: 0, drag: gros ? 2 : 2.8, bounce: 0, life: R.range(0.4, gros ? 0.9 : 0.7), a: R.range(0, Math.PI * 2), va: R.range(-18, 18), s: gros ? R.range(1.8, 2.8) : R.range(0.9, 1.7), c: i % 5 === 0 ? ENERGIE_ROUGE_N[5] : METAL_DE_LA_TRAME[4 + Math.floor(R.next() * 4)] })
+          }
+          for (let i = 0; i < 30; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vi = R.range(160, 300)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.1, 0.22), i % 4 === 0 ? N.WHITE : ENERGIE_ROUGE_N[4 + (i % 3)], 1, 2)
+          }
+          for (let i = 0; i < 14; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vi = R.range(20, 70)
+            braises.ajouter('braise', ev.x + R.range(-4, 4), ev.y + R.range(-4, 4), Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.4, 0.8), [ENERGIE_ROUGE_N[7], ENERGIE_ROUGE_N[6], ENERGIE_ROUGE_N[5], ENERGIE_ROUGE_N[5], ENERGIE_ROUGE_N[4], ENERGIE_ROUGE_N[3], ENERGIE_ROUGE_N[2], ENERGIE_ROUGE_N[1]], 1, 3)
           }
           jouer('grondementKamikaze', { dx: ev.x - v.x, dy: ev.y - v.y })
           secouer(ev.touche ? 3.5 : 2)
