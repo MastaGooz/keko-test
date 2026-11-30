@@ -16593,7 +16593,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ouvre = 1 - (1 - Math.min(1, (m.t - at.depuis) / 0.12)) ** 3
       const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
       const vif = alerte ? TOILE[6] : TOILE[4]
-      if (at.sorte === 'charge') dessinerUnCouloirDeCharge(p, e.corps.x, e.corps.y, at.dx, at.dy, (at.longueur ?? A.charge.longueur) * ouvre, rayonDe(CONF, e), u, fige)
+      if (at.sorte === 'charge') dessinerUnCouloirDeCharge(p, e.corps.x, e.corps.y, at.dx, at.dy, (at.longueur ?? A.charge.longueur) * ouvre, rayonDe(CONF, e) * A.charge.couloir, u, fige)
       else {
         const sv = A.salve
         const r0 = rayonDe(CONF, e) + 3

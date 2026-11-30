@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, croissanceDuSegment, type Averse, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
+import { ELEMENTAIRES, croissanceDuSegment, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -5338,7 +5338,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
   const vPetit = Math.hypot(petit.corps.vx, petit.corps.vy)
   const vBlinde = Math.hypot(blinde.corps.vx, blinde.corps.vy)
-  verifier(`le cuirassier : ${p(19) * 100} % au niveau 19, ${(p(20) * 100).toFixed(1)} % au 20 (son palier, d'un coup), ${(p(27) * 100).toFixed(1)} % au 27 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(19) === 0 && p(20) === 0.04 && p(27) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
+  verifier(`le cuirassier : ${p(29) * 100} % au niveau 29, ${(p(30) * 100).toFixed(1)} % au 30 (son palier, d'un coup — Keko, 30/11 : une sorte tous les 10 niveaux), ${(p(37) * 100).toFixed(1)} % au 37 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(29) === 0 && p(30) === 0.04 && p(37) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
 }
 
 // LE MOUCHERON, LE MENU FRETIN (Keko, 21/11) : un insecte sur trois dès le départ ; un quart de la vie, 0,6 fois la
@@ -5731,6 +5731,31 @@ for (const vortex of [true, false]) {
   const demis = vues.map((a) => a.demi).sort((x, y) => x - y)
   verifier(`${vues.length} tempêtes : ${grosses} grosses roches sur ${roches.length} (${A.grosses.min} à ${A.grosses.max} ; ${Math.round(100 * A.grosses.part)} % attendus), la plus grosse ${Math.max(...roches.map((r) => r.rayon)).toFixed(0)} ; la demi-largeur des bandes de ${Math.round(demis[0])} à ${Math.round(demis.at(-1)!)}, médiane ${Math.round(demis[demis.length >> 1])} ; le vaisseau au bord de l'arène, le bout d'une bande au plus près à ${Math.round(bout)} (au moins 400)`,
     vues.length >= 50 && grosses / roches.length > 0.12 && grosses / roches.length < 0.28 && demis[0] >= A.decaleMin && demis.at(-1)! > 100 && bout >= 400)
+}
+
+// UNE SORTE TOUS LES DIX NIVEAUX, LE PLAFOND QUI MONTE JUSQU'AU NIVEAU 100, LE CALME PENDANT LES GRANDS (Keko, 30/11 — voir
+// `partDe`, `vivantsMaxDe`, `calmeDesGrands`)
+{
+  const cfg = { ...VAISSEAU, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const nouvelles = (n: number): string[] => SORTES_D_INSECTES.filter((so) => partDe(cfg, so, n) > 0 && partDe(cfg, so, n - 1) === 0)
+  const paliers = [1, 10, 20, 30, 40, 50, 60].map((n) => `${n} : ${nouvelles(n).join(', ') || '—'}`)
+  const parNiveau = Array.from({ length: 70 }, (_, n) => nouvelles(n + 1).length)
+  const w = nouveauMonde(cfg, 87)
+  const plafond = (niveau: number, joueurs: number): number => {
+    w.invasion.niveau = niveau
+    w.equipage = joueurs === 1 ? undefined : { pilotes: Array.from({ length: joueurs }, () => w.equipage?.pilotes[0] ?? ({} as never)), actif: 0 }
+    return vivantsMaxDe(cfg, w)
+  }
+  const [p1, p50, p100, p150, duo, quatuor] = [plafond(1, 1), plafond(50, 1), plafond(100, 1), plafond(150, 1), plafond(100, 2), plafond(100, 4)]
+  w.equipage = undefined
+  w.invasion.niveau = 100
+  w.ennemis.push({ id: 9900, corps: nouveauVaisseau(), pv: 1, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true })
+  const miniBoss = vivantsMaxDe(cfg, w)
+  w.ennemis = []
+  w.trouNoir = { x: 0, y: 0, debut: 0 }
+  const boss = vivantsMaxDe(cfg, w)
+  verifier(`les paliers : ${paliers.join(' ; ')} ; jamais plus d'une sorte par niveau (${Math.max(...parNiveau.slice(1))}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
+    Math.max(...parNiveau.slice(1)) <= 1 && nouvelles(10).length === 1 && nouvelles(60).length === 1 && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 70 && p50 < 90 && duo === 168 && quatuor === 264 && miniBoss === 60 && boss === 42)
 }
 
 // LE JEU À DISTANCE (Keko, 22/11) : le monde en texte et retour, vu depuis le second, l'équipage défait

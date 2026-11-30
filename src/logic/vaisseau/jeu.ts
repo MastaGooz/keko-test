@@ -347,14 +347,14 @@ export const VAISSEAU = {
     // (… ADOUCIE — Keko, 29/11, « très difficile » : une toutes les 6,5 s au lieu de 4,5, télégraphiée 1,2 s au lieu de 1,
     // 2 morsures au lieu de 3 ; et les tireurs tirent moins vite — le cracheur toutes les 3 s (2,4), le lourd 3,8 (3,2),
     // le mortier 6 (5))
-    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, niveau: 20, plein: 20, part: 0.04,
-      attaques: { premiere: 2, pause: 6.5, vue: 150, garde: 0, repos: 0.6, charge: { prepare: 1.2, verrou: 0.3, longueur: 100, depasse: 50, longueurMax: 190, vitesse: 260, degats: 2, enchaine: 1, prepareSuite: 0.6 }, salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
+    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, niveau: 30, plein: 30, part: 0.04,
+      attaques: { premiere: 2, pause: 6.5, vue: 150, garde: 0, repos: 0.6, charge: { prepare: 1.2, verrou: 0.3, longueur: 100, depasse: 50, longueurMax: 190, vitesse: 260, degats: 2, enchaine: 1, prepareSuite: 0.6, /** (SON COULOIR, PLUS LARGE QUE LUI — Keko, 30/11 : « la bande un peu étroite par rapport à la largeur de leur scie » : ×1,5 son rayon, au dessin comme au coup) */ couloir: 1.5 }, salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
     /**
      * L'ÉVENTREUR, L'INTERMÉDIAIRE (Keko, 28/11 : « un ennemi intermédiaire entre le plus gros et celui d'avant, pour les
      * ennemis de corps à corps ; on a une étape qui passe un peu vite à la taille du plus gros ») : entre le cornu et le
      * cuirassier — sa vie, sa taille, sa vitesse, sa morsure ; après deux minutes. *Chiffres de moi.*
      */
-    eventreur: { vie: 8, taille: 1.8, vitesse: 31 / 40, morsure: 2, butin: 11, niveau: 10, plein: 10, part: 0.08 },
+    eventreur: { vie: 8, taille: 1.8, vitesse: 31 / 40, morsure: 2, butin: 11, niveau: 20, plein: 20, part: 0.08 },
     /**
      * LA LARVE EXPLOSIVE (Keko, 28/11 : « un genre de larve volante qui s'approche du joueur et, une fois assez proche,
      * explose dans un genre d'explosion biologique. Elle n'explose pas dès que le joueur est à portée de l'explosion : elle
@@ -471,7 +471,7 @@ export const VAISSEAU = {
       // L'ONDE, une troisième — un cercle autour de lui — est retirée : Keko, « personne n'est jamais aussi près de ce boss,
       // elle ne se lance quasiment jamais, et quand elle se lance, on est beaucoup trop en danger ». Étourdi, l'attaque en
       // cours est perdue.)
-      attaques: { premiere: 2.5, pause: 2.2, vue: 220, garde: 70, repos: 0.7, charge: { prepare: 1.1, verrou: 0.35, longueur: 150, depasse: 70, longueurMax: 280, vitesse: 320, degats: 5, enchaine: 2, prepareSuite: 0.6 },
+      attaques: { premiere: 2.5, pause: 2.2, vue: 220, garde: 70, repos: 0.7, charge: { prepare: 1.1, verrou: 0.35, longueur: 150, depasse: 70, longueurMax: 280, vitesse: 320, degats: 5, enchaine: 2, prepareSuite: 0.6, couloir: 1 },
       // (… LA CHARGE REFAITE — Keko, 28/11 : « elle ne touche absolument jamais un vaisseau en mouvement ; est-ce qu'on peut
       // pas la rendre plus dangereuse ? » : son couloir SUIT le vaisseau pendant le télégraphe, en visant où il sera — sa
       // vitesse comptée sur le temps de la course — et ne se FIGE que les `verrou` dernières secondes ; il va jusqu'à
@@ -549,7 +549,7 @@ export const VAISSEAU = {
      * (`vie`), dans tous les cas (« quand il arrive à sa portée maximale, il doit exploser ») — en `eclat.n` éclats en couronne (la couronne tournée d'une moitié de pas d'un tir à l'autre). Touchée de plein fouet,
      * elle fait `degats` ; chaque éclat, `eclat.degats`. *Chiffres de moi.*
      */
-    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, niveau: 30, plein: 30, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
+    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, niveau: 60, plein: 60, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
     /**
      * LE RAYONNEUR, UN TIREUR À RAYON (Keko, 29/11 : « un nouveau type d'ennemi, pas un mini-boss : un ennemi qui tire un
      * rayon ; un télégraphe, une bande rouge ; une fois chargé, il tire un rayon instantané dans la bande ») : il approche
@@ -569,8 +569,8 @@ export const VAISSEAU = {
     // (… PLUS GRAND, PLUS DUR — Keko, 29/11 : « augmenter sa taille pour qu'il corresponde à peu près à l'envergure du
     // mortier ; forcément, un peu ses PV aussi » : MESURÉ, son envergure 26 contre 39 au mortier — taille 2 → 3 (39) ;
     // vie 5 → 8, 300 → 480 au vortex)
-    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 20, plein: 20, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.1, verrou: 0.3, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
-    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 20, plein: 20, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
+    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 50, plein: 50, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.1, verrou: 0.3, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 40, plein: 40, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
      * lootent des ensembles un peu plus variés » — « 1 / 3 / 10 », « chaque ennemi a son butin propre ») : leurs valeurs
@@ -669,7 +669,12 @@ export const VAISSEAU = {
     // (… MOINS DENSE — Keko, 29/11 : « je me fais très vite atomiser avec les nouveaux monstres qui tirent et ceux qui
     // chargent ; réduire un peu la densité d'ennemis et revoir l'équilibrage » : 0,5 → 0,4 par seconde au départ, +0,5 →
     // +0,35 par minute, 6 → 4,5 au plus ; et `tireursMax`)
-    continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMax: 120, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
+    // (… LE PLAFOND MONTE AVEC LE NIVEAU, ET AVEC L'ÉQUIPAGE — Keko, 30/11 : « augmenter progressivement le nombre de mobs
+    // maximum en même temps ; il dépend du nombre de joueurs — pas ×2 à deux, mais un peu plus ; le maximum au niveau 100, le
+    // maximum d'aujourd'hui, étalé entre 1 et 100 » : `vivantsMin` au niveau 1, `vivantsMax` au niveau `vivantsNiveau`, en
+    // ligne droite ; chaque joueur de plus, `vivantsParJoueur` de plus — voir `vivantsMaxDe`. D'abord 120, fixe, quel que
+    // soit l'équipage)
+    continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMin: 40, vivantsMax: 120, vivantsNiveau: 100, vivantsParJoueur: 0.4, /** (PENDANT UN GRAND, MOINS DE MONDE — Keko, 30/11 : « quand un mini-boss spawn, on diminue le nombre de monstres à côté pour centrer l'attention sur lui, on ralentit le rythme de spawn ; et durant le boss, pareil — sinon, impossible avec l'écran saturé » : le rythme du flot ET son plafond, multipliés par `miniBoss` tant qu'un mini-boss vit, par `boss` tant que le boss vit ou naît — voir `calmeDesGrands`) */ pendantLesGrands: { miniBoss: 0.5, boss: 0.35 }, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
     eviteRoche: 24,
     /** LES TIREURS — cracheurs, lourds, mortiers — JAMAIS PLUS DE TANT À LA FOIS (Keko, 29/11 : ils restent à distance et s'accumulent ; au-delà, un petit naît à leur place). */
     tireursMax: 5,
@@ -3408,6 +3413,9 @@ function angleDeNaissance(c: ConfigVaisseau, m: Monde, k: number, v: Vaisseau = 
 // des trois façons proposées, « ils s'ajoutent » : chaque palier fait entrer ses sortes d'un coup, à leur part pleine
 // (`plein` = `niveau`), et les anciennes restent — 1 : les petits, le kamikaze, celui à pinces ; 10 : la Vigie, le Foreur ;
 // 20 : le Bastion, le Broyeur ; 30 : le Mortier, et le colosse)
+// (… UNE SEULE SORTE TOUS LES DIX NIVEAUX — Keko, 30/11 : « vers le niveau 20, un cap de difficulté trop important ; on
+// rajoute un seul type d'ennemi tous les 10 niveaux » : 1 : les petits, le kamikaze, celui à pinces ; 10 : la Vigie ; 20 :
+// le Foreur ; 30 : le Broyeur, et le premier mini-boss ; 40 : le Bastion ; 50 : le Rayonneur ; 60 : le Mortier)
 export function partDe(c: ConfigVaisseau, sorte: SorteDInsecte, niveau: number): number {
   const C = c.invasion[sorte]
   if (niveau < C.niveau) return 0
@@ -3638,14 +3646,28 @@ export function cadenceDeLaVague(c: ConfigVaisseau, vague: number): number {
   return Math.max(c.invasion.cadenceMin, (c.invasion.cadence * (c.invasion.vague - 1)) / Math.max(1, nombre - 1))
 }
 
+/** COMBIEN D'INSECTES EN VIE AU PLUS (voir `continu.vivantsMax`) : selon le niveau de la partie, et l'équipage. */
+export function vivantsMaxDe(c: ConfigVaisseau, m: Monde): number {
+  const fl = c.invasion.continu
+  const k = Math.max(0, Math.min(1, (m.invasion.niveau - 1) / Math.max(1, fl.vivantsNiveau - 1)))
+  const joueurs = m.equipage?.pilotes.length ?? 1
+  return Math.round((fl.vivantsMin + (fl.vivantsMax - fl.vivantsMin) * k) * (1 + fl.vivantsParJoueur * (joueurs - 1)) * calmeDesGrands(c, m))
+}
+/** LE FLOT S'APAISE PENDANT UN GRAND (voir `continu.pendantLesGrands`) : 1 sans grand ; moins pendant un mini-boss ; encore moins pendant le boss. */
+export function calmeDesGrands(c: ConfigVaisseau, m: Monde): number {
+  const G = c.invasion.continu.pendantLesGrands
+  if (m.serpent !== undefined || m.trouNoir !== undefined) return G.boss
+  if (m.ennemis.some((e) => e.sorte === 'colosse' || e.sorte === 'spectre')) return G.miniBoss
+  return 1
+}
 function menerLInvasion(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   const inv = m.invasion
   if (m.t < inv.prochainA) return
   // LE FLOT CONTINU (voir `continu`) : un insecte, puis le suivant au rythme du moment
   const fl = c.invasion.continu
   if (fl.actif) {
-    inv.prochainA = m.t + 1 / Math.min(fl.max, fl.debut + (fl.montee * m.t) / 60)
-    if (m.ennemis.filter((e) => e.asteroide === undefined).length < fl.vivantsMax) faireNaitreUnInsecte(c, m, ev)
+    inv.prochainA = m.t + 1 / (Math.min(fl.max, fl.debut + (fl.montee * m.t) / 60) * calmeDesGrands(c, m))
+    if (m.ennemis.filter((e) => e.asteroide === undefined).length < vivantsMaxDe(c, m)) faireNaitreUnInsecte(c, m, ev)
     return
   }
   if (inv.aNaitre === 0) {
@@ -4101,7 +4123,8 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     const vit = ch.vitesse * givreDesAttaques(m, e)
     const pas = vit * dt
     e.corps = { ...b, x: b.x + at.dx * pas, y: b.y + at.dy * pas, vx: at.dx * vit, vy: at.dy * vit, cap: Math.atan2(at.dy, at.dx) }
-    if (!at.touche && vise && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) + c.rayon) (at.touche = true), frapper(ch.degats)
+    // (… dans toute la largeur de son couloir — voir `charge.couloir`)
+    if (!at.touche && vise && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) * ch.couloir + c.rayon) (at.touche = true), frapper(ch.degats)
     // (LES ROCHES SUR SA COURSE ÉCLATENT)
     for (const o of [...m.ennemis]) if (o.asteroide !== undefined && Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) <= rayonDe(c, e) + o.asteroide.rayon) abattreLEnnemi(c, m, o, ev)
     const auBord = c.arene.active && Math.hypot(e.corps.x, e.corps.y) > c.arene.rayon - rayonDe(c, e)
@@ -4375,7 +4398,7 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
     } else if (en.sorte === 'defense') {
       if (en.pv <= 0) finir(false)
       else if (m.t >= en.fin) finir(true)
-      else if (m.t >= en.prochainA && m.ennemis.filter((e) => e.asteroide === undefined).length < c.invasion.continu.vivantsMax) {
+      else if (m.t >= en.prochainA && m.ennemis.filter((e) => e.asteroide === undefined).length < vivantsMaxDe(c, m)) {
         // (UN ASSAILLANT naît à `naissance` du relais, au hasard autour, et va droit sur lui)
         const D = P.defense
         en.prochainA = m.t + D.cadence
@@ -4693,7 +4716,7 @@ function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
   m.prochainColosseA ??= co.premier
   m.prochainColosseNiveau ??= co.apparait
   // (il compte dans le plafond des vivants du flot : au plafond, il attend une place ; pendant le boss de la partie, rien)
-  if (m.progression?.enCours?.sorte !== 'boss' && m.t >= m.prochainColosseA && m.invasion.niveau >= m.prochainColosseNiveau && m.ennemis.filter((e) => e.asteroide === undefined).length < c.invasion.continu.vivantsMax) {
+  if (m.progression?.enCours?.sorte !== 'boss' && m.t >= m.prochainColosseA && m.invasion.niveau >= m.prochainColosseNiveau && m.ennemis.filter((e) => e.asteroide === undefined).length < vivantsMaxDe(c, m)) {
     m.prochainColosseA = m.t + co.tous
     m.prochainColosseNiveau = m.invasion.niveau + co.tousNiveaux
     // (… À TOUR DE RÔLE, LE COLOSSE ET LE SPECTRE — voir `colosse.ordre`)
