@@ -485,13 +485,8 @@ export const MUTATIONS: Mutation[] = [
   // nom pour la carte de corrosion du laser »)
   variation('laser-corrosif', 'laser', 'Laser acide', 'Les tirs appliquent corrosion.', changerA('laser', (a) => ({ ...a, corrosif: { duree: 3, bonus: CORROSION_DU_VORTEX } }))),
   // LA MITRAILLEUSE
-  // (L'INTERCEPTION, À LA PLACE DES CANONS JUMELÉS — Keko, 30/11 : « les canons jumelés ne sont pas très intéressants » ; de
-  // quatre pistes, « j'aime beaucoup Interception » ; « on ne permet pas de verrouiller les projectiles ; si un projectile
-  // approche à une certaine distance, la mitraillette le prend automatiquement pour cible — ceux qui représentent un
-  // danger » ; « ça risque pas de rendre le vaisseau immunisé ? » : d'abord une par seconde au plus ; puis « on ne peut
-  // tirer sur les projectiles que quand ils font face au vaisseau, dans un angle de vue en face ; et on vire le cooldown » :
-  // DANS UN CÔNE DE ±40° DEVANT LE NEZ, sans recharge, une seule aile — voir `Arme.interception`)
-  variation('mitraille-interception', 'mitraille', 'Interception', 'Abat les projectiles ennemis menaçants qui arrivent de face.', changerA('mitraille', (a) => ({ ...a, interception: { rayon: 60, cone: (40 * Math.PI) / 180 } }))),
+  // (L'INTERCEPTION, ESSAYÉE À LA PLACE DES CANONS JUMELÉS PUIS MISE DE CÔTÉ — Keko, 30/11 : voir `VARIATIONS_EN_RESERVE` ;
+  // la place reste à prendre)
   // (LA REVUE DE LA MITRAILLEUSE — Keko, 26/11 : Canons jumelés et Perforantes validées ; « le drone, la tourelle, on le met
   // de côté pour l'instant », la Percussion aussi — « les balles transperçantes permettent déjà de faire l'équivalent de
   // dégâts sur des groupes » : dans `VARIATIONS_EN_RESERVE` ; la variation sur coup critique est à venir)
@@ -812,6 +807,16 @@ export const ARMES_EN_RESERVE: ArmeDeFaction[] = [
 export const VARIATIONS_EN_RESERVE: Mutation[] = [
   // LA MITRAILLEUSE (Keko, 26/11 : mises de côté ; elles ajoutaient une attaque à côté, ou recoupaient les Perforantes)
   // (… et les Canons jumelés, le 30/11 : « ça apporte pas grand-chose » — remplacés par l'Interception)
+  // (L'INTERCEPTION, À LA PLACE DES CANONS JUMELÉS — Keko, 30/11 : « les canons jumelés ne sont pas très intéressants » ; de
+  // quatre pistes, « j'aime beaucoup Interception » ; « on ne permet pas de verrouiller les projectiles ; si un projectile
+  // approche à une certaine distance, la mitraillette le prend automatiquement pour cible — ceux qui représentent un
+  // danger » ; « ça risque pas de rendre le vaisseau immunisé ? » : d'abord une par seconde au plus ; puis « on ne peut
+  // tirer sur les projectiles que quand ils font face au vaisseau, dans un angle de vue en face ; et on vire le cooldown » :
+  // DANS UN CÔNE DE ±40° DEVANT LE NEZ, sans recharge, une seule aile — voir `Arme.interception`)
+  variation('mitraille-interception', 'mitraille', 'Interception', 'Abat les projectiles ennemis menaçants qui arrivent de face.', changerA('mitraille', (a) => ({ ...a, interception: { rayon: 60, cone: (40 * Math.PI) / 180 } }))),
+  // (… MISE DE CÔTÉ LE JOUR MÊME — Keko, 30/11 : « c'est pas terrible ; soit elle casse le jeu, soit elle est beaucoup trop
+  // anecdotique ; en face du vaisseau, ça ne marche pas, car le vaisseau tourne sans arrêt ; et la lisibilité n'est pas claire
+  // pour le joueur. Dommage » — sa règle reste dans `jeu.ts`, `Arme.interception`)
   variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
   variation('mitraille-tourelle', 'mitraille', 'Tourelle', 'Une mitrailleuse arrose tout autour du vaisseau.', ajouterA('mitraille', (a) => [ajoutee(a, 9, { cadence: a.cadence * 0.9, degats: fois(a, 0.6), portee: a.portee * 0.9 })])),
   variation('mitraille-drones', 'mitraille', 'Drones', 'Deux drones en orbite mitraillent les ennemis proches.', ajouterA('mitraille', (a) => drones(a, { cadence: 0.3, degats: fois(a, 0.6), portee: 70 }))),
