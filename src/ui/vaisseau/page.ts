@@ -12412,6 +12412,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let arcsElectriques: { x0: number; y0: number; x1: number; y1: number; de: Ancre; vers: Ancre; t0: number; vie: number; g: number; fort: boolean; /** L'ARC QUI REVIENT SUR SA CIBLE (personne à portée, Keko, 30/11) : le rayon de l'insecte ; il part de son bord et y retombe, en boucle. */ boucle?: number }[] = []
   const ouEst = (a: Ancre): { x: number; y: number } | undefined => (a.sorte === 'vaisseau' ? (m.phase === 'vol' ? { x: v.x, y: v.y } : undefined) : a.sorte === 'drone' ? m.drones[a.k] : m.ennemis.find((e) => e.id === a.id)?.corps)
   let zapA = -10
+  /** LES EXPLOSIONS DE FOUDRE du Court-circuit de la bobine (voir `courtCircuit`) : leur centre, leur rayon, leur naissance. */
+  const explosionsDeFoudre: { x: number; y: number; r: number; t0: number; g: number }[] = []
   /** (le dernier « brrrt » de la Gatling — voir `gatling`) */
   let gatlingSonneA = -10
   /** (le dernier tir de la Gatling : ses bouches flambent — voir `dessinerLesCanonsQuiChauffent`) */
@@ -12531,6 +12533,33 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const C = COULEURS_VOLT
     const ecran = (x: number, y: number): [number, number] => [x - camera.x + W / 2, y - camera.y + centreY()]
     const image = Math.floor(t * 15)
+    // (LES EXPLOSIONS DE FOUDRE — voir `courtCircuit`)
+    for (let i = explosionsDeFoudre.length - 1; i >= 0; i--) {
+      const ex = explosionsDeFoudre[i]
+      const u = (t - ex.t0) / 0.45
+      if (u >= 1) {
+        explosionsDeFoudre.splice(i, 1)
+        continue
+      }
+      const k = u < 0.15 ? 1 : 1 - (u - 0.15) / 0.85
+      const [cx, cy] = ecran(ex.x, ex.y)
+      const Rn = new N.Rng((ex.g * 7919 + image * 31) | 0)
+      p.glow(cx, cy, ex.r * 1.3, C[4], 0.45 * k)
+      // (dix éclairs ramifiés, jusqu'à 1,3 fois la zone)
+      for (let q = 0; q < 10; q++) {
+        const a = (q / 10) * Math.PI * 2 + Rn.range(-0.25, 0.25)
+        const d = ex.r * Rn.range(0.8, 1.3) * Math.min(1, 0.4 + u * 4)
+        stroke(p, bowed(Rn, cx, cy, cx + Math.cos(a) * d, cy + Math.sin(a) * d, d * Rn.range(-0.2, 0.2), 0.3, 0.45), k, C, 0.75, { light: 0.5 })
+      }
+      // (la couronne d'arcs sur le bord)
+      for (let q = 0; q < 8; q++) {
+        if (Rn.next() < 0.3) continue
+        const a0 = Rn.range(0, Math.PI * 2)
+        const a1 = a0 + Rn.range(0.4, 0.9)
+        crackle(p, zigzag(Rn, cx + Math.cos(a0) * ex.r, cy + Math.sin(a0) * ex.r, cx + Math.cos(a1) * ex.r, cy + Math.sin(a1) * ex.r, 0.35, 0.2), 0.9 * k, C, 0.45)
+      }
+      if (u < 0.3) p.disc(cx, cy, ex.r * 0.25, () => N.WHITE, (d) => (1 - d) * (1 - u / 0.3))
+    }
     arcsElectriques = arcsElectriques.filter((a) => t - a.t0 < a.vie)
     for (const a of arcsElectriques) {
       const ici = ouEst(a.de)
@@ -13767,6 +13796,35 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const ph = (t * 1.2 + alea(si.balle + n, q, 3)) % 1
             const d = alea(si.balle + n, q, 4) * L
             p.dot(g.x0 + ((g.x1 - g.x0) / L) * d, g.y0 + ((g.y1 - g.y0) / L) * d - ph * 4, ph < 0.5 ? N.WHITE : JAUNE_DU_RAILGUN[4], 0.8 * k * (1 - ph))
+          }
+        }
+        continue
+      }
+      // (LA TRAÎNÉE DE LA BOBINE, DE L'EAU ÉLECTRIFIÉE — Keko, 30/11 : « une ligne toute petite avec une énorme lumière bleue,
+      // c'est moche ; plutôt plein de petites énergies crépitantes, comme l'électrocution sur les ennemis, mais sur toute une
+      // zone de sol, un peu moins épais, plus discret ; comme si la traînée laissait de l'eau électrifiée » : plus de voile ni
+      // d'éclair au milieu — sur toute sa largeur, de petits arcs crépitants semés au hasard, refrappés quinze fois par
+      // seconde, un sur trois allumé ; un très léger reflet violet au sol ; voir `Sillon.parSegment`)
+      if (si.parSegment === true && !glace) {
+        const C = COULEURS_VOLT
+        const demi = Math.max(6, si.largeur * 0.5)
+        for (const [n, g] of si.segments.entries()) {
+          if (n % 3 !== 0) continue
+          const k = fondu((m.t - (g.t ?? si.nee)) / si.duree)
+          if (k <= 0) continue
+          const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0) || 1
+          const nx = -(g.y1 - g.y0) / L
+          const ny = (g.x1 - g.x0) / L
+          if (n % 12 === 0) p.glow(g.x0, g.y0, demi * 0.9, C[3], 0.05 * k)
+          for (let q = 0; q < 2; q++) {
+            if (alea(si.balle * 31 + n, frappe * 7 + q, 11) > 0.33) continue
+            const Rn = new N.Rng((si.balle * 7919 + n * 131 + frappe * 31 + q) | 0)
+            const off = (alea(si.balle + n, frappe + q * 17, 12) * 2 - 1) * demi
+            const cx = g.x0 + nx * off
+            const cy = g.y0 + ny * off
+            const a0 = Rn.range(0, Math.PI * 2)
+            const l = Rn.range(3, 7)
+            crackle(p, zigzag(Rn, cx - Math.cos(a0) * l, cy - Math.sin(a0) * l, cx + Math.cos(a0) * l, cy + Math.sin(a0) * l, 0.4, 0.15), 0.75 * k, C, 0.3)
           }
         }
         continue
@@ -23091,19 +23149,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'courtCircuit': {
           // (« COURT-CIRCUIT » : la boule finit en décharge — un éclair blanc, un anneau bleu qui s'ouvre jusqu'au bord de sa
           // zone, des foudres qui en jaillissent, son claquement, une secousse — voir `Arme.sphere.court`)
-          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 10, c: TESLA })
-          ondesDeZone.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, s: Math.max(0.6, ev.rayon / RAYON_DU_MISSILE) })
-          for (let i = 0; i < 7; i++) {
-            const a = R.range(0, Math.PI * 2)
-            const d = ev.rayon * R.range(0.6, 1)
-            foudresTesla.push({ x0: ev.x, y0: ev.y, x1: ev.x + Math.cos(a) * d, y1: ev.y + Math.sin(a) * d, t0: t, g: Math.round(ev.x * 13 + i * 7) })
-          }
+          // (… UNE EXPLOSION DE FOUDRE — Keko, 30/11 : « un peu molle et pas très jolie ; un côté plus explosion de foudre » : un
+          // grand éclair blanc ; DIX ÉCLAIRS RAMIFIÉS qui jaillissent du centre et dépassent la zone, refrappés quinze fois par
+          // seconde ; UNE COURONNE D'ARCS qui crépite sur le bord ; un cœur blanc ; 0,45 s — voir `explosionsDeFoudre`)
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.6, c: [N.WHITE, N.WHITE, COULEURS_VOLT[6], COULEURS_VOLT[5], COULEURS_VOLT[4]] })
+          explosionsDeFoudre.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 13 + ev.y * 7) })
           for (let i = 0; i < 14; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 110), Math.sin(a) * R.range(40, 110), R.range(0.15, 0.35), R.next() < 0.5 ? N.WHITE : TESLA[3], 1, 2)
           }
           jouer('foudre', { dx: ev.x - v.x, dy: ev.y - v.y })
-          secousse = Math.max(secousse, 0.4)
+          jouer('arcElectrique', { dx: ev.x - v.x, dy: ev.y - v.y })
+          secousse = Math.max(secousse, 0.6)
           break
         }
         case 'designe':
