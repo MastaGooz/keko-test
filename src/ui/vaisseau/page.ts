@@ -22421,6 +22421,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.1, 0.25), i % 3 === 0 ? N.WHITE : MITRAILLE[2 + (i % 2)], 1, 1.5)
           }
           break
+        case 'rebondDeBalle':
+          // (UNE BALLE REBONDIT — voir `Arme.rebond` : une balle de Gatling, son trait tout de suite, comme au départ ; une balle
+          // ordinaire vole, elle se dessine seule ; un éclat à l'ennemi qu'elle quitte)
+          if (ev.trait) traitsDeGatling.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, t0: t, electrique: CONF.armes.some((a) => a.id === 'mitraille' && a.electrocution !== undefined), tracante: false })
+          for (let i = 0; i < 3; i++) etincelles.ajouter('etincelle', ev.x0, ev.y0, R.range(-40, 40), R.range(-40, 40), R.range(0.08, 0.16), i === 0 ? N.WHITE : MITRAILLE[2], 1, 1.5)
+          break
         case 'bombeEclate':
           // (LA BOMBE ÉCLATE — voir `invasion.mortier` : un éclair, un anneau rouge, des éclats, une petite secousse)
           jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })

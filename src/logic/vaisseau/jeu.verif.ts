@@ -3829,6 +3829,31 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`l'Interception, de face, sans recharge : abattus ${sans.abattus.length} (2 — les deux de face qui menacent ; ni celui de dos, ni celui de côté, ni celui qui passe à côté), le dernier à ${sans.fin.toFixed(2)} s (moins d'une demi-seconde) ; l'aile qui intercepte : ${sans.intercepteur} (0) ; une bombe de face d'abord : ${avec.premier === 9006}`, sans.abattus.length === 2 && sans.fin < 0.5 && sans.intercepteur === 0 && avec.premier === 9006)
 }
 
+// LE REBOND (Keko, 30/11 — voir `Arme.rebond`) : un coup critique ricoche sur l'ennemi le plus proche, ses dégâts entiers ;
+// critique à son tour, il ricoche encore — sur celui d'avant aussi —, huit fois au plus. Tout critique : deux ennemis à
+// 40 l'un de l'autre, la balle va et vient, huit rebonds ; un ennemi seul, aucun ; jamais critique, aucun.
+{
+  const essai = (critique: boolean, deux: boolean): { rebonds: number; perdus: number[] } => {
+    const arme = { id: 'mitraille', cadence: 99, degats: 10, portee: 150, vitesse: 300, vie: 1, dispersion: 0, guide: false, tousSens: true, infaillible: true, rebond: { portee: 80, max: 8 } } as Arme
+    const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, critiqueToujours: critique, armes: [arme], passifs: { ...VAISSEAU.passifs, critique: 0, critiqueFacteur: 1.5 }, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } }
+    const w = nouveauMonde(cfg, 7)
+    w.invasion.prochainA = 1e9
+    w.armesA = [0]
+    const ins = (id: number, x: number, y: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
+    w.ennemis.push(ins(9101, 60, 0), ...(deux ? [ins(9102, 60, 40)] : []))
+    let rebonds = 0
+    for (let i = 0; i < 60 * 1.5; i++) {
+      w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+      rebonds += avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements.filter((x) => x.type === 'rebondDeBalle').length
+    }
+    return { rebonds, perdus: w.ennemis.filter((e) => e.id >= 9101).map((e) => Math.round(1e6 - e.pv)) }
+  }
+  const chaine = essai(true, true)
+  const seul = essai(true, false)
+  const jamais = essai(false, true)
+  verifier(`le Rebond : tout critique, deux ennemis, ${chaine.rebonds} rebonds (8), perdus ${chaine.perdus.join(' / ')} (15 × 5 et 15 × 4 : chaque coup entier, critique) ; un ennemi seul, ${seul.rebonds} (0) ; jamais critique, ${jamais.rebonds} (0)`, chaine.rebonds === 8 && chaine.perdus[0] === 75 && chaine.perdus[1] === 60 && seul.rebonds === 0 && jamais.rebonds === 0)
+}
+
 // L'EMBALLEMENT (Keko, 26/11 — voir `Arme.emballement`) : à tirer sans s'arrêter, la cadence double en 4 s ; un arrêt de
 // plus de 0,5 s, et elle repart de la base
 {

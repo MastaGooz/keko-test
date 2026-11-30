@@ -283,7 +283,9 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       const z4 = z3.orbite?.laisse === undefined ? z3 : { ...z3, orbite: { ...z3.orbite, laisse: z3.orbite.laisse * (1 + k) } }
       // (… ET L'ARC D'ÉLECTROCUTION SAUTE PLUS LOIN — Keko, 30/11 : « s'assurer que la portée de l'arc électrique est bien
       // affectée par les cartes de portée » : elle ne l'était pas, il restait à 45 ; le saut de l'arme qui électrocute)
-      const z5 = z4.electrocution === undefined ? z4 : { ...z4, electrocution: { ...z4.electrocution, saut: z4.electrocution.saut * (1 + k) } }
+      const z5a = z4.electrocution === undefined ? z4 : { ...z4, electrocution: { ...z4.electrocution, saut: z4.electrocution.saut * (1 + k) } }
+      // (… ET LE REBOND DE LA MITRAILLEUSE VA PLUS LOIN, comme le Ricochet du laser)
+      const z5 = z5a.rebond === undefined ? z5a : { ...z5a, rebond: { ...z5a.rebond, portee: z5a.rebond.portee * (1 + k) } }
       return a.portee > 0 ? { ...z5, portee: a.portee * (1 + k), vie: a.vie * (1 + k) } : z5
     }
     case 'feu':
@@ -505,7 +507,9 @@ export const MUTATIONS: Mutation[] = [
   variation('mitraille-chargee', 'mitraille', 'Balles chargées', 'Les balles appliquent électrocution.', changerA('mitraille', (a) => ({ ...a, electrocution: { ...ELECTROCUTION_DU_VORTEX } }))),
   // (… TROIS AU PLUS — Keko, 26/11 : « limiter les transpercements des balles de mitraillette à 3 ennemis maximum ; quand il
   // y a d'énormes packs en late game, tu découpes absolument tout » — voir `Arme.traverse`)
-  variation('mitraille-perforante', 'mitraille', 'Perforantes', 'Les balles traversent jusqu’à trois ennemis.', changerA('mitraille', (a) => ({ ...V.perforant(a), traverse: 3 }))),
+  // (LES PERFORANTES, RETIRÉES — Keko, 30/11 : « on va virer la balle qui traverse, parce que c'est un peu le même avantage »
+  // que le Rebond : voir `VARIATIONS_EN_RESERVE` ; les Canons jumelés reprennent la place en attendant)
+  variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
   // (« RIPOSTE », SA VARIATION SUR COUP CRITIQUE — Keko, 26/11 : « à chaque fois que la mitraillette fait un coup critique sur
   // un ennemi, elle lance 3 autres projectiles très rapides sur le même ennemi, s'il a survécu » ; « les 3 nouveaux
   // projectiles ne déclenchent pas eux-mêmes des projectiles rapides » ; la moitié des dégâts chacune, 750 de vitesse — deux
@@ -522,7 +526,14 @@ export const MUTATIONS: Mutation[] = [
   // aile puis l'autre, trois fois plus forts — sur huit tirs, 6 + 2 × 3 = 12, ce que faisaient 7 + 5)
   variation('mitraille-tracante', 'mitraille', 'Traçante', 'Toutes les 8 balles, une grosse balle lumineuse à chaque aile, trois fois plus forte.', changerA('mitraille', (a) => ({ ...a, tracante: { tous: 8, facteur: 3 } }))),
   // (… NOMMÉE « ACHARNEMENT », plus « Riposte » — Keko, 30/11 : « ça laisse entendre qu'on riposte à des dégâts subis »)
-  variation('mitraille-riposte', 'mitraille', 'Acharnement', 'Un coup critique lance trois balles très rapides sur l’ennemi touché.', changerA('mitraille', (a) => ({ ...a, riposte: { nombre: 3, part: 0.5, vitesse: 750 } }))),
+  // (L'ACHARNEMENT, RETIRÉ — Keko, 30/11 : « avec les tirs rapides de la Gatling, on ne voit même pas qu'il y a trois mini-
+  // tirs » : voir `VARIATIONS_EN_RESERVE`)
+  // (LE REBOND, SA VARIATION SUR COUP CRITIQUE — Keko, 30/11 : « la balle ricoche sur un autre ennemi, infligeant 100 % de
+  // ses dégâts ; et si le ricochet est lui aussi un coup critique, il ricoche à nouveau, et peut ricocher sur l'ennemi
+  // d'origine » ; « quand c'est la Gatling qui ricoche, on recopie bien le trait » : sur 80 — « Zone / portée » l'allonge —,
+  // huit rebonds au plus d'affilée ; le nom, de moi — « Ricochet » est au laser, « Rebonds » aux roquettes : CARAMBOLAGE ;
+  // voir `Arme.rebond`)
+  variation('mitraille-rebond', 'mitraille', 'Carambolage', 'Un coup critique ricoche sur un autre ennemi ; s’il est encore critique, il ricoche à nouveau.', changerA('mitraille', (a) => ({ ...a, rebond: { portee: 80, max: 8 } }))),
   // LES MISSILES (revus le 26/11 : Salve, Dispersion, Lance-missiles et Satellites retirées — Keko : « pas fan »)
   // (THERMITE, SON SEUL ÉLÉMENT — Keko, 26/11 : « on va garder l'élément de feu uniquement » : Azote liquide retirée)
   variation('missile-incendiaire', 'minimissile', 'Thermite', 'Les missiles enflamment ce qu’ils touchent.', changerA('minimissile', V.incendiaire)),
@@ -811,8 +822,11 @@ export const ARMES_EN_RESERVE: ArmeDeFaction[] = [
 ]
 export const VARIATIONS_EN_RESERVE: Mutation[] = [
   // LA MITRAILLEUSE (Keko, 26/11 : mises de côté ; elles ajoutaient une attaque à côté, ou recoupaient les Perforantes)
-  // (… et les Canons jumelés, le 30/11 : « ça apporte pas grand-chose » — remplacés par la Gatling)
-  variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
+  // (… et les Canons jumelés, le 30/11 : « ça apporte pas grand-chose » — remplacés par la Gatling ; ils reviennent au pool
+  // le temps de remplacer les Perforantes)
+  // (… les Perforantes et l'Acharnement, le 30/11 — voir plus haut)
+  variation('mitraille-perforante', 'mitraille', 'Perforantes', 'Les balles traversent jusqu’à trois ennemis.', changerA('mitraille', (a) => ({ ...V.perforant(a), traverse: 3 }))),
+  variation('mitraille-riposte', 'mitraille', 'Acharnement', 'Un coup critique lance trois balles très rapides sur l’ennemi touché.', changerA('mitraille', (a) => ({ ...a, riposte: { nombre: 3, part: 0.5, vitesse: 750 } }))),
   // (L'INTERCEPTION, À LA PLACE DES CANONS JUMELÉS — Keko, 30/11 : « les canons jumelés ne sont pas très intéressants » ; de
   // quatre pistes, « j'aime beaucoup Interception » ; « on ne permet pas de verrouiller les projectiles ; si un projectile
   // approche à une certaine distance, la mitraillette le prend automatiquement pour cible — ceux qui représentent un
