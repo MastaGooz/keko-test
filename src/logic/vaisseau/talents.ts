@@ -485,7 +485,12 @@ export const MUTATIONS: Mutation[] = [
   // nom pour la carte de corrosion du laser »)
   variation('laser-corrosif', 'laser', 'Laser acide', 'Les tirs appliquent corrosion.', changerA('laser', (a) => ({ ...a, corrosif: { duree: 3, bonus: CORROSION_DU_VORTEX } }))),
   // LA MITRAILLEUSE
-  variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
+  // (L'INTERCEPTION, À LA PLACE DES CANONS JUMELÉS — Keko, 30/11 : « les canons jumelés ne sont pas très intéressants » ; de
+  // quatre pistes, « j'aime beaucoup Interception » ; « on ne permet pas de verrouiller les projectiles ; si un projectile
+  // approche à une certaine distance, la mitraillette le prend automatiquement pour cible — ceux qui représentent un
+  // danger » ; « ça risque pas de rendre le vaisseau immunisé ? » : UNE PAR SECONDE AU PLUS, quelle que soit la cadence —
+  // voir `Arme.interception`)
+  variation('mitraille-interception', 'mitraille', 'Interception', 'Une fois par seconde, abat un projectile ennemi menaçant à proximité.', changerA('mitraille', (a) => ({ ...a, interception: { rayon: 60, recharge: 1 } }))),
   // (LA REVUE DE LA MITRAILLEUSE — Keko, 26/11 : Canons jumelés et Perforantes validées ; « le drone, la tourelle, on le met
   // de côté pour l'instant », la Percussion aussi — « les balles transperçantes permettent déjà de faire l'équivalent de
   // dégâts sur des groupes » : dans `VARIATIONS_EN_RESERVE` ; la variation sur coup critique est à venir)
@@ -805,6 +810,8 @@ export const ARMES_EN_RESERVE: ArmeDeFaction[] = [
 ]
 export const VARIATIONS_EN_RESERVE: Mutation[] = [
   // LA MITRAILLEUSE (Keko, 26/11 : mises de côté ; elles ajoutaient une attaque à côté, ou recoupaient les Perforantes)
+  // (… et les Canons jumelés, le 30/11 : « ça apporte pas grand-chose » — remplacés par l'Interception)
+  variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
   variation('mitraille-tourelle', 'mitraille', 'Tourelle', 'Une mitrailleuse arrose tout autour du vaisseau.', ajouterA('mitraille', (a) => [ajoutee(a, 9, { cadence: a.cadence * 0.9, degats: fois(a, 0.6), portee: a.portee * 0.9 })])),
   variation('mitraille-drones', 'mitraille', 'Drones', 'Deux drones en orbite mitraillent les ennemis proches.', ajouterA('mitraille', (a) => drones(a, { cadence: 0.3, degats: fois(a, 0.6), portee: 70 }))),
   variation('mitraille-explosive', 'mitraille', 'Percussion', 'Chaque balle explose à l’impact.', changerA('mitraille', V.explosif)),

@@ -765,6 +765,19 @@ const RECETTES = {
       }
     },
   },
+  /**
+   * UN PROJECTILE ENNEMI ABATTU (l'Interception de la mitrailleuse — Keko, 30/11) : un « tink » de métal bref — des partiels
+   * inharmoniques, pas trop aigus —, un petit claquement dessous
+   */
+  interception: {
+    duree: 0.4, niveau: 0.2, salle: [0.25, 0.1], variantes: 3,
+    faire: (m, h) => {
+      const f = 1250 * (0.94 + 0.12 * h.next())
+      note(m, 0, 1, (h.next() - 0.5) * 0.4, { f, a: 0.001, d: 0.09, partiels: [[1, 1, 1], [2.32, 0.5, 0.7], [4.1, 0.25, 0.5]] })
+      souffle(m, h, 0, 0.5, 0, { f: 2200, q: 1.5, bande: true, a: 0.001, d: 0.012 })
+      note(m, 0, 0.35, 0, { f: 160, glisse: { vers: 80, en: 0.04 }, a: 0.001, d: 0.05, partiels: [[1, 1, 1]] })
+    },
+  },
   /** LA CHAÎNE D'ÉCLAIRS : un grand craquement, ses rebonds en cascade, un grondement d'électricité */
   chaine: {
     duree: 0.8, niveau: 0.3, salle: [0.35, 0.14], variantes: 3,

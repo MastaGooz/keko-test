@@ -10497,13 +10497,54 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * orange, la bouche jaune-blanc à fond —, une lueur à la bouche, et à fond un filet de chaleur qui s'en échappe. Leur place
    * se lit sur la bouche de l'arme (`Arme.bouche`, ses fûts à 5,4 et 7 de l'axe pour 6,2, longs de 5,6 — voir `formesDeLArme`).
    */
+  /** Le blanc bleuté de l'Interception prête, à la bouche des canons (voir `dessinerLesCanonsQuiChauffent`). */
+  const LUEUR_D_INTERCEPTION = N.hex('#bfe6ff')
+  /**
+   * LES BALLES D'INTERCEPTION EN VOL (voir `Arme.interception`) : de la bouche au point de rencontre, le temps qu'il faut ;
+   * une bombe en prend trois, serrées. Dessinées dans le monde, en tiret jaune comme les balles de la mitrailleuse.
+   */
+  const ballesDInterception: { x0: number; y0: number; x1: number; y1: number; t0: number; duree: number }[] = []
+  function dessinerLesInterceptions(p: Peintre): void {
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (let i = ballesDInterception.length - 1; i >= 0; i--) {
+      const b = ballesDInterception[i]
+      const u = (t - b.t0) / Math.max(0.01, b.duree)
+      if (u < 0) continue
+      if (u >= 1) {
+        ballesDInterception.splice(i, 1)
+        continue
+      }
+      const x = b.x0 + (b.x1 - b.x0) * u
+      const y = b.y0 + (b.y1 - b.y0) * u
+      const l = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) || 1
+      const ux = (b.x1 - b.x0) / l
+      const uy = (b.y1 - b.y0) / l
+      p.line(x - ux * 4, y - uy * 4, x, y, MITRAILLE[2])
+      p.px(Math.round(x), Math.round(y), MITRAILLE[3])
+      p.glow(x, y, 3, MITRAILLE[2], 0.4)
+    }
+    p.place(0, 0)
+  }
   function dessinerLesCanonsQuiChauffent(p: Peintre): void {
     if (m.phase !== 'vol') return
     const fx = Math.cos(v.cap)
     const fy = Math.sin(v.cap)
     const ecran = (x: number, y: number): [number, number] => [v.x + fx * x - fy * y - camera.x + W / 2, v.y + fy * x + fx * y - camera.y + centreY()]
     for (const a of CONF.armes) {
-      if (a.emballement === undefined || a.bouche === undefined) continue
+      if (a.bouche === undefined) continue
+      // (L'INTERCEPTION PRÊTE — Keko, 30/11 : « une petite lueur sur le canon quand l'interception est prête » : un halo blanc
+      // bleuté qui respire à la bouche ; il s'allume d'un éclat quand elle revient — voir `Arme.interception`)
+      if (a.interception !== undefined) {
+        const pretA = m.interceptions[a.id] ?? 0
+        if (m.t >= pretA) {
+          const k0 = Math.abs(a.bouche.y) / 6.2
+          const [gx, gy] = ecran(a.bouche.x + 0.6 * k0, a.bouche.y)
+          const revient = Math.max(0, 1 - (m.t - pretA) / 0.25)
+          p.glow(gx, gy, 4 + 3 * revient, LUEUR_D_INTERCEPTION, 0.45 + 0.15 * Math.sin(t * 6) + 0.4 * revient)
+          p.px(Math.round(gx), Math.round(gy), N.WHITE)
+        }
+      }
+      if (a.emballement === undefined) continue
       const u = emballementDe(a, m)
       if (u <= 0.05) continue
       const k = Math.abs(a.bouche.y) / 6.2
@@ -22266,6 +22307,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
           secouer(0.6)
           break
+        case 'interception':
+          // (UNE INTERCEPTION PART — voir `dessinerLesInterceptions` ; sur une bombe, trois balles serrées)
+          for (let k = 0; k < (ev.bombe ? 3 : 1); k++) ballesDInterception.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, t0: t + k * 0.035 - (ev.bombe ? 0.07 : 0), duree: ev.duree })
+          break
+        case 'projectileAbattu':
+          // (… ET LE PROJECTILE EST ABATTU : un éclat blanc-jaune, une gerbe d'étincelles, un « tink » de métal)
+          jouer('interception', { dx: ev.x - v.x, dy: ev.y - v.y })
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.bombe ? 9 : 5, c: [N.WHITE, N.WHITE, MITRAILLE[3], MITRAILLE[2], MITRAILLE[1]] })
+          for (let i = 0; i < (ev.bombe ? 12 : 7); i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vi = R.range(40, ev.bombe ? 120 : 90)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.1, 0.25), i % 3 === 0 ? N.WHITE : MITRAILLE[2 + (i % 2)], 1, 1.5)
+          }
+          break
         case 'bombeEclate':
           // (LA BOMBE ÉCLATE — voir `invasion.mortier` : un éclair, un anneau rouge, des éclats, une petite secousse)
           jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
@@ -23685,6 +23740,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if ((m.phase === 'vol' && t - arriveA >= ARRIVE_A) || (m.phase === 'extrait' && t - perduA < TELEPORTE_A)) dessinerLeVaisseau(p)
     dessinerLesEchardes(p)
     dessinerLesTirs(p)
+    dessinerLesInterceptions(p)
     dessinerLesScies(p)
     dessinerLesTornades(p)
     dessinerLePlasma(p)

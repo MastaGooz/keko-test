@@ -1075,6 +1075,14 @@ export type Arme = {
    */
   tracante?: { tous: number; facteur: number }
   /**
+   * L'INTERCEPTION (la mitrailleuse — Keko, 30/11, voir `MUTATIONS`) : prête (`recharge` s après la dernière, quelle que soit
+   * la cadence — « ça risque pas de rendre le vaisseau immunisé aux projectiles ? »), l'aile qui tire abat à la place de sa
+   * balle le projectile ennemi le plus menaçant à `rayon` du vaisseau (voir `menaceAIntercepter`) ; l'autre aile garde sa
+   * cible. Les projectiles ne se verrouillent jamais. Le projectile tombe quand la balle l'atteint (`Tir.intercepteA`) ; une
+   * bombe de mortier, sans éclater. L'état : `Monde.interceptions`.
+   */
+  interception?: { rayon: number; recharge: number }
+  /**
    * UN TIR QUI TRAVERSE NE TOUCHE QUE `traverse` INSECTES (les Perforantes de la mitrailleuse — Keko, 26/11 : « limiter les
    * transpercements à 3 ennemis maximum ; quand il y a d'énormes packs en late game, tu découpes absolument tout ») : le
    * dernier l'arrête. Sans lui, il traverse tout (voir `Arme.perforant`).
@@ -1958,7 +1966,7 @@ export type Pepite = { id: number; x: number; y: number; vx: number; vy: number;
 export type Choc = { x: number; y: number; force: number; asteroide: number; /** Le vaisseau a TRAVERSÉ la roche, trop légère pour lui : la part de sa vitesse qu'il y a laissée (roche ÷ vaisseau). */ perce?: number }
 /** Un trait tiré par l'ennemi. */
 /** (un trait du rival armé porte les dégâts de son arme, son nom, et s'il est guidé — absents : le trait d'avant, un point) */
-export type Tir = { id: number; x: number; y: number; vx: number; vy: number; vie: number; degats?: number; guide?: boolean; arme?: string; /** Une bombe de mortier : son rayon. */ gros?: number; /** … et son éclatement : arrivée à `pres` du vaisseau, `n` éclats (voir `invasion.mortier`). */ eclat?: { pres: number; n: number; vitesse: number; vie: number; degats: number } }
+export type Tir = { id: number; x: number; y: number; vx: number; vy: number; vie: number; degats?: number; guide?: boolean; arme?: string; /** Intercepté (voir `Arme.interception`) : il tombe à cet instant, quand la balle l'atteint. */ intercepteA?: number; /** Une bombe de mortier : son rayon. */ gros?: number; /** … et son éclatement : arrivée à `pres` du vaisseau, `n` éclats (voir `invasion.mortier`). */ eclat?: { pres: number; n: number; vitesse: number; vie: number; degats: number } }
 /** Un obus du joueur : un trait qui porte des dégâts, de l'arme qui l'a tiré ; guidé, il tourne vers le rival. */
 export type Obus = Tir & { degats: number; guide: boolean; arme: string; /** Ses ricochets qui restent (voir `Arme.ricochet`), ceux qu'il a déjà touchés (il ne les retouche pas en repartant). */ rebonds?: { n: number; portee: number; part: number }; deja?: number[]; /** Ses dégâts sans le coup critique : un rebond retire le sien (voir `Arme.ricochet`). */ brut?: number; /** Ce qu'il enflamme (voir `Arme.incendiaire`). */ brule?: { duree: number; dps: number }; /** Les éclats de son explosion (voir `Arme.fragments`). */ fragments?: { nombre: number; degats: number; vitesse: number; vie: number }; /** L'insecte auquel il est accroché (voir `Arme.infaillible`). */ verrou?: number; /** Un coup critique (le passif du labo) : ses dégâts sont déjà multipliés. */ critique?: boolean; /** Il explose (voir `Arme.zone`) ; son cœur frappe plus fort (voir `Arme.epicentre`). */ zone?: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }; /** Il gèle ce qu'il touche (voir `Arme.gel`). */ gel?: { duree: number; ralenti: number }; /** Il ronge ce qu'il touche (voir `Arme.corrosif`). */ ronge?: { duree: number; bonus: number }; /** Il électrocute ce qu'il touche (voir `Arme.electrocution`). */ electrocution?: { duree: number; chance: number; degats: number; saut: number }; /** Il détone sur un coup critique (voir `Arme.detonation`). */ detonation?: { rayon: number; part: number }; /** Sa SURCHAUFFE, de 0 à 1 (voir `Arme.surchauffe`) : il grossit et blanchit avec elle. */ chauffe?: number; /** Critique, il exécute (voir `Arme.execute`). */ execute?: boolean; /** Il laisse un sillon (voir `Arme.sillon`) : sa durée, ce qu'il fait par seconde, sa largeur, son gel. */ sillon?: { duree: number; dps: number; largeur: number; gel?: { duree: number; ralenti: number }; electrocution?: { duree: number; chance: number; degats: number; saut: number } }; /** Il traverse (voir `Arme.salve`) : les insectes déjà touchés. */ perce?: number[]; /** Une balle de railgun (voir `Arme.balle`) : la part de ses dégâts qu'elle garde à chaque insecte traversé, son calibre. */ balle?: { part: number; calibre: number }; /** Il se brise au premier insecte touché en petits fragments, en cône derrière lui (voir `Arme.salve`). */ eclatement?: { nombre: number; cone: number; vitesse: number; vie: number; degats: number }; /** Un missile d'essaim (voir `Arme.essaim`) : sa cible, sa naissance, sa vitesse de départ, et comment il fonce. */ traque?: { cible: number; nee: number; v0: number; acces: number; pointe: number; braquage: number; chaos: number; pas: number; calme: number; reprise: number; /** Son plus petit rayon de virage (voir `traquer`) ; sans lui, il braque sur place. */ virage?: number; /** L'instant où il a repris une autre cible (la sienne morte) : son chaos repart de là. */ depuis?: number }; /** Une boule de napalm, lancée en cloche (voir `Arme.napalm`) : sa durée de vol au départ ; elle ne touche rien en vol. */ napalm?: { rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }; vie0?: number; /** Un obus tiré en cloche (voir `Arme.cloche`) : il ne touche rien en vol, il explose en retombant. */ cloche?: boolean; /** Une grenade à retardement (voir `Arme.minuterie`) : son frein par seconde ; elle ne touche rien, elle explose au bout de sa vie. */ minuterie?: number; /** Il lâche des mini-obus au sommet de sa cloche (voir `Arme.grappe`). */ grappe?: { nombre: number; part: number; zone: number; ecart: number }; /** Ses critiques d'explosion en déclenchent de petites (voir `Arme.replique`). */ replique?: { rayon: number; part: number }; /** Sa taille à l'écran (un mini-obus de la grappe : 0,6). */ taille?: number; /** Son élément gagne toute sa zone quand il éclate, même au contact (l'obusier et ses drones — voir `elementsDansLaZone`). */ embrase?: boolean; /** Son explosion libère une onde de choc (voir `Arme.onde`). */ onde?: { portee: number; part: number; duree: number }; /** Une grenade téléguidée (voir `Arme.teleguidage`) : sa vitesse de chasse. */ teleguidage?: { vitesse: number }; /** Ses critiques d'explosion étourdissent (voir `Arme.etourdissement`). */ etourdissement?: { duree: number }; /** Il explose en chapelet (voir `Arme.chapelet`) ; `cap`, le sens de la ligne, posé à la première explosion. */ chapelet?: { nombre: number; delai: number; ecart: number; taille: number; part: number; cap?: number }; /** Ses critiques désignent (voir `Arme.designation`). */ designation?: { duree: number; bonus: number }; /** Ses critiques ripostent (voir `Arme.riposte`). */ riposte?: { nombre: number; part: number; vitesse: number }; /** Son explosion souffle un cône devant elle (voir `Arme.souffle`). */ souffle?: { allonge: number; ouverture: number; part: number }; /** Ses impacts critiques collent une mine (voir `Arme.ventouse`). */ ventouse?: { delai: number; rayon: number; part: number }; /** UN MISSILE DE SILO (voir `Arme.silo`) : sa cible, la durée de sa montée, et là où il retombera (la cible, tant qu'elle vit). */ silo?: { cible: number; montee: number; tx: number; ty: number }; /** UNE MINE COLLÉE (voir `Arme.ventouse`) : l'insecte qu'elle suit, et sa place sur lui. */ collee?: { cible: number; dx: number; dy: number }; /** Une traçante (voir `Arme.tracante`) : elle se dessine en grosse balle lumineuse. */ tracante?: boolean; /** Combien d'insectes il touche au plus en traversant (voir `Arme.traverse`). */ traverse?: number; /** Une explosion suivante d'un chapelet (voir `Arme.chapelet`) : elle attend là où elle éclatera, rien ne se dessine. */ echo?: boolean; /** Un petit missile de l'escorte (voir `Arme.missiles`) : il se dessine en missile. */ missile?: boolean }
 /** Une bombe en vol (la capacité active d'essai). */
@@ -2165,6 +2173,8 @@ export type Monde = {
   salveDesAiles: number
   /** LE TIR CONTINU DE CHAQUE ARME QUI S'EMBALLE (voir `Arme.emballement`), par identifiant d'arme — ses ailes le partagent : depuis quand il dure, son dernier tir. */
   emballements: Record<string, { depuis: number; dernier: number }>
+  /** L'INTERCEPTION de chaque arme qui l'a (voir `Arme.interception`) : l'instant où elle sera prête. */
+  interceptions: Record<string, number>
   /** LES TIRS DE CHAQUE ARME QUI TIRE DES TRAÇANTES depuis la dernière (voir `Arme.tracante`), par identifiant d'arme — ses ailes les partagent. */
   tracantes: Record<string, number>
   /** LES ROCHES MASQUÉES AU CHOIX DES CIBLES le temps que les armes tirent (voir `rochesMasquees`) : leurs identifiants ; absent hors de ce temps. */
@@ -2438,6 +2448,10 @@ export type Evenement =
   | { type: 'cracheurCrache'; id: number; x: number; y: number }
   /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
   | { type: 'bombeEclate'; x: number; y: number }
+  /** UNE INTERCEPTION PART (voir `Arme.interception`) : de la bouche au point de rencontre, en `duree` s ; une bombe de mortier ou non. */
+  | { type: 'interception'; x0: number; y0: number; x1: number; y1: number; duree: number; bombe: boolean }
+  /** … ET LE PROJECTILE EST ABATTU, là. */
+  | { type: 'projectileAbattu'; x: number; y: number; bombe: boolean }
   /** Un événement de la partie commence, réussit ou échoue (voir `invasion.progression`). */
   | { type: 'evenementCommence'; sorte: SorteDEvenement | 'boss'; rang: number; x: number; y: number }
   | { type: 'evenementReussi'; sorte: SorteDEvenement | 'boss'; rang: number; x: number; y: number }
@@ -2562,7 +2576,7 @@ export function nouveauVaisseau(): Vaisseau {
 }
 
 export function nouveauMonde(c: ConfigVaisseau = VAISSEAU, graine = 1): Monde {
-  return { t: 0, phase: 'vol', vaisseau: nouveauVaisseau(), coque: c.coque, coqueMax: c.coque, tableau: tableauVide(), bouclier: c.bouclier.points, plaques: Array.from({ length: c.plaques }, () => true), intouchableJusque: -1, corruption: 0, dephaseJusque: -100, plaqueCasseeA: 0, renaitJusque: -100, rochesPrises: [], toucheA: -100, forage: null, forages: [], ennemis: [], prochainEnnemiA: c.ennemi.apparait, prochaineDeriveA: c.derive.premier, invasion: { vague: 0, aNaitre: 0, prochainA: c.invasion.premiere, passes: 0, abattus: 0, xp: 0, niveau: 1, retourA: 0, vie: c.invasion.viePortail, vies: c.invasion.vies, miniBoss: 0, boss: 0, finie: false, cadrans: [], nes: 0 }, tirs: [], obus: [], armesA: [], creuse: new Map(), fore: new Map(), detruits: new Set(), pepites: [], minerai: 0, banque: 0, cargaison: cargaisonVide(), refuses: { fer: false, or: false, cristal: false }, tresor: cargaisonVide(), extraction: 0, sorti: false, boostA: -1000, bombes: [], charges: c.bombe.charges, prochainId: 1, graine: graine >>> 0 || 1, verrou: null, crache: false, drones: [], tourelles: [], flaques: [], balayage: null, canal: null, harpons: [], rafales: [], rafaleDesAiles: 0, salveDesAiles: -1e9, emballements: {}, tracantes: {}, faisceaux: [], sillons: [], ondes: [], balisesLaser: [], scies: [], balises: [], givres: [], tornades: [], novas: [], echardes: [], spheres: [], puits: [], meteores: [], tentacules: [], fouets: [], boutures: [], eclosions: [], nueesFilles: [], deploiement: 0, nuees: [], rejetons: [], larvesMortes: [], flaquesAcides: [], mines: [], fleaux: [], parasites: [], vrilles: [], liens: [], oeufs: [], brochettes: [], miniVers: [], hypercubes: [], des: [], coupes: [], rayonVu: null }
+  return { t: 0, phase: 'vol', vaisseau: nouveauVaisseau(), coque: c.coque, coqueMax: c.coque, tableau: tableauVide(), bouclier: c.bouclier.points, plaques: Array.from({ length: c.plaques }, () => true), intouchableJusque: -1, corruption: 0, dephaseJusque: -100, plaqueCasseeA: 0, renaitJusque: -100, rochesPrises: [], toucheA: -100, forage: null, forages: [], ennemis: [], prochainEnnemiA: c.ennemi.apparait, prochaineDeriveA: c.derive.premier, invasion: { vague: 0, aNaitre: 0, prochainA: c.invasion.premiere, passes: 0, abattus: 0, xp: 0, niveau: 1, retourA: 0, vie: c.invasion.viePortail, vies: c.invasion.vies, miniBoss: 0, boss: 0, finie: false, cadrans: [], nes: 0 }, tirs: [], obus: [], armesA: [], creuse: new Map(), fore: new Map(), detruits: new Set(), pepites: [], minerai: 0, banque: 0, cargaison: cargaisonVide(), refuses: { fer: false, or: false, cristal: false }, tresor: cargaisonVide(), extraction: 0, sorti: false, boostA: -1000, bombes: [], charges: c.bombe.charges, prochainId: 1, graine: graine >>> 0 || 1, verrou: null, crache: false, drones: [], tourelles: [], flaques: [], balayage: null, canal: null, harpons: [], rafales: [], rafaleDesAiles: 0, salveDesAiles: -1e9, emballements: {}, interceptions: {}, tracantes: {}, faisceaux: [], sillons: [], ondes: [], balisesLaser: [], scies: [], balises: [], givres: [], tornades: [], novas: [], echardes: [], spheres: [], puits: [], meteores: [], tentacules: [], fouets: [], boutures: [], eclosions: [], nueesFilles: [], deploiement: 0, nuees: [], rejetons: [], larvesMortes: [], flaquesAcides: [], mines: [], fleaux: [], parasites: [], vrilles: [], liens: [], oeufs: [], brochettes: [], miniVers: [], hypercubes: [], des: [], coupes: [], rayonVu: null }
 }
 
 /** Un hachage entier déterministe (celui de pixelfx), et un réel dans [0, 1) qui en sort. */
@@ -6587,6 +6601,38 @@ function propagerLElectrocution(c: ConfigVaisseau, m: Monde, ev: Evenement[]): v
   }
 }
 
+/**
+ * LE PROJECTILE ENNEMI LE PLUS MENAÇANT, à `rayon` du vaisseau (voir `Arme.interception`) — Keko, 30/11 : « ceux qui
+ * représentent particulièrement un danger » : seulement s'il VA TOUCHER (sa trajectoire, prolongée par rapport au vaisseau,
+ * passe sur la coque — ou, une bombe de mortier, assez près pour qu'elle éclate) ; LES BOMBES D'ABORD (abattue avant, toute
+ * sa gerbe d'éclats évitée), puis celui qui arrive le plus tôt, puis le plus fort. Un projectile déjà intercepté, non.
+ */
+export function menaceAIntercepter(c: ConfigVaisseau, m: Monde, rayon: number): Tir | null {
+  const v = m.vaisseau
+  let meilleur: Tir | null = null
+  let rang: [number, number, number] = [9, Infinity, 0]
+  for (const tr of m.tirs) {
+    if (tr.intercepteA !== undefined) continue
+    const rx = tr.x - v.x
+    const ry = tr.y - v.y
+    if (Math.hypot(rx, ry) > rayon) continue
+    const wx = tr.vx - v.vx
+    const wy = tr.vy - v.vy
+    const w2 = wx * wx + wy * wy
+    if (w2 < 1e-6) continue
+    const ts = -(rx * wx + ry * wy) / w2
+    if (ts <= 0 || ts > tr.vie + 0.05) continue
+    const marge = tr.eclat !== undefined ? tr.eclat.pres + 6 : c.rayon + (tr.gros ?? 1) + 4
+    if (Math.hypot(rx + wx * ts, ry + wy * ts) > marge) continue
+    const r: [number, number, number] = [tr.eclat !== undefined ? 0 : 1, ts, -(tr.degats ?? 0)]
+    if (r[0] < rang[0] || (r[0] === rang[0] && (r[1] < rang[1] - 1e-6 || (Math.abs(r[1] - rang[1]) <= 1e-6 && r[2] < rang[2])))) {
+      meilleur = tr
+      rang = r
+    }
+  }
+  return meilleur
+}
+
 /** Un point dans un cône (sa pointe, son cap, son demi-angle, sa longueur), un insecte compté avec son rayon. */
 function dansLeCone(x: number, y: number, px: number, py: number, cap: number, cone: number, longueur: number, rayon: number): boolean {
   const dx = x - px
@@ -9412,6 +9458,11 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         const loin = arme.portee * arme.sansCible.portee
         cible = { id: -1, corps: { ...v, x: bx + Math.cos(v.cap) * loin, y: by + Math.sin(v.cap) * loin, vx: 0, vy: 0 } } as Ennemi
       }
+      // (PERSONNE EN VUE, MAIS UN PROJECTILE MENACE : l'Interception tire quand même — voir `Arme.interception`)
+      if (cible === null && arme.interception !== undefined && m.phase === 'vol' && m.t >= (m.interceptions[arme.id] ?? 0)) {
+        const menace = menaceAIntercepter(c, m, arme.interception.rayon)
+        if (menace !== null) cible = { id: -1, corps: { ...v, x: menace.x, y: menace.y, vx: menace.vx, vy: menace.vy } } as Ennemi
+      }
       if (cible === null) return
       if (cible.id >= 0) cibleDuTir = cible
       const temps = arme.minuterie !== undefined ? arme.minuterie.duree : (arme.cloche?.vol ?? 0) + Math.hypot(cible.corps.x - bx, cible.corps.y - by) / arme.vitesse
@@ -9484,6 +9535,21 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         c.armes.forEach((b, j) => {
           if (j !== i && b.ajoutee !== true) m.armesA[j] = Math.max(m.armesA[j] ?? 0, m.t + cadence / ailes)
         })
+      }
+    }
+    // (L'INTERCEPTION, PRÊTE, ABAT UN PROJECTILE QUI MENACE à la place de cette balle — voir `Arme.interception` : visé là où
+    // la balle le rencontrera)
+    const ic = arme.interception
+    if (ic !== undefined && m.phase === 'vol' && m.t >= (m.interceptions[arme.id] ?? 0)) {
+      const menace = menaceAIntercepter(c, m, ic.rayon)
+      if (menace !== null) {
+        m.interceptions[arme.id] = m.t + ic.recharge
+        let tt = Math.hypot(menace.x - bx, menace.y - by) / Math.max(1, arme.vitesse)
+        for (let k = 0; k < 2; k++) tt = Math.hypot(menace.x + menace.vx * tt - bx, menace.y + menace.vy * tt - by) / Math.max(1, arme.vitesse)
+        menace.intercepteA = m.t + tt
+        ev.push({ type: 'obus', x: bx, y: by, arme: arme.id })
+        ev.push({ type: 'interception', x0: bx, y0: by, x1: menace.x + menace.vx * tt, y1: menace.y + menace.vy * tt, duree: tt, bombe: menace.eclat !== undefined })
+        return
       }
     }
     // (UN LASER CONCENTRÉ : pas d'obus, un rayon accroché à la cible — voir `Arme.concentre`)
@@ -9928,6 +9994,12 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // les traits : ils volent, s'éteignent, s'écrasent sur une roche, touchent le joueur
   for (let i = m.tirs.length - 1; i >= 0; i--) {
     const tr = m.tirs[i]
+    // (INTERCEPTÉ : la balle l'atteint, il tombe — une bombe, sans éclater ; voir `Arme.interception`)
+    if (tr.intercepteA !== undefined && m.t >= tr.intercepteA) {
+      ev.push({ type: 'projectileAbattu', x: tr.x, y: tr.y, bombe: tr.eclat !== undefined })
+      m.tirs.splice(i, 1)
+      continue
+    }
     tr.vie -= dt
     if (tr.guide && m.phase === 'vol') {
       // (un missile du rival tourne vers le joueur)
@@ -10103,7 +10175,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'interceptions', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */
