@@ -10651,7 +10651,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** L'USURE (le Léviathan) : la part de la coque en plaques de rouille plus sombres, et ses piqûres (voir `peindreUneCoque`). */ usure?: number; /** DES RIVETS sur la coque, en miroir (voir `peindreUneCoque`). */ rivets?: [number, number][]; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (LES TIREURS DE LA TRAME — Keko, 28/11 : « propose-moi quelque chose pour ceux qui tirent ; les mêmes tons, les mêmes
     // couleurs » ; la règle déjà posée : « centrés sur une sphère qui devient rouge quand ils tirent ». LA VIGIE, le cracheur :
@@ -10662,7 +10662,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     cracheurLourd: { vue: 1.45, coque: [[2.6, 0], [2.2, 1.6], [0.6, 3], [-1.6, 3.2], [-3.4, 2], [-4, 0]], pli: -99, aretes: 0.95, joints: [-1.4, -2.6], yeux: [], queues: [[-0.8, 6, 0.8], [0.8, 6, 0.8]], arme: 'triple', nez: 1.2, sphere: [-0.4, 1.35], bouches: [[3.9, -1.8], [4.4, 0], [3.9, 1.8]] },
     // (LE LÉVIATHAN, LE BOSS — Keko, 29/11, voir `invasion.serpent` : chaque ANNEAU, une vertèbre d'acier hexagonale à trois
     // faces, sa sphère au cœur, un capteur de chaque côté ; ils se chevauchent, un corps continu ; la tête : `TETE_DU_SERPENT`)
-    serpent: { vue: 1.67, coque: [[2.6, 0], [2.1, 2.2], [0.7, 3], [-0.7, 3], [-2.1, 2.2], [-2.6, 0]], pli: -99, aretes: 0.8, joints: [0], yeux: [[0, 2.5]], queues: [], arme: 'aucune', nez: 0, sphere: [0, 1.05] },
+    // (… HABILLÉ — Keko, 30/11 : « sa texture et sa forme manquent encore un peu de travail et de détails ; des choses fixes,
+    // pas modifiées une fois peintes » : sur chaque flanc UNE ÉPINE d'acier rabattue vers l'arrière, l'apophyse d'une vertèbre
+    // — elle casse le chapelet de perles ; DES RIVETS sur les versants ; L'USURE, des plaques de rouille et des piqûres. Tout
+    // est dans l'image gardée : rien de plus à chaque image)
+    serpent: { vue: 1.67, coque: [[2.6, 0], [2.1, 2.2], [0.7, 3], [0.2, 3.1], [-1.8, 4.8], [-0.7, 3], [-2.1, 2.2], [-2.6, 0]], pli: -99, aretes: 0.8, joints: [0], yeux: [[0, 2.5]], queues: [], arme: 'aucune', nez: 0, sphere: [0, 1.05], usure: 0.3, rivets: [[1.5, 1.7], [-1.5, 1.7]] },
     // (LE SPECTRE, LE SECOND MINI-BOSS — Keko, 29/11, voir `invasion.spectre` : un grand drone de tireur, l'acier violet,
     // une coque large en croissant ouvert vers l'avant, ses deux cornes, une grosse sphère au cœur, et l'émetteur en pince
     // du rayonneur au creux du croissant ; cinq capteurs)
@@ -10720,7 +10724,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'scies', nez: 3 },
   }
   /** LA TÊTE DU LÉVIATHAN (voir `TRAQUEURS.serpent`) : une tête anguleuse et longue, ses mâchoires d'acier, sa sphère, deux capteurs par côté. */
-  const TETE_DU_SERPENT: FormeDeTraqueur = { vue: 1.5, coque: [[5.4, 0], [4.2, 1.3], [2.8, 2.5], [0.6, 3.3], [-1.8, 3], [-3.2, 1.8], [-3.6, 0]], pli: 1.4, aretes: 1.1, joints: [0.4, -1.6], yeux: [[3.4, 1.6], [2, 2.5]], queues: [], arme: 'mandibules', nez: 4.4, sphere: [-0.7, 1.3] }
+  // (… ET DEUX CORNES rabattues sur la nuque, la même usure, des rivets — Keko, 30/11, voir `TRAQUEURS.serpent`)
+  const TETE_DU_SERPENT: FormeDeTraqueur = { vue: 1.5, coque: [[5.4, 0], [4.2, 1.3], [2.8, 2.5], [0.6, 3.3], [-1.2, 3.2], [-4.6, 4.6], [-2.4, 2.6], [-3.2, 1.8], [-3.6, 0]], pli: 1.4, aretes: 1.1, joints: [0.4, -1.6], yeux: [[3.4, 1.6], [2, 2.5]], queues: [], arme: 'mandibules', nez: 4.4, sphere: [-0.7, 1.3], usure: 0.3, rivets: [[1.4, 2], [-1.6, 2.1]] }
+  /** Un hasard fixe par case (l'usure d'une coque : la même à chaque peinture). */
+  const hacheDeCoque = (i: number, j: number): number => {
+    let n = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ 0x5bd1e995
+    n = Math.imul(n ^ (n >>> 13), 1274126177)
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296
+  }
+  /** Un bruit doux (0 à 1) sur la coque, une case par unité, lissé entre ses coins. */
+  const bruitDeCoque = (u: number, w: number): number => {
+    const i = Math.floor(u)
+    const j = Math.floor(w)
+    const fu = u - i
+    const fw = w - j
+    const su = fu * fu * (3 - 2 * fu)
+    const sw = fw * fw * (3 - 2 * fw)
+    const a = hacheDeCoque(i, j) + (hacheDeCoque(i + 1, j) - hacheDeCoque(i, j)) * su
+    const b = hacheDeCoque(i, j + 1) + (hacheDeCoque(i + 1, j + 1) - hacheDeCoque(i, j + 1)) * su
+    return a + (b - a) * sw
+  }
   /** Le segment du Léviathan qu'on dessine (sa taille, son rang), posé avant de le dessiner ; `null` sinon. */
   let segmentDuDessin: { rang: number; taille: number } | null = null
   /** L'identité de l'ennemi qu'on dessine (le Léviathan : le rang de son tir). */
@@ -10915,16 +10938,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const L = LUMIERE_DU_VOL
     const ln = Math.hypot(L.x, L.y, L.z)
     const pts = coqueDe(f)
+    // (… SUR UNE MOITIÉ — Keko, 30/11, le Léviathan habillé : MESURÉ, ses épines grandissaient l'image et chaque pixel testait
+    // les quatorze bords ; la coque est symétrique — ses bouts sur l'axe —, alors on teste |w| contre la moitié : deux fois
+    // moins de bords)
+    const sym = f.coque[0][1] === 0 && f.coque[f.coque.length - 1][1] === 0
+    const dedans = (u: number, w: number): boolean => (sym ? dansLePolygone(f.coque, u, Math.abs(w)) : dansLePolygone(pts, u, w))
+    const chaine = sym ? f.coque : pts
     const large = Math.max(...f.coque.map(([, w]) => w))
     const R = (Math.max(...pts.map(([u, w]) => Math.hypot(u, w))) + 1) * S
     const rmax2 = (R / S) ** 2
     const biseau = Math.max(0.55, 1.6 / S)
+    // (l'acier usé : chaque ton un cran plus sombre ; la lumière, dans les unités de la coque, pour l'ombre des rivets)
+    const usee = metalDuDessin.map((_, i) => metalDuDessin[Math.max(1, i - 1)])
+    const ll = Math.hypot(L.x, L.y) || 1
+    const lu = (L.x * ca + L.y * sa) / ll
+    const lw = (-L.x * sa + L.y * ca) / ll
     // (le bord le plus proche : sa distance et sa normale vers le dehors)
-    const bord = (u: number, w: number): { d: number; nu: number; nw: number } => {
+    const bord = (u: number, w0: number): { d: number; nu: number; nw: number } => {
       let best = { d: Infinity, nu: 0, nw: 0 }
-      for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
-        const [u1, w1] = pts[b]
-        const [u2, w2] = pts[a]
+      // (sur la moitié : la chaîne ouverte, sans le bord de l'axe ; la normale retournée de l'autre côté)
+      const w = sym ? Math.abs(w0) : w0
+      for (let a = sym ? 1 : 0, b = sym ? 0 : chaine.length - 1; a < chaine.length; b = a++) {
+        const [u1, w1] = chaine[b]
+        const [u2, w2] = chaine[a]
         const eu = u2 - u1
         const ew = w2 - w1
         const l2 = eu * eu + ew * ew || 1
@@ -10936,7 +10972,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           let nw = -eu / l
           // (vers le dehors : à l'opposé du centre de la coque)
           if (nu * ((u1 + u2) / 2) + nw * ((w1 + w2) / 2) < 0) (nu = -nu), (nw = -nw)
-          best = { d, nu, nw }
+          best = { d, nu, nw: sym && w0 < 0 ? -nw : nw }
         }
       }
       return best
@@ -10955,17 +10991,27 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // ici le gros de l'image ; hors du rond qui la contient, rien à tester ; et le cerne ne se cherche — quatre tests de
       // polygone de plus — qu'à moins d'un pixel et demi d'un bord, que `bord` donne de toute façon)
       if (u * u + w * w > rmax2) return 0
-      if (!dansLePolygone(pts, u, w)) return 0
+      if (!dedans(u, w)) return 0
       if (blanchi) return N.WHITE
       const e = 1 / S
       const b = bord(u, w)
-      if (b.d < e * 1.5 && (!dansLePolygone(pts, u + e, w) || !dansLePolygone(pts, u - e, w) || !dansLePolygone(pts, u, w + e) || !dansLePolygone(pts, u, w - e))) return metalDuDessin[0]
+      if (b.d < e * 1.5 && (!dedans(u + e, w) || !dedans(u - e, w) || !dedans(u, w + e) || !dedans(u, w - e))) return metalDuDessin[0]
       const trame = TRAME_DES_RAIES[(Math.floor(px) & 3) * 4 + (Math.floor(py) & 3)] - 0.5
-      const ton = (lum: number, haut: number): number => metalDuDessin[Math.max(1, Math.min(haut, Math.round(1 + Math.max(0, lum) * 6 + trame * 0.8)))]
+      // (L'USURE : une plaque de rouille, un ton plus sombre ; une piqûre, le plus sombre — voir `FormeDeTraqueur.usure`)
+      const M = f.usure !== undefined && bruitDeCoque(u * 1.3, w * 1.3) > 1 - f.usure ? usee : metalDuDessin
+      if (f.usure !== undefined && hacheDeCoque(Math.floor(u * S), Math.floor(w * S)) < f.usure * 0.12) return metalDuDessin[1]
+      // (LES RIVETS : un point clair, son ombre d'un pixel à l'opposé de la lumière — voir `FormeDeTraqueur.rivets`)
+      if (f.rivets !== undefined)
+        for (const [ru, rw] of f.rivets)
+          for (const sg of [-1, 1]) {
+            if (Math.hypot(u - ru, w - sg * rw) * S < 0.6) return metalDuDessin[7]
+            if (Math.hypot(u - ru + lu / S, w - sg * rw + lw / S) * S < 0.6) return metalDuDessin[1]
+          }
+      const ton = (lum: number, haut: number): number => M[Math.max(1, Math.min(haut, Math.round(1 + Math.max(0, lum) * 6 + trame * 0.8)))]
       // LE CHANFREIN : un pan tourné vers le dehors, éclairé selon son bord ; sa crête intérieure, un trait
       if (b.d < biseau) {
         const lum = eclaire(b.nu * 0.8, b.nw * 0.8, 0.6)
-        if (b.d > biseau - e * 0.9) return metalDuDessin[lum > 0.45 ? 7 : 2]
+        if (b.d > biseau - e * 0.9) return M[lum > 0.45 ? 7 : 2]
         return ton(lum * 0.9, 6)
       }
       // L'ARÊTE du dos, en relief : un trait clair du côté de la lumière, sombre de l'autre — ou DEUX ARÊTES, et trois faces
@@ -10974,33 +11020,33 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const cote = eclaire(0, 1, 0) > 0 ? 1 : -1
       const ar = f.aretes ?? 0
       const dA = (Math.abs(w) - ar) * S
-      if (Math.abs(dA) < 0.55) return metalDuDessin[7]
-      if (Math.abs(dA) < 1.3) return metalDuDessin[(ar > 0 ? Math.sign(w) * Math.sign(dA) : Math.sign(w)) === cote ? 6 : 2]
+      if (Math.abs(dA) < 0.55) return M[7]
+      if (Math.abs(dA) < 1.3) return M[(ar > 0 ? Math.sign(w) * Math.sign(dA) : Math.sign(w)) === cote ? 6 : 2]
       if (ar > 0 && Math.abs(w) < ar) {
         // (la face du milieu : à peine bombée, penchée vers l'avant ou l'arrière ; ses joints restent creusés)
         for (const jt of f.joints) {
           const dj = (u - jt + (f.chevrons ?? 0) * Math.abs(w)) * S
-          if (Math.abs(dj) < 0.5) return metalDuDessin[1]
-          if (dj < -0.5 && dj > -1.4) return metalDuDessin[5]
+          if (Math.abs(dj) < 0.5) return M[1]
+          if (dj < -0.5 && dj > -1.4) return M[5]
         }
-        if (Math.abs(u - f.pli) * S < 0.6) return metalDuDessin[eclaire(1, 0, 0) > 0 ? 6 : 2]
+        if (Math.abs(u - f.pli) * S < 0.6) return M[eclaire(1, 0, 0) > 0 ? 6 : 2]
         const lumM = eclaire(u > f.pli ? 0.25 : -0.18, (w / ar) * 0.12, 0.95)
-        return metalDuDessin[Math.max(1, Math.min(6, Math.round(1 + Math.max(0, lumM) * 6 + trame * 0.8)))]
+        return M[Math.max(1, Math.min(6, Math.round(1 + Math.max(0, lumM) * 6 + trame * 0.8)))]
       }
       // LE PLI en travers : la marche d'une plaque à l'autre
-      if (Math.abs(u - f.pli) * S < 0.6) return metalDuDessin[eclaire(1, 0, 0) > 0 ? 6 : 2]
+      if (Math.abs(u - f.pli) * S < 0.6) return M[eclaire(1, 0, 0) > 0 ? 6 : 2]
       // LES JOINTS DE PLAQUES, creusés : un trait sombre, une lèvre claire juste derrière
       for (const jt of f.joints) {
         const dj = (u - jt + (f.chevrons ?? 0) * Math.abs(w)) * S
-        if (Math.abs(dj) < 0.5) return metalDuDessin[1]
-        if (dj < -0.5 && dj > -1.4) return metalDuDessin[5]
+        if (Math.abs(dj) < 0.5) return M[1]
+        if (dj < -0.5 && dj > -1.4) return M[5]
       }
       // LE TOIT : deux versants de part et d'autre de l'arête, qui s'inclinent vers les flancs ; penchés vers l'avant
       // devant le pli, vers l'arrière derrière
       const pente = (f.aretes ? 0.5 : 0.12) + 0.45 * Math.min(1, Math.abs(w) / large)
       const lum = eclaire(u > f.pli ? 0.3 : -0.22, Math.sign(w) * pente, 0.85)
       // (le reflet : ce qui fait face à la lumière)
-      if (lum > 0.93) return metalDuDessin[7]
+      if (lum > 0.93) return M[7]
       return ton(lum, 6)
     })
   }
