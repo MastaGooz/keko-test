@@ -17245,6 +17245,31 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.ring(d.x, d.y, rr * 0.67, 1, ENERGIE_ROUGE_N[4], 0.6 * f)
       if (age < 0.1) p.circle(d.x, d.y, d.r * 0.45 * (1 - age / 0.1) + 2, N.WHITE)
       p.glow(d.x, d.y, d.r * 0.5, N.WHITE, Math.max(0, 0.9 - age * 6))
+      // (… PLUS RICHE, TOUJOURS EN UN TEMPS — Keko, 30/11 : « rends l'explosion des kamikazes un peu plus riche » : UNE ÉTOILE
+      // DE LUMIÈRE au cœur, le premier dixième de seconde ; UNE SECONDE ONDE, blanche et fine, qui part un souffle après et
+      // passe le bord ; DES ARCS BRISÉS qui crépitent du cœur au front, retirés tous les vingtièmes de seconde ; rien ne
+      // naît après — les éclats de sa coque partent avec l'onde, voir `larveExplose`)
+      if (age < 0.12) N.flare(p, d.x, d.y, d.r * 1.4 * (1 - age / 0.12), 1 - age / 0.12, ENERGIE_ROUGE_N)
+      if (age > 0.05) {
+        const u2 = Math.min(1, (age - 0.05) / 0.3)
+        p.ring(d.x, d.y, d.r * 1.25 * (1 - (1 - u2) ** 2), 1, N.WHITE, 0.7 * (1 - u2))
+      }
+      if (age < 0.3) {
+        const R2 = new N.Rng((d.g * 7919 + Math.floor(age * 20) * 131) | 0)
+        const ka = 1 - age / 0.3
+        for (let n = 0; n < 7; n++) {
+          const a = R2.range(0, Math.PI * 2)
+          let [ax, ay] = [d.x, d.y]
+          for (let s = 1; s <= 4; s++) {
+            const q = (rr * s) / 4
+            const j = s === 4 ? 0 : R2.range(-3, 3)
+            const [bx, by] = [d.x + Math.cos(a) * q - Math.sin(a) * j, d.y + Math.sin(a) * q + Math.cos(a) * j]
+            p.line(ax, ay, bx, by, age < 0.1 ? N.WHITE : ENERGIE_ROUGE_N[6], ka)
+            ;[ax, ay] = [bx, by]
+          }
+          p.glow(ax, ay, 3, ENERGIE_ROUGE_N[5], 0.6 * ka)
+        }
+      }
     }
     p.place(0, 0)
   }
@@ -22144,8 +22169,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const vi = R.range(120, 220)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.18, 0.3), i % 3 === 0 ? N.WHITE : ENERGIE_ROUGE_N[i % 2 ? 5 : 6], 1, 4)
           }
-          jouer('arcane', { dx: ev.x - v.x, dy: ev.y - v.y })
-          secouer(ev.touche ? 3 : 1.5)
+          // (… ET LES ÉCLATS DE SA COQUE, lancés avec l'onde — Keko, 30/11 : plus riche)
+          for (let i = 0; i < 12; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vi = R.range(70, 170)
+            morceaux.add({ kind: i % 3 === 0 ? N.B.CHUNK : N.B.SHARD, x: ev.x, y: ev.y, vx: Math.cos(a) * vi, vy: Math.sin(a) * vi, g: 0, drag: 2.6, bounce: 0, life: R.range(0.35, 0.7), a: R.range(0, Math.PI * 2), va: R.range(-18, 18), s: R.range(1.1, 2), c: i % 4 === 0 ? ENERGIE_ROUGE_N[5] : METAL_DE_LA_TRAME[3 + Math.floor(R.next() * 4)] })
+          }
+          jouer('grondementKamikaze', { dx: ev.x - v.x, dy: ev.y - v.y })
+          secouer(ev.touche ? 3.5 : 2)
           break
         }
         case 'eclosionDeNuee':

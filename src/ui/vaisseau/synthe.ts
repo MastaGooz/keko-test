@@ -442,6 +442,24 @@ const RECETTES = {
       }
     },
   },
+  /**
+   * LE GRONDEMENT DE LA DÉTONATION D'UN KAMIKAZE (Keko, 30/11 : « l'explosion des kamikazes un peu plus riche » — sous son
+   * son `arcane`) : un coup grave qui tombe de 90 à 30 Hz, saturé ; un claquement électrique bref en bande haute ; un souffle
+   * large qui retombe, l'onde ; une salle moyenne.
+   */
+  // (… SEUL, ET PLUS PROFOND — Keko, 30/11 : « donne-lui un son plus profond » : le son `arcane`, trop clair, n'est plus
+  // joué ; ici tout : UN COUP DE SUB-BASSE qui tombe de 60 à 22 Hz, saturé, long ; UNE DÉCHARGE D'ÉNERGIE qui plonge de 380
+  // à 70 Hz en battant (ce qui restait d'arcanique) ; un claquement électrique bref ; un souffle large et grave ; une
+  // grande salle)
+  grondementKamikaze: {
+    duree: 1.4, niveau: 0.7, salle: [0.6, 0.24], variantes: 3,
+    faire: (m, h) => {
+      note(m, 0, 1, 0, { f: 60 * (0.92 + 0.16 * h.next()), glisse: { vers: 22, en: 0.3 }, a: 0.002, d: 0.8, partiels: [[1, 1, 1], [2, 0.45, 0.8], [3, 0.2, 0.6], [4, 0.1, 0.5]], sature: 2.4 })
+      note(m, 0, 0.6, 0, { f: 380 * (0.92 + 0.16 * h.next()), glisse: { vers: 70, en: 0.22, droit: true }, a: 0.002, d: 0.4, battement: 35, partiels: [[1, 1, 1], [1.5, 0.3, 0.6], [2, 0.25, 0.5]], sature: 1.8 })
+      souffle(m, h, 0, 0.35, 0, { f: 2400, glisse: { vers: 1000, en: 0.04 }, q: 2, bande: true, a: 0.001, d: 0.05 })
+      souffle(m, h, 0.01, 0.8, 0, { f: 420, glisse: { vers: 70, en: 0.4 }, q: 0.7, a: 0.004, d: 0.6, large: true })
+    },
+  },
   splash: {
     duree: 0.8, niveau: 0.7, salle: [0.3, 0.1], variantes: 4,
     faire: (m, h) => {
