@@ -10911,3 +10911,5 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
 **UNE VRAIE SIRÈNE D'ALARME POUR LES TEMPÊTES D'ASTÉROÏDES (Keko, 30/11 : « ça fait juste deux petits clics ; comme une sirène d'un camp militaire qui sonne ; un son vraiment d'alarme »).** MESURÉ, l'`alerte` faisait deux notes de 60 ms à 0,08 — des clics. Maintenant deux PLAINTES DE SIRÈNE (`sirene` dans `synthe.ts` : la hauteur qui monte vite puis se pose, tient en ondulant, retombe en s'éteignant ; un timbre de disque percé, ses impaires fortes, une jumelle à 9 cents qui bat, un peu saturé), À DEUX TONS (la seconde voix une tierce mineure au-dessus), de 260 à 620 Hz, toutes les 1,15 s ; une grande salle, dehors ; 0,32. MESURÉ hors du jeu : elle tient entre −18 et −22 dB 2,2 s, puis s'éteint.
 
 **LA SIRÈNE UN PEU MOINS AIGUË (Keko, 30/11 : « un tout petit peu moins aigu, on essaye »).** Une tierce mineure plus bas : de 220 à 520 Hz (260 à 620).
+
+**LA SIRÈNE UN PEU MOINS FORTE (Keko, 30/11 : « pas mal du tout ; baisser un petit peu le volume »).** 0,32 → 0,22 (trois décibels de moins).
