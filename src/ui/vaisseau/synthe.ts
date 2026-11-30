@@ -758,8 +758,9 @@ const RECETTES = {
     faire: (m) => {
       for (let k = 0; k < 2; k++) {
         const t0 = k * 1.15
-        sirene(m, t0, 1, 0, { de: 260, vers: 620, montee: 0.45, tenue: 0.35, descente: 0.6 })
-        sirene(m, t0, 0.6, 0, { de: 260 * 1.19, vers: 620 * 1.19, montee: 0.45, tenue: 0.35, descente: 0.6 })
+        // (… UN PEU MOINS AIGUË — Keko, 30/11 : « un tout petit peu moins aigu » : une tierce mineure plus bas, 260 → 220, 620 → 520)
+        sirene(m, t0, 1, 0, { de: 220, vers: 520, montee: 0.45, tenue: 0.35, descente: 0.6 })
+        sirene(m, t0, 0.6, 0, { de: 220 * 1.19, vers: 520 * 1.19, montee: 0.45, tenue: 0.35, descente: 0.6 })
       }
     },
   },
