@@ -62,8 +62,27 @@ verifier(`portée +12 % → rayon ${n2.napalm!.rayon.toFixed(2)} (14), portée $
   verifier(`le critique est à l'arme : une commune +2 points au canon (${((deux.armes[0].critique ?? 0) * 100).toFixed(0)}), une rare +12 points de dégâts critiques (${((deux.armes[0].critiques ?? 0) * 100).toFixed(0)}) ; le napalm rien (${deux.armes[1].critique ?? 0}), le vaisseau rien (${deux.passifs.critique}) ; « toutes les armes » légendaire : +${(cg.bonus * 100).toFixed(0)} points au vaisseau`, Math.abs((deux.armes[0].critique ?? 0) - 0.02) < 1e-9 && Math.abs((deux.armes[0].critiques ?? 0) - 0.12) < 1e-9 && deux.armes[1].critique === undefined && deux.passifs.critique === base.passifs.critique && Math.abs(cg.bonus - 0.05) < 1e-9 && Math.abs(glob.passifs.critique - base.passifs.critique - 0.05) < 1e-9)
 }
 
-// LE POOL D'UNE FACTION
-verifier(`les factions : ${Object.entries(STATS_DE_FACTION).map(([r, s]) => `${r} ${s.join('/')}`).join(' ; ')}`, (Object.values(STATS_DE_FACTION) as string[][]).every((s) => ['blindage', 'moteur', 'maniabilite', 'aimant', 'experience'].every((x) => s.includes(x))) && STATS_DE_FACTION.essaim.includes('regeneration') && STATS_DE_FACTION.etheres.includes('bouclier') && STATS_DE_FACTION.innommes.includes('dephasage') && STATS_DE_FACTION.humains.includes('recuperation') && (Object.values(STATS_DE_FACTION) as string[][]).every((s) => s.length === 6))
+// LA TECHNOLOGIE (Keko, 30/11 — voir `proposer`) : à toutes les factions ; en points comme le critique (une légendaire, +10) ;
+// chaque carte ordinaire proposée monte d'un cran à la chance d'un critique — 10 points, 9,6 % : sur 3 000 cartes, la
+// part des communes baisse d'autant, et le cran légendaire ne monte pas plus haut
+{
+  const laser0 = { id: 'laser', cadence: 1, degats: 10, portee: 120, vitesse: 400, vie: 0.7, dispersion: 0, guide: false } as Arme
+  const tirage = (techno: number): Record<string, number> => {
+    const n: Record<string, number> = {}
+    for (let g = 0; g < 1000; g++) for (const x of proposer(1000 + g, 3, 0, laser0, 'humains', [], [laser0], 0, techno)) n[x.rarete] = (n[x.rarete] ?? 0) + 1
+    return n
+  }
+  const sans = tirage(0)
+  const avec = tirage(0.1)
+  const total = Object.values(sans).reduce((x, y) => x + y, 0)
+  const communes = (sans.commune ?? 0) / total
+  const communesAvec = (avec.commune ?? 0) / total
+  const carte10 = carte({ sorte: 'faction', race: 'humains' }, 'technologie', 'legendaire')
+  verifier(`la Technologie : à toutes les factions (${Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie'))}) ; une légendaire +${Math.round(carte10.bonus * 100)} points (10) ; sur ${total} cartes, les communes ${(communes * 100).toFixed(1)} % sans, ${(communesAvec * 100).toFixed(1)} % à 10 points (−9,6 % d'elles : ${(communes * (1 - 0.0956) * 100).toFixed(1)}), les légendaires ${sans.legendaire ?? 0} → ${avec.legendaire ?? 0}`, Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie')) && Math.abs(carte10.bonus - 0.1) < 1e-9 && Math.abs(communesAvec - communes * (1 - 0.0956)) < 0.02 && (avec.legendaire ?? 0) > (sans.legendaire ?? 0))
+}
+
+// LE POOL D'UNE FACTION (sept cartes depuis la Technologie, 30/11)
+verifier(`les factions : ${Object.entries(STATS_DE_FACTION).map(([r, s]) => `${r} ${s.join('/')}`).join(' ; ')}`, (Object.values(STATS_DE_FACTION) as string[][]).every((s) => ['blindage', 'moteur', 'maniabilite', 'aimant', 'experience'].every((x) => s.includes(x))) && STATS_DE_FACTION.essaim.includes('regeneration') && STATS_DE_FACTION.etheres.includes('bouclier') && STATS_DE_FACTION.innommes.includes('dephasage') && STATS_DE_FACTION.humains.includes('recuperation') && (Object.values(STATS_DE_FACTION) as string[][]).every((s) => s.length === 7 && s.includes('technologie')))
 const f = (s: Parameters<typeof factionAmelioree>[1], k = 0.25): ConfigVaisseau => factionAmelioree({ ...base, plaques: 3 }, s, k)
 verifier(`PV, régénération, bouclier, expérience (${f('experience').invasion.gainXp}), récupération (×${f('recuperation').recuperation}), maniabilité ; le déphasage EN POINTS (+3 : ${(f('dephasage', 0.03).dephasage.chance * 100).toFixed(0)} %) ; les plaques ne bougent pas (${f('recuperation').plaques})`, f('blindage').coque === base.coque * 1.25 && f('regeneration').regeneration === 0.0125 && f('bouclier').bouclier.points === 3.75 && f('experience').invasion.gainXp === 1.25 && f('recuperation').recuperation === 1.25 && f('maniabilite').rotation === base.rotation * 1.25 && Math.abs(f('dephasage', 0.03).dephasage.chance - 0.08) < 1e-12 && f('recuperation').plaques === 3)
 

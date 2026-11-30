@@ -19,7 +19,7 @@
  * chaque stat de chaque cible garde LA SOMME de ses bonus (`Bonus`), et la configuration se recalcule de celle du
  * décollage, `base × (1 + somme)` — deux « +12 % » font +24 %, dix font +120 % ; la cadence, `délai ÷ (1 + somme)`.
  */
-import { CHAMPS_DE_DEGATS, hache, type Arme, type ConfigVaisseau } from './jeu.ts'
+import { CHAMPS_DE_DEGATS, hache, probaDeCritique, type Arme, type ConfigVaisseau } from './jeu.ts'
 import type { Race } from './flotte.ts'
 
 /** LES RARETÉS : leur bonus (une part : 0,05 = +5 %) et leur chance d'être tirée. */
@@ -70,12 +70,15 @@ export type StatDArme = 'degats' | 'critique' | 'critiques' | 'cadence' | 'porte
 // plaques ne se régénèrent plus avec le temps » ; la carte : « augmente les chances d'obtenir des plaques en détruisant
 // les astéroïdes » — voir `recuperation` dans `jeu.ts`. La réparation et « +1 plaque » sont parties. Depuis le 23/11, les
 // plaques tombent des insectes, plus des astéroïdes : la carte grandit leur chance.)
-export type StatDeFaction = 'blindage' | 'moteur' | 'maniabilite' | 'aimant' | 'experience' | 'recuperation' | 'regeneration' | 'bouclier' | 'dephasage'
+export type StatDeFaction = 'blindage' | 'moteur' | 'maniabilite' | 'aimant' | 'experience' | 'recuperation' | 'regeneration' | 'bouclier' | 'dephasage' | 'technologie'
+// (LA TECHNOLOGIE, AU POOL COMMUN DES QUATRE — Keko, 30/11 : « une carte "technologie" qui correspond à la chance ; on suit
+// la distribution des critiques, avec les +X % de chance d'obtenir de meilleures améliorations » : en points comme le
+// critique, voir `EN_POINTS`, `ConfigVaisseau.technologie`, `proposer`)
 export const STATS_DE_FACTION: Record<Race, StatDeFaction[]> = {
-  humains: ['blindage', 'recuperation', 'moteur', 'maniabilite', 'aimant', 'experience'],
-  essaim: ['blindage', 'regeneration', 'moteur', 'maniabilite', 'aimant', 'experience'],
-  etheres: ['blindage', 'bouclier', 'moteur', 'maniabilite', 'aimant', 'experience'],
-  innommes: ['blindage', 'dephasage', 'moteur', 'maniabilite', 'aimant', 'experience'],
+  humains: ['blindage', 'recuperation', 'moteur', 'maniabilite', 'aimant', 'experience', 'technologie'],
+  essaim: ['blindage', 'regeneration', 'moteur', 'maniabilite', 'aimant', 'experience', 'technologie'],
+  etheres: ['blindage', 'bouclier', 'moteur', 'maniabilite', 'aimant', 'experience', 'technologie'],
+  innommes: ['blindage', 'dephasage', 'moteur', 'maniabilite', 'aimant', 'experience', 'technologie'],
 }
 /** Les cartes qui ne paraissent qu'à une rareté (aucune depuis le départ de « +1 plaque », 22/11). */
 export const SEULEMENT_EN: Partial<Record<StatDArme | StatDeFaction, Rarete>> = {}
@@ -101,7 +104,7 @@ export const PART_GLOBALE = 0.5
  */
 // (… ET L'ÉLECTROCUTION, la quatrième — Keko, 24/11 — voir `Arme.electrocution`)
 export const ETATS: ReadonlySet<StatDArme> = new Set<StatDArme>(['feu', 'corrosion', 'givre', 'electrocution'])
-const EN_POINTS: ReadonlySet<string> = new Set(['critique', 'dephasage'])
+const EN_POINTS: ReadonlySet<string> = new Set(['critique', 'dephasage', 'technologie'])
 
 /**
  * LA CIBLE D'UNE CARTE : une arme, la faction — ou TOUTES LES ARMES (Keko, 22/11 : « des catégories globales à toutes
@@ -335,6 +338,9 @@ export function factionAmelioree(c: ConfigVaisseau, stat: StatDeFaction, k: numb
     case 'dephasage':
       // (en points : `k` s'ajoute à la chance)
       return { ...c, dephasage: { ...c.dephasage, chance: c.dephasage.chance + k } }
+    case 'technologie':
+      // (en points aussi : la chance qu'une carte proposée monte d'une rareté — voir `proposer`)
+      return { ...c, technologie: c.technologie + k }
   }
 }
 
@@ -920,7 +926,10 @@ function proposerLesSpeciales(graine: number, niveau: number, k: number, princip
 // (`armes` : toutes celles que porte le vaisseau — CHAQUE NOUVELLE ARME A SON POOL, réuni à celui de l'arme principale)
 // (`enPlus` : des spéciales dues en plus de celles des niveaux — les événements réussis de la partie, voir
 // `invasion.progression` dans `jeu.ts`)
-export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme], enPlus = 0): Talent[] {
+// (`technologie` : la chance, en points, que chaque carte ordinaire proposée MONTE D'UNE RARETÉ — commune → peu commune …
+// épique → légendaire —, tirée comme un critique, un tirage à 1 % par point : 10 points, 9,6 % ; 50, 39 % ; jamais
+// certaine — voir `probaDeCritique`, `ConfigVaisseau.technologie`)
+export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme], enPlus = 0, technologie = 0): Talent[] {
   const portees = armesPortees(armes.length > 0 ? armes : arme === undefined ? [] : [arme])
   // (AU CHOIX OÙ ELLE EST DUE, quel que soit son rang : plusieurs dues à la fois — un banc au niveau 60 —, elles se suivent ;
   // prise, la suivante n'est plus due et le choix d'après est ordinaire)
@@ -941,7 +950,10 @@ export function proposer(graine: number, niveau: number, rang: number, arme: Arm
   for (let k = 0; k < 3 && pool.length > 0; k++) {
     // (la rareté d'abord : une carte qui n'est que d'une rareté n'est tirée qu'à elle — voir `SEULEMENT_EN`)
     const u = (hache(hache(graine, niveau, 17), hache(rang, k, 29)) % 1000000) / 1000000
-    const rarete = rareteTiree(u)
+    let rarete = rareteTiree(u)
+    // (LA TECHNOLOGIE : un cran de plus, peut-être)
+    const ut = (hache(hache(graine, niveau, 41), hache(rang, k, 43)) % 1000000) / 1000000
+    if (rarete !== 'legendaire' && ut < probaDeCritique(technologie)) rarete = RARETES[RARETES.findIndex((x) => x.id === rarete) + 1].id
     const permis = pool.filter((x) => SEULEMENT_EN[x.stat as StatDArme | StatDeFaction] === undefined || SEULEMENT_EN[x.stat as StatDArme | StatDeFaction] === rarete)
     if (permis.length === 0) break
     const choisie = permis[hache(hache(graine, niveau), hache(rang, k)) % permis.length]

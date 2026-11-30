@@ -2318,6 +2318,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     regeneration: { nom: 'Régénération', effet: 'de régénération' },
     bouclier: { nom: 'Bouclier', effet: 'de capacité du bouclier' },
     dephasage: { nom: 'Déphasage', effet: 'de chance de déphasage' },
+    // (Keko, 30/11 : « une carte technologie qui correspond à la chance… de meilleures améliorations »)
+    technologie: { nom: 'Technologie', effet: 'de chance d’obtenir de meilleures améliorations' },
     mutation: { nom: '', effet: '' },
   }
   /**
@@ -2625,7 +2627,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const niveau = parametres.has('speciale') ? Math.max(m.invasion.niveau, NIVEAU_SPECIAL * (prises.length + 1)) : m.invasion.niveau
     // (toutes les armes portées : chaque nouvelle arme a ses cartes)
     // (… ET UNE DE PLUS PAR ÉVÉNEMENT RÉUSSI — voir `invasion.progression`)
-    const tirees = proposer(graineDuVol + 7919 * (autre?.k ?? 0), niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0)
+    const tirees = proposer(graineDuVol + 7919 * (autre?.k ?? 0), niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
     return rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' ? ta : carte(ta.cible, ta.stat, rareteForcee)))
@@ -3607,6 +3609,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (CONF.bouclier.points > 0) l.push({ nom: 'Bouclier', valeur: `${Math.round(CONF.bouclier.points)}` })
     if (m.plaques.length > 0) l.push({ nom: 'Surblindage', valeur: `${m.plaques.length}` })
     if (CONF.dephasage.chance > 0) l.push({ nom: 'Déphasage', valeur: `${Math.round(CONF.dephasage.chance * 100)} %` })
+    if (CONF.technologie > 0) l.push({ nom: 'Technologie', valeur: `${Math.round(CONF.technologie * 100)} %` })
     // (le pour cent seul — Keko, 20/11 : « ce sera toutes les 15 secondes et on ne pourra pas le changer ; on veut éviter des
     // lignes avec des slashes et trop d'informations »)
     if (CONF.regeneration > 0) l.push({ nom: 'Régénération', valeur: `${Math.round(CONF.regeneration * 15 * 100)} %` })
