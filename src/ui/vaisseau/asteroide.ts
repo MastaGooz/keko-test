@@ -358,23 +358,24 @@ export function dessinerPepiteDuVortex(p: PeintreRoche, pe: Pepite, t: number, T
 // pixels au lieu de 11 à 13, à la même finesse — « redessinés », pas les pixels doublés : Keko)
 // (… PLUS HAUT QUE LARGE — Keko, 30/11 : « l'aimant et les surblindages un peu écrasés verticalement » : 15 × 14 → 13 × 16,
 // ses branches plus longues)
+// (… PUIS « élargis un poil l'aimant » : 15 × 16, l'écart des branches rouvert)
 const AIMANT = [
-  'ooooo...ooooo',
-  'o444o...o444o',
-  'o444o...o444o',
-  'o444o...o444o',
-  'ooooo...ooooo',
-  'o333o...o322o',
-  'o333o...o322o',
-  'o332o...o322o',
-  'o332o...o221o',
-  'o332o...o221o',
-  'o332o...o221o',
-  'o3322o.o2221o',
-  '.o332222221o.',
-  '..o3222211o..',
-  '...oo221oo...',
-  '.....ooo.....',
+  'ooooo.....ooooo',
+  'o444o.....o444o',
+  'o444o.....o444o',
+  'o444o.....o444o',
+  'ooooo.....ooooo',
+  'o333o.....o322o',
+  'o333o.....o322o',
+  'o332o.....o322o',
+  'o332o.....o221o',
+  'o332o.....o221o',
+  'o332o.....o221o',
+  'o3322o...o2221o',
+  '.o33222222221o.',
+  '..o322222211o..',
+  '...oo22221oo...',
+  '.....ooooo.....',
 ]
 /** Pose un dessin en chiffres, son centre en (x, y), aux tons de `T` (« o » le plus sombre, « 4 » le blanc). */
 function poserLeDessin(p: PeintreRoche, d: string[], x: number, y: number, T: number[]): void {
@@ -395,12 +396,11 @@ function poserLeDessin(p: PeintreRoche, d: string[], x: number, y: number, T: nu
  * partage le champ en une moitié claire et une moitié dans l'ombre, et deux RIVETS en haut.)
  */
 // (… PLUS HAUTE QUE LARGE — Keko, 30/11 : « écrasés verticalement » : 17 × 16 → 15 × 18, un écu plus élancé)
+// (… PUIS « écrase un poil le surblindage » : 15 × 16, deux rangées de moins au milieu)
 const PLAQUE_TOMBEE = [
   '.ooooooooooooo.',
   'o4333333333332o',
   'o3422223111142o',
-  'o3222223111112o',
-  'o3222223111112o',
   'o3222223111112o',
   'o3222223111112o',
   'o3222223111112o',
