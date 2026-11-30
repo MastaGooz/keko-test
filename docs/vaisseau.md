@@ -10913,3 +10913,5 @@ on les a toujours tous les dix niveaux, mais en plus, à la résolution des quê
 **LA SIRÈNE UN PEU MOINS AIGUË (Keko, 30/11 : « un tout petit peu moins aigu, on essaye »).** Une tierce mineure plus bas : de 220 à 520 Hz (260 à 620).
 
 **LA SIRÈNE UN PEU MOINS FORTE (Keko, 30/11 : « pas mal du tout ; baisser un petit peu le volume »).** 0,32 → 0,22 (trois décibels de moins).
+
+**LA SIRÈNE POUR QUI VOIT LA BANDE (Keko, 30/11 : « que le son dépende de la position du joueur vis-à-vis de la bande ; proche, comme maintenant ; à l'autre bout de l'écran, s'il ne voit même pas la bande, pas d'alerte »).** À l'annonce, chacun mesure chez lui la distance de son vaisseau au bord de la bande (au segment, moins sa demi-largeur) : dans sa vue (la demi-diagonale de la scène, 184 debout), la sirène à plein, centrée, comme avant ; sur 120 au-delà (`FONDU_DE_L_ALERTE`), elle s'estompe ; plus loin, rien.

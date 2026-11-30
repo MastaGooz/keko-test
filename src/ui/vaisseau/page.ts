@@ -16156,6 +16156,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.place(0, 0)
     }
   }
+  /** Au-delà de sa vue, la distance où la sirène d'une tempête s'estompe jusqu'à rien (voir `averseAnnoncee`). */
+  const FONDU_DE_L_ALERTE = 120
   /** Devant la première roche d'une tempête, la longueur où son télégraphe monte de rien à plein (voir `dessinerLesTelegraphesDesAverses`). */
   const FONDU_DES_AVERSES = 140
   /**
@@ -21614,10 +21616,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 18 })
           secouer(2.5)
           break
-        case 'averseAnnoncee':
+        case 'averseAnnoncee': {
           // (UNE TEMPÊTE D'ASTÉROÏDES EST ANNONCÉE : la sirène — voir `invasion.averse`)
-          jouer('alerte')
+          // (… POUR QUI LA VOIT — Keko, 30/11 : « dépendant de la position du joueur vis-à-vis de la bande : proche, comme
+          // maintenant ; à l'autre bout, s'il ne voit même pas la bande, pas d'alerte » : la distance de SON vaisseau au bord
+          // de la bande ; dans sa vue — la demi-diagonale de la scène —, à plein ; sur `FONDU_DE_L_ALERTE` au-delà, elle
+          // s'estompe ; plus loin, rien. Chacun l'entend chez lui, selon sa place)
+          const demi = m.averses?.find((a) => a.id === ev.id)?.demi ?? 0
+          const s0 = Math.max(0, Math.min(ev.longueur, (v.x - ev.x0) * ev.dx + (v.y - ev.y0) * ev.dy))
+          const d = Math.max(0, Math.hypot(v.x - (ev.x0 + ev.dx * s0), v.y - (ev.y0 + ev.dy * s0)) - demi)
+          const vue = Math.hypot(W, H) / 2
+          if (d <= vue) jouer('alerte')
+          else if (d < vue + FONDU_DE_L_ALERTE) {
+            // (le volume d'un son placé tombe avec le carré de sa distance sur 320 — voir `jouer` : la distance qui donne la part voulue)
+            const k = 1 - (d - vue) / FONDU_DE_L_ALERTE
+            jouer('alerte', { dx: 0, dy: 320 * (1 - Math.sqrt(k)) })
+          }
           break
+        }
         case 'averseLancee':
           // (… PAS DE SECOND SON AU DÉPART — Keko, 29/11 : « ne joue pas de deuxième son au moment où ça part » ; les roches
           // soufflent en continu, voir `rocheQuiSouffle`)
