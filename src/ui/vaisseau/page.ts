@@ -16,7 +16,7 @@ import { ELEMENTAIRES, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
-import { VOLT, bowed, crackle, stroke, zigzag } from 'pixelfx/fx/lightning/_lib'
+import { bowed, crackle, stroke, zigzag } from 'pixelfx/fx/lightning/_lib'
 import { VOID as VIDE_DU_TROU, halo as haloDuDepot } from 'pixelfx/fx/shadow/_lib'
 import { Panes, snowflake } from 'pixelfx/fx/ice/_lib'
 import { slash as slashDuDepot, through as entailleQuiPasse, slashEnd as boutDuSlash } from 'pixelfx/fx/melee/_lib'
@@ -12355,7 +12355,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * puis s'éteint en bégayant ; L'AURA, un anneau qui crépite autour du vaisseau et des arcs vers ce qui est dedans.
    * Leur forme change toutes les deux images (elles grésillent) ; dessinés à l'écran.
    */
-  const COULEURS_VOLT = N.fit(VOLT, 8)
+  // (… UNE TOUCHE VIOLETTE — Keko, 30/11 : « on a du mal à distinguer le froid de l'électricité, ils sont tous les deux un
+  // peu bleus ; donner à tous les effets électriques, leurs arcs, etc., une légère touche violacée — toutes les activités
+  // électriques, la Sentinelle, l'effet électrique » : le cyan est au givre ; l'électricité tire vers le pervenche)
+  // (d'abord `N.fit(VOLT, 8)`, l'encre du dépôt : le haut de sa rampe était cyan)
+  const COULEURS_VOLT = ['#140a36', '#2e1a7c', '#5232c4', '#7262f2', '#8e86ff', '#bcb4ff', '#ece8ff', '#ffffff'].map((c) => N.hex(c))
   /**
    * (LES BOUTS D'UN ÉCLAIR SUIVENT CE QU'ILS RELIENT — Keko, 15/11 : « ils restent à leur position de départ et d'arrivée
    * pendant toute l'animation ; quand le vaisseau ou l'ennemi se déplace, il faudrait qu'ils continuent à évoluer » :
@@ -12381,7 +12385,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * « pas en mettant du orange ; une teinte un petit peu violette pour remplacer l'orangé » : elles se détachent ainsi des
    * balles électriques ordinaires, d'un bleu pâle.
    */
-  const TRACANTE_ELECTRIQUE = ['#6a3ad8', '#9a6cff', '#d4c2ff'].map((c) => N.hex(c))
+  // (… PLUS VIOLETTE ENCORE que les balles électriques, devenues pervenche — 30/11 : elle s'en détache toujours)
+  const TRACANTE_ELECTRIQUE = ['#7a2ad0', '#b45cff', '#e8c4ff'].map((c) => N.hex(c))
   const couleursDeTracante = (electrique: boolean): number[] => (electrique ? TRACANTE_ELECTRIQUE : [FEU[3], FEU[4], FEU[5]])
   const traitsDeGatling: { x0: number; y0: number; x1: number; y1: number; t0: number; electrique: boolean; tracante: boolean }[] = []
   function dessinerLesTraitsDeGatling(p: Peintre): void {
@@ -13214,9 +13219,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const foudresTesla: { x0: number; y0: number; x1: number; y1: number; t0: number; g: number }[] = []
   const DUREE_DE_LA_FOUDRE = 0.26
   /** Le bleu électrique de l'Empire, du sombre au blanc. */
-  const TESLA = ['#0a1430', '#1a3a8a', '#3a7ae8', '#8ac8ff', '#e0f4ff'].map((c) => N.hex(c))
+  // (… UNE TOUCHE VIOLETTE — Keko, 30/11 : « on a du mal à distinguer le froid de l'électricité, ils sont tous les deux un
+  // peu bleus ; donner à tous les effets électriques, leurs arcs, etc., une légère touche violacée — toutes les activités
+  // électriques, la Sentinelle, l'effet électrique » : le cyan est au givre ; l'électricité tire vers le pervenche)
+  const TESLA = ['#100c32', '#2e2a8e', '#5a5aea', '#a6a4ff', '#ecebff'].map((c) => N.hex(c))
   /** Le cyan de la balle du railgun, du sombre au blanc (ses éclairs). */
-  const CYAN_DU_RAILGUN = ['#0a1a30', '#1a4a8a', '#3a8ad8', '#7ad8ff', '#bfefff'].map((c) => N.hex(c))
+  // (… UNE TOUCHE VIOLETTE — Keko, 30/11 : « on a du mal à distinguer le froid de l'électricité, ils sont tous les deux un
+  // peu bleus ; donner à tous les effets électriques, leurs arcs, etc., une légère touche violacée — toutes les activités
+  // électriques, la Sentinelle, l'effet électrique » : le cyan est au givre ; l'électricité tire vers le pervenche)
+  const CYAN_DU_RAILGUN = ['#0e1236', '#2a3a8e', '#5a6ade', '#9ea8ff', '#dcdfff'].map((c) => N.hex(c))
   /**
    * LE RAILGUN EST BLANC TANT QU'IL N'EST PAS ÉLECTRIQUE (Keko, 24/11 : « change la couleur des effets du railgun quand il
    * n'y a pas la carte spéciale Électrique, afin qu'on ne pense pas que l'arme est électrique de base ; pas de lueur
@@ -18850,7 +18861,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Le jaune des balles de la mitrailleuse du Chasseur, du sombre au clair. */
   const MITRAILLE = ['#7a4a08', '#d99a1c', '#ffd23a', '#fff4b0'].map((c) => N.hex(c))
   /** La balle ÉLECTRIQUE de la mitrailleuse (Keko, 26/11 : « une petite teinte bleutée ») : le même trait, d'un bleu pâle. */
-  const MITRAILLE_ELECTRIQUE = ['#173a6e', '#4a8ee0', '#9ccfff', '#e8f5ff'].map((c) => N.hex(c))
+  // (… UNE TOUCHE VIOLETTE — Keko, 30/11 : « on a du mal à distinguer le froid de l'électricité, ils sont tous les deux un
+  // peu bleus ; donner à tous les effets électriques, leurs arcs, etc., une légère touche violacée — toutes les activités
+  // électriques, la Sentinelle, l'effet électrique » : le cyan est au givre ; l'électricité tire vers le pervenche)
+  const MITRAILLE_ELECTRIQUE = ['#26306e', '#6670e0', '#b0b4ff', '#eeeeff'].map((c) => N.hex(c))
   /** La flamme bleue des mini-missiles du Déluge (Keko, 26/11 : à leurs couleurs, voir le dessin des missiles). */
   const FLAMME_DU_DELUGE = N.hex('#5ad0ff')
   /** Le vert du canon laser, du sombre au blanc. */
