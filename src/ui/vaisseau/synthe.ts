@@ -332,13 +332,20 @@ const RECETTES = {
   // et plus pulsant » : il part de 420 Hz au lieu de 720 et tombe en 0,08 s au lieu de 0,18 — c'est la lenteur de la chute
   // qui le rendait mou ; une jumelle désaccordée de 60 cents le fait battre, une dizaine de pulsations par seconde ; un coup
   // sourd un peu saturé dessous, l'attaque sèche)
+  // (… UN VRAI « PIOU » — Keko, 30/11 : « très simple et très basique ; on voudrait vraiment un piou, P-E-W, mais pas trop
+  // aigu ; un son un petit peu profond, qui renvoie quand même au laser, un peu comme dans Star Wars » : le blaster, c'est
+  // un CHIRP — une note qui balaie d'un coup du haut vers le bas en géométrique (le « pi- » puis le « -ou »), pas une chute
+  // exponentielle qui s'arrête aussitôt : de 900 à 150 Hz en 0,15 s ; un partiel à 1,5 qui le fait SONNER comme un fil
+  // d'acier frappé, une jumelle à 25 cents ; au-dessus, un second chirp plus aigu et plus bref, faible, l'éclat du
+  // « P » ; dessous, UN CORPS qui s'enfonce de 170 à 55 Hz, la profondeur ; un claquement d'énergie, filtré bas)
   laser: {
-    duree: 0.4, niveau: 0.26, salle: [0.3, 0.1], variantes: 4,
+    duree: 0.5, niveau: 0.26, salle: [0.35, 0.12], variantes: 4,
     faire: (m, h) => {
-      const f = 420 * (0.95 + 0.1 * h.next())
-      note(m, 0, 1, 0, { f, glisse: { vers: f * 0.24, en: 0.08 }, a: 0.001, d: 0.16, battement: 60, partiels: [[1, 1, 1], [2, 0.3, 0.6], [3, 0.08, 0.4]], sature: 1.4 })
-      note(m, 0, 0.85, 0, { f: 115, glisse: { vers: 48, en: 0.07 }, a: 0.001, d: 0.12, partiels: [[1, 1, 1], [2, 0.2, 0.6]], sature: 1.5 })
-      souffle(m, h, 0, 0.3, 0, { f: 1300, glisse: { vers: 400, en: 0.03 }, q: 0.8, a: 0.001, d: 0.03 })
+      const k = 0.94 + 0.12 * h.next()
+      note(m, 0, 1, 0, { f: 900 * k, glisse: { vers: 150 * k, en: 0.15, droit: true }, a: 0.002, d: 0.32, battement: 25, partiels: [[1, 1, 1], [1.5, 0.22, 0.7], [2, 0.3, 0.6], [3, 0.1, 0.4]], sature: 1.7 })
+      note(m, 0, 0.22, 0, { f: 1800 * k, glisse: { vers: 420 * k, en: 0.09, droit: true }, a: 0.001, d: 0.09, partiels: [[1, 1, 1], [1.5, 0.3, 0.6]] })
+      note(m, 0, 0.8, 0, { f: 170, glisse: { vers: 55, en: 0.1, droit: true }, a: 0.002, d: 0.16, partiels: [[1, 1, 1], [2, 0.25, 0.6]], sature: 1.6 })
+      souffle(m, h, 0, 0.22, 0, { f: 1600, glisse: { vers: 500, en: 0.03 }, q: 0.8, a: 0.001, d: 0.03 })
     },
   },
   /** le canon : un « poum » feutré */
