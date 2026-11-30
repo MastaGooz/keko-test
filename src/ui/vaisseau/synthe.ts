@@ -342,10 +342,11 @@ const RECETTES = {
     duree: 0.5, niveau: 0.26, salle: [0.35, 0.12], variantes: 4,
     faire: (m, h) => {
       const k = 0.94 + 0.12 * h.next()
-      note(m, 0, 1, 0, { f: 900 * k, glisse: { vers: 150 * k, en: 0.15, droit: true }, a: 0.002, d: 0.32, battement: 25, partiels: [[1, 1, 1], [1.5, 0.22, 0.7], [2, 0.3, 0.6], [3, 0.1, 0.4]], sature: 1.7 })
-      note(m, 0, 0.22, 0, { f: 1800 * k, glisse: { vers: 420 * k, en: 0.09, droit: true }, a: 0.001, d: 0.09, partiels: [[1, 1, 1], [1.5, 0.3, 0.6]] })
-      note(m, 0, 0.8, 0, { f: 170, glisse: { vers: 55, en: 0.1, droit: true }, a: 0.002, d: 0.16, partiels: [[1, 1, 1], [2, 0.25, 0.6]], sature: 1.6 })
-      souffle(m, h, 0, 0.22, 0, { f: 1600, glisse: { vers: 500, en: 0.03 }, q: 0.8, a: 0.001, d: 0.03 })
+      // (… UN PEU PLUS GRAVE — Keko, 30/11 : tout une quarte plus bas — 900 → 680, 150 → 112 ; le corps 170 → 128, 55 → 42)
+      note(m, 0, 1, 0, { f: 680 * k, glisse: { vers: 112 * k, en: 0.15, droit: true }, a: 0.002, d: 0.32, battement: 25, partiels: [[1, 1, 1], [1.5, 0.22, 0.7], [2, 0.3, 0.6], [3, 0.1, 0.4]], sature: 1.7 })
+      note(m, 0, 0.22, 0, { f: 1350 * k, glisse: { vers: 315 * k, en: 0.09, droit: true }, a: 0.001, d: 0.09, partiels: [[1, 1, 1], [1.5, 0.3, 0.6]] })
+      note(m, 0, 0.8, 0, { f: 128, glisse: { vers: 42, en: 0.1, droit: true }, a: 0.002, d: 0.16, partiels: [[1, 1, 1], [2, 0.25, 0.6]], sature: 1.6 })
+      souffle(m, h, 0, 0.22, 0, { f: 1200, glisse: { vers: 380, en: 0.03 }, q: 0.8, a: 0.001, d: 0.03 })
     },
   },
   /** le canon : un « poum » feutré */

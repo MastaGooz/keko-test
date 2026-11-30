@@ -788,42 +788,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const BRAISES_VERTES = ['#f0ffd8', '#c8f77a', '#96e04a', '#62bd34', '#3f9428', '#2a6c20', '#1a4818', '#0e2a10'].map((h) => N.hex(h))
   // (L'EXPÉRIENCE EST AUX COULEURS DU CRISTAL, la barre comme les pépites — Keko, 15/11 ; elles ont été violettes un jour)
   const XP = TEINTES_MINERAI.cristal
-  /**
-   * LE FLUIDE DES MACHINES DE LA TRAME, ROUGE (Keko, 30/11 : « les ennemis lâchent encore du sang vert, qui date des
-   * insectoïdes ; plutôt des petits débris discrets et des petits résidus rouges, comme si le sang des machines était
-   * rouge — vas-y, surprends-moi ») : du blanc chaud au rouge sombre, le métal en fusion qui refroidit.
-   */
-  const FLUIDE_ROUGE = ['#fff0c8', '#ffb060', '#ff5a3a', '#d0202e', '#7a0e1c', '#3a0810'].map((h) => N.hex(h))
-  const BRAISES_ROUGES = [FLUIDE_ROUGE[0], FLUIDE_ROUGE[1], FLUIDE_ROUGE[2], FLUIDE_ROUGE[2], FLUIDE_ROUGE[3], FLUIDE_ROUGE[3], FLUIDE_ROUGE[4], FLUIDE_ROUGE[5]]
-  /**
-   * LES SCORIES QUE LAISSENT LES MACHINES ABATTUES (dans le monde) : une brûlure sombre, piquée de grains de métal en fusion
-   * qui refroidissent — du rouge-orange au rouge sombre — puis s'éteignent ; le tout pâlit et s'en va en quelques secondes.
-   */
-  let taches: { x: number; y: number; t0: number; graine: number }[] = []
-  const VIE_D_UNE_TACHE = 5
-  function dessinerLesTaches(p: Peintre): void {
-    taches = taches.filter((ta) => t - ta.t0 < VIE_D_UNE_TACHE)
-    p.place(W / 2 - camera.x, centreY() - camera.y)
-    for (const ta of taches) {
-      const age = t - ta.t0
-      const k = Math.min(1, age / 0.1)
-      const fondu = age > VIE_D_UNE_TACHE - 1.5 ? (VIE_D_UNE_TACHE - age) / 1.5 : 1
-      // (la brûlure : un disque sombre, à peine posé)
-      p.circle(ta.x, ta.y, 3.6 * k, FLUIDE_ROUGE[5], 0.5 * fondu)
-      // (les grains de métal en fusion : ils refroidissent un à un)
-      for (let i = 0; i < 6; i++) {
-        const a = ((ta.graine * 37 + i * 131) % 360) * (Math.PI / 180)
-        const d = (1.5 + ((ta.graine * 13 + i * 7) % 7)) * k
-        const refroidi = Math.min(1, age / (1.2 + ((ta.graine + i * 3) % 5) * 0.4))
-        const c = refroidi < 0.3 ? FLUIDE_ROUGE[2] : refroidi < 0.6 ? FLUIDE_ROUGE[3] : refroidi < 1 ? FLUIDE_ROUGE[4] : FLUIDE_ROUGE[5]
-        const x = ta.x + Math.cos(a) * d
-        const y = ta.y + Math.sin(a) * d
-        p.px(Math.round(x), Math.round(y), c)
-        if (refroidi < 0.6) p.glow(x, y, 2.5, FLUIDE_ROUGE[3], 0.35 * (1 - refroidi / 0.6) * fondu)
-      }
-    }
-    p.place(0, 0)
-  }
+  // (LE SANG VERT DES INSECTES, PUIS LE FLUIDE ROUGE ET LES SCORIES DES MACHINES, RETIRÉS — Keko, 30/11 : « ça fait trop
+  // penser à du sang, trop biologique ; juste des débris » : une machine abattue ne laisse plus rien au sol — voir
+  // `ennemiDetruit`)
   const BRAISES_D_ION = [ION[6], ION[5], ION[4], ION[3], ION[3], ION[2], ION[2], ION[1]]
   const BRAISES_DE_GLACE = [FEU_DE_GLACE[7], FEU_DE_GLACE[6], FEU_DE_GLACE[5], FEU_DE_GLACE[4], FEU_DE_GLACE[3], FEU_DE_GLACE[2], FEU_DE_GLACE[2], FEU_DE_GLACE[1]]
   const BRAISES_D_ARCANE = [FEU_ARCANE[6], FEU_ARCANE[5], FEU_ARCANE[4], FEU_ARCANE[3], FEU_ARCANE[3], FEU_ARCANE[2], FEU_ARCANE[2], FEU_ARCANE[1]]
@@ -1179,7 +1146,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     effets = []
     flashs.length = 0
     pops.length = 0
-    taches = []
     consumes = []
     impactsDeMeteore.length = 0
     etincelles.vider()
@@ -3827,7 +3793,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       pauseOuverte = false
       choixDeTalent = null
       reserveDeTalents = 0
-      taches = []
       enJeu = false
     }, 'retour', 'acier')
     zone(0, 0, W, H, () => {}, null)
@@ -4089,7 +4054,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (!ensemble) bouton(p, xb, yB + dy, bw, 17, 'Rejouer', true, () => {
         choixDeTalent = null
         reserveDeTalents = 0
-        taches = []
         enJeu = false
         demarrer()
       }, 'achat')
@@ -4097,7 +4061,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       bouton(p, ensemble ? xb : xb + bw + 6, yB + dy, bh, 17, 'Hangar', true, () => {
         choixDeTalent = null
         reserveDeTalents = 0
-        taches = []
         enJeu = false
       }, 'retour', 'acier')
       zone(0, 0, W, H, () => {}, null)
@@ -6506,7 +6469,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         e.fx.options.y = e.y - camera.y + centreY()
       }
       effets = effets.filter((e) => !e.fx.done())
-      dessinerLesTaches(p)
       dessinerLeGivre(p)
       dessinerLesNovas(p)
       dessinerLesFlaques(p)
@@ -22657,7 +22619,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // une scorie au sol, ses grains qui refroidissent — voir `dessinerLesTaches` ; un grésillement, un tintement de tôle)
             jouer('courtCircuit', { dx: ev.x - v.x, dy: ev.y - v.y })
             compter('rivaux', 1)
-            flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4, c: [N.WHITE, CAPTEUR_AU_REPOS[2], CAPTEUR_AU_REPOS[1], FLUIDE_ROUGE[3], FLUIDE_ROUGE[4]] })
+            // (… JUSTE DES DÉBRIS — Keko, 30/11 : « ça fait trop penser à du sang, trop biologique » : plus de fluide rouge,
+            // de braises rouges ni de scorie ; l'éclair des capteurs, les débris de sa coque, quelques étincelles électriques)
+            flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4, c: [N.WHITE, CAPTEUR_AU_REPOS[2], CAPTEUR_AU_REPOS[1], CAPTEUR_AU_REPOS[0], METAL_DE_LA_TRAME[2]] })
             // (… DES DÉBRIS DE SA COQUE, AVEC LE ROUGE — Keko, 30/11 : « rajoute des petits débris de la couleur du vaisseau ») :
             // des éclats et des plaques de son acier à lui — bleuté, violacé pour ceux qui tirent, rouille pour les grands —,
             // plus nombreux qu'il est gros, qui tournent et ralentissent ; quelques-uns rougis, chauffés par le court-circuit)
@@ -22667,20 +22631,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             for (let i = 0; i < nb; i++) {
               const a = R.range(0, Math.PI * 2)
               const vit = R.range(25, 90) * Math.sqrt(ech)
-              const rougi = i % 4 === 0
-              morceaux.add({ kind: i % 3 === 0 ? N.B.CHUNK : N.B.SHARD, x: ev.x + R.range(-2, 2) * ech, y: ev.y + R.range(-2, 2) * ech, vx: Math.cos(a) * vit + ev.vx * 0.3, vy: Math.sin(a) * vit + ev.vy * 0.3, g: 0, drag: 2.4, bounce: 0, life: R.range(0.5, 1.1), a: R.range(0, Math.PI * 2), va: R.range(-14, 14), s: R.range(1, 1.9) * Math.min(1.6, ech), c: rougi ? FLUIDE_ROUGE[3] : metal[3 + Math.floor(R.next() * 4)] })
-            }
-            for (let i = 0; i < 12; i++) {
-              const a = R.range(0, Math.PI * 2)
-              const vit = R.range(20, 90)
-              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit + ev.vx * 0.3, Math.sin(a) * vit + ev.vy * 0.3, R.range(0.15, 0.4), FLUIDE_ROUGE[1 + Math.floor(R.next() * 3)], 1, 3)
+              morceaux.add({ kind: i % 3 === 0 ? N.B.CHUNK : N.B.SHARD, x: ev.x + R.range(-2, 2) * ech, y: ev.y + R.range(-2, 2) * ech, vx: Math.cos(a) * vit + ev.vx * 0.3, vy: Math.sin(a) * vit + ev.vy * 0.3, g: 0, drag: 2.4, bounce: 0, life: R.range(0.5, 1.1), a: R.range(0, Math.PI * 2), va: R.range(-14, 14), s: R.range(1, 1.9) * Math.min(1.6, ech), c: metal[3 + Math.floor(R.next() * 4)] })
             }
             for (let i = 0; i < 6; i++) {
               const a = R.range(0, Math.PI * 2)
-              const vit = R.range(6, 30)
-              braises.ajouter('braise', ev.x + R.range(-2, 2), ev.y + R.range(-2, 2), Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.5, 1), BRAISES_ROUGES, 1, 3)
+              const vit = R.range(40, 110)
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit + ev.vx * 0.3, Math.sin(a) * vit + ev.vy * 0.3, R.range(0.08, 0.2), i % 2 === 0 ? N.WHITE : CAPTEUR_AU_REPOS[2], 1, 2)
             }
-            taches.push({ x: ev.x, y: ev.y, t0: t, graine: ev.id })
             flammesEnnemies.delete(ev.id)
             if (typeof navigator.vibrate === 'function') vibrer(15)
             break
@@ -23426,7 +23383,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           haloDuDepot(p, ox, oy, Math.max(0, rr - 7), rr, c, 0.9 * (1 - u))
         }
       }
-      dessinerLesTaches(p)
       dessinerLaTempete(p)
     } else dessinerLesStations(p, separe ? 'monde' : 'tout')
     dessinerLeGivre(p)
