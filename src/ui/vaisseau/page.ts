@@ -16559,11 +16559,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const epais = demi * 0.6
     const recul = demi * 0.75
     const glisse = (m.t * 45) % pas
-    const borne = (x: number): number => Math.max(0, Math.min(L, x))
-    for (let l = glisse; l < L + recul + epais; l += pas) {
-      if (l - recul - epais > L) continue
-      const derriere = l - epais < f
-      for (const sg of [-1, 1]) remplirUnQuadrilatere(p, [en(borne(l), 0), en(borne(l - recul), sg * demi), en(borne(l - recul - epais), sg * demi), en(borne(l - epais), 0)], TOILE[derriere ? 4 : 3], derriere ? 0.4 + 0.15 * u : 0.14)
+    // (… RIEN DEVANT LE FRONT — Keko, 30/11 : « la partie pas encore chargée complètement vide : on dessine le contour, et
+    // l'intérieur en cours de chargement ; les dessins dans la partie pas chargée altèrent la lisibilité, surtout quand il y en
+    // a plusieurs » : les flèches sont coupées au front)
+    const borne = (x: number): number => Math.max(0, Math.min(f, x))
+    for (let l = glisse; l < f + recul + epais; l += pas) {
+      if (l - recul - epais > f) continue
+      for (const sg of [-1, 1]) remplirUnQuadrilatere(p, [en(borne(l), 0), en(borne(l - recul), sg * demi), en(borne(l - recul - epais), sg * demi), en(borne(l - epais), 0)], TOILE[4], 0.4 + 0.15 * u)
     }
     // (les deux bords et le bout)
     const a = 0.55 + 0.45 * u
