@@ -356,20 +356,25 @@ export function dessinerPepiteDuVortex(p: PeintreRoche, pe: Pepite, t: number, T
 }
 // (PLUS GRANDS, REDESSINÉS — Keko, 24/11 : « augmenter la taille des pick-up de soins, de boucliers et d'aimants » ; à ~17
 // pixels au lieu de 11 à 13, à la même finesse — « redessinés », pas les pixels doublés : Keko)
+// (… PLUS HAUT QUE LARGE — Keko, 30/11 : « l'aimant et les surblindages un peu écrasés verticalement » : 15 × 14 → 13 × 16,
+// ses branches plus longues)
 const AIMANT = [
-  'ooooo.....ooooo',
-  'o444o.....o444o',
-  'o444o.....o444o',
-  'ooooo.....ooooo',
-  'o333o.....o322o',
-  'o332o.....o322o',
-  'o332o.....o221o',
-  'o332o.....o221o',
-  'o3322o...o2221o',
-  '.o33222222221o.',
-  '..o322222211o..',
-  '...oo22221oo...',
-  '.....ooooo.....',
+  'ooooo...ooooo',
+  'o444o...o444o',
+  'o444o...o444o',
+  'o444o...o444o',
+  'ooooo...ooooo',
+  'o333o...o322o',
+  'o333o...o322o',
+  'o332o...o322o',
+  'o332o...o221o',
+  'o332o...o221o',
+  'o332o...o221o',
+  'o3322o.o2221o',
+  '.o332222221o.',
+  '..o3222211o..',
+  '...oo221oo...',
+  '.....ooo.....',
 ]
 /** Pose un dessin en chiffres, son centre en (x, y), aux tons de `T` (« o » le plus sombre, « 4 » le blanc). */
 function poserLeDessin(p: PeintreRoche, d: string[], x: number, y: number, T: number[]): void {
@@ -389,23 +394,26 @@ function poserLeDessin(p: PeintreRoche, d: string[], x: number, y: number, T: nu
  * texture à l'intérieur, quelque chose de léger » : plus grand, un REBORD clair tout autour, une ARÊTE au milieu qui
  * partage le champ en une moitié claire et une moitié dans l'ombre, et deux RIVETS en haut.)
  */
+// (… PLUS HAUTE QUE LARGE — Keko, 30/11 : « écrasés verticalement » : 17 × 16 → 15 × 18, un écu plus élancé)
 const PLAQUE_TOMBEE = [
-  '.ooooooooooooooo.',
-  'o433333333333332o',
-  'o342222231111142o',
-  'o322222231111112o',
-  'o322222231111112o',
-  'o322222231111112o',
-  'o322222231111112o',
-  '.o3222223111112o.',
-  '.o3222223111112o.',
-  '..o32222311112o..',
-  '...o322231112o...',
-  '....o3223112o....',
-  '.....o32312o.....',
-  '......o332o......',
-  '.......o3o.......',
-  '........o........',
+  '.ooooooooooooo.',
+  'o4333333333332o',
+  'o3422223111142o',
+  'o3222223111112o',
+  'o3222223111112o',
+  'o3222223111112o',
+  'o3222223111112o',
+  'o3222223111112o',
+  'o3222223111112o',
+  '.o32222311112o.',
+  '.o32222311112o.',
+  '..o322231112o..',
+  '..o322231112o..',
+  '...o3223112o...',
+  '....o32312o....',
+  '.....o332o.....',
+  '......o3o......',
+  '.......o.......',
 ]
 export function dessinerPlaqueTombee(p: PeintreRoche, x0: number, y0: number, t: number, T: number[], graine = 0): void {
   const x = Math.round(x0)
@@ -428,11 +436,11 @@ export function dessinerPlaqueTombee(p: PeintreRoche, x0: number, y0: number, t:
   // (une étoile au coin, qui bat)
   const b = (Math.sin(t * 3 + tire(graine, 73) * 6.28) + 1) / 2
   if (b > 0.75) {
-    p.dot(x + 8, y - 9, 0xffffffff)
-    p.dot(x + 7, y - 9, T[3])
-    p.dot(x + 9, y - 9, T[3])
+    p.dot(x + 7, y - 10, 0xffffffff)
+    p.dot(x + 6, y - 10, T[3])
     p.dot(x + 8, y - 10, T[3])
-    p.dot(x + 8, y - 8, T[3])
+    p.dot(x + 7, y - 11, T[3])
+    p.dot(x + 7, y - 9, T[3])
   }
 }
 /**
