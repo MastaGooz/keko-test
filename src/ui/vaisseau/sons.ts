@@ -185,9 +185,10 @@ const PORTEE = 320
  * Joue un son (rien si le contexte dort encore). LE SON DANS L'ESPACE (Keko : « j'entends l'ennemi détruire des
  * rochers comme si j'étais à côté ») : passé `ou`, l'écart au vaisseau, le volume tombe avec la distance (au carré,
  * muet à `PORTEE`) et le son glisse à gauche ou à droite selon l'écart horizontal. `dans` : le son part dans tant de
- * secondes, sur l'horloge audio (pour tomber sur une image qui n'est pas encore là).
+ * secondes, sur l'horloge audio (pour tomber sur une image qui n'est pas encore là). `variante` : celle-là, pas la suivante
+ * (un son à paliers — voir `laserCoherent`).
  */
-export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0): void {
+export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0, variante?: number): void {
   try {
     // LE SON DU GESTE QUI RÉVEILLE (Keko : « je clique sur l'écran d'accueil, puis sur Décoller, et je n'ai aucun son
     // au décollage ») : `resume()` ne rend le contexte que quelques millisecondes plus tard — le son demandé dans le
@@ -196,7 +197,7 @@ export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0): void
     if (ZZFX.audioContext.state !== 'running') {
       const demande = performance.now()
       void ZZFX.audioContext.resume().then(() => {
-        if (performance.now() - demande < 400 && ZZFX.audioContext.state === 'running') jouer(son, ou, dans)
+        if (performance.now() - demande < 400 && ZZFX.audioContext.state === 'running') jouer(son, ou, dans, variante)
       }).catch(() => undefined)
       return
     }
@@ -210,7 +211,7 @@ export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0): void
     }
     const ctx = ZZFX.audioContext
     const source = ctx.createBufferSource()
-    source.buffer = tampon(son, varianteSuivante(son, ctx.currentTime))
+    source.buffer = tampon(son, variante ?? varianteSuivante(son, ctx.currentTime))
     const gain = ctx.createGain()
     gain.gain.value = (ancienDe(son) === undefined ? VOLUME : ZZFX.volume) * volume
     source.connect(new StereoPannerNode(ctx, { pan })).connect(gain).connect(ctx.destination)

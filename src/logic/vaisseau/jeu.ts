@@ -2328,7 +2328,7 @@ export type Evenement =
   /** Un insecte abattu a purgé de la corruption (`x`, `y` : où il est mort). */
   | { type: 'purge'; x: number; y: number }
   /** Une arme du joueur tire. */
-  | { type: 'obus'; x: number; y: number; arme: string; /** Une traçante part (voir `Arme.tracante`). */ tracante?: boolean }
+  | { type: 'obus'; x: number; y: number; arme: string; /** Une traçante part (voir `Arme.tracante`). */ tracante?: boolean; /** Sa Cohérence, de 0 à 1 (voir `Arme.surchauffe`) : son son s'alourdit. */ chauffe?: number }
   | { type: 'ennemiApparait'; id: number; x: number; y: number }
   /** Une tourelle est lancée ; elle se déploie (posée) ; une tourelle s'éteint (sa durée est passée, ou une plus jeune l'a remplacée). */
   | { type: 'tourelleLancee'; x: number; y: number }
@@ -9519,7 +9519,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       // (le coup critique du labo : tiré du même hachage que la dispersion, sur une autre clé)
       const critique = chanceDeCritique(c, arme) > 0 && tire(m.graine, m.prochainId, 12) < probaDeCritique(chanceDeCritique(c, arme))
       m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(angle) * vitesseDuTir, vy: Math.sin(angle) * vitesseDuTir, vie: vieDuTir, degats: degatsDuTir * surchauffe * (critique ? facteurDeCritique(c, arme) : 1), guide: arme.guide, arme: arme.id, critique, ...(chauffe > 0 ? { chauffe } : {}), ...(arme.infaillible === true && cibleDuTir !== null ? { verrou: cibleDuTir.id } : {}), ...effetsDuTir(arme), ...(trace ? { tracante: true } : {}), ...(arme.zigzag !== undefined && cibleDuTir !== null ? { guide: false, traque: { cible: cibleDuTir.id, nee: m.t, v0: vitesseDuTir, ...arme.zigzag, pas: arme.zigzag.pas * (0.7 + 0.6 * tire(m.graine, m.prochainId, 24)) } } : {}), ...(arme.napalm === undefined ? {} : { napalm: arme.napalm, vie0: vieDuTir }), ...(arme.plasma === undefined ? {} : { zone: arme.plasma, perce: [], vie0: vieDuTir }), ...(arme.cloche !== undefined ? { cloche: true, vie0: vieDuTir } : {}), ...(arme.minuterie !== undefined ? { minuterie: arme.minuterie.frein, vie0: vieDuTir } : {}), brut: degatsDuTir })
-      if (g === 0) ev.push({ type: 'obus', x: x0, y: y0, arme: arme.id, ...(trace ? { tracante: true } : {}) })
+      if (g === 0) ev.push({ type: 'obus', x: x0, y: y0, arme: arme.id, ...(trace ? { tracante: true } : {}), ...(chauffe > 0 ? { chauffe } : {}) })
     }
     // (DEUX TIRS DE CÔTÉ, PLUS PETITS — voir `Arme.cotes` : de la même bouche, à ± `angle` du tir, `part` de ses dégâts, une
     // balle `calibre` fois plus fine ; chacun son critique, sans verrou)

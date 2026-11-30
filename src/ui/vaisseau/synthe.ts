@@ -349,6 +349,22 @@ const RECETTES = {
       souffle(m, h, 0, 0.22, 0, { f: 1200, glisse: { vers: 380, en: 0.03 }, q: 0.8, a: 0.001, d: 0.03 })
     },
   },
+  // (… QUI S'ALOURDIT AVEC LA COHÉRENCE — Keko, 30/11 : « un petit peu plus grave à chaque fois que la cohérence augmente ;
+  // un son de plus en plus grave et percutant » : cinq paliers, la variante dit lequel (voir `Obus.chauffe`) — le même
+  // « piou », deux demi-tons plus bas par palier (jusqu'à dix, près d'une sixte), son corps qui s'enfonce et sature de
+  // plus en plus, et un coup sourd dessous qui grossit : le volume de crête ne bouge presque pas, c'est le poids qui monte)
+  laserCoherent: {
+    duree: 0.6, niveau: 0.29, salle: [0.38, 0.13], variantes: 5,
+    faire: (m, h, v) => {
+      const u = (v + 1) / 5
+      const k = 2 ** (-(2 * (v + 1)) / 12) * (0.97 + 0.06 * h.next())
+      note(m, 0, 1, 0, { f: 680 * k, glisse: { vers: 112 * k, en: 0.15 + 0.04 * u, droit: true }, a: 0.002, d: 0.32 + 0.08 * u, battement: 25, partiels: [[1, 1, 1], [1.5, 0.22, 0.7], [2, 0.3, 0.6], [3, 0.1, 0.4]], sature: 1.7 + 0.8 * u })
+      note(m, 0, 0.22 * (1 - 0.5 * u), 0, { f: 1350 * k, glisse: { vers: 315 * k, en: 0.09, droit: true }, a: 0.001, d: 0.09, partiels: [[1, 1, 1], [1.5, 0.3, 0.6]] })
+      note(m, 0, 0.8 + 0.5 * u, 0, { f: 128 * k, glisse: { vers: 42 * k, en: 0.1 + 0.04 * u, droit: true }, a: 0.002, d: 0.16 + 0.1 * u, partiels: [[1, 1, 1], [2, 0.25, 0.6]], sature: 1.6 + 1.2 * u })
+      note(m, 0, 0.9 * u, 0, { f: 90, glisse: { vers: 34, en: 0.12, droit: true }, a: 0.002, d: 0.2 + 0.1 * u, partiels: [[1, 1, 1], [2, 0.35, 0.7]], sature: 2.2 })
+      souffle(m, h, 0, 0.22 + 0.2 * u, 0, { f: 1200 * k, glisse: { vers: 300, en: 0.04 }, q: 0.8, a: 0.001, d: 0.03 + 0.03 * u })
+    },
+  },
   /** le canon : un « poum » feutré */
   canon: {
     duree: 0.7, niveau: 0.3, salle: [0.4, 0.16],

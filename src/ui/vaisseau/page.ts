@@ -170,8 +170,8 @@ const COULEURS_NEBULEUSE = ['#3a1a6a', '#14305a', '#5a1a40', '#103a3a'].map((h) 
 export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Vrai le temps que l'aperçu des armes rejoue les événements du vol : ni son, ni vibration, ni compte de mission. */
   let enApercu = false
-  const jouer = (son: Son, ou?: { dx: number; dy: number }, dans = 0): void => {
-    if (!enApercu) jouerLeSon(son, ou, dans)
+  const jouer = (son: Son, ou?: { dx: number; dy: number }, dans = 0, variante?: number): void => {
+    if (!enApercu) jouerLeSon(son, ou, dans, variante)
   }
   const vibrer = (motif: number | number[]): void => {
     if (!enApercu) navigator.vibrate(motif)
@@ -21438,6 +21438,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // une arme tire : deux étincelles à la bouche, et son son
           // (un coup annoncé en avance a déjà sonné)
           if (t - (armeAnnonceeA.get(ev.arme) ?? -10) < 0.4) armeAnnonceeA.delete(ev.arme)
+          // (LA COHÉRENCE ALOURDIT LE LASER — Keko, 30/11 : un palier de son tous les 20 % de chauffe, voir `laserCoherent`)
+          else if (ev.arme === 'laser' && (ev.chauffe ?? 0) > 0) jouer('laserCoherent', undefined, 0, Math.min(4, Math.ceil((ev.chauffe ?? 0) * 5) - 1))
           else jouer(sonDeLArme(ev.arme) as Son)
           for (let i = 0; i < 2; i++) etincelles.ajouter('etincelle', ev.x, ev.y, R.range(-20, 20), R.range(-20, 20), 0.12, N.WHITE, 1, 1.5)
           // (UNE TRAÇANTE PART — voir `Arme.tracante` : l'éclair de la bouche, une gerbe, et le coup du canon par-dessus la rafale)
