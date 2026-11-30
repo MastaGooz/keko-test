@@ -253,3 +253,5 @@ envahisseurs, les coups du donjon (les douze « moves » ressemblent à ce
 qu'on a dessiné à la main pour les armes), les sorts de la tour du magicien.
 Néon est en vecteurs lisses : du pixel art n'y irait qu'en changeant son
 style.
+
+**`keko/trou-noir` (30/11)** : le « Black hole » du dépôt (`fx/shadow/black-hole.js`) débarrassé de son sol — centré sur l'origine, plus de cailloux qui montent de la dalle, les débris de tout autour —, qui grandit avec `size` et s'ouvre avec `ouvre` (0 à 1 : l'ombre, puis le disque qui s'étend, la lumière qui monte). Le Léviathan du `?vortex` en sort.

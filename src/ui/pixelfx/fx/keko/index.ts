@@ -21,6 +21,7 @@ import * as queteTerminee from './quete-terminee.js'
 import * as eclatementOrganique from './eclatement-organique.js'
 import * as effondrementNeant from './effondrement-neant.js'
 import * as percee from './percee.js'
+import * as trouNoir from './trou-noir.js'
 
 export const NOS_EFFETS: Record<string, unknown> = {
   'keko/frappe-du-niveau': frappeDuNiveau,
@@ -40,4 +41,5 @@ export const NOS_EFFETS: Record<string, unknown> = {
   'keko/eclatement-organique': eclatementOrganique,
   'keko/effondrement-neant': effondrementNeant,
   'keko/percee': percee,
+  'keko/trou-noir': trouNoir,
 }

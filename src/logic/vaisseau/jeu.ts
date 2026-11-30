@@ -486,6 +486,14 @@ export const VAISSEAU = {
      */
     serpent: { vie: 20, taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, part: 0,
       anneaux: 15, vieTete: 40, ecart: 40, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
+      /**
+       * IL SORT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 : « pour le boss, c'est compliqué car il est vraiment gros ;
+       * on s'inspire de l'animation Black Hole de PixelFX : un énorme trou noir au centre de l'arène, duquel sort le boss ») :
+       * le trou s'ouvre `ouverture` secondes, puis la tête en sort, le corps derrière elle, à `vitesse` fois sa nage ; ce qui
+       * est encore à moins de `rayon` du centre est dans le trou — caché, il ne mord pas ; tant qu'il sort, tout est
+       * invincible et il n'attaque pas. La queue dehors, le trou se referme en `fermeture` secondes. *Chiffres de moi.*
+       */
+      trou: { rayon: 26, ouverture: 2.5, vitesse: 1.8, fermeture: 1.5 },
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
@@ -2160,7 +2168,9 @@ export type Monde = {
   /** Combien de mini-boss sont nés (leur tour — voir `colosse.ordre`). */
   grandsNes?: number
   /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
-  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number }
+  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** IL SORT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre. */ sortie?: Vecteur }
+  /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
+  trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
   larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number }[]
   /** LES TEMPÊTES D'ASTÉROÏDES en cours (voir `invasion.averse`, `rocheDeLAverse`). */
@@ -2447,6 +2457,9 @@ export type Evenement =
   | { type: 'arcDElectrocution'; de: number; vers: number; x0: number; y0: number; x1: number; y1: number }
   /** Un insecte est figé (voir `Ennemi.figeA`) ; le feu se propage de l'un à l'autre (voir `propagerLeFeu`). */
   | { type: 'fige'; id: number; x: number; y: number; sorte: 'glace' | 'etourdi' }
+  /** LE TROU NOIR s'ouvre au centre de l'arène ; le Léviathan en sort (voir `invasion.serpent.trou`). */
+  | { type: 'trouNoir'; x: number; y: number }
+  | { type: 'serpentSort'; x: number; y: number }
   /** La foudre tombe du ciel sur un insecte électrocuté (« Foudre » — voir `foudroyer`). */
   | { type: 'foudreDuCiel'; id: number; x: number; y: number; rayon: number }
   /** Un insecte mort rongé laisse une flaque d'acide (« Dissolution » — voir `ELEMENTAIRES`). */
@@ -3011,14 +3024,28 @@ function blesserParLaTempete(c: ConfigVaisseau, m: Monde, x: number, y: number, 
 /** UN POINT DE NAISSANCE DANS L'ARÈNE (voir `arene`) : à `d` du vaisseau dans la direction `a` — tourné, ou ramené, s'il tombait dans la tempête. */
 // (`centre` : d'où compter — à plusieurs, le pilote pour qui il naît, ou celui qu'il chasse ; par défaut le milieu de
 // l'équipage, seul le vaisseau)
+// (… ET HORS DE LA VUE DE TOUS — Keko, 30/11 : « à quatre joueurs qui quadrillent la zone, va-t-on avoir du mal à faire
+// apparaître les monstres hors du champ de vision des joueurs ? » : né à `d` d'un pilote, il pouvait tomber dans l'écran d'un
+// autre. Un point n'est bon qu'à `naissance` au moins de CHAQUE vaisseau de l'équipage — abattus compris, leur caméra
+// regarde leur épave ; sinon on tourne, puis on s'éloigne (×1,3, ×1,6) ; rien de bon : le point de l'arène le plus loin
+// de toutes les vues. Seul, rien ne change : le point est à `d` ≥ `naissance` de lui.)
 function dansLArene(c: ConfigVaisseau, m: Monde, a: number, d: number, centre: Vecteur = centreDeLEquipage(m)): Vecteur {
   const v = centre
   const limite = c.arene.rayon - c.arene.marge
-  for (let essai = 0; essai < 12; essai++) {
-    const an = a + (essai % 2 === 0 ? 1 : -1) * Math.ceil(essai / 2) * 0.5
-    const p = { x: v.x + Math.cos(an) * d, y: v.y + Math.sin(an) * d }
-    if (!c.arene.active || Math.hypot(p.x, p.y) <= limite) return p
-  }
+  const vues = vuesDeLEquipage(m)
+  const loinDeTous = (p: Vecteur): number => Math.min(...vues.map((q) => Math.hypot(p.x - q.x, p.y - q.y)))
+  let repli: Vecteur | null = null
+  let repliLoin = -1
+  for (const dd of [d, d * 1.3, d * 1.6])
+    for (let essai = 0; essai < 12; essai++) {
+      const an = a + (essai % 2 === 0 ? 1 : -1) * Math.ceil(essai / 2) * 0.5
+      const p = { x: v.x + Math.cos(an) * dd, y: v.y + Math.sin(an) * dd }
+      if (c.arene.active && Math.hypot(p.x, p.y) > limite) continue
+      const loin = loinDeTous(p)
+      if (loin >= c.invasion.naissance - 1) return p
+      if (loin > repliLoin) (repli = p), (repliLoin = loin)
+    }
+  if (repli !== null) return repli
   const p = { x: v.x + Math.cos(a) * d, y: v.y + Math.sin(a) * d }
   const r = Math.hypot(p.x, p.y) || 1
   return { x: (p.x / r) * limite, y: (p.y / r) * limite }
@@ -4341,7 +4368,7 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, cap: a + Math.PI }, pv: c.ennemi.pv * (cornu ? c.invasion.cornu.vie : 1), fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), assaut: true, ...(cornu ? { sorte: 'cornu' as SorteDInsecte } : {}) })
         ev.push({ type: 'ennemiApparait', id, x, y })
       }
-    } else if (!en.ids.some((id) => m.ennemis.some((e) => e.id === id))) finir(true)
+    } else if ((en.ids.length > 0 || m.trouNoir === undefined) && !en.ids.some((id) => m.ennemis.some((e) => e.id === id))) finir(true)
     return
   }
   if (m.phase !== 'vol' || pr.prochain > P.etapes.length) return
@@ -4360,8 +4387,10 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
   }
   if (rang >= P.etapes.length) {
     // (LE BOSS : le Léviathan — voir `invasion.serpent` ; d'abord, en attendant, les deux mini-boss à la fois)
-    const ids = faireNaitreLeSerpent(c, m, ev)
-    pr.enCours = { sorte: 'boss', rang, x: v.x, y: v.y, ids, debut: m.t }
+    // (… QUI SORT D'UN TROU NOIR AU CENTRE DE L'ARÈNE : le trou s'ouvre ici, le boss naît à son heure — voir `menerLeTrouNoir`)
+    m.trouNoir = { x: 0, y: 0, debut: m.t }
+    ev.push({ type: 'trouNoir', x: 0, y: 0 })
+    pr.enCours = { sorte: 'boss', rang, x: 0, y: 0, ids: [], debut: m.t }
   } else if (rang % 2 === 0) {
     const Z = P.zone
     const o = place(Z.distance)
@@ -4391,17 +4420,19 @@ function placeDuSegment(S: ConfigVaisseau['invasion']['serpent'], k: number): nu
  * LE LÉVIATHAN NAÎT (voir `invasion.serpent`) : sa tête hors de vue, à `naissance` du vaisseau, et ses anneaux en ligne derrière
  * elle (sa trace, droite) ; il rend les identités de ses segments.
  */
-export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[]): number[] {
+// (`trou` : IL SORT DU TROU NOIR — tout le corps ramassé en son centre, la tête tournée vers le vaisseau ; il s'en déroule
+// en nageant, voir `menerLeTrouNoir`)
+export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[], trou?: Vecteur): number[] {
   const S = c.invasion.serpent
   const v = m.vaisseau
-  const a = tire(m.graine, m.prochainId, 98) * Math.PI * 2
-  const hx = v.x + Math.cos(a) * c.invasion.naissance
-  const hy = v.y + Math.sin(a) * c.invasion.naissance
+  const a = trou !== undefined ? Math.atan2(trou.y - v.y, trou.x - v.x) : tire(m.graine, m.prochainId, 98) * Math.PI * 2
+  const hx = trou !== undefined ? trou.x : v.x + Math.cos(a) * c.invasion.naissance
+  const hy = trou !== undefined ? trou.y : v.y + Math.sin(a) * c.invasion.naissance
   const cap = a + Math.PI
   const n = S.anneaux
   const longueur = S.ecart * (n + 2)
   const trace: Vecteur[] = []
-  for (let d = 0; d <= longueur; d += 3) trace.push({ x: hx - Math.cos(cap) * d, y: hy - Math.sin(cap) * d })
+  for (let d = 0; d <= longueur; d += 3) trace.push(trou !== undefined ? { x: hx, y: hy } : { x: hx - Math.cos(cap) * d, y: hy - Math.sin(cap) * d })
   const ids: number[] = []
   for (let k = 0; k <= n; k++) {
     const taille = tailleDuSegment(S, k)
@@ -4412,8 +4443,36 @@ export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[
     ids.push(id)
     ev.push({ type: 'ennemiApparait', id, x: q.x, y: q.y })
   }
-  m.serpent = { trace, cap, ids, tour: a }
+  m.serpent = { trace, cap, ids, tour: a, ...(trou !== undefined ? { sortie: { x: trou.x, y: trou.y } } : {}) }
   return ids
+}
+/**
+ * LE TROU NOIR (voir `invasion.serpent.trou`) : ouvert, à son heure le Léviathan en sort ; sa queue dehors, il se referme,
+ * puis disparaît.
+ */
+function menerLeTrouNoir(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  const tr = m.trouNoir
+  if (tr === undefined) return
+  const T = c.invasion.serpent.trou
+  // (il s'ouvre ; ouvert, le boss en sort)
+  if (m.serpent === undefined && tr.fermeA === undefined && m.t - tr.debut >= T.ouverture) {
+    const ids = faireNaitreLeSerpent(c, m, ev, { x: tr.x, y: tr.y })
+    const en = m.progression?.enCours
+    if (en?.sorte === 'boss') en.ids = ids
+    ev.push({ type: 'serpentSort', x: tr.x, y: tr.y })
+  }
+  // (sa queue dehors, il se referme)
+  const se = m.serpent
+  if (se?.sortie !== undefined) {
+    const queue = m.ennemis.find((e) => e.id === se.ids[se.ids.length - 1])
+    if (queue === undefined || Math.hypot(queue.corps.x - tr.x, queue.corps.y - tr.y) > T.rayon + rayonDe(c, queue)) {
+      se.sortie = undefined
+      tr.fermeA = m.t
+      const tete = m.ennemis.find((e) => e.id === se.ids[0])
+      if (tete !== undefined) tete.attaqueA = m.t + c.invasion.serpent.attaques.premiere
+    }
+  }
+  if (tr.fermeA !== undefined && m.t - tr.fermeA >= T.fermeture) m.trouNoir = undefined
 }
 /**
  * LE LÉVIATHAN (voir `invasion.serpent`) : sa tête nage autour du vaisseau — ou mène une attaque —, ses anneaux suivent sa
@@ -4430,8 +4489,9 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     return
   }
   // (SEUL LE DERNIER EN VIE EST VULNÉRABLE ; les autres, invincibles, retrouvent leur vie)
+  // (… TOUS, TANT QU'IL SORT DU TROU NOIR — voir `invasion.serpent.trou`)
   vivants.forEach((e, k) => {
-    e.invincible = k < vivants.length - 1 ? true : undefined
+    e.invincible = k < vivants.length - 1 || se.sortie !== undefined ? true : undefined
     if (e.invincible === true) e.pv = e.segment!.pvMax
   })
   const tete = vivants[0].segment!.rang === 0 ? vivants[0] : null
@@ -4443,7 +4503,9 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     const dj = Math.hypot(v.x - b.x, v.y - b.y) || 1
     const fige = (tete.figeA ?? -1) > m.t
     tete.attaqueA ??= m.t + A.premiere
-    let vitesse = S.vitesseNage
+    // (il sort du trou noir : pas d'attaque, plus vite — voir `menerLeTrouNoir`)
+    if (se.sortie !== undefined) tete.attaqueA = Math.max(tete.attaqueA, m.t + A.premiere)
+    let vitesse = S.vitesseNage * (se.sortie !== undefined ? S.trou.vitesse : 1)
     let vers: number | null = null
     const at = tete.attaque
     if (fige) {
@@ -4563,10 +4625,15 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   // SON CORPS MORD AU CONTACT, une fois par `cadenceMorsure` par segment
   if (enVol)
     for (const e of vivants)
-      if (Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) + c.rayon && m.t >= (e.mordA ?? 0)) {
+      if (Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) + c.rayon && m.t >= (e.mordA ?? 0) && !dansLeTrou(c, m, e)) {
         e.mordA = m.t + c.invasion.cadenceMorsure
         encaisser(c, m, v.x, v.y, c.invasion.morsure * S.morsure, ev)
       }
+}
+/** UN SEGMENT DU LÉVIATHAN ENCORE DANS LE TROU NOIR (voir `invasion.serpent.trou`) : caché, il ne mord pas. */
+export function dansLeTrou(c: ConfigVaisseau, m: Monde, e: Ennemi): boolean {
+  const so = m.serpent?.sortie
+  return so !== undefined && e.segment !== undefined && Math.hypot(e.corps.x - so.x, e.corps.y - so.y) < c.invasion.serpent.trou.rayon
 }
 /** LES COLOSSES (voir `invasion.colosse`) : le prochain naît à son heure, un seul à la fois ; leur jauge fond sans contrôle. */
 function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
@@ -8743,6 +8810,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
     menerLaProgression(c, m, dt, ev)
+    menerLeTrouNoir(c, m, ev)
     menerLeSerpent(c, m, dt, ev)
     for (const e of [...m.ennemis]) conduireLEnnemi(c, m, e, dt, ev)
     m.ennemis = m.ennemis.filter((e) => !e.parti)
@@ -8939,6 +9007,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
     menerLaProgression(c, m, dt, ev)
+    menerLeTrouNoir(c, m, ev)
     menerLeSerpent(c, m, dt, ev)
     for (const e of [...m.ennemis]) {
       chocs.push(...conduireLEnnemi(c, m, e, dt, ev))
@@ -9840,6 +9909,12 @@ function lieuxDesRoches(c: ConfigVaisseau, m: Monde): Vecteur[] {
   return vs.length === 0 ? [centreDesRoches(c, m)] : vs.map((x) => x.v)
 }
 
+/** D'OÙ L'ÉQUIPAGE REGARDE : chaque vaisseau, en vol ou abattu (sa caméra reste sur son épave) ; seul, le vaisseau. */
+function vuesDeLEquipage(m: Monde): Vecteur[] {
+  const eq = m.equipage
+  if (eq === undefined) return [m.vaisseau]
+  return eq.pilotes.map((p, k) => (k === eq.actif ? m.vaisseau : p.vaisseau))
+}
 function centreDeLEquipage(m: Monde): Vecteur {
   const vs = m.equipage === undefined ? [] : vaisseauxEnVol(m)
   if (vs.length === 0) return { x: m.vaisseau.x, y: m.vaisseau.y }

@@ -5613,6 +5613,66 @@ for (const vortex of [true, false]) {
   verifier(`la laisse : tirés à l’opposé cinq secondes, ils restent à ${Math.round(d5)} l’un de l’autre (laisse ${cfg.equipage.laisse})`, d5 <= cfg.equipage.laisse + 6 && d5 > cfg.equipage.laisse - 20)
 }
 
+// À QUATRE, LES INSECTES NAISSENT HORS DE LA VUE DE TOUS (Keko, 30/11 — voir `dansLArene`) : quatre vaisseaux en carré,
+// un flot serré ; chaque insecte naît à `naissance` au moins de chacun
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true, roches: 0 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 20, max: 20, vivantsMax: 999 }, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false }, coque: 1e9 }
+  const w = nouveauMonde(cfg, 11)
+  w.intouchableJusque = Infinity
+  ajouterUnPilote(cfg, w, 150, 0)
+  ajouterUnPilote(cfg, w, 0, 150)
+  ajouterUnPilote(cfg, w, 150, 150)
+  let nes = 0
+  let pres = Infinity
+  const vus = new Set<number>()
+  for (let i = 0; i < 60 * 4; i++) {
+    const r = avancerLEquipage([cfg, cfg, cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }])
+    const vues = [0, 1, 2, 3].map((k) => (k === w.equipage!.actif ? w.vaisseau : etatDuPilote(w, k).vaisseau))
+    for (const ev of r.evenements.flat())
+      if (ev.type === 'ennemiApparait' && !vus.has(ev.id)) {
+        vus.add(ev.id)
+        nes++
+        pres = Math.min(pres, ...vues.map((q) => Math.hypot(ev.x - q.x, ev.y - q.y)))
+      }
+  }
+  verifier(`à quatre en carré de 150, ${nes} insectes nés, le plus près d'un vaisseau à ${Math.round(pres)} (${cfg.invasion.naissance} au moins)`, nes > 30 && pres >= cfg.invasion.naissance - 2)
+}
+
+// LE LÉVIATHAN SORT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 — voir `invasion.serpent.trou`) : le trou s'ouvre, le
+// boss en sort à son heure, invincible et sans mordre tant qu'il sort ; sa queue dehors, le trou se referme puis s'en va
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true, roches: 0 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: true, duree: 1, etapes: [] as unknown as readonly [number, number, number, number] } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const T = cfg.invasion.serpent.trou
+  const w = nouveauMonde(cfg, 84)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  w.vaisseau = { ...w.vaisseau, x: 300, y: 0 }
+  let ouvertA = -1
+  let sortA = -1
+  let fermeA = -1
+  let partiA = -1
+  let invincibles = true
+  let mordu = false
+  for (let k = 0; k < 60 * 30 && partiA < 0; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 300, y: 0, vx: 0, vy: 0 }
+    const coque = w.coque
+    const r = avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    for (const ev of r.evenements) {
+      if (ev.type === 'trouNoir') ouvertA = w.t
+      if (ev.type === 'serpentSort') sortA = w.t
+    }
+    if (w.serpent?.sortie !== undefined) {
+      invincibles &&= w.ennemis.filter((e) => e.sorte === 'serpent').every((e) => e.invincible === true)
+      if (w.coque < coque) mordu = true
+    }
+    if (w.trouNoir?.fermeA !== undefined && fermeA < 0) fermeA = w.t
+    if (ouvertA >= 0 && w.trouNoir === undefined && partiA < 0) partiA = w.t
+  }
+  verifier(`le trou noir : ouvert à ${ouvertA.toFixed(1)} s au centre, le Léviathan en sort ${(sortA - ouvertA).toFixed(1)} s plus tard (${T.ouverture}), invincible en sortant (${invincibles}), sans mordre (${!mordu}) ; le trou se referme à ${fermeA.toFixed(1)} s et s'en va ${(partiA - fermeA).toFixed(1)} s plus tard (${T.fermeture}) ; le boss reste (${w.serpent !== undefined})`,
+    ouvertA >= 0 && Math.abs(sortA - ouvertA - T.ouverture) < 0.05 && invincibles && !mordu && fermeA > sortA && Math.abs(partiA - fermeA - T.fermeture) < 0.05 && w.serpent !== undefined && w.progression?.enCours?.sorte === 'boss')
+}
+
 // LE JEU À DISTANCE (Keko, 22/11) : le monde en texte et retour, vu depuis le second, l'équipage défait
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 4, max: 4 } }, derive: { ...VAISSEAU.derive, active: false }, coque: 1e9 }

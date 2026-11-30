@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { ELEMENTAIRES, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone,focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { ELEMENTAIRES, dansLeTrou, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone,focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -40,6 +40,7 @@ import { animerAstre, astresVisibles, demiTailleDeLAstre, peindreAstre, rayonQui
 import * as EXPLOSION from '../pixelfx/fx/keko/explosion-espace.js'
 import * as EXPLOSION_OBUS from '../pixelfx/fx/keko/explosion-obus.js'
 import * as EXPLOSION_LASER from '../pixelfx/fx/keko/explosion-laser.js'
+import * as TROU_NOIR from '../pixelfx/fx/keko/trou-noir.js'
 import * as PERCEE_DE_LA_PIQURE from '../pixelfx/fx/keko/percee.js'
 import * as ECLATEMENT_ORGANIQUE from '../pixelfx/fx/keko/eclatement-organique.js'
 import * as EFFONDREMENT_NEANT from '../pixelfx/fx/keko/effondrement-neant.js'
@@ -1546,6 +1547,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // compris — un tir de laser abat un petit ; les roches ne changent pas)
   const INSECTE = { pv: 6 * ECHELLE_DU_VORTEX, poussee: 90, vitesseMax: 40, rotation: 6, rayon: 5, butinRendu: 1.2 /* (une pépite, et une de plus une fois sur cinq — voir `invasion.gemmes`) */, armes: [] as never[] }
   let vortexFx: Instance | null = null
+  /** Le trou noir d'où sort le Léviathan (voir `invasion.serpent.trou`) ; sa taille : celle du dépôt ×1,8 — son ombre, 24 de rayon, le disque 110. */
+  let trouNoirFx: Instance | null = null
+  const TAILLE_DU_TROU_NOIR = 1.8
   /** (« Tir face » est gardé, le bouton qui le comparait à un tir à 360° est retiré — Keko, 15/11 ; `&tir=360` l'essaie encore.) */
   const tirA360 = parametres.get('tir') === '360'
   const ARC_DU_VORTEX = ((Number(parametres.get('arc')) || 50) * Math.PI) / 180
@@ -17875,6 +17879,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (UN SEGMENT DU LÉVIATHAN HORS DE L'ÉCRAN ne se dessine pas — Keko, 30/11, les FPS : il fait six cents de long, et
         // ses seize segments se peignaient tous, à chaque image, coque, sphère et capteurs ; la tête et ses mâchoires tiennent
         // dans 70)
+        // (un segment encore dans le trou noir est caché — voir `dansLeTrou`)
+        if (dansLeTrou(CONF, m, e)) continue
         if (e.segment !== undefined) {
           const marge = rayonDe(CONF, e) * 2 + 30
           if (sx < -marge || sx > W + marge || sy < -marge || sy > H + marge) continue
@@ -21539,6 +21545,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.12, 0.25), i % 3 === 0 ? N.WHITE : TOILE[4 + (i % 2)], 1, 1.5)
           }
           break
+        // (LE TROU NOIR S'OUVRE : le grondement d'énergie du souffle ; LE LÉVIATHAN EN SORT : son cri — voir `invasion.serpent.trou`)
+        case 'trouNoir':
+          jouer('souffleDuLeviathan', depuisLeBoss(ev.x))
+          break
+        case 'serpentSort':
+          jouer('criDuLeviathan', depuisLeBoss(ev.x))
+          break
         case 'serpentTire': {
           // (UN ANNEAU DU LÉVIATHAN TIRE — Keko, 29/11 : « une petite animation à la naissance de chaque projectile, comme une
           // petite onde, et un petit bruit de tir énergétique » : une onde rouge qui s'ouvre, un éclair, trois étincelles
@@ -22805,6 +22818,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         vortexFx.draw(frame)
         N.painterFor(frame)
       }
+      // LE TROU NOIR D'OÙ SORT LE LÉVIATHAN (Keko, 30/11 — voir `invasion.serpent.trou`) : sous tout le monde ; il s'ouvre,
+      // puis se referme quand la queue est sortie
+      const tn = m.trouNoir
+      if (tn !== undefined) {
+        const T = CONF.invasion.serpent.trou
+        const ouvre = tn.fermeA !== undefined ? 1 - Math.min(1, (m.t - tn.fermeA) / T.fermeture) : Math.min(1, (m.t - tn.debut) / T.ouverture)
+        if (trouNoirFx === null) trouNoirFx = N.createFx(TROU_NOIR as Module, { x: 0, y: 0, size: TAILLE_DU_TROU_NOIR, ouvre: 0, seed: 4 })
+        trouNoirFx.update(dt)
+        trouNoirFx.options.x = tn.x - camera.x + W / 2
+        trouNoirFx.options.y = tn.y - camera.y + centreY()
+        trouNoirFx.options.ouvre = ouvre
+        trouNoirFx.draw(frame)
+        N.painterFor(frame)
+      } else trouNoirFx = null
       dessinerLesTaches(p)
       dessinerLaTempete(p)
     } else dessinerLesStations(p, separe ? 'monde' : 'tout')
