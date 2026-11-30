@@ -10573,7 +10573,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (à fond : un filet de chaleur qui s'élève de la bouche)
       if (u > 0.7 && R.next() < 0.25 * u) {
         const [hx, hy] = ecran(a.bouche.x - R.range(0, long), a.bouche.y)
-        braises.ajouter('braise', hx + camera.x - W / 2, hy + camera.y - centreY(), R.range(-6, 6) + v.vx * 0.5, R.range(-6, 6) + v.vy * 0.5, R.range(0.2, 0.4), [FEU[6], FEU[5], FEU[4], FEU[3], FEU[2]], 1, 1)
+        // (… À LA VITESSE DU VAISSEAU, pour rester près des canons — Keko, 30/11 : ce qui part des canons ne doit pas traîner)
+        braises.ajouter('braise', hx + camera.x - W / 2, hy + camera.y - centreY(), R.range(-6, 6) + v.vx, R.range(-6, 6) + v.vy, R.range(0.2, 0.4), [FEU[6], FEU[5], FEU[4], FEU[3], FEU[2]], 1, 1)
       }
     }
   }
@@ -12397,8 +12398,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const TRACANTE_ELECTRIQUE = ['#7a2ad0', '#b45cff', '#e8c4ff'].map((c) => N.hex(c))
   const couleursDeTracante = (electrique: boolean): number[] => (electrique ? TRACANTE_ELECTRIQUE : [FEU[3], FEU[4], FEU[5]])
   const traitsDeGatling: { x0: number; y0: number; x1: number; y1: number; t0: number; electrique: boolean; tracante: boolean; /** À bout portant, de 0 à 1 (voir `Arme.boutPortant`) : l'impact plus large et plus blanc. */ pres?: number }[] = []
+  /** LES FILS DES REBONDS DE LA GATLING (voir `rebondDeBalle`) : un pixel, sans lueur, un vingtième de seconde. */
+  const filsDeRebond: { x0: number; y0: number; x1: number; y1: number; t0: number }[] = []
   function dessinerLesTraitsDeGatling(p: Peintre): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (let i = filsDeRebond.length - 1; i >= 0; i--) {
+      const f = filsDeRebond[i]
+      const u = (t - f.t0) / 0.06
+      if (u >= 1) {
+        filsDeRebond.splice(i, 1)
+        continue
+      }
+      p.line(f.x0, f.y0, f.x1, f.y1, u < 0.5 ? N.WHITE : MITRAILLE[3], 1 - u)
+    }
     for (let i = traitsDeGatling.length - 1; i >= 0; i--) {
       const tg = traitsDeGatling[i]
       const u = (t - tg.t0) / (tg.tracante ? 0.18 : 0.05)
@@ -19261,7 +19273,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.line(o.x - ux * 10, o.y - uy * 10, o.x - ux * 4, o.y - uy * 4, M[1])
           p.line(o.x - ux * 4, o.y - uy * 4, o.x - ux, o.y - uy, M[3])
           p.px(o.x, o.y, N.WHITE)
-          p.glow(o.x, o.y, 3, M[2], 0.45)
+          continue
+        }
+        // (UNE BALLE QUI REBONDIT, plus visible — Keko, 30/11 : « pas très visibles » : un trait de huit pixels, la tête blanche)
+        if (o.rebond !== undefined && o.deja !== undefined && o.deja.length > 0) {
+          p.line(o.x - ux * 8, o.y - uy * 8, o.x - ux, o.y - uy, M[2])
+          p.line(o.x - ux * 3, o.y - uy * 3, o.x, o.y, N.WHITE)
+          p.glow(o.x, o.y, 3, M[2], 0.4)
           continue
         }
         // (à bout portant, plus vive — voir `Arme.boutPortant`)
@@ -21689,7 +21707,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // traçaient une traînée ; sa flamme de bouche, elle, suit les canons — voir `dessinerLesCanonsQuiChauffent`)
           if (ev.vers === undefined) for (let i = 0; i < 2; i++) etincelles.ajouter('etincelle', ev.x, ev.y, R.range(-20, 20), R.range(-20, 20), 0.12, N.WHITE, 1, 1.5)
           // (UNE TRAÇANTE PART — voir `Arme.tracante` : l'éclair de la bouche, une gerbe, et le coup du canon par-dessus la rafale)
-          if (ev.tracante === true) {
+          // (… PAS À LA GATLING — Keko, 30/11 : « de petits cercles orange au tir qui restent sur place au lieu de suivre les
+          // canons ; on dirait que le vaisseau laisse une traînée de ronds orange » : cet éclair et cette gerbe restent dans le
+          // monde, et ses traçantes partent plusieurs fois par seconde ; sa flamme de bouche suit les canons)
+          if (ev.tracante === true && ev.vers === undefined) {
             flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4 })
             for (let i = 0; i < 6; i++) etincelles.ajouter('etincelle', ev.x, ev.y, R.range(-40, 40), R.range(-40, 40), R.range(0.1, 0.18), N.WHITE, 1, 1.5)
             jouer('canon')
@@ -22465,6 +22486,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (… JUSTE DES ÉTINCELLES — Keko, 30/11 : « comme la Gatling tire très vite, l'effet de lumière se cumule sur les ennemis
           // et on ne voit plus rien ; faire rebondir le ricochet avec un petit effet d'étincelle sur l'ennemi, tout simplement » :
           // plus de trait ni de lueur ; trois étincelles jaunes qui partent vers l'ennemi suivant)
+          // (… ET UN FIL FIN, SANS LUEUR — Keko, 30/11 : « les ricochets envoient de petits projectiles pas très visibles » : un
+          // trait d'un pixel, blanc-jaune, d'un ennemi à l'autre, un vingtième de seconde ; il ne s'empile pas en lumière)
+          if (ev.trait) filsDeRebond.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, t0: t })
           {
             const d = Math.hypot(ev.x1 - ev.x0, ev.y1 - ev.y0) || 1
             for (let i = 0; i < 3; i++) etincelles.ajouter('etincelle', ev.x0, ev.y0, ((ev.x1 - ev.x0) / d) * R.range(60, 120) + R.range(-25, 25), ((ev.y1 - ev.y0) / d) * R.range(60, 120) + R.range(-25, 25), R.range(0.08, 0.15), i === 0 ? N.WHITE : MITRAILLE[2], 1, 1)

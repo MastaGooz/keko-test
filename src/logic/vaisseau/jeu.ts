@@ -8618,6 +8618,15 @@ function riposter(c: ConfigVaisseau, m: Monde, o: Obus, e: Ennemi, ev: Evenement
   }
   ev.push({ type: 'obus', x: x0, y: y0, arme: o.arme })
 }
+/** LE POINT DU BORD DE `e` tourné vers (x, y) : là où frappe un tir qui vient de là (voir le tir accroché, `Obus.verrou`). */
+export function bordVise(c: ConfigVaisseau, e: Ennemi, x: number, y: number): Vecteur {
+  const dx = e.corps.x - x
+  const dy = e.corps.y - y
+  const d = Math.hypot(dx, dy)
+  if (d < 1e-6) return { x: e.corps.x, y: e.corps.y }
+  const r = Math.min(rayonDe(c, e), d)
+  return { x: e.corps.x - (dx / d) * r, y: e.corps.y - (dy / d) * r }
+}
 /**
  * LE REBOND (voir `Arme.rebond`) : `o` vient de frapper `e` d'un critique — une balle repart de `e` vers l'ennemi le plus
  * proche à `portee` (pas `e` ; celui d'avant, oui), ses dégâts entiers sans le critique (`brut`), son propre critique
@@ -8644,7 +8653,9 @@ function rebondir(c: ConfigVaisseau, m: Monde, o: Obus, e: Ennemi, ev: Evenement
   const vit = Math.hypot(o.vx, o.vy) || a?.vitesse || 300
   const { riposte: _r, rebond: _b, tracante: _t, ...effets } = a === undefined ? ({} as Partial<Obus>) : effetsDuTir(a)
   m.obus.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: (dx / d) * vit, vy: (dy / d) * vit, vie: 2, degats: brut * (critique ? facteurDeCritique(c, a) : 1), guide: false, arme: o.arme, critique, verrou: suite.id, deja: [e.id], ...effets, ...(o.trait === true ? { trait: true } : {}), rebond: { portee: rb.portee, reste: rb.reste - 1 }, brut })
-  ev.push({ type: 'rebondDeBalle', x0: e.corps.x, y0: e.corps.y, x1: suite.corps.x, y1: suite.corps.y, trait: o.trait === true })
+  const de = bordVise(c, e, suite.corps.x, suite.corps.y)
+  const vers = bordVise(c, suite, e.corps.x, e.corps.y)
+  ev.push({ type: 'rebondDeBalle', x0: de.x, y0: de.y, x1: vers.x, y1: vers.y, trait: o.trait === true })
 }
 /**
  * LA MINE COLLÉE (voir `Arme.ventouse`) : `o` vient de frapper `e` d'un critique — une mine se pose sur lui, un peu à
@@ -9647,7 +9658,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       // (le coup critique du labo : tiré du même hachage que la dispersion, sur une autre clé)
       const critique = chanceDeCritique(c, arme) > 0 && tire(m.graine, m.prochainId, 12) < probaDeCritique(chanceDeCritique(c, arme))
       m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(angle) * vitesseDuTir, vy: Math.sin(angle) * vitesseDuTir, vie: vieDuTir, degats: degatsDuTir * surchauffe * boutPortant * (critique ? facteurDeCritique(c, arme) : 1), ...(pres > 0 ? { pres } : {}), guide: arme.guide, arme: arme.id, critique, ...(chauffe > 0 ? { chauffe } : {}), ...(arme.infaillible === true && cibleDuTir !== null ? { verrou: cibleDuTir.id } : {}), ...effetsDuTir(arme), ...(trace ? { tracante: true } : {}), ...(arme.gatling === true ? { trait: true } : {}), ...(arme.zigzag !== undefined && cibleDuTir !== null ? { guide: false, traque: { cible: cibleDuTir.id, nee: m.t, v0: vitesseDuTir, ...arme.zigzag, pas: arme.zigzag.pas * (0.7 + 0.6 * tire(m.graine, m.prochainId, 24)) } } : {}), ...(arme.napalm === undefined ? {} : { napalm: arme.napalm, vie0: vieDuTir }), ...(arme.plasma === undefined ? {} : { zone: arme.plasma, perce: [], vie0: vieDuTir }), ...(arme.cloche !== undefined ? { cloche: true, vie0: vieDuTir } : {}), ...(arme.minuterie !== undefined ? { minuterie: arme.minuterie.frein, vie0: vieDuTir } : {}), brut: degatsDuTir })
-      if (g === 0) ev.push({ type: 'obus', x: x0, y: y0, arme: arme.id, ...(trace ? { tracante: true } : {}), ...(arme.gatling === true && cibleDuTir !== null ? { vers: { x: cibleDuTir.corps.x, y: cibleDuTir.corps.y } } : {}), ...(chauffe > 0 ? { chauffe } : {}), ...(pres > 0 ? { pres } : {}) })
+      if (g === 0) ev.push({ type: 'obus', x: x0, y: y0, arme: arme.id, ...(trace ? { tracante: true } : {}), ...(arme.gatling === true && cibleDuTir !== null ? { vers: bordVise(c, cibleDuTir, x0, y0) } : {}), ...(chauffe > 0 ? { chauffe } : {}), ...(pres > 0 ? { pres } : {}) })
     }
     // (DEUX TIRS DE CÔTÉ, PLUS PETITS — voir `Arme.cotes` : de la même bouche, à ± `angle` du tir, `part` de ses dégâts, une
     // balle `calibre` fois plus fine ; chacun son critique, sans verrou)
@@ -9691,7 +9702,11 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         const dy = e.corps.y - o.y
         const d = Math.hypot(dx, dy)
         const vit = Math.hypot(o.vx, o.vy)
-        if (d <= vit * dt) (o.x = e.corps.x), (o.y = e.corps.y), (bouge = false)
+        // (… SUR SON BORD, PAS EN SON CENTRE — Keko, 30/11 : « quand je cible les astéroïdes avec la mitraillette, ça vise pile
+        // au centre au lieu de frapper la bordure » : arrivé à un pas de son bord, il s'y pose, du côté d'où il vient ; la
+        // touche se fait là — un grand rocher se frappe sur sa roche)
+        const bord = rayonDe(c, e)
+        if (d - bord <= vit * dt) (o.x = e.corps.x - (dx / Math.max(d, 1e-6)) * Math.min(bord, d)), (o.y = e.corps.y - (dy / Math.max(d, 1e-6)) * Math.min(bord, d)), (bouge = false)
         else (o.vx = (dx / d) * vit), (o.vy = (dy / d) * vit)
         // (il ne meurt pas en route vers elle)
         o.vie = Math.max(o.vie, dt)
@@ -9867,15 +9882,17 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
             // (IL PEUT REVENIR SUR UN INSECTE DÉJÀ TOUCHÉ, PAS SUR CELUI QU'IL QUITTE — Keko, 23/11 : « permettre au laser de
             // retoucher une cible déjà touchée, du moment qu'elle est différente de la précédente ; ça distingue bien
             // l'attaque de la chaîne d'éclair » : il ne les excluait plus tous)
+            // (… LA DISTANCE SE PREND DU CENTRE DE L'INSECTE QU'IL QUITTE, pas de la balle — 30/11 : la balle s'arrête maintenant
+            // sur son bord, côté d'où elle vient, voir `Obus.verrou` ; mesuré de là, elle revenait en arrière)
             if (f === e || !choisissable(m, f)) continue
-            const d = Math.hypot(f.corps.x - o.x, f.corps.y - o.y)
+            const d = Math.hypot(f.corps.x - e.corps.x, f.corps.y - e.corps.y)
             if (d < ds) (ds = d), (suite = f)
           }
           // (… puis, sans insecte, la roche masquée la plus proche — voir `choisissable`)
           if (suite === null)
             for (const f of m.ennemis) {
               if (f === e) continue
-              const d = Math.hypot(f.corps.x - o.x, f.corps.y - o.y)
+              const d = Math.hypot(f.corps.x - e.corps.x, f.corps.y - e.corps.y)
               if (d < ds) (ds = d), (suite = f)
             }
           if (suite !== null) {
@@ -9887,8 +9904,9 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
             }
             fini = false
             const vit = Math.hypot(o.vx, o.vy) || 1
-            o.vx = ((suite.corps.x - o.x) / (ds || 1)) * vit
-            o.vy = ((suite.corps.y - o.y) / (ds || 1)) * vit
+            const dv = Math.hypot(suite.corps.x - o.x, suite.corps.y - o.y) || 1
+            o.vx = ((suite.corps.x - o.x) / dv) * vit
+            o.vy = ((suite.corps.y - o.y) / dv) * vit
             o.verrou = suite.id
             o.deja = [e.id]
             // (CHAQUE REBOND TIRE SON PROPRE COUP CRITIQUE — Keko, 23/11 : « chaque ricochet qui fait un coup critique a une
