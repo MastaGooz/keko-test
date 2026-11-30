@@ -961,7 +961,15 @@ export function proposer(graine: number, niveau: number, rang: number, arme: Arm
     // (la rareté d'abord : une carte qui n'est que d'une rareté n'est tirée qu'à elle — voir `SEULEMENT_EN`)
     const u = (hache(hache(graine, niveau, 17), hache(rang, k, 29)) % 1000000) / 1000000
     const rarete = rareteTiree(u, technologie)
-    const permis = pool.filter((x) => SEULEMENT_EN[x.stat as StatDArme | StatDeFaction] === undefined || SEULEMENT_EN[x.stat as StatDArme | StatDeFaction] === rarete)
+    let permis = pool.filter((x) => SEULEMENT_EN[x.stat as StatDArme | StatDeFaction] === undefined || SEULEMENT_EN[x.stat as StatDArme | StatDeFaction] === rarete)
+    // (JAMAIS TROIS CARTES DU MÊME POOL — Keko, 30/11 : « deux catégories : les cartes d'armes — les états compris — et les
+    // cartes de faction ; un pool offensif et un pool défensif utilitaire ; s'assurer qu'on n'a jamais les trois cartes dans
+    // le même pool » : les deux premières tirées librement ; si elles sont du même pool, la troisième vient de l'autre)
+    const defensive = (x: { cible: Cible }): boolean => x.cible.sorte === 'faction'
+    if (k === 2 && choisies.length === 2 && defensive(choisies[0]) === defensive(choisies[1])) {
+      const autre = permis.filter((x) => defensive(x) !== defensive(choisies[0]))
+      if (autre.length > 0) permis = autre
+    }
     if (permis.length === 0) break
     const choisie = permis[hache(hache(graine, niveau), hache(rang, k)) % permis.length]
     pool.splice(pool.indexOf(choisie), 1)

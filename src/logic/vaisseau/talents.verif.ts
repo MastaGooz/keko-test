@@ -83,6 +83,24 @@ verifier(`portée +12 % → rayon ${n2.napalm!.rayon.toFixed(2)} (14), portée $
   verifier(`la Technologie : à toutes les factions (${Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie'))}) ; une légendaire +${Math.round(carte10.bonus * 100)} points (10) ; à 10 points ${vu(p10)} (45 / 28 / 16 / 8.5 / 2.5) ; à 50, ${vu(p50)} (5 / 40 / 28 / 18.5 / 8.5) ; à 90, plafonnée, ${vu(p90)}`, Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie')) && Math.abs(carte10.bonus - 0.1) < 1e-9 && proche(p10, [45, 28, 16, 8.5, 2.5]) && proche(p50, [5, 40, 28, 18.5, 8.5]) && proche(p90, [5, 40, 28, 18.5, 8.5]))
 }
 
+// JAMAIS TROIS CARTES DU MÊME POOL (Keko, 30/11 — voir `proposer`) : sur 3 000 choix ordinaires, chacun a au moins une carte
+// de faction et une carte d'arme (ou de toutes les armes) ; et les deux pools restent tirés tous deux en tête
+{
+  const laser0 = { id: 'laser', cadence: 1, degats: 10, portee: 120, vitesse: 400, vie: 0.7, dispersion: 0, guide: false } as Arme
+  let mixtes = 0
+  let total = 0
+  let factionEnTete = 0
+  for (let g = 0; g < 3000; g++) {
+    const c3 = proposer(5000 + g, 3, 0, laser0, 'humains', [], [laser0])
+    if (c3.length !== 3) continue
+    total++
+    const f = c3.filter((x) => x.cible.sorte === 'faction').length
+    if (f >= 1 && f <= 2) mixtes++
+    if (c3[0].cible.sorte === 'faction') factionEnTete++
+  }
+  verifier(`jamais trois cartes du même pool : ${mixtes} choix mixtes sur ${total} ; la faction en première carte ${((factionEnTete / total) * 100).toFixed(0)} % (son poids dans le pool, ~41 %)`, mixtes === total && total === 3000 && factionEnTete / total > 0.3 && factionEnTete / total < 0.5)
+}
+
 // LE POOL D'UNE FACTION (sept cartes depuis la Technologie, 30/11)
 verifier(`les factions : ${Object.entries(STATS_DE_FACTION).map(([r, s]) => `${r} ${s.join('/')}`).join(' ; ')}`, (Object.values(STATS_DE_FACTION) as string[][]).every((s) => ['blindage', 'moteur', 'maniabilite', 'aimant', 'experience'].every((x) => s.includes(x))) && STATS_DE_FACTION.essaim.includes('regeneration') && STATS_DE_FACTION.etheres.includes('bouclier') && STATS_DE_FACTION.innommes.includes('dephasage') && STATS_DE_FACTION.humains.includes('recuperation') && (Object.values(STATS_DE_FACTION) as string[][]).every((s) => s.length === 7 && s.includes('technologie')))
 const f = (s: Parameters<typeof factionAmelioree>[1], k = 0.25): ConfigVaisseau => factionAmelioree({ ...base, plaques: 3 }, s, k)
