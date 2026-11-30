@@ -21645,14 +21645,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.12, 0.25), i % 3 === 0 ? N.WHITE : TOILE[4 + (i % 2)], 1, 1.5)
           }
           break
-        // (LE TROU NOIR S'OUVRE : le grondement d'énergie du souffle ; LE LÉVIATHAN EN SORT : son cri — voir `invasion.serpent.trou`)
+        // (LE TROU NOIR S'OUVRE : son vrombissement grave — Keko, 30/11 ; LA TÊTE EN SORT : le cri du ver — voir `invasion.serpent.trou`)
         case 'trouNoir':
-          jouer('souffleDuLeviathan', depuisLeBoss(ev.x))
+          jouer('trouNoirOuvre', depuisLeBoss(ev.x))
+          break
+        case 'serpentSort':
+          jouer('criDuLeviathan', depuisLeBoss(ev.x))
           break
         case 'trouNoirEffondre': {
-          // (LE TROU S'EFFONDRE, le Léviathan né : son cri, un éclair violet, une gerbe d'éclats, l'onde — voir `ondesDuTrou`)
-          jouer('criDuLeviathan', depuisLeBoss(ev.x))
-          jouer('impactObus', depuisLeBoss(ev.x))
+          // (LE TROU S'EFFONDRE, le Léviathan né : son vrombissement qui s'écrase, un éclair violet, une gerbe d'éclats,
+          // l'onde — voir `ondesDuTrou`)
+          jouer('trouNoirEffondre', depuisLeBoss(ev.x))
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 60, c: [N.WHITE, N.WHITE, N.hex(VIDE_DU_TROU[6]), N.hex(VIDE_DU_TROU[5]), N.hex(VIDE_DU_TROU[4])] })
           ondesDuTrou.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t })
           for (let i = 0; i < 60; i++) {

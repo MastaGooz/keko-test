@@ -2176,7 +2176,7 @@ export type Monde = {
   /** Combien de mini-boss sont nés (leur tour — voir `colosse.ordre`). */
   grandsNes?: number
   /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
-  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, et quand sa tête commence à en sortir. */ naissance?: { x: number; y: number; debut: number } }
+  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
@@ -2468,6 +2468,7 @@ export type Evenement =
   /** LE TROU NOIR s'ouvre au centre de l'arène ; le Léviathan né, il s'effondre (voir `invasion.serpent.trou`). */
   | { type: 'trouNoir'; x: number; y: number }
   | { type: 'trouNoirEffondre'; x: number; y: number; rayon: number }
+  | { type: 'serpentSort'; x: number; y: number }
   /** La foudre tombe du ciel sur un insecte électrocuté (« Foudre » — voir `foudroyer`). */
   | { type: 'foudreDuCiel'; id: number; x: number; y: number; rayon: number }
   /** Un insecte mort rongé laisse une flaque d'acide (« Dissolution » — voir `ELEMENTAIRES`). */
@@ -4474,6 +4475,11 @@ function menerLeTrouNoir(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   if (tr === undefined) return
   const T = c.invasion.serpent.trou
   const se = m.serpent
+  // (SA TÊTE SORT : son cri — Keko, 30/11)
+  if (se?.naissance !== undefined && se.naissance.sortie !== true && m.t >= se.naissance.debut) {
+    se.naissance.sortie = true
+    ev.push({ type: 'serpentSort', x: tr.x, y: tr.y })
+  }
   // (… la queue à sa taille)
   const queue = se === undefined ? undefined : m.ennemis.find((e) => e.id === se.ids[se.ids.length - 1])
   if (tr.fermeA === undefined && (se?.naissance === undefined || queue === undefined || croissanceDuSegment(c, m, queue) >= 1)) {

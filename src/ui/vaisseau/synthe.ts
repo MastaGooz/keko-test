@@ -756,6 +756,32 @@ const RECETTES = {
     },
   },
   /**
+   * LE TROU NOIR S'OUVRE (Keko, 30/11 : « un effet sonore à la création du trou noir et à sa destruction, un vrombissement
+   * assez grave ») : DEUX BOURDONS GRAVES qui gonflent lentement et montent d'une quinte (32 → 48 Hz, et sa quinte), saturés,
+   * chacun sa jumelle désaccordée qui les fait vrombir ; un souffle en bande qui monte avec eux — l'aspiration ; une grande
+   * salle.
+   */
+  trouNoirOuvre: {
+    duree: 4.2, niveau: 0.85, salle: [0.8, 0.32], variantes: 1,
+    faire: (m, h) => {
+      note(m, 0, 1, 0, { f: 32, glisse: { vers: 48, en: 2.6, droit: true }, a: 1.4, d: 2.5, battement: 18, partiels: [[1, 1, 1], [2, 0.75, 0.9], [3, 0.5, 0.8], [4, 0.3, 0.7], [5, 0.18, 0.6]], sature: 3 })
+      note(m, 0.1, 0.6, 0, { f: 48, glisse: { vers: 72, en: 2.6, droit: true }, a: 1.6, d: 2.3, battement: 11, partiels: CORPS, sature: 2.4 })
+      souffle(m, h, 0, 0.5, 0, { f: 140, glisse: { vers: 460, en: 2.6, droit: true }, q: 1.3, bande: true, a: 1.5, d: 2.2, large: true })
+    },
+  },
+  /**
+   * LE TROU NOIR S'EFFONDRE (Keko, 30/11, voir `trouNoirOuvre`) : UN COUP qui tombe de 140 à 28 Hz, saturé ; LE BOURDON qui
+   * s'écrase, 52 → 24 Hz, sa jumelle qui vrombit fort ; un souffle large qui retombe — l'onde qui part ; une grande salle.
+   */
+  trouNoirEffondre: {
+    duree: 2.8, niveau: 0.9, salle: [0.75, 0.3], variantes: 1,
+    faire: (m, h) => {
+      note(m, 0, 1, 0, { f: 140, glisse: { vers: 28, en: 0.15 }, a: 0.001, d: 0.6, partiels: CORPS, sature: 3 })
+      note(m, 0.01, 1, 0, { f: 52, glisse: { vers: 24, en: 1.2 }, a: 0.02, d: 1.9, battement: 22, partiels: [[1, 1, 1], [2, 0.8, 0.9], [3, 0.55, 0.8], [4, 0.35, 0.7]], sature: 3.5 })
+      souffle(m, h, 0, 0.8, 0, { f: 900, glisse: { vers: 70, en: 1 }, q: 0.7, a: 0.005, d: 1.6, large: true })
+    },
+  },
+  /**
    * LE SOUFFLE DU LÉVIATHAN (Keko, 29/11 : « un gros bruit sourd d'énergie de laser » ; puis « plus de puissance, de
    * profondeur ») : UN IMPACT à l'ouverture (un coup qui tombe de 160 à 35 Hz, saturé), puis LE BOURDON d'énergie sur trois
    * étages — 41, 62 et 92 Hz, saturés, chacun sa jumelle qui bat (l'énergie qui vibre) — le temps du rayon, une masse de
