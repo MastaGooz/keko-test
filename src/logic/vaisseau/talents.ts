@@ -617,7 +617,11 @@ export const MUTATIONS: Mutation[] = [
   // (FRAGMENTATION EN GRAPPE — Keko, 24/11 : « l'obus lâche 3 autres mini-obus quand il est en haut de sa cloche, qui font
   // le même effet mais réduit » ; autour de l'impact, 40 % des dégâts, la moitié de la zone : Keko ; voir `Arme.grappe` —
   // les six éclats restent aux autres armes)
-  variation('obusier-fragmentation', 'obusier', 'Sous-munitions', 'En l’air, l’obus lâche trois mini-obus.', changerA('obusier', (a) => ({ ...a, grappe: { nombre: 3, part: 0.4, zone: 0.5, ecart: 1 } }))),
+  // (… PLUS LOIN DE L'EXPLOSION PRINCIPALE, ET TOUJOURS — Keko, 30/11 : « les trois sous-munitions un peu plus éloignées ; et
+  // qu'avec la zone des cartes, l'écart grandisse aussi, afin qu'elles ne se superposent jamais » : leur centre à 1,7 fois
+  // le rayon de l'obus — elles en font la moitié : 0,2 rayon d'air entre elles et lui — ; l'écart se compte en rayons,
+  // il grandit avec la zone)
+  variation('obusier-fragmentation', 'obusier', 'Sous-munitions', 'En l’air, l’obus lâche trois mini-obus.', changerA('obusier', (a) => ({ ...a, grappe: { nombre: 3, part: 0.4, zone: 0.5, ecart: 1.7 } }))),
   // (INCENDIAIRES, SON ÉLÉMENT — Keko, 24/11 : « on garde les dégâts et on inflige enflammé en plus » : l'obus en cloche ne
   // touche rien en vol, il enflamme toute sa zone en explosant ; Cryogéniques RETIRÉE — « un seul élément par attaque » ;
   // Réplique prend sa place)

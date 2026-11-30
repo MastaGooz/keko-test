@@ -12431,6 +12431,35 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const TRACANTE_ELECTRIQUE = ['#7a2ad0', '#b45cff', '#e8c4ff'].map((c) => N.hex(c))
   const couleursDeTracante = (electrique: boolean): number[] => (electrique ? TRACANTE_ELECTRIQUE : [FEU[3], FEU[4], FEU[5]])
   const traitsDeGatling: { x0: number; y0: number; x1: number; y1: number; t0: number; electrique: boolean; tracante: boolean; /** À bout portant, de 0 à 1 (voir `Arme.boutPortant`) : l'impact plus large et plus blanc. */ pres?: number }[] = []
+  /**
+   * L'ÉPICENTRE (le Mortier — Keko, 30/11 : « au niveau de l'épicentre, un petit signal visuel qui montre l'endroit où la
+   * zone est plus puissante ; un feu plus rouge à cet endroit-là » — voir `Arme.epicentre`) : à son rayon, au cœur de
+   * l'explosion, UN FOYER ROUGE-ORANGE plus profond que le feu autour — un disque qui brûle au centre, son anneau qui
+   * vacille, un cœur blanc les premiers instants —, qui s'éteint en 0,7 s ; des braises rouges qui en montent.
+   */
+  const FEU_DE_L_EPICENTRE = ['#5a0a06', '#a8160a', '#e83a10', '#ff7a20', '#ffd080'].map((c) => N.hex(c))
+  const epicentres: { x: number; y: number; r: number; t0: number }[] = []
+  function dessinerLesEpicentres(p: Peintre): void {
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    const E = FEU_DE_L_EPICENTRE
+    for (let i = epicentres.length - 1; i >= 0; i--) {
+      const ep = epicentres[i]
+      const u = (t - ep.t0) / 0.7
+      if (u >= 1) {
+        epicentres.splice(i, 1)
+        continue
+      }
+      const k = 1 - u
+      const vacille = 0.8 + 0.2 * Math.sin(t * 40 + ep.x)
+      p.glow(ep.x, ep.y, ep.r * 1.8, E[2], 0.5 * k)
+      p.disc(ep.x, ep.y, ep.r, E[1], (d) => (0.7 - 0.4 * d * d) * k)
+      p.disc(ep.x, ep.y, ep.r * 0.6, E[3], (d) => (0.8 - 0.6 * d) * k * vacille)
+      p.ring(ep.x, ep.y, ep.r, 1, E[2], 0.85 * k * vacille)
+      if (u < 0.3) p.disc(ep.x, ep.y, ep.r * 0.3, N.WHITE, (d) => (1 - d) * (1 - u / 0.3))
+      if (R.next() < 0.35 * k) braises.ajouter('braise', ep.x + R.range(-ep.r, ep.r) * 0.6, ep.y + R.range(-ep.r, ep.r) * 0.6, R.range(-10, 10), R.range(-25, -8), R.range(0.3, 0.6), [E[4], E[3], E[2], E[1], E[0]], 1, 1)
+    }
+    p.place(0, 0)
+  }
   /** LES FILS DES REBONDS DE LA GATLING (voir `rebondDeBalle`) : un pixel, sans lueur, un vingtième de seconde. */
   const filsDeRebond: { x0: number; y0: number; x1: number; y1: number; t0: number }[] = []
   function dessinerLesTraitsDeGatling(p: Peintre): void {
@@ -19138,6 +19167,27 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // plus gros que le missile » : son ombre au sol, là où il est, qui pâlit quand il monte ; lui plus haut — d'autant
         // plus qu'il est au milieu de sa course —, plus gros au sommet, et sa traîne suit la courbe à l'écran)
         const { h, dh } = hauteurEnCloche(o)
+        // (LA TRIANGULATION MARQUE LE SOL — Keko, 30/11 : « une petite zone au sol qui montre l'endroit visé, un peu comme on
+        // avait avant pour le silo » : là où l'obus retombera, la cible d'ambre de l'ancien Silo — un anneau à la taille de
+        // la zone qui se resserre et clignote de plus en plus vite jusqu'à l'impact, ses quatre crans, son point — ; pour
+        // l'obus seul, pas ses mini-obus — voir `Arme.triangulation`)
+        if (o.taille === undefined && o.vie0 !== undefined && CONF.armes.some((a) => a.id === 'obusier' && a.triangulation === true)) {
+          const tx = o.x + o.vx * o.vie
+          const ty = o.y + o.vy * o.vie
+          const u = Math.min(1, Math.max(0, 1 - o.vie / o.vie0))
+          const rr = (o.zone?.rayon ?? 20) * (1.15 - 0.3 * u)
+          const phase = 3 * u + 9 * u * u * u
+          const A = AMBRE_DES_CIBLES
+          p.disc(tx, ty, rr, A[1], 0.06 + 0.1 * u)
+          if (phase - Math.floor(phase) < 0.6) {
+            p.ring(tx, ty, rr, 1, A[2], 0.45 + 0.5 * u)
+            for (let q = 0; q < 4; q++) {
+              const an = (q * Math.PI) / 2 + Math.PI / 4
+              p.line(tx + Math.cos(an) * (rr - 3), ty + Math.sin(an) * (rr - 3), tx + Math.cos(an) * (rr + 2), ty + Math.sin(an) * (rr + 2), A[2], 0.45 + 0.5 * u)
+            }
+            p.circle(tx, ty, 1, u > 0.7 ? N.WHITE : A[2])
+          }
+        }
         // (un mini-obus de la grappe est plus petit — voir `Arme.grappe`)
         const g = (1 + h / 80) * (o.taille ?? 1)
         const y = o.y - h
@@ -21596,6 +21646,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // de 18 éclataient pareil. Elle se mesure maintenant au missile : son rayon sur 18)
           const sz = Math.max(0.6, ev.rayon / RAYON_DU_MISSILE)
           ondesDeZone.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, s: sz })
+          // (L'ÉPICENTRE SE VOIT — voir `dessinerLesEpicentres`)
+          if (ev.coeur !== undefined) epicentres.push({ x: ev.x, y: ev.y, r: ev.coeur, t0: t })
           // (L'OBUS N'EXPLOSE PLUS COMME LE MISSILE — Keko, 23/11 : « change l'effet d'explosion pour autre chose
           // graphiquement, pour différencier des missiles » ; il a choisi la « Big explosion » de pixelfx : sans sol, trois
           // détonations, un dôme blanc, une boule de feu qui roule, de gros rochers — `explosion-obus.js` —, à la place de
@@ -23954,6 +24006,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesTirs(p)
     dessinerLesInterceptions(p)
     dessinerLesTraitsDeGatling(p)
+    dessinerLesEpicentres(p)
     dessinerLesScies(p)
     dessinerLesTornades(p)
     dessinerLePlasma(p)

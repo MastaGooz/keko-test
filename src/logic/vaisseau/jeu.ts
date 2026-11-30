@@ -2202,6 +2202,8 @@ export type Monde = {
   salveDesAiles: number
   /** LE TIR CONTINU DE CHAQUE ARME QUI S'EMBALLE (voir `Arme.emballement`), par identifiant d'arme — ses ailes le partagent : depuis quand il dure, son dernier tir. */
   emballements: Record<string, { depuis: number; dernier: number }>
+  /** LES RÉPLIQUES EN ATTENTE (voir `repliquer`) : leur heure, là où était l'insecte, son id, leur zone, le tir qui les porte. */
+  repliques?: { a: number; x: number; y: number; id: number; rayon: number; degats: number; o: Obus }[]
   /** LES TIRS DE CHAQUE ARME QUI TIRE DES TRAÇANTES depuis la dernière (voir `Arme.tracante`), par identifiant d'arme — ses ailes les partagent. */
   tracantes: Record<string, number>
   /** LES ROCHES MASQUÉES AU CHOIX DES CIBLES le temps que les armes tirent (voir `rochesMasquees`) : leurs identifiants ; absent hors de ce temps. */
@@ -8744,12 +8746,28 @@ function elementsDansLaZone(c: ConfigVaisseau, m: Monde, o: Obus, x: number, y: 
  * LA RÉPLIQUE (voir `Arme.replique`) : chaque insecte qu'une explosion a frappé d'un critique explose autour de lui —
  * avec l'élément du tir ; ces petites explosions ne relancent rien.
  */
-function repliquer(c: ConfigVaisseau, m: Monde, o: Obus, critiques: Ennemi[], ev: Evenement[]): void {
+// (… UNE FOIS L'EXPLOSION PRINCIPALE FINIE — Keko, 30/11 : « que l'explosion des répliques survienne une fois l'explosion
+// principale terminée ; là, on ne le voit pas très bien » : elles partent `REPLIQUE_APRES` s plus tard, de l'insecte s'il
+// vit encore — là où il est alors —, sinon de là où il est tombé ; voir `Monde.repliques`, `menerLesRepliques`)
+export const REPLIQUE_APRES = 0.35
+function repliquer(m: Monde, o: Obus, critiques: Ennemi[]): void {
   const rp = o.replique
   if (rp === undefined || o.zone === undefined) return
-  for (const e of critiques) {
-    elementsDansLaZone(c, m, o, e.corps.x, e.corps.y, rp.rayon, ev)
-    exploser(c, m, e.corps.x, e.corps.y, { rayon: rp.rayon, degats: o.zone.degats * rp.part }, e, ev, o.arme, true)
+  for (const e of critiques) (m.repliques ??= []).push({ a: m.t + REPLIQUE_APRES, x: e.corps.x, y: e.corps.y, id: e.id, rayon: rp.rayon, degats: o.zone.degats * rp.part, o })
+}
+/** LES RÉPLIQUES EN ATTENTE éclatent à leur heure (voir `repliquer`) : avec l'élément du tir ; elles ne relancent rien. */
+function menerLesRepliques(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  const R = m.repliques
+  if (R === undefined || R.length === 0) return
+  for (let i = R.length - 1; i >= 0; i--) {
+    const rq = R[i]
+    if (m.t < rq.a) continue
+    R.splice(i, 1)
+    const e = m.ennemis.find((x) => x.id === rq.id)
+    const x = e?.corps.x ?? rq.x
+    const y = e?.corps.y ?? rq.y
+    elementsDansLaZone(c, m, rq.o, x, y, rq.rayon, ev)
+    exploser(c, m, x, y, { rayon: rq.rayon, degats: rq.degats }, e ?? null, ev, rq.o.arme, true)
   }
 }
 /**
@@ -9448,6 +9466,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLesBalisesLaser(c, m, dt, ev)
   menerLesSillons(c, m, dt, ev)
   menerLesOndes(c, m, ev)
+  menerLesRepliques(c, m, ev)
   mener_L_Electricite(c, m, dt, ev)
   menerLesScies(c, m, dt, ev)
   menerLesBalises(c, m, dt, ev)
@@ -9961,7 +9980,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         if (o.zone !== undefined) {
           const critiques = exploser(c, m, o.x, o.y, o.zone, e, ev, o.arme)
           souffler(c, m, o, o.x, o.y, e, ev)
-          repliquer(c, m, o, critiques, ev)
+          repliquer(m, o, critiques)
           for (const x of critiques) designer(m, x, o.designation, ev)
         }
         if (o.zone !== undefined && o.fragments !== undefined) fragmenter(m, o.x, o.y, o.fragments, e, { ...(o.gel === undefined ? {} : { gel: o.gel }), ...(o.brule === undefined ? {} : { brule: o.brule }), ...(o.electrocution === undefined ? {} : { electrocution: o.electrocution }) })
@@ -10005,7 +10024,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       const et = o.etourdissement
       if (et !== undefined) for (const e of critiques) if (m.ennemis.includes(e)) figer(c, m, e, et.duree, 'etourdi', ev)
       if (o.fragments !== undefined) fragmenter(m, o.x, o.y, o.fragments, null, { ...(o.gel === undefined ? {} : { gel: o.gel }), ...(o.brule === undefined ? {} : { brule: o.brule }), ...(o.electrocution === undefined ? {} : { electrocution: o.electrocution }) })
-      repliquer(c, m, o, critiques, ev)
+      repliquer(m, o, critiques)
       // (LE CHAPELET : la suivante attend un peu plus loin dans le sens de la grenade, plus petite — voir `Arme.chapelet` ;
       // le sens est pris à la première, de sa vitesse freinée, sinon du vaisseau vers elle)
       const ch = o.chapelet
