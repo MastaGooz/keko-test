@@ -2018,7 +2018,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const e = ennemiVerrouille(m)
     if (e === null || m.phase !== 'vol') return
     const [sx, sy] = versEcran(e.corps.x, e.corps.y)
-    const portee = Math.max(0, ...CONF.armes.map((a) => a.portee))
+    // (… LE SILO SUR LE VERROU porte plus loin — voir `Arme.parLeHaut`)
+    const portee = Math.max(0, ...CONF.armes.map((a) => Math.max(a.portee, a.parLeHaut?.portee ?? 0)))
     const aPortee = Math.hypot(e.corps.x - m.vaisseau.x, e.corps.y - m.vaisseau.y) <= portee
     const du = t - verrouA
     const ferme = du < 0.18 ? 8 * Math.pow(1 - du / 0.18, 2) : 0
@@ -2026,6 +2027,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const c = du < 0.1 ? N.WHITE : aPortee ? N.hex('#ff4a4a') : COQUE[3]
     dessinerLesCoins(p, sx, sy, rs + 5 + ferme + respire, c)
     if (aPortee) p.glow(sx, sy, rs + 8, N.hex('#ff4a4a'), du < 0.18 ? 0.5 : 0.12)
+    // (LE SILO SUR LE VERROU — Keko, 30/11 : « on rajoute quelque chose au verrou de base » : à sa portée, une flèche d'ambre
+    // pointée vers le bas au-dessus des coins, qui bat — « d'en haut » ; et tant qu'un missile tombe sur lui, un anneau
+    // d'ambre qui se resserre sur l'ennemi avec la chute du plus proche de l'impact — voir `Arme.parLeHaut`)
+    const silo = CONF.armes.find((a) => a.parLeHaut !== undefined)
+    if (silo?.parLeHaut !== undefined && Math.hypot(e.corps.x - m.vaisseau.x, e.corps.y - m.vaisseau.y) <= silo.parLeHaut.portee + rayonDe(CONF, e)) {
+      const A = AMBRE_DES_CIBLES
+      const bob = Math.round(Math.sin(t * 5))
+      const fy = Math.round(sy - rs - 12 + bob)
+      for (let k = 0; k < 4; k++) p.rect(Math.round(sx) - 3 + k, fy + k, 7 - 2 * k, 1, k === 3 ? N.WHITE : A[3])
+      p.rect(Math.round(sx) - 4, fy - 1, 9, 1, MATIERES.encre.contour, 0.6)
+      let prochain = Infinity
+      for (const o of m.obus) if (o.silo?.cible === e.id && o.silo.leger === true) prochain = Math.min(prochain, o.vie / Math.max(0.01, o.vie0 ?? 1))
+      if (prochain < Infinity) {
+        const rr = (rs + 2) * (0.6 + 0.9 * prochain)
+        p.ring(sx, sy, rr, 1, prochain < 0.25 ? N.WHITE : A[2], 0.7)
+        p.glow(sx, sy, rr + 2, A[2], 0.15)
+      }
+    }
   }
   /**
    * LES DÉGÂTS INFLIGÉS (Keko, 20/11 : « un petit système qui indique le nombre de dégâts qu'on inflige à un ennemi quand
@@ -13559,25 +13578,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLeSilo(p: Peintre, o: Monde['obus'][number]): void {
     const si = o.silo!
     const ps = positionDuSilo(o)
-    const vie0 = o.vie0 ?? 1
-    const u = Math.min(1, (vie0 - o.vie) / vie0)
-    const R0 = o.zone?.rayon ?? 16
-    const rr = R0 * (1.5 - 0.7 * u)
-    const phase = 3 * u + 9 * u * u * u
-    const allume = phase - Math.floor(phase) < 0.6
     // (… AMBRE, PAS ROUGE — Keko, 29/11 : « aucune arme ne doit utiliser un rouge trop proche de celui des ennemis » : la
     // cible du silo était au rouge de la balise)
-    const rouge = AMBRE_DES_CIBLES[2]
-    p.glow(si.tx, si.ty, rr + 4, laserDeLaBalise()[2], 0.12 + 0.25 * u)
+    // (… PLUS DE CIBLE À LUI — Keko, 30/11 : « on enlève l'ancienne cible, et on rajoute quelque chose au verrou de base » :
+    // ses missiles tombent sur l'ennemi verrouillé, c'est le verrou qui les annonce — voir `dessinerLeVerrou` ; reste son
+    // ombre qui grandit dans la chute)
     if (ps.chute) p.circle(si.tx, si.ty, 1 + 3.5 * ps.s, N.hex('#0a0610'), 0.3 + 0.45 * ps.s)
-    if (allume) {
-      p.ring(si.tx, si.ty, rr, 1, rouge, 0.5 + 0.5 * u)
-      for (let k = 0; k < 4; k++) {
-        const a = (k * Math.PI) / 2 + Math.PI / 4
-        p.line(si.tx + Math.cos(a) * (rr - 2), si.ty + Math.sin(a) * (rr - 2), si.tx + Math.cos(a) * (rr + 3), si.ty + Math.sin(a) * (rr + 3), rouge, 0.5 + 0.5 * u)
-      }
-      p.circle(si.tx, si.ty, 1, u > 0.7 ? N.WHITE : rouge)
-    }
     dessinerLeGrosMissile(p, ps.x, ps.y, ps.ux, ps.uy, o.id)
   }
   /**

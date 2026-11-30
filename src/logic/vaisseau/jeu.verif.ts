@@ -3876,6 +3876,33 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`le Bout portant : une balle de 10 au contact ${contact} (20), à mi-portée ${mi} (15), à 90 ${bout} (11)`, contact === 20 && mi === 15 && bout === 11)
 }
 
+// LE SILO SUR LE VERROU (Keko, 30/11 — voir `Arme.parLeHaut`) : un ennemi verrouillé à 160 — plus loin que les 120 de
+// l'arme —, un autre juste devant lui, sur la ligne : verrouillé, les missiles passent par le haut et touchent la cible,
+// pas celui de devant ; sans verrou, la cible est hors de portée, le plus proche est visé
+{
+  const essai = (verrou: boolean): { loin: number; devant: number; silos: number } => {
+    const arme = { id: 'minimissile', cadence: 0.5, degats: 50, portee: 120, vitesse: 300, vie: 2, dispersion: 0, guide: true, zone: { rayon: 6 }, parLeHaut: { portee: 200, montee: 0.45, chute: 0.75 } } as Arme
+    const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, armes: [arme], passifs: { ...VAISSEAU.passifs, critique: 0 }, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } }
+    const w = nouveauMonde(cfg, 9)
+    w.invasion.prochainA = 1e9
+    w.armesA = [0]
+    const ins = (id: number, x: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
+    const loin = ins(9301, 160)
+    const devant = ins(9302, 100)
+    w.ennemis.push(loin, devant)
+    if (verrou) w.verrou = loin.id
+    let silos = 0
+    for (let i = 0; i < 60 * 3; i++) {
+      w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+      silos += avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements.filter((x) => x.type === 'silo').length
+    }
+    return { loin: Math.round(1e6 - loin.pv), devant: Math.round(1e6 - devant.pv), silos }
+  }
+  const avec = essai(true)
+  const sans = essai(false)
+  verifier(`le Silo sur le verrou : verrouillé à 160, ${avec.silos} missiles par le haut en 3 s, la cible perd ${avec.loin}, celui de devant ${avec.devant} (0) ; sans verrou, ${sans.silos} par le haut, la cible lointaine perd ${sans.loin} (0), celui de devant ${sans.devant}`, avec.silos >= 4 && avec.loin > 0 && avec.devant === 0 && sans.silos === 0 && sans.loin === 0 && sans.devant > 0)
+}
+
 // L'EMBALLEMENT (Keko, 26/11 — voir `Arme.emballement`) : à tirer sans s'arrêter, la cadence double en 4 s ; un arrêt de
 // plus de 0,5 s, et elle repart de la base
 {

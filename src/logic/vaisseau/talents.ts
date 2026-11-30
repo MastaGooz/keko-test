@@ -567,7 +567,12 @@ export const MUTATIONS: Mutation[] = [
   // (… UNE FRAPPE DE PRÉCISION — Keko, 30/11 : « le silo ne marche pas sur les plates-bandes de l'obusier ? » — les deux tombent
   // du ciel, l'un arrose large, l'autre doit percer un point : « ok pour le silo en mode restreint et plus ciblé » : sa
   // zone de 30 à 12, ses dégâts de ×4 à ×6)
-  variation('missile-silo', 'minimissile', 'Silo', 'Régulièrement, un missile s’abat à la verticale sur l’ennemi le plus fort.', ajouterA('minimissile', (a) => [ajoutee(a, 9, { cadence: 6, degats: fois(a, 6), portee: 200, guide: false, dispersion: 0, zone: { rayon: 12 }, silo: { montee: 0.45, chute: 0.75 } })])),
+  // (… PUIS LES MISSILES DE BASE EUX-MÊMES, SUR LE VERROU — Keko, 30/11 : « c'est pas un peu trop fort, le silo en mono cible ?
+  // en plus c'est une zone ? » — mesuré, 80 de dégâts par seconde contre 50 pour toute l'arme ; « quand le joueur
+  // verrouille une cible, les missiles de base sont tirés en silo : même effet, mais ça permet de passer au-dessus des
+  // défenses et de sniper » : plus de missile en plus ; les mêmes missiles, au même rythme, aux mêmes dégâts, montent et
+  // retombent à la verticale sur l'ennemi verrouillé, jusqu'à 200 — voir `Arme.parLeHaut`)
+  variation('missile-silo', 'minimissile', 'Silo', 'Les missiles tirés sur l’ennemi verrouillé passent par-dessus tout et retombent sur lui à la verticale, de plus loin.', changerA('minimissile', (a) => ({ ...a, parLeHaut: { portee: 200, montee: 0.45, chute: 0.75 } }))),
   // LE RAILGUN
   // (L'EXÉCUTION, SA CARTE SUR COUP CRITIQUE, À LA PLACE D'INCENDIAIRE — Keko, 23/11 : « on ne fait pas incendiaire : un seul
   // élément par arme » ; « les coups critiques tuent instantanément les ennemis faibles » — voir `Arme.execute`)
