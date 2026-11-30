@@ -3813,12 +3813,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** (« Critique 100 % » au debug — Keko, 30/11 : posé sur la configuration du vol, et sur celle qu'on refait — voir `critiqueToujours`) */
   let critiqueEnDebug = false
   let debugFaction: string | null = null
+  /** (L'ARME DE BASE RETIRÉE au debug — Keko, 30/11 : « désactiver notre arme de base en recliquant dessus, histoire de
+   * n'avoir aucune arme » : le vaisseau vole sans elle ; les armes de la faction prises au debug restent) */
+  let sansArmeEnDebug = false
   function changerDArmeEnDebug(piece: string): void {
     // (une arme pas encore ouverte s'ouvre, le temps de la session — sinon le vaisseau retombait sur la première)
     ouvertesEnDebug.add(piece)
     paixLevee = true
+    // (l'arme montée, touchée à nouveau : retirée ; touchée encore, elle revient)
+    sansArmeEnDebug = piece === armeDuVortex() && !sansArmeEnDebug
     armesChoisies[flotte.actif] = piece
-    confSansTalents = { ...configDuVol(piece, graineDuVol), critiqueToujours: critiqueEnDebug }
+    const base = configDuVol(piece, graineDuVol)
+    confSansTalents = { ...base, critiqueToujours: critiqueEnDebug, ...(sansArmeEnDebug ? { armes: [] } : {}) }
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
   }
   function basculerLeCritiqueEnDebug(): void {
@@ -3870,7 +3876,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     if (pauseDebug === 'vaisseau') {
       const montee = armeDuVortex()
-      const armes = armesDuVortex().map((id) => ({ nom: pieceDe(id)?.nom ?? id, vif: id === montee, action: () => changerDArmeEnDebug(id) }))
+      // (l'arme montée en or ; retirée — voir `sansArmeEnDebug` —, aucune)
+      const armes = armesDuVortex().map((id) => ({ nom: pieceDe(id)?.nom ?? id, vif: id === montee && !sansArmeEnDebug, action: () => changerDArmeEnDebug(id) }))
       const idArme = pieceDe(montee)?.arme?.id
       const variations = MUTATIONS.filter((mu) => mu.sorte === 'variation' && mu.arme === idArme).map((mu) => ({ nom: mu.nom, vif: prise(mu), action: () => basculerEnDebug(mu) }))
       const y1 = colonne('ARME', x0, y, armes)
@@ -13283,8 +13290,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * bleutée, une attaque un peu blanche, neutre ; pour le railgun et toutes ses cartes spéciales tant qu'il n'est pas
    * électrifié ») : un acier pâle, du gris sombre au blanc ; le cyan revient avec la carte Électrique.
    */
-  const BLANC_DU_RAILGUN = ['#16171c', '#4a4d58', '#9a9eaa', '#dde0e8', '#f6f7fa'].map((c) => N.hex(c))
-  const couleursDuRailgun = (): number[] => (CONF.armes.some((a) => a.id === 'railgun' && a.electrocution !== undefined) ? CYAN_DU_RAILGUN : BLANC_DU_RAILGUN)
+  // (… JAUNE, PLUS BLANC — Keko, 30/11 : « change la couleur du railgun de base par une couleur jaune, type les balles de la
+  // mitraillette ; pas blanche, on pourrait croire que c'est du givre » : l'or des balles de la mitrailleuse, du sombre au clair)
+  const JAUNE_DU_RAILGUN = ['#3a2806', '#7a4a08', '#d99a1c', '#ffd23a', '#fff4b0'].map((c) => N.hex(c))
+  const couleursDuRailgun = (): number[] => (CONF.armes.some((a) => a.id === 'railgun' && a.electrocution !== undefined) ? CYAN_DU_RAILGUN : JAUNE_DU_RAILGUN)
   function dessinerLesSpheres(p: Peintre): void {
     for (let i = foudresTesla.length - 1; i >= 0; i--) if (t - foudresTesla[i].t0 > DUREE_DE_LA_FOUDRE) foudresTesla.splice(i, 1)
     // (LA FOUDRE : un trait brisé qui change de forme à chaque image, une fourche qui s'en détache, un point blanc à l'impact)
@@ -13722,12 +13731,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         for (const [n, g] of si.segments.entries()) {
           const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0)
           if (L < 0.5) continue
-          p.glowLine(g.x0, g.y0, g.x1, g.y1, si.largeur * 1.2, BLANC_DU_RAILGUN[2], 0.28 * k * souffle)
-          p.line(g.x0, g.y0, g.x1, g.y1, BLANC_DU_RAILGUN[3], 0.65 * k * souffle)
+          p.glowLine(g.x0, g.y0, g.x1, g.y1, si.largeur * 1.2, JAUNE_DU_RAILGUN[2], 0.28 * k * souffle)
+          p.line(g.x0, g.y0, g.x1, g.y1, JAUNE_DU_RAILGUN[3], 0.65 * k * souffle)
           for (let q = 0; q < 2; q++) {
             const ph = (t * 1.2 + alea(si.balle + n, q, 3)) % 1
             const d = alea(si.balle + n, q, 4) * L
-            p.dot(g.x0 + ((g.x1 - g.x0) / L) * d, g.y0 + ((g.y1 - g.y0) / L) * d - ph * 4, ph < 0.5 ? N.WHITE : BLANC_DU_RAILGUN[4], 0.8 * k * (1 - ph))
+            p.dot(g.x0 + ((g.x1 - g.x0) / L) * d, g.y0 + ((g.y1 - g.y0) / L) * d - ph * 4, ph < 0.5 ? N.WHITE : JAUNE_DU_RAILGUN[4], 0.8 * k * (1 - ph))
           }
         }
         continue
@@ -19098,13 +19107,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       } else if (o.arme === 'railgun') {
         // (LA BALLE DU RAILGUN — voir `dessinerLesTrainesDuRailgun` : un court fuseau blanc, son cœur cyan, sa lueur)
         // (… PLUS LUMINEUSE — Keko, 23/11 : « un peu fade » : une lueur double, un fuseau plus long, bordé de cyan)
+        // (… À LA COULEUR DU RAILGUN — Keko, 30/11 : elle était cyan en dur, quelle que soit sa palette — voir
+        // `couleursDuRailgun` : jaune de base, électrique avec sa carte)
         const k = (o.balle?.calibre ?? 2) / 2
-        p.glow(o.x, o.y, 12 * k, N.hex('#3a8ad8'), 0.55)
-        p.glow(o.x, o.y, 6 * k, N.hex('#bfefff'), 0.9)
-        for (const s2 of [-1, 1]) p.line(o.x - ux * 6 * k - uy * s2, o.y - uy * 6 * k + ux * s2, o.x - uy * s2, o.y + ux * s2, N.hex('#7ad8ff'), 0.8)
-        p.line(o.x - ux * 8 * k, o.y - uy * 8 * k, o.x, o.y, N.hex('#bfefff'))
+        const C = couleursDuRailgun()
+        p.glow(o.x, o.y, 12 * k, C[2], 0.55)
+        p.glow(o.x, o.y, 6 * k, C[4], 0.9)
+        for (const s2 of [-1, 1]) p.line(o.x - ux * 6 * k - uy * s2, o.y - uy * 6 * k + ux * s2, o.x - uy * s2, o.y + ux * s2, C[3], 0.8)
+        p.line(o.x - ux * 8 * k, o.y - uy * 8 * k, o.x, o.y, C[4])
         p.line(o.x - ux * 3 * k, o.y - uy * 3 * k, o.x, o.y, N.WHITE)
-        if (k > 1.5) p.circle(o.x, o.y, 0.8 * k, N.hex('#bfefff'))
+        if (k > 1.5) p.circle(o.x, o.y, 0.8 * k, C[4])
         p.px(Math.round(o.x), Math.round(o.y), N.WHITE)
       } else if (o.arme === 'obusier') {
         // (UN OBUS — l'Obusier de l'Empire : une ogive d'acier sombre, sa pointe claire, une traîne de feu)
