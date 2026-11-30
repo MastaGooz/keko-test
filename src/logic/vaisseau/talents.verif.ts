@@ -110,7 +110,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
     for (const id of ids) b = ajouterLeBonus(b, spe(id))
     return avecLesBonus(cfg, avant ? b : ajouterLeBonus(b, zp)).armes[0]
   }
-  const ids = ['laser-impulsion', 'laser-detonation', 'laser-ricochet']
+  const ids = ['laser-detonation', 'laser-ricochet']
   const av = vu(ids, true)
   const ap = vu(ids, false)
   const tg = carte({ sorte: 'armes' }, 'portee', 'legendaire')
@@ -143,7 +143,8 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const es = armeDeFaction('escorte')!.armes()[0]
   const ec = avecLesBonus({ ...C, armes: [{ ...es, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'escorte' }, 'portee', 'legendaire')), spe('escorte-chasse'))).armes[0]
   verifier(`« Zone et portée » légendaire sur l'escorte en Chasse : sa proie se choisit à ${ec.orbite?.laisse} du vaisseau (160)`, ec.orbite?.laisse === 200 && ec.orbite.chasse === true)
-  verifier(`« Zone et portée » légendaire (+25 %), prise AVANT les variations : l'onde de l'Impulsion ${av.zone?.rayon} (16), la Détonation ${av.detonation?.rayon} (24), le Ricochet ${av.ricochet?.portee} (80) ; prise après : ${ap.zone?.rayon}, ${ap.detonation?.rayon}, ${ap.ricochet?.portee} ; « toutes les armes » (+12,5 %) : ${gl.zone?.rayon}, ${gl.detonation?.rayon}, ${gl.ricochet?.portee}`, [av, ap].every((a) => a.zone?.rayon === 20 && a.detonation?.rayon === 30 && a.ricochet?.portee === 100 && a.portee === 150) && gl.zone?.rayon === 18 && gl.detonation?.rayon === 27 && gl.ricochet?.portee === 90)
+  // (l'Impulsion, retirée le 30/11 — remplacée par la Surchauffe, qui n'a pas de zone)
+  verifier(`« Zone et portée » légendaire (+25 %), prise AVANT les variations : la Détonation ${av.detonation?.rayon} (24), le Ricochet ${av.ricochet?.portee} (80) ; prise après : ${ap.detonation?.rayon}, ${ap.ricochet?.portee} ; « toutes les armes » (+12,5 %) : ${gl.detonation?.rayon}, ${gl.ricochet?.portee}`, [av, ap].every((a) => a.detonation?.rayon === 30 && a.ricochet?.portee === 100 && a.portee === 150) && gl.detonation?.rayon === 27 && gl.ricochet?.portee === 90)
 }
 {
   // LES CARTES SPÉCIALES (Keko, 22/11 : aux niveaux 10, 20, 30, une nouvelle arme et une variation de l'arme principale au
@@ -163,7 +164,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const quatre = proposer(9, 30, 0, laser, 'humains', ['arme-railgun', 'arme-tesla'], armesDe(['railgun', 'tesla', 'obusier']))
   const n40 = proposer(9, 40, 0, laser, 'humains', ['arme-railgun', 'laser-corrosif', 'laser-ricochet'], armesDe(['railgun']))
   // (une arme seule, cinq de ses six variations prises : la dernière, et deux cartes ordinaires pour faire trois)
-  const presque = proposer(9, 60, 0, laser, 'humains', ['laser-impulsion', 'laser-detonation', 'laser-double', 'laser-ricochet', 'laser-concentre'])
+  const presque = proposer(9, 60, 0, laser, 'humains', ['laser-surchauffe', 'laser-detonation', 'laser-double', 'laser-ricochet', 'laser-concentre'])
   verifier(`moins de trois spéciales qui restent : des ordinaires complètent (${presque.map((x) => x.mutation ?? x.stat).join(', ')})`, presque.length === 3 && presque[0].mutation === 'laser-corrosif' && presque.slice(1).every((x) => x.rarete !== 'speciale'))
   verifier(`quatre armes portées : plus que des variations (${sortes(quatre).join(', ')}) ; au 40, trois variations des armes portées (${n40.map((x) => x.mutation).join(', ')})`, quatre.length > 0 && sortes(quatre).every((x) => x === 'variation') && n40.length === 3 && n40.every((x) => mu(x.mutation!).sorte === 'variation' && ['laser', 'railgun'].includes(mu(x.mutation!).arme) && !['laser-corrosif', 'laser-ricochet'].includes(x.mutation!)))
   // (une nouvelle arme a SON pool : ses cartes ordinaires reviennent avec celles du laser)

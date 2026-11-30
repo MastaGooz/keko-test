@@ -18836,11 +18836,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // tout du long — mesuré à la capture : sur trois pixels seulement, il se lisait comme un fil)
         const nx = -uy
         const ny = ux
-        const L = 14
-        p.glow(o.x - ux * 6, o.y - uy * 6, 10, LASER_VERT[2], 0.6)
-        for (const k of [-2, 2]) p.line(o.x - ux * (L - 3) + nx * k, o.y - uy * (L - 3) + ny * k, o.x - ux * 2 + nx * k, o.y - uy * 2 + ny * k, LASER_VERT[1])
-        for (const k of [-1, 1]) p.line(o.x - ux * (L - 1) + nx * k, o.y - uy * (L - 1) + ny * k, o.x - ux + nx * k, o.y - uy + ny * k, LASER_VERT[3])
-        p.line(o.x - ux * L, o.y - uy * L, o.x, o.y, LASER_VERT[4])
+        // (… QUI GROSSIT ET BLANCHIT AVEC LA SURCHAUFFE — Keko, 30/11, voir `Arme.surchauffe` : au plus, deux fois plus épais,
+        // plus long d'un tiers, son liseré vert-blanc, sa lueur plus large)
+        const ch = o.chauffe ?? 0
+        const L = Math.round(14 * (1 + 0.35 * ch))
+        const e = 1 + Math.round(2 * ch)
+        p.glow(o.x - ux * 6, o.y - uy * 6, 10 + 10 * ch, LASER_VERT[ch > 0.5 ? 3 : 2], 0.6 + 0.3 * ch)
+        for (let k = e + 1; k >= -(e + 1); k--) {
+          if (k === 0) continue
+          const bord = Math.abs(k) === e + 1
+          p.line(o.x - ux * (L - (bord ? 3 : 1)) + nx * k, o.y - uy * (L - (bord ? 3 : 1)) + ny * k, o.x - ux * (bord ? 2 : 1) + nx * k, o.y - uy * (bord ? 2 : 1) + ny * k, bord ? LASER_VERT[ch > 0.6 ? 2 : 1] : LASER_VERT[ch > 0.3 ? 4 : 3])
+        }
+        p.line(o.x - ux * L, o.y - uy * L, o.x, o.y, ch > 0.6 ? N.WHITE : LASER_VERT[4])
         p.px(o.x, o.y, N.WHITE)
         p.px(o.x - ux, o.y - uy, N.WHITE)
       } else if (o.arme === 'missiles') {

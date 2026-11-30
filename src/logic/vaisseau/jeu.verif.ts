@@ -5862,6 +5862,29 @@ for (const vortex of [true, false]) {
     tues === 1 && ame && auBord >= D.rayon && auBord < D.rayon + 25 && chasse && revient && portails.length === 3 && reussi && lie && charge < libre * 0.95 && tombe && rendus === 1)
 }
 
+// LA COHÉRENCE DU LASER (Keko, 30/11 — voir `Arme.surchauffe`) : sur la même cible, chaque tir fait +20 %, jusqu'à +200 % ;
+// le tir porte sa chauffe (de 0 à 1)
+{
+  const laser = { id: 'laser', cadence: 0.2, degats: 10, portee: 200, vitesse: 400, vie: 1, dispersion: 0, guide: false, infaillible: true, surchauffe: { pas: 0.2, max: 2 } }
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [laser] as never[], passifs: { ...VAISSEAU.passifs, critique: 0 }, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, arene: { ...VAISSEAU.arene, active: false }, derive: { ...VAISSEAU.derive, active: false }, ennemi: { ...VAISSEAU.ennemi, poussee: 0, vitesseMax: 0 } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 88)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const cible: Ennemi = { id: 8900, corps: { ...nouveauVaisseau(), x: 60, y: 0 }, pv: 1e6, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+  w.ennemis.push(cible)
+  const coups: number[] = []
+  let chauffeMax = 0
+  for (let i = 0; i < 60 * 4 && coups.length < 13; i++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    const avant = cible.pv
+    for (const o of w.obus) chauffeMax = Math.max(chauffeMax, o.chauffe ?? 0)
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    if (cible.pv < avant) coups.push(Math.round(avant - cible.pv))
+  }
+  verifier(`la Cohérence du laser : ses coups d'affilée sur la même cible ${coups.join(', ')} (10, 12, 14… jusqu'à 30) ; la chauffe du tir monte à ${chauffeMax}`, coups[0] === 10 && coups[1] === 12 && coups[5] === 20 && coups[10] === 30 && coups[12] === 30 && chauffeMax === 1)
+}
+
 // LE JEU À DISTANCE (Keko, 22/11) : le monde en texte et retour, vu depuis le second, l'équipage défait
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 4, max: 4 } }, derive: { ...VAISSEAU.derive, active: false }, coque: 1e9 }

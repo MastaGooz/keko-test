@@ -455,7 +455,12 @@ export const MUTATIONS: Mutation[] = [
   // que tous les ennemis à portée sont touchés ; l'effet de portée du laser se répercute sur la taille de la zone » ; « la
   // zone inflige un pourcentage des dégâts » : 16 de rayon — la carte « Portée » l'agrandit —, la moitié des dégâts du tir ;
   // avec Concentration, une zone continue tout le temps du rayon — voir `Arme.zone.part`, `Arme.concentre`)
-  variation('laser-impulsion', 'laser', 'Impulsion', 'Chaque tir libère une onde de choc.', changerA('laser', (a) => ({ ...a, zone: { rayon: 16, part: 0.5 } }))),
+  // (… LA SURCHAUFFE, À LA PLACE DE L'IMPULSION — Keko, 30/11 : « Impulsion n'apporte pas grand-chose, c'est déjà couvert par
+  // Détonation » ; des trois pistes proposées, « Acharnement, mais un autre nom plus laser » ; « et visuellement, on fait
+  // grossir le projectile jusqu'à un maximum » : chaque tir sur la même cible que le précédent +20 %, jusqu'à +200 % —
+  // la carte qui manquait au laser contre ce qui résiste ; voir `Arme.surchauffe`. La règle de l'Impulsion, `Arme.zone`, reste)
+  // (… NOMMÉE « COHÉRENCE » : « Surchauffe », trop proche de « Surcharge » de la balise — voir `talents.verif.ts`)
+  variation('laser-surchauffe', 'laser', 'Cohérence', 'Chaque tir sur la même cible inflige plus de dégâts.', changerA('laser', (a) => ({ ...a, surchauffe: { pas: 0.2, max: 2 } }))),
   // (LA DÉTONATION, À LA PLACE DES DRONES — Keko, 23/11 : « pas fan du drone » ; « dans chaque variation d'armes, une qui se
   // déclenche en cas de coup critique : une explosion dans la zone, 200 % des dégâts du critique, qui peut elle aussi être
   // critique » : 24 de rayon, la carte « Portée » l'agrandit — voir `Arme.detonation`)
