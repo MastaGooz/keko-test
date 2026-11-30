@@ -10794,10 +10794,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * LES COQUES DU LÉVIATHAN, PEINTES D'AVANCE (Keko, 30/11 : « des drops de FPS, le boss attaque un peu les performances ») :
    * MESURÉ, ses huit tailles de segment en 96 poses font 768 coques peintes au pixel, 8 à 9 ms chacune — plus de six secondes
    * de peinture dans sa première demi-minute, à mesure qu'il tournait vers des poses neuves. Elles se peignent maintenant
-   * pendant le vol, `budget` millisecondes par image au plus, bien avant qu'il arrive (une minute environ) ; ce qui manque
-   * encore à son arrivée se peint comme avant, à la demande. Les clés sont celles de `dessinerUnTraqueur`.
+   * pendant le vol, `budget` millisecondes par image au plus, bien avant qu'il arrive ; ce qui manque encore à son arrivée
+   * emprunte la pose la plus proche (voir `coquesDemandees`). Les clés sont celles de `dessinerUnTraqueur`.
+   * (… PAR BANDES DE LIGNES — Keko, 30/11 : « les performances chutent durant l'apparition du boss » : MESURÉ, le budget se
+   * vérifiait avant chaque coque, et une coque prend 13 ms : il en partait une à chaque image, 13 ms par image tant qu'il
+   * en restait — dès le décollage. Une coque se peint maintenant `LIGNES_PAR_PASSE` lignes à la fois, sur plusieurs images,
+   * dans son cadre gardé (`chantier`) ; finie, elle devient son image : le budget est tenu.)
    */
-  let coquesDuLeviathanAPeindre: (() => void)[] | null = null
+  type CoqueAPeindre = { cle: string; f: FormeDeTraqueur; S: number; q: number; poses: number }
+  let coquesDuLeviathanAPeindre: CoqueAPeindre[] | null = null
+  let chantier: { a: CoqueAPeindre; cadre: ReturnType<typeof N.createFrame>; taille: number; y: number } | null = null
+  const LIGNES_PAR_PASSE = 4
+  /**
+   * LES COQUES DEMANDÉES ET PAS ENCORE PEINTES (Keko, 30/11 : « les performances chutent durant l'apparition du boss ») :
+   * MESURÉ, à sa sortie du trou noir, 43 % du temps à peindre des coques — il sort en tournant, chaque pose neuve se
+   * peignait sur-le-champ, 13 ms l'une. Une pose qui manque emprunte maintenant l'image de la pose peinte la plus proche
+   * (quelques degrés de travers, le temps de quelques images), et se peint d'abord, dans le budget (voir `dessinerUnTraqueur`).
+   */
+  const coquesDemandees = new Map<string, CoqueAPeindre>()
   function peindreDAvanceLeLeviathan(budget: number): void {
     if (coquesDuLeviathanAPeindre === null) {
       const S_ = CONF.invasion.serpent
@@ -10805,7 +10819,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let k = 1; k <= S_.anneaux; k++) tailles.add(Math.round(2 * (S_.tailleAnneau + ((S_.tailleQueue - S_.tailleAnneau) * (k - 1)) / Math.max(1, S_.anneaux - 1))) / 2)
       const formes: [FormeDeTraqueur, number, string][] = [[TETE_DU_SERPENT, S_.tailleTete * TETE_DU_SERPENT.vue, 't'], ...[...tailles].map((ta): [FormeDeTraqueur, number, string] => [TRAQUEURS.serpent!, ta * TRAQUEURS.serpent!.vue, ''])]
       coquesDuLeviathanAPeindre = []
-      for (let q = 0; q < 96; q++) for (const [f, S, t_] of formes) coquesDuLeviathanAPeindre.push(() => coqueGardee(`serpent:${t_}${Math.round(S * 20)}:${q}`, f, S, q, 96))
+      for (let q = 0; q < 96; q++) for (const [f, S, t_] of formes) coquesDuLeviathanAPeindre.push({ cle: `serpent:${t_}${Math.round(S * 20)}:${q}`, f, S, q, poses: 96 })
     }
     // (… DANS SA ROUILLE — Keko, 30/11 : « parfois certaines parties deviennent grises, selon l'orientation » : la coque se
     // peint dans `metalDuDessin`, que seul le dessin d'un ennemi pose ; peintes d'avance, elles prenaient l'acier du dernier
@@ -10813,7 +10827,33 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const avant = metalDuDessin
     metalDuDessin = METAL_DES_GRANDS
     const t0 = performance.now()
-    while (coquesDuLeviathanAPeindre.length > 0 && performance.now() - t0 < budget) coquesDuLeviathanAPeindre.pop()!()
+    while (performance.now() - t0 < budget) {
+      if (chantier === null) {
+        // (la prochaine : une demandée d'abord, sinon la suivante de la liste ; déjà peinte, on passe)
+        let a: CoqueAPeindre | undefined
+        for (const [cle, x] of coquesDemandees) {
+          coquesDemandees.delete(cle)
+          if (!imagesDesCoques.has(cle)) {
+            a = x
+            break
+          }
+        }
+        while (a === undefined && coquesDuLeviathanAPeindre.length > 0) {
+          const x = coquesDuLeviathanAPeindre.pop()!
+          if (!imagesDesCoques.has(x.cle)) a = x
+        }
+        if (a === undefined) break
+        const taille = Math.ceil(2 * Math.max(...a.f.coque.map(([u, w]) => Math.hypot(u, w))) * a.S) + 4
+        chantier = { a, cadre: N.createFrame(taille, taille), taille, y: 0 }
+      }
+      const ch = chantier
+      peindreUneCoque(N.painterFor(ch.cadre) as Peintre, ch.taille / 2, ch.taille / 2, (ch.a.q / ch.a.poses) * Math.PI * 2, ch.a.f, ch.a.S, false, ch.y, ch.y + LIGNES_PAR_PASSE - 1)
+      ch.y += LIGNES_PAR_PASSE
+      if (ch.y >= ch.taille) {
+        if (!imagesDesCoques.has(ch.a.cle)) imagesDesCoques.set(ch.a.cle, imageDuCadre(ch.cadre, ch.taille))
+        chantier = null
+      }
+    }
     metalDuDessin = avant
   }
   const dansLePolygone = (pts: [number, number][], u: number, v: number): boolean => {
@@ -10906,7 +10946,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const q = ((Math.round((cap / (Math.PI * 2)) * poses) % poses) + poses) % poses
       // (… par forme et par taille aussi : les anneaux du Léviathan ont chacun la leur)
       const cle = `${sorte ?? 'petit'}:${f === TETE_DU_SERPENT ? 't' : ''}${Math.round(S * 20)}:${q}`
-      const im = coqueGardee(cle, f, S, q, poses)
+      // (LE LÉVIATHAN : une pose pas encore peinte emprunte la plus proche, et se peindra d'abord — voir `coquesDemandees`)
+      let im = imagesDesCoques.get(cle)
+      if (im === undefined && sorte === 'serpent') {
+        const base = cle.slice(0, cle.lastIndexOf(':') + 1)
+        for (let d = 1; d <= poses / 2 && im === undefined; d++) im = imagesDesCoques.get(base + ((q + d) % poses)) ?? imagesDesCoques.get(base + ((q - d + poses) % poses))
+        if (im !== undefined && !coquesDemandees.has(cle)) coquesDemandees.set(cle, { cle, f, S, q, poses })
+      }
+      im ??= coqueGardee(cle, f, S, q, poses)
       const teinte = ronge ? rongee(im) : im
       poserLImage(p, gele ? gelee(teinte) : teinte, x, y)
     }
@@ -10939,7 +10986,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * trait clair, un trait sombre ; les joints de plaques creusés — une lèvre claire derrière le trait sombre ; un reflet sur
    * ce qui fait face à la lumière ; le cerne.
    */
-  function peindreUneCoque(p: Peintre, x: number, y: number, cap: number, f: FormeDeTraqueur, S: number, blanchi: boolean): void {
+  // (`ya`, `yb` : seulement ces lignes du cadre, bornes comprises — une bande, voir `chantier`)
+  function peindreUneCoque(p: Peintre, x: number, y: number, cap: number, f: FormeDeTraqueur, S: number, blanchi: boolean, ya = -Infinity, yb = Infinity): void {
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
     const L = LUMIERE_DU_VOL
@@ -10989,7 +11037,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const sy = nu * sa + nv * ca
       return (sx * L.x + sy * L.y + nz * L.z) / ((Math.hypot(sx, sy, nz) || 1) * ln)
     }
-    p.shade(x - R, y - R, x + R, y + R, (px, py) => {
+    if (Math.max(y - R, ya) > Math.min(y + R, yb)) return
+    p.shade(x - R, Math.max(y - R, ya), x + R, Math.min(y + R, yb), (px, py) => {
       const dx = (px - x) / S
       const dy = (py - y) / S
       const u = dx * ca + dy * sa
@@ -11947,6 +11996,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function imageDe(taille: number, peindre: (p: Peintre, centre: number) => void): ImageGardee {
     const f = N.createFrame(taille, taille)
     peindre(N.painterFor(f) as Peintre, taille / 2)
+    return imageDuCadre(f, taille)
+  }
+  /** Un cadre peint, gardé en image : ses pixels non vides, rapportés à son centre. */
+  function imageDuCadre(f: ReturnType<typeof N.createFrame>, taille: number): ImageGardee {
     const centre = Math.floor(taille / 2)
     const liste = (tampon: Uint32Array): { n: number; xy: Int16Array; c: Uint32Array } => {
       let n = 0
