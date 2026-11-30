@@ -6565,6 +6565,12 @@ function propagerLElectrocution(c: ConfigVaisseau, m: Monde, ev: Evenement[]): v
     if (tire(m.graine, m.prochainId++, 97) >= x.chance) continue
     // (le plus proche à son saut ; avec « SURTENSION », tous ceux qui y sont — voir `ELEMENTAIRES`)
     const aPortee = m.ennemis.filter((o) => o.id !== x.id && o.asteroide === undefined && Math.hypot(o.corps.x - x.x, o.corps.y - x.y) <= x.saut + rayonDe(c, o))
+    // (PERSONNE À PORTÉE : L'ARC REVIENT SUR LUI — Keko, 30/11 : « faire rebondir l'arc sur la cible elle-même ; ça permet à
+    // l'effet d'électricité de ne pas être inutile sur les ennemis isolés » ; s'il est encore en vie)
+    if (aPortee.length === 0) {
+      const lui = m.ennemis.find((o) => o.id === x.id && o.pv > 0)
+      if (lui !== undefined) aPortee.push(lui)
+    }
     if (aPortee.length === 0) continue
     const vises = c.elementaires.surtension ? aPortee : [aPortee.reduce((p, o) => (Math.hypot(o.corps.x - x.x, o.corps.y - x.y) < Math.hypot(p.corps.x - x.x, p.corps.y - x.y) ? o : p))]
     arcs++

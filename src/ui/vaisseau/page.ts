@@ -12283,7 +12283,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * entre-temps garde la dernière)
    */
   type Ancre = { sorte: 'vaisseau' } | { sorte: 'drone'; k: number } | { sorte: 'ennemi'; id: number }
-  let arcsElectriques: { x0: number; y0: number; x1: number; y1: number; de: Ancre; vers: Ancre; t0: number; vie: number; g: number; fort: boolean }[] = []
+  let arcsElectriques: { x0: number; y0: number; x1: number; y1: number; de: Ancre; vers: Ancre; t0: number; vie: number; g: number; fort: boolean; /** L'ARC QUI REVIENT SUR SA CIBLE (personne à portée, Keko, 30/11) : le rayon de l'insecte ; il part de son bord et y retombe, en boucle. */ boucle?: number }[] = []
   const ouEst = (a: Ancre): { x: number; y: number } | undefined => (a.sorte === 'vaisseau' ? (m.phase === 'vol' ? { x: v.x, y: v.y } : undefined) : a.sorte === 'drone' ? m.drones[a.k] : m.ennemis.find((e) => e.id === a.id)?.corps)
   let zapA = -10
   function dessinerLElectricite(p: Peintre): void {
@@ -12301,9 +12301,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const u = age / a.vie
       // (un maillon de chaîne : il frappe, bourdonne, puis s'éteint en bégayant ; un arc de drone : un éclair qui retombe)
       const k = a.fort ? (u < 0.15 ? 1 : u < 0.7 ? 0.78 + 0.22 * Math.sin(t * 61 + a.g) : (1 - (u - 0.7) / 0.3) * (Math.floor(age * 60) % 3 === 1 ? 0.5 : 1)) : 1 - u
+      const R = new N.Rng((a.g * 7919 + image * 31) | 0)
+      if (a.boucle !== undefined) {
+        // (en boucle : de son bord à son bord, 100° plus loin, bombé vers le dehors à près de deux fois et demie son rayon)
+        const [cx, cy] = ecran(a.x1, a.y1)
+        const r0 = a.boucle + 1
+        const a0 = a.g + age * 3
+        stroke(p, bowed(R, cx + Math.cos(a0 + 0.9) * r0, cy + Math.sin(a0 + 0.9) * r0, cx + Math.cos(a0 - 0.9) * r0, cy + Math.sin(a0 - 0.9) * r0, r0 * 1.8, 0.25, 0.15), 1 - u, C, 0.6, { light: 0.45 })
+        p.glow(cx, cy, 6, C[5], 0.6 * (1 - u))
+        continue
+      }
       const [x0, y0] = ecran(a.x0, a.y0)
       const [x1, y1] = ecran(a.x1, a.y1)
-      const R = new N.Rng((a.g * 7919 + image * 31) | 0)
       const L = Math.hypot(x1 - x0, y1 - y0)
       // (un peu moins épais que l'encre du dépôt — Keko, 15/11)
       if (a.fort) stroke(p, bowed(R, x0, y0, x1, y1, -L * R.range(0.05, 0.15), 0.2, 0.1), k, C, 0.75, { light: 0.45 })
@@ -22672,14 +22681,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'arcDElectrocution':
           // (L'ÉLECTROCUTION SAUTE — Keko, 24/11 : « un petit arc électrique sur un ennemi proche » : un éclair bref, accroché
           // aux deux insectes, et un éclat sur celui qu'il frappe)
-          arcsElectriques.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, de: { sorte: 'ennemi', id: ev.de }, vers: { sorte: 'ennemi', id: ev.vers }, t0: t, vie: 0.22, g: R.range(0, 1e4), fort: false })
+          {
+            const lui = ev.de === ev.vers ? m.ennemis.find((e) => e.id === ev.vers) : undefined
+            arcsElectriques.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, de: { sorte: 'ennemi', id: ev.de }, vers: { sorte: 'ennemi', id: ev.vers }, t0: t, vie: lui !== undefined ? 0.3 : 0.22, g: R.range(0, 1e4), fort: false, ...(lui !== undefined ? { boucle: rayonDe(CONF, lui) } : {}) })
+          }
           for (let i = 0; i < 4; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x1, ev.y1, Math.cos(a) * R.range(20, 45), Math.sin(a) * R.range(20, 45), R.range(0.1, 0.2), R.next() < 0.5 ? N.WHITE : COULEURS_VOLT[5], 1, 1.5)
           }
-          if (t - zapA > 0.06) {
+          // (SON ARC À LUI, plus grave et qu'on entende — Keko, 30/11 : voir `arcElectrique` ; le `zap` reste aux drones)
+          if (t - zapA > 0.08) {
             zapA = t
-            jouer('zap', { dx: ev.x1 - v.x, dy: ev.y1 - v.y })
+            jouer('arcElectrique', { dx: ev.x1 - v.x, dy: ev.y1 - v.y })
           }
           break
         case 'fige':

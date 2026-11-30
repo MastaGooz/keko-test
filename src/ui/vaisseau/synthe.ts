@@ -449,12 +449,17 @@ const RECETTES = {
       const pan = (h.next() - 0.5) * 0.4
       // (… PLUS GRAVE — Keko, 30/11 : « un petit peu trop aigu » : une quinte plus bas — le choc 140 → 95 Hz, le tintement
       // 900–1 400 → 600–930, le grésillement 2 600–5 000 → 1 700–3 300 ; le choc un peu plus fort)
-      note(m, 0, 1, 0, { f: 95 * (0.9 + 0.2 * h.next()), glisse: { vers: 36, en: 0.09 }, a: 0.002, d: 0.2, partiels: [[1, 1, 1], [2, 0.25, 0.6]], sature: 1.5 })
-      note(m, 0.004, 0.3, pan, { f: 600 + 330 * h.next(), a: 0.001, d: 0.14, partiels: [[1, 1, 1], [2.76, 0.6, 0.6], [5.4, 0.35, 0.4], [8.9, 0.2, 0.3]] })
-      let t0 = 0
-      for (let k = 0; k < 9; k++) {
-        souffle(m, h, t0, 0.45 * (1 - k / 11), (h.next() - 0.5) * 0.7, { f: 1700 + 1600 * h.next(), q: 5, bande: true, a: 0.001, d: 0.012 + 0.01 * h.next() })
-        t0 += 0.008 + k * 0.006 * (0.6 + 0.8 * h.next())
+      // (… PLUS SOURD — Keko, 30/11 : « ça rappelle le craquement d'une brindille, un peu trop aigu ; un son un petit peu plus
+      // sourd de destruction » : c'étaient les claquements serrés en bande haute et le tintement ; le grésillement descend
+      // à 500–1 100 Hz, plus large, moins fort ; le tintement une quarte plus bas et à moitié ; UN SOUFFLE GRAVE (un éclat de
+      // bruit filtré à 420 Hz qui retombe) et le choc plus long font le corps)
+      note(m, 0, 1, 0, { f: 85 * (0.9 + 0.2 * h.next()), glisse: { vers: 32, en: 0.11 }, a: 0.002, d: 0.26, partiels: [[1, 1, 1], [2, 0.3, 0.6]], sature: 1.7 })
+      souffle(m, h, 0, 0.75, pan, { f: 420, glisse: { vers: 140, en: 0.12 }, q: 0.8, a: 0.002, d: 0.14 })
+      note(m, 0.004, 0.15, pan, { f: 450 + 250 * h.next(), a: 0.001, d: 0.1, partiels: [[1, 1, 1], [2.76, 0.5, 0.6], [5.4, 0.25, 0.4]] })
+      let t0 = 0.01
+      for (let k = 0; k < 6; k++) {
+        souffle(m, h, t0, 0.3 * (1 - k / 8), (h.next() - 0.5) * 0.7, { f: 500 + 600 * h.next(), q: 1.6, bande: true, a: 0.001, d: 0.015 + 0.01 * h.next() })
+        t0 += 0.012 + k * 0.008 * (0.6 + 0.8 * h.next())
       }
     },
   },
@@ -737,6 +742,27 @@ const RECETTES = {
     faire: (m, h) => {
       souffle(m, h, 0, 1, (h.next() - 0.5) * 0.6, { f: 3600, q: 1.8, bande: true, a: 0.001, d: 0.035 })
       note(m, 0, 0.35, 0, { f: 95 + 30 * h.next(), a: 0.001, d: 0.06, partiels: [[1, 1, 1], [3, 0.5, 1], [5, 0.3, 1], [7, 0.2, 1]] })
+    },
+  },
+  /**
+   * L'ARC D'ÉLECTROCUTION (Keko, 30/11 : « un son qu'on entende bien quand l'effet électricité se provoque ; un bruit d'arc
+   * électrique un peu plus profond, de meilleure qualité » — c'était le `zap` des drones, bref et faible) : UN CLAQUEMENT
+   * double, sec ; UN BOURDON électrique grave (62 Hz, riche en harmoniques impairs, qui bat et sature) qui tient un quart de
+   * seconde ; UN GRÉSILLEMENT qui s'espace, en bande moyenne ; un choc sourd dessous
+   */
+  arcElectrique: {
+    duree: 0.6, niveau: 0.32, salle: [0.3, 0.1], variantes: 4,
+    faire: (m, h) => {
+      const pan = (h.next() - 0.5) * 0.4
+      souffle(m, h, 0, 1, pan, { f: 2400 + 600 * h.next(), q: 1.2, bande: true, a: 0.001, d: 0.025 })
+      souffle(m, h, 0.028 + 0.01 * h.next(), 0.6, -pan, { f: 2000 + 500 * h.next(), q: 1.2, bande: true, a: 0.001, d: 0.02 })
+      note(m, 0.002, 0.8, 0, { f: 62 * (0.95 + 0.1 * h.next()), a: 0.002, d: 0.24, battement: 40, partiels: [[1, 1, 1], [2, 0.5, 1], [3, 0.6, 1], [5, 0.4, 1], [7, 0.28, 1], [9, 0.16, 1], [11, 0.1, 1]], sature: 2.2 })
+      note(m, 0, 0.6, 0, { f: 110, glisse: { vers: 45, en: 0.08 }, a: 0.002, d: 0.1, partiels: [[1, 1, 1], [2, 0.3, 0.6]], sature: 1.6 })
+      let t0 = 0.04
+      for (let k = 0; k < 8; k++) {
+        souffle(m, h, t0, 0.4 * (1 - k / 10), (h.next() - 0.5) * 0.6, { f: 1100 + 1300 * h.next(), q: 3, bande: true, a: 0.001, d: 0.01 + 0.01 * h.next() })
+        t0 += 0.012 + k * 0.007 * (0.6 + 0.8 * h.next())
+      }
     },
   },
   /** LA CHAÎNE D'ÉCLAIRS : un grand craquement, ses rebonds en cascade, un grondement d'électricité */

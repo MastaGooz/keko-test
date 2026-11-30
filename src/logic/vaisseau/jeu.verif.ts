@@ -5027,7 +5027,7 @@ for (const vortex of [true, false]) {
 // L'ÉLECTROCUTION SAUTE SUR UN COUP ÉLECTRIQUE (Keko, 24/11) : un insecte électrocuté (chance 1) frappé par un canon
 // électrique — un arc saute sur son voisin à 30 : 20 points, électrocuté à son tour ; chance 0, rien ; frappé par un canon
 // qui ronge, pas électrique, rien (« si j'inflige des dégâts corrosifs à une cible sous électrocution, l'effet ne se
-// déclenche pas ») ; brûlé sans être frappé, rien ; le voisin trop loin (60 > 45), rien
+// déclenche pas ») ; brûlé sans être frappé, rien ; le voisin trop loin (60 > 45) : L'ARC REVIENT SUR LUI (30/11)
 {
   const essai = (chance: number, tir: boolean, voisin = 30, electrique = true): { arcs: number; perdu: number; electrocute: boolean } => {
     const arme = { id: 'canon', cadence: 99, degats: 10, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true, ...(electrique ? { electrocution: { duree: 6, chance, degats: 20, saut: 45 } } : { corrosif: { duree: 3, bonus: 0.2 } }) }
@@ -5044,7 +5044,10 @@ for (const vortex of [true, false]) {
     return { arcs, perdu: 1000 - o.pv, electrocute: (o.electrocute?.jusque ?? 0) > w.t }
   }
   const [oui, non, ronge, brule, loin] = [essai(1, true), essai(0, true), essai(1, true, 30, false), essai(1, false), essai(1, true, 60)]
-  verifier(`l'électrocution saute sur un coup électrique : chance 1, ${oui.arcs} arc (1), le voisin perd ${oui.perdu} (20), électrocuté ${oui.electrocute} ; chance 0, ${non.arcs} arc ; un coup qui ronge, ${ronge.arcs} ; brûlé sans coup, ${brule.arcs} ; voisin à 60, ${loin.arcs}`, oui.arcs === 1 && oui.perdu === 20 && oui.electrocute && non.arcs === 0 && ronge.arcs === 0 && brule.arcs === 0 && loin.arcs === 0)
+  verifier(`l'électrocution saute sur un coup électrique : chance 1, ${oui.arcs} arc (1), le voisin perd ${oui.perdu} (20), électrocuté ${oui.electrocute} ; chance 0, ${non.arcs} arc ; un coup qui ronge, ${ronge.arcs} ; brûlé sans coup, ${brule.arcs} ; voisin à 60, l'arc revient sur lui : ${loin.arcs} arc (1), le voisin perd ${loin.perdu} (0)`, oui.arcs === 1 && oui.perdu === 20 && oui.electrocute && non.arcs === 0 && ronge.arcs === 0 && brule.arcs === 0 && loin.arcs === 1 && loin.perdu === 0)
+  // (LA PORTÉE GRANDIT LE SAUT DE L'ARC — Keko, 30/11 : « Zone / portée » +25 %, 45 → 56,25)
+  const portee = armeAmelioree({ id: 'canon', cadence: 1, degats: 10, portee: 100, vitesse: 300, vie: 1, dispersion: 0, guide: false, electrocution: { duree: 6, chance: 0.2, degats: 20, saut: 45 } } as Arme, 'portee', 0.25)
+  verifier(`« Zone / portée » +25 % : le saut de l'arc d'électrocution ${portee.electrocution?.saut} (56.25)`, portee.electrocution?.saut === 56.25)
 }
 
 // SEULE UNE ATTAQUE QUI RONGE RELANCE LA CORROSION (Keko, 23/11 : « si une attaque qui n'applique pas corrosion touche un
