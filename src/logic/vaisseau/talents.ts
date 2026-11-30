@@ -511,8 +511,12 @@ export const MUTATIONS: Mutation[] = [
   variation('mitraille-emballement', 'mitraille', 'Emballement', 'Plus le tir dure sans interruption, plus la cadence monte.', changerA('mitraille', (a) => ({ ...a, emballement: { max: 2, duree: 4, repit: 0.5 } }))),
   // (« TRAÇANTE » — Keko, 26/11 : « ok pour la traçante », proposée : toutes les 8 balles, une grosse balle lumineuse qui fait 5
   // fois les dégâts — chiffres et nom de moi ; voir `Arme.tracante`)
-  variation('mitraille-tracante', 'mitraille', 'Traçante', 'Toutes les 8 balles, une grosse balle lumineuse cinq fois plus forte.', changerA('mitraille', (a) => ({ ...a, tracante: { tous: 8, facteur: 5 } }))),
-  variation('mitraille-riposte', 'mitraille', 'Riposte', 'Un coup critique lance trois balles très rapides sur l’ennemi touché.', changerA('mitraille', (a) => ({ ...a, riposte: { nombre: 3, part: 0.5, vitesse: 750 } }))),
+  // (… UNE TRAÇANTE PAR AILE — Keko, 30/11 : « tous les X temps, les deux prochaines balles tirées par chaque aile sont des
+  // traçantes ; on peut réduire un petit peu la puissance pour équilibrer » : les deux derniers tirs de chaque huit, une
+  // aile puis l'autre, trois fois plus forts — sur huit tirs, 6 + 2 × 3 = 12, ce que faisaient 7 + 5)
+  variation('mitraille-tracante', 'mitraille', 'Traçante', 'Toutes les 8 balles, une grosse balle lumineuse à chaque aile, trois fois plus forte.', changerA('mitraille', (a) => ({ ...a, tracante: { tous: 8, facteur: 3 } }))),
+  // (… NOMMÉE « ACHARNEMENT », plus « Riposte » — Keko, 30/11 : « ça laisse entendre qu'on riposte à des dégâts subis »)
+  variation('mitraille-riposte', 'mitraille', 'Acharnement', 'Un coup critique lance trois balles très rapides sur l’ennemi touché.', changerA('mitraille', (a) => ({ ...a, riposte: { nombre: 3, part: 0.5, vitesse: 750 } }))),
   // LES MISSILES (revus le 26/11 : Salve, Dispersion, Lance-missiles et Satellites retirées — Keko : « pas fan »)
   // (THERMITE, SON SEUL ÉLÉMENT — Keko, 26/11 : « on va garder l'élément de feu uniquement » : Azote liquide retirée)
   variation('missile-incendiaire', 'minimissile', 'Thermite', 'Les missiles enflamment ce qu’ils touchent.', changerA('minimissile', V.incendiaire)),

@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { ELEMENTAIRES, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone,focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { ELEMENTAIRES, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -10490,6 +10490,45 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.glow(x0 + ux * L * 0.5, y0 + uy * L * 0.5, (3 + 2 * f) * Math.max(1, sl), VERRIERE[1], 0.5 * f)
     }
   }
+  /**
+   * LES CANONS QUI CHAUFFENT (l'Emballement de la mitrailleuse — Keko, 30/11 : « un petit visuel, des canons de mitraillette
+   * qui chauffent et qui tournent un peu au rouge quand on s'emballe » — voir `Arme.emballement`) : sur chaque aile qui
+   * s'emballe, ses deux fûts rougissent de la bouche vers la culasse à mesure que la cadence monte — rouge sombre, puis
+   * orange, la bouche jaune-blanc à fond —, une lueur à la bouche, et à fond un filet de chaleur qui s'en échappe. Leur place
+   * se lit sur la bouche de l'arme (`Arme.bouche`, ses fûts à 5,4 et 7 de l'axe pour 6,2, longs de 5,6 — voir `formesDeLArme`).
+   */
+  function dessinerLesCanonsQuiChauffent(p: Peintre): void {
+    if (m.phase !== 'vol') return
+    const fx = Math.cos(v.cap)
+    const fy = Math.sin(v.cap)
+    const ecran = (x: number, y: number): [number, number] => [v.x + fx * x - fy * y - camera.x + W / 2, v.y + fy * x + fx * y - camera.y + centreY()]
+    for (const a of CONF.armes) {
+      if (a.emballement === undefined || a.bouche === undefined) continue
+      const u = emballementDe(a, m)
+      if (u <= 0.05) continue
+      const k = Math.abs(a.bouche.y) / 6.2
+      const long = 5.6 * k * Math.min(1, 0.25 + u)
+      for (const lat of [5.4 / 6.2, 7 / 6.2]) {
+        const y = a.bouche.y * lat
+        const [x0, y0] = ecran(a.bouche.x - long, y)
+        const [x1, y1] = ecran(a.bouche.x, y)
+        // (du sombre à la culasse au clair à la bouche, en trois tronçons)
+        for (let q = 0; q < 3; q++) {
+          const c0 = q / 3
+          const c1 = (q + 1) / 3
+          const coul = u > 0.85 && q === 2 ? FEU[6] : FEU[Math.min(6, 2 + q + Math.round(u * 2))]
+          p.line(x0 + (x1 - x0) * c0, y0 + (y1 - y0) * c0, x0 + (x1 - x0) * c1, y0 + (y1 - y0) * c1, coul, Math.min(1, 0.35 + 0.65 * u) * (0.6 + 0.4 * c1))
+        }
+      }
+      const [bx, by] = ecran(a.bouche.x + 0.4 * k, a.bouche.y)
+      p.glow(bx, by, 3 + 4 * u, FEU[4], 0.25 + 0.45 * u)
+      // (à fond : un filet de chaleur qui s'élève de la bouche)
+      if (u > 0.7 && R.next() < 0.25 * u) {
+        const [hx, hy] = ecran(a.bouche.x - R.range(0, long), a.bouche.y)
+        braises.ajouter('braise', hx + camera.x - W / 2, hy + camera.y - centreY(), R.range(-6, 6) + v.vx * 0.5, R.range(-6, 6) + v.vy * 0.5, R.range(0.2, 0.4), [FEU[6], FEU[5], FEU[4], FEU[3], FEU[2]], 1, 1)
+      }
+    }
+  }
   function dessinerLeVaisseau(p: Peintre): void {
     // (la tourelle du rayon thermique vise sa cible, comme la foreuse sa roche)
     const impact = impactDuRayon(CONF, m)
@@ -10565,6 +10604,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         etincelles.ajouter('etincelle', v.x + Math.cos(a) * d, v.y + Math.sin(a) * d, Math.cos(a) * 14, Math.sin(a) * 14, R.range(0.25, 0.5), R.next() < 0.3 ? N.WHITE : VIOLET_DU_VIDE[R.next() < 0.5 ? 1 : 3], 1, 1)
       }
     } else if (!clignote) dessinerUnVaisseau(p, v, flamme, vise, al, blanchi, false, devieDeLaFlamme)
+    if (!clignote) dessinerLesCanonsQuiChauffent(p)
     // LES JETS DE MANŒUVRE : de courtes flammes froides, blanches au cœur et bleues au bout — DEUX AU NEZ, qui soufflent
     // vers l'avant quand on recule ; UNE PAR FLANC, qui souffle à l'opposé du côté où l'on glisse. Elles frémissent.
     {

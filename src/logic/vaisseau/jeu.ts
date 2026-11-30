@@ -1070,6 +1070,8 @@ export type Arme = {
    * LA TRAÇANTE (la mitrailleuse — Keko, 26/11 : « ok pour la traçante » : « toutes les 8 balles, une grosse balle lumineuse
    * qui fait 5 fois les dégâts ») : un tir sur `tous` — les ailes comptent ensemble, une gerbe compte pour un tir — part
    * `facteur` fois plus fort, en grosse balle lumineuse (`Obus.tracante`, `Monde.tracantes`).
+   * (… UNE PAR AILE — Keko, 30/11 : les derniers tirs de chaque `tous`, autant que d'ailes qui la portent — l'une puis
+   * l'autre, elles se relaient)
    */
   tracante?: { tous: number; facteur: number }
   /**
@@ -9500,9 +9502,10 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     const tr = arme.tracante
     let trace = false
     if (tr !== undefined) {
+      const ailes = c.alternance && arme.ajoutee !== true ? Math.max(1, c.armes.filter((b) => b.id === arme.id && b.ajoutee !== true).length) : 1
       const n = (m.tracantes[arme.id] ?? 0) + 1
-      trace = n >= tr.tous
-      m.tracantes[arme.id] = trace ? 0 : n
+      trace = n > tr.tous - ailes
+      m.tracantes[arme.id] = n >= tr.tous ? 0 : n
     }
     // (LA SURCHAUFFE : un tir de plus sur la même cible, ou la première — voir `Arme.surchauffe`)
     let chauffe = 0
