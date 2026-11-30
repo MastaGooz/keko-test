@@ -13808,6 +13808,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (r <= 0) continue
         p.glow(tr.x0 + ux * d, tr.y0 + uy * d, (3 + 6 * u) * tr.s, T[2], 0.45 * r)
       }
+      // (LE FAISCEAU, PAR-DESSOUS LE FIL — Keko, 30/11 : « son trait un peu plus lumineux au milieu, un peu le mettre en avant ;
+      // le dessin de la traînée, je le trouve pas fou » : il n'y avait qu'un fil d'un pixel, à demi transparent au départ :
+      // une lueur sur toute la longueur, deux liserés d'or de part et d'autre, UN CŒUR BLANC au milieu tant qu'il est neuf
+      // — le premier quart de seconde —, à pleine opacité d'un bout à l'autre ; il s'éteint plus vite que le fil, qui garde
+      // son ondulation en se dissipant)
+      {
+        const neuf = Math.max(0, 1 - age / 0.25)
+        const f = (1 - u) ** 2
+        if (f > 0.01) {
+          p.glowLine(tr.x0, tr.y0, tr.x, tr.y, (4 + 4 * neuf) * tr.s, T[3], (0.3 + 0.4 * neuf) * f)
+          for (const e of [-1, 1]) p.line(tr.x0 + nx * e, tr.y0 + ny * e, tr.x + nx * e, tr.y + ny * e, T[3], (0.55 + 0.45 * neuf) * f)
+          p.line(tr.x0, tr.y0, tr.x, tr.y, neuf > 0.2 ? N.WHITE : T[4], (0.75 + 0.25 * neuf) * f)
+        }
+      }
       // (le fil : blanc-bleu tant qu'il est neuf, puis bleu ; il ondule en se dissipant)
       for (let d = 0; d < L; d += 1) {
         const r = reste(d)
