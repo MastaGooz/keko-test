@@ -784,16 +784,21 @@ const RECETTES = {
    * ronronnement des canons qui tournent. Joué tant qu'elle tire, un toutes les 0,11 s (voir `obus`) : les rafales se
    * recouvrent en un grondement continu.
    */
+  // (… PLUS PERCUTANT — Keko, 30/11 : « on dirait un son de roulette d'un revolver qui tourne à vide ; un petit peu plus
+  // percutant » : c'étaient les claquements fins en bande haute et un coup grave trop léger ; CHAQUE COUP est maintenant
+  // une DÉTONATION — un coup sourd saturé qui tombe de 120 à 45 Hz, un éclat de souffle large et grave (800 Hz), un
+  // claquement sec bref au-dessus ; un GRONDEMENT de souffle grave tient toute la rafale, le corps du « brrrt »)
   gatling: {
-    duree: 0.32, niveau: 0.22, salle: [0.25, 0.08], variantes: 3,
+    duree: 0.34, niveau: 0.3, salle: [0.28, 0.1], variantes: 3,
     faire: (m, h) => {
+      souffle(m, h, 0, 0.45, 0, { f: 320, glisse: { vers: 220, en: 0.12 }, q: 0.8, bande: true, a: 0.006, d: 0.12 })
       for (let k = 0; k < 5; k++) {
         const t0 = k * 0.024 + 0.002 * h.next()
         const pan = (h.next() - 0.5) * 0.3
-        souffle(m, h, t0, 0.8, pan, { f: 1300 + 400 * h.next(), q: 1.2, bande: true, a: 0.001, d: 0.012 })
-        note(m, t0, 0.6, pan, { f: 150 * (0.95 + 0.1 * h.next()), glisse: { vers: 70, en: 0.02 }, a: 0.001, d: 0.03, partiels: [[1, 1, 1], [2, 0.4, 0.7]], sature: 1.8 })
+        note(m, t0, 1, pan, { f: 120 * (0.94 + 0.12 * h.next()), glisse: { vers: 45, en: 0.025 }, a: 0.001, d: 0.045, partiels: [[1, 1, 1], [2, 0.45, 0.7], [3, 0.2, 0.5]], sature: 2.6 })
+        souffle(m, h, t0, 0.75, pan, { f: 800 + 200 * h.next(), glisse: { vers: 400, en: 0.02 }, q: 0.7, a: 0.001, d: 0.025 })
+        souffle(m, h, t0, 0.35, pan, { f: 2600, q: 1, bande: true, a: 0.0005, d: 0.006 })
       }
-      note(m, 0, 0.18, 0, { f: 95, a: 0.01, d: 0.12, battement: 38, partiels: [[1, 1, 1], [2, 0.5, 1], [3, 0.3, 1]] })
     },
   },
   /** LA CHAÎNE D'ÉCLAIRS : un grand craquement, ses rebonds en cascade, un grondement d'électricité */

@@ -10531,6 +10531,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const a of CONF.armes) {
       if (a.bouche === undefined) continue
       // (le halo de l'Interception prête est parti avec sa recharge — Keko, 30/11 : « on vire le cooldown »)
+      // (LA GATLING FLAMBE AU BOUT DES CANONS — Keko, 30/11 : « un léger effet de lumière au bout des canons quand on tire » :
+      // tant qu'elle tire, une flamme de bouche qui vacille à chaque image — une lueur jaune, un cœur blanc, un petit dard
+      // vers l'avant ; elle s'éteint un dixième de seconde après le dernier tir)
+      if (a.gatling === true && t - gatlingTireA < 0.1) {
+        const k0 = Math.abs(a.bouche.y) / 6.2
+        const vac = 0.6 + 0.4 * R.next()
+        const [gx, gy] = ecran(a.bouche.x + 1.2 * k0, a.bouche.y)
+        const [dx, dy] = ecran(a.bouche.x + (2.5 + 2.5 * vac) * k0, a.bouche.y)
+        p.glow(gx, gy, 4 + 3 * vac, MITRAILLE[2], 0.55 * vac)
+        p.line(gx, gy, dx, dy, MITRAILLE[3], 0.8 * vac)
+        p.px(Math.round(gx), Math.round(gy), N.WHITE)
+      }
       if (a.emballement === undefined) continue
       const u = emballementDe(a, m)
       if (u <= 0.05) continue
@@ -12356,6 +12368,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let zapA = -10
   /** (le dernier « brrrt » de la Gatling — voir `gatling`) */
   let gatlingSonneA = -10
+  /** (le dernier tir de la Gatling : ses bouches flambent — voir `dessinerLesCanonsQuiChauffent`) */
+  let gatlingTireA = -10
   /**
    * LES TRAITS DE LA GATLING (Keko, 30/11 : « on dessine comme un trait à la place d'une balle, comme une balle à très haute
    * vitesse, presque des hit scans ») : de la bouche à la cible, un vingtième de seconde — la tête blanche à la cible, le
@@ -12383,9 +12397,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         for (const k of [-1, 1]) p.line(ax + nx * k, ay + ny * k, tg.x1 + nx * k, tg.y1 + ny * k, M[2], 1 - u)
         p.glow(tg.x1, tg.y1, 7, M[2], 0.7 * (1 - u))
       }
+      // (… UN PEU PLUS DE CORPS — Keko, 30/11 : deux pixels d'épaisseur, un liseré plus sombre de chaque côté, une lueur
+      // le long ; la tête plus large)
+      {
+        const l = Math.hypot(tg.x1 - tg.x0, tg.y1 - tg.y0) || 1
+        const nx = -(tg.y1 - tg.y0) / l
+        const ny = (tg.x1 - tg.x0) / l
+        p.line(ax + nx, ay + ny, tg.x1 + nx, tg.y1 + ny, M[1], 0.8 * (1 - u))
+        p.line(ax - nx, ay - ny, tg.x1 - nx, tg.y1 - ny, M[1], 0.5 * (1 - u))
+        for (let q = 0.25; q < 1; q += 0.25) p.glow(ax + (tg.x1 - ax) * q, ay + (tg.y1 - ay) * q, 3, M[2], 0.18 * (1 - u))
+        p.line(ax + nx * 0.5, ay + ny * 0.5, tg.x1 + nx * 0.5, tg.y1 + ny * 0.5, M[2], 1 - u * 0.6)
+      }
       p.line(ax, ay, tg.x1, tg.y1, u < 0.5 ? M[3] : M[2], 1 - u * 0.6)
       p.px(Math.round(tg.x1), Math.round(tg.y1), N.WHITE)
-      p.glow(tg.x1, tg.y1, 3, M[2], 0.5 * (1 - u))
+      p.glow(tg.x1, tg.y1, 4, M[2], 0.6 * (1 - u))
     }
     p.place(0, 0)
   }
@@ -21582,6 +21607,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (un coup annoncé en avance a déjà sonné)
           // (LA GATLING : son TRAIT, de la bouche à la cible, tout de suite — la balle y arrive souvent dans l'image même où elle
           // part, et ne se dessinait jamais ; voir `dessinerLesTraitsDeGatling`)
+          if (ev.vers !== undefined) gatlingTireA = t
           if (ev.vers !== undefined) traitsDeGatling.push({ x0: ev.x, y0: ev.y, x1: ev.vers.x, y1: ev.vers.y, t0: t, electrique: CONF.armes.some((a) => a.id === 'mitraille' && a.electrocution !== undefined), tracante: ev.tracante === true })
           // (LA GATLING : son « brrrt », un toutes les 0,11 s tant qu'elle tire — voir `gatling`, synthe.ts)
           if (ev.arme === 'mitraille' && CONF.armes.some((a) => a.id === 'mitraille' && a.gatling === true)) {
