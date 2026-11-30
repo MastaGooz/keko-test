@@ -3854,6 +3854,28 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`le Rebond : tout critique, deux ennemis, ${chaine.rebonds} rebonds (8), perdus ${chaine.perdus.join(' / ')} (15 × 5 et 15 × 4 : chaque coup entier, critique) ; un ennemi seul, ${seul.rebonds} (0) ; jamais critique, ${jamais.rebonds} (0)`, chaine.rebonds === 8 && chaine.perdus[0] === 75 && chaine.perdus[1] === 60 && seul.rebonds === 0 && jamais.rebonds === 0)
 }
 
+// LE BOUT PORTANT (Keko, 30/11 — voir `Arme.boutPortant`) : +100 % au contact, rien à la portée, en ligne droite entre les
+// deux — de bord à bord. Une balle de 10, un ennemi au contact, à mi-portée, à 90 (au-delà, son centre sort de la portée).
+{
+  const coup = (loin: number): number => {
+    const arme = { id: 'mitraille', cadence: 99, degats: 10, portee: 100, vitesse: 3000, vie: 1, dispersion: 0, guide: false, tousSens: true, infaillible: true, boutPortant: { max: 1 } } as Arme
+    const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, armes: [arme], passifs: { ...VAISSEAU.passifs, critique: 0 }, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } }
+    const w = nouveauMonde(cfg, 8)
+    w.invasion.prochainA = 1e9
+    w.armesA = [0]
+    const e: Ennemi = { id: 9201, corps: { ...nouveauVaisseau(), x: 0, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+    e.corps.x = cfg.rayon + rayonDe(cfg, e) + loin
+    w.ennemis.push(e)
+    for (let i = 0; i < 30; i++) {
+      w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+      avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    }
+    return Math.round(1e6 - e.pv)
+  }
+  const [contact, mi, bout] = [coup(0), coup(50), coup(90)]
+  verifier(`le Bout portant : une balle de 10 au contact ${contact} (20), à mi-portée ${mi} (15), à 90 ${bout} (11)`, contact === 20 && mi === 15 && bout === 11)
+}
+
 // L'EMBALLEMENT (Keko, 26/11 — voir `Arme.emballement`) : à tirer sans s'arrêter, la cadence double en 4 s ; un arrêt de
 // plus de 0,5 s, et elle repart de la base
 {

@@ -509,7 +509,10 @@ export const MUTATIONS: Mutation[] = [
   // y a d'énormes packs en late game, tu découpes absolument tout » — voir `Arme.traverse`)
   // (LES PERFORANTES, RETIRÉES — Keko, 30/11 : « on va virer la balle qui traverse, parce que c'est un peu le même avantage »
   // que le Rebond : voir `VARIATIONS_EN_RESERVE` ; les Canons jumelés reprennent la place en attendant)
-  variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
+  // (LE BOUT PORTANT, À LA PLACE DES CANONS JUMELÉS — Keko, 30/11 : « canon jumelé est pas terrible, visuellement on ne voit
+  // pas vraiment de changement » ; « on augmente les dégâts jusqu'à +100 % en fonction de la distance à la cible : +100 %
+  // quasiment au corps à corps, 0 % à la distance maximum » — voir `Arme.boutPortant`)
+  variation('mitraille-bout-portant', 'mitraille', 'Bout portant', 'Plus l’ennemi est proche, plus les balles font de dégâts, jusqu’au double au contact.', changerA('mitraille', (a) => ({ ...a, boutPortant: { max: 1 } }))),
   // (« RIPOSTE », SA VARIATION SUR COUP CRITIQUE — Keko, 26/11 : « à chaque fois que la mitraillette fait un coup critique sur
   // un ennemi, elle lance 3 autres projectiles très rapides sur le même ennemi, s'il a survécu » ; « les 3 nouveaux
   // projectiles ne déclenchent pas eux-mêmes des projectiles rapides » ; la moitié des dégâts chacune, 750 de vitesse — deux
@@ -823,7 +826,8 @@ export const ARMES_EN_RESERVE: ArmeDeFaction[] = [
 export const VARIATIONS_EN_RESERVE: Mutation[] = [
   // LA MITRAILLEUSE (Keko, 26/11 : mises de côté ; elles ajoutaient une attaque à côté, ou recoupaient les Perforantes)
   // (… et les Canons jumelés, le 30/11 : « ça apporte pas grand-chose » — remplacés par la Gatling ; ils reviennent au pool
-  // le temps de remplacer les Perforantes)
+  // le temps de remplacer les Perforantes ; remplacés pour de bon par le Bout portant, le 30/11)
+  variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
   // (… les Perforantes et l'Acharnement, le 30/11 — voir plus haut)
   variation('mitraille-perforante', 'mitraille', 'Perforantes', 'Les balles traversent jusqu’à trois ennemis.', changerA('mitraille', (a) => ({ ...V.perforant(a), traverse: 3 }))),
   variation('mitraille-riposte', 'mitraille', 'Acharnement', 'Un coup critique lance trois balles très rapides sur l’ennemi touché.', changerA('mitraille', (a) => ({ ...a, riposte: { nombre: 3, part: 0.5, vitesse: 750 } }))),

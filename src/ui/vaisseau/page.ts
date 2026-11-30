@@ -12396,7 +12396,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (… PLUS VIOLETTE ENCORE que les balles électriques, devenues pervenche — 30/11 : elle s'en détache toujours)
   const TRACANTE_ELECTRIQUE = ['#7a2ad0', '#b45cff', '#e8c4ff'].map((c) => N.hex(c))
   const couleursDeTracante = (electrique: boolean): number[] => (electrique ? TRACANTE_ELECTRIQUE : [FEU[3], FEU[4], FEU[5]])
-  const traitsDeGatling: { x0: number; y0: number; x1: number; y1: number; t0: number; electrique: boolean; tracante: boolean }[] = []
+  const traitsDeGatling: { x0: number; y0: number; x1: number; y1: number; t0: number; electrique: boolean; tracante: boolean; /** À bout portant, de 0 à 1 (voir `Arme.boutPortant`) : l'impact plus large et plus blanc. */ pres?: number }[] = []
   function dessinerLesTraitsDeGatling(p: Peintre): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     for (let i = traitsDeGatling.length - 1; i >= 0; i--) {
@@ -12445,7 +12445,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       p.line(ax, ay, tg.x1, tg.y1, u < 0.5 ? M[3] : M[2], 1 - u * 0.6)
       p.px(Math.round(tg.x1), Math.round(tg.y1), N.WHITE)
-      p.glow(tg.x1, tg.y1, 4, M[2], 0.6 * (1 - u))
+      // (à bout portant, l'impact est plus large et plus blanc — voir `Arme.boutPortant`)
+      const pr = tg.pres ?? 0
+      p.glow(tg.x1, tg.y1, 4 + 4 * pr, pr > 0.6 ? M[3] : M[2], (0.6 + 0.3 * pr) * (1 - u))
+      if (pr > 0.6) p.disc(tg.x1, tg.y1, 1.5, () => N.WHITE, 1 - u)
     }
     p.place(0, 0)
   }
@@ -19261,7 +19264,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.glow(o.x, o.y, 3, M[2], 0.45)
           continue
         }
-        p.glow(o.x - ux * 2, o.y - uy * 2, 5, M[2], 0.55)
+        // (à bout portant, plus vive — voir `Arme.boutPortant`)
+        p.glow(o.x - ux * 2, o.y - uy * 2, 5 + 4 * (o.pres ?? 0), M[2], 0.55 + 0.3 * (o.pres ?? 0))
         p.line(o.x - ux * 5, o.y - uy * 5, o.x - ux, o.y - uy, M[1])
         p.line(o.x - ux * 4 + nx, o.y - uy * 4 + ny, o.x - ux + nx, o.y - uy + ny, M[2])
         p.line(o.x - ux * 3, o.y - uy * 3, o.x, o.y, M[3])
@@ -21663,7 +21667,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               etincelles.ajouter('etincelle', ev.vers.x, ev.vers.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.12, 0.25), i % 3 === 0 ? N.WHITE : T[1 + (i % 2)], 1, 1.5)
             }
           }
-          if (ev.vers !== undefined) traitsDeGatling.push({ x0: ev.x, y0: ev.y, x1: ev.vers.x, y1: ev.vers.y, t0: t, electrique: CONF.armes.some((a) => a.id === 'mitraille' && a.electrocution !== undefined), tracante: ev.tracante === true })
+          if (ev.vers !== undefined) traitsDeGatling.push({ x0: ev.x, y0: ev.y, x1: ev.vers.x, y1: ev.vers.y, t0: t, electrique: CONF.armes.some((a) => a.id === 'mitraille' && a.electrocution !== undefined), tracante: ev.tracante === true, pres: ev.pres ?? 0 })
+          // (À BOUT PORTANT, l'impact éclate — voir `Arme.boutPortant` : des étincelles d'autant plus nombreuses que c'est près)
+          if (ev.vers !== undefined && (ev.pres ?? 0) > 0.4 && R.next() < 0.5)
+            for (let i = 0; i < Math.round(4 * (ev.pres ?? 0)); i++) {
+              const a = R.range(0, Math.PI * 2)
+              etincelles.ajouter('etincelle', ev.vers.x, ev.vers.y, Math.cos(a) * R.range(40, 110), Math.sin(a) * R.range(40, 110), R.range(0.08, 0.18), i === 0 ? N.WHITE : MITRAILLE[3], 1, 1.5)
+            }
           // (LA GATLING : son « brrrt », un toutes les 0,11 s tant qu'elle tire — voir `gatling`, synthe.ts)
           if (ev.arme === 'mitraille' && CONF.armes.some((a) => a.id === 'mitraille' && a.gatling === true)) {
             if (t - gatlingSonneA >= 0.11) {
