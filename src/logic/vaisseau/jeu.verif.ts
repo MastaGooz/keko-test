@@ -4266,8 +4266,9 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
     w.verrou = es[0].id
     let explose = false
     for (let i = 0; i < 400 && !explose; i++) for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'explosionDeZone') explose = true
-    // (… ET UNE SECONDE DE PLUS : le mini-obus de la réplique vole 0,55 s avant de retomber — voir `REPLIQUE_VOL`, 30/11)
-    for (let i = 0; i < 60; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    // (… ET UNE SECONDE ET DEMIE DE PLUS : le mini-obus de la réplique part 0,4 s après l'explosion et vole 0,7 s — voir
+    // `REPLIQUE_APRES`, `REPLIQUE_VOL`, 30/11)
+    for (let i = 0; i < 90; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     return es.slice(1).map((e) => (e.bruleA ?? -1) > w.t)
   }
   const couronne = Array.from({ length: 12 }, (_, k): [number, number] => [120 + Math.cos((k / 12) * Math.PI * 2) * 52, Math.sin((k / 12) * Math.PI * 2) * 52])

@@ -12544,12 +12544,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const k = u < 0.15 ? 1 : 1 - (u - 0.15) / 0.85
       const [cx, cy] = ecran(ex.x, ex.y)
       const Rn = new N.Rng((ex.g * 7919 + image * 31) | 0)
-      p.glow(cx, cy, ex.r * 1.3, C[4], 0.45 * k)
-      // (dix éclairs ramifiés, jusqu'à 1,3 fois la zone)
+      // (… DANS SA ZONE — Keko, 30/11 : « que l'explosion ne dépasse pas de l'aire d'effet réelle, que ce ne soit pas
+      // trompeur » : la lueur, les éclairs et leurs fourches restent dans son rayon ; la couronne est sur son bord)
+      p.glow(cx, cy, ex.r, C[4], 0.45 * k)
       for (let q = 0; q < 10; q++) {
         const a = (q / 10) * Math.PI * 2 + Rn.range(-0.25, 0.25)
-        const d = ex.r * Rn.range(0.8, 1.3) * Math.min(1, 0.4 + u * 4)
-        stroke(p, bowed(Rn, cx, cy, cx + Math.cos(a) * d, cy + Math.sin(a) * d, d * Rn.range(-0.2, 0.2), 0.3, 0.45), k, C, 0.75, { light: 0.5 })
+        const d = ex.r * Rn.range(0.55, 0.85) * Math.min(1, 0.4 + u * 4)
+        stroke(p, bowed(Rn, cx, cy, cx + Math.cos(a) * d, cy + Math.sin(a) * d, d * Rn.range(-0.12, 0.12), 0.25, 0.3), k, C, 0.75, { light: 0.5 })
       }
       // (la couronne d'arcs sur le bord)
       for (let q = 0; q < 8; q++) {
@@ -13805,6 +13806,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // zone de sol, un peu moins épais, plus discret ; comme si la traînée laissait de l'eau électrifiée » : plus de voile ni
       // d'éclair au milieu — sur toute sa largeur, de petits arcs crépitants semés au hasard, refrappés quinze fois par
       // seconde, un sur trois allumé ; un très léger reflet violet au sol ; voir `Sillon.parSegment`)
+      // (… PLUS FINS, PLUS CALMES — Keko, 30/11 : « très erratique et pas très naturel ; des arcs moins épais, plus discrets » ;
+      // et « parfois il n'y a que la lumière, il manque une partie » : `crackle` range ses points dans une grille centrée
+      // sur l'origine de l'écran, et la traînée lui passait des coordonnées du MONDE — loin du centre de l'arène, ils
+      // tombaient hors de la grille. Des traits d'un pixel maintenant (le tronc de `zigzag`) : chaque petit arc vit son
+      // créneau — environ 0,2 s, décalé des autres —, s'allume et s'éteint en fondu)
       if (si.parSegment === true && !glace) {
         const C = COULEURS_VOLT
         const demi = Math.max(6, si.largeur * 0.5)
@@ -13815,16 +13821,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0) || 1
           const nx = -(g.y1 - g.y0) / L
           const ny = (g.x1 - g.x0) / L
-          if (n % 12 === 0) p.glow(g.x0, g.y0, demi * 0.9, C[3], 0.05 * k)
           for (let q = 0; q < 2; q++) {
-            if (alea(si.balle * 31 + n, frappe * 7 + q, 11) > 0.33) continue
-            const Rn = new N.Rng((si.balle * 7919 + n * 131 + frappe * 31 + q) | 0)
-            const off = (alea(si.balle + n, frappe + q * 17, 12) * 2 - 1) * demi
+            const phase = alea(si.balle * 31 + n, q, 13)
+            const temps = t * 5 + phase
+            const creneau = Math.floor(temps)
+            if (alea(si.balle * 31 + n, creneau * 7 + q, 11) > 0.4) continue
+            const vit = Math.sin(Math.PI * (temps - creneau))
+            const Rn = new N.Rng((si.balle * 7919 + n * 131 + creneau * 31 + q) | 0)
+            const off = (alea(si.balle + n, creneau + q * 17, 12) * 2 - 1) * demi
             const cx = g.x0 + nx * off
             const cy = g.y0 + ny * off
             const a0 = Rn.range(0, Math.PI * 2)
-            const l = Rn.range(3, 7)
-            crackle(p, zigzag(Rn, cx - Math.cos(a0) * l, cy - Math.sin(a0) * l, cx + Math.cos(a0) * l, cy + Math.sin(a0) * l, 0.4, 0.15), 0.75 * k, C, 0.3)
+            const l = Rn.range(2.5, 5.5)
+            const pts = zigzag(Rn, cx - Math.cos(a0) * l, cy - Math.sin(a0) * l, cx + Math.cos(a0) * l, cy + Math.sin(a0) * l, 0.35, 0).paths[0].pts
+            for (let j = 0; j < pts.length - 1; j++) p.line(pts[j][0], pts[j][1], pts[j + 1][0], pts[j + 1][1], vit > 0.7 ? C[6] : C[5], 0.75 * k * vit)
+            p.glow(cx, cy, 3, C[4], 0.18 * k * vit)
           }
         }
         continue
@@ -22644,6 +22655,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             for (let i = 0; i < 3; i++) etincelles.ajouter('etincelle', ev.x0, ev.y0, ((ev.x1 - ev.x0) / d) * R.range(60, 120) + R.range(-25, 25), ((ev.y1 - ev.y0) / d) * R.range(60, 120) + R.range(-25, 25), R.range(0.08, 0.15), i === 0 ? N.WHITE : MITRAILLE[2], 1, 1)
           }
           break
+        case 'repliqueLancee':
+          // (UN MINI-OBUS DE LA RÉPLIQUE PART de l'insecte frappé d'un critique — voir `repliquer` : un petit éclair, une gerbe
+          // qui monte, un claquement sec)
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4 })
+          for (let i = 0; i < 7; i++) {
+            const a = R.range(-Math.PI * 0.9, -Math.PI * 0.1)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(25, 70), Math.sin(a) * R.range(25, 70), R.range(0.12, 0.25), R.next() < 0.5 ? N.WHITE : FEU[4], 1, 1.5)
+          }
+          jouer('minimissile', { dx: ev.x - v.x, dy: ev.y - v.y })
+          break
         case 'bombeEclate':
           // (LA BOMBE ÉCLATE — voir `invasion.mortier` : un éclair, un anneau rouge, des éclats, une petite secousse)
           jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
@@ -23152,7 +23173,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (… UNE EXPLOSION DE FOUDRE — Keko, 30/11 : « un peu molle et pas très jolie ; un côté plus explosion de foudre » : un
           // grand éclair blanc ; DIX ÉCLAIRS RAMIFIÉS qui jaillissent du centre et dépassent la zone, refrappés quinze fois par
           // seconde ; UNE COURONNE D'ARCS qui crépite sur le bord ; un cœur blanc ; 0,45 s — voir `explosionsDeFoudre`)
-          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.6, c: [N.WHITE, N.WHITE, COULEURS_VOLT[6], COULEURS_VOLT[5], COULEURS_VOLT[4]] })
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.5, c: [N.WHITE, N.WHITE, COULEURS_VOLT[6], COULEURS_VOLT[5], COULEURS_VOLT[4]] })
           explosionsDeFoudre.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 13 + ev.y * 7) })
           for (let i = 0; i < 14; i++) {
             const a = R.range(0, Math.PI * 2)

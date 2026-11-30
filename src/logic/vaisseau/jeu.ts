@@ -2202,6 +2202,8 @@ export type Monde = {
   salveDesAiles: number
   /** LE TIR CONTINU DE CHAQUE ARME QUI S'EMBALLE (voir `Arme.emballement`), par identifiant d'arme — ses ailes le partagent : depuis quand il dure, son dernier tir. */
   emballements: Record<string, { depuis: number; dernier: number }>
+  /** LES MINI-OBUS DE LA RÉPLIQUE EN ATTENTE (voir `repliquer`) : leur heure, là où était l'insecte, son id, le tir qui les porte. */
+  repliques?: { a: number; x: number; y: number; id: number; o: Obus }[]
   /** LES TIRS DE CHAQUE ARME QUI TIRE DES TRAÇANTES depuis la dernière (voir `Arme.tracante`), par identifiant d'arme — ses ailes les partagent. */
   tracantes: Record<string, number>
   /** LES ROCHES MASQUÉES AU CHOIX DES CIBLES le temps que les armes tirent (voir `rochesMasquees`) : leurs identifiants ; absent hors de ce temps. */
@@ -2475,6 +2477,8 @@ export type Evenement =
   | { type: 'cracheurCrache'; id: number; x: number; y: number }
   /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
   | { type: 'bombeEclate'; x: number; y: number }
+  /** UN MINI-OBUS DE LA RÉPLIQUE PART (voir `repliquer`), de l'insecte frappé d'un critique. */
+  | { type: 'repliqueLancee'; x: number; y: number }
   /** UNE BALLE REBONDIT (voir `Arme.rebond`) : d'un ennemi à l'autre ; une balle de Gatling, en trait. */
   | { type: 'rebondDeBalle'; x0: number; y0: number; x1: number; y1: number; trait: boolean }
   /** UNE INTERCEPTION PART (voir `Arme.interception`) : de la bouche au point de rencontre, en `duree` s ; une bombe de mortier ou non. */
@@ -8746,17 +8750,35 @@ function elementsDansLaZone(c: ConfigVaisseau, m: Monde, o: Obus, x: number, y: 
  */
 // (… PUIS UN MINI-OBUS QUI REBONDIT — Keko, 30/11 : d'abord une petite explosion autour de lui, retardée après l'explosion
 // principale ; « à la place de faire exploser les ennemis victimes de coups critiques, chaque ennemi victime d'un coup
-// critique relance un mini-obus en visant un ennemi aléatoire autour ; comme si le premier obus avait rebondi et s'était
-// transformé en un deuxième petit obus » : de lui, un mini-obus tiré en cloche — `REPLIQUE_VOL` s de vol, il retombe
-// donc après l'explosion principale — vers un autre insecte au hasard à `REPLIQUE_PORTEE` (sinon un point au hasard à
-// côté) ; sa zone `rayon`, `part` des dégâts, l'élément du tir ; il ne relance rien — ni réplique, ni grappe, ni onde)
-export const REPLIQUE_VOL = 0.55
+// critique relance un mini-obus en visant un ennemi aléatoire autour ; comme si le premier obus avait rebondi » ; puis « on
+// ne voit pas le mini-mortier partir de la cible, monter en l'air et s'écraser ; il faudrait vraiment voir le premier
+// arriver, exploser, et à l'endroit du coup critique, un deuxième petit mortier qui fait une cloche plus petite » : il part
+// `REPLIQUE_APRES` s après l'explosion — qu'elle soit retombée —, de l'insecte s'il vit, sinon de là où il est tombé
+// (`repliqueLancee` : la page montre son départ), vole `REPLIQUE_VOL` s en cloche vers un autre insecte au hasard à
+// `REPLIQUE_PORTEE` (là où il sera ; sinon un point au hasard à côté) ; sa zone `rayon`, `part` des dégâts, l'élément du
+// tir ; il ne relance rien — ni réplique, ni grappe, ni onde. Voir `Monde.repliques`, `lancerLesRepliques`)
+export const REPLIQUE_APRES = 0.4
+export const REPLIQUE_VOL = 0.7
 export const REPLIQUE_PORTEE = 70
-function repliquer(c: ConfigVaisseau, m: Monde, o: Obus, critiques: Ennemi[]): void {
-  const rp = o.replique
-  if (rp === undefined || o.zone === undefined) return
-  for (const e of critiques) {
-    const voisins = m.ennemis.filter((f) => f !== e && f.pv > 0 && f.asteroide === undefined && Math.hypot(f.corps.x - e.corps.x, f.corps.y - e.corps.y) <= REPLIQUE_PORTEE + rayonDe(c, f))
+function repliquer(m: Monde, o: Obus, critiques: Ennemi[]): void {
+  if (o.replique === undefined || o.zone === undefined) return
+  for (const e of critiques) (m.repliques ??= []).push({ a: m.t + REPLIQUE_APRES, x: e.corps.x, y: e.corps.y, id: e.id, o })
+}
+/** LES MINI-OBUS DE LA RÉPLIQUE partent à leur heure (voir `repliquer`). */
+function lancerLesRepliques(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  const Q = m.repliques
+  if (Q === undefined || Q.length === 0) return
+  for (let i = Q.length - 1; i >= 0; i--) {
+    const rq = Q[i]
+    if (m.t < rq.a) continue
+    Q.splice(i, 1)
+    const o = rq.o
+    const rp = o.replique
+    if (rp === undefined || o.zone === undefined) continue
+    const e = m.ennemis.find((x) => x.id === rq.id)
+    const x0 = e?.corps.x ?? rq.x
+    const y0 = e?.corps.y ?? rq.y
+    const voisins = m.ennemis.filter((f) => f !== e && f.pv > 0 && f.asteroide === undefined && Math.hypot(f.corps.x - x0, f.corps.y - y0) <= REPLIQUE_PORTEE + rayonDe(c, f))
     const id = m.prochainId++
     let tx: number
     let ty: number
@@ -8766,9 +8788,10 @@ function repliquer(c: ConfigVaisseau, m: Monde, o: Obus, critiques: Ennemi[]): v
     } else {
       const an = tire(m.graine, id, 92) * Math.PI * 2
       const d = 20 + 30 * tire(m.graine, id, 93)
-      ;(tx = e.corps.x + Math.cos(an) * d), (ty = e.corps.y + Math.sin(an) * d)
+      ;(tx = x0 + Math.cos(an) * d), (ty = y0 + Math.sin(an) * d)
     }
-    const mini: Obus = { ...o, id, x: e.corps.x, y: e.corps.y, vx: (tx - e.corps.x) / REPLIQUE_VOL, vy: (ty - e.corps.y) / REPLIQUE_VOL, vie: REPLIQUE_VOL, vie0: REPLIQUE_VOL, cloche: true, degats: Math.max(1, Math.round(o.zone.degats * rp.part)), zone: { rayon: rp.rayon, degats: Math.max(1, Math.round(o.zone.degats * rp.part)) }, taille: 0.6 }
+    const degats = Math.max(1, Math.round(o.zone.degats * rp.part))
+    const mini: Obus = { ...o, id, x: x0, y: y0, vx: (tx - x0) / REPLIQUE_VOL, vy: (ty - y0) / REPLIQUE_VOL, vie: REPLIQUE_VOL, vie0: REPLIQUE_VOL, cloche: true, degats, zone: { rayon: rp.rayon, degats }, taille: 0.75 }
     delete mini.replique
     delete mini.grappe
     delete mini.onde
@@ -8777,6 +8800,7 @@ function repliquer(c: ConfigVaisseau, m: Monde, o: Obus, critiques: Ennemi[]): v
     delete mini.fragments
     delete mini.triangule
     m.obus.push(mini)
+    ev.push({ type: 'repliqueLancee', x: x0, y: y0 })
   }
 }
 /** (combien d'insectes dans sa zone pour que la Triangulation soit « effective » et se montre — voir `Obus.triangule`) */
@@ -9477,6 +9501,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLesBalisesLaser(c, m, dt, ev)
   menerLesSillons(c, m, dt, ev)
   menerLesOndes(c, m, ev)
+  lancerLesRepliques(c, m, ev)
   mener_L_Electricite(c, m, dt, ev)
   menerLesScies(c, m, dt, ev)
   menerLesBalises(c, m, dt, ev)
@@ -9999,7 +10024,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         if (o.zone !== undefined) {
           const critiques = exploser(c, m, o.x, o.y, o.zone, e, ev, o.arme)
           souffler(c, m, o, o.x, o.y, e, ev)
-          repliquer(c, m, o, critiques)
+          repliquer(m, o, critiques)
           for (const x of critiques) designer(m, x, o.designation, ev)
         }
         if (o.zone !== undefined && o.fragments !== undefined) fragmenter(m, o.x, o.y, o.fragments, e, { ...(o.gel === undefined ? {} : { gel: o.gel }), ...(o.brule === undefined ? {} : { brule: o.brule }), ...(o.electrocution === undefined ? {} : { electrocution: o.electrocution }) })
@@ -10043,7 +10068,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       const et = o.etourdissement
       if (et !== undefined) for (const e of critiques) if (m.ennemis.includes(e)) figer(c, m, e, et.duree, 'etourdi', ev)
       if (o.fragments !== undefined) fragmenter(m, o.x, o.y, o.fragments, null, { ...(o.gel === undefined ? {} : { gel: o.gel }), ...(o.brule === undefined ? {} : { brule: o.brule }), ...(o.electrocution === undefined ? {} : { electrocution: o.electrocution }) })
-      repliquer(c, m, o, critiques)
+      repliquer(m, o, critiques)
       // (LE CHAPELET : la suivante attend un peu plus loin dans le sens de la grenade, plus petite — voir `Arme.chapelet` ;
       // le sens est pris à la première, de sa vitesse freinée, sinon du vaisseau vers elle)
       const ch = o.chapelet
