@@ -842,9 +842,11 @@ const RECETTES = {
    * À DEUX TONS, comme les sirènes d'alerte (la seconde voix une tierce mineure au-dessus) ; une grande salle, dehors ; 0,32.)
    */
   // (… UN PEU MOINS FORTE — Keko, 30/11 : « baisser un petit peu le volume » : 0,32 → 0,22, trois décibels de moins ;
-  // puis « encore un petit peu » : 0,15 ; puis « baisse encore » : 0,1 ; puis « encore trop forte » : 0,06, −4,4 dB)
+  // puis « encore un petit peu » : 0,15 ; puis « baisse encore » : 0,1 ; puis « encore trop forte » : 0,06, −4,4 dB ; puis « on dirait que tu baisses mais que ça change rien » : MESURÉ, elle
+  // n'était plus qu'à 3,6 dB sous le tir du laser en rms — mais elle tient 3,2 s, et son énergie est entre 220 et 620 Hz et
+  // leurs harmoniques, là où l'oreille et le haut-parleur d'un téléphone sont les plus sensibles : 0,025, −7,6 dB d'un coup)
   alerte: {
-    duree: 3.2, niveau: 0.06, salle: [0.7, 0.28], variantes: 1,
+    duree: 3.2, niveau: 0.025, salle: [0.7, 0.28], variantes: 1,
     faire: (m) => {
       for (let k = 0; k < 2; k++) {
         const t0 = k * 1.15
