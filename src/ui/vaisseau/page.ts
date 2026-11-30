@@ -16544,6 +16544,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const en = (l: number, c: number): [number, number] => [x0 + dx * l + nx * c, y0 + dy * l + ny * c]
     // (son front, qui avance de lui vers le bout)
     const f = L * u
+    // (… ET UN FOND LÉGER DERRIÈRE LUI — Keko, 30/11 : « on a du mal à voir quand la jauge est remplie ; un léger fond entre
+    // les flèches, pour mieux voir le pourcentage rempli » : bien plus pâle que le fond d'avant (0,2 à 0,28), où elles se
+    // perdaient)
+    remplirUnQuadrilatere(p, [en(0, -demi), en(f, -demi), en(f, demi), en(0, demi)], TOILE[3], 0.09)
     p.line(...en(f, -demi), ...en(f, demi), vif, 0.8)
     // (LES GRANDES FLÈCHES DES TEMPÊTES D'ASTÉROÏDES — Keko, 30/11 : « réutiliser la texture des vagues d'astéroïdes, surtout
     // les flèches ; là, un trait fin, peu visible, qui va trop vite » : de grands chevrons pleins d'un bord à l'autre,
