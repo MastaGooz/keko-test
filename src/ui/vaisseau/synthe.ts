@@ -1853,10 +1853,15 @@ const RECETTES = {
    * ses harmoniques impaires qui battent ; un claquement d'air large ; puis UN GRÉSILLEMENT — des éclats de bruit serrés qui
    * s'espacent et pâlissent sur un tiers de seconde ; la salle d'une grande explosion
    */
+  // (… UNE VRAIE EXPLOSION — Keko, 30/11 : « une explosion sympa, mais il n'y a pas de son d'explosion » : MESURÉ, elle ne
+  // passait le tir du laser que de 5 dB et s'éteignait en un quart de seconde — au milieu des tirs, on ne l'entendait pas ;
+  // 0,42 → 0,65, un BOUM grave et long dessous (95 → 30 Hz, saturé) et un grondement de souffle qui roule)
   detonation: {
-    duree: 1, niveau: 0.42, salle: [0.55, 0.2], variantes: 3,
+    duree: 1.3, niveau: 0.65, salle: [0.6, 0.24], variantes: 3,
     faire: (m, h) => {
-      note(m, 0, 1, 0, { f: 140, glisse: { vers: 40, en: 0.2 }, a: 0.002, d: 0.38, partiels: CORPS, sature: 2.6 })
+      note(m, 0, 1, 0, { f: 95 * (0.92 + 0.16 * h.next()), glisse: { vers: 30, en: 0.25 }, a: 0.002, d: 0.65, partiels: [[1, 1, 1], [2, 0.45, 0.8], [3, 0.2, 0.6]], sature: 2.4 })
+      souffle(m, h, 0.005, 0.85, 0, { f: 900, glisse: { vers: 110, en: 0.35 }, q: 0.7, a: 0.003, d: 0.55, large: true })
+      note(m, 0, 0.8, 0, { f: 140, glisse: { vers: 40, en: 0.2 }, a: 0.002, d: 0.38, partiels: CORPS, sature: 2.6 })
       const f = 1800 * (0.92 + 0.16 * h.next())
       note(m, 0, 0.5, 0, { f, glisse: { vers: 180, en: 0.22 }, a: 0.002, d: 0.26, battement: 13, partiels: [[1, 1, 1], [3, 0.5, 0.8], [5, 0.3, 0.6]] })
       souffle(m, h, 0, 0.8, 0, { f: 2600, glisse: { vers: 600, en: 0.1 }, q: 0.8, bande: true, a: 0.0008, d: 0.12, large: true })

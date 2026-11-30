@@ -135,6 +135,8 @@ export const VAISSEAU = {
    * le coup esquivé est annulé, c'est tout — ni intouchable, ni traversée ; `duree` n'est plus que celle de son dessin.
    */
   dephasage: { chance: 0, duree: 0.3 },
+  /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
+  critiqueToujours: false as boolean,
   /**
    * L'INVULNÉRABILITÉ APRÈS UN COUP (Keko, 17/11 : « quand le vaisseau touche un ennemi, il devrait subir des dégâts,
    * clignoter une petite seconde, et pendant cet intervalle ne pas pouvoir prendre d'autres dégâts ; sinon on peut se
@@ -3509,7 +3511,8 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
 // (… ET IL TOURNE EN GRAND, `virage` — Keko, 26/11 : « une roquette ne tourne pas à 90 degrés d'un coup ; parfois elle fait
 // un demi-tour très rapide ; quand ça tourne, ça prend du temps, ça fait des trajectoires plus amples » : voir `traquer`)
 export const TRAJECTOIRE_DU_MISSILE = { acces: 150, pointe: 260, braquage: 6, chaos: 0.7, pas: 0.3, calme: 0.9, reprise: 60, virage: 40 }
-const chanceDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.passifs.critique + (a?.critique ?? 0)
+// (`critiqueToujours` : le panneau de debug — Keko, 30/11 : « une option 100 % critique » ; mille points : certain)
+const chanceDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => (c.critiqueToujours === true ? 1000 : c.passifs.critique + (a?.critique ?? 0))
 /**
  * LA CHANCE RÉELLE D'UN COUP CRITIQUE pour une chance affichée `ch` (1 = 100 %) — CHAQUE POINT EST UN TIRAGE À 1 % (Keko,
  * 26/11 : « est-ce que si j'ai 100 % de chance de critique, je fais forcément que des critiques ? je ne voudrais pas ;

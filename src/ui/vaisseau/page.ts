@@ -3779,13 +3779,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * Changer d'arme montée refait la configuration du vol avec elle, ses cartes reprises par-dessus.
    */
   let pauseDebug: 'vaisseau' | 'faction' | null = null
+  /** (« Critique 100 % » au debug — Keko, 30/11 : posé sur la configuration du vol, et sur celle qu'on refait — voir `critiqueToujours`) */
+  let critiqueEnDebug = false
   let debugFaction: string | null = null
   function changerDArmeEnDebug(piece: string): void {
     // (une arme pas encore ouverte s'ouvre, le temps de la session — sinon le vaisseau retombait sur la première)
     ouvertesEnDebug.add(piece)
     paixLevee = true
     armesChoisies[flotte.actif] = piece
-    confSansTalents = configDuVol(piece, graineDuVol)
+    confSansTalents = { ...configDuVol(piece, graineDuVol), critiqueToujours: critiqueEnDebug }
+    CONF = avecLesBonus(confSansTalents, bonusDuVol)
+  }
+  function basculerLeCritiqueEnDebug(): void {
+    critiqueEnDebug = !critiqueEnDebug
+    if (confSansTalents === null) confSansTalents = CONF
+    confSansTalents = { ...confSansTalents, critiqueToujours: critiqueEnDebug }
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
   }
   function basculerEnDebug(mu: (typeof MUTATIONS)[number]): void {
@@ -3810,7 +3818,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     bouton(p, x0, y, lt, 14, 'Vaisseau', true, () => (pauseDebug = 'vaisseau'), 'clic', pauseDebug === 'vaisseau' ? 'or' : 'acier')
     bouton(p, x0 + lt + 4, y, lt, 14, 'Faction', true, () => (pauseDebug = 'faction'), 'clic', pauseDebug === 'faction' ? 'or' : 'acier')
     bouton(p, x0 + 2 * (lt + 4), y, lt, 14, 'Retour', true, () => (pauseDebug = null), 'retour', 'acier')
-    y += 20
+    y += 18
+    // (« CRITIQUE 100 % » : tous les coups critiques, à l'instant ; en or quand c'est mis)
+    bouton(p, x0, y, L, 13, 'Critique 100 %', true, basculerLeCritiqueEnDebug, 'clic', critiqueEnDebug ? 'or' : 'acier')
+    y += 19
     // (deux colonnes couché, l'une sous l'autre debout)
     const lc = couche ? Math.floor((L - 6) / 2) : L
     const colonne = (titre: string, x: number, y0: number, lignes: { nom: string; vif: boolean; action: () => void }[]): number => {
