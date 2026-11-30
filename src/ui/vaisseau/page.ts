@@ -12380,7 +12380,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     for (let i = traitsDeGatling.length - 1; i >= 0; i--) {
       const tg = traitsDeGatling[i]
-      const u = (t - tg.t0) / 0.05
+      const u = (t - tg.t0) / (tg.tracante ? 0.18 : 0.05)
       if (u >= 1) {
         traitsDeGatling.splice(i, 1)
         continue
@@ -12390,12 +12390,25 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const d0 = Math.min(0.85, u * 1.2)
       const ax = tg.x0 + (tg.x1 - tg.x0) * d0
       const ay = tg.y0 + (tg.y1 - tg.y0) * d0
+      // (LA TRAÇANTE SE DISTINGUE SOUS GATLING — Keko, 30/11 : « sous Gatling, je la vois pas vraiment » : SA COULEUR À ELLE,
+      // l'orange incandescent d'une vraie traçante — jamais le rouge des ennemis —, quatre pixels d'épaisseur, un cœur blanc,
+      // une lueur tout du long ; elle reste presque quatre fois plus longtemps que les traits ordinaires (0,18 s), son corps
+      // ne s'efface qu'à la fin)
       if (tg.tracante) {
         const l = Math.hypot(tg.x1 - tg.x0, tg.y1 - tg.y0) || 1
         const nx = -(tg.y1 - tg.y0) / l
         const ny = (tg.x1 - tg.x0) / l
-        for (const k of [-1, 1]) p.line(ax + nx * k, ay + ny * k, tg.x1 + nx * k, tg.y1 + ny * k, M[2], 1 - u)
-        p.glow(tg.x1, tg.y1, 7, M[2], 0.7 * (1 - u))
+        const k = 1 - u * u
+        const d1 = Math.max(0, (u - 0.5) * 1.7)
+        const bx = tg.x0 + (tg.x1 - tg.x0) * d1
+        const by = tg.y0 + (tg.y1 - tg.y0) * d1
+        for (let q = 0; q <= 1.001; q += 0.2) p.glow(bx + (tg.x1 - bx) * q, by + (tg.y1 - by) * q, 5, FEU[4], 0.3 * k)
+        for (const e of [-2, 2]) p.line(bx + nx * e, by + ny * e, tg.x1 + nx * e, tg.y1 + ny * e, FEU[3], 0.7 * k)
+        for (const e of [-1, 1]) p.line(bx + nx * e, by + ny * e, tg.x1 + nx * e, tg.y1 + ny * e, FEU[5], k)
+        p.line(bx, by, tg.x1, tg.y1, N.WHITE, k)
+        p.glow(tg.x1, tg.y1, 9, FEU[5], 0.8 * k)
+        p.disc(tg.x1, tg.y1, 2, () => N.WHITE, k)
+        continue
       }
       // (… UN PEU PLUS DE CORPS — Keko, 30/11 : deux pixels d'épaisseur, un liseré plus sombre de chaque côté, une lueur
       // le long ; la tête plus large)
@@ -21608,6 +21621,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LA GATLING : son TRAIT, de la bouche à la cible, tout de suite — la balle y arrive souvent dans l'image même où elle
           // part, et ne se dessinait jamais ; voir `dessinerLesTraitsDeGatling`)
           if (ev.vers !== undefined) gatlingTireA = t
+          // (une traçante de Gatling : une gerbe d'étincelles orange à l'impact — voir `dessinerLesTraitsDeGatling`)
+          if (ev.vers !== undefined && ev.tracante === true)
+            for (let i = 0; i < 6; i++) {
+              const a = R.range(0, Math.PI * 2)
+              etincelles.ajouter('etincelle', ev.vers.x, ev.vers.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.12, 0.25), i % 3 === 0 ? N.WHITE : FEU[4 + (i % 2)], 1, 1.5)
+            }
           if (ev.vers !== undefined) traitsDeGatling.push({ x0: ev.x, y0: ev.y, x1: ev.vers.x, y1: ev.vers.y, t0: t, electrique: CONF.armes.some((a) => a.id === 'mitraille' && a.electrocution !== undefined), tracante: ev.tracante === true })
           // (LA GATLING : son « brrrt », un toutes les 0,11 s tant qu'elle tire — voir `gatling`, synthe.ts)
           if (ev.arme === 'mitraille' && CONF.armes.some((a) => a.id === 'mitraille' && a.gatling === true)) {
