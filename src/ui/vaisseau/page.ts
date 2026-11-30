@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { ELEMENTAIRES, croissanceDuSerpent, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone,focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { ELEMENTAIRES, croissanceDuSegment, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone,focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -1557,30 +1557,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Les ondes de l'effondrement du trou noir (voir `trouNoirEffondre`). */
   const ondesDuTrou: { x: number; y: number; r: number; t0: number }[] = []
   /**
-   * LE LÉVIATHAN QUI NAÎT DU TROU NOIR (Keko, 30/11 : « le faire sortir du trou noir avec un effet de grossissement » —
-   * voir `invasion.serpent.trou`) : son corps grandit depuis le centre du trou, par CRANS de taille (chacun ses coques
-   * gardées, peintes pendant que le trou s'ouvre), sombre puis à sa couleur. `echelleDuDessin` : le cran du segment qu'on
-   * dessine ; `ombreDuDessin` : son ombre (0, à sa couleur).
+   * LE LÉVIATHAN QUI NAÎT DU TROU NOIR (Keko, 30/11 : « chaque anneau part d'une petite taille depuis le centre du trou noir
+   * jusqu'à sa taille normale, progressivement, comme s'il montait vers nous ; pas un fondu, la taille qui grossit » —
+   * voir `invasion.serpent.trou`, `croissanceDuSegment`) : chaque segment est dessiné au CRAN de taille de sa croissance
+   * (chacun ses coques gardées, peintes pendant que le trou s'ouvre — voir `demanderLesCrans`). `echelleDuDessin` : le
+   * cran du segment qu'on dessine.
    */
-  const CRANS_DE_NAISSANCE = [0.3, 0.5, 0.7, 0.85, 1]
+  const CRANS_DE_NAISSANCE = [0.15, 0.25, 0.35, 0.45, 0.55, 0.7, 0.85, 1]
   let echelleDuDessin = 1
-  let ombreDuDessin = 0
-  const cranDeNaissance = (k: number): number => CRANS_DE_NAISSANCE.find((c) => c >= k - 0.075) ?? 1
-  const NOIR_DE_NAISSANCE = N.hex('#0c0618')
-  const imagesAssombries = new Map<ImageGardee, ImageGardee[]>()
-  /** Une image assombrie vers le noir violet du trou, de `ombre` (0 à 1), par six crans gardés. */
-  function assombrie(im: ImageGardee, ombre: number): ImageGardee {
-    const n = Math.round(Math.max(0, Math.min(1, ombre)) * 6)
-    if (n === 0) return im
-    let l = imagesAssombries.get(im)
-    if (l === undefined) imagesAssombries.set(im, (l = []))
-    return (l[n] ??= { ...im, c: Uint32Array.from(im.c, (c) => meler(c, NOIR_DE_NAISSANCE, (n / 6) * 0.85)), nl: Math.round(im.nl * (1 - n / 6)) })
-  }
+  const cranDeNaissance = (k: number): number => CRANS_DE_NAISSANCE.find((c) => c >= k - 0.05) ?? 1
   /** Ses coques à chaque cran de naissance, demandées avant qu'il grandisse (voir `coquesDemandees`). */
   function demanderLesCrans(): void {
     if (m.serpent?.naissance === undefined) return
     for (const e of m.ennemis) {
-      if (e.segment === undefined) continue
+      if (e.segment === undefined || croissanceDuSegment(CONF, m, e) >= 1) continue
       const f = e.segment.rang === 0 ? TETE_DU_SERPENT : TRAQUEURS.serpent!
       const q = ((Math.round((e.corps.cap / (Math.PI * 2)) * 96) % 96) + 96) % 96
       for (const cr of CRANS_DE_NAISSANCE) {
@@ -10985,14 +10975,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const cle = `${sorte ?? 'petit'}:${f === TETE_DU_SERPENT ? 't' : ''}${Math.round(S * 20)}:${q}`
       // (LE LÉVIATHAN : une pose pas encore peinte emprunte la plus proche, et se peindra d'abord — voir `coquesDemandees`)
       let im = imagesDesCoques.get(cle)
-      // (… QUI NAÎT : un cran pas encore peint prend le cran peint le plus proche ; aucun, rien — il est petit et sombre)
+      // (… QUI NAÎT : un cran pas encore peint prend le cran peint le plus proche ; aucun, rien — il est encore petit)
       if (im === undefined && sorte === 'serpent' && echelleDuDessin < 1) {
         const S0 = S / echelleDuDessin
         const base = `${sorte}:${f === TETE_DU_SERPENT ? 't' : ''}`
-        for (const cr of [...CRANS_DE_NAISSANCE].sort((a, b) => Math.abs(a - echelleDuDessin) - Math.abs(b - echelleDuDessin))) {
-          im = imagesDesCoques.get(`${base}${Math.round(S0 * cr * 20)}:${q}`)
-          if (im !== undefined) break
-        }
+        // (… à sa pose, sinon à la pose peinte la plus proche — Keko, 30/11 : à vide, des anneaux manquaient entre le trou et
+        // la tête ; la bonne se peint d'abord, voir `demanderLesCrans`)
+        cherche: for (const cr of [...CRANS_DE_NAISSANCE].sort((a, b) => Math.abs(a - echelleDuDessin) - Math.abs(b - echelleDuDessin)))
+          for (let d = 0; d <= poses / 2; d++) {
+            im = imagesDesCoques.get(`${base}${Math.round(S0 * cr * 20)}:${(q + d) % poses}`) ?? imagesDesCoques.get(`${base}${Math.round(S0 * cr * 20)}:${(q - d + poses) % poses}`)
+            if (im !== undefined) break cherche
+          }
         if (im === undefined) return
       }
       if (im === undefined && sorte === 'serpent') {
@@ -11001,7 +10994,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (im !== undefined && !coquesDemandees.has(cle)) coquesDemandees.set(cle, { cle, f, S, q, poses })
       }
       im ??= coqueGardee(cle, f, S, q, poses)
-      if (ombreDuDessin > 0) im = assombrie(im, ombreDuDessin)
       const teinte = ronge ? rongee(im) : im
       poserLImage(p, gele ? gelee(teinte) : teinte, x, y)
     }
@@ -17960,12 +17952,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ordre = m.serpent === undefined ? m.ennemis : [...m.ennemis.filter((e) => e.segment === undefined), ...m.ennemis.filter((e) => e.segment !== undefined).sort((a, b) => b.segment!.rang - a.segment!.rang)]
       for (const e of ordre) {
         const b = e.corps
-        // (LE LÉVIATHAN QUI NAÎT : rapproché du centre du trou à proportion de sa croissance — voir `CRANS_DE_NAISSANCE`)
-        const na = e.segment !== undefined ? m.serpent?.naissance : undefined
-        const kn = na !== undefined ? croissanceDuSerpent(m) : 1
-        if (kn <= 0) continue
-        const sx = (na !== undefined ? na.x + (b.x - na.x) * kn : b.x) - camera.x + W / 2
-        const sy = (na !== undefined ? na.y + (b.y - na.y) * kn : b.y) - camera.y + centreY()
+        // (LE LÉVIATHAN QUI NAÎT : chaque segment à sa taille, qui grandit avec sa distance au centre du trou ; tout au
+        // fond, rien — voir `CRANS_DE_NAISSANCE`)
+        const kn = croissanceDuSegment(CONF, m, e)
+        if (kn < 0.08) continue
+        const sx = b.x - camera.x + W / 2
+        const sy = b.y - camera.y + centreY()
         // (LE FLASH BLANC D'UN COUP, BEAUCOUP PLUS COURT — Keko, 21/11 : « quand je tire très vite, ils sont quasiment en
         // permanence blancs » : 0,1 s d'abord, deux images maintenant)
         const blanchi = t - (toucheEnnemiA.get(e.id) ?? -10) < 0.035
@@ -17998,10 +17990,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         segmentDuDessin = e.segment ?? null
         idDuDessin = e.id
         echelleDuDessin = kn < 1 ? cranDeNaissance(kn) : 1
-        ombreDuDessin = 1 - kn
         dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
         echelleDuDessin = 1
-        ombreDuDessin = 0
         segmentDuDessin = null
         // (SES ÉTATS À SA TAILLE — Keko, 23/11 : « quand un ennemi est enflammé, gelé ou sous l'effet de la corrosion, que
         // l'effet s'adapte également à sa taille », comme le crépitement de la balise laser : `ech`, sa taille rapportée à
