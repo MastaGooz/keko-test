@@ -2958,7 +2958,8 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
 // LE DÉPHASAGE (les Yhg'tharr, Keko, 20/11) : le coup est annulé ; sans chance, rien. PLUS D'INVINCIBILITÉ (Keko, 24/11) :
 // le coup qui suit, à l'instant, porte ; et il ne traverse plus les roches
 {
-  const c: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, coque: 5, dephasage: { chance: 1, duree: 0.3 } }
+  // (mille points : presque sûr — un point est un tirage à 1 %)
+  const c: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, coque: 5, dephasage: { chance: 10, duree: 0.3 } }
   const md = nouveauMonde(c)
   const ev: Evenement[] = []
   encaisser(c, md, 0, 0, 2, ev)
@@ -2993,7 +2994,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   const e0: Evenement[] = []
   encaisser(c0, m0, 0, 0, 2, e0)
   verifier('sans chance de déphasage, le coup porte', m0.coque === 3 && !e0.some((e) => e.type === 'dephase'))
-  // (une chance de 15 % : à peu près un coup sur sept esquivé, sur 2 000 coups)
+  // (15 points — Keko, 30/11 : chaque point un tirage à 1 %, comme le critique — : 1 − 0,99¹⁵, 13,97 %, sur 2 000 coups)
   const c15: ConfigVaisseau = { ...c, coque: 1e9, dephasage: { chance: 0.15, duree: 0 }, invulnerabilite: 0 }
   const m15 = nouveauMonde(c15)
   let esquives = 0
@@ -3003,7 +3004,17 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
     encaisser(c15, m15, 0, 0, 1, e)
     if (e.some((x) => x.type === 'dephase')) esquives++
   }
-  verifier(`une chance de 15 % : ${esquives} esquives sur 2 000 coups`, esquives > 250 && esquives < 350)
+  // (… et 100 points ne font pas 100 % : 63 %)
+  const c100: ConfigVaisseau = { ...c15, dephasage: { chance: 1, duree: 0 } }
+  const m100 = nouveauMonde(c100)
+  let esquives100 = 0
+  for (let i = 0; i < 2000; i++) {
+    const e: Evenement[] = []
+    m100.t += 0.01
+    encaisser(c100, m100, 0, 0, 1, e)
+    if (e.some((x) => x.type === 'dephase')) esquives100++
+  }
+  verifier(`le déphasage, un tirage à 1 % par point : 15 points, ${esquives} esquives sur 2 000 coups (279 attendues) ; 100 points, ${esquives100} (1 264 attendues, pas 2 000)`, esquives > 230 && esquives < 330 && esquives100 > 1180 && esquives100 < 1350)
 }
 
 // LES VAGUES SE SERRENT (Keko, 20/11 : « augmente progressivement le nombre d'ennemis qui spawnent par vague ») : chaque

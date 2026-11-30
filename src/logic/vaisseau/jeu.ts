@@ -4880,7 +4880,9 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
   }
   // LE DÉPHASAGE (voir la configuration) : le coup qui atteindrait le blindage est annulé — sans invincibilité ni traversée
   // (`dephaseJusque` ne sert plus qu'au dessin)
-  if (c.dephasage.chance > 0 && tire(m.graine, m.prochainId++, 31) < c.dephasage.chance) {
+  // (CHAQUE POINT EST UN TIRAGE À 1 %, comme le critique — Keko, 30/11 : « on ne calcule pas l'esquive à partir du taux
+  // directement, on tente 1 % à la fois » : 8 points font 7,7 %, 100 en feraient 63 % ; voir `probaDeCritique`)
+  if (c.dephasage.chance > 0 && tire(m.graine, m.prochainId++, 31) < probaDeCritique(c.dephasage.chance)) {
     m.dephaseJusque = m.t + c.dephasage.duree
     ev.push({ type: 'dephase', x, y })
     return
