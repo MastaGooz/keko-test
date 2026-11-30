@@ -12451,10 +12451,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       const k = 1 - u
       const vacille = 0.8 + 0.2 * Math.sin(t * 40 + ep.x)
-      p.glow(ep.x, ep.y, ep.r * 1.8, E[2], 0.5 * k)
-      p.disc(ep.x, ep.y, ep.r, E[1], (d) => (0.7 - 0.4 * d * d) * k)
-      p.disc(ep.x, ep.y, ep.r * 0.6, E[3], (d) => (0.8 - 0.6 * d) * k * vacille)
-      p.ring(ep.x, ep.y, ep.r, 1, E[2], 0.85 * k * vacille)
+      p.glow(ep.x, ep.y, ep.r * 2, E[2], 0.6 * k)
+      p.disc(ep.x, ep.y, ep.r, E[1], (d) => (0.85 - 0.35 * d * d) * k)
+      p.disc(ep.x, ep.y, ep.r * 0.65, E[3], (d) => (0.95 - 0.5 * d) * k * vacille)
+      p.ring(ep.x, ep.y, ep.r, 1, E[2], k * vacille)
+      p.ring(ep.x, ep.y, ep.r + 1, 1, E[0], 0.6 * k)
       if (u < 0.3) p.disc(ep.x, ep.y, ep.r * 0.3, N.WHITE, (d) => (1 - d) * (1 - u / 0.3))
       if (R.next() < 0.35 * k) braises.ajouter('braise', ep.x + R.range(-ep.r, ep.r) * 0.6, ep.y + R.range(-ep.r, ep.r) * 0.6, R.range(-10, 10), R.range(-25, -8), R.range(0.3, 0.6), [E[4], E[3], E[2], E[1], E[0]], 1, 1)
     }
@@ -19171,22 +19172,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // avait avant pour le silo » : là où l'obus retombera, la cible d'ambre de l'ancien Silo — un anneau à la taille de
         // la zone qui se resserre et clignote de plus en plus vite jusqu'à l'impact, ses quatre crans, son point — ; pour
         // l'obus seul, pas ses mini-obus — voir `Arme.triangulation`)
-        if (o.taille === undefined && o.vie0 !== undefined && CONF.armes.some((a) => a.id === 'obusier' && a.triangulation === true)) {
+        // (… CONTINUE, ET SEULEMENT SUR UN VRAI GROUPE — Keko, 30/11 : « elle clignote bizarrement, au lieu d'être continue » ;
+        // « qu'elle se dessine uniquement lorsque la triangulation vise un groupe large et qu'elle est effective » : plus de
+        // clignotement — l'anneau se resserre et s'allume en continu jusqu'à l'impact — ; l'obus doit porter `triangule`)
+        if (o.triangule === true && o.vie0 !== undefined) {
           const tx = o.x + o.vx * o.vie
           const ty = o.y + o.vy * o.vie
           const u = Math.min(1, Math.max(0, 1 - o.vie / o.vie0))
           const rr = (o.zone?.rayon ?? 20) * (1.15 - 0.3 * u)
-          const phase = 3 * u + 9 * u * u * u
           const A = AMBRE_DES_CIBLES
-          p.disc(tx, ty, rr, A[1], 0.06 + 0.1 * u)
-          if (phase - Math.floor(phase) < 0.6) {
-            p.ring(tx, ty, rr, 1, A[2], 0.45 + 0.5 * u)
-            for (let q = 0; q < 4; q++) {
-              const an = (q * Math.PI) / 2 + Math.PI / 4
-              p.line(tx + Math.cos(an) * (rr - 3), ty + Math.sin(an) * (rr - 3), tx + Math.cos(an) * (rr + 2), ty + Math.sin(an) * (rr + 2), A[2], 0.45 + 0.5 * u)
-            }
-            p.circle(tx, ty, 1, u > 0.7 ? N.WHITE : A[2])
+          p.disc(tx, ty, rr, A[1], 0.06 + 0.12 * u)
+          p.ring(tx, ty, rr, 1, A[2], 0.4 + 0.55 * u)
+          for (let q = 0; q < 4; q++) {
+            const an = (q * Math.PI) / 2 + Math.PI / 4
+            p.line(tx + Math.cos(an) * (rr - 3), ty + Math.sin(an) * (rr - 3), tx + Math.cos(an) * (rr + 2), ty + Math.sin(an) * (rr + 2), A[2], 0.4 + 0.55 * u)
           }
+          p.circle(tx, ty, 1, u > 0.7 ? N.WHITE : A[2])
         }
         // (un mini-obus de la grappe est plus petit — voir `Arme.grappe`)
         const g = (1 + h / 80) * (o.taille ?? 1)
@@ -24006,7 +24007,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesTirs(p)
     dessinerLesInterceptions(p)
     dessinerLesTraitsDeGatling(p)
-    dessinerLesEpicentres(p)
     dessinerLesScies(p)
     dessinerLesTornades(p)
     dessinerLePlasma(p)
@@ -24031,6 +24031,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // peintre d'un tampon est unique, `painterFor` le rend remis à zéro —, tant qu'un effet vivait (la matérialisation
     // du départ), les bandeaux et l'interface se dessinaient ancrés au milieu de l'écran : Keko)
     N.painterFor(frame)
+    // (L'ÉPICENTRE, PAR-DESSUS L'EXPLOSION — Keko, 30/11 : « l'épicentre ne se voit pas vraiment ; il faudrait le dessiner
+    // par-dessus l'explosion principale » : l'explosion de l'obus est un effet du dépôt, dessiné ici, et le recouvrait)
+    dessinerLesEpicentres(p)
     if (separe) {
       // le monde est fini : on le montre, et L'INTERFACE reprend son tampon, à sa taille
       N.composite(frame, imgMonde.data, cuireLeCiel())
