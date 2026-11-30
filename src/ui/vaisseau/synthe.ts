@@ -778,6 +778,24 @@ const RECETTES = {
       note(m, 0, 0.35, 0, { f: 160, glisse: { vers: 80, en: 0.04 }, a: 0.001, d: 0.05, partiels: [[1, 1, 1]] })
     },
   },
+  /**
+   * LA GATLING (Keko, 30/11 : « un nouveau bruit, comme deux canons Gatling sur les ailes ») : un « brrrt » — cinq coups secs
+   * serrés (un toutes les 24 ms, ~40 par seconde), chacun un claquement de bande et un petit coup grave saturé, sur le
+   * ronronnement des canons qui tournent. Joué tant qu'elle tire, un toutes les 0,11 s (voir `obus`) : les rafales se
+   * recouvrent en un grondement continu.
+   */
+  gatling: {
+    duree: 0.32, niveau: 0.22, salle: [0.25, 0.08], variantes: 3,
+    faire: (m, h) => {
+      for (let k = 0; k < 5; k++) {
+        const t0 = k * 0.024 + 0.002 * h.next()
+        const pan = (h.next() - 0.5) * 0.3
+        souffle(m, h, t0, 0.8, pan, { f: 1300 + 400 * h.next(), q: 1.2, bande: true, a: 0.001, d: 0.012 })
+        note(m, t0, 0.6, pan, { f: 150 * (0.95 + 0.1 * h.next()), glisse: { vers: 70, en: 0.02 }, a: 0.001, d: 0.03, partiels: [[1, 1, 1], [2, 0.4, 0.7]], sature: 1.8 })
+      }
+      note(m, 0, 0.18, 0, { f: 95, a: 0.01, d: 0.12, battement: 38, partiels: [[1, 1, 1], [2, 0.5, 1], [3, 0.3, 1]] })
+    },
+  },
   /** LA CHAÎNE D'ÉCLAIRS : un grand craquement, ses rebonds en cascade, un grondement d'électricité */
   chaine: {
     duree: 0.8, niveau: 0.3, salle: [0.35, 0.14], variantes: 3,

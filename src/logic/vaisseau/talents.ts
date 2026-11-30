@@ -485,9 +485,13 @@ export const MUTATIONS: Mutation[] = [
   // nom pour la carte de corrosion du laser »)
   variation('laser-corrosif', 'laser', 'Laser acide', 'Les tirs appliquent corrosion.', changerA('laser', (a) => ({ ...a, corrosif: { duree: 3, bonus: CORROSION_DU_VORTEX } }))),
   // LA MITRAILLEUSE
-  // (L'INTERCEPTION, ESSAYÉE À LA PLACE DES CANONS JUMELÉS PUIS MISE DE CÔTÉ — Keko, 30/11 : voir `VARIATIONS_EN_RESERVE` ;
-  // LES CANONS JUMELÉS REVIENNENT EN ATTENDANT — « ça apporte pas grand-chose », leur place reste à prendre)
-  variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
+  // (L'INTERCEPTION, ESSAYÉE À LA PLACE DES CANONS JUMELÉS PUIS MISE DE CÔTÉ — Keko, 30/11 : voir `VARIATIONS_EN_RESERVE`)
+  // (LA GATLING, À LEUR PLACE — Keko, 30/11 : « on transforme la mitraillette en Gatling ; à la place de tirer des
+  // projectiles un par un, on dessine un trait, comme une balle à très haute vitesse, qui tire beaucoup plus vite ; on
+  // réduit un peu les dégâts de chaque balle ; un nouveau bruit, comme deux canons Gatling sur les ailes qui feraient
+  // presque des hit scans » : trois fois et un tiers plus vite (0,3 de la cadence), 0,36 des dégâts — un cinquième de
+  // dégâts par seconde en plus —, cinq fois et un tiers plus rapide (1 600 au lieu de 300), la même portée — voir `Arme.gatling`)
+  variation('mitraille-gatling', 'mitraille', 'Gatling', 'Des canons rotatifs : un tir bien plus rapide, presque instantané, chaque balle plus légère.', changerA('mitraille', (a) => ({ ...a, gatling: true, cadence: a.cadence * 0.3, degats: fois(a, 0.36), vie: (a.vie * a.vitesse) / 1600, vitesse: 1600 }))),
   // (LA REVUE DE LA MITRAILLEUSE — Keko, 26/11 : Canons jumelés et Perforantes validées ; « le drone, la tourelle, on le met
   // de côté pour l'instant », la Percussion aussi — « les balles transperçantes permettent déjà de faire l'équivalent de
   // dégâts sur des groupes » : dans `VARIATIONS_EN_RESERVE` ; la variation sur coup critique est à venir)
@@ -807,6 +811,8 @@ export const ARMES_EN_RESERVE: ArmeDeFaction[] = [
 ]
 export const VARIATIONS_EN_RESERVE: Mutation[] = [
   // LA MITRAILLEUSE (Keko, 26/11 : mises de côté ; elles ajoutaient une attaque à côté, ou recoupaient les Perforantes)
+  // (… et les Canons jumelés, le 30/11 : « ça apporte pas grand-chose » — remplacés par la Gatling)
+  variation('mitraille-jumelee', 'mitraille', 'Canons jumelés', 'Chaque tir part en double : deux balles côte à côte.', changerA('mitraille', V.gerbe(2, 0.12, 0.7))),
   // (L'INTERCEPTION, À LA PLACE DES CANONS JUMELÉS — Keko, 30/11 : « les canons jumelés ne sont pas très intéressants » ; de
   // quatre pistes, « j'aime beaucoup Interception » ; « on ne permet pas de verrouiller les projectiles ; si un projectile
   // approche à une certaine distance, la mitraillette le prend automatiquement pour cible — ceux qui représentent un

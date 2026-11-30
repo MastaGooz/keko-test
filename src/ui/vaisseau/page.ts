@@ -12354,6 +12354,41 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let arcsElectriques: { x0: number; y0: number; x1: number; y1: number; de: Ancre; vers: Ancre; t0: number; vie: number; g: number; fort: boolean; /** L'ARC QUI REVIENT SUR SA CIBLE (personne à portée, Keko, 30/11) : le rayon de l'insecte ; il part de son bord et y retombe, en boucle. */ boucle?: number }[] = []
   const ouEst = (a: Ancre): { x: number; y: number } | undefined => (a.sorte === 'vaisseau' ? (m.phase === 'vol' ? { x: v.x, y: v.y } : undefined) : a.sorte === 'drone' ? m.drones[a.k] : m.ennemis.find((e) => e.id === a.id)?.corps)
   let zapA = -10
+  /** (le dernier « brrrt » de la Gatling — voir `gatling`) */
+  let gatlingSonneA = -10
+  /**
+   * LES TRAITS DE LA GATLING (Keko, 30/11 : « on dessine comme un trait à la place d'une balle, comme une balle à très haute
+   * vitesse, presque des hit scans ») : de la bouche à la cible, un vingtième de seconde — la tête blanche à la cible, le
+   * corps jaune qui s'éteint de la bouche vers elle ; une traçante plus épaisse ; bleutés quand ils électrocutent.
+   */
+  const traitsDeGatling: { x0: number; y0: number; x1: number; y1: number; t0: number; electrique: boolean; tracante: boolean }[] = []
+  function dessinerLesTraitsDeGatling(p: Peintre): void {
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (let i = traitsDeGatling.length - 1; i >= 0; i--) {
+      const tg = traitsDeGatling[i]
+      const u = (t - tg.t0) / 0.05
+      if (u >= 1) {
+        traitsDeGatling.splice(i, 1)
+        continue
+      }
+      const M = tg.electrique ? MITRAILLE_ELECTRIQUE : MITRAILLE
+      // (le corps s'efface de la bouche vers la cible : il part de plus en plus loin)
+      const d0 = Math.min(0.85, u * 1.2)
+      const ax = tg.x0 + (tg.x1 - tg.x0) * d0
+      const ay = tg.y0 + (tg.y1 - tg.y0) * d0
+      if (tg.tracante) {
+        const l = Math.hypot(tg.x1 - tg.x0, tg.y1 - tg.y0) || 1
+        const nx = -(tg.y1 - tg.y0) / l
+        const ny = (tg.x1 - tg.x0) / l
+        for (const k of [-1, 1]) p.line(ax + nx * k, ay + ny * k, tg.x1 + nx * k, tg.y1 + ny * k, M[2], 1 - u)
+        p.glow(tg.x1, tg.y1, 7, M[2], 0.7 * (1 - u))
+      }
+      p.line(ax, ay, tg.x1, tg.y1, u < 0.5 ? M[3] : M[2], 1 - u * 0.6)
+      p.px(Math.round(tg.x1), Math.round(tg.y1), N.WHITE)
+      p.glow(tg.x1, tg.y1, 3, M[2], 0.5 * (1 - u))
+    }
+    p.place(0, 0)
+  }
   function dessinerLElectricite(p: Peintre): void {
     const C = COULEURS_VOLT
     const ecran = (x: number, y: number): [number, number] => [x - camera.x + W / 2, y - camera.y + centreY()]
@@ -19144,6 +19179,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.line(o.x - ux * 4, o.y - uy * 4, o.x + ux, o.y + uy, N.WHITE)
           continue
         }
+        // (UNE BALLE DE GATLING : UN TRAIT — Keko, 30/11 : « on dessine comme un trait à la place d'une balle, comme une balle
+        // à très haute vitesse » : vingt pixels fins, du jaune sombre de la queue au blanc de la tête, une lueur à la tête)
+        if (o.trait === true) {
+          p.line(o.x - ux * 20, o.y - uy * 20, o.x - ux * 10, o.y - uy * 10, M[0])
+          p.line(o.x - ux * 10, o.y - uy * 10, o.x - ux * 4, o.y - uy * 4, M[1])
+          p.line(o.x - ux * 4, o.y - uy * 4, o.x - ux, o.y - uy, M[3])
+          p.px(o.x, o.y, N.WHITE)
+          p.glow(o.x, o.y, 3, M[2], 0.45)
+          continue
+        }
         p.glow(o.x - ux * 2, o.y - uy * 2, 5, M[2], 0.55)
         p.line(o.x - ux * 5, o.y - uy * 5, o.x - ux, o.y - uy, M[1])
         p.line(o.x - ux * 4 + nx, o.y - uy * 4 + ny, o.x - ux + nx, o.y - uy + ny, M[2])
@@ -21535,7 +21580,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           // une arme tire : deux étincelles à la bouche, et son son
           // (un coup annoncé en avance a déjà sonné)
-          if (t - (armeAnnonceeA.get(ev.arme) ?? -10) < 0.4) armeAnnonceeA.delete(ev.arme)
+          // (LA GATLING : son TRAIT, de la bouche à la cible, tout de suite — la balle y arrive souvent dans l'image même où elle
+          // part, et ne se dessinait jamais ; voir `dessinerLesTraitsDeGatling`)
+          if (ev.vers !== undefined) traitsDeGatling.push({ x0: ev.x, y0: ev.y, x1: ev.vers.x, y1: ev.vers.y, t0: t, electrique: CONF.armes.some((a) => a.id === 'mitraille' && a.electrocution !== undefined), tracante: ev.tracante === true })
+          // (LA GATLING : son « brrrt », un toutes les 0,11 s tant qu'elle tire — voir `gatling`, synthe.ts)
+          if (ev.arme === 'mitraille' && CONF.armes.some((a) => a.id === 'mitraille' && a.gatling === true)) {
+            if (t - gatlingSonneA >= 0.11) {
+              gatlingSonneA = t
+              jouer('gatling')
+            }
+          } else if (t - (armeAnnonceeA.get(ev.arme) ?? -10) < 0.4) armeAnnonceeA.delete(ev.arme)
           // (LA COHÉRENCE ALOURDIT LE LASER — Keko, 30/11 : un palier de son tous les 20 % de chauffe, voir `laserCoherent`)
           else if (ev.arme === 'laser' && (ev.chauffe ?? 0) > 0) jouer('laserCoherent', undefined, 0, Math.min(4, Math.ceil((ev.chauffe ?? 0) * 5) - 1))
           else jouer(sonDeLArme(ev.arme) as Son)
@@ -23728,6 +23782,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesEchardes(p)
     dessinerLesTirs(p)
     dessinerLesInterceptions(p)
+    dessinerLesTraitsDeGatling(p)
     dessinerLesScies(p)
     dessinerLesTornades(p)
     dessinerLePlasma(p)
