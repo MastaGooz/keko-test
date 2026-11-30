@@ -10613,7 +10613,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const blanchi = t - toucheA < 0.1 || m.phase === 'extrait' || t - arriveA < REFROIDI_A
     const al0 = allureMontee(CONF.bouclier.points > 0 ? m.bouclier / CONF.bouclier.points : 0)
     const sorties = [...m.tentacules.filter((tn) => tn.fait !== 'repos' && CONF.armes[tn.arme]?.tentacule?.alterne === true).map((tn) => tn.ancre), ...m.fouets.map(racineDuFouet)]
-    const al = { ...al0, vises, ...(al0.coque === 14 ? { chemin: cheminDuVer() } : {}), ...(al0.kraken !== undefined && (sorties.length > 0 || m.deploiement > 0) ? { kraken: { ...al0.kraken, sorties, allonge: m.deploiement } } : {}) }
+    // (LE SILO CHANGE LES LANCE-MISSILES — Keko, 30/11 : « change les canons quand on active le silo » : des caissons de
+    // lancement vertical à la place des nacelles, voir `formesDeLArme('silo')`)
+    const parLeHaut = CONF.armes.some((a) => a.parLeHaut !== undefined)
+    const al = { ...al0, vises, ...(parLeHaut ? { armes: al0.armes.map((id) => (id === 'minimissile' ? 'silo' : id)) } : {}), ...(al0.coque === 14 ? { chemin: cheminDuVer() } : {}), ...(al0.kraken !== undefined && (sorties.length > 0 || m.deploiement > 0) ? { kraken: { ...al0.kraken, sorties, allonge: m.deploiement } } : {}) }
     // LA FLAMME TRAÎNE (Keko, 13/11 : « que la flamme du réacteur se déplace un petit peu comme les particules sur les
     // côtés, au lieu d'être rigide ») : sa pointe se déporte à l'opposé du glissement de côté du vaisseau, et reste en
     // arrière quand il vire ; un ressort l'y amène et l'en ramène, un frémissement la fait vivre

@@ -2496,6 +2496,19 @@ export function formesDeLArme(id: string, s: number): Forme[] {
       { pts: ovale(11.6, 0, 0.6, 0.6, 10), mat: 'feu', relief: 'dome', dome: { x: 11.6, y: 0, rx: 0.6, ry: 0.6 } },
     ]
   }
+  // (LE CAISSON DE LANCEMENT VERTICAL DU SILO — Keko, 30/11 : « change les canons quand on active le silo » : à la place de
+  // la nacelle des missiles, un caisson d'acier plus large, ses deux trappes sombres sur le dessus — d'où les missiles
+  // montent —, un voyant rouge à chacune, une bande d'acier au milieu)
+  if (id === 'silo') {
+    return [
+      { pts: [[-7, s * 4.6], [-0.6, s * 4.6], [-0.6, s * 8], [-7, s * 8]], mat: 'metal', relief: 'plat' },
+      { pts: [[-6.4, s * 5.1], [-4.1, s * 5.1], [-4.1, s * 7.5], [-6.4, s * 7.5]], mat: 'graphite', relief: 'plat' },
+      { pts: [[-3.5, s * 5.1], [-1.2, s * 5.1], [-1.2, s * 7.5], [-3.5, s * 7.5]], mat: 'graphite', relief: 'plat' },
+      { pts: [[-4.1, s * 4.6], [-3.5, s * 4.6], [-3.5, s * 8], [-4.1, s * 8]], mat: 'acier', relief: 'plat' },
+      { pts: [[-5.6, s * 6.0], [-4.9, s * 6.0], [-4.9, s * 6.6], [-5.6, s * 6.6]], mat: 'rouge', relief: 'plat' },
+      { pts: [[-2.7, s * 6.0], [-2.0, s * 6.0], [-2.0, s * 6.6], [-2.7, s * 6.6]], mat: 'rouge', relief: 'plat' },
+    ]
+  }
   if (id === 'canon') {
     return [
       { pts: barre(-5.2, s * 6.2, 1.6, s * 6.2, 1.1), mat: 'metal', relief: 'cyl' },
