@@ -1314,7 +1314,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (LES TROIS ARMES DU KRAKEN OUVERTES LE TEMPS DE LEURS CARTES SPÉCIALES — Keko, 27/11 : « débloque-moi les 3 armes du Kraken
   // temporairement » ; à retirer de `ARMES_OUVERTES_A_L_ESSAI` une fois ses cartes faites)
   const ARMES_OUVERTES_A_L_ESSAI = ['arme-nuee', 'arme-rejetons']
-  const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)
+  /** Les armes ouvertes par le panneau de debug, le temps de la session (voir `dessinerLeDebug`). */
+  const ouvertesEnDebug = new Set<string>()
+  const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)
   const choisirLArme = (id: string): void => {
     armesChoisies[flotte.actif] = id
     sauverArme(flotte.actif, id)
@@ -3764,12 +3766,99 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const mot = pauseSurLArme ? 'Retour' : `Arme : ${pieceDe(armeDuVortex())?.nom ?? ''}`
     bouton(p, x + 6, y + dy + h - 21, w - 12, 15, mot, true, () => (pauseSurLArme = !pauseSurLArme), pauseSurLArme ? 'retour' : 'clic', 'acier')
   }
+  /**
+   * LE PANNEAU DE DEBUG, EN PAUSE (Keko, 30/11 : « un bouton debug dans le menu ; on peut choisir son arme et les variations
+   * de chaque arme : les armes de ce vaisseau, ses variations, mais aussi les armes et les variations de la faction ; comme
+   * ça, je peux tester et changer d'arme comme je veux ») : deux onglets — VAISSEAU (ses armes ; la montée en or ; les
+   * variations de la montée) et FACTION (les armes de sa race, prises en or ; les variations de la dernière touchée) ; une
+   * tape prend ou retire, À L'INSTANT, dans la partie en cours (les bonus du vol, comme une carte : voir `prendreLeTalent`).
+   * Changer d'arme montée refait la configuration du vol avec elle, ses cartes reprises par-dessus.
+   */
+  let pauseDebug: 'vaisseau' | 'faction' | null = null
+  let debugFaction: string | null = null
+  function changerDArmeEnDebug(piece: string): void {
+    // (une arme pas encore ouverte s'ouvre, le temps de la session — sinon le vaisseau retombait sur la première)
+    ouvertesEnDebug.add(piece)
+    armesChoisies[flotte.actif] = piece
+    confSansTalents = configDuVol(piece, graineDuVol)
+    CONF = avecLesBonus(confSansTalents, bonusDuVol)
+  }
+  function basculerEnDebug(mu: (typeof MUTATIONS)[number]): void {
+    const id = `mutation:${mu.id}`
+    if (confSansTalents === null) confSansTalents = CONF
+    if (bonusDuVol.some((b) => b.id === id)) {
+      // (une arme retirée emporte ses variations)
+      const sesVariations = mu.sorte === 'arme' ? MUTATIONS.filter((x) => x.sorte === 'variation' && x.arme === mu.arme).map((x) => `mutation:${x.id}`) : []
+      bonusDuVol = bonusDuVol.filter((b) => b.id !== id && !sesVariations.includes(b.id))
+    } else bonusDuVol = ajouterLeBonus(bonusDuVol, carteSpeciale(mu))
+    CONF = avecLesBonus(confSansTalents, bonusDuVol)
+  }
+  function dessinerLeDebug(p: Peintre, u0: number): void {
+    const prise = (mu: (typeof MUTATIONS)[number]): boolean => bonusDuVol.some((b) => b.id === `mutation:${mu.id}`)
+    const couche = W > H
+    const L = Math.min(W - 16, couche ? 300 : 170)
+    const x0 = Math.round((W - L) / 2)
+    let y = 14 + Math.round((1 - u0) * 8)
+    motEnRelief(p, 'Debug', Math.round(W / 2), y, true, TITRE)
+    y += 16
+    const lt = Math.floor((L - 8) / 3)
+    bouton(p, x0, y, lt, 14, 'Vaisseau', true, () => (pauseDebug = 'vaisseau'), 'clic', pauseDebug === 'vaisseau' ? 'or' : 'acier')
+    bouton(p, x0 + lt + 4, y, lt, 14, 'Faction', true, () => (pauseDebug = 'faction'), 'clic', pauseDebug === 'faction' ? 'or' : 'acier')
+    bouton(p, x0 + 2 * (lt + 4), y, lt, 14, 'Retour', true, () => (pauseDebug = null), 'retour', 'acier')
+    y += 20
+    // (deux colonnes couché, l'une sous l'autre debout)
+    const lc = couche ? Math.floor((L - 6) / 2) : L
+    const colonne = (titre: string, x: number, y0: number, lignes: { nom: string; vif: boolean; action: () => void }[]): number => {
+      ecrire(p, titre, x, y0, COQUE[5], { police: GRAS })
+      let yy = y0 + 10
+      for (const li of lignes) {
+        bouton(p, x, yy, lc, 13, li.nom, true, li.action, 'clic', li.vif ? 'or' : 'acier')
+        yy += 15
+      }
+      if (lignes.length === 0) {
+        ecrire(p, '—', x + 4, yy, COQUE[3])
+        yy += 12
+      }
+      return yy
+    }
+    if (pauseDebug === 'vaisseau') {
+      const montee = armeDuVortex()
+      const armes = armesDuVortex().map((id) => ({ nom: pieceDe(id)?.nom ?? id, vif: id === montee, action: () => changerDArmeEnDebug(id) }))
+      const idArme = pieceDe(montee)?.arme?.id
+      const variations = MUTATIONS.filter((mu) => mu.sorte === 'variation' && mu.arme === idArme).map((mu) => ({ nom: mu.nom, vif: prise(mu), action: () => basculerEnDebug(mu) }))
+      const y1 = colonne('ARME', x0, y, armes)
+      colonne('VARIATIONS', couche ? x0 + lc + 6 : x0, couche ? y : y1 + 4, variations)
+    } else {
+      const race = modeleDeVaisseau(flotte.actif).race
+      const siennes = MUTATIONS.filter((mu) => mu.sorte === 'arme' && mu.race === race)
+      const armes = siennes.map((mu) => ({
+        nom: mu.nom,
+        vif: prise(mu),
+        action: () => {
+          debugFaction = mu.arme
+          basculerEnDebug(mu)
+        },
+      }))
+      const choisie = siennes.find((mu) => mu.arme === debugFaction && prise(mu))
+      const variations = choisie === undefined ? [] : MUTATIONS.filter((mu) => mu.sorte === 'variation' && mu.arme === choisie.arme).map((mu) => ({ nom: mu.nom, vif: prise(mu), action: () => basculerEnDebug(mu) }))
+      const y1 = colonne('ARMES DE LA FACTION', x0, y, armes)
+      colonne(choisie === undefined ? 'VARIATIONS' : `VARIATIONS : ${choisie.nom}`, couche ? x0 + lc + 6 : x0, couche ? y : y1 + 4, variations)
+    }
+    zone(0, 0, W, H, () => {}, null)
+  }
   function dessinerLaPause(p: Peintre): void {
     if (pauseOuverte && (!enJeu || m.invasion.finie)) pauseOuverte = false
-    if (!pauseOuverte) return
+    if (!pauseOuverte) {
+      pauseDebug = null
+      return
+    }
     const u0 = sortie((tReel - pauseA) / 0.25)
     p.rect(0, 0, W, H, NUIT, 0.75 * u0)
     zones = []
+    if (pauseDebug !== null) {
+      dessinerLeDebug(p, u0)
+      return
+    }
     // (LE PANNEAU DES STATISTIQUES — voir `dessinerLesStatsEnPause` : à droite des boutons en paysage, dessous debout ;
     // MASQUÉ POUR L'INSTANT — Keko, 20/11 : « n'affiche plus les statistiques dans le menu pause, juste les deux boutons ;
     // on va avoir plus de facilité à équilibrer le jeu sans détailler chaque statistique » : `&stats` le montre encore)
@@ -3795,6 +3884,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       reserveDeTalents = 0
       enJeu = false
     }, 'retour', 'acier')
+    // (LE DEBUG, au vortex — voir `dessinerLeDebug`)
+    if (VORTEX) bouton(p, bx, cy + 36, bw, 17, 'Debug', true, () => (pauseDebug = 'vaisseau'), 'clic', 'acier')
     zone(0, 0, W, H, () => {}, null)
   }
   /**
