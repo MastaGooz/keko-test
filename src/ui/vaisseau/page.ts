@@ -2319,7 +2319,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     bouclier: { nom: 'Bouclier', effet: 'de capacité du bouclier' },
     dephasage: { nom: 'Déphasage', effet: 'de chance de déphasage' },
     // (Keko, 30/11 : « une carte technologie qui correspond à la chance… de meilleures améliorations »)
-    technologie: { nom: 'Technologie', effet: 'de chance d’obtenir de meilleures améliorations' },
+    // (… « un peu vague : +X % de chance d'avoir de meilleures améliorations » — Keko, 30/11)
+    technologie: { nom: 'Technologie', effet: 'de chance d’avoir de meilleures améliorations' },
     mutation: { nom: '', effet: '' },
   }
   /**

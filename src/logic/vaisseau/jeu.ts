@@ -137,7 +137,7 @@ export const VAISSEAU = {
   dephasage: { chance: 0, duree: 0.3 },
   /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
   critiqueToujours: false as boolean,
-  /** LA TECHNOLOGIE (la carte de faction, Keko, 30/11 — voir `proposer` dans `talents.ts`) : en points, la chance que chaque carte proposée monte d'une rareté. */
+  /** LA TECHNOLOGIE (la carte de faction, Keko, 30/11 — voir `rareteTiree` dans `talents.ts`) : en points, elle déplace les chances des raretés proposées vers le haut. */
   technologie: 0 as number,
   /**
    * L'INVULNÉRABILITÉ APRÈS UN COUP (Keko, 17/11 : « quand le vaisseau touche un ennemi, il devrait subir des dégâts,

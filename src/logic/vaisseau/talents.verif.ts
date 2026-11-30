@@ -62,23 +62,25 @@ verifier(`portée +12 % → rayon ${n2.napalm!.rayon.toFixed(2)} (14), portée $
   verifier(`le critique est à l'arme : une commune +2 points au canon (${((deux.armes[0].critique ?? 0) * 100).toFixed(0)}), une rare +12 points de dégâts critiques (${((deux.armes[0].critiques ?? 0) * 100).toFixed(0)}) ; le napalm rien (${deux.armes[1].critique ?? 0}), le vaisseau rien (${deux.passifs.critique}) ; « toutes les armes » légendaire : +${(cg.bonus * 100).toFixed(0)} points au vaisseau`, Math.abs((deux.armes[0].critique ?? 0) - 0.02) < 1e-9 && Math.abs((deux.armes[0].critiques ?? 0) - 0.12) < 1e-9 && deux.armes[1].critique === undefined && deux.passifs.critique === base.passifs.critique && Math.abs(cg.bonus - 0.05) < 1e-9 && Math.abs(glob.passifs.critique - base.passifs.critique - 0.05) < 1e-9)
 }
 
-// LA TECHNOLOGIE (Keko, 30/11 — voir `proposer`) : à toutes les factions ; en points comme le critique (une légendaire, +10) ;
-// chaque carte ordinaire proposée monte d'un cran à la chance d'un critique — 10 points, 9,6 % : sur 3 000 cartes, la
-// part des communes baisse d'autant, et le cran légendaire ne monte pas plus haut
+// LA TECHNOLOGIE (Keko, 30/11 — voir `rareteTiree`) : à toutes les factions ; en points comme le critique (une légendaire,
+// +10) ; elle déplace les chances, à la Spell Brigade — par point, −1 % aux communes, +0,3 / +0,3 / +0,25 / +0,15 aux autres,
+// plafonnée à 50 points : à 10, 45 / 28 / 16 / 8,5 / 2,5 % ; à 50 et au-delà, 5 / 40 / 28 / 18,5 / 8,5 %
 {
-  const laser0 = { id: 'laser', cadence: 1, degats: 10, portee: 120, vitesse: 400, vie: 0.7, dispersion: 0, guide: false } as Arme
-  const tirage = (techno: number): Record<string, number> => {
+  const part = (techno: number): Record<string, number> => {
     const n: Record<string, number> = {}
-    for (let g = 0; g < 1000; g++) for (const x of proposer(1000 + g, 3, 0, laser0, 'humains', [], [laser0], 0, techno)) n[x.rarete] = (n[x.rarete] ?? 0) + 1
+    for (let i = 0; i < 100000; i++) {
+      const r0 = rareteTiree((i + 0.5) / 100000, techno)
+      n[r0] = (n[r0] ?? 0) + 1 / 1000
+    }
     return n
   }
-  const sans = tirage(0)
-  const avec = tirage(0.1)
-  const total = Object.values(sans).reduce((x, y) => x + y, 0)
-  const communes = (sans.commune ?? 0) / total
-  const communesAvec = (avec.commune ?? 0) / total
+  const p10 = part(0.1)
+  const p50 = part(0.5)
+  const p90 = part(0.9)
+  const vu = (p: Record<string, number>): string => ['commune', 'peuCommune', 'rare', 'epique', 'legendaire'].map((k) => (p[k] ?? 0).toFixed(1)).join(' / ')
+  const proche = (p: Record<string, number>, attendu: number[]): boolean => ['commune', 'peuCommune', 'rare', 'epique', 'legendaire'].every((k, j) => Math.abs((p[k] ?? 0) - attendu[j]) < 0.05)
   const carte10 = carte({ sorte: 'faction', race: 'humains' }, 'technologie', 'legendaire')
-  verifier(`la Technologie : à toutes les factions (${Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie'))}) ; une légendaire +${Math.round(carte10.bonus * 100)} points (10) ; sur ${total} cartes, les communes ${(communes * 100).toFixed(1)} % sans, ${(communesAvec * 100).toFixed(1)} % à 10 points (−9,6 % d'elles : ${(communes * (1 - 0.0956) * 100).toFixed(1)}), les légendaires ${sans.legendaire ?? 0} → ${avec.legendaire ?? 0}`, Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie')) && Math.abs(carte10.bonus - 0.1) < 1e-9 && Math.abs(communesAvec - communes * (1 - 0.0956)) < 0.02 && (avec.legendaire ?? 0) > (sans.legendaire ?? 0))
+  verifier(`la Technologie : à toutes les factions (${Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie'))}) ; une légendaire +${Math.round(carte10.bonus * 100)} points (10) ; à 10 points ${vu(p10)} (45 / 28 / 16 / 8.5 / 2.5) ; à 50, ${vu(p50)} (5 / 40 / 28 / 18.5 / 8.5) ; à 90, plafonnée, ${vu(p90)}`, Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie')) && Math.abs(carte10.bonus - 0.1) < 1e-9 && proche(p10, [45, 28, 16, 8.5, 2.5]) && proche(p50, [5, 40, 28, 18.5, 8.5]) && proche(p90, [5, 40, 28, 18.5, 8.5]))
 }
 
 // LE POOL D'UNE FACTION (sept cartes depuis la Technologie, 30/11)

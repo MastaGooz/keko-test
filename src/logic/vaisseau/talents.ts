@@ -19,7 +19,7 @@
  * chaque stat de chaque cible garde LA SOMME de ses bonus (`Bonus`), et la configuration se recalcule de celle du
  * décollage, `base × (1 + somme)` — deux « +12 % » font +24 %, dix font +120 % ; la cadence, `délai ÷ (1 + somme)`.
  */
-import { CHAMPS_DE_DEGATS, hache, probaDeCritique, type Arme, type ConfigVaisseau } from './jeu.ts'
+import { CHAMPS_DE_DEGATS, hache, type Arme, type ConfigVaisseau } from './jeu.ts'
 import type { Race } from './flotte.ts'
 
 /** LES RARETÉS : leur bonus (une part : 0,05 = +5 %) et leur chance d'être tirée. */
@@ -34,11 +34,22 @@ export const RARETES: { id: Rarete; nom: string; bonus: number; chance: number }
   { id: 'speciale', nom: 'Spéciale', bonus: 0, chance: 0 },
 ]
 export const rareteDe = (id: Rarete): (typeof RARETES)[number] => RARETES.find((r) => r.id === id)!
-/** La rareté d'un tirage `u` de [0, 1[ : les chances cumulées. */
-export function rareteTiree(u: number): Rarete {
+/**
+ * LA TECHNOLOGIE DÉPLACE LES CHANCES, À LA SPELL BRIGADE (Keko, 30/11 : « tu sais comment fonctionne la chance dans Spell
+ * Brigade ? » — chaque point de chance y retire 1,2 % aux communes et le rend aux autres raretés ; « ça donnerait quoi une
+ * carte avec ce système ? » ; « le texte de la carte un peu vague ») : PAR POINT, −1 % aux communes (leurs 55 % tomberaient
+ * à zéro vers 46 points avec 1,2), +0,3 % aux peu communes, +0,3 % aux rares, +0,25 % aux épiques, +0,15 % aux légendaires ;
+ * PLAFONNÉ À 50 POINTS (5 / 40 / 28 / 18,5 / 8,5 %). D'abord, le 30/11, une chance de monter d'un cran tirée comme un
+ * critique : trop timide en haut (3,4 % de légendaires à 50 points).
+ */
+export const CHANCE_PAR_POINT: Record<Rarete, number> = { commune: -0.01, peuCommune: 0.003, rare: 0.003, epique: 0.0025, legendaire: 0.0015, speciale: 0 }
+export const CHANCE_MAX = 50
+/** La rareté d'un tirage `u` de [0, 1[ : les chances cumulées — déplacées par `technologie` (en part : 0,1 = 10 points). */
+export function rareteTiree(u: number, technologie = 0): Rarete {
+  const points = Math.max(0, Math.min(CHANCE_MAX, technologie * 100))
   let cumul = 0
   for (const r of RARETES) {
-    cumul += r.chance
+    cumul += r.chance + CHANCE_PAR_POINT[r.id] * points
     if (u < cumul) return r.id
   }
   return 'commune'
@@ -339,7 +350,7 @@ export function factionAmelioree(c: ConfigVaisseau, stat: StatDeFaction, k: numb
       // (en points : `k` s'ajoute à la chance)
       return { ...c, dephasage: { ...c.dephasage, chance: c.dephasage.chance + k } }
     case 'technologie':
-      // (en points aussi : la chance qu'une carte proposée monte d'une rareté — voir `proposer`)
+      // (en points aussi : ils déplacent les chances des raretés proposées — voir `rareteTiree`)
       return { ...c, technologie: c.technologie + k }
   }
 }
@@ -926,9 +937,8 @@ function proposerLesSpeciales(graine: number, niveau: number, k: number, princip
 // (`armes` : toutes celles que porte le vaisseau — CHAQUE NOUVELLE ARME A SON POOL, réuni à celui de l'arme principale)
 // (`enPlus` : des spéciales dues en plus de celles des niveaux — les événements réussis de la partie, voir
 // `invasion.progression` dans `jeu.ts`)
-// (`technologie` : la chance, en points, que chaque carte ordinaire proposée MONTE D'UNE RARETÉ — commune → peu commune …
-// épique → légendaire —, tirée comme un critique, un tirage à 1 % par point : 10 points, 9,6 % ; 50, 39 % ; jamais
-// certaine — voir `probaDeCritique`, `ConfigVaisseau.technologie`)
+// (`technologie` : en points, elle DÉPLACE LES CHANCES DES RARETÉS des cartes ordinaires proposées — voir `rareteTiree`,
+// `ConfigVaisseau.technologie`)
 export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme], enPlus = 0, technologie = 0): Talent[] {
   const portees = armesPortees(armes.length > 0 ? armes : arme === undefined ? [] : [arme])
   // (AU CHOIX OÙ ELLE EST DUE, quel que soit son rang : plusieurs dues à la fois — un banc au niveau 60 —, elles se suivent ;
@@ -950,10 +960,7 @@ export function proposer(graine: number, niveau: number, rang: number, arme: Arm
   for (let k = 0; k < 3 && pool.length > 0; k++) {
     // (la rareté d'abord : une carte qui n'est que d'une rareté n'est tirée qu'à elle — voir `SEULEMENT_EN`)
     const u = (hache(hache(graine, niveau, 17), hache(rang, k, 29)) % 1000000) / 1000000
-    let rarete = rareteTiree(u)
-    // (LA TECHNOLOGIE : un cran de plus, peut-être)
-    const ut = (hache(hache(graine, niveau, 41), hache(rang, k, 43)) % 1000000) / 1000000
-    if (rarete !== 'legendaire' && ut < probaDeCritique(technologie)) rarete = RARETES[RARETES.findIndex((x) => x.id === rarete) + 1].id
+    const rarete = rareteTiree(u, technologie)
     const permis = pool.filter((x) => SEULEMENT_EN[x.stat as StatDArme | StatDeFaction] === undefined || SEULEMENT_EN[x.stat as StatDArme | StatDeFaction] === rarete)
     if (permis.length === 0) break
     const choisie = permis[hache(hache(graine, niveau), hache(rang, k)) % permis.length]
