@@ -54,7 +54,25 @@ function disk(X, Z, t, bord) {
 function hole(p, C, t, pulse, s, bord, rs, lum) {
   const RAMP = [C[1], C[2], C[3], C[4], C[5], C[6], C[7], WHITE], n = RAMP.length;
   const W = (ROUT + 2) * s, H = 42 * s;
-  p.shade(-W, -H, W, H, (x, y, out) => {
+  // (PAR BLOCS — Keko, 30/11, agrandi presque trois fois : MESURÉ, 5 ms par image à le calculer pixel par pixel ; un bloc
+  // de `B` × `B` pixels prend la couleur de son coin — la finesse du dépôt, en gros pixels, quatre fois moins de calcul)
+  const B = Math.max(1, Math.round(s / 1.4)), nx = Math.ceil((2 * W) / B) + 2;
+  const vu = new Uint8Array(nx * (Math.ceil((2 * H) / B) + 2)), coul = new Int32Array(vu.length), lum_ = new Float32Array(vu.length);
+  p.shade(-W, -H, W, H, (x0, y0, out) => {
+    const bx = Math.floor((x0 + W) / B), by = Math.floor((y0 + H) / B), j = by * nx + bx;
+    if (vu[j] !== 0) {
+      if (vu[j] === 1) return;
+      if (lum_[j] > 0) out.k = lum_[j];
+      return coul[j];
+    }
+    const o2 = {};
+    const c = une(bx * B - W, by * B - H, o2);
+    vu[j] = c === undefined ? 1 : 2;
+    if (c !== undefined) (coul[j] = c), (lum_[j] = o2.k ?? 0);
+    if (o2.k) out.k = o2.k;
+    return c;
+  });
+  function une(x, y, out) {
     const dx = x / s, dy = y / s, u = dx * CT + dy * ST, v = -dx * ST + dy * CT, r = Math.sqrt(u * u + v * v);
     let q = null;
     if (v > 0) q = disk(u, -v / SI, t, bord);
@@ -73,14 +91,14 @@ function hole(p, C, t, pulse, s, bord, rs, lum) {
     }
     const I = q.I * 1.3 * (1 + 0.55 * q.dop) * (1 + 0.25 * pulse) * lum, f = clamp(I) * (n - 1);
     let i = Math.floor(f);
-    if (f - i > BAYER[((Math.floor(y) & 3) << 2) | (Math.floor(x) & 3)]) i = Math.min(n - 1, i + 1);
+    if (f - i > BAYER[((Math.floor(y / B) & 3) << 2) | (Math.floor(x / B) & 3)]) i = Math.min(n - 1, i + 1);
     if (i === 0 && I < 0.12) return;
     let c = RAMP[i];
     if (q.dop > 0.35 && i >= n - 3) c = mix(c, ICE, Math.min(1, (q.dop - 0.35) * 2));
     if (q.dop < -0.4 && i >= 2 && i < n - 2) c = mix(c, C[3], 0.35);
-    if (i >= n - 4 && ((Math.floor(x) + Math.floor(y)) & 1) === 0) out.k = 0.3 * Math.min(1, I - 0.35);
+    if (i >= n - 4 && ((Math.floor(x / B) + Math.floor(y / B)) & 1) === 0) out.k = 0.3 * Math.min(1, I - 0.35);
     return c;
-  });
+  }
 }
 
 // (l'ouverture : l'ombre d'abord, puis le disque qui s'étend de l'ombre à son bord, la lumière qui monte)

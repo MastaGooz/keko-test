@@ -1547,9 +1547,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // compris — un tir de laser abat un petit ; les roches ne changent pas)
   const INSECTE = { pv: 6 * ECHELLE_DU_VORTEX, poussee: 90, vitesseMax: 40, rotation: 6, rayon: 5, butinRendu: 1.2 /* (une pépite, et une de plus une fois sur cinq — voir `invasion.gemmes`) */, armes: [] as never[] }
   let vortexFx: Instance | null = null
-  /** Le trou noir d'où sort le Léviathan (voir `invasion.serpent.trou`) ; sa taille : celle du dépôt ×1,8 — son ombre, 24 de rayon, le disque 110. */
+  /**
+   * Le trou noir d'où sort le Léviathan (voir `invasion.serpent.trou`) ; sa taille : celle du dépôt ×2,8 — son ombre, 38 de
+   * rayon, le disque 168 (×1,8 d'abord — Keko, 30/11 : « trop petit par rapport au Léviathan »).
+   */
   let trouNoirFx: Instance | null = null
-  const TAILLE_DU_TROU_NOIR = 1.8
+  const TAILLE_DU_TROU_NOIR = 2.8
   /** (« Tir face » est gardé, le bouton qui le comparait à un tir à 360° est retiré — Keko, 15/11 ; `&tir=360` l'essaie encore.) */
   const tirA360 = parametres.get('tir') === '360'
   const ARC_DU_VORTEX = ((Number(parametres.get('arc')) || 50) * Math.PI) / 180

@@ -493,7 +493,7 @@ export const VAISSEAU = {
        * est encore à moins de `rayon` du centre est dans le trou — caché, il ne mord pas ; tant qu'il sort, tout est
        * invincible et il n'attaque pas. La queue dehors, le trou se referme en `fermeture` secondes. *Chiffres de moi.*
        */
-      trou: { rayon: 26, ouverture: 2.5, vitesse: 1.8, fermeture: 1.5 },
+      trou: { rayon: 40, ouverture: 2.5, vitesse: 1.8, fermeture: 1.5 },
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
