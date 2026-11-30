@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
+import { ELEMENTAIRES, croissanceDuSerpent, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -5638,8 +5638,9 @@ for (const vortex of [true, false]) {
   verifier(`à quatre en carré de 150, ${nes} insectes nés, le plus près d'un vaisseau à ${Math.round(pres)} (${cfg.invasion.naissance} au moins)`, nes > 30 && pres >= cfg.invasion.naissance - 2)
 }
 
-// LE LÉVIATHAN SORT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 — voir `invasion.serpent.trou`) : le trou s'ouvre, le
-// boss en sort à son heure, invincible et sans mordre tant qu'il sort ; sa queue dehors, le trou se referme puis s'en va
+// LE LÉVIATHAN NAÎT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 — voir `invasion.serpent.trou`) : le trou s'ouvre et
+// s'emballe, le boss y grandit — invincible, immobile, sans mordre, même posé sur le vaisseau — ; à sa taille, le trou
+// s'effondre, son onde repousse un insecte proche, puis il s'en va ; le boss nage
 {
   const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true, roches: 0 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: true, duree: 1, etapes: [] as unknown as readonly [number, number, number, number] } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
   const T = cfg.invasion.serpent.trou
@@ -5647,30 +5648,40 @@ for (const vortex of [true, false]) {
   w.invasion.prochainA = 1e9
   w.prochainColosseA = 1e9
   w.prochaineAverseA = 1e9
-  w.vaisseau = { ...w.vaisseau, x: 300, y: 0 }
+  const insecte: Ennemi = { id: 7700, corps: { ...nouveauVaisseau(), x: 0, y: 120 }, pv: 1e9, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
   let ouvertA = -1
-  let sortA = -1
-  let fermeA = -1
+  let effondreA = -1
   let partiA = -1
   let invincibles = true
   let mordu = false
-  for (let k = 0; k < 60 * 30 && partiA < 0; k++) {
-    w.vaisseau = { ...w.vaisseau, x: 300, y: 0, vx: 0, vy: 0 }
+  let immobile = true
+  let croitAvant = 0
+  let dInsecte = 0
+  for (let k = 0; k < 60 * 20 && partiA < 0; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
     const coque = w.coque
+    const tete0 = w.serpent === undefined ? undefined : { ...w.ennemis.find((e) => e.id === w.serpent!.ids[0])!.corps }
+    const dAvant = Math.hypot(insecte.corps.x, insecte.corps.y)
     const r = avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     for (const ev of r.evenements) {
-      if (ev.type === 'trouNoir') ouvertA = w.t
-      if (ev.type === 'serpentSort') sortA = w.t
+      if (ev.type === 'trouNoir') (ouvertA = w.t), w.ennemis.push(insecte)
+      if (ev.type === 'trouNoirEffondre') (effondreA = w.t), (dInsecte = Math.hypot(insecte.corps.x, insecte.corps.y) - dAvant)
     }
-    if (w.serpent?.sortie !== undefined) {
+    if (w.serpent?.naissance !== undefined) {
       invincibles &&= w.ennemis.filter((e) => e.sorte === 'serpent').every((e) => e.invincible === true)
       if (w.coque < coque) mordu = true
+      const tete = w.ennemis.find((e) => e.id === w.serpent!.ids[0])!.corps
+      if (tete0 !== undefined && Math.hypot(tete.x - tete0.x, tete.y - tete0.y) > 1e-6) immobile = false
+      if (w.t < ouvertA + T.ouverture + T.emballe - 0.05) croitAvant = Math.max(croitAvant, croissanceDuSerpent(w))
     }
-    if (w.trouNoir?.fermeA !== undefined && fermeA < 0) fermeA = w.t
-    if (ouvertA >= 0 && w.trouNoir === undefined && partiA < 0) partiA = w.t
+    if (effondreA >= 0 && w.trouNoir === undefined && partiA < 0) partiA = w.t
   }
-  verifier(`le trou noir : ouvert à ${ouvertA.toFixed(1)} s au centre, le Léviathan en sort ${(sortA - ouvertA).toFixed(1)} s plus tard (${T.ouverture}), invincible en sortant (${invincibles}), sans mordre (${!mordu}) ; le trou se referme à ${fermeA.toFixed(1)} s et s'en va ${(partiA - fermeA).toFixed(1)} s plus tard (${T.fermeture}) ; le boss reste (${w.serpent !== undefined})`,
-    ouvertA >= 0 && Math.abs(sortA - ouvertA - T.ouverture) < 0.05 && invincibles && !mordu && fermeA > sortA && Math.abs(partiA - fermeA - T.fermeture) < 0.05 && w.serpent !== undefined && w.progression?.enCours?.sorte === 'boss')
+  const attendu = T.ouverture + T.emballe + T.montee
+  const tete = w.ennemis.find((e) => e.id === w.serpent?.ids[0])
+  for (let k = 0; k < 60; k++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const nage = tete === undefined ? 0 : Math.hypot(tete.corps.vx, tete.corps.vy)
+  verifier(`le trou noir : ouvert à ${ouvertA.toFixed(1)} s, le Léviathan y grandit (rien avant ${T.ouverture + T.emballe} s : ${croitAvant}), invincible (${invincibles}), immobile (${immobile}), sans mordre le vaisseau posé dessous (${!mordu}) ; effondré ${(effondreA - ouvertA).toFixed(1)} s après l'ouverture (${attendu}), l'insecte proche repoussé de ${Math.round(dInsecte)} ; parti ${(partiA - effondreA).toFixed(1)} s plus tard (${T.fermeture}) ; le boss nage (${Math.round(nage)})`,
+    ouvertA >= 0 && croitAvant === 0 && invincibles && immobile && !mordu && Math.abs(effondreA - ouvertA - attendu) < 0.05 && dInsecte >= T.onde.recul * 0.5 && Math.abs(partiA - effondreA - T.fermeture) < 0.05 && nage > 10 && w.progression?.enCours?.sorte === 'boss')
 }
 
 // LE JEU À DISTANCE (Keko, 22/11) : le monde en texte et retour, vu depuis le second, l'équipage défait

@@ -14,3 +14,5 @@ declare module 'pixelfx/fx/lightning/_lib'
 declare module 'pixelfx/fx/ice/_lib'
 /** Les aides des effets de mêlée du dépôt (le croissant d'un slash) : le Fouet de la Tentacule s'en sert. */
 declare module 'pixelfx/fx/melee/_lib'
+/** Les aides des effets d'ombre du dépôt (sa palette du vide, ses halos) : le trou noir du Léviathan s'en sert. */
+declare module 'pixelfx/fx/shadow/_lib'
