@@ -1932,7 +1932,7 @@ export type Ennemi = {
   mordA?: number
   parti?: boolean
   /** UN SEGMENT DU LÉVIATHAN (voir `invasion.serpent`) : son rang (0, la tête) ; sa taille à lui ; sa vie pleine. */
-  segment?: { rang: number; taille: number; pvMax: number }
+  segment?: { rang: number; taille: number; pvMax: number; /** Né du trou noir : la plus grande taille qu'il a eue (voir `croissanceDuSegment`). */ croissance?: number }
   /** INVINCIBLE : ses points de vie reviennent, il ne meurt pas, les armes ne le visent pas d'elles-mêmes (le Léviathan, sauf sa queue). */
   invincible?: boolean
   /** Quand ce segment du Léviathan a craché, à la salve (il rougit avant et pâlit après, au dessin). */
@@ -4461,10 +4461,12 @@ export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[
   return ids
 }
 /** LA TAILLE D'UN SEGMENT QUI NAÎT DU TROU NOIR (voir `invasion.serpent.trou`), de 0 au centre à 1 à `croissance` de lui ; 1 s'il est né. */
+// (… ET NE RAPETISSE JAMAIS — Keko, 30/11 : « quand le boss repasse devant le trou noir, il rapetisse à nouveau » : la plus
+// grande taille qu'il a eue, gardée sur le segment à chaque pas — voir `menerLeSerpent`)
 export function croissanceDuSegment(c: ConfigVaisseau, m: Monde, e: Ennemi): number {
   const na = m.serpent?.naissance
   if (na === undefined || e.segment === undefined) return 1
-  return Math.max(0, Math.min(1, Math.hypot(e.corps.x - na.x, e.corps.y - na.y) / c.invasion.serpent.trou.croissance))
+  return Math.max(e.segment.croissance ?? 0, Math.min(1, Math.hypot(e.corps.x - na.x, e.corps.y - na.y) / c.invasion.serpent.trou.croissance))
 }
 /**
  * LE TROU NOIR (voir `invasion.serpent.trou`) : le Léviathan à sa taille, IL S'EFFONDRE — un éclair, une onde qui repousse
@@ -4651,6 +4653,8 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     const avant = se.trace[Math.max(0, i - 2)]
     e.corps = { ...e.corps, x: q.x, y: q.y, vx: 0, vy: 0, cap: Math.atan2(avant.y - q.y, avant.x - q.x) }
   }
+  // (NÉ DU TROU NOIR : chacun garde la plus grande taille qu'il a eue — voir `croissanceDuSegment`)
+  if (se.naissance !== undefined) for (const e of vivants) e.segment!.croissance = croissanceDuSegment(c, m, e)
   // SON CORPS MORD AU CONTACT, une fois par `cadenceMorsure` par segment
   if (enVol)
     for (const e of vivants)

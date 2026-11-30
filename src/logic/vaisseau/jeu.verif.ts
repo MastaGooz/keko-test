@@ -5692,8 +5692,16 @@ for (const vortex of [true, false]) {
   for (let k = 0; k < 60; k++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const nage = tete === undefined ? 0 : Math.hypot(tete.corps.vx, tete.corps.vy)
   const parts = tailles.split(' ').map(Number)
-  verifier(`le trou noir : ouvert à ${ouvertA.toFixed(1)} s, le Léviathan au fond, immobile (${immobile}), à la taille ${croitAvant} tant que le trou s'emballe ; une demi-seconde après sa sortie, ses tailles de la tête à la queue : ${tailles} ; invincible (${invincibles}), sans mordre le vaisseau posé sur le trou (${!mordu}) ; effondré ${(effondreA - ouvertA).toFixed(1)} s après l'ouverture, la queue à sa taille (${queueAuBout}), l'insecte proche repoussé de ${Math.round(dInsecte)} ; parti ${(partiA - effondreA).toFixed(1)} s plus tard (${T.fermeture}) ; le boss nage (${Math.round(nage)})`,
-    ouvertA >= 0 && croitAvant === 0 && immobile && parts[0] > 0.3 && parts.at(-1) === 0 && parts.every((x, i) => i === 0 || x <= parts[i - 1]) && invincibles && !mordu && effondreA > ouvertA + T.ouverture + T.emballe && queueAuBout && dInsecte >= T.onde.recul * 0.5 && Math.abs(partiA - effondreA - T.fermeture) < 0.05 && nage > 10 && w.progression?.enCours?.sorte === 'boss')
+  // (… ET UN SEGMENT QUI A GRANDI NE RAPETISSE PLUS — Keko, 30/11 : posé de nouveau sur le trou, il garde sa taille)
+  const w2 = nouveauMonde(cfg, 85)
+  faireNaitreLeSerpent(cfg, w2, [], { x: 0, y: 0 })
+  const t2 = w2.ennemis.find((e) => e.id === w2.serpent!.ids[0])!
+  t2.corps = { ...t2.corps, x: T.croissance * 2, y: 0 }
+  t2.segment!.croissance = croissanceDuSegment(cfg, w2, t2)
+  t2.corps = { ...t2.corps, x: 0, y: 0 }
+  const garde = croissanceDuSegment(cfg, w2, t2)
+  verifier(`le trou noir : ouvert à ${ouvertA.toFixed(1)} s, le Léviathan au fond, immobile (${immobile}), à la taille ${croitAvant} tant que le trou s'emballe ; une demi-seconde après sa sortie, ses tailles de la tête à la queue : ${tailles} ; invincible (${invincibles}), sans mordre le vaisseau posé sur le trou (${!mordu}) ; effondré ${(effondreA - ouvertA).toFixed(1)} s après l'ouverture, la queue à sa taille (${queueAuBout}), l'insecte proche repoussé de ${Math.round(dInsecte)} ; parti ${(partiA - effondreA).toFixed(1)} s plus tard (${T.fermeture}) ; le boss nage (${Math.round(nage)}) ; repassé sur le trou, un segment garde sa taille (${garde})`,
+    garde === 1 && ouvertA >= 0 && croitAvant === 0 && immobile && parts[0] > 0.3 && parts.at(-1) === 0 && parts.every((x, i) => i === 0 || x <= parts[i - 1]) && invincibles && !mordu && effondreA > ouvertA + T.ouverture + T.emballe && queueAuBout && dInsecte >= T.onde.recul * 0.5 && Math.abs(partiA - effondreA - T.fermeture) < 0.05 && nage > 10 && w.progression?.enCours?.sorte === 'boss')
 }
 
 // LE JEU À DISTANCE (Keko, 22/11) : le monde en texte et retour, vu depuis le second, l'équipage défait
