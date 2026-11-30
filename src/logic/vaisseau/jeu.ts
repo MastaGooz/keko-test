@@ -507,8 +507,8 @@ export const VAISSEAU = {
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
         charge: { prepare: 1.3, verrou: 0.4, longueur: 460, vitesse: 380, degats: 4, enchaine: 3, prepareSuite: 0.7 },
         /** (… PLUS RAPIDES — Keko, 30/11 : « l'attaque la plus inutile du boss, on n'est jamais touché » : 110 → 170 ; les
-         * vaisseaux plafonnent entre 70 et 105) */
-        salve: { prepare: 0.9, pas: 0.07, vitesse: 170, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },
+         * vaisseaux plafonnent entre 70 et 105 ; puis « augmente encore la vitesse des projectiles du boss » : 240) */
+        salve: { prepare: 0.9, pas: 0.07, vitesse: 240, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },
         souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26, /** (IL SE FIGE LE TEMPS DU RAYON — Keko, 29/11 : « la naissance du rayon reste au même endroit alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon » : le dessin dure autant) */ tenue: 0.9 } } },
     /**
      * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —

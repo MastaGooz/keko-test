@@ -16542,16 +16542,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const nx = -dy
     const ny = dx
     const en = (l: number, c: number): [number, number] => [x0 + dx * l + nx * c, y0 + dy * l + ny * c]
-    // (le remplissage, de lui vers le bout, et son front)
+    // (son front, qui avance de lui vers le bout)
     const f = L * u
-    remplirUnQuadrilatere(p, [en(0, -demi), en(f, -demi), en(f, demi), en(0, demi)], TOILE[3], 0.2 + 0.08 * u)
     p.line(...en(f, -demi), ...en(f, demi), vif, 0.8)
-    // (les chevrons qui courent dans le couloir, dans son sens)
-    for (let q = 0; q < 6; q++) {
-      const l = ((q / 6 + m.t * 0.9) % 1) * f
-      if (l < 4) continue
-      p.line(...en(l - 4, -demi * 0.5), ...en(l, 0), TOILE[4], 0.35)
-      p.line(...en(l - 4, demi * 0.5), ...en(l, 0), TOILE[4], 0.35)
+    // (LES GRANDES FLÈCHES DES TEMPÊTES D'ASTÉROÏDES — Keko, 30/11 : « réutiliser la texture des vagues d'astéroïdes, surtout
+    // les flèches ; là, un trait fin, peu visible, qui va trop vite » : de grands chevrons pleins d'un bord à l'autre,
+    // pointés dans son sens, qui y glissent lentement ; entre eux, rien — ceux de `dessinerLesTelegraphesDesAverses`, à la
+    // largeur du couloir : épais de 0,6 fois sa demi-largeur, un tous les 3 fois, à 45 par seconde)
+    // (… ET PLUS DE FOND : C'EST ELLES QUI SE REMPLISSENT — en capture, rempli, le couloir n'était plus qu'une trame où elles
+    // se perdaient : pâles devant le front, franches derrière lui ; entre elles, rien, comme la bande des tempêtes)
+    const pas = demi * 3
+    const epais = demi * 0.6
+    const recul = demi * 0.75
+    const glisse = (m.t * 45) % pas
+    const borne = (x: number): number => Math.max(0, Math.min(L, x))
+    for (let l = glisse; l < L + recul + epais; l += pas) {
+      if (l - recul - epais > L) continue
+      const derriere = l - epais < f
+      for (const sg of [-1, 1]) remplirUnQuadrilatere(p, [en(borne(l), 0), en(borne(l - recul), sg * demi), en(borne(l - recul - epais), sg * demi), en(borne(l - epais), 0)], TOILE[derriere ? 4 : 3], derriere ? 0.4 + 0.15 * u : 0.14)
     }
     // (les deux bords et le bout)
     const a = 0.55 + 0.45 * u
