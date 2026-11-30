@@ -1140,19 +1140,24 @@ const RECETTES = {
   // tombait 36 ms après le tir, derrière la charge de la bobine, et ne durait qu'un dixième. Il part À L'INSTANT — un
   // claquement large et sec, un coup grave très saturé, un sous-grave qui pousse —, la bobine n'est plus qu'un grésillement
   // dessous ; le corps grave dure deux fois plus longtemps, plus fort au total, et l'acier tinte un peu plus)
+  // (… PLUS PROFOND, PLUS PUISSANT — Keko, 30/11 : « un petit son un peu plus profond, qui renvoie un peu plus à la
+  // puissance » : le claquement, le « ping » et le tintement descendent d'une quinte et s'atténuent — c'étaient eux qui le
+  // tiraient vers l'aigu — ; UN GRONDEMENT ÉLECTROMAGNÉTIQUE grave (70 Hz, ses harmoniques impairs, qui bat et sature)
+  // tient une demi-seconde sous le coup, et le souffle bas roule plus longtemps ; une salle plus grande)
   railgun: {
-    duree: 0.8, niveau: 0.5, salle: [0.4, 0.15], variantes: 3,
+    duree: 1.1, niveau: 0.55, salle: [0.5, 0.18], variantes: 3,
     faire: (m, h) => {
-      souffle(m, h, 0, 1, 0, { f: 5200, glisse: { vers: 1800, en: 0.02 }, q: 0.8, bande: true, a: 0.0003, d: 0.025, large: true })
-      souffle(m, h, 0, 0.7, 0, { f: 2200, q: 0.6, a: 0.0002, d: 0.01 })
-      note(m, 0, 0.18, 0, { f: 280, glisse: { vers: 520, en: 0.02, droit: true }, a: 0.001, d: 0.03, partiels: [[1, 1, 1], [3, 0.6, 1], [5, 0.4, 1], [7, 0.25, 1]] })
-      const f = 2600 * (0.95 + 0.1 * h.next())
-      note(m, 0.002, 0.45, 0, { f, glisse: { vers: f * 0.3, en: 0.05 }, a: 0.001, d: 0.09, partiels: [[1, 1, 1], [2, 0.2, 0.5]] })
-      note(m, 0, 1, 0, { f: 180, glisse: { vers: 55, en: 0.05 }, a: 0.0005, d: 0.16, partiels: CORPS, sature: 2.8 })
-      note(m, 0, 0.9, 0, { f: 90, glisse: { vers: 34, en: 0.18 }, a: 0.001, d: 0.4, partiels: CORPS, sature: 2.4 })
-      note(m, 0.004, 0.5, 0, { f: 52, glisse: { vers: 30, en: 0.3 }, a: 0.004, d: 0.4 })
-      souffle(m, h, 0, 0.6, 0, { f: 1100, glisse: { vers: 140, en: 0.2 }, q: 0.8, a: 0.001, d: 0.3, large: true })
-      note(m, 0.015, 0.16, 0.3, { f: 3100, a: 0.002, d: 0.3, partiels: [[1, 1, 1], [2.76, 0.4, 0.5], [5.4, 0.15, 0.3]] })
+      souffle(m, h, 0, 0.8, 0, { f: 3400, glisse: { vers: 1100, en: 0.02 }, q: 0.8, bande: true, a: 0.0003, d: 0.025, large: true })
+      souffle(m, h, 0, 0.5, 0, { f: 1500, q: 0.6, a: 0.0002, d: 0.01 })
+      note(m, 0, 0.15, 0, { f: 190, glisse: { vers: 350, en: 0.02, droit: true }, a: 0.001, d: 0.03, partiels: [[1, 1, 1], [3, 0.6, 1], [5, 0.4, 1], [7, 0.25, 1]] })
+      const f = 1700 * (0.95 + 0.1 * h.next())
+      note(m, 0.002, 0.3, 0, { f, glisse: { vers: f * 0.3, en: 0.05 }, a: 0.001, d: 0.09, partiels: [[1, 1, 1], [2, 0.2, 0.5]] })
+      note(m, 0, 1, 0, { f: 150, glisse: { vers: 45, en: 0.06 }, a: 0.0005, d: 0.2, partiels: CORPS, sature: 3 })
+      note(m, 0, 0.95, 0, { f: 80, glisse: { vers: 30, en: 0.22 }, a: 0.001, d: 0.5, partiels: CORPS, sature: 2.6 })
+      note(m, 0.004, 0.6, 0, { f: 46, glisse: { vers: 26, en: 0.35 }, a: 0.004, d: 0.5 })
+      note(m, 0.01, 0.55, 0, { f: 70, glisse: { vers: 52, en: 0.5 }, a: 0.01, d: 0.5, battement: 14, partiels: [[1, 1, 1], [3, 0.5, 1], [5, 0.3, 1], [7, 0.15, 1]], sature: 2 })
+      souffle(m, h, 0, 0.7, 0, { f: 800, glisse: { vers: 100, en: 0.3 }, q: 0.8, a: 0.001, d: 0.45, large: true })
+      note(m, 0.015, 0.08, 0.3, { f: 2000, a: 0.002, d: 0.25, partiels: [[1, 1, 1], [2.76, 0.4, 0.5], [5.4, 0.15, 0.3]] })
     },
   },
   /**
