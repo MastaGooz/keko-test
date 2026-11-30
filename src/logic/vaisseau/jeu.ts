@@ -2346,7 +2346,7 @@ export type Evenement =
   | { type: 'tourelleFinie'; x: number; y: number }
   /** Un obus touche le rival. */
   | { type: 'ennemiTouche'; id: number; x: number; y: number; critique: boolean }
-  | { type: 'ennemiDetruit'; id: number; x: number; y: number; vx: number; vy: number; /** Il est mort EN BRÛLANT (le lance-flammes) : il se consume au lieu d'éclater. */ brule?: boolean; /** Il est mort GELÉ (le givre) : il vole en éclats de glace. */ gele?: boolean }
+  | { type: 'ennemiDetruit'; id: number; x: number; y: number; vx: number; vy: number; /** Il est mort EN BRÛLANT (le lance-flammes) : il se consume au lieu d'éclater. */ brule?: boolean; /** Il est mort GELÉ (le givre) : il vole en éclats de glace. */ gele?: boolean; /** Sa sorte et sa taille (ses débris prennent l'acier de sa coque, en nombre selon sa taille). */ sorte?: SorteDInsecte; rayon?: number }
   /** Une tornade de givre part du vaisseau ; elle s'éteint (voir `Arme.tornade`). */
   | { type: 'tornade'; x: number; y: number; arme: string }
   | { type: 'tornadeFinie'; x: number; y: number }
@@ -2894,7 +2894,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   else if (e.segment !== undefined) {
     ev.push({ type: 'segmentDetruit', id: e.id, x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e), tete: e.segment.rang === 0, cap: e.corps.cap })
     return
-  } else ev.push({ type: 'ennemiDetruit', id: e.id, x: e.corps.x, y: e.corps.y, vx: e.corps.vx, vy: e.corps.vy, brule: (e.bruleA ?? -1) > m.t, gele: (e.bruleA ?? -1) <= m.t && (e.geleA ?? -1) > m.t })
+  } else ev.push({ type: 'ennemiDetruit', id: e.id, x: e.corps.x, y: e.corps.y, vx: e.corps.vx, vy: e.corps.vy, brule: (e.bruleA ?? -1) > m.t, gele: (e.bruleA ?? -1) <= m.t && (e.geleA ?? -1) > m.t, ...(e.sorte !== undefined ? { sorte: e.sorte } : {}), rayon: rayonDe(c, e) })
   // il rend sa cargaison, minerai par minerai, plus tant de pépites de fer
   const rendues: Minerai[] = []
   for (const k of MINERAIS) for (let i = 0; i < e.cargaison[k]; i++) rendues.push(k)

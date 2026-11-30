@@ -22658,10 +22658,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             jouer('courtCircuit', { dx: ev.x - v.x, dy: ev.y - v.y })
             compter('rivaux', 1)
             flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4, c: [N.WHITE, CAPTEUR_AU_REPOS[2], CAPTEUR_AU_REPOS[1], FLUIDE_ROUGE[3], FLUIDE_ROUGE[4]] })
-            for (let i = 0; i < 5; i++) {
+            // (… DES DÉBRIS DE SA COQUE, AVEC LE ROUGE — Keko, 30/11 : « rajoute des petits débris de la couleur du vaisseau ») :
+            // des éclats et des plaques de son acier à lui — bleuté, violacé pour ceux qui tirent, rouille pour les grands —,
+            // plus nombreux qu'il est gros, qui tournent et ralentissent ; quelques-uns rougis, chauffés par le court-circuit)
+            const metal = ev.sorte === 'colosse' || ev.sorte === 'spectre' || ev.sorte === 'serpent' ? METAL_DES_GRANDS : ev.sorte !== undefined && TRAQUEURS[ev.sorte]?.bouches !== undefined ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+            const ech = Math.max(1, (ev.rayon ?? CONF.ennemi.rayon) / CONF.ennemi.rayon)
+            const nb = Math.round(7 + 3 * ech)
+            for (let i = 0; i < nb; i++) {
               const a = R.range(0, Math.PI * 2)
-              const vit = R.range(25, 80)
-              morceaux.add({ kind: N.B.SHARD, x: ev.x, y: ev.y, vx: Math.cos(a) * vit + ev.vx * 0.3, vy: Math.sin(a) * vit + ev.vy * 0.3, g: 0, drag: 2.2, bounce: 0, life: R.range(0.4, 0.8), a: R.range(0, Math.PI * 2), va: R.range(-14, 14), s: R.range(0.8, 1.5), c: METAL_DE_LA_TRAME[3 + Math.floor(R.next() * 4)] })
+              const vit = R.range(25, 90) * Math.sqrt(ech)
+              const rougi = i % 4 === 0
+              morceaux.add({ kind: i % 3 === 0 ? N.B.CHUNK : N.B.SHARD, x: ev.x + R.range(-2, 2) * ech, y: ev.y + R.range(-2, 2) * ech, vx: Math.cos(a) * vit + ev.vx * 0.3, vy: Math.sin(a) * vit + ev.vy * 0.3, g: 0, drag: 2.4, bounce: 0, life: R.range(0.5, 1.1), a: R.range(0, Math.PI * 2), va: R.range(-14, 14), s: R.range(1, 1.9) * Math.min(1.6, ech), c: rougi ? FLUIDE_ROUGE[3] : metal[3 + Math.floor(R.next() * 4)] })
             }
             for (let i = 0; i < 12; i++) {
               const a = R.range(0, Math.PI * 2)
