@@ -16291,7 +16291,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const LOSANGE = ['....#....', '...###...', '..#####..', '.#######.', '#########', '.#######.', '..#####..', '...###...', '....#....']
   /** Les symboles des événements de la partie (voir `dessinerLaProgression`) : à venir, la purge (une cible), la défense (un bouclier). */
   const SYMBOLE_INCONNU = ['.###.', '#...#', '...#.', '..#..', '.....', '..#..']
-  const SYMBOLE_PURGE = ['..###..', '.#...#.', '#..#..#', '#.###.#', '#..#..#', '.#...#.', '..###..']
+  // (… LA LANTERNE D'ÂMES, à la place du cercle de mire — Keko, 30/11 : voir `dessinerLaBaliseYhgtharr`)
+  const SYMBOLE_PURGE = ['...#...', '..#o#..', '.#o#o#.', '#o###o#', '.#o#o#.', '..#o#..', '...#...']
   const SYMBOLE_DEFENSE = ['#######', '#ooooo#', '#ooooo#', '#ooooo#', '.#ooo#.', '..#o#..', '...#...']
   // (… UN PAR ÉVÉNEMENT — Keko, 30/11 : la porte des portails vectrans, l'œuf de la couveuse)
   const SYMBOLE_PORTAILS = ['.#####.', '##...##', '#..o..#', '#.ooo.#', '#..o..#', '#.....#', '#.....#']
@@ -16445,17 +16446,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (en.sorte === 'zone') {
       const part = Math.min(1, en.tues / en.objectif)
       const [sx, sy] = ecran(en.x, en.y)
-      // (le cercle : le violet des Yhg'tharr, ses tirets qui tournent, la part faite en arc plein)
-      p.disc(sx, sy, en.rayon, () => YHGTHARR[2], 0.06 + 0.08 * part)
-      p.ring(sx, sy, en.rayon, 1, YHGTHARR[5], 0.85)
+      // (le cercle : TURQUOISE, pas le violet — Keko, 30/11 : « ça se voit pas hyper bien avec le fond » ; ses tirets d'or
+      // qui tournent, la part faite en arc plein turquoise clair)
+      p.disc(sx, sy, en.rayon, () => AMES_TURQUOISE[2], 0.05 + 0.07 * part)
+      p.ring(sx, sy, en.rayon, 1, AMES_TURQUOISE[4], 0.85)
       for (let q = 0; q < 20; q++) {
         const a = (q / 20) * Math.PI * 2 - m.t * 0.3
-        p.line(sx + Math.cos(a) * (en.rayon + 3), sy + Math.sin(a) * (en.rayon + 3), sx + Math.cos(a + 0.1) * (en.rayon + 3), sy + Math.sin(a + 0.1) * (en.rayon + 3), YHGTHARR[4], 0.8)
+        p.line(sx + Math.cos(a) * (en.rayon + 3), sy + Math.sin(a) * (en.rayon + 3), sx + Math.cos(a + 0.1) * (en.rayon + 3), sy + Math.sin(a + 0.1) * (en.rayon + 3), O[3], 0.8)
       }
       const n = Math.round(64 * part)
       for (let q = 0; q < n; q++) {
         const a = -Math.PI / 2 + (q / 64) * Math.PI * 2
-        p.px(Math.round(sx + Math.cos(a) * (en.rayon - 3)), Math.round(sy + Math.sin(a) * (en.rayon - 3)), YHGTHARR[6])
+        p.px(Math.round(sx + Math.cos(a) * (en.rayon - 3)), Math.round(sy + Math.sin(a) * (en.rayon - 3)), AMES_TURQUOISE[6])
       }
       const rc = recul(en.x, en.y)
       dessinerLaBaliseYhgtharr(p, sx, sy, sx + rc.x, sy + rc.y, part)
@@ -16501,6 +16503,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     p.place(0, 0)
   }
+  /** LES ÂMES DE LA BALISE, en turquoise (Keko, 30/11 : le violet se perdait dans le fond), et la rune magenta de sa lanterne. */
+  const AMES_TURQUOISE = ['#04161a', '#0b3038', '#145a64', '#1f8f96', '#3cc8c4', '#7ff0e0', '#c8fff4', '#ffffff'].map((c) => N.hex(c))
+  const RUNE_MAGENTA = ['#1a0414', '#3e0a30', '#6c1456', '#a8207e', '#e03aa4', '#ff6ec8', '#ffb4e4', '#ffffff'].map((c) => N.hex(c))
   /** Le violet des Yhg'tharr (le vide du dépôt). */
   const YHGTHARR = VIDE_DU_TROU.map((c: string) => N.hex(c))
   /**
@@ -16508,8 +16513,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * en 3D, comme la station d'extraction : une plateforme qui semblait plus haute, le bas de la structure plus bas — en se
    * déplaçant autour, les deux plans font croire à de la profondeur ») : EN BAS, en (bx, by), plus sombre, un socle
    * d'obsidienne à huit pans et six griffes recourbées, des runes qui tournent ; EN HAUT, en (sx, sy), au plan du vol, un
-   * ŒIL qui flotte dans une couronne d'éclats, son iris qui s'ouvre à mesure qu'on la nourrit (`part`) ; entre les deux, six
-   * fils de lumière qui se tordent avec la parallaxe ; l'ombre de l'œil sur le socle.
+   * ŒIL qui flotte dans une couronne d'éclats — REMPLACÉ PAR UNE LANTERNE D'ÂMES le 30/11, voir plus bas ; entre les deux, six
+   * fils de lumière qui se tordent avec la parallaxe ; l'ombre de la lanterne sur le socle.
    */
   function dessinerLaBaliseYhgtharr(p: Peintre, sx: number, sy: number, bx: number, by: number, part: number): void {
     const V = YHGTHARR
@@ -16548,51 +16553,67 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.px(Math.round(rx + 1), Math.round(ry), allume ? V[5] : V[2])
       if (allume) p.glow(rx, ry, 4, V[5], 0.45)
     }
-    // L'OMBRE DE L'ŒIL sur le socle
+    // L'OMBRE DE LA LANTERNE sur le socle
     p.circle(bx + 4, by + 5, 8 * E, V[0], 0.3)
     // LES FILS DE LUMIÈRE, du socle à la couronne : ils se tordent quand on tourne autour
     for (let k = 0; k < 6; k++) {
       const a = rot + (k / 6) * Math.PI * 2 + 0.3
-      p.line(bx + Math.cos(a) * 9 * E, by + Math.sin(a) * 9 * E, sx + Math.cos(a) * 11 * E, sy + Math.sin(a) * 11 * E, V[4], 0.6)
+      p.line(bx + Math.cos(a) * 9 * E, by + Math.sin(a) * 9 * E, sx + Math.cos(a) * 11 * E, sy + Math.sin(a) * 11 * E, AMES_TURQUOISE[4], 0.6)
     }
-    // LA COURONNE : huit éclats en losange qui tournent autour de l'œil
-    for (let k = 0; k < 8; k++) {
-      const a = -rot * 1.6 + (k / 8) * Math.PI * 2
-      const cx = sx + Math.cos(a) * 13 * E
-      const cy = sy + Math.sin(a) * 13 * E
-      const ux = Math.cos(a) * 3.4
-      const uy = Math.sin(a) * 3.4
-      p.poly([[cx + ux, cy + uy], [cx - uy * 0.5, cy + ux * 0.5], [cx - ux, cy - uy], [cx + uy * 0.5, cy - ux * 0.5]], V[0])
-      p.poly([[cx + ux * 0.7, cy + uy * 0.7], [cx - uy * 0.35, cy + ux * 0.35], [cx - ux * 0.7, cy - uy * 0.7], [cx + uy * 0.35, cy - ux * 0.35]], V[k % 2 ? 5 : 6])
-      p.glow(cx, cy, 4, V[5], 0.3)
-    }
-    // L'ŒIL : une amande claire cernée de nuit, l'iris violet qui s'ouvre et s'allume quand on la nourrit, la pupille fendue
+    // LA LANTERNE (Keko, 30/11 : « l'œil, ça fait un peu bizarre ; pas forcément violet, ça se voit pas avec le fond ; au
+    // moins deux ou trois couleurs, c'est trop uni ; un concept un peu différent ») : UN RELIQUAIRE DE CRISTAL dans un cadre
+    // d'or, en losange allongé ; LES ÂMES S'Y AMASSENT en un liquide TURQUOISE qui monte avec `part`, sa surface qui ondule ;
+    // UNE RUNE MAGENTA flotte au cœur et bat ; trois éclats magenta tournent autour ; une âme arrivée fait tout flamber
+    const T = AMES_TURQUOISE
+    const M = RUNE_MAGENTA
+    const O = OR_DES_OBJECTIFS
     const bat = 0.5 + 0.5 * Math.sin(m.t * 3)
-    const ouvert = 0.55 + 0.45 * part
-    const demiL = 11 * E
-    const amande = (x: number): number => Math.max(0, 1 - (x / demiL) ** 2) * 5.5 * E * ouvert
     const eclair = t - dernierAmeA < 0.25 ? 1 - (t - dernierAmeA) / 0.25 : 0
-    p.glow(sx, sy, 22 + 12 * part, V[5], 0.25 + 0.35 * part + 0.1 * bat + 0.5 * eclair)
-    const iris = (3.6 + 1.8 * part) * E
-    for (let x = -Math.ceil(demiL) - 1; x <= Math.ceil(demiL) + 1; x++) {
-      const h = amande(x)
-      for (let y = -Math.ceil(h) - 1; y <= Math.ceil(h) + 1; y++) {
-        const dy = Math.abs(y)
-        if (dy > h + 1) continue
+    p.glow(sx, sy, 22 + 12 * part, T[4], 0.25 + 0.3 * part + 0.1 * bat + 0.5 * eclair)
+    const hl = 18
+    const hd = 6
+    const ll = 10
+    const demi = (y: number): number => (Math.abs(y) <= hd ? ll : ll * Math.max(0, 1 - (Math.abs(y) - hd) / (hl - hd)))
+    const niveau = hl - 2 * hl * Math.min(1, part)
+    for (let y = -hl - 1; y <= hl + 1; y++) {
+      const w_ = demi(y)
+      for (let x = -Math.ceil(w_) - 1; x <= Math.ceil(w_) + 1; x++) {
+        const bord = Math.abs(x) - w_
+        if (bord > 1.6) continue
         let c: number
-        if (dy > h - 0.3) c = V[0]
+        if (bord > 0.6) c = O[0]
+        else if (bord > -0.6) c = x < 0 || y < -hd ? O[4] : O[2]
+        else if (bord > -1.6) c = O[1]
         else {
-          const d = Math.hypot(x, y)
-          if (Math.abs(x) <= 0.6 && dy < iris * 0.9) c = V[0]
-          else if (d < iris * 0.55) c = V[eclair > 0 || (part > 0.5 && bat > 0.5) ? 7 : 6]
-          else if (d < iris) c = V[5]
-          else if (d < iris + 1) c = V[4]
-          else c = y < 0 ? V[6] : V[3]
+          // (le liquide : sa surface ondule ; dessous, des bulles d'âme qui montent)
+          const surface = niveau + Math.sin(m.t * 4 + x * 0.7) * 0.9
+          if (y >= surface) {
+            const bulle = ((Math.floor(m.t * 9 - y * 0.6) + x * 7) % 11 + 11) % 11 === 0
+            c = y < surface + 1.2 ? T[6] : bulle ? T[5] : Math.abs(x) < w_ * 0.4 ? T[4] : T[3]
+          } else c = Math.abs(x + y * 0.4) < 1 ? T[2] : T[1]
         }
         p.px(Math.round(sx + x), Math.round(sy + y), c)
       }
     }
-    p.px(Math.round(sx - iris * 0.6), Math.round(sy - iris * 0.6), V[7])
+    // (deux montants d'or aux pointes)
+    p.line(sx, sy - hl - 5, sx, sy - hl - 1, O[3])
+    p.px(Math.round(sx), Math.round(sy - hl - 6), O[4])
+    p.line(sx, sy + hl + 1, sx, sy + hl + 4, O[2])
+    // LA RUNE MAGENTA au cœur : un losange creux et ses quatre branches, qui bat
+    const rr = 3.5 + bat * 0.8 + 1.5 * eclair
+    p.glow(sx, sy, 7 + 3 * eclair, M[4], 0.5 + 0.3 * bat + 0.3 * eclair)
+    p.poly([[sx, sy - rr], [sx + rr, sy], [sx, sy + rr], [sx - rr, sy]], M[eclair > 0 ? 6 : 5])
+    p.poly([[sx, sy - rr * 0.45], [sx + rr * 0.45, sy], [sx, sy + rr * 0.45], [sx - rr * 0.45, sy]], M[2])
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) p.line(sx + dx * (rr + 1), sy + dy * (rr + 1), sx + dx * (rr + 3), sy + dy * (rr + 3), M[6])
+    // TROIS ÉCLATS MAGENTA en orbite
+    for (let k = 0; k < 3; k++) {
+      const a = -rot * 2.4 + (k / 3) * Math.PI * 2
+      const cx = sx + Math.cos(a) * 17 * E
+      const cy = sy + Math.sin(a) * 12 * E
+      p.poly([[cx, cy - 3.5], [cx + 2, cy], [cx, cy + 3.5], [cx - 2, cy]], M[k === 0 ? 6 : 5])
+      p.px(Math.round(cx), Math.round(cy - 1), M[7])
+      p.glow(cx, cy, 4, M[4], 0.35)
+    }
   }
   /**
    * L'ONDE ROUGE D'UNE MACHINE ABATTUE (Keko, 30/11 : « une légère onde ou une petite décharge, très temporaire ») : un
@@ -16658,10 +16679,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       for (let q = 5; q >= 0; q--) {
         const [x, y] = ou(Math.max(0, u - q * 0.035))
-        p.dot(x, y, q === 0 ? YHGTHARR[7] : YHGTHARR[q < 3 ? 6 : 5], (1 - q / 6) * (u < 0.1 ? u / 0.1 : 1))
+        p.dot(x, y, q === 0 ? AMES_TURQUOISE[7] : AMES_TURQUOISE[q < 3 ? 6 : 5], (1 - q / 6) * (u < 0.1 ? u / 0.1 : 1))
       }
       const [x, y] = ou(u)
-      p.glow(x, y, 5, YHGTHARR[5], 0.55)
+      p.glow(x, y, 5, AMES_TURQUOISE[4], 0.55)
     }
     p.place(0, 0)
   }
