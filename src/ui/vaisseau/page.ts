@@ -22145,8 +22145,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (… ET UNE VRAIE EXPLOSION AU CŒUR — Keko, 30/11 : « ça manque d'un flash central ; on dirait qu'il y a une onde mais
           // pas vraiment d'explosion ; utilise les explosions rouges des segments du boss » : le plasma rouge du Léviathan
           // (`keko/explosion-laser`, voir `exploserUnSegment`) à la moitié de sa zone, deux fois plus d'éclats, et son éclair)
-          effets.push({ fx: N.createFx(EXPLOSION_LASER as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), size: (ev.rayon * 0.75) / 40, eclats: 2, palette: PLASMA_DU_LEVIATHAN, accent: PLASMA_DU_LEVIATHAN_BORD, seed: Math.round(ev.x * 7 + ev.y) }), x: ev.x, y: ev.y })
-          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.4, c: [N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4], ROUGE_PLASMA[3]] })
+          // (… PLUS PETITE — Keko, 30/11 : « elle dépasse un peu de la zone réelle » : 0,75 → 0,5 de sa zone sur 40, l'éclair 0,4 → 0,3)
+          effets.push({ fx: N.createFx(EXPLOSION_LASER as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), size: (ev.rayon * 0.5) / 40, eclats: 2, palette: PLASMA_DU_LEVIATHAN, accent: PLASMA_DU_LEVIATHAN_BORD, seed: Math.round(ev.x * 7 + ev.y) }), x: ev.x, y: ev.y })
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.3, c: [N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4], ROUGE_PLASMA[3]] })
           for (let i = 0; i < 22; i++) {
             const a = (i / 22) * Math.PI * 2 + R.range(-0.12, 0.12)
             const vi = R.range(120, 220)
