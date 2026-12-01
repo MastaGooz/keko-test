@@ -11113,3 +11113,9 @@ Les combinaisons, chacune vérifiée dans `jeu.verif.ts` :
 Dessin : en vol, la future mine clignote calmement, sans rougeoyer (elle ne va pas exploser) ; armée, trois petites
 pointes, le voyant bat lentement puis plus vite dans sa dernière seconde, un fin cercle d'ambre à sa zone.
 La règle des éclats (`Arme.fragments`, `fragmenter`) reste pour les autres armes.
+
+**La mine se déclenche plus près que son explosion (01/12).** Keko : « la zone de détection un peu plus petite que la
+zone d'effet de l'explosion : actuellement le moindre ennemi qui met un pied dedans la fait sauter, et ses copains à
+côté ne subissent pas de dégâts ». Elle se déclenchait au bord de sa zone ; elle se déclenche quand le bord d'un insecte
+est à la moitié de sa zone (`DETECTION_DE_LA_MINE`, 0,5 : 14 pour 28). Deux cercles d'ambre : la détection, marquée ;
+l'explosion, à peine.

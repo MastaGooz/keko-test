@@ -8727,6 +8727,8 @@ function enflammer(c: ConfigVaisseau, m: Monde, e: Ennemi, b: { duree: number; d
 }
 /** UNE MINE TÉLÉGUIDÉE GUETTE à tant de fois sa zone (voir `Arme.amorce`) : 84 pour la grenade de 28. */
 export const VUE_DE_LA_MINE = 3
+/** UNE MINE SE DÉCLENCHE plus près que son explosion (voir `Arme.amorce`) : un insecte dont le bord est à cette part de sa zone. */
+export const DETECTION_DE_LA_MINE = 0.5
 /** L'élément d'une arme, tel qu'un tir le porte (voir `fragmenter`). */
 const elementDe = (a: Arme): Pick<Obus, 'gel' | 'brule' | 'electrocution'> => ({ ...(a.gel === undefined ? {} : { gel: a.gel }), ...(a.incendiaire === undefined ? {} : { brule: a.incendiaire }), ...(a.electrocution === undefined ? {} : { electrocution: a.electrocution }) })
 /**
@@ -9862,8 +9864,11 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       }
       if (am?.armee === true && o.zone !== undefined && o.vie > 0) {
         // (elle explose dès qu'un insecte est dans sa zone — les roches masquées passent sans la déclencher, voir `choisissable`)
+        // (… DANS SA ZONE DE DÉTECTION, PLUS PETITE QUE L'EXPLOSION — Keko, 01/12 : « le moindre ennemi qui met un pied dedans
+        // explose, et ses copains à côté ne subissent pas de dégâts » : le bord de l'insecte à `DETECTION_DE_LA_MINE` de la
+        // zone ; ceux qui le suivent ont le temps d'entrer)
         const zr = o.zone.rayon
-        const declencheur = m.ennemis.find((e) => choisissable(m, e) && Math.hypot(e.corps.x - o.x, e.corps.y - o.y) <= zr + rayonDe(c, e))
+        const declencheur = m.ennemis.find((e) => choisissable(m, e) && Math.hypot(e.corps.x - o.x, e.corps.y - o.y) - rayonDe(c, e) <= zr * DETECTION_DE_LA_MINE)
         if (declencheur !== undefined) {
           o.vie = 0
           // (LE CHAPELET part vers lui : la ligne le traverse)

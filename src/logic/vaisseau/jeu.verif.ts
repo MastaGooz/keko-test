@@ -4183,7 +4183,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
 }
 
 // LES MINES (Keko, 01/12 — voir `Arme.amorce`) : une grenade lancée vers un insecte à 90, qui part aussitôt à 300. Sans la
-// carte, elle explose au bout de sa minuterie, 1,2 s ; avec, elle s'arme là, à l'arrêt, et attend : l'insecte revenu à 20
+// carte, elle explose au bout de sa minuterie, 1,2 s ; avec, elle s'arme là, à l'arrêt, et attend : l'insecte revenu à 12
 // d'elle à 2 s, elle explose, ses dégâts ×1,5 (34 → 51) ; personne ne revient, elle explose au bout de ses 4 s, 5,2 s.
 // TÉLÉGUIDÉE, une mine reste immobile tant que personne n'est à sa vue (3 × 28) ; l'insecte revenu à 70, elle va à lui et
 // explose. AVEC LE CHAPELET, ses deux explosions suivantes partent vers lui et ne sont pas des mines.
@@ -4222,12 +4222,15 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
     return r
   }
   const sans = essai({}, null, 0.1)
-  const mine = essai({ amorce: { duree: 4, bonus: 1.5 } }, [20, 0], 0.1)
+  const mine = essai({ amorce: { duree: 4, bonus: 1.5 } }, [12, 0], 0.1)
   const seule = essai({ amorce: { duree: 4, bonus: 1.5 } }, null, 0.1)
+  // (… UN INSECTE À 24, DANS L'EXPLOSION MAIS HORS DE LA DÉTECTION — la moitié de la zone, `DETECTION_DE_LA_MINE` —, ne la déclenche pas)
+  const lisiere = essai({ amorce: { duree: 4, bonus: 1.5 } }, [24, 0], 0.1)
   const guette = essai({ amorce: { duree: 4, bonus: 1.5 }, teleguidage: { vitesse: 60 } }, [70, 0], 0.1)
-  const ligne = essai({ amorce: { duree: 4, bonus: 1.5 }, chapelet: { nombre: 2, delai: 0.15, ecart: 1, taille: 0.8, part: 0.6 } }, [0, 20], 0.6)
+  const ligne = essai({ amorce: { duree: 4, bonus: 1.5 }, chapelet: { nombre: 2, delai: 0.15, ecart: 1, taille: 0.8, part: 0.6 } }, [0, 12], 0.6)
   const t = (x: Essai): string => x.explosions.map((e) => e.t.toFixed(2)).join(' / ')
   verifier(`les mines : sans la carte, l'explosion à ${t(sans)} s (1,2) ; avec, rien à 1,2, elle attend sans bouger (${mine.bougeAvant.toFixed(1)}) et explose au retour de l'insecte à ${t(mine)} s (juste après 2), ${mine.perte} de dégâts (51) ; seule, à ${t(seule)} s (5,2)`, Math.abs(sans.explosions[0].t - 1.2) < 0.05 && mine.explosions[0].t > 2 && mine.explosions[0].t < 2.1 && mine.bougeAvant === 0 && mine.perte === 51 && Math.abs(seule.explosions[0].t - 5.2) < 0.06)
+  verifier(`un insecte à 24 de la mine, dans son explosion (28) mais pas dans sa détection (14) : elle n'éclate qu'au bout de ses 4 s, à ${t(lisiere)} s (5,2)`, Math.abs(lisiere.explosions[0].t - 5.2) < 0.06)
   verifier(`une mine téléguidée : immobile sans personne à sa vue (${guette.bougeAvant.toFixed(1)}), l'insecte revenu à 70 elle va à lui et explose à ${t(guette)} s (après 2, avant 3)`, guette.bougeAvant === 0 && guette.explosions[0].t > 2.05 && guette.explosions[0].t < 3)
   const [e0, e1, e2] = ligne.explosions
   verifier(`une mine en chapelet : trois explosions (${ligne.explosions.length}), à ${t(ligne)} s, la ligne vers l'insecte qui l'a déclenchée (${e0 === undefined || e1 === undefined ? '?' : ((Math.atan2(e1.y - e0.y, e1.x - e0.x) * 180) / Math.PI).toFixed(0)}°, 90°), les suivantes 0,15 s l'une après l'autre — pas des mines`, ligne.explosions.length === 3 && e1 !== undefined && e2 !== undefined && Math.abs(Math.atan2(e1.y - e0.y, e1.x - e0.x) - Math.PI / 2) < 0.05 && Math.abs(e1.t - e0.t - 0.15) < 0.03 && Math.abs(e2.t - e1.t - 0.15) < 0.03)
