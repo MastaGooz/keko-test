@@ -140,6 +140,18 @@ export function ajouterLeBonus(b: Bonus, ta: Talent): Bonus {
   const deja = b.find((x) => x.id === ta.id)
   return deja === undefined ? [...b, { id: ta.id, cible: ta.cible, stat: ta.stat, somme: ta.bonus }] : b.map((x) => (x === deja ? { ...x, somme: x.somme + ta.bonus } : x))
 }
+/**
+ * LA FLAQUE DE LA DISSOLUTION GRANDIT ET DURE AVEC LES CARTES DES ARMES QUI RONGENT (Keko, 01/12 : « la taille et la durée
+ * de la flaque sont affectées par les cartes de zone et de durée ») : la flaque n'est à aucune arme ; elle prend les cartes
+ * « Zone / portée » et « Cadence / durée » de l'arme qui ronge le mieux servie — les siennes, et celles de toutes les armes.
+ */
+function facteursDeLaFlaque(c: ConfigVaisseau, b: Bonus): { zone: number; duree: number } {
+  const rongent = c.armes.filter((a) => corrodeDe(a).length > 0).map((a) => a.id)
+  if (rongent.length === 0) return { zone: 1, duree: 1 }
+  const somme = (id: string, stat: 'portee' | 'cadence'): number =>
+    b.filter((x) => x.stat === stat && (x.cible.sorte === 'armes' || (x.cible.sorte === 'arme' && x.cible.arme === id))).reduce((s, x) => s + x.somme, 0)
+  return { zone: 1 + Math.max(...rongent.map((id) => somme(id, 'portee'))), duree: 1 + Math.max(...rongent.map((id) => somme(id, 'cadence'))) }
+}
 /** LA CONFIGURATION AVEC SES BONUS : celle du décollage, chaque stat à `base × (1 + somme)`. */
 export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
   let c = base
@@ -155,6 +167,7 @@ export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
     c = x.cible.sorte === 'arme' ? { ...c, armes: c.armes.map((a) => (a.id === (x.cible as { arme: string }).arme ? armeAmelioree(a, x.stat as StatDArme, x.somme) : a)) } : factionAmelioree(c, x.stat as StatDeFaction, x.somme)
   }
   // TOUTES LES ARMES : chaque arme portée qui a cette stat — même prise après la carte
+  c = { ...c, flaqueDeDissolution: facteursDeLaFlaque(c, b) }
   for (const x of b) {
     if (x.cible.sorte !== 'armes' || x.stat === 'mutation') continue
     const stat = x.stat as StatDArme
@@ -225,8 +238,9 @@ const poseesDe = (a: Arme): { cle: (typeof POSEES)[number]; duree: number }[] =>
  * LA CORROSION DU VORTEX MAJORE DE 20 % (Keko, 23/11 : 25 % au lieu de 35 % ; 24/11 : « passe l'augmentation des dégâts
  * subis par corrosion à 20 % au lieu de 25 % ») : toutes ses sources — la carte Corrosion du laser, l'acide, les mines, les
  * traînées des vaisseaux — à 20 % ; la carte « Corrosion » grandit ce bonus ; le Nova Drifter garde les 35 % de ses fiches.
+ * (… 25 % — Keko, 01/12 : « passer l'augmentation de dégâts subis de base de l'effet acide à 25 % au lieu de 20 % »)
  */
-export const CORROSION_DU_VORTEX = 0.2
+export const CORROSION_DU_VORTEX = 0.25
 /** L'arme dont chaque corrosion vaut `bonus` (voir `CORROSION_DU_VORTEX`). */
 export function corrosionPosee(a: Arme, bonus: number): Arme {
   return {

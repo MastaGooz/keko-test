@@ -185,6 +185,8 @@ export const VAISSEAU = {
    * ralenti, la chance d'arc — reste aux armes (voir `avecLesBonus`).
    */
   renforts: { feu: 0, corrosion: 0, givre: 0, electrocution: 0 } as { feu: number; corrosion: number; givre: number; electrocution: number },
+  /** LA FLAQUE DE LA DISSOLUTION, grandie et prolongée par les cartes des armes qui rongent (voir `facteursDeLaFlaque`). */
+  flaqueDeDissolution: { zone: 1, duree: 1 } as { zone: number; duree: number },
   /** LES CARTES SPÉCIALES D'ÉLÉMENT PRISES (Keko, 24/11 — voir `ELEMENTAIRES`). */
   elementaires: { gelure: false, incendie: false, vulnerabilite: false, foudre: false, dissolution: false, combustion: false, surtension: false, auraGlaciale: false, affaiblissement: false } as { gelure: boolean; incendie: boolean; vulnerabilite: boolean; foudre: boolean; dissolution: boolean; combustion: boolean; surtension: boolean; auraGlaciale: boolean; affaiblissement: boolean },
   /**
@@ -2933,8 +2935,11 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   // (« DISSOLUTION » : mort rongé, il laisse une flaque d'acide à sa taille — voir `ELEMENTAIRES` ; elle n'est à aucune arme)
   if (ro === undefined && !sansButin && c.elementaires.dissolution && e.acide !== undefined && e.acide.jusque > m.t) {
     const D = ELEMENTAIRES.dissolution
-    m.givres.push({ id: m.prochainId++, arme: -1, x: e.corps.x, y: e.corps.y, nee: m.t, rayon: rayonDe(c, e) * D.taille, duree: D.duree, dps: D.dps * (1 + c.renforts.corrosion), ralenti: 1, poison: true, corrosion: { duree: D.duree, bonus: e.acide.bonus } })
-    ev.push({ type: 'flaqueDAcide', x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e) * D.taille })
+    // (sa taille, celle de l'insecte ; sa taille et sa durée, grandies par les cartes des armes qui rongent — Keko, 01/12)
+    const F = c.flaqueDeDissolution
+    const rayon = rayonDe(c, e) * D.taille * F.zone
+    m.givres.push({ id: m.prochainId++, arme: -1, x: e.corps.x, y: e.corps.y, nee: m.t, rayon, duree: D.duree * F.duree, dps: D.dps * (1 + c.renforts.corrosion), ralenti: 1, poison: true, corrosion: { duree: D.duree, bonus: e.acide.bonus } })
+    ev.push({ type: 'flaqueDAcide', x: e.corps.x, y: e.corps.y, rayon })
   }
   // (« COMBUSTION » : mort en feu, il explose — voir `ELEMENTAIRES` ; ce qu'elle tue en feu explose à son tour)
   if (ro === undefined && !sansButin && c.elementaires.combustion && (e.bruleA ?? -1) > m.t) {
@@ -3601,7 +3606,9 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  * - POINT FAIBLE : un insecte rongé prend +25 points de chance critique et +50 points de dégâts critiques (150 % → 200 %) —
  *   « +25 points », choisi par Keko ; RETIRÉE le même jour (sa règle reste écrite — `vulnerable`, `critiqueSur`), pour :
  * - AFFAIBLISSEMENT (Keko : « réduire les dégâts infligés par les ennemis atteints de corrosion ») : un insecte rongé mord
- *   30 % moins fort ; les cartes « Corrosion » grandissent la réduction, jusqu'à 60 % (« −30 % » et le nom : Keko) ;
+ *   35 % moins fort (d'abord 30 %) ; les cartes « Corrosion » grandissent la réduction — SANS PLAFOND, DÉGRESSIVE AU-DELÀ
+ *   DE 65 % (Keko, 01/12 : « tendre vers 100 % sans jamais l'atteindre ; jusqu'à 65 % assez facilement, au-delà la
+ *   dégression se sent, passer 80 % devrait être difficile » ; d'abord 60 % au plus), voir `reductionDAffaiblissement` ;
  * - FOUDRE (à la place de la Paralysie, le même jour — Keko : « ça fait doublon avec le gel ; je préfère garder le givre pour
  *   le contrôle ; quand l'effet d'électrocution est appliqué, une chance pour qu'un éclair tombe du ciel sur la cible ») :
  *   chaque coup — DE TOUTE SORTE (30/11, voir `appelerLaFoudre`) — que prend un insecte électrocuté, 20 % de chance que
@@ -3614,7 +3621,9 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  * corrosion ») :
  * - DISSOLUTION : un insecte qui meurt rongé laisse une flaque d'acide là où il est mort, d'un rayon de 1,5 fois le sien,
  *   3 s — elle ronge ce qui y passe, et le blesse de 30 par seconde (« ronge et blesse, mais pour 30/s », « 1,5 fois la
- *   taille, 3 s », le nom : Keko). La flaque est une plaque de la traînée corrosive de la Vouivre (`Givre`, `poison`).
+ *   taille, 3 s », le nom : Keko) ; SA TAILLE ET SA DURÉE GRANDISSENT avec les cartes « Zone / portée » et « Cadence /
+ *   durée » des armes qui rongent (01/12, `ConfigVaisseau.flaqueDeDissolution`). Un insecte qui meurt rongé par elle en
+ *   laisse une à son tour : c'est d'être rongé qui la fait, pas ses dégâts. La flaque est une plaque de la traînée corrosive de la Vouivre (`Givre`, `poison`).
  * - COMBUSTION (Keko : « les ennemis qui meurent alors qu'ils sont affectés par brûlure déclenchent une explosion ») : 60
  *   à tout ce qui est à trois fois son rayon ; elle n'allume rien — un insecte en feu qu'elle tue explose à son tour, pas
  *   plus (« 60, à sa taille ×3 », le nom : Keko).
@@ -3627,7 +3636,16 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  *   du vaisseau est sous givre, au ralenti le plus fort des armes portées (leurs cartes « Givre » comprises) ; ce n'est
  *   pas un coup : Gel profond ne s'y déclenche pas (« 50 », le nom : Keko).
  */
-export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 6, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 3, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.3, max: 0.6 } }
+/**
+ * LA RÉDUCTION DE L'AFFAIBLISSEMENT pour une réduction brute `x` (35 % × (1 + les cartes « Corrosion »)) : telle quelle
+ * jusqu'à 65 %, puis dégressive sans jamais atteindre 100 % — 1 − 0,35 / (1 + (x − 0,65) / 0,35), qui part à la même pente.
+ * Brute 70 % (+100 %), 69 % ; 80 % (+129 %), 75,5 % ; 91 % (+161 %), 80 % ; 1,05 (+200 %), 84 % ; 1,4 (+300 %), 89 % ; 1,75 (+400 %), 92 %.
+ */
+export function reductionDAffaiblissement(x: number): number {
+  const L = ELEMENTAIRES.affaiblissement.lineaire
+  return x <= L ? x : 1 - (1 - L) / (1 + (x - L) / (1 - L))
+}
+export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 6, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 3, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.35, lineaire: 0.65 } }
 /** UN INSECTE VULNÉRABLE (« Point faible ») : rongé, il prend plus de critiques, et plus forts. */
 const vulnerable = (c: ConfigVaisseau, m: Monde, e: Ennemi | undefined): boolean => e !== undefined && c.elementaires.vulnerabilite && e.acide !== undefined && e.acide.jusque > m.t
 /**
@@ -4052,7 +4070,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
       // (un autre pilote que celui dont c'est le tour : sa morsure l'attend, il l'encaissera à son tour)
       // (« AFFAIBLISSEMENT » : rongé, il mord moins fort — voir `ELEMENTAIRES.affaiblissement`)
       const A = ELEMENTAIRES.affaiblissement
-      const affaibli = c.elementaires.affaiblissement && e.acide !== undefined && e.acide.jusque > m.t ? Math.min(A.max, A.reduction * (1 + c.renforts.corrosion)) : 0
+      const affaibli = c.elementaires.affaiblissement && e.acide !== undefined && e.acide.jusque > m.t ? reductionDAffaiblissement(A.reduction * (1 + c.renforts.corrosion)) : 0
       const degats = I.morsure * gabaritDInsecte(c, e).morsure * (1 - affaibli)
       if (m.equipage === undefined || cible!.k === m.equipage.actif) encaisser(c, m, v.x, v.y, degats, ev)
       else m.equipage.pilotes[cible!.k].morsures.push({ x: v.x, y: v.y, degats })

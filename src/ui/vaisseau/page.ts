@@ -1074,7 +1074,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… ET LEUR BRÛLURE, 20 PAR SECONDE, ET L'ARC D'ÉLECTROCUTION, 60, QUELLE QUE SOIT LEUR SOURCE — Keko, 24/11 — voir
       // `ConfigVaisseau.brulureDesEtats`)
       if (VORTEX) conf = { ...conf, brulureDesEtats: 20, arcDElectrocution: 60 }
-      // (SA CORROSION MAJORE DE 20 % — Keko, 24/11 — voir `CORROSION_DU_VORTEX`)
+      // (SA CORROSION MAJORE DE 25 % — Keko, 24/11, 01/12 — voir `CORROSION_DU_VORTEX`)
       if (VORTEX) conf = { ...conf, armes: conf.armes.map((a) => corrosionPosee(a, CORROSION_DU_VORTEX)) }
       // (SES ARMES ÉLECTRIQUES ÉLECTROCUTENT — Keko, 24/11 — voir `ELECTROCUTION_DU_VORTEX` ; après l'échelle : ses dégâts y sont)
       if (VORTEX) conf = { ...conf, armes: conf.armes.map(electrocutionPosee) }

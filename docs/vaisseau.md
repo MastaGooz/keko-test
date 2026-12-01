@@ -11175,3 +11175,22 @@ l'Étourdissement des grenades et la Vulnérabilité passent par le critique). L
 valent 18,2 % ; +25 % de carte, 25 points, 22,2 % ; le Gel profond, 15 points, 14 %. La chance de l'arc n'a plus de
 plafond à 100 % (elle n'en a plus besoin). Restent tels quels : le butin des insectes (aimant, soin, plaque) et les
 tirages du monde (sortes d'insectes, roches).
+
+**L'acide à 25 %, la flaque qui grandit, l'Affaiblissement dégressif (01/12).** Keko :
+- « passer l'augmentation de dégâts subis de base de l'effet acide à 25 % au lieu de 20 % » (`CORROSION_DU_VORTEX`).
+- la flaque de la Dissolution : « affectée par les cartes de zone et de durée ; on garde le fait qu'elle dépend de la
+  taille de l'ennemi ». La flaque n'est à aucune arme : elle prend les cartes « Zone / portée » et « Cadence / durée » de
+  l'arme QUI RONGE la mieux servie (les siennes et celles de toutes les armes ; `facteursDeLaFlaque`,
+  `ConfigVaisseau.flaqueDeDissolution`) : rayon = 1,5 × l'insecte × la zone, durée = 3 s × la durée. « La flaque applique
+  l'effet acide : ce ne sont pas ses dégâts qui provoquent une nouvelle flaque, c'est qu'un ennemi meure sous l'acide
+  qu'elle lui a appliqué » — c'était la règle ; un test le dit (un insecte rongé par la flaque, tué par un canon, laisse
+  la sienne).
+- l'Affaiblissement : 35 % (d'abord 30 %), sans plafond (d'abord 60 %), « on tend vers 100 % sans jamais l'atteindre ;
+  jusqu'à 65 % assez facilement, sans dégression ; au-delà la dégression se sent ; passer 80 % devrait être difficile ».
+  La brute 35 % × (1 + cartes Corrosion), telle quelle jusqu'à 65 % (+86 %), puis 1 − 0,35 / (1 + (x − 0,65) / 0,35), qui
+  part à la même pente : +100 %, 69 % ; +129 %, 75,5 % ; +161 %, 80 % ; +200 %, 84 % ; +300 %, 89 % ; +400 %, 92 %
+  (`reductionDAffaiblissement`). Courbe de moi, à rejuger.
+- « vérifie que les flaques fusionnent entre elles lorsqu'elles se touchent, comme la traînée de poison de la Vouivre » :
+  elles le font — une flaque de la Dissolution est une plaque `poison` de `m.givres`, peinte par la même passe que la
+  traînée (`dessinerLeGivre` : tous les bords, puis tous les dedans par-dessus, les veines tirées de la position dans le
+  monde) : deux flaques qui se touchent n'en font qu'une, sans bord entre elles.

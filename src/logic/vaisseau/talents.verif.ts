@@ -292,7 +292,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const corrode = MUTATIONS.find((x) => x.id === 'laser-corrosif')!.appliquer({ ...C, armes: [laser] }).armes[0].corrosif?.bonus
   const vouivre = { ...laser, crachat: { cone: 1, duree: 3, acide: { duree: 3, dps: 0, bonus: 0.35 } }, mine: { corrosion: { duree: 4, bonus: 0.35 } } } as unknown as Arme
   const posee = corrosionPosee(vouivre, CORROSION_DU_VORTEX)
-  verifier(`la corrosion du vortex : la carte du laser ${corrode} (0,2) ; posée, l'acide ${posee.crachat?.acide.bonus}, les mines ${posee.mine?.corrosion?.bonus} (0,2)`, corrode === 0.2 && posee.crachat?.acide.bonus === 0.2 && posee.mine?.corrosion?.bonus === 0.2)
+  verifier(`la corrosion du vortex : la carte du laser ${corrode} (0,25) ; posée, l'acide ${posee.crachat?.acide.bonus}, les mines ${posee.mine?.corrosion?.bonus} (0,25)`, corrode === 0.25 && posee.crachat?.acide.bonus === 0.25 && posee.mine?.corrosion?.bonus === 0.25)
 }
 {
   // L'ÉLECTROCUTION (Keko, 24/11) : posée sur les drones à arcs, la chaîne et la tempête, pas sur le canon ; sa carte n'est
@@ -349,6 +349,22 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   // à son pool
   const bobine = armeDeFaction('tesla')!.armes()[0]
   verifier(`la bobine électrocute : chance ${bobine.electrocution?.chance} (0,2), sa carte d'état ${statsDeLArme(bobine).includes('electrocution')}`, bobine.electrocution?.chance === 0.2 && statsDeLArme(bobine).includes('electrocution'))
+}
+{
+  // LA FLAQUE DE LA DISSOLUTION PREND LES CARTES DE L'ARME QUI RONGE (Keko, 01/12) : un laser corrosif à « Zone / portée »
+  // +25 % et « Cadence / durée » +50 %, plus « Zone / portée » +10 % à toutes les armes ; un canon sain à +200 % de zone,
+  // qui ne compte pas : zone 1,35, durée 1,5 ; sans arme qui ronge, 1 et 1
+  const corrosif = { id: 'laser', cadence: 2.2, degats: 90, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, corrosif: { duree: 3, bonus: 0.25 } } as Arme
+  const sain = { id: 'canon', cadence: 1, degats: 10, portee: 100, vitesse: 300, vie: 1, dispersion: 0, guide: false } as Arme
+  const b: Bonus = [
+    { id: 'arme:laser:portee', cible: { sorte: 'arme', arme: 'laser' }, stat: 'portee', somme: 0.25 },
+    { id: 'arme:laser:cadence', cible: { sorte: 'arme', arme: 'laser' }, stat: 'cadence', somme: 0.5 },
+    { id: 'armes:portee', cible: { sorte: 'armes' }, stat: 'portee', somme: 0.1 },
+    { id: 'arme:canon:portee', cible: { sorte: 'arme', arme: 'canon' }, stat: 'portee', somme: 2 },
+  ]
+  const f = avecLesBonus({ ...C, armes: [corrosif, sain] }, b).flaqueDeDissolution
+  const rien = avecLesBonus({ ...C, armes: [sain] }, b).flaqueDeDissolution
+  verifier(`la flaque prend les cartes de l'arme qui ronge : zone ${f.zone.toFixed(2)} (1,35), durée ${f.duree} (1,5) ; sans arme qui ronge, ${rien.zone} et ${rien.duree} (1)`, Math.abs(f.zone - 1.35) < 1e-9 && f.duree === 1.5 && rien.zone === 1 && rien.duree === 1)
 }
 // LES BALLES ACIDES DE L'ESCORTE (Keko, 24/11) : prise, la carte pose la corrosion du vortex sur tous les mini-avions,
 // ceux de l'Escadrille compris, dans les deux ordres

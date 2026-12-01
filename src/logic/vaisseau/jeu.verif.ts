@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
+import { ELEMENTAIRES, reductionDAffaiblissement, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -4973,6 +4973,33 @@ for (const vortex of [true, false]) {
   verifier(`dissolution : mort rongé, une flaque de ${oui.flaque} de rayon (1,5 fois le sien) ; un insecte dedans une seconde perd ${oui.perdu} (environ 30, majoré par l'acide), rongé ${oui.rongeDedans} ; sans la carte, ${sans.flaque} ; mort sain, ${sain.flaque}`, oui.flaque > 0 && oui.perdu >= 30 && oui.perdu <= 40 && oui.rongeDedans && sans.flaque === 0 && sain.flaque === 0)
 }
 
+// LA FLAQUE GRANDIT ET DURE AVEC LES CARTES DES ARMES QUI RONGENT, ET UN INSECTE RONGÉ PAR ELLE EN LAISSE UNE (Keko, 01/12) :
+// sous +50 % de zone et +100 % de durée, la flaque d'un insecte rongé tué est 1,5 fois plus large et dure 6 s ; un second
+// insecte, sain, posé dedans, y est rongé, puis tué par le canon : il laisse sa flaque à son tour
+{
+  const canon = { id: 'canon', cadence: 99, degats: 10, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true }
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, dureeDesEtats: 6, armes: [canon], flaqueDeDissolution: { zone: 1.5, duree: 2 }, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique: 0 }, elementaires: { ...VAISSEAU.elementaires, dissolution: true } }
+  const w = nouveauMonde(cfg, 5)
+  w.invasion.prochainA = 1e9
+  w.t = 2
+  w.armesA = [0]
+  const e: Ennemi = { id: 2610, corps: { ...nouveauVaisseau(), x: 60, y: 0 }, pv: 5, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, acide: { jusque: 10, dps: 0, bonus: 0.25 } }
+  w.ennemis.push(e)
+  for (let i = 0; i < 30; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const fl = w.givres.find((g) => g.arme === -1)
+  const o: Ennemi = { id: 2611, corps: { ...nouveauVaisseau(), x: 60, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+  w.armesA = [1e9]
+  w.ennemis.push(o)
+  for (let i = 0; i < 20; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const rongeParElle = (o.acide?.jusque ?? 0) > w.t
+  o.pv = 5
+  w.armesA = [0]
+  for (let i = 0; i < 30; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const flaques = w.givres.filter((g) => g.arme === -1).length
+  verifier(`la flaque sous +50 % de zone et +100 % de durée : rayon ${fl?.rayon.toFixed(1)} (2,25 fois l'insecte : ${(rayonDe(cfg, e) * 2.25).toFixed(1)}), ${fl?.duree} s (6) ; l'insecte qui y passe est rongé (${rongeParElle}), tué il laisse la sienne : ${flaques} flaques (2)`,
+    fl !== undefined && Math.abs(fl.rayon - rayonDe(cfg, e) * 2.25) < 1e-9 && fl.duree === 6 && rongeParElle && flaques === 2)
+}
+
 // COMBUSTION, SURTENSION, AURA GLACIALE (Keko, 24/11 — voir `ELEMENTAIRES`) : un insecte en feu tué par un canon explose —
 // son voisin à 8 perd 60, le lointain rien ; sans la carte, rien. Un arc (à chance 1) frappe le plus proche seul, ou avec
 // la Surtension les deux voisins à portée. L'aure glace l'insecte à 30 du vaisseau, pas celui à 90, sans dégâts, et sans
@@ -5172,8 +5199,9 @@ for (const vortex of [true, false]) {
   verifier(`haute tension : une seconde sur la traînée, ${perdu.toFixed(1)} perdus (environ 30), électrocuté ${electrocute} ; éteinte, ${(avant - e.pv).toFixed(1)} (0) ; large comme sa zone, à 30 de côté : ${(1e6 - cote.pv).toFixed(1)} (environ 10)`, perdu > 20 && perdu <= 31 && electrocute && avant - e.pv < 1e-6 && 1e6 - cote.pv > 6 && 1e6 - cote.pv <= 10.5)
 }
 
-// AFFAIBLISSEMENT (Keko, 24/11 — voir `ELEMENTAIRES.affaiblissement`) : un insecte rongé mord 30 % moins fort ; avec
-// +50 % de cartes « Corrosion », 45 % ; plafonné à 60 % ; sain, toute sa morsure
+// AFFAIBLISSEMENT (Keko, 24/11, 01/12 — voir `reductionDAffaiblissement`) : un insecte rongé mord 35 % moins fort ; avec
+// +50 % de cartes « Corrosion », 52,5 % ; +100 %, la brute à 70 % passe la ligne, 69,4 % ; +900 %, 96 %, jamais 100 % ;
+// sain, toute sa morsure
 {
   const essai = (ronge: boolean, renfort: number): number => {
     const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1000, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, elementaires: { ...VAISSEAU.elementaires, affaiblissement: true }, renforts: { ...VAISSEAU.renforts, corrosion: renfort } }
@@ -5185,8 +5213,10 @@ for (const vortex of [true, false]) {
     return 1000 - w.coque
   }
   const sain = essai(false, 0)
-  const [r0, r5, r9] = [essai(true, 0) / sain, essai(true, 0.5) / sain, essai(true, 9) / sain]
-  verifier(`affaiblissement : une morsure de ${sain} ; rongé, ${r0.toFixed(2)} (0,70) ; +50 % de corrosion, ${r5.toFixed(2)} (0,55) ; plafonné, ${r9.toFixed(2)} (0,40)`, sain > 0 && Math.abs(r0 - 0.7) < 1e-6 && Math.abs(r5 - 0.55) < 1e-6 && Math.abs(r9 - 0.4) < 1e-6)
+  const [r0, r5, r10, r9] = [essai(true, 0) / sain, essai(true, 0.5) / sain, essai(true, 1) / sain, essai(true, 9) / sain]
+  const courbe = [0.65, 0.8, 1.05, 1.75].map((x) => (reductionDAffaiblissement(x) * 100).toFixed(1)).join(' / ')
+  verifier(`affaiblissement : une morsure de ${sain} ; rongé, ${r0.toFixed(3)} (0,65) ; +50 % de corrosion, ${r5.toFixed(3)} (0,475) ; +100 %, ${r10.toFixed(3)} (0,306) ; +900 %, ${r9.toFixed(3)} (0,038, jamais 0) ; la courbe aux brutes 65, 80, 105, 175 : ${courbe} %`,
+    sain > 0 && Math.abs(r0 - 0.65) < 1e-6 && Math.abs(r5 - 0.475) < 1e-6 && Math.abs(r10 - 0.30625) < 1e-6 && r9 > 0 && r9 < 0.04 && reductionDAffaiblissement(0.65) === 0.65 && reductionDAffaiblissement(0.9125) > 0.799 && reductionDAffaiblissement(0.9125) < 0.801)
 }
 
 // COURT-CIRCUIT (Keko, 24/11 — voir `Arme.sphere.court`) : à sa fin, la boule de rayon 20 décharge 2,5 fois ses dégâts de
