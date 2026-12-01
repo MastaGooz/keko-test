@@ -179,6 +179,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   document.documentElement.classList.add('vaisseau-page')
   racine.classList.add('vaisseau')
   const parametres = new URLSearchParams(location.search)
+  /** `&lent=N` : le jeu N fois plus lent (voir la boucle d'image). */
+  const RALENTI_DU_JEU = Math.max(1, Number(parametres.get('lent')) || 1)
   const suivre = parametres.get('controle') === 'suivre'
   /** `&minerai=N` : part avec N pepites a bord, pour voir le compteur sans miner (ce qui se teste doit s'ouvrir d'un lien). */
   const minerai0 = Math.max(0, Number(parametres.get('minerai')) || 0)
@@ -1117,10 +1119,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const k = Math.max(0, o.indexOf(premier))
         conf = { ...conf, invasion: { ...conf.invasion, progression: { ...conf.invasion.progression, ordre: [...o.slice(k), ...o.slice(0, k)], duree: parametres.has('quetes') ? conf.invasion.progression.duree : 20 } } }
       }
-      // (`&pres` : les événements naissent tout près du vaisseau, à l'écran — pour regarder leur arrivée et leur départ)
+      // (`&pres` : les événements naissent tout près du vaisseau, à l'écran, et ne durent que 12 s — pour regarder leur
+      // arrivée et leur départ)
       if (parametres.has('pres')) {
         const pg = conf.invasion.progression
-        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, zone: { ...pg.zone, distance: 70 }, defense: { ...pg.defense, distance: 70 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120 } } } }
+        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, zone: { ...pg.zone, distance: 70, duree: 12 }, defense: { ...pg.defense, distance: 70, duree: 12 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110, temps: 12 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120, temps: 12 } } } }
       }
       if (parametres.has('bestiaire')) conf = { ...conf, ennemi: { ...conf.ennemi, poussee: 0, vitesseMax: 0 }, invasion: { ...conf.invasion, colosse: { ...conf.invasion.colosse, premier: 1e9, attaques: { ...conf.invasion.colosse.attaques, premiere: 1e9 } }, cuirassier: { ...conf.invasion.cuirassier, attaques: { ...conf.invasion.cuirassier.attaques, premiere: 1e9 } }, spectre: { ...conf.invasion.spectre, attaques: { ...conf.invasion.spectre.attaques, premiere: 1e9 } } } }
       // (`&festin=P` : la nuée part nourrie à P de son maximum — pour voir son nuage grand sans mordre longtemps)
@@ -1797,11 +1800,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // sinon l'œuf libre le plus proche)
       const moi = m.equipage?.actif ?? 0
       const plusProche = <T extends { x: number; y: number }>(l: T[]): T | undefined => l.reduce<T | undefined>((b, o) => (b === undefined || Math.hypot(o.x - v.x, o.y - v.y) < Math.hypot(b.x - v.x, b.y - v.y) ? o : b), undefined)
-      const but = en.sorte === 'portails' ? (plusProche(en.portails.filter((po) => !po.actif)) ?? en) : en.sorte === 'couveuse' ? (en.oeufs.some((o) => o.lie === moi && o.absorbe !== true) ? en : (plusProche(en.oeufs.filter((o) => o.lie === undefined && o.absorbe !== true)) ?? en)) : en
-      const dx = but.x - camera.x
-      const dy = but.y - camera.y
-      const ou = auBord(dx / champApplique, dy / champApplique)
-      if (ou !== null) {
+      // (… UN POINTEUR PAR PORTAIL — Keko, 01/12 : « plusieurs pointeurs qui pointent vers les portails, que le joueur voie
+      // leurs positions » : chaque portail pas encore activé a le sien)
+      const buts = en.sorte === 'portails' ? en.portails.filter((po) => !po.actif) : [en.sorte === 'couveuse' ? (en.oeufs.some((o) => o.lie === moi && o.absorbe !== true) ? en : (plusProche(en.oeufs.filter((o) => o.lie === undefined && o.absorbe !== true)) ?? en)) : en]
+      for (const but of buts) {
+        const dx = but.x - camera.x
+        const dy = but.y - camera.y
+        const ou = auBord(dx / champApplique, dy / champApplique)
+        if (ou === null) continue
         const a = Math.atan2(dy, dx)
         const e2 = couvreApplique ? 2 : 1
         dessinerUneFleche(p, ou.x, ou.y, a, OR_DES_OBJECTIFS[2], OR_DES_OBJECTIFS[4], 0.45)
@@ -1809,6 +1815,33 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         dessinerUneIcone(p, ou.x - Math.cos(a) * 14 * e2, ou.y - Math.sin(a) * 14 * e2, symboleDe(en.sorte), { '#': OR_DES_OBJECTIFS[3], o: OR_DES_OBJECTIFS[0] }, e2)
       }
     }
+  }
+  /**
+   * L'AVANCÉE DE L'ÉVÉNEMENT, ÉCRITE À LA PLACE DE LA BARRE DU BOSS (Keko, 01/12 : « on vire les petits cercles en pointillés
+   * qui montrent la progression ou la vie restante ; la progression marquée textuellement à l'endroit où on met la barre
+   * de vie des boss, avec un pourcentage restant à accomplir, ou un pourcentage de vie restante, ou un simple compteur X
+   * sur X ») : la balise, ce qu'il reste à nourrir ; le dispositif, sa vie ; les portails et les œufs, un compte. Le nom
+   * en petite lettre pâle, comme celui d'un grand ; le chiffre en clair. Un grand en vue, sa barre a la place.
+   */
+  function dessinerLAvanceeDeLEvenement(p: Peintre): void {
+    const en = m.progression?.enCours
+    if (en === undefined || en === null || en.sorte === 'boss') return
+    if (m.ennemis.some((x) => x.grand === true && x.asteroide === undefined && x.sorte !== undefined)) return
+    if (t - evenementEntreA < ARRIVE_A) return
+    const [nom, valeur] =
+      en.sorte === 'zone'
+        ? ['BALISE', `RESTE ${Math.max(0, Math.ceil(100 * (1 - en.tues / en.objectif)))}%`]
+        : en.sorte === 'defense'
+          ? ['DISPOSITIF', `${Math.max(0, Math.ceil((100 * en.pv) / en.pvMax))}%`]
+          : en.sorte === 'portails'
+            ? ['PORTAILS', `${en.portails.filter((po) => po.actif).length}/${en.portails.length}`]
+            : ['OEUFS', `${en.absorbes}/${en.objectif}`]
+    const wn = textWidth(nom, 'mini')
+    const wv = textWidth(valeur, 'mini')
+    const x0 = Math.round((W - (wn + 5 + wv)) / 2)
+    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active ? 18 : 0)
+    p.text(nom, x0, y0, N.hex('#b89cd8'), { font: 'mini' })
+    p.text(valeur, x0 + wn + 5, y0, N.WHITE, { font: 'mini' })
   }
   function dessinerLaBarreDuGrand(p: Peintre): void {
     // (un grand qui n'est pas une roche — les roches qui dérivent en sont aussi)
@@ -3539,6 +3572,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (placeDesVies !== null) dessinerLesVies(p, placeDesVies.droite - largeurDesVies(1), Math.round(placeDesVies.milieu - 3.5), 1, false)
       }
       dessinerLaBarreDuGrand(p)
+      dessinerLAvanceeDeLEvenement(p)
       dessinerLeRetour(p)
       return
     }
@@ -17073,8 +17107,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       portailsTeleportes.add(k)
       const po = en.sorte === 'portails' ? en.portails[k] : undefined
       if (po !== undefined) {
+        // (sans son : le son de la validation ne se joue qu'à la fin de l'événement — Keko, 01/12)
         eclairerUnEvenement(po.x, po.y, 30, true)
-        jouer('extrait', { dx: po.x - v.x, dy: po.y - v.y })
       }
     }
     return age
@@ -17100,77 +17134,59 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (ad === null || ad.en.sorte === 'boss') return
     const { en, sortant } = ad
     if (!sortant) dernierEvenementVu = en
-    // (sa transition : il arrive, il s'en va — voir `peindreEnTransition` ; parti, sa colonne de lumière)
-    const u = transitionDeLEvenement(sortant)
-    const voile = u ?? 1
-    if (sortant && en.sorte !== 'portails' && u === 0) {
-      eclairerUnEvenement(en.x, en.y, 30, true)
-      jouer('extrait', { dx: en.x - v.x, dy: en.y - v.y })
-      evenementSortant = null
-      return
-    }
+    // (… IL ARRIVE COMME LE VAISSEAU, IL S'EN VA À SA MANIÈRE — Keko, 01/12 : voir `etatDeLEvenement`)
+    const et = etatDeLEvenement(en, sortant)
+    if (et === 'fini') return
+    const voile = et === 'cache' ? 0 : et.voile
     const O = OR_DES_OBJECTIFS
     // (à l'écran, et la parallaxe : ce qui est plus bas glisse moins que la caméra — comme la base, voir `RECUL_DE_LA_BASE`)
     const ecran = (x: number, y: number): [number, number] => [x - camera.x + W / 2, y - camera.y + centreY()]
     const recul = (x: number, y: number): { x: number; y: number } => ({ x: (camera.x - x) * RECUL_DE_LA_BASE, y: (camera.y - y) * RECUL_DE_LA_BASE })
     p.place(0, 0)
+    // (PLUS DE POINTILLÉS D'AVANCÉE NI D'ANNEAU DE VIE — Keko, 01/12 : « on garde juste le périmètre en pointillé ; la
+    // progression marquée textuellement à l'endroit de la barre de vie des boss » : voir `dessinerLAvanceeDeLEvenement`)
     if (en.sorte === 'zone') {
       const part = Math.min(1, en.tues / en.objectif)
       const [sx, sy] = ecran(en.x, en.y)
-      // (le cercle : TURQUOISE, pas le violet — Keko, 30/11 : « ça se voit pas hyper bien avec le fond » ; ses tirets d'or
-      // qui tournent, la part faite en arc plein turquoise clair)
-      // (… TOUTES LES ZONES DES ÉVÉNEMENTS EN OR — Keko, 01/12 : « normaliser la couleur de toutes les zones des événements,
-      // d'une seule couleur, le jaune, et le contour avec les petits arcs aussi » : le voile, le cercle, ses tirets et la part
-      // faite, aux teintes de `OR_DES_OBJECTIFS`, pour les quatre)
+      // (le cercle : TURQUOISE, pas le violet — Keko, 30/11 : « ça se voit pas hyper bien avec le fond » ; puis TOUTES LES
+      // ZONES DES ÉVÉNEMENTS EN OR — Keko, 01/12 : le voile et le contour aux teintes de `OR_DES_OBJECTIFS`, pour les quatre)
       estomper(p, voile, () => {
         p.disc(sx, sy, en.rayon, () => O[2], (0.04 + 0.06 * part) * voile)
         // (… UN CONTOUR EN TIRETS, le même pour tous — Keko, 01/12, voir `contourDEvenement`)
         contourDEvenement(p, sx, sy, en.rayon)
-        const n = Math.round(64 * part)
-        for (let q = 0; q < n; q++) {
-          const a = -Math.PI / 2 + (q / 64) * Math.PI * 2
-          p.px(Math.round(sx + Math.cos(a) * (en.rayon - 3)), Math.round(sy + Math.sin(a) * (en.rayon - 3)), O[4])
-        }
       })
       const rc = recul(en.x, en.y)
-      peindreEnTransition(p, sx, sy, 60, u, (q) => dessinerLaBaliseYhgtharr(q, sx, sy, sx + rc.x, sy + rc.y, part))
+      peindreEnTransition(p, sx, sy, 60, et, (q) => dessinerLaBaliseYhgtharr(q, sx, sy, sx + rc.x, sy + rc.y, part))
     } else if (en.sorte === 'defense') {
       const part = Math.max(0, en.pv / en.pvMax)
       const [sx, sy] = ecran(en.x, en.y)
-      peindreEnTransition(p, sx, sy, ENVERGURE_BASE + 8, u, (q) => dessinerBase(q, sx, sy, t, false, TEINTES_STATION, recul(en.x, en.y), (ax, ay) => dessinerLeDispositif(q, ax, ay, part)))
-      estomper(p, voile, () => {
-        // (sa zone, en tirets comme toutes — Keko, 01/12 —, autour de son anneau de vie)
-        contourDEvenement(p, sx, sy, CONF.invasion.progression.defense.rayon + 9)
-        // (son anneau de vie : d'or, qui rougit sous le quart)
-        const R = CONF.invasion.progression.defense.rayon + 4
-        const n = Math.round(64 * part)
-        for (let q = 0; q < n; q++) {
-          const a = -Math.PI / 2 + (q / 64) * Math.PI * 2
-          p.px(Math.round(sx + Math.cos(a) * R), Math.round(sy + Math.sin(a) * R), part < 0.25 ? TOILE[4] : O[3])
-        }
-      })
+      peindreEnTransition(p, sx, sy, ENVERGURE_BASE + 8, et, (q) => dessinerBase(q, sx, sy, t, false, TEINTES_STATION, recul(en.x, en.y), (ax, ay) => dessinerLeDispositif(q, ax, ay, part)))
+      // (sa zone, en tirets comme toutes — Keko, 01/12)
+      estomper(p, voile, () => contourDEvenement(p, sx, sy, CONF.invasion.progression.defense.rayon + 9))
     } else if (en.sorte === 'portails') {
       // (… LE DERNIER FINIT SA FERMETURE — Keko, 01/12 : « quand je fais le 3e, l'animation du dernier portail ne se joue
       // pas » : l'événement fini, ses portails restent dessinés, et ceux qui restaient — un événement raté — se ferment
-      // aussi ; tous téléportés, il s'en va. À son arrivée, chacun S'OUVRE : sa fermeture à rebours)
+      // aussi ; tous téléportés, il s'en va. À leur arrivée, chacun se matérialise comme le vaisseau)
       let restants = 0
       en.portails.forEach((po, k) => {
         const age = fermetureDuPortail(k, po.actif || sortant, en)
         if (age >= DUREE_DE_FERMETURE) return
         restants++
+        if (et === 'cache') return
         const [sx, sy] = ecran(po.x, po.y)
-        const ouvre = !sortant && u !== null ? 1 - u : 0
-        dessinerUnPortailVectran(p, sx, sy, en.rayon, po.charge, po.actif || sortant, Math.max(ouvre, Math.max(0, age) / DUREE_DE_FERMETURE))
+        const dessiner = (q: Peintre): void => dessinerUnPortailVectran(q, sx, sy, en.rayon, po.charge, po.actif || sortant, Math.max(0, age) / DUREE_DE_FERMETURE)
+        if (!sortant && et.blanc > 0) transformer(p, sx, sy, 40, (dx, dy, o) => ((o.x = dx), (o.y = dy), (o.blanc = et.blanc), true), dessiner)
+        else dessiner(p)
       })
       if (sortant && restants === 0) evenementSortant = null
     } else {
       const [sx, sy] = ecran(en.x, en.y)
-      peindreEnTransition(p, sx, sy, 56, u, (q) => dessinerLaCouveuse(q, sx, sy, en.absorbes / en.objectif))
-      // (la zone où elle les prend : un cercle en tirets qui tournent — EN OR, Keko, 01/12 : d'abord le vert de la bile ; les
-      // tirets de toutes les zones, voir `contourDEvenement`)
+      peindreEnTransition(p, sx, sy, 56, et, (q) => dessinerLaCouveuse(q, sx, sy, en.absorbes / en.objectif))
+      // (la zone où elle les prend : un cercle en tirets — EN OR, Keko, 01/12 ; les tirets de toutes les zones, voir
+      // `contourDEvenement`)
       estomper(p, voile, () => contourDEvenement(p, sx, sy, CONF.invasion.progression.couveuse.rayon))
       // (les œufs, et le tentacule de ceux qu'on traîne ; l'événement parti, ils s'effacent avec lui)
-      if (!sortant) for (const o of en.oeufs) {
+      if (!sortant && et !== 'cache') for (const o of en.oeufs) {
         if (o.absorbe === true) continue
         const [ox, oy] = ecran(o.x, o.y)
         if (o.lie !== undefined) {
@@ -17519,8 +17535,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLesPortails(dt_: number): void {
     const ad = evenementADessiner()
     const en = ad?.en
-    if (en?.sorte !== 'portails') {
-      portailsFx.clear()
+    if (en?.sorte !== 'portails' || (ad?.sortant === false && t - evenementEntreA < ARRIVE_A)) {
+      if (en?.sorte !== 'portails') portailsFx.clear()
       return
     }
     en.portails.forEach((po, k) => {
@@ -17617,14 +17633,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if ((Math.floor(m.t * 12) + q) % 2 === 0) p.px(Math.round(cx + (sx - cx) * u), Math.round(cy + (sy - cy) * u), B[2])
         }
     }
-    // (son cercle en tirets d'or, comme toutes les zones des événements ; la charge en pointillés d'or)
-    const O = OR_DES_OBJECTIFS
+    // (son cercle en tirets d'or, comme toutes les zones des événements ; sa charge s'écrit en haut, voir `dessinerLAvanceeDeLEvenement`)
     if (!actif) contourDEvenement(p, sx, sy, rayon)
-    const n = Math.round(56 * charge)
-    for (let q = 0; q < n && !actif; q++) {
-      const a = -Math.PI / 2 + (q / 56) * Math.PI * 2
-      p.px(Math.round(sx + Math.cos(a) * (rayon - 3)), Math.round(sy + Math.sin(a) * (rayon - 3)), O[4])
-    }
     if (actif && ferme < 1) p.glow(sx, sy, 20 + 20 * e, B[3], 0.3 + 0.6 * e)
   }
   /**
@@ -17632,26 +17642,54 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * portails ou la couveuse ; les mêmes tirets, le même espacement, pour les différents cercles ») : des tirets d'or de cinq
    * pixels, quatre pixels entre eux, quel que soit le rayon — qui tournent lentement.
    */
-  function contourDEvenement(p: Peintre, sx: number, sy: number, rayon: number): void {
-    const O = OR_DES_OBJECTIFS
-    const n = Math.max(8, Math.round((2 * Math.PI * rayon) / 9))
-    const pas = (Math.PI * 2) / n
-    const tiret = pas * (5 / 9)
-    // (… PIXEL PAR PIXEL LE LONG DU CERCLE — Keko, 01/12 : « un énorme chute de FPS » sur la balise : un `arc` par tiret
-    // parcourt toute la boîte du cercle, et la zone de la balise a 160 de rayon — 112 tirets × 100 000 pixels, 2 images
-    // par seconde. Ici, un pas d'un demi-pixel sur la circonférence : quelques milliers de points.)
-    const tour = m.t * 0.35
-    const pasP = 0.5 / rayon
-    let dx = NaN
-    let dy = NaN
-    for (let a = 0; a < Math.PI * 2; a += pasP) {
-      if ((((a - tour) % pas) + pas) % pas > tiret) continue
-      const x = Math.round(sx + Math.cos(a) * rayon)
-      const y = Math.round(sy + Math.sin(a) * rayon)
-      if (x === dx && y === dy) continue
-      ;(dx = x), (dy = y)
-      p.dot(x, y, O[3], 0.85)
+  // (… FIXE, ET DES TIRETS TOUS PAREILS — Keko, 01/12 : « toujours le même ; fixe, pas qui tourne ; pas des pointillés
+  // plus larges ou plus courts les uns que les autres, et le même espace entre eux ; la seule chose qui change, c'est le
+  // nombre de pointillés » : le cercle tracé en pixels, d'un trait sans coin, dans l'ordre ; cinq pixels allumés, quatre
+  // éteints, partout — le rayon ajusté d'un ou deux pixels pour que le tour fasse un nombre entier de motifs ; mis en cache
+  // par rayon)
+  const TIRET = 5
+  const ESPACE = 4
+  const contoursDEvenement = new Map<number, [number, number][]>()
+  /** Les pixels d'un cercle de rayon r, en ordre, d'un trait d'un pixel (les coins en L retirés). */
+  function cercleEnPixels(r: number): [number, number][] {
+    const n = Math.ceil(2 * Math.PI * r * 6)
+    const pts: [number, number][] = []
+    for (let k = 0; k < n; k++) {
+      const a = -Math.PI / 2 + (k / n) * Math.PI * 2
+      const x = Math.round(Math.cos(a) * r)
+      const y = Math.round(Math.sin(a) * r)
+      const d = pts[pts.length - 1]
+      if (d === undefined || d[0] !== x || d[1] !== y) pts.push([x, y])
     }
+    while (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop()
+    const trait: [number, number][] = []
+    for (let i = 0; i < pts.length; i++) {
+      const a = trait[trait.length - 1] ?? pts[pts.length - 1]
+      const b = pts[(i + 1) % pts.length]
+      if (Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1) continue
+      trait.push(pts[i])
+    }
+    return trait
+  }
+  function pixelsDuContour(rayon: number): [number, number][] {
+    const r0 = Math.round(rayon)
+    let l = contoursDEvenement.get(r0)
+    if (l !== undefined) return l
+    const motif = TIRET + ESPACE
+    let trait = cercleEnPixels(r0)
+    for (const d of [1, -1, 2, -2, 3, -3]) {
+      if (trait.length % motif === 0) break
+      trait = cercleEnPixels(r0 + d)
+    }
+    l = trait.filter((_, i) => i % motif < TIRET)
+    contoursDEvenement.set(r0, l)
+    return l
+  }
+  function contourDEvenement(p: Peintre, sx: number, sy: number, rayon: number): void {
+    const c = OR_DES_OBJECTIFS[3]
+    const x0 = Math.round(sx)
+    const y0 = Math.round(sy)
+    for (const [x, y] of pixelsDuContour(rayon)) p.px(x0 + x, y0 + y, c)
   }
   /** Quand chaque portail activé a commencé à se fermer (voir `dessinerUnPortailVectran`), par son rang ; refait à chaque événement. */
   const portailsFermesA = new Map<number, number>()
@@ -17674,47 +17712,93 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /**
    * L'ÉVÉNEMENT QUI ARRIVE, CELUI QUI S'EN VA (Keko, 01/12 : « il n'y a pas d'animation d'apparition de l'événement, ni de
-   * disparition ; les faire disparaître un petit peu comme le portail, avec une animation propre ») : à son début, il se
-   * MATÉRIALISE en `DUREE_DE_TRANSITION` — une colonne de lumière tombe, il s'ouvre d'un trait vertical, blanc, et prend ses
-   * couleurs ; à sa fin, réussi ou raté, il se DÉMATÉRIALISE pareil à rebours, puis se téléporte (la colonne, voir
-   * `eclairerUnEvenement`). Les portails, eux, se ferment chacun à leur manière (`fermetureDuPortail`) : le dernier activé
-   * finit la sienne — l'événement fini, `evenementSortant` les garde dessinés jusqu'à leur téléportation.
+   * disparition ») — d'abord un trait de lumière qui s'ouvrait en blanc, et la fermeture du portail pour tous ; puis
+   * (Keko, 01/12 : « l'apparition, une genre de déformation de l'image en blanc, je ne suis pas fan : quelque chose de
+   * similaire à la manière dont le vaisseau apparaît au début ; la disparition des portails n'est intéressante que pour
+   * les portails, en trouver une propre à chaque type d'événement ») :
+   * - IL ARRIVE COMME LE VAISSEAU : la matérialisation (`keko/materialisation`, ses étincelles en spirale, son point, sa
+   *   ligne, son disque) ; il paraît à `ARRIVE_A`, blanchi, et prend ses couleurs d'une trame jusqu'à `ENTRE_A` ;
+   * - IL S'EN VA À SA MANIÈRE, réussi ou raté (`SORTIES`) : LE DISPOSITIF DE L'EMPIRE est rappelé — une ligne de balayage
+   *   le parcourt de haut en bas et l'efface, les rangées qu'elle touche décalées et blanchies ; LA COUVEUSE se recroqueville
+   *   en tremblant, puis crève (`keko/eclatement-organique`, sa chair et sa bile) ; LA BALISE DES YHG'THARR est aspirée en
+   *   tourbillon dans sa déchirure, puis le vide se referme (`keko/effondrement-neant`, en cyan et violet) ; LES PORTAILS
+   *   se ferment et se téléportent (`fermetureDuPortail`) ; le dernier activé finit la sienne.
    */
-  const DUREE_DE_TRANSITION = 0.9
+  const ENTRE_A = REFROIDI_A + 0.35
+  const SORTIES: Record<'zone' | 'defense' | 'couveuse', number> = { zone: 0.85, defense: 1.1, couveuse: 0.7 }
   let evenementEntreA = -10
   let evenementSortant: { en: EvenementDeLaPartie; t0: number } | null = null
+  type EtatDeTransition = { arrive: boolean; e: number; blanc: number; voile: number; sorte: SorteDEvenement }
+  /**
+   * OÙ EN EST L'ÉVÉNEMENT : 'cache' avant qu'il paraisse, 'fini' une fois parti (et son effet lancé), sinon son état —
+   * `e` de 0 à 1 dans sa sortie (0 tant qu'elle n'a pas commencé : la couveuse attend le dernier œuf), `blanc` à son
+   * arrivée, `voile` ce qui reste de son contour.
+   */
+  function etatDeLEvenement(en: EvenementDeLaPartie, sortant: boolean): EtatDeTransition | 'cache' | 'fini' {
+    if (en.sorte === 'boss') return 'fini'
+    if (sortant && evenementSortant !== null) {
+      if (en.sorte === 'portails') return { arrive: false, e: 0, blanc: 0, voile: 1, sorte: en.sorte }
+      const e = (t - evenementSortant.t0) / SORTIES[en.sorte]
+      if (e >= 1) {
+        // (parti : son effet de fin, là où il était)
+        const x = en.x - camera.x + W / 2
+        const y = en.y - camera.y + centreY()
+        if (en.sorte === 'couveuse') effets.push({ fx: N.createFx(ECLATEMENT_ORGANIQUE as Module, { x, y, size: 0.7, seed: 6, chair: '#561a33', sang: ['#14300c', '#2a5a10', '#3f7a1c', '#8fd63a', '#d8ff8a', '#f4ffd8'] }), x: en.x, y: en.y })
+        else if (en.sorte === 'zone') effets.push({ fx: N.createFx(EFFONDREMENT_NEANT as Module, { x, y, size: 0.6, seed: 11, palette: ['#020004', '#0b0620', '#1f0e45', '#3d1a7a', '#6a2ab0', '#1f8f96', '#3cc8c4', '#c8fff4'] }), x: en.x, y: en.y })
+        evenementSortant = null
+        return 'fini'
+      }
+      return { arrive: false, e: Math.max(0, e), blanc: 0, voile: 1 - Math.max(0, e), sorte: en.sorte }
+    }
+    const k = t - evenementEntreA
+    if (k < ARRIVE_A) return 'cache'
+    const b = k < ENTRE_A ? 1 - (k - ARRIVE_A) / (ENTRE_A - ARRIVE_A) : 0
+    return { arrive: true, e: 0, blanc: b, voile: 1 - b * 0.5, sorte: en.sorte }
+  }
   /** Le tampon où l'on peint un événement avant de le recopier, transformé, dans le monde (voir `transformer`). */
   let tamponDeTransition: { w: number; h: number; color: Uint32Array; light: Uint32Array } | null = null
   const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16)
+  type Echantillon = { x: number; y: number; blanc: number; lumiere: number }
+  const ECHANTILLON: Echantillon = { x: 0, y: 0, blanc: 0, lumiere: 0 }
   /**
-   * PEINT `dessiner` À PART, PUIS LE RECOPIE DANS LE TAMPON DE `p` — étiré de `ex` en largeur et `ey` en hauteur autour de
-   * (cx, cy), au plus proche pixel (le pixel art reste net), et BLANCHI d'une trame ordonnée selon `blanc` (0 à 1 : aucun
-   * pixel blanchi, tous) ; la lumière suit. `rb` : la demi-boîte où il tient.
+   * PEINT `dessiner` À PART, PUIS LE RECOPIE DANS LE TAMPON DE `p`, pixel par pixel sur la boîte de demi-côté `rb` autour
+   * de (cx, cy) : `carte` dit, pour l'écart (dx, dy) d'un pixel d'arrivée, l'écart du pixel source (au plus proche : le
+   * pixel art reste net) — faux, rien ; `blanc` (0 à 1) le blanchit d'une trame ordonnée, `lumiere` y ajoute de la lumière
+   * blanche. La lumière du dessin suit.
    */
-  function transformer(p: Peintre, cx: number, cy: number, rb: number, ex: number, ey: number, blanc: number, dessiner: (q: Peintre) => void): void {
+  function transformer(p: Peintre, cx: number, cy: number, rb: number, carte: (dx: number, dy: number, o: Echantillon) => boolean, dessiner: (q: Peintre) => void): void {
     const f = (p as unknown as { frame: { w: number; h: number; color: Uint32Array; light: Uint32Array } }).frame
     if (tamponDeTransition === null || tamponDeTransition.w !== f.w || tamponDeTransition.h !== f.h) tamponDeTransition = N.createFrame(f.w, f.h)
     const o = N.clearFrame(tamponDeTransition)
     const q = N.painterFor(o)
     q.place(0, 0)
     dessiner(q)
-    if (ex < 0.02 || ey < 0.02) return
     const w = f.w
-    const x0 = Math.max(0, Math.floor(cx - rb * ex))
-    const x1 = Math.min(w - 1, Math.ceil(cx + rb * ex))
-    const y0 = Math.max(0, Math.floor(cy - rb * ey))
-    const y1 = Math.min(f.h - 1, Math.ceil(cy + rb * ey))
-    for (let y = y0; y <= y1; y++) {
-      const sy = Math.floor(cy + (y + 0.5 - cy) / ey)
-      if (sy < 0 || sy >= f.h) continue
+    const ox = Math.round(cx)
+    const oy = Math.round(cy)
+    const x0 = Math.max(0, ox - rb)
+    const x1 = Math.min(w - 1, ox + rb)
+    const y0 = Math.max(0, oy - rb)
+    const y1 = Math.min(f.h - 1, oy + rb)
+    const E = ECHANTILLON
+    for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
-        const sx = Math.floor(cx + (x + 0.5 - cx) / ex)
-        if (sx < 0 || sx >= w) continue
+        E.blanc = 0
+        E.lumiere = 0
+        if (!carte(x - ox, y - oy, E)) continue
+        const sx = ox + Math.round(E.x)
+        const sy = oy + Math.round(E.y)
+        if (sx < 0 || sy < 0 || sx >= w || sy >= f.h) continue
         const i = sy * w + sx
         const di = y * w + x
         const c = o.color[i]
-        if (c !== 0) f.color[di] = blanc > 0 && blanc > BAYER_4[((y & 3) << 2) | (x & 3)] ? N.WHITE : c
-        const l = o.light[i]
+        if (c === 0) continue
+        f.color[di] = E.blanc > 0 && E.blanc > BAYER_4[((y & 3) << 2) | (x & 3)] ? N.WHITE : c
+        let l = o.light[i]
+        if (E.lumiere > 0) {
+          const k = Math.round(255 * Math.min(1, E.lumiere))
+          l = ((255 << 24) | (Math.min(255, ((l >>> 16) & 255) + k) << 16) | (Math.min(255, ((l >>> 8) & 255) + k) << 8) | Math.min(255, (l & 255) + k)) >>> 0
+        }
         if (l !== 0) {
           const d = f.light[di]
           const r = Math.min(255, (d & 255) + (l & 255))
@@ -17723,36 +17807,63 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           f.light[di] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0
         }
       }
+  }
+  /** PEINT UN ÉVÉNEMENT DANS SON ÉTAT (voir `etatDeLEvenement`) : tel quel, blanchi à son arrivée, ou dans sa sortie. */
+  function peindreEnTransition(p: Peintre, cx: number, cy: number, rb: number, et: EtatDeTransition | 'cache', dessiner: (q: Peintre) => void): void {
+    if (et === 'cache') return
+    if (et.arrive) {
+      if (et.blanc <= 0) dessiner(p)
+      else transformer(p, cx, cy, rb, (dx, dy, o) => ((o.x = dx), (o.y = dy), (o.blanc = et.blanc), true), dessiner)
+      return
     }
-  }
-  /**
-   * OÙ EN EST LA TRANSITION d'un événement : `u` de 0 (absent) à 1 (là), ou null quand il est là sans transition. En
-   * entrée, il s'ouvre ; en sortie, il se referme (u descend).
-   */
-  function transitionDeLEvenement(sortant: boolean): number | null {
-    if (sortant && evenementSortant !== null) return Math.max(0, 1 - (t - evenementSortant.t0) / DUREE_DE_TRANSITION)
-    const u = (t - evenementEntreA) / DUREE_DE_TRANSITION
-    return u < 1 ? Math.max(0, u) : null
-  }
-  /**
-   * PEINT UN ÉVÉNEMENT DANS SA TRANSITION (`u`, voir `transitionDeLEvenement`) : un trait de lumière vertical qui s'ouvre en
-   * largeur et retombe de sa hauteur, blanc puis à ses couleurs ; sa lueur au cœur. À 1, il est peint tel quel.
-   */
-  function peindreEnTransition(p: Peintre, cx: number, cy: number, rb: number, u: number | null, dessiner: (q: Peintre) => void): void {
-    if (u === null || u >= 1) {
+    const e = et.e
+    if (e <= 0) {
       dessiner(p)
       return
     }
-    const e = u * u * (3 - 2 * u)
-    const ex = Math.max(0.03, e)
-    const ey = 1 + 0.7 * (1 - e)
-    const blanc = Math.min(1, (1 - u) * 1.6)
-    transformer(p, cx, cy, rb, ex, ey, blanc, dessiner)
-    p.glow(cx, cy, rb * 0.7, N.WHITE, 0.5 * (1 - e))
-    p.glow(cx, cy, rb * 0.4, OR_DES_OBJECTIFS[4], 0.5 * (1 - e))
+    if (et.sorte === 'defense') {
+      // (LE RAPPEL DE L'EMPIRE : une ligne de balayage descend ; au-dessus, plus rien ; sur elle, une rangée blanche et
+      // lumineuse ; juste dessous, les rangées décalées de côté et blanchies d'une trame, de moins en moins)
+      const ys = -rb + 2 * rb * e
+      const phase = Math.floor(t * 30)
+      transformer(p, cx, cy, rb, (dx, dy, o) => {
+        if (dy < ys - 1) return false
+        const sous = dy - ys
+        o.x = sous < 8 ? dx + ((((dy * 7 + phase * 13) % 5) + 5) % 5 - 2) * (1 - sous / 8) : dx
+        o.y = dy
+        if (sous < 1.5) {
+          o.blanc = 1
+          o.lumiere = 0.6
+        } else if (sous < 8) o.blanc = 0.8 * (1 - sous / 8)
+        return true
+      }, dessiner)
+      return
+    }
+    if (et.sorte === 'couveuse') {
+      // (ELLE SE RECROQUEVILLE : elle rapetisse en tremblant de plus en plus — un frisson de gelée —, puis crève)
+      const s_ = 1 - 0.55 * Math.pow(e, 1.4)
+      const tremble = 0.16 * e * Math.sin(t * 34)
+      const ex = s_ * (1 + tremble)
+      const ey = s_ * (1 - tremble)
+      transformer(p, cx, cy, rb, (dx, dy, o) => ((o.x = dx / ex), (o.y = dy / ey), true), dessiner)
+      return
+    }
+    // (LA BALISE : ASPIRÉE EN TOURBILLON — tout se resserre sur la déchirure en tournant, plus vite près du cœur)
+    const serre = 1 - 0.92 * e * e
+    transformer(p, cx, cy, rb, (dx, dy, o) => {
+      const r = Math.hypot(dx, dy)
+      const a = Math.atan2(dy, dx) - 7 * e * e * (1.4 - Math.min(1, r / rb))
+      const rs = r / serre
+      if (rs > rb) return false
+      o.x = Math.cos(a) * rs
+      o.y = Math.sin(a) * rs
+      o.blanc = e > 0.7 ? (e - 0.7) / 0.3 : 0
+      return true
+    }, dessiner)
   }
-  /** Le peintre estompé d'une trame (le contour et les œufs d'un événement qui arrive ou s'en va), puis rendu entier. */
+  /** Le peintre estompé d'une trame (le contour d'un événement qui arrive ou s'en va), puis rendu entier. */
   function estomper(p: Peintre, k: number, dessiner: () => void): void {
+    if (k <= 0) return
     const q = p as unknown as { fade: number }
     const avant = q.fade
     q.fade = Math.max(0, Math.min(1, k))
@@ -17794,7 +17905,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const C = CHAIR_DE_LA_COUVEUSE
     const B = BILE_DE_LA_COUVEUSE
     const OS = OS_DE_LA_COUVEUSE
-    const souffle = 1 + 0.05 * Math.sin(m.t * 2.2)
+    // (… ELLE AVALE UN ŒUF — Keko, 01/12, voir `dessinerLesOeufsAvales` : la gueule béante d'un coup, puis qui se referme plus
+    // serrée qu'avant et revient ; le corps qui enfle en une vague juste après ; la bile qui luit)
+    const kg = t - couveuseGorgeeA
+    const gueule = kg < 0 || kg > 0.8 ? 0 : kg < 0.1 ? 5 * (kg / 0.1) : 5 - 8 * Math.sin(Math.min(1, (kg - 0.1) / 0.5) * Math.PI) * (1 - (kg - 0.1) / 0.7)
+    const vague = kg < 0.08 || kg > 0.8 ? 0 : Math.sin(((kg - 0.08) / 0.72) * Math.PI)
+    const souffle = 1 + 0.05 * Math.sin(m.t * 2.2) + 0.12 * vague
     const bat = 0.5 + 0.5 * Math.sin(m.t * 2.2)
     // (les vrilles, sous elle : huit, qui ondulent, plus épaisses à leur racine)
     for (let k = 0; k < 8; k++) {
@@ -17874,7 +17990,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // (LA GUEULE : ses lèvres de chair plissée, une couronne de dents d'os tournées vers l'orifice, la bile qui luit au fond —
     // plus ouverte à chaque œuf rendu)
-    const og = 5 + 5 * part + 1.2 * Math.sin(m.t * 2.2)
+    const og = Math.max(2, 5 + 5 * part + 1.2 * Math.sin(m.t * 2.2) + gueule)
     p.circle(sx, sy, og + 4.5, C[1])
     for (let k = 0; k < 14; k++) {
       const a = (k / 14) * Math.PI * 2
@@ -17897,7 +18013,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.line(bx - uy * w * 0.6, by + ux * w * 0.6, bx - ux * L, by - uy * L, OS[3])
       p.px(Math.round(bx - ux * L), Math.round(by - uy * L), OS[4])
     }
-    p.glow(sx, sy, 18 + 8 * part, B[2], 0.35 + 0.2 * Math.sin(m.t * 2.2))
+    p.glow(sx, sy, 18 + 8 * part + 10 * vague, B[2], 0.35 + 0.2 * Math.sin(m.t * 2.2) + 0.5 * vague)
   }
   /**
    * UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : une coque de chair veinée de bile, qui palpite ; lié, il luit.
@@ -17962,22 +18078,44 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       ;(px_ = x), (py_ = y)
     }
   }
-  /** Les œufs avalés par la couveuse : ils filent vers sa gueule en rapetissant (voir `oeufAbsorbe`). */
-  const oeufsAvales: { x0: number; y0: number; x1: number; y1: number; t0: number }[] = []
+  /**
+   * LES ŒUFS AVALÉS PAR LA COUVEUSE (voir `oeufAbsorbe`) — d'abord ils filaient vers sa gueule en rapetissant ; puis (Keko,
+   * 01/12 : « une petite animation de l'œuf qui tombe dans la couveuse, vraiment, et la couveuse qui réagit ») : il est
+   * lancé en cloche au-dessus de la gueule, puis TOMBE DEDANS — il rapetisse en s'enfonçant, s'assombrit d'une trame ; à
+   * sa chute, la couveuse l'avale (`couveuseGorgeeA` : la gueule s'ouvre en grand puis se referme, le corps enfle en une
+   * vague, la bile gicle) et la ponte sonne.
+   */
+  const CHUTE_DE_L_OEUF = 0.65
+  let couveuseGorgeeA = -10
+  const oeufsAvales: { x0: number; y0: number; x1: number; y1: number; t0: number; taille: number; id: number; tombe: boolean }[] = []
   function dessinerLesOeufsAvales(p: Peintre): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     for (let i = oeufsAvales.length - 1; i >= 0; i--) {
       const o = oeufsAvales[i]
-      const u = (t - o.t0) / 0.45
+      const u = (t - o.t0) / CHUTE_DE_L_OEUF
       if (u >= 1) {
+        if (!o.tombe) {
+          o.tombe = true
+          couveuseGorgeeA = t
+          jouer('ponte', { dx: o.x1 - v.x, dy: o.y1 - v.y })
+          for (let k = 0; k < 14; k++) {
+            const a = -Math.PI / 2 + R.range(-1.3, 1.3)
+            const vit = R.range(25, 60)
+            etincelles.ajouter('etincelle', o.x1, o.y1, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.25, 0.5), [BILE_DE_LA_COUVEUSE[2], BILE_DE_LA_COUVEUSE[3], BILE_DE_LA_COUVEUSE[1]][k % 3], 1, 1)
+          }
+        }
         oeufsAvales.splice(i, 1)
         continue
       }
-      const e = u * u
+      // (la cloche : il monte vers le haut de l'écran puis retombe sur la gueule — plus haut s'il vient de loin)
+      const e = u * u * (3 - 2 * u)
+      const haut = (10 + 0.15 * Math.hypot(o.x1 - o.x0, o.y1 - o.y0)) * Math.sin(Math.PI * Math.min(1, u * 1.15))
       const x = o.x0 + (o.x1 - o.x0) * e
-      const y = o.y0 + (o.y1 - o.y0) * e
-      p.circle(x, y, 4 * (1 - u) + 1, CHAIR_DE_LA_COUVEUSE[3])
-      p.glow(x, y, 6, BILE_DE_LA_COUVEUSE[2], 0.5 * (1 - u))
+      const y = o.y0 + (o.y1 - o.y0) * e - haut
+      // (il s'enfonce : de sa taille à presque rien sur le dernier tiers, et s'assombrit)
+      const dedans = Math.max(0, (u - 0.6) / 0.4)
+      const taille = Math.max(1.2, o.taille * (1 - 0.8 * dedans * dedans))
+      estomper(p, 1 - 0.7 * dedans, () => dessinerUnOeufXenoide(p, x, y, taille, o.id, false))
     }
     p.place(0, 0)
   }
@@ -22888,9 +23026,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           portailsFermesA.clear()
           portailsTeleportes.clear()
           evenementSortant = null
-          // (… ET SE MATÉRIALISE : la colonne de lumière, puis il s'ouvre — voir `peindreEnTransition`)
+          // (… ET SE MATÉRIALISE COMME LE VAISSEAU — Keko, 01/12, voir `etatDeLEvenement`)
           if (ev.sorte !== 'boss') evenementEntreA = t
-          if (ev.sorte !== 'boss' && m.progression?.enCours != null) for (const l of lieuxDeLEvenement(m.progression.enCours)) eclairerUnEvenement(l.x, l.y, 30, true)
+          if (ev.sorte !== 'boss' && m.progression?.enCours != null)
+            for (const l of lieuxDeLEvenement(m.progression.enCours)) effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: l.x - camera.x + W / 2, y: l.y - camera.y + centreY(), rayon: 14, seed: 4 }), x: l.x, y: l.y })
           annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Nourrissez la balise' : ev.sorte === 'defense' ? 'Défendez le dispositif' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Ramenez les œufs' : 'Abattez-le', false, true)
           jouer('designe')
           break
@@ -22907,7 +23046,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // petit panneau ait dit succès, on attend un petit moment pour que le joueur comprenne que c'est réussi, et ensuite
           // on lui donne la carte » : 2,4 s plus tard, voir `menerLaFinDuLeviathan`)
           // (… IL SE DÉMATÉRIALISE, PUIS SE TÉLÉPORTE — voir `evenementSortant`)
-          if (dernierEvenementVu !== null) evenementSortant = { en: dernierEvenementVu, t0: t }
+          // (la couveuse attend que le dernier œuf soit tombé dedans — voir `CHUTE_DE_L_OEUF`)
+          if (dernierEvenementVu !== null) evenementSortant = { en: dernierEvenementVu, t0: t + (dernierEvenementVu.sorte === 'couveuse' ? CHUTE_DE_L_OEUF + 0.35 : 0) }
           dernierEvenementVu = null
           carteDeLEvenementA = t + 2.4
           break
@@ -22925,15 +23065,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'portailActive':
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 30, c: [N.WHITE, CRISTAL_VECTRAN[3], CRISTAL_VECTRAN[2], CRISTAL_VECTRAN[1], OR_VECTRAN[2]] })
-          jouer('extrait', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (LE SON DE LA VALIDATION, UNE SEULE FOIS, À LA FIN — Keko, 01/12 : « on ne le joue pas à chaque œuf ou à chaque
+          // portail ; on le joue quand l'événement est fini, quand on affiche le panneau validé » : voir `evenementReussi`)
           break
         case 'oeufLie':
           jouer('ponte', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         case 'oeufAbsorbe':
-          oeufsAvales.push({ x0: ev.x, y0: ev.y, x1: ev.vers.x, y1: ev.vers.y, t0: t })
-          jouer('ponte', { dx: ev.x - v.x, dy: ev.y - v.y })
-          jouer('extrait', { dx: ev.x - v.x, dy: ev.y - v.y }, 0.35)
+          // (… IL TOMBE DANS LA COUVEUSE, ET ELLE L'AVALE — Keko, 01/12, voir `dessinerLesOeufsAvales` ; le son de la ponte à
+          // sa chute, et plus celui de la validation, qui attend la fin de l'événement)
+          oeufsAvales.push({ x0: ev.x, y0: ev.y, x1: ev.vers.x, y1: ev.vers.y, t0: t, taille: ev.taille, id: ev.id, tombe: false })
           break
         case 'relaisMordu':
           if (R.next() < 0.5) flashs.push({ x: ev.x, y: ev.y, t0: t, r: 6 })
@@ -24295,7 +24436,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       enJeuVu = enJeu
       if (!enJeu) quitterLeVol()
     }
-    const dt = figee ? 0 : dtReel
+    // (`&lent=N` : tout le jeu N fois plus lent — pour regarder une animation brève, ou la filmer image par image)
+    const dt = figee ? 0 : dtReel / RALENTI_DU_JEU
     t += dt
     // (le tampon se couche ou se relève quand on décolle ou qu'on rentre, téléphone couché)
     // LE CHAMP DE VISION glisse vers ce que les boutons « + » et « − » ont demandé (un quart par tape, en un sixième de

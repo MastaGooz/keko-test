@@ -11420,3 +11420,28 @@ plus tard (01/12).** Keko :
   dans un tampon à part puis recopié étiré au plus proche pixel et blanchi d'une trame (`transformer`,
   `peindreEnTransition`) ; son contour s'estompe d'une trame ; les portails s'ouvrent par leur fermeture à rebours.
 - `&pres` : les événements naissent tout près du vaisseau, pour regarder leur arrivée et leur départ.
+
+### Les événements, suite : un seul son, un contour fixe, l'arrivée du vaisseau, un départ par sorte (01/12)
+
+- **Le son de la validation ne se joue qu'une fois**, à la fin de l'événement, avec le panneau « Réussi » (Keko : « on ne
+  le joue pas à chaque œuf ou à chaque portail ») : retiré du portail activé, de sa téléportation, de l'œuf avalé.
+- **Le contour est fixe et ses tirets tous pareils** (Keko : « pas qui tourne ; pas des pointillés plus larges ou plus
+  courts ; le même espace ; seul change le nombre ») : le cercle est tracé en pixels, dans l'ordre, d'un trait sans coin ;
+  cinq pixels allumés, quatre éteints ; le rayon est ajusté d'un ou deux pixels pour que le tour fasse un nombre entier de
+  motifs (`pixelsDuContour`, en cache par rayon).
+- **Plus de pointillés d'avancée ni d'anneau de vie** : l'avancée s'écrit là où se met la barre d'un boss
+  (`dessinerLAvanceeDeLEvenement`) — « BALISE RESTE 40% », « DISPOSITIF 80% », « PORTAILS 1/3 », « OEUFS 2/5 » ; le nom
+  pâle, le chiffre blanc ; un grand en vue, sa barre a la place.
+- **L'arrivée est celle du vaisseau** (Keko : « la déformation en blanc, je ne suis pas fan ») : la matérialisation, puis
+  l'événement blanchi qui prend ses couleurs d'une trame.
+- **Un départ par sorte** (Keko : « la fermeture des portails n'est intéressante que pour les portails ») : le dispositif
+  est rappelé par une ligne de balayage qui l'efface de haut en bas ; la couveuse se recroqueville en tremblant puis
+  crève (`keko/eclatement-organique`) ; la balise est aspirée en tourbillon dans sa déchirure, puis le vide se referme
+  (`keko/effondrement-neant`, en cyan et violet) ; les portails gardent leur fermeture.
+- **L'œuf tombe dans la couveuse** : lancé en cloche, il retombe dans la gueule en rapetissant ; elle l'avale — la gueule
+  béante puis serrée, le corps qui enfle en une vague, la bile qui gicle — et la ponte sonne à sa chute. La couveuse
+  attend que le dernier soit tombé pour partir.
+- **Un pointeur par portail** pas encore activé. Les portails naissaient déjà tous ensemble, à 200–480 du vaisseau ; un
+  seul pointeur, vers le plus proche, le cachait.
+- `&pres` les fait aussi durer 12 s, pour voir leur départ sans attendre.
+- `&lent=N` : tout le jeu N fois plus lent, pour regarder (ou filmer en captures) une animation brève.

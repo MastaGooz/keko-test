@@ -2527,7 +2527,7 @@ export type Evenement =
   | { type: 'portailActive'; x: number; y: number }
   /** UN ŒUF XÉNOÏDE se lie à un vaisseau ; est rendu à la couveuse ; tombe d'un vaisseau abattu (voir `invasion.progression.couveuse`). */
   | { type: 'oeufLie'; x: number; y: number }
-  | { type: 'oeufAbsorbe'; x: number; y: number; vers: { x: number; y: number } }
+  | { type: 'oeufAbsorbe'; x: number; y: number; vers: { x: number; y: number }; taille: number; id: number }
   /** Un assaillant mord le relais de la défense. */
   | { type: 'relaisMordu'; x: number; y: number }
   /** Le rayon d'un rayonneur part, dans sa bande (voir `invasion.rayonneur`). */
@@ -4787,7 +4787,7 @@ function menerLesOeufsXenoides(c: ConfigVaisseau, m: Monde, en: Extract<Evenemen
       o.absorbe = true
       o.lie = undefined
       en.absorbes += 1
-      ev.push({ type: 'oeufAbsorbe', x: o.x, y: o.y, vers: { x: en.x, y: en.y } })
+      ev.push({ type: 'oeufAbsorbe', x: o.x, y: o.y, vers: { x: en.x, y: en.y }, taille: o.taille, id: o.id })
     }
   }
 }
