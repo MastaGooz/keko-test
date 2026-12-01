@@ -11337,3 +11337,12 @@ la queue du missile ; leur rayon d'explosion (`missiles.rayon`, 11) est une clé
 **La Surcharge, moins une étoile (01/12).** Keko : « pas mal, mais ça fait un peu trop une étoile » : les huit rais
 retirés ; à leur place, une coque d'énergie qui se brise — onze éclats d'arc, chacun sa longueur et son rayon, qui
 s'ouvrent avec l'anneau et se défont — et neuf lueurs d'énergie, inégales, entre le cœur et le bord.
+
+**La Surcharge, une vraie décharge d'énergie (01/12).** Keko : « ça fait un peu un truc magique ; plutôt une décharge
+énergétique avec un vrai côté impactant, un son qui fasse vraiment penser à une libération d'énergie » : plus d'éclats
+d'arc, de lueurs ni d'étincelles en croix. Elle se concentre un instant, puis lâche tout : un flash, un noyau de plasma
+(blanc, jaune, orangé) qui brûle et se contracte, une onde de choc épaisse au bord en un cinquième de seconde suivie
+d'une traîne tramée, le voile qui flambe et retombe, des traits d'énergie qui filent jusqu'au bord, une forte secousse
+(0,5) ; son son, `decharge` — une charge qui siffle en montant, un claquement électrique, un coup grave saturé de 95 à
+35 Hz, un souffle qui s'effondre, un bourdon de 60 Hz qui ronfle. L'Éclatement prend le même dessin, à sa taille, avec
+l'impulsion et un petit boum.

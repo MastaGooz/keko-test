@@ -14612,13 +14612,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const laserDeLaBalise = (): number[] => (CONF.armes.some((a) => a.lien !== undefined && a.gel !== undefined) ? LASER_GIVRE : LASER_JAUNE)
   /**
    * LES EXPLOSIONS D'ÉNERGIE DE LA BALISE (sa Surcharge, son Éclatement — Keko, 01/12 : « pas une explosion qui rappelle du
-   * feu ; une explosion énergétique, un peu comme quand elle est posée, mais d'un autre graphisme ») : la Décharge s'ouvre en
-   * anneaux et en arcs ; celle-ci SE CONCENTRE puis ÉCLATE EN ÉTOILE — un point blanc où un anneau se resserre, puis huit
-   * rais de lumière qui jaillissent jusqu'au bord de la zone et s'amincissent, un anneau épais qui court au bord, un voile
-   * jaune sur la zone, des étincelles en croix posées sur le bord. Aux couleurs de la balise.
+   * feu ; une explosion énergétique » ; d'abord une étoile, puis une coque qui se brise : « ça fait un peu un truc magique ;
+   * plutôt une décharge énergétique avec un vrai côté impactant ») : UNE DÉCHARGE DE PLASMA — elle se concentre un instant
+   * (un anneau qui se resserre sur un cœur blanc), puis LIBÈRE TOUT D'UN COUP : un flash blanc, un NOYAU DE PLASMA (disques
+   * blanc, jaune, orangé) qui brûle puis se contracte et s'éteint ; UNE ONDE DE CHOC épaisse qui court jusqu'au bord en un
+   * cinquième de seconde, suivie d'une TRAÎNE TRAMÉE qui pâlit ; le voile de la zone qui flambe puis retombe. Ses traits
+   * d'énergie et sa secousse sont semés à l'événement. Aux couleurs de la balise.
    */
   let explosionsDEnergie: { x: number; y: number; t0: number; r: number; g: number }[] = []
-  const DUREE_DE_L_ENERGIE = 0.55
+  const DUREE_DE_L_ENERGIE = 0.5
   function dessinerLesExplosionsDEnergie(p: Peintre): void {
     explosionsDEnergie = explosionsDEnergie.filter((x) => t - x.t0 < DUREE_DE_L_ENERGIE)
     const C = laserDeLaBalise()
@@ -14626,47 +14628,40 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const age = t - x.t0
       const ox = x.x - camera.x + W / 2
       const oy = x.y - camera.y + centreY()
-      const charge = 0.07
+      const charge = 0.06
       if (age < charge) {
-        // (elle se concentre : un anneau qui se resserre sur un cœur blanc)
         const q = age / charge
-        p.ring(ox, oy, x.r * 0.35 * (1 - q) + 1, 1, C[4], 0.9)
-        p.glow(ox, oy, 4 + 4 * q, N.WHITE, 0.8)
+        p.ring(ox, oy, x.r * 0.3 * (1 - q) + 1, 2, C[4], 0.95)
+        p.glow(ox, oy, 4 + 6 * q, N.WHITE, 0.9)
         continue
       }
       const u = (age - charge) / (DUREE_DE_L_ENERGIE - charge)
       const k = 1 - u
-      const ouvre = 1 - (1 - Math.min(1, u / 0.35)) ** 3
-      // (le voile sur la zone)
-      p.disc(ox, oy, x.r, C[2], (d: number) => (d <= ouvre ? 0.16 * k : 0))
-      // (… PLUS D'ÉTOILE — Keko, 01/12 : « ça fait un peu trop une étoile » : les huit rais retirés ; UNE COQUE D'ÉNERGIE QUI SE
-      // BRISE — des éclats d'arc, chacun sa longueur et son rayon, qui s'ouvrent avec l'anneau et se défont ; et des lueurs
-      // d'énergie qui filent du cœur vers le bord, inégales)
-      for (let i = 0; i < 11; i++) {
-        const h1 = (Math.sin(x.g * 9.7 + i * 12.3) * 4375.85) % 1
-        const h2 = (Math.sin(x.g * 3.1 + i * 7.9) * 9173.13) % 1
-        const a0 = x.g + (i / 11) * Math.PI * 2 + Math.abs(h1) * 0.3
-        const L = (0.18 + 0.3 * Math.abs(h2)) * (1 - 0.5 * u)
-        const rr = x.r * ouvre * (0.82 + 0.16 * Math.abs(h1))
-        p.arc(ox, oy, rr, u < 0.3 ? 2 : 1, a0, a0 + L, u < 0.2 ? N.WHITE : C[4], Math.min(1, 1.2 * k))
+      // (l'onde : au bord en un cinquième de seconde, d'un coup)
+      const onde = 1 - (1 - Math.min(1, (age - charge) / 0.2)) ** 3
+      const ro = x.r * onde
+      // (le voile de la zone : il flambe au passage de l'onde, puis retombe)
+      p.disc(ox, oy, x.r, C[2], (d: number) => (d <= onde ? 0.26 * k * k : 0))
+      // (la traîne tramée derrière l'onde : un damier, sur un quart du rayon, qui pâlit)
+      p.disc(ox, oy, ro, C[3], (d: number, ang: number) => {
+        if (d < 0.72) return 0
+        const ix = Math.floor(ox + Math.cos(ang) * d * ro + 1e-6)
+        const iy = Math.floor(oy + Math.sin(ang) * d * ro + 1e-6)
+        return (ix + iy) % 2 === 0 ? 0.55 * k : 0
+      })
+      // (l'onde de choc : épaisse, blanche à sa naissance, puis jaune)
+      p.ring(ox, oy, ro, u < 0.25 ? 4 : u < 0.5 ? 3 : 2, u < 0.18 ? N.WHITE : C[4], Math.min(1, 1.4 * k))
+      p.ring(ox, oy, Math.max(1, ro - 3), 1, C[2], 0.8 * k)
+      // (le noyau de plasma : il brûle, puis se contracte et s'éteint)
+      const noyau = x.r * 0.42 * (u < 0.15 ? 1 : Math.max(0, 1 - (u - 0.15) / 0.5))
+      if (noyau > 0.6) {
+        p.glow(ox, oy, noyau * 1.8, C[3], 0.6 * k)
+        p.circle(ox, oy, noyau, C[2], 0.9 * k)
+        p.circle(ox, oy, noyau * 0.7, C[4], k)
+        p.circle(ox, oy, noyau * 0.4, N.WHITE, k)
       }
-      for (let i = 0; i < 9; i++) {
-        const h = Math.abs((Math.sin(x.g * 5.3 + i * 4.1) * 7351.7) % 1)
-        const a = x.g * 2 + (i / 9) * Math.PI * 2 + h
-        const d = x.r * ouvre * (0.35 + 0.55 * h)
-        p.glow(ox + Math.cos(a) * d, oy + Math.sin(a) * d, 3, C[3], 0.7 * k)
-        p.dot(ox + Math.cos(a) * d, oy + Math.sin(a) * d, u < 0.5 ? N.WHITE : C[4], k)
-      }
-      // (l'anneau qui court au bord, et un second, plus fin, derrière lui)
-      p.ring(ox, oy, x.r * ouvre, u < 0.3 ? 3 : 2, u < 0.2 ? N.WHITE : C[3], Math.min(1, 1.3 * k))
-      if (u > 0.1) p.ring(ox, oy, x.r * ouvre * 0.7, 1, C[2], 0.7 * k)
-      // (les étincelles en croix sur le bord)
-      for (let i = 0; i < 6; i++) {
-        const a = x.g * 1.7 + (i * Math.PI) / 3 + 0.4
-        if ((Math.floor(age * 18) + i) % 3 === 0) N.sparkle(p, ox + Math.cos(a) * x.r * ouvre * 0.9, oy + Math.sin(a) * x.r * ouvre * 0.9, 1.8, C[4], C[3], k)
-      }
-      p.glow(ox, oy, x.r * 0.5, C[3], 0.5 * k)
-      if (u < 0.15) p.glow(ox, oy, x.r * 0.35, N.WHITE, 0.9 * (1 - u / 0.15))
+      // (le flash)
+      if (u < 0.12) p.glow(ox, oy, x.r * 0.8, N.WHITE, 0.9 * (1 - u / 0.12))
     }
   }
   /**
@@ -22054,16 +22049,27 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LA SURCHARGE ET L'ÉCLATEMENT DE LA BALISE, HORS CRYOGÉNIQUE — Keko, 01/12 : une explosion d'énergie, pas de feu —
           // voir `dessinerLesExplosionsDEnergie` ; le zap de l'impulsion, un boum, des étincelles jaunes jusqu'au bord)
           if (ev.arme === 'lien') {
-            jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
-            jouer('explosionMini', { dx: ev.x - v.x, dy: ev.y - v.y })
+            // (… UNE VRAIE LIBÉRATION D'ÉNERGIE — Keko, 01/12 : « un son qui fasse vraiment penser à une libération
+            // d'énergie » : `decharge` (synthe.ts) pour la Surcharge, l'impulsion pour les petits éclats)
+            const grande = ev.rayon > 30
+            jouer(grande ? 'decharge' : 'impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
+            if (!grande) jouer('explosionMini', { dx: ev.x - v.x, dy: ev.y - v.y })
             explosionsDEnergie.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, g: R.range(0, Math.PI * 2) })
-            for (let i = 0; i < 14; i++) {
+            flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.4, c: [N.WHITE, N.WHITE, laserDeLaBalise()[4], laserDeLaBalise()[3], laserDeLaBalise()[2]] })
+            // (des traits d'énergie qui filent jusqu'au bord, vifs et brefs ; d'autres, plus lents, qui retombent)
+            for (let i = 0; i < (grande ? 26 : 12); i++) {
               const a = R.range(0, Math.PI * 2)
-              const vie = R.range(0.15, 0.35)
-              const vit = (ev.rayon * R.range(0.5, 0.95)) / vie
-              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, [N.WHITE, laserDeLaBalise()[3], laserDeLaBalise()[4]][Math.floor(R.next() * 3)], 1, 2)
+              const vie = R.range(0.12, 0.26)
+              const vit = (ev.rayon * R.range(0.7, 1)) / vie
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, [N.WHITE, laserDeLaBalise()[4], laserDeLaBalise()[3]][Math.floor(R.next() * 3)], 1, 3)
             }
-            secousse = Math.max(secousse, ev.rayon > 30 ? 0.3 : 0.12)
+            for (let i = 0; i < (grande ? 10 : 4); i++) {
+              const a = R.range(0, Math.PI * 2)
+              const vie = R.range(0.3, 0.55)
+              const vit = (ev.rayon * R.range(0.3, 0.6)) / vie
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, laserDeLaBalise()[2], 1, 1.5)
+            }
+            secousse = Math.max(secousse, grande ? 0.5 : 0.12)
             break
           }
           // UN MINI-MISSILE EXPLOSE (Keko, 15/11) : un éclair, un anneau qui s'ouvre jusqu'à son rayon, une boule de

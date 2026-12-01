@@ -1939,6 +1939,22 @@ const RECETTES = {
    * ondule (180 → 70 Hz, harmoniques impaires, deux voix qui battent) ; et UN SOUFFLE GRAVE qui s'ouvre de 220 à 650 Hz
    * puis retombe — l'onde qui part ; aucune note aiguë
    */
+  /**
+   * LA DÉCHARGE DE LA SURCHARGE (la balise laser — Keko, 01/12 : « un son qui fasse vraiment penser à une libération
+   * d'énergie ») : une charge qui monte en un éclair (un sifflement de 300 à 1 800 Hz), puis TOUT LÂCHE — un claquement
+   * électrique sec, un coup grave saturé qui tombe de 95 à 35 Hz, un souffle large qui s'effondre, et un bourdon d'énergie
+   * de 60 Hz qui ronfle et s'éteint
+   */
+  decharge: {
+    duree: 1.1, niveau: 0.32, salle: [0.45, 0.18], variantes: 3,
+    faire: (m, h) => {
+      note(m, 0, 0.3, 0, { f: 300, glisse: { vers: 1800, en: 0.06 }, a: 0.01, d: 0.06, partiels: [[1, 1, 1], [2, 0.4, 1]] })
+      souffle(m, h, 0.06, 0.7, 0, { f: 5200, glisse: { vers: 2000, en: 0.03 }, q: 1.2, bande: true, a: 0.0005, d: 0.05 })
+      note(m, 0.06, 1, 0, { f: 95 * (0.95 + 0.1 * h.next()), glisse: { vers: 35, en: 0.3 }, a: 0.002, d: 0.5, partiels: CORPS, sature: 2.4 })
+      souffle(m, h, 0.06, 0.9, 0, { f: 1200, glisse: { vers: 140, en: 0.35 }, q: 0.9, a: 0.002, d: 0.6, large: true })
+      note(m, 0.08, 0.45, 0, { f: 60, a: 0.02, d: 0.7, battement: 7, partiels: [[1, 1, 1], [3, 0.5, 1], [5, 0.3, 1], [7, 0.15, 1]], sature: 1.5 })
+    },
+  },
   impulsion: {
     duree: 0.6, niveau: 0.3, salle: [0.4, 0.15], variantes: 4,
     faire: (m, h) => {
