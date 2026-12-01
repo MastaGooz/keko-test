@@ -12617,12 +12617,39 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const [gx, gy] = ecran(v.x, v.y)
       // (… À SON RAYON, grandi par les cartes de zone — Keko, 01/12 ; voir `ConfigVaisseau.auraGlaciale`)
       const rg = ELEMENTAIRES.auraGlaciale.rayon * CONF.auraGlaciale
-      p.ring(gx, gy, rg, 1, BLEU_DU_GIVRE, 0.22 + 0.08 * Math.sin(t * 2))
-      p.glow(gx, gy, rg, BLEU_DU_GIVRE, 0.06)
-      for (let k = 0; k < 10; k++) {
-        const a = t * 0.35 + (k * Math.PI * 2) / 10
-        const rr = rg * (0.55 + 0.4 * ((k * 0.37) % 1))
-        p.dot(gx + Math.cos(a) * rr, gy + Math.sin(a) * rr, k % 3 === 0 ? N.WHITE : BLEU_DU_GIVRE, 0.6)
+      // (… UNE VRAIE TEXTURE — Keko, 01/12 : « la texture de l'aura est quasiment inexistante, on peut trouver quelque chose de
+      // plus sympa » : UN VOILE DE GIVRE translucide, plus dense vers le bord, parcouru de RAFALES qui tournent en spirale ;
+      // UN BORD DE CRISTAUX — de petites aiguilles de glace tournées vers le dedans, qui tournent lentement et scintillent ;
+      // des traits de VENT GLACÉ qui filent en arc ; des FLOCONS qui spiralent du bord vers le vaisseau et s'éteignent)
+      const respire = 0.5 + 0.5 * Math.sin(t * 1.6)
+      p.disc(
+        gx,
+        gy,
+        rg,
+        (d: number, ang: number) => (Math.sin(ang * 5 + Math.sin(d * 6 - t * 0.7) * 1.4 - t * 0.8 + d * 9) > 0.55 && d > 0.3 ? GLACE[5] : GLACE[3]),
+        (d: number, ang: number) => {
+          const raf = 0.5 + 0.5 * Math.sin(ang * 5 + Math.sin(d * 6 - t * 0.7) * 1.4 - t * 0.8 + d * 9)
+          return (0.025 + 0.11 * Math.pow(d, 2.4) + 0.08 * raf * raf * d) * (0.85 + 0.15 * respire)
+        },
+      )
+      p.ring(gx, gy, rg, 1, GLACE[5], 0.28 + 0.1 * respire)
+      for (let k = 0; k < 28; k++) {
+        const a = t * 0.12 + (k * Math.PI * 2) / 28
+        const L = 2 + 3 * (0.5 + 0.5 * Math.sin(k * 2.7))
+        const sc = 0.5 + 0.5 * Math.sin(t * 3 + k * 1.9)
+        const x0 = gx + Math.cos(a) * rg
+        const y0 = gy + Math.sin(a) * rg
+        p.line(x0, y0, gx + Math.cos(a) * (rg - L), gy + Math.sin(a) * (rg - L), sc > 0.8 ? N.WHITE : GLACE[6], 0.45 + 0.35 * sc)
+      }
+      for (let k = 0; k < 3; k++) {
+        const a0 = t * (0.5 + 0.15 * k) + k * 2.1
+        p.arc(gx, gy, rg * (0.62 + 0.12 * k), 1, a0, a0 + 0.55, GLACE[6], 0.22)
+      }
+      for (let k = 0; k < 14; k++) {
+        const q = (t * 0.22 + k / 14) % 1
+        const a = k * 2.4 + q * 2.6
+        const rr = rg * (1 - 0.7 * q)
+        p.dot(gx + Math.cos(a) * rr, gy + Math.sin(a) * rr, k % 3 === 0 ? N.WHITE : GLACE[6], 0.85 * Math.sin(Math.PI * q))
       }
     }
     // L'AURA

@@ -8338,6 +8338,9 @@ function menerLesBalisesLaser(c: ConfigVaisseau, m: Monde, dt: number, ev: Evene
       if (tic === undefined) tics[e.id] = m.t + TIC_DU_LIEN
       else if (m.t >= tic) {
         tics[e.id] = m.t + TIC_DU_LIEN
+        // (CHAQUE TIC EST UN COUP DE GIVRE — Keko, 01/12 : « la balise laser avec cryogénie peut-elle congeler ? il faudrait
+        // qu'elle le puisse » : le rayon gelait sans cesse, sans jamais tirer le Gel profond ; il le tire une fois par tic)
+        if (a.gel !== undefined) geler(c, m, e, 0.3, a.gel.ralenti, ev, true)
         if (critiqueTire(c, m, a, e)) {
           e.pv -= a.degats * fd * TIC_DU_LIEN * (facteurSur(c, m, a, e) - 1)
           ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })

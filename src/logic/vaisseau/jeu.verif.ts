@@ -4460,6 +4460,23 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
     }
   }
   verifier(`le vaisseau parti à 400 de sa balise, elle tient ${(finieA - poseeA2).toFixed(2)} s (4)`, poseeA2 > 0 && Math.abs(finieA - poseeA2 - 4) < 0.04)
+  // (LE RAYON CRYOGÉNIQUE CONGÈLE — Keko, 01/12 : chaque tic du rayon est un coup de givre ; avec le Gel profond, à chance
+  // 100 pour le test, l'insecte dans le rayon est figé ; sans la carte, jamais)
+  const sauveGel = { ...ELEMENTAIRES.gelure }
+  ELEMENTAIRES.gelure.chance = 100
+  const congele = (carte: boolean): boolean => {
+    const cfgG = { ...cfg, armes: [{ ...lien, gel: { duree: 1.5, ralenti: 0.5 } }], elementaires: { ...cfg.elementaires, gelure: carte } }
+    const wg = nouveauMonde(cfgG, 8)
+    wg.invasion.prochainA = 1e9
+    const e: Ennemi = { id: 965, corps: { ...nouveauVaisseau(), x: 60, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+    wg.ennemis.push(e)
+    let fige = false
+    for (let i = 0; i < 60 * 3; i++) for (const ev of avancerLeMonde(cfgG, wg, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'fige' && ev.id === e.id) fige = true
+    return fige
+  }
+  const [gelOuiB, gelNonB] = [congele(true), congele(false)]
+  Object.assign(ELEMENTAIRES.gelure, sauveGel)
+  verifier(`la balise cryogénique congèle avec le Gel profond (${gelOuiB}), sans la carte jamais (${!gelNonB})`, gelOuiB && !gelNonB)
   // (CRYOGÉNIQUE ET SURCHARGE — Keko, 25/11 : un élément par arme, pour toutes ses variations : l'explosion de la fin
   // givre aussi ; un insecte à 25 de la balise, hors du rayon, n'est givré qu'à l'explosion)
   const cfg3 = { ...cfg, armes: [{ ...lien, gel: { duree: 1.5, ralenti: 0.5 }, lien: { ...lien.lien, explosion: { rayon: 30, part: 3 } } }] }

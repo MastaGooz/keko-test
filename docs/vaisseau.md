@@ -11262,3 +11262,11 @@ vortex), et ce qu'elle tue, enflammé par elle, explose à son tour. Et « A pro
 repropager à A ; dans un gros pack, les mobs s'auto-enflamment, c'est déjà le cas j'espère » : oui — la Propagation
 allume tout voisin qui touche et ne brûle pas, y compris celui qui l'avait allumé ; un test le dit (deux insectes collés,
 le feu va et revient pendant 20 s).
+
+**L'Aura glaciale a sa texture ; la balise cryogénique peut congeler (01/12).** Keko : « la taille de l'aura est bien,
+mais sa texture est quasiment inexistante » : un voile de givre translucide, plus dense vers le bord, parcouru de rafales
+en spirale ; un bord de vingt-huit aiguilles de glace tournées vers le dedans, qui tournent et scintillent ; trois traits
+de vent glacé ; quatorze flocons qui spiralent du bord vers le vaisseau. Et « la balise laser avec Cryogénique peut-elle
+congeler, ou est-ce des dégâts sur la durée ? il faudrait qu'elle le puisse » : elle ne le pouvait pas (son rayon gelait
+sans être un coup) ; CHAQUE TIC DU RAYON — une fois par `TIC_DU_LIEN`, 0,5 s, comme ses critiques — est désormais un coup de
+givre, qui tire le Gel profond. (Ses variations le tiraient déjà.)
