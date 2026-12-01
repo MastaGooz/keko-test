@@ -12964,44 +12964,73 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
     if (plaques.length === 0) return
-    const front = (t * 140) % 900
-    for (const [i, q] of plaques.entries()) {
-      // (une seule évaluation par pixel pour la couleur et l'opacité)
-      let cle = NaN
-      let c = C[0]
-      let a = 0
-      const peindre = (d: number, ang: number): void => {
-        if (d + ang * 7 === cle) return
-        cle = d + ang * 7
-        const x = q.x + Math.cos(ang) * d * q.r
-        const y = q.y + Math.sin(ang) * d * q.r
-        a = 0
-        // (PLUS DE LISERÉ, UN BORD DIFFUS — Keko, 01/12 : « enlever le contour, quelque chose de plus diffus sur les
-        // contours » : la profondeur du pixel dans le ruban — jusqu'au bord le plus loin, toutes plaques comprises — éteint
-        // tout sur le dernier tiers de sa largeur ; l'opacité est celle de la plaque la plus vive)
-        let fond = 0
-        let vif = 0
-        for (let j = 0; j < plaques.length; j++) {
-          const o = plaques[j]
-          const dj = Math.hypot(x - o.x, y - o.y)
-          if (dj >= o.r) continue
-          if (j < i) return
-          fond = Math.max(fond, Math.min(1, (o.r - dj) / (o.demi * 0.4)))
-          vif = Math.max(vif, o.k)
+    // (PEINT EN DEUX PASSES SUR UNE GRILLE — Keko, 01/12 : « l'effet est nickel, mais les perfs chutent à mort » : chaque
+    // plaque peignait son disque, et chaque pixel de chaque disque comparait toutes les plaques, avec la trigonométrie
+    // du disque par-dessus — vingt plaques par traînée, des centaines de milliers de pixels refaits. D'abord chaque
+    // plaque inscrit, sans trigonométrie, sa profondeur et son éclat dans une grille d'un pixel par unité du monde
+    // (le maximum de toutes) ; puis chaque pixel du ruban est calculé et peint UNE fois)
+    let x0 = Infinity
+    let y0 = Infinity
+    let x1 = -Infinity
+    let y1 = -Infinity
+    for (const q of plaques) {
+      x0 = Math.min(x0, Math.floor(q.x - q.r))
+      y0 = Math.min(y0, Math.floor(q.y - q.r))
+      x1 = Math.max(x1, Math.ceil(q.x + q.r))
+      y1 = Math.max(y1, Math.ceil(q.y + q.r))
+    }
+    const lw = x1 - x0 + 1
+    const lh = y1 - y0 + 1
+    if (grilleDuSol.fond.length < lw * lh) grilleDuSol = { fond: new Float32Array(lw * lh * 2), vif: new Float32Array(lw * lh * 2) }
+    const { fond, vif } = grilleDuSol
+    fond.fill(0, 0, lw * lh)
+    vif.fill(0, 0, lw * lh)
+    for (const q of plaques) {
+      const qy0 = Math.max(y0, Math.ceil(q.y - q.r))
+      const qy1 = Math.min(y1, Math.floor(q.y + q.r))
+      const inv = 1 / (q.demi * 0.4)
+      for (let y = qy0; y <= qy1; y++) {
+        const dy = y - q.y
+        const large = Math.sqrt(Math.max(0, q.r * q.r - dy * dy))
+        const qx0 = Math.max(x0, Math.ceil(q.x - large))
+        const qx1 = Math.min(x1, Math.floor(q.x + large))
+        const ligne = (y - y0) * lw - x0
+        for (let x = qx0; x <= qx1; x++) {
+          const dx = x - q.x
+          const f = Math.min(1, (q.r - Math.sqrt(dx * dx + dy * dy)) * inv)
+          if (f > fond[ligne + x]) fond[ligne + x] = f
+          if (q.k > vif[ligne + x]) vif[ligne + x] = q.k
         }
-        const k = fond * fond * vif
-        if (k <= 0) return
+      }
+    }
+    const front = (t * 140) % 900
+    const t26 = t * 2.6
+    const t21 = t * 2.1
+    for (let y = y0; y <= y1; y++) {
+      const ligne = (y - y0) * lw - x0
+      const sy = Math.sin(y * 0.23 + t26) * 2.6
+      for (let x = x0; x <= x1; x++) {
+        const f = fond[ligne + x]
+        if (f <= 0) continue
+        // (PLUS DE LISERÉ, UN BORD DIFFUS — Keko, 01/12 : « enlever le contour, quelque chose de plus diffus sur les
+        // contours » : la profondeur du pixel dans le ruban éteint tout sur le dernier tiers de sa largeur ; l'opacité est
+        // celle de la plaque la plus vive)
+        const k = f * f * vif[ligne + x]
+        if (k <= 0.01) continue
         // (deux ondes tordues l'une par l'autre ; un terme lent de plus casse la régularité — sans lui, des écailles en
         // rangées, VU en capture)
-        const veine = Math.abs(Math.sin(x * 0.41 + Math.sin(y * 0.23 + t * 2.6) * 2.6 + Math.sin(x * 0.11 - y * 0.17) * 1.6) + Math.sin(y * 0.37 - x * 0.19 - t * 2.1 + Math.sin(x * 0.29 + y * 0.07) * 1.3))
-        const sur = Math.abs(((((x + y) * 0.7 + front) % 900) + 900) % 900 - 450) < 6
-        if (veine < 0.06) [c, a] = [sur ? N.WHITE : C[6], (sur ? 0.85 : 0.55) * k]
-        else if (veine < 0.16) [c, a] = [sur ? C[6] : C[4], (sur ? 0.6 : 0.3) * k]
-        else [c, a] = [C[1], 0.08 * k]
+        const veine = Math.abs(Math.sin(x * 0.41 + sy + Math.sin(x * 0.11 - y * 0.17) * 1.6) + Math.sin(y * 0.37 - x * 0.19 - t21 + Math.sin(x * 0.29 + y * 0.07) * 1.3))
+        if (veine < 0.16) {
+          const sur = Math.abs(((((x + y) * 0.7 + front) % 900) + 900) % 900 - 450) < 6
+          // (`blend`, une vraie transparence : `dot` la trame, et les veines sortaient en pointillés — VU en capture)
+          if (veine < 0.06) p.blend(x, y, sur ? N.WHITE : C[6], (sur ? 0.85 : 0.55) * k)
+          else p.blend(x, y, sur ? C[6] : C[4], (sur ? 0.6 : 0.3) * k)
+        } else p.blend(x, y, C[1], 0.08 * k)
       }
-      p.disc(q.x, q.y, q.r, (d, ang) => (peindre(d, ang), c), (d, ang) => (peindre(d, ang), a))
     }
   }
+  /** La grille du sol électrique (voir `dessinerLeSolElectrique`), gardée d'une image à l'autre. */
+  let grilleDuSol = { fond: new Float32Array(0), vif: new Float32Array(0) }
   function dessinerLeGivre(p: Peintre): void {
     if (m.givres.length === 0) return
     p.place(W / 2 - camera.x, centreY() - camera.y)

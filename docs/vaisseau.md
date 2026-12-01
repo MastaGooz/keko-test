@@ -11070,3 +11070,10 @@ chemin EN PARTANT DU PLUS VIEUX BOUT — chaque bout éteint décalait toutes le
 de pose maintenant, fixe de sa vie ; elle rétrécit sur sa dernière seconde (jusqu'à 35 %) et pâlit sur sa dernière
 demie. Le liseré est retiré : la profondeur du pixel dans le ruban, toutes plaques comprises, éteint tout sur le dernier
 tiers de la largeur (au carré).
+
+**Le sol électrique repeint pour les performances (01/12).** Keko : « l'effet est nickel, mais les perfs chutent à
+mort ». Chaque plaque peignait son disque et chaque pixel de chaque disque comparait toutes les plaques, trigonométrie
+du disque comprise. Deux passes sur une grille maintenant : chaque plaque inscrit sa profondeur et son éclat (le
+maximum) sans trigonométrie, puis chaque pixel du ruban est calculé et peint une fois, par `blend` (la vraie
+transparence du disque ; `dot` la trame, et les veines sortaient en pointillés). Mesuré en Chrome sans tête, 390 × 844 :
+15 images/s avant, 55 à 61 après, 65 sans la traînée.
