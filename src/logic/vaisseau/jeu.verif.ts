@@ -7268,7 +7268,7 @@ for (const vortex of [true, false]) {
   let purge = false
   // (la barre s'arrête pendant un événement : le temps de vol va au-delà de 100 s)
   // (… quatre événements — Keko, 30/11 : la défense, les portails, la couveuse échouent sans rien faire ; puis le boss)
-  for (let k = 0; k < 60 * 400; k++) {
+  for (let k = 0; k < 60 * 800; k++) {
     w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
     const en = w.progression?.enCours
     // (la purge : des insectes posés dans sa zone, abattus par un canon infaillible)

@@ -29,6 +29,12 @@ import { centreQuiSuit, directionDuManche, type ConfigSurvivor, type Vecteur } f
 export { centreQuiSuit, directionDuManche }
 export type { Vecteur }
 
+/**
+ * LE TEMPS DE TOUS LES ÉVÉNEMENTS DE LA PARTIE (Keko, 01/12 : « tous les événements devraient avoir le même temps » ;
+ * 2 min, proposé contre 2 min 30 — la barre de la partie s'arrête pendant un événement : quatre fois 2 min 30 ajoutaient
+ * dix minutes à la partie). Réussir avant, ou tenir jusque-là — la défense du satellite.
+ */
+export const TEMPS_DES_EVENEMENTS = 120
 export const VAISSEAU = {
   /** La poussée du manche à fond, en unités par seconde carrée. */
   poussee: 150,
@@ -725,20 +731,21 @@ export const VAISSEAU = {
       // → 12 abattus (+6 → +4 par rang), 45 → 60 s ; le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 %
       // de cornus, tenir 40 → 30 s)
       // (… ENCORE PLUS GRAND — Keko, 30/11 : 120 → 160)
-      zone: { rayon: 160, distance: 160, tues: 12, tuesEnPlus: 4, duree: 60 },
+      zone: { rayon: 160, distance: 160, tues: 12, tuesEnPlus: 4, duree: TEMPS_DES_EVENEMENTS },
       // (`rayon` 9 → 26 : le dispositif sur le pont de la station ; les assaillants s'arrêtent à son bord ; `chasse` : le
       // joueur à cette distance d'un assaillant, il le chasse ; à `lache`, il retourne au dispositif)
-      defense: { pv: 40, rayon: 26, solide: 22, distance: 150, cadence: 1.5, naissance: 250, cornus: 0.15, duree: 30, chasse: 120, lache: 240 },
-      portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, vidange: 6, distanceMin: 200, distanceMax: 480, temps: 100 },
+      // (… TENIR DEUX MINUTES — Keko, 01/12 : sa vie ×3, 40 → 120, le même rythme d'assaillants)
+      defense: { pv: 120, rayon: 26, solide: 22, distance: 150, cadence: 1.5, naissance: 250, cornus: 0.15, duree: TEMPS_DES_EVENEMENTS, chasse: 120, lache: 240 },
+      portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, vidange: 6, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
       // (LES TROIS NOUVEAUX — Keko, 01/12 : LES NIDS DU VIDE, l'événement des ennemis — des structures passives semées tout
       // autour, à détruire, `nombre` plus `parJoueur` ; L'OR, celui du minerai — des roches veinées d'or, qui lâchent en
       // éclatant `parRoche` pépites d'or, à ramasser une à une en passant dessus (l'aimant ne les prend pas), `objectif`
       // à récolter, plus qu'il n'en faut ; LES CAPSULES DE SAUVETAGE, l'événement neutre — semées sur toute la carte, à
       // récupérer en passant dessus. *Chiffres de moi.*)
-      nids: { nombre: 4, parJoueur: 1, distanceMin: 180, distanceMax: 460, temps: 90 },
-      or: { roches: 6, rochesParJoueur: 2, parRoche: 5, objectif: 20, objectifParJoueur: 6, rayonMin: 16, rayonMax: 21, distanceMin: 120, distanceMax: 420, prise: 9, jet: 50, frein: 3, temps: 100 },
-      capsules: { nombre: 12, parJoueur: 3, objectif: 8, objectifParJoueur: 2, distanceMin: 140, distanceMax: 560, prise: 9, temps: 100 },
-      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 0, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: 120, repit: 1.5, dispersion: 70 } },
+      nids: { nombre: 4, parJoueur: 1, distanceMin: 180, distanceMax: 460, temps: TEMPS_DES_EVENEMENTS },
+      or: { roches: 6, rochesParJoueur: 2, parRoche: 5, objectif: 20, objectifParJoueur: 6, rayonMin: 16, rayonMax: 21, distanceMin: 120, distanceMax: 420, prise: 9, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
+      capsules: { nombre: 12, parJoueur: 3, objectif: 8, objectifParJoueur: 2, distanceMin: 140, distanceMax: 560, prise: 9, temps: TEMPS_DES_EVENEMENTS },
+      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 0, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
