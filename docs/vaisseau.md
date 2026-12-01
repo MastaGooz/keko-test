@@ -11474,3 +11474,4 @@ plus tard (01/12).** Keko :
 - **Le temps qui reste** (Keko, 01/12 : « pas d'indication sur le timer ») : en blanc, à droite de l'objectif doré, en « M:SS » ; la ligne entière centrée.
   Sur ses 30 dernières secondes, il clignote en rouge, deux fois par seconde, quatre sur les dix dernières (Keko, 01/12).
   Pour la défense du satellite, où l'on veut que le temps s'écoule, il clignote en vert, celui du réussi (Keko, 01/12).
+- **Couché, les vies sous la barre de vie** (Keko, 01/12 : « plutôt que sous la barre d'XP ») : sur l'axe de toute la barre, bouclier compris (`placeDesViesEnBande`) ; la réglette du zoom, quand elle est là, descend d'autant.

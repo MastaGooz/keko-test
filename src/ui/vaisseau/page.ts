@@ -2024,6 +2024,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let vieRepriseA = -10
   /** Debout, PORTRAIT : où les poser — le bord droit et le milieu en hauteur, à gauche de la barre de vie (voir `dessinerLeScore`). */
   let placeDesVies: { droite: number; milieu: number } | null = null
+  /** Couché, EN BANDE : sous la barre de vie, sur son axe (voir le blindage debout) — Keko, 01/12. */
+  let placeDesViesEnBande: { axe: number; haut: number } | null = null
+  /** La hauteur que prennent les vies debout, sous la barre de vie (l'icône, le chiffre, et l'air). */
+  const HAUTEUR_DES_VIES_DEBOUT = 26
   /** La largeur du chiffre tel qu'il s'écrit (MESURÉE au canevas : sa boîte est son encre). */
   const inkDuChiffre = (dit: string): number => largeurDe(dit, GRAS)
   const largeurDesVies = (G: number): number => 8 * G + 4 * G + inkDuChiffre(String(m.invasion.vies)) * G
@@ -3614,7 +3618,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (CONF.invasion.sansPortail) {
       if (enBande) {
         const bas = dessinerLExperienceDebout(p, enLigne ? cx : axe, enLigne ? 8 : 6, G)
-        dessinerLesVies(p, enLigne ? cx : axe, bas + 6 * G, G, true)
+        // (… SOUS LA BARRE DE VIE, en face — Keko, 01/12 ; sous l'expérience tant que la barre de vie n'a pas dit où)
+        if (placeDesViesEnBande !== null) dessinerLesVies(p, placeDesViesEnBande.axe, placeDesViesEnBande.haut, G, true)
+        else dessinerLesVies(p, enLigne ? cx : axe, bas + 6 * G, G, true)
       } else {
         dessinerLExperience(p, x0, y, droite - x0)
         // (À GAUCHE DE LA BARRE DE VIE, centrées sur sa hauteur — Keko, 22/11 ; voir `placeDesVies`)
@@ -21642,18 +21648,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (plein > 0) p.rect(xf, by + BH - plein, 1, plein, teinteDeLaBarreFine(true, 0))
       } else if (DEUX_BARRES && m.plaques.length > 0) dessinerLesPlaques(p, true, bx - 4, by, BH)
       // (LE ZOOM, sous la barre : « + » puis « − », l'un sur l'autre dans le bandeau)
-      if (ZOOM_A_LA_MAIN) dessinerLeZoom(p, W - Math.round(largeurDeBande() / 2) - 7, by + BH + 6, true)
+      // (… LES VIES, SOUS LA BARRE DE VIE — Keko, 01/12 : « en mode paysage, le nombre de vies sous la barre de vie, plutôt
+      // que sous la barre d'XP » : sur l'axe de toute la barre, bouclier compris, sans la secousse du coup)
+      const axeDeLaVie = bx + (CONF.bouclier.points > 0 || CONF.plaques > 0 ? 1 : lw / 2) - Math.round(Math.sin(t * 90) * sursaut)
+      const sousLaVie = VORTEX && CONF.invasion.sansPortail ? HAUTEUR_DES_VIES_DEBOUT : 0
+      placeDesViesEnBande = VORTEX && CONF.invasion.sansPortail ? { axe: axeDeLaVie, haut: yHud + BAISSE + BH + 6 } : null
+      if (ZOOM_A_LA_MAIN) dessinerLeZoom(p, W - Math.round(largeurDeBande() / 2) - 7, by + BH + 6 + sousLaVie, true)
       // (LA RÉGLETTE FIXE DU ZOOM, couchée : sous la barre de vie, sur son axe — sans la secousse du coup)
       else if (VORTEX && !ZOOM_PAR_PINCE) {
         // (L'AXE EST CELUI DE TOUTE LA BARRE, BOUCLIER COMPRIS — Keko, 17/11 : « pas totalement alignée verticalement avec la
         // barre de vie au-dessus » : MESURÉ, la réglette était sur l'axe de la seule barre d'or, deux pixels à droite du
         // milieu de l'ensemble — le bouclier bleu, de bx − 5 à bx − 1 cerne compris, et l'or de bx − 1 à bx + 6 ; douze
         // pixels, l'axe entre bx et bx + 1)
-        const axe = bx + (CONF.bouclier.points > 0 || CONF.plaques > 0 ? 1 : lw / 2) - Math.round(Math.sin(t * 90) * sursaut)
+        const axe = axeDeLaVie
         // (… UN PEU PLUS COURTE, LE BOUTON DU MENU TOUT EN BAS SOUS ELLE — Keko, 17/11 : « réduire un petit peu la jauge de zoom
         // pour mettre en dessous, tout en bas à droite, un petit bouton menu » ; 56 de course avant)
         const yMenu = H - 6 - PLAQUE_DE_REGLETTE
-        const a0 = yHud + BAISSE + BH + 6 + PLAQUE_DE_REGLETTE + ECART_DE_REGLETTE
+        const a0 = yHud + BAISSE + BH + 6 + sousLaVie + PLAQUE_DE_REGLETTE + ECART_DE_REGLETTE
         const a1 = a0 + Math.min(40, yMenu - 4 - PLAQUE_DE_REGLETTE - ECART_DE_REGLETTE - a0)
         regletteFixe = ZOOM_REGLABLE && a1 - a0 >= 16 ? { verticale: true, axe, a0, a1 } : null
         if (regletteFixe !== null) peindreLaReglette(p, true, axe, a0, a1)
