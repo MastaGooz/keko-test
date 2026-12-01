@@ -519,7 +519,7 @@ export const VAISSEAU = {
      * comme celui du spectre). *Chiffres de moi.*
      */
     serpent: { vie: 20, taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, part: 0,
-      anneaux: 15, vieTete: 40, ecart: 40, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
+      anneaux: 15, vieTete: 40, /** (… PLUS ESPACÉS — Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches » : 40 → 54, ils se touchent sans se recouvrir — mesuré en capture, un anneau est dessiné 1,35 fois plus large que 40) */ ecart: 54, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
       /**
        * IL NAÎT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 : « pour le boss, c'est compliqué car il est vraiment gros ;
        * on s'inspire de l'animation Black Hole de PixelFX : un énorme trou noir au centre de l'arène, duquel sort le boss ») :

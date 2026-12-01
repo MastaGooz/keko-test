@@ -11563,3 +11563,4 @@ de verrouiller n'importe quel segment et la tête, même s'il n'est pas vulnéra
 - **Le verrou** (logique) : tout segment se verrouille ; LE SEUL SEGMENT PROTÉGÉ QUI RESTE AU MONDE PENDANT LES TIRS EST
   LE VERROUILLÉ — les armes le visent et le touchent, il ne meurt pas ; les autres restent hors des tirs (les armes ne les
   gaspillent pas d'elles-mêmes). Vérifié dans `jeu.verif.ts`.
+- **Les segments plus espacés** (Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches ») : `serpent.ecart` 40 → 54 ; mesuré en capture, un anneau est dessiné 1,35 fois plus large que l'ancien écart : ils se touchent sans se recouvrir. Le Léviathan est d'autant plus long.
