@@ -11125,3 +11125,12 @@ la zone d'explosion ». Elle l'était déjà — elle se lit à chaque image sur
 `zone.rayon × DETECTION_DE_LA_MINE`, et la vue de la mine téléguidée aussi (`× VUE_DE_LA_MINE`) — ; c'est maintenant
 vérifié : « Zone / portée » légendaire porte l'explosion des Mines de 28 à 35 (`talents.verif.ts`), et une mine de 56
 de zone saute pour l'insecte à 24 qui ne déclenche pas celle de 28 (`jeu.verif.ts`).
+
+**La chance de la Foudre grandit avec les cartes « Électrocution » (01/12).** Keko : « quand je prends les cartes qui
+augmentent l'électricité, est-ce que ça augmente aussi le pourcentage de chance de déclencher un éclair de la carte
+Foudre ? ». Non : seuls ses dégâts grandissaient, alors que la chance du Gel profond grandissait déjà avec le « Givre ».
+Elle grandit maintenant (`ELEMENTAIRES.foudre.chance × (1 + renforts.electrocution)` : 10 % → 15 % sous +50 %). Revue
+des huit cartes spéciales d'élément sous leurs cartes d'état : Gel profond (chance), Affaiblissement (réduction, 60 % au
+plus), Foudre (chance et dégâts), Surtension (dégâts de l'arc, sa chance aux armes), Dissolution (dégâts de la flaque),
+Combustion (dégâts), Propagation (elle transmet la brûlure, déjà grandie), Aura glaciale (le ralenti des armes, déjà
+grandi). Les tailles, rayons et durées ne grandissent pas.

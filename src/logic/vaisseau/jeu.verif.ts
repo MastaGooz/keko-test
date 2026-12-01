@@ -4899,7 +4899,20 @@ for (const vortex of [true, false]) {
     return 1e6 - e.pv
   }
   const [nueOui, nueNon] = [foudreNue(true), foudreNue(false)]
+  // (… SA CHANCE GRANDIT AVEC LES CARTES « ÉLECTROCUTION » — Keko, 01/12 : à 0,5 et +100 %, elle tombe à coup sûr ; ses
+  // dégâts doublent aussi : 10 + 300)
+  ELEMENTAIRES.foudre.chance = 0.5
+  const renforcee = (() => {
+    const cfg = { ...base, armes: [{ ...canon, cadence: 99 }], elementaires: regles({ foudre: true }), renforts: { ...base.renforts, electrocution: 1 }, ennemi: { ...base.ennemi, poussee: 0, vitesseMax: 0 } }
+    const e = insecte(2534, 40, 0)
+    e.electrocute = { jusque: 1e9, chance: 0, degats: 20, saut: 45 }
+    const w = monde(cfg, e)
+    w.armesA = [0]
+    for (let i = 0; i < 40; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    return 1e6 - e.pv
+  })()
   Object.assign(ELEMENTAIRES.foudre, sauveF)
+  verifier(`la foudre sous les cartes « Électrocution » (+100 %) : sa chance double (0,5 → 1), ses dégâts aussi — l'électrocuté perd ${renforcee} (310)`, renforcee === 310)
   verifier(`la foudre, d'un coup qui n'est pas électrique : l'électrocuté perd ${nueOui} (160), le sain ${nueNon} (10)`, nueOui === 160 && nueNon === 10)
   verifier(`les cartes d'élément : gel profond, figé ${gelOui.fige} et immobile (${gelOui.bouge.toFixed(2)}), sans la carte ${gelNon.fige} ; propagation, le voisin collé brûle (${feuOui.voisin}), le lointain non (${feuOui.loin}), sans la carte ${feuNon.voisin} ; point faible, un coup de 10 ôte ${faibleOui} au rongé (${10 * (base.passifs.critiqueFacteur + 0.5)}), ${faibleNon} au sain (10) ; foudre, la cible perd ${fOui.cible} (160), le voisin ${fOui.voisin} (75), le lointain ${fOui.loin} (0) ; sans la carte, ${fNon.cible} (10)`,
     gelOui.fige && gelOui.bouge === 0 && !gelNon.fige && feuOui.voisin && !feuOui.loin && !feuNon.voisin && Math.abs(faibleOui - 10 * (base.passifs.critiqueFacteur + 0.5)) < 1e-9 && faibleNon === 10 && fOui.cible === 160 && fOui.voisin === 75 && fOui.loin === 0 && fNon.cible === 10)

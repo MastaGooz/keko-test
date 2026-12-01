@@ -180,8 +180,8 @@ export const VAISSEAU = {
    * CE QUE LES CARTES D'ÉTAT AJOUTENT À TOUS LES EFFETS DE LEUR ÉLÉMENT (Keko, 24/11 : « je valide le fait que les cartes
    * augmentent tous les effets d'un élément » — contre les dégâts fixes des cartes spéciales, qui seraient devenus obsolètes
    * en fin de partie ; « juste la solution des cartes suffit », pas d'indexation au niveau) : la somme de leurs bonus, en part
-   * (0,25 = +25 %). Brûlure : la combustion ; corrosion : la flaque, le point faible ; électrocution : l'arc, la foudre ;
-   * givre : le gel profond. Ce que ces cartes grandissaient déjà — la brûlure (`brulureDesEtats`), la vulnérabilité, la
+   * (0,25 = +25 %). Brûlure : la combustion ; corrosion : la flaque, l'affaiblissement, le point faible ; électrocution :
+   * l'arc, la foudre (ses dégâts ET sa chance, 01/12) ; givre : la chance du gel profond. Ce que ces cartes grandissaient déjà — la brûlure (`brulureDesEtats`), la vulnérabilité, la
    * chance d'arc, le ralenti — reste aux armes (voir `avecLesBonus`).
    */
   renforts: { feu: 0, corrosion: 0, givre: 0, electrocution: 0 } as { feu: number; corrosion: number; givre: number; electrocution: number },
@@ -6583,7 +6583,9 @@ function appelerLaFoudre(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (x.type !== 'ennemiTouche') continue
     const e = parId.get(x.id)
     if (e === undefined || e.pv <= 0 || e.asteroide !== undefined || e.electrocute === undefined || e.electrocute.jusque <= m.t) continue
-    if (tire(m.graine, m.prochainId++, 96) < ELEMENTAIRES.foudre.chance) foudroyer(c, m, e, ev)
+    // (SA CHANCE GRANDIT AVEC LES CARTES « ÉLECTROCUTION », comme celle du Gel profond avec le « Givre » — Keko, 01/12 —,
+    // et ses dégâts aussi, voir `foudroyer`)
+    if (tire(m.graine, m.prochainId++, 96) < ELEMENTAIRES.foudre.chance * (1 + c.renforts.electrocution)) foudroyer(c, m, e, ev)
   }
 }
 /**
