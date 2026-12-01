@@ -1757,7 +1757,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // l'expérience ; le cadre des flèches du bord s'en écarte, voir `cadreDuBord`. Couché, elle reste en travers, en haut)
     // (… PUIS TOUT EN BAS, À GAUCHE DU BOUTON MENU — Keko, 29/11 : « en portrait, la barre tout en bas, à gauche du bouton
     // menu, plutôt que sur la gauche ; l'écran est déjà assez réduit sur les côtés » : couchée, sur la ligne du menu)
-    const enBas = !paysage
+    // (… ET COUCHÉ AUSSI — Keko, 01/12 : « en paysage, passer la barre de progression de la partie en bas de l'écran, pour
+    // garder l'espace en haut pour les objectifs, les panneaux et la vie du boss »)
+    const enBas = true
     const xMenu = W - 6 - PLAQUE_DE_REGLETTE
     const yb = enBas ? (bandeBas() >= 22 ? H - Math.round(bandeBas() / 2) : H - 12) - 1 : y
     const L = enBas ? Math.max(40, xMenu - 22 - 10) : Math.min(150, W - 40)
@@ -1828,11 +1830,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // et à côté du pourcentage, ce que ça représente » : deux lignes — ce qu'il faut faire, en pâle ; ce que mesure le
   // chiffre, en pâle, et le chiffre en blanc. La balise de 0 à 100 % ; le dispositif de 100 % à 0, c'est perdu ; les
   // portails et les œufs en compte — la charge d'un portail se lit sur son cercle, voir `contourDEvenement`)
+  /** Le panneau qui annonce l'événement en cours ; le texte d'objectif attend qu'il soit reparti (voir plus bas). */
+  let annonceDeLEvenement: Instance | null = null
+  let objectifParuA = -1
   function dessinerLAvanceeDeLEvenement(p: Peintre): void {
     const en = m.progression?.enCours
     if (en === undefined || en === null || en.sorte === 'boss') return
     if (m.ennemis.some((x) => x.grand === true && x.asteroide === undefined && x.sorte !== undefined)) return
     if (t - evenementEntreA < ARRIVE_A) return
+    // (… APRÈS LE PANNEAU — Keko, 01/12 : « on affiche d'abord le bandeau, et ensuite le texte d'objectif » : il paraît quand
+    // le panneau de l'annonce est reparti, d'une trame en un quart de seconde)
+    if (annonceDeLEvenement !== null && !annonceDeLEvenement.done()) {
+      objectifParuA = -1
+      return
+    }
+    if (objectifParuA < 0) objectifParuA = tReel
+    const k = Math.min(1, (tReel - objectifParuA) / 0.25)
     const [but, nom, valeur] =
       en.sorte === 'zone'
         ? ['TUEZ DES ENNEMIS DANS LA ZONE', 'PROGRESSION', `${Math.min(100, Math.floor((100 * en.tues) / en.objectif))}%`]
@@ -1842,14 +1855,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             ? ['ACTIVEZ LES PORTAILS', 'PORTAILS ACTIVES', `${en.portails.filter((po) => po.actif).length}/${en.portails.length}`]
             : ['AMENEZ LES OEUFS A LA COUVEUSE', 'OEUFS AMENES', `${en.absorbes}/${en.objectif}`]
     const pale = N.hex('#b89cd8')
-    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active ? 18 : 0)
+    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active && !paysage ? 18 : 0)
     const wb = textWidth(but, 'mini')
-    p.text(but, Math.round((W - wb) / 2), y0, pale, { font: 'mini' })
+    // (l'objectif EN OR — Keko, 01/12 : la couleur des zones des événements ; l'avancée reste pâle, le chiffre blanc)
+    p.text(but, Math.round((W - wb) / 2), y0, OR_DES_OBJECTIFS[4], { font: 'mini', a: k })
     const wn = textWidth(nom, 'mini')
     const wv = textWidth(valeur, 'mini')
     const x0 = Math.round((W - (wn + 5 + wv)) / 2)
-    p.text(nom, x0, y0 + 8, pale, { font: 'mini' })
-    p.text(valeur, x0 + wn + 5, y0 + 8, N.WHITE, { font: 'mini' })
+    p.text(nom, x0, y0 + 8, pale, { font: 'mini', a: k })
+    p.text(valeur, x0 + wn + 5, y0 + 8, N.WHITE, { font: 'mini', a: k })
   }
   function dessinerLaBarreDuGrand(p: Peintre): void {
     // (un grand qui n'est pas une roche — les roches qui dérivent en sont aussi)
@@ -1885,7 +1899,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (l'expérience rangée dans le bandeau de côté, rien n'est au-dessus : tout en haut — mesuré en capture)
     // (… SOUS LA BARRE DE LA PARTIE — Keko, 29/11 : « la barre de vie du boss devrait être en dessous de la barre des
     // événements » : elle prend sa place, et descend sous elle et sa ligne)
-    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active ? 18 : 0)
+    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active && !paysage ? 18 : 0)
     p.text(nom, x0, y0, N.hex('#b89cd8'), { font: 'mini' })
     const encre = MATIERES.encre.contour
     // (la vie : deux pixels, cernés d'encre, à hauteur du nom)
@@ -2683,8 +2697,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // ---------------------------------------------------------------- le jeu à distance (voir `estHote`, `estInvite`)
   /** Un mot en haut de l'écran (le salon, qui arrive, qui part). */
   /** (`annule` : UNE ANNULATION — qui part, un salon plein, introuvable — une croix rouge au lieu de la coche verte) */
-  function annoncer(titre: string, texte: string, annule = false, alerte = false): void {
-    toasts.push(N.createFx(QUETE_TERMINEE as Module, { x: W / 2, y: 0, title: titre, titleFont: GRAS, text: texte, font: TEXTE, seed: 9 + toasts.length, emblem: alerte ? 'alert' : annule ? 'cross' : 'check', palette: alerte ? PALETTE_D_ALERTE : annule ? PALETTE_D_ANNULATION : PALETTE_D_ETAPE }))
+  function annoncer(titre: string, texte: string, annule = false, alerte = false): Instance {
+    const fx = N.createFx(QUETE_TERMINEE as Module, { x: W / 2, y: 0, title: titre, titleFont: GRAS, text: texte, font: TEXTE, seed: 9 + toasts.length, emblem: alerte ? 'alert' : annule ? 'cross' : 'check', palette: alerte ? PALETTE_D_ALERTE : annule ? PALETTE_D_ANNULATION : PALETTE_D_ETAPE })
+    toasts.push(fx)
+    return fx
   }
   /** L'or d'une annonce qui ouvre quelque chose (un événement de la partie commence) : ni le vert du validé, ni le rouge de l'annulé. */
   const PALETTE_D_ALERTE = ['#2a1c06', '#4a3008', '#6a4810', '#b07c14', '#d4a020', '#ffd24a', '#fff2b8', '#ffffff']
@@ -21072,6 +21088,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… EN PORTRAIT, LOIN DE LA LIGNE DE L'ÉVÉNEMENT EN HAUT, et de la barre de la partie en bas si elle est dans la vue —
     // Keko, 29/11 : les flèches passaient par-dessus)
     if (VORTEX && !paysage && CONF.invasion.progression.active) return { cote, haut: haut - 14, bas: bandeBas() >= 22 ? bas : bas - 10 }
+    if (VORTEX && CONF.invasion.progression.active) return { cote, haut, bas: bas - 10 }
     return { cote, haut, bas }
   }
   /**
@@ -23072,7 +23089,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (ev.sorte !== 'boss') evenementEntreA = t
           if (ev.sorte !== 'boss' && m.progression?.enCours != null)
             for (const l of lieuxDeLEvenement(m.progression.enCours)) effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: l.x - camera.x + W / 2, y: l.y - camera.y + centreY(), rayon: 14, seed: 4 }), x: l.x, y: l.y })
-          annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : 'Abattez-le', false, true)
+          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : 'Abattez-le', false, true)
           jouer('designe')
           break
         case 'evenementReussi':
