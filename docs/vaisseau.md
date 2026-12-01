@@ -11473,3 +11473,4 @@ plus tard (01/12).** Keko :
 - **La barre de la partie centrée dans la bande noire du bas** (Keko, 01/12, téléphone couché) : dès que la bande a 8 pixels (22 avant — en dessous, elle se posait à 12 du bord) ; mesuré sur un téléphone émulé de 844 × 390, une bande de 15.
 - **Le temps qui reste** (Keko, 01/12 : « pas d'indication sur le timer ») : en blanc, à droite de l'objectif doré, en « M:SS » ; la ligne entière centrée.
   Sur ses 30 dernières secondes, il clignote en rouge, deux fois par seconde, quatre sur les dix dernières (Keko, 01/12).
+  Pour la défense du satellite, où l'on veut que le temps s'écoule, il clignote en vert, celui du réussi (Keko, 01/12).

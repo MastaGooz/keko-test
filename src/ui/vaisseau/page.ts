@@ -1874,7 +1874,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… QUI CLIGNOTE EN ROUGE SUR LA FIN — Keko, 01/12 : « les 30 dernières secondes, on fait clignoter en rouge » : blanc
     // et rouge tour à tour, deux fois par seconde, quatre sur les dix dernières)
     const presse = reste <= 30 && reste > 0 && Math.floor(tReel * (reste <= 10 ? 8 : 4)) % 2 === 0
-    p.text(minuteur, xb + wb + 5, y0, presse ? TOILE[4] : N.WHITE, { font: 'mini', a: k })
+    // (… EN VERT POUR LA DÉFENSE — Keko, 01/12 : « pour la défense du satellite, on veut que le timer se termine : le faire
+    // clignoter en vert » : le vert du réussi, celui des étapes de la barre de la partie)
+    p.text(minuteur, xb + wb + 5, y0, presse ? (en.sorte === 'defense' ? N.hex('#4ae07a') : TOILE[4]) : N.WHITE, { font: 'mini', a: k })
     const wn = textWidth(nom, 'mini')
     const wv = textWidth(valeur, 'mini')
     const x0 = Math.round((W - (wn + 5 + wv)) / 2)
