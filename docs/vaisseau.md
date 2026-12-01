@@ -11346,3 +11346,10 @@ d'une traîne tramée, le voile qui flambe et retombe, des traits d'énergie qui
 (0,5) ; son son, `decharge` — une charge qui siffle en montant, un claquement électrique, un coup grave saturé de 95 à
 35 Hz, un souffle qui s'effondre, un bourdon de 60 Hz qui ronfle. L'Éclatement prend le même dessin, à sa taille, avec
 l'impulsion et un petit boum.
+
+**La Surcharge, plus de particules ; l'explosion de glace à toute sa taille (01/12).** Keko : « plus de particules à
+l'intérieur de l'explosion finale » : quarante-quatre grains d'énergie semés dans toute la zone, qui crépitent et filent
+un peu vers le dehors sans passer le bord (dix pour l'Éclatement). « Avec Cryogénique, l'explosion finale doit avoir la
+même taille ; elle semble plus petite » : le rayon était le même, mais l'explosion de glace ne marquait son bord que d'un
+anneau fin qui pâlissait en s'ouvrant, ses éclats s'arrêtant avant ; un voile de givre remplit désormais la zone et son
+bord tient au rayon avant de s'effacer — pour toutes les explosions de glace (grenades givrées comprises).

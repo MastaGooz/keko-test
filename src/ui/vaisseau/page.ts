@@ -12714,6 +12714,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (le voile froid, puis l'anneau de givre jusqu'au bord)
       const fond = age < 0.45 ? 1 : Math.max(0, 1 - (age - 0.45) / 0.3)
       p.glow(ox, oy, x.r * 0.9, GLACE[4], 0.3 * fond)
+      // (… ET TOUTE SA ZONE SE LIT — Keko, 01/12 : « en Cryogénique, l'explosion finale semble plus petite » : l'anneau pâlissait
+      // en s'ouvrant, les éclats s'arrêtaient avant le bord ; un VOILE DE GIVRE qui remplit la zone, et son BORD qui tient au
+      // rayon puis s'efface, avec le voile)
+      const ouvre = 1 - (1 - Math.min(1, age / 0.18)) ** 3
+      p.disc(ox, oy, x.r * ouvre, GLACE[4], 0.2 * fond)
+      p.ring(ox, oy, x.r * ouvre, age < 0.25 ? 2 : 1, GLACE[6], 0.7 * fond)
       const ua = Math.min(1, age / 0.22)
       p.ring(ox, oy, 3 + (x.r - 3) * Math.sqrt(ua), 2, ua < 0.3 ? N.WHITE : GLACE[5], 0.9 * (1 - ua))
       p.ring(ox, oy, 2 + (x.r - 5) * Math.sqrt(ua), 1, GLACE[3], 0.5 * (1 - ua))
@@ -22068,6 +22074,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               const vie = R.range(0.3, 0.55)
               const vit = (ev.rayon * R.range(0.3, 0.6)) / vie
               etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, laserDeLaBalise()[2], 1, 1.5)
+            }
+            // (… PLUS DE PARTICULES DEDANS — Keko, 01/12 : semées partout dans la zone, des grains d'énergie qui crépitent et
+            // filent un peu vers le dehors, sans dépasser le bord)
+            for (let i = 0; i < (grande ? 44 : 10); i++) {
+              const a = R.range(0, Math.PI * 2)
+              const d = ev.rayon * Math.sqrt(R.next()) * 0.85
+              const vie = R.range(0.25, 0.6)
+              const vit = (Math.max(0, ev.rayon - d) * R.range(0.2, 0.6)) / vie
+              etincelles.ajouter('etincelle', ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, Math.cos(a) * vit, Math.sin(a) * vit, vie, [N.WHITE, laserDeLaBalise()[4], laserDeLaBalise()[3], laserDeLaBalise()[2]][Math.floor(R.next() * 4)], 1, 1.2)
             }
             secousse = Math.max(secousse, grande ? 0.5 : 0.12)
             break
