@@ -1249,6 +1249,22 @@ const RECETTES = {
     },
   },
   /**
+   * LE TONNERRE DE LA CARTE « FOUDRE » (Keko, 01/12 : « un son plus sourd, plus grave, comme un vrai coup de tonnerre » —
+   * elle avait le claquement de la bobine) : un claquement sec qui ouvre, un COUP SOURD (un grave saturé qui tombe de 70 à
+   * 32 Hz, un souffle en passe-bas qui s'effondre), puis LE GRONDEMENT QUI ROULE — quatre bouffées graves qui s'éloignent,
+   * de plus en plus sourdes, d'une oreille à l'autre
+   */
+  tonnerre: {
+    duree: 1.6, niveau: 0.3, salle: [0.45, 0.2], variantes: 4,
+    faire: (m, h) => {
+      const pan = (h.next() - 0.5) * 0.6
+      souffle(m, h, 0, 0.45, pan, { f: 3800, glisse: { vers: 1600, en: 0.02 }, q: 1.1, bande: true, a: 0.0005, d: 0.035 })
+      note(m, 0.008, 1, 0, { f: 70 + 10 * h.next(), glisse: { vers: 32, en: 0.25 }, a: 0.002, d: 0.45, partiels: CORPS, sature: 2.2 })
+      souffle(m, h, 0.008, 1, 0, { f: 420, glisse: { vers: 90, en: 0.3 }, q: 0.8, a: 0.003, d: 0.55, large: true })
+      for (let k = 0; k < 4; k++) souffle(m, h, 0.22 + k * 0.2 + 0.08 * h.next(), 0.55 - k * 0.1, (h.next() - 0.5) * 1.2, { f: 220 - k * 30, glisse: { vers: 70, en: 0.3 }, q: 0.7, a: 0.04, d: 0.45 + k * 0.08 })
+    },
+  },
+  /**
    * LE LANCE-GRENADES : deux « tchomp » de tube, l'un sur l'autre — un pop creux qui tombe, l'air qui sort du tube —, et le
    * petit « tink » métallique d'une grenade qui tourne
    */

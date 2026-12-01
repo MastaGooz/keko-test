@@ -11247,3 +11247,11 @@ cartes « Cadence / durée »). Son bord suit `formeDeLaFlaque` : trois ondes de
 fois son rayon, la moyenne à 1 — LA RÈGLE ET LE DESSIN LISENT LA MÊME FORME (`formeDuGivre`) : un insecte est dedans là où
 elle est peinte. Elle fusionne toujours avec ses voisines et la traînée de la Vouivre (les deux passes, bord puis dedans,
 dans le disque de son plus grand rayon, transparent hors de son bord).
+
+**L'éclair de la Foudre, plus bas, au tonnerre, plus riche (01/12).** Keko : « réduire un peu la hauteur de l'éclair ;
+un son plus sourd, plus grave, comme un vrai coup de tonnerre ; un petit effet de particules autour de la cible, comme des
+petites étincelles ; un petit effet de lumière ». L'éclair part de 110 au-dessus de lui (170) ; son son, `tonnerre`
+(`synthe.ts`) — un claquement sec, un coup sourd (un grave saturé de 70 à 32 Hz, un souffle grave qui s'effondre), puis un
+grondement qui roule, quatre bouffées graves de plus en plus sourdes ; la bobine tesla garde son claquement. Sa lumière :
+un halo large le long du trait, une grande lueur sur la cible, un éclair blanc-bleu ; ses étincelles : la gerbe vive, et
+dix plus lentes qui volent autour de lui et s'éteignent.

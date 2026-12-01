@@ -13509,7 +13509,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const eclatsBrises: { x: number; y: number; t0: number }[] = []
   let eclatementSonneA = -10
   /** LES FOUDRES DE LA BOBINE TESLA (voir `Arme.sphere.foudre`) : un instant chacune, en fourche. */
-  const foudresTesla: { x0: number; y0: number; x1: number; y1: number; t0: number; g: number }[] = []
+  const foudresTesla: { x0: number; y0: number; x1: number; y1: number; t0: number; g: number; /** La foudre du ciel (la carte « Foudre ») : sa lumière. */ ciel?: boolean }[] = []
   const DUREE_DE_LA_FOUDRE = 0.26
   /** Le bleu électrique de l'Empire, du sombre au blanc. */
   // (… UNE TOUCHE VIOLETTE — Keko, 30/11 : « on a du mal à distinguer le froid de l'électricité, ils sont tous les deux un
@@ -13553,6 +13553,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // second liseré plus sombre, des fourches plus longues, un éclair au départ, à l'impact une lueur et un anneau qui
       // s'ouvre plus large)
       for (let k = 0; k < points.length; k += 1) p.glow(points[k][0], points[k][1], 6, TESLA[2], 0.3 * (1 - u))
+      // (LA FOUDRE DU CIEL ÉCLAIRE — Keko, 01/12 : « un petit effet de lumière à l'éclair » : un halo large le long du trait,
+      // et une grande lueur sur la cible qui s'éteint)
+      if (f.ciel === true) {
+        for (let k = 0; k < points.length; k += 2) p.glow(points[k][0], points[k][1], 12, TESLA[3], 0.22 * (1 - u))
+        p.glow(f.x1, f.y1, 30 * (1 - 0.3 * u), TESLA[3], 0.45 * (1 - u))
+      }
       for (const [dx, dy] of [[nx * 2, ny * 2], [-nx * 2, -ny * 2]]) for (let k = 1; k < points.length; k++) p.line(points[k - 1][0] + dx, points[k - 1][1] + dy, points[k][0] + dx, points[k][1] + dy, TESLA[1], 0.6 * (1 - u))
       for (const [dx, dy] of [[nx, ny], [-nx, -ny]]) for (let k = 1; k < points.length; k++) p.line(points[k - 1][0] + dx, points[k - 1][1] + dy, points[k][0] + dx, points[k][1] + dy, TESLA[2], 0.9 * (1 - u))
       for (let k = 1; k < points.length; k++) p.line(points[k - 1][0], points[k - 1][1], points[k][0], points[k][1], u < 0.5 ? N.WHITE : TESLA[4], 1 - u * 0.5)
@@ -23428,14 +23434,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'foudreDuCiel':
           // (LA FOUDRE TOMBE DU CIEL — « Foudre », Keko, 24/11 : la foudre de la bobine tesla, du haut de l'écran jusqu'à lui,
           // son claquement, une gerbe d'étincelles sur sa zone et une secousse)
-          foudresTesla.push({ x0: ev.x + R.range(-12, 12), y0: ev.y - 170, x1: ev.x, y1: ev.y, t0: t, g: Math.round(ev.x * 13 + ev.y * 7) })
-          jouer('foudre', { dx: ev.x - v.x, dy: ev.y - v.y })
-          // (… SUR LUI SEUL — Keko, 01/12 : plus de zone ; les étincelles restent sur lui, elles ne s'étalent plus à 20 autour)
+          // (… MOINS HAUTE, AU TONNERRE, PLUS RICHE — Keko, 01/12 : « réduire un peu la hauteur de l'éclair ; un son plus sourd,
+          // plus grave, comme un vrai coup de tonnerre ; un petit effet de particules autour de la cible, comme des petites
+          // étincelles ; un petit effet de lumière » : 110 au lieu de 170, `tonnerre`, un éclair de lumière, deux gerbes)
+          foudresTesla.push({ x0: ev.x + R.range(-10, 10), y0: ev.y - 110, x1: ev.x, y1: ev.y, t0: t, g: Math.round(ev.x * 13 + ev.y * 7), ciel: true })
+          jouer('tonnerre', { dx: ev.x - v.x, dy: ev.y - v.y })
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 9, c: [N.WHITE, N.WHITE, TESLA[4], TESLA[3], TESLA[2]] })
+          // (… SUR LUI SEUL — Keko, 01/12 : plus de zone ; les étincelles restent autour de lui)
           for (let i = 0; i < 12; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(15, 40), Math.sin(a) * R.range(15, 40), R.range(0.1, 0.22), R.next() < 0.5 ? N.WHITE : COULEURS_VOLT[5], 1, 1.5)
           }
-          secousse = Math.max(secousse, 0.35)
+          // (des étincelles qui volent autour de lui, plus lentes, plus longues, qui papillonnent en s'éteignant)
+          for (let i = 0; i < 10; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const d = R.range(2, 7)
+            etincelles.ajouter('etincelle', ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, Math.cos(a) * R.range(8, 22), Math.sin(a) * R.range(8, 22) - R.range(4, 12), R.range(0.35, 0.65), [N.WHITE, TESLA[4], TESLA[3], COULEURS_VOLT[5]][Math.floor(R.next() * 4)], 1, 1)
+          }
+          secousse = Math.max(secousse, 0.4)
           break
         case 'feuPropage':
           // (LE FEU SAUTE d'un insecte à son voisin : une traînée de braises de l'un à l'autre — voir `propagerLeFeu`)
