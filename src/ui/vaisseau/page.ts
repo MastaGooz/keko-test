@@ -19415,10 +19415,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // rouge grandit ; dans le dernier cinquième, toute la grenade rougeoie — voir `Arme.minuterie`)
         const vie0 = o.vie0 ?? 0
         const age = vie0 > 0 ? vie0 - o.vie : 0
-        const u = vie0 > 0 ? Math.max(0, Math.min(1, age / vie0)) : 0
+        // (LES MINES — Keko, 01/12, voir `Arme.amorce` : une grenade qui va devenir une mine ne compte pas à rebours — un
+        // clignotement calme, sans rougeoyer — ; ARMÉE, trois petites pointes, le voyant bat lentement, plus vite dans sa
+        // dernière seconde, et un fin cercle d'ambre marque sa zone : un insecte qui y entre la fait sauter)
+        const amorce = o.amorce
+        const armee = amorce?.armee === true
+        const u = amorce !== undefined && !armee ? 0.3 : armee ? Math.max(0, 1 - o.vie) : vie0 > 0 ? Math.max(0, Math.min(1, age / vie0)) : 0
         // (la phase du clignotement : l'intégrale de 3 + 15 u², pour que l'accélération soit continue)
-        const phase = vie0 > 0 ? 3 * age + (5 * age * age * age) / (vie0 * vie0) : t * 6 + o.id
+        const phase = amorce !== undefined && !armee ? t * 4 + o.id : armee ? t * (1.5 + 9 * u) + o.id : vie0 > 0 ? 3 * age + (5 * age * age * age) / (vie0 * vie0) : t * 6 + o.id
         const allume = phase - Math.floor(phase) < 0.5
+        if (armee && o.zone !== undefined) {
+          const bat = 0.5 + 0.5 * Math.sin(t * 3 + o.id)
+          p.ring(o.x, o.y, o.zone.rayon, 1, AMBRE_DES_CIBLES[2], (0.14 + 0.1 * bat) * Math.min(1, age * 4))
+          for (let q = 0; q < 3; q++) {
+            const an = (q * Math.PI * 2) / 3 + o.id
+            p.px(Math.round(o.x + Math.cos(an) * 3), Math.round(o.y + Math.sin(an) * 3), N.hex('#7a8a44'))
+          }
+        }
         p.circle(o.x, o.y, 2.2, N.hex('#3d4a22'))
         p.circle(o.x - 0.5, o.y - 0.5, 1.3, N.hex('#7a8a44'))
         if (u > 0.8) p.circle(o.x, o.y, 2.2, AMBRE_DES_CIBLES[2], ((u - 0.8) / 0.2) * 0.6)

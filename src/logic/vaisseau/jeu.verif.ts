@@ -4182,6 +4182,57 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`le téléguidage : sans la carte, la grenade explose à ${sans?.x.toFixed(0)}, ${sans?.y.toFixed(0)} au bout de ${sans?.t.toFixed(2)} s (90, 0, 1,2) ; avec, à ${avec?.x.toFixed(0)}, ${avec?.y.toFixed(0)} au bout de ${avec?.t.toFixed(2)} s (près de 90, 45, avant 1,2)`, sans !== null && Math.hypot(sans.x - 90, sans.y) < 6 && Math.abs(sans.t - 1.2) < 0.05 && avec !== null && Math.hypot(avec.x - 90, avec.y - 45) < 10 && avec.t < 1.15)
 }
 
+// LES MINES (Keko, 01/12 — voir `Arme.amorce`) : une grenade lancée vers un insecte à 90, qui part aussitôt à 300. Sans la
+// carte, elle explose au bout de sa minuterie, 1,2 s ; avec, elle s'arme là, à l'arrêt, et attend : l'insecte revenu à 20
+// d'elle à 2 s, elle explose, ses dégâts ×1,5 (34 → 51) ; personne ne revient, elle explose au bout de ses 4 s, 5,2 s.
+// TÉLÉGUIDÉE, une mine reste immobile tant que personne n'est à sa vue (3 × 28) ; l'insecte revenu à 70, elle va à lui et
+// explose. AVEC LE CHAPELET, ses deux explosions suivantes partent vers lui et ne sont pas des mines.
+{
+  type Essai = { explosions: { x: number; y: number; t: number }[]; perte: number; bougeAvant: number }
+  const essai = (cartes: Record<string, unknown>, retour: [number, number] | null, avant: number): Essai => {
+    const grenades = { id: 'grenades', cadence: 99, degats: 34, portee: 110, vitesse: 150, vie: 1.2, dispersion: 0, guide: false, tousSens: true, zone: { rayon: 28 }, minuterie: { duree: 1.2, frein: 3 }, ...cartes }
+    const cfg = { ...VAISSEAU, coque: 1e9, armes: [grenades], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique: 0 } }
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    const e: Ennemi = { id: 790, corps: { ...nouveauVaisseau(), x: 90, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+    w.ennemis.push(e)
+    w.verrou = e.id
+    let lance = -1
+    const r: Essai = { explosions: [], perte: 0, bougeAvant: 0 }
+    let pose: [number, number] | null = null
+    for (let i = 0; i < 480; i++) {
+      // (au retour, l'insecte se pose à côté de la mine, du côté opposé au vaisseau)
+      if (lance >= 0 && retour !== null && w.t - lance >= 2 && e.corps.x > 200) {
+        const g = w.obus.find((o) => o.arme === 'grenades')
+        if (g !== undefined) (pose = [g.x, g.y]), (e.corps = { ...e.corps, x: g.x + retour[0], y: g.y + retour[1] })
+      }
+      // (avant le retour, la mine armée ne bouge pas)
+      if (lance >= 0 && w.t - lance > 1.3 && w.t - lance < 2) {
+        const g = w.obus.find((o) => o.arme === 'grenades')
+        if (g !== undefined && pose === null) r.bougeAvant = Math.max(r.bougeAvant, Math.hypot(g.vx, g.vy))
+      }
+      const pv = e.pv
+      for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+        if (ev.type === 'obus' && lance < 0) (lance = w.t), (e.corps = { ...e.corps, x: 300, y: 0 })
+        if (ev.type === 'explosionDeZone') r.explosions.push({ x: ev.x, y: ev.y, t: w.t - lance })
+      }
+      if (r.explosions.length === 1 && r.perte === 0) r.perte = pv - e.pv
+      if (r.explosions.length > 0 && w.t - lance > r.explosions[0].t + avant) break
+    }
+    return r
+  }
+  const sans = essai({}, null, 0.1)
+  const mine = essai({ amorce: { duree: 4, bonus: 1.5 } }, [20, 0], 0.1)
+  const seule = essai({ amorce: { duree: 4, bonus: 1.5 } }, null, 0.1)
+  const guette = essai({ amorce: { duree: 4, bonus: 1.5 }, teleguidage: { vitesse: 60 } }, [70, 0], 0.1)
+  const ligne = essai({ amorce: { duree: 4, bonus: 1.5 }, chapelet: { nombre: 2, delai: 0.15, ecart: 1, taille: 0.8, part: 0.6 } }, [0, 20], 0.6)
+  const t = (x: Essai): string => x.explosions.map((e) => e.t.toFixed(2)).join(' / ')
+  verifier(`les mines : sans la carte, l'explosion à ${t(sans)} s (1,2) ; avec, rien à 1,2, elle attend sans bouger (${mine.bougeAvant.toFixed(1)}) et explose au retour de l'insecte à ${t(mine)} s (juste après 2), ${mine.perte} de dégâts (51) ; seule, à ${t(seule)} s (5,2)`, Math.abs(sans.explosions[0].t - 1.2) < 0.05 && mine.explosions[0].t > 2 && mine.explosions[0].t < 2.1 && mine.bougeAvant === 0 && mine.perte === 51 && Math.abs(seule.explosions[0].t - 5.2) < 0.06)
+  verifier(`une mine téléguidée : immobile sans personne à sa vue (${guette.bougeAvant.toFixed(1)}), l'insecte revenu à 70 elle va à lui et explose à ${t(guette)} s (après 2, avant 3)`, guette.bougeAvant === 0 && guette.explosions[0].t > 2.05 && guette.explosions[0].t < 3)
+  const [e0, e1, e2] = ligne.explosions
+  verifier(`une mine en chapelet : trois explosions (${ligne.explosions.length}), à ${t(ligne)} s, la ligne vers l'insecte qui l'a déclenchée (${e0 === undefined || e1 === undefined ? '?' : ((Math.atan2(e1.y - e0.y, e1.x - e0.x) * 180) / Math.PI).toFixed(0)}°, 90°), les suivantes 0,15 s l'une après l'autre — pas des mines`, ligne.explosions.length === 3 && e1 !== undefined && e2 !== undefined && Math.abs(Math.atan2(e1.y - e0.y, e1.x - e0.x) - Math.PI / 2) < 0.05 && Math.abs(e1.t - e0.t - 0.15) < 0.03 && Math.abs(e2.t - e1.t - 0.15) < 0.03)
+}
+
 // L'ONDE DE CHOC (Keko, 24/11 — voir `Arme.onde`) : l'explosion de 60 sur 40 libère une onde jusqu'à 120 (3 × 40) en
 // 1 s, à 30 % : la cible prend 60 + 18 ; un insecte à 80, hors de l'explosion, 18, un peu après, et il brûle
 // (Incendiaires) ; un à 140, rien ; l'onde s'éteint

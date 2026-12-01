@@ -212,7 +212,7 @@ export const aUneZone = (a: Arme): boolean => valeurs(a, CLES_DE_ZONE).some((v) 
 // mais aussi cadence et durée ? » — « ok fusionne » : plus de carte « Durée » ; la carte de cadence fait aussi durer ce qui
 // a une vie à soi, la bouture comprise. Toutes les armes ont les mêmes cinq cartes.)
 // (… ET LA NUÉE FILLE de l'Essaimage — Keko, 27/11 : « la durée augmente le temps du deuxième essaim »)
-const POSEES = ['pose', 'balise', 'mine', 'ponte', 'sphere', 'lien', 'bouture', 'essaimage'] as const
+const POSEES = ['pose', 'balise', 'mine', 'ponte', 'sphere', 'lien', 'bouture', 'essaimage', 'amorce'] as const
 const CLES_DU_FEU: ReadonlySet<string> = new Set(['dpsBrulure'])
 const CLES_DU_GIVRE: ReadonlySet<string> = new Set(['ralenti'])
 /** Ce que l'arme pose, et sa durée. */
@@ -663,11 +663,11 @@ export const MUTATIONS: Mutation[] = [
   // « Dégâts » ; voir `Arme.sphere.court`)
   variation('tesla-court-circuit', 'tesla', 'Court-circuit', 'À sa fin, la boule explose en une décharge d’énergie.', changerA('tesla', (a) => ({ ...a, sphere: a.sphere === undefined ? undefined : { ...a.sphere, court: { part: 150 / 58, taille: 1.5 } } }))),
   // LE LANCE-GRENADES
-  // (… PLUS NOMBREUX, PLUS LOIN, PLUS FORTS — Keko, 01/12 : « beaucoup trop faible ; les éclats devraient voler plus loin
-  // et être plus nombreux : peu de dégâts, peu de chances de toucher » : six éclats à 25 % sur 40 — l'explosion en fait
-  // 28 : ils en sortaient à peine et ne frappaient que ce qu'elle avait frappé —, maintenant dix à 40 % sur 120 ; ils
-  // TRAVERSENT tout ce qu'ils croisent, une fois chacun — voir `fragmenter`)
-  variation('grenades-fragmentation', 'grenades', 'Fragmentation', 'Chaque explosion projette dix éclats tout autour, qui traversent les ennemis.', changerA('grenades', (a) => ({ ...a, fragments: { nombre: 10, degats: fois(a, 0.4), vitesse: 240, vie: 0.5 } }))),
+  // (LES MINES, À LA PLACE DE LA FRAGMENTATION — Keko, 01/12 : « les fragments vont beaucoup trop loin, visuellement
+  // c'est absurde ; changer cette carte » ; il a choisi la mine parmi quatre idées : au bout de sa minuterie, la grenade
+  // s'arme et RESTE 4 s — « Cadence / durée » l'allonge —, ses dégâts ×1,5 ; elle explose dès qu'un ennemi entre dans
+  // sa zone, ou au bout de ses 4 s — voir `Arme.amorce`)
+  variation('grenades-mines', 'grenades', 'Mines', 'Les grenades deviennent des mines, plus puissantes, qui explosent quand un ennemi approche.', changerA('grenades', (a) => ({ ...a, amorce: { duree: 4, bonus: 1.5 } }))),
   // (« GRENADES GIVRÉES », SON ÉLÉMENT, À LA PLACE DE « CRYOGÉNIQUES » — Keko, 24/11 : la grenade à retardement ne touche rien
   // en vol, elle givre toute sa zone en explosant, et ses éclats aussi ; Incendiaires RETIRÉE — un seul élément par arme ;
   // le lance-grenades n'a que cinq variations en attendant)

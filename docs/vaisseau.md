@@ -11090,3 +11090,26 @@ Parties ensemble, elles visaient le même insecte, le plus proche, en ligne droi
 (`Obus.teleguidage.cible`) ; elle en prend une que les autres ne chassent pas s'il y en a, sinon la plus proche ; elle
 y va en courbe (`courbe`, 0,25 à 0,5 rad d'un côté ou de l'autre, tiré de son id — à 0,9, elle perdait trop d'élan
 et le test du contact ratait sa cible), qui se redresse dans les 60 derniers.
+
+**Les Mines remplacent la Fragmentation du Lance-grenades (01/12).** Keko : « la fragmentation, ça ne va pas du tout,
+les fragments vont beaucoup trop loin, visuellement c'est absurde ; changer cette carte » — parmi quatre idées
+(Implosion, Commotion, Ricochet, Mine), il a pris la mine : « on prolonge la durée de la grenade, 4 secondes, sensible
+aux cartes qui modifient la durée ; elle devient une mine qui explose dès qu'un ennemi est à portée de son explosion ;
+plus de dégâts sous forme de mine ; avec le téléguidage, une mine sans ennemi reste sur place, et dès qu'un ennemi
+s'approche, même hors de sa zone, elle le suit ; pense bien aux combinaisons ». `Arme.amorce { duree: 4, bonus: 1,5 }`,
+dans `POSEES` (« Cadence / durée » l'allonge : 5 s en légendaire). Au bout de sa minuterie, la grenade s'ARME au lieu
+d'exploser : à l'arrêt, ses dégâts et ceux de sa zone ×1,5 (34 → 51), un petit clic ; elle explose dès qu'un insecte
+entre dans sa zone (son bord, rayon de l'insecte compris ; les roches masquées passent), ou au bout de sa durée.
+Les combinaisons, chacune vérifiée dans `jeu.verif.ts` :
+- Téléguidage : en vol, elle reste une grenade (chacune sa proie et sa courbe, elle explose au contact SANS le
+  bonus) ; armée, elle reste immobile tant qu'aucun insecte n'est à `VUE_DE_LA_MINE` (3) fois sa zone — 84 —, puis
+  suit le plus proche à sa vitesse de chasse (60) et saute en l'atteignant.
+- Chapelet : la ligne part VERS L'INSECTE QUI L'A DÉCLENCHÉE (une mine à l'arrêt n'a plus de sens de vol), et les deux
+  explosions suivantes ne sont pas des mines (`delete suivante.amorce`) ; elles prennent la part sur la mine, bonus
+  compris.
+- Barrage : six mines par tir, à 70 % (×1,5 armées). Grenades givrées : l'explosion de la mine givre toute sa zone,
+  comme la grenade (`elementsDansLaZone`, elle garde sa minuterie). Étourdissement : ses critiques étourdissent.
+- « Zone / portée » grandit la zone, donc le déclenchement et la vue de la mine téléguidée.
+Dessin : en vol, la future mine clignote calmement, sans rougeoyer (elle ne va pas exploser) ; armée, trois petites
+pointes, le voyant bat lentement puis plus vite dans sa dernière seconde, un fin cercle d'ambre à sa zone.
+La règle des éclats (`Arme.fragments`, `fragmenter`) reste pour les autres armes.

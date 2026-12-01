@@ -164,10 +164,11 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const bT = ['tesla-conduction', 'tesla-magnetisme', 'tesla-court-circuit'].reduce<Bonus>((b, id) => ajouterLeBonus(b, spe(id)), ajouterLeBonus([], carte({ sorte: 'arme', arme: 'tesla' }, 'portee', 'legendaire')))
   const tz = avecLesBonus(cfgT, bT).armes[0].sphere!
   verifier(`« Zone et portée » légendaire sur la bobine : la boule ${tz.rayon} (42), le saut de la Conduction ${tz.foudre?.rebonds?.saut} (45), l'anneau du Magnétisme ${tz.magnetisme?.rayon} (60), l'explosion du Court-circuit ${tz.rayon * tz.court!.taille} (63)`, tz.rayon === 52.5 && tz.foudre?.rebonds?.saut === 56.25 && tz.magnetisme?.rayon === 75 && tz.rayon * tz.court!.taille === 78.75)
-  // (LES ÉCLATS DE LA FRAGMENTATION VONT PLUS LOIN — Keko, 26/11)
+  // (LES MINES DURENT PLUS LONGTEMPS AVEC « CADENCE / DURÉE » — Keko, 01/12 : « évidemment sensible aux cartes qui
+  // modifient la durée des effets »)
   const gr = armeDeFaction('grenades')!.armes()[0]
-  const gf = avecLesBonus({ ...C, armes: [{ ...gr, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'grenades' }, 'portee', 'legendaire')), spe('grenades-fragmentation'))).armes[0]
-  verifier(`« Zone et portée » légendaire sur les grenades : l'explosion ${gf.zone?.rayon} (28), les éclats de la Fragmentation vont à ${gf.fragments!.vitesse * gf.fragments!.vie} (120)`, gf.zone?.rayon === 35 && gf.fragments!.vitesse * gf.fragments!.vie === 150)
+  const gm = avecLesBonus({ ...C, armes: [{ ...gr, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'grenades' }, 'cadence', 'legendaire')), spe('grenades-mines'))).armes[0]
+  verifier(`« Cadence / durée » légendaire sur les Mines : la mine dure ${gm.amorce?.duree} s (4), la cadence ${gm.cadence} (1,5)`, gm.amorce?.duree === 5 && gm.cadence === 1.2)
   // (LA DURÉE, CE QUI A UNE VIE À SOI — Keko, 26/11 : la balise laser oui, la flaque de napalm non)
   const li = armeDeFaction('lien')!.armes()[0]
   verifier(`la balise laser, « Cadence et durée » (${statsDeLArme(li).join(', ')}) : +25 %, elle dure ${armeAmelioree(li, 'cadence', 0.25).lien?.duree} s (4) ; la flaque de napalm ne l'a plus`, statsDeLArme(li).includes('cadence') && armeAmelioree(li, 'cadence', 0.25).lien?.duree === 5)
