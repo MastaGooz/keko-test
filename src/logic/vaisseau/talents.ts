@@ -663,7 +663,11 @@ export const MUTATIONS: Mutation[] = [
   // « Dégâts » ; voir `Arme.sphere.court`)
   variation('tesla-court-circuit', 'tesla', 'Court-circuit', 'À sa fin, la boule explose en une décharge d’énergie.', changerA('tesla', (a) => ({ ...a, sphere: a.sphere === undefined ? undefined : { ...a.sphere, court: { part: 150 / 58, taille: 1.5 } } }))),
   // LE LANCE-GRENADES
-  variation('grenades-fragmentation', 'grenades', 'Fragmentation', 'Chaque explosion projette six éclats tout autour.', changerA('grenades', V.fragments)),
+  // (… PLUS NOMBREUX, PLUS LOIN, PLUS FORTS — Keko, 01/12 : « beaucoup trop faible ; les éclats devraient voler plus loin
+  // et être plus nombreux : peu de dégâts, peu de chances de toucher » : six éclats à 25 % sur 40 — l'explosion en fait
+  // 28 : ils en sortaient à peine et ne frappaient que ce qu'elle avait frappé —, maintenant dix à 40 % sur 120 ; ils
+  // TRAVERSENT tout ce qu'ils croisent, une fois chacun — voir `fragmenter`)
+  variation('grenades-fragmentation', 'grenades', 'Fragmentation', 'Chaque explosion projette dix éclats tout autour, qui traversent les ennemis.', changerA('grenades', (a) => ({ ...a, fragments: { nombre: 10, degats: fois(a, 0.4), vitesse: 240, vie: 0.5 } }))),
   // (« GRENADES GIVRÉES », SON ÉLÉMENT, À LA PLACE DE « CRYOGÉNIQUES » — Keko, 24/11 : la grenade à retardement ne touche rien
   // en vol, elle givre toute sa zone en explosant, et ses éclats aussi ; Incendiaires RETIRÉE — un seul élément par arme ;
   // le lance-grenades n'a que cinq variations en attendant)

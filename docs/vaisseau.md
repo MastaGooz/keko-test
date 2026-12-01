@@ -11077,3 +11077,16 @@ du disque comprise. Deux passes sur une grille maintenant : chaque plaque inscri
 maximum) sans trigonométrie, puis chaque pixel du ruban est calculé et peint une fois, par `blend` (la vraie
 transparence du disque ; `dot` la trame, et les veines sortaient en pointillés). Mesuré en Chrome sans tête, 390 × 844 :
 15 images/s avant, 55 à 61 après, 65 sans la traînée.
+
+**Le Lance-grenades : la Fragmentation renforcée, le Téléguidage sur des chemins à soi (01/12).** Keko : « la
+fragmentation est beaucoup trop faible : les éclats devraient voler plus loin et être plus nombreux ; peu de dégâts,
+peu de chances de toucher, et un seul ennemi par éclat ». Six éclats à 25 % des dégâts, à 160 pendant 0,25 s — 40 de
+course, pour une explosion de 28 : ils en sortaient à peine et ne frappaient que ce qu'elle avait déjà frappé. Dix
+éclats à 40 %, à 240 pendant 0,5 s : 120 de course. Ils traversaient déjà (`perce`, une fois par insecte) ; le texte
+le dit maintenant. « Zone et portée » les allonge toujours (150 en légendaire). La Fragmentation des autres armes
+(`V.fragments`) ne change pas.
+Keko : « le téléguidage, c'est bien, mais les grenades se superposent et ne font qu'une ; que chacune ait son chemin ».
+Parties ensemble, elles visaient le même insecte, le plus proche, en ligne droite. Une grenade garde sa proie
+(`Obus.teleguidage.cible`) ; elle en prend une que les autres ne chassent pas s'il y en a, sinon la plus proche ; elle
+y va en courbe (`courbe`, 0,25 à 0,5 rad d'un côté ou de l'autre, tiré de son id — à 0,9, elle perdait trop d'élan
+et le test du contact ratait sa cible), qui se redresse dans les 60 derniers.

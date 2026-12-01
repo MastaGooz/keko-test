@@ -167,7 +167,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   // (LES ÉCLATS DE LA FRAGMENTATION VONT PLUS LOIN — Keko, 26/11)
   const gr = armeDeFaction('grenades')!.armes()[0]
   const gf = avecLesBonus({ ...C, armes: [{ ...gr, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'grenades' }, 'portee', 'legendaire')), spe('grenades-fragmentation'))).armes[0]
-  verifier(`« Zone et portée » légendaire sur les grenades : l'explosion ${gf.zone?.rayon} (28), les éclats de la Fragmentation vont à ${gf.fragments!.vitesse * gf.fragments!.vie} (40)`, gf.zone?.rayon === 35 && gf.fragments!.vitesse * gf.fragments!.vie === 50)
+  verifier(`« Zone et portée » légendaire sur les grenades : l'explosion ${gf.zone?.rayon} (28), les éclats de la Fragmentation vont à ${gf.fragments!.vitesse * gf.fragments!.vie} (120)`, gf.zone?.rayon === 35 && gf.fragments!.vitesse * gf.fragments!.vie === 150)
   // (LA DURÉE, CE QUI A UNE VIE À SOI — Keko, 26/11 : la balise laser oui, la flaque de napalm non)
   const li = armeDeFaction('lien')!.armes()[0]
   verifier(`la balise laser, « Cadence et durée » (${statsDeLArme(li).join(', ')}) : +25 %, elle dure ${armeAmelioree(li, 'cadence', 0.25).lien?.duree} s (4) ; la flaque de napalm ne l'a plus`, statsDeLArme(li).includes('cadence') && armeAmelioree(li, 'cadence', 0.25).lien?.duree === 5)

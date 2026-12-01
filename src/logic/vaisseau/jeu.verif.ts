@@ -4159,7 +4159,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
 
 // LE TÉLÉGUIDAGE (Keko, 24/11 — voir `Arme.teleguidage`) : une grenade lancée vers un insecte à 90 ; il se déplace à
 // (90, 45) pendant le vol — sans la carte, elle explose à son point d'arrivée, 1,2 s après ; avec, elle fond sur lui et
-// explose à son contact
+// explose à son contact — AVANT SA MINUTERIE (01/12 : elle y va en courbe, quelques centièmes de plus qu'en ligne droite)
 {
   const ou = (teleguidage: boolean): { x: number; y: number; t: number } | null => {
     const grenades = { id: 'grenades', cadence: 99, degats: 34, portee: 110, vitesse: 150, vie: 1.2, dispersion: 0, guide: false, tousSens: true, zone: { rayon: 28 }, minuterie: { duree: 1.2, frein: 3 }, ...(teleguidage ? { teleguidage: { vitesse: 60 } } : {}) }
@@ -4179,7 +4179,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
     return null
   }
   const [sans, avec] = [ou(false), ou(true)]
-  verifier(`le téléguidage : sans la carte, la grenade explose à ${sans?.x.toFixed(0)}, ${sans?.y.toFixed(0)} au bout de ${sans?.t.toFixed(2)} s (90, 0, 1,2) ; avec, à ${avec?.x.toFixed(0)}, ${avec?.y.toFixed(0)} au bout de ${avec?.t.toFixed(2)} s (près de 90, 45, avant 1,2)`, sans !== null && Math.hypot(sans.x - 90, sans.y) < 6 && Math.abs(sans.t - 1.2) < 0.05 && avec !== null && Math.hypot(avec.x - 90, avec.y - 45) < 10 && avec.t < 1)
+  verifier(`le téléguidage : sans la carte, la grenade explose à ${sans?.x.toFixed(0)}, ${sans?.y.toFixed(0)} au bout de ${sans?.t.toFixed(2)} s (90, 0, 1,2) ; avec, à ${avec?.x.toFixed(0)}, ${avec?.y.toFixed(0)} au bout de ${avec?.t.toFixed(2)} s (près de 90, 45, avant 1,2)`, sans !== null && Math.hypot(sans.x - 90, sans.y) < 6 && Math.abs(sans.t - 1.2) < 0.05 && avec !== null && Math.hypot(avec.x - 90, avec.y - 45) < 10 && avec.t < 1.15)
 }
 
 // L'ONDE DE CHOC (Keko, 24/11 — voir `Arme.onde`) : l'explosion de 60 sur 40 libère une onde jusqu'à 120 (3 × 40) en
