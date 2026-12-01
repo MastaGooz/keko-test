@@ -17309,22 +17309,70 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     p.place(0, 0)
   }
+  /** L'instant où le dispositif a été mordu pour la dernière fois (voir `relaisMordu`). */
+  let dispositifMorduA = -10
   /**
    * LE DISPOSITIF DE L'EMPIRE (Keko, 30/11 : « on reprend la station d'extraction, une station humaine ; à la place de la
    * petite plateforme en haut, un dispositif ; c'est lui que les monstres attaquent ») : sur le pont de la base, un
    * générateur d'acier à six pans, trois émetteurs aux pointes bleues tournés vers le dehors, un cœur d'or qui bat sous son
    * dôme ; qui faiblit, il rougit et grésille.
+   * (… TEXTURÉ COMME LA STATION — Keko, 01/12 : « la plateforme du dispositif est complètement flat, ça fait une différence
+   * de qualité » : SIX FACES éclairées chacune selon la lampe, un biseau au bord, les joints entre les faces, une rainure
+   * circulaire et son reflet, des rivets, trois grilles d'aération entre les émetteurs, des voyants aux coins.)
+   * (… ET IL DIT QU'IL EST ATTAQUÉ — Keko, 01/12 : « faire clignoter la lumière centrale en rouge lorsqu'elle est attaquée,
+   * signifier que des dégâts sont subis, en plus du marqueur de sa vie » : mordu il y a moins de 0,6 s, son cœur passe au
+   * rouge et clignote vite, sa lueur avec, ses voyants aussi.)
    */
   function dessinerLeDispositif(p: Peintre, ax: number, ay: number, part: number): void {
     const A = TEINTES_STATION.acier
     const rot = m.t * 0.35
+    const attaque = t - dispositifMorduA < 0.6
+    const clic = Math.floor(t * 12) % 2 === 0
+    const angleLampe = Math.atan2(-LUMIERE.y, -LUMIERE.x)
     const hexa = Array.from({ length: 6 }, (_, k) => [ax + Math.cos(rot + (k / 6) * Math.PI * 2) * 21, ay + Math.sin(rot + (k / 6) * Math.PI * 2) * 21])
     p.poly(hexa.map(([x, y]) => [ax + (x - ax) * 1.08, ay + (y - ay) * 1.08]), A[0])
     p.poly(hexa, (x, y) => {
-      const r_ = Math.hypot(x - ax, y - ay)
-      const l = ((x - ax) * LUMIERE.x + (y - ay) * LUMIERE.y) / (r_ || 1)
-      return r_ > 18 ? (l > 0.2 ? A[5] : A[2]) : r_ > 16.5 ? A[1] : l > 0.3 ? A[4] : A[3]
+      const dx = x - ax
+      const dy = y - ay
+      const r_ = Math.hypot(dx, dy)
+      // (la face : celle du secteur, éclairée selon que sa normale regarde la lampe)
+      let a = Math.atan2(dy, dx) - rot
+      a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)
+      const k = Math.floor(a / (Math.PI / 3))
+      const normale = rot + (k + 0.5) * (Math.PI / 3)
+      const face = Math.cos(normale - angleLampe)
+      const bord = a - k * (Math.PI / 3)
+      const joint = Math.min(bord, Math.PI / 3 - bord) * r_ < 0.8 && r_ > 8
+      if (r_ > 18.5) return face > 0.4 ? A[5] : face > -0.3 ? A[3] : A[1]
+      if (r_ > 17.3) return A[1]
+      if (joint) return A[1]
+      if (Math.abs(r_ - 12.5) < 0.6) return A[1]
+      if (Math.abs(r_ - 13.4) < 0.5) return face > 0 ? A[5] : A[3]
+      return face > 0.5 ? A[4] : face > -0.2 ? A[3] : A[2]
     })
+    // (les rivets, près des coins ; les voyants, aux coins — rouges et vifs quand il est attaqué)
+    for (let k = 0; k < 6; k++) {
+      const a = rot + (k / 6) * Math.PI * 2
+      const rx = ax + Math.cos(a) * 15.5
+      const ry = ay + Math.sin(a) * 15.5
+      p.px(Math.round(rx), Math.round(ry), A[5])
+      p.px(Math.round(rx) + 1, Math.round(ry) + 1, A[0])
+      const vx = ax + Math.cos(a) * 19.5
+      const vy = ay + Math.sin(a) * 19.5
+      const allume = attaque ? clic : Math.floor(m.t * 2 + k) % 3 !== 0
+      p.px(Math.round(vx), Math.round(vy), attaque ? (allume ? TOILE[6] : TOILE[2]) : allume ? VERRIERE[2] : A[1])
+      if (attaque && allume) p.glow(vx, vy, 3, TOILE[4], 0.5)
+    }
+    // (les grilles d'aération, entre les émetteurs : trois fentes sombres, le bord clair)
+    for (let k = 0; k < 3; k++) {
+      const a = rot + Math.PI / 6 + (k / 3) * Math.PI * 2 + Math.PI / 3
+      const cx = Math.cos(a)
+      const cy = Math.sin(a)
+      for (let q = 0; q < 3; q++) {
+        const o = (q - 1) * 1.6
+        p.line(ax + cx * 9 - cy * o, ay + cy * 9 + cx * o, ax + cx * 14 - cy * o, ay + cy * 14 + cx * o, A[0])
+      }
+    }
     // (les trois émetteurs, des bras d'acier aux pointes bleues)
     for (let k = 0; k < 3; k++) {
       const a = rot + Math.PI / 6 + (k / 3) * Math.PI * 2
@@ -17336,14 +17384,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.px(Math.round(ax + cx * 17.5), Math.round(ay + cy * 17.5), VERRIERE[2])
       p.glow(ax + cx * 17.5, ay + cy * 17.5, 4, VERRIERE[1], 0.4 + 0.2 * Math.sin(m.t * 4 + k))
     }
-    // (le cœur sous son dôme : d'or, qui bat ; rouge quand il faiblit)
+    // (le cœur sous son dôme : d'or, qui bat ; rouge quand il faiblit ; ROUGE ET CLIGNOTANT QUAND ON L'ATTAQUE)
     const bat = 0.5 + 0.5 * Math.sin(m.t * (part < 0.25 ? 12 : 4))
-    const C = part < 0.25 ? [TOILE[2], TOILE[4], TOILE[6]] : [OR_DES_OBJECTIFS[2], OR_DES_OBJECTIFS[3], OR_DES_OBJECTIFS[4]]
+    const rouge = attaque || part < 0.25
+    const C = rouge ? [TOILE[2], TOILE[4], TOILE[6]] : [OR_DES_OBJECTIFS[2], OR_DES_OBJECTIFS[3], OR_DES_OBJECTIFS[4]]
+    const vif = attaque ? (clic ? 1 : 0.25) : bat
     p.circle(ax, ay, 7, A[0])
     p.circle(ax, ay, 6, C[0])
-    p.circle(ax, ay, 4 + bat, C[1])
-    p.circle(ax, ay, 2, C[2])
-    p.glow(ax, ay, 14, C[1], 0.35 + 0.25 * bat)
+    p.circle(ax, ay, 4 + vif, C[1])
+    p.circle(ax, ay, 2, attaque && clic ? N.WHITE : C[2])
+    p.glow(ax, ay, attaque ? 20 : 14, C[1], attaque ? 0.25 + 0.5 * vif : 0.35 + 0.25 * bat)
+    // (le reflet du dôme)
+    p.px(Math.round(ax - 2), Math.round(ay - 3), A[5])
   }
   /** L'or et le bleu des Vectrans. */
   const OR_VECTRAN = ['#2a1c06', '#7a5614', '#d9a83a', '#ffe08a', '#fff6d2'].map((c) => N.hex(c))
@@ -22566,6 +22618,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'relaisMordu':
           if (R.next() < 0.5) flashs.push({ x: ev.x, y: ev.y, t0: t, r: 6 })
+          // (IL EST ATTAQUÉ — Keko, 01/12 : sa lumière passe au rouge et clignote, voir `dessinerLeDispositif`)
+          dispositifMorduA = t
           break
         case 'niveau': {
           // UN NIVEAU : le jeu se met en pause, on choisit un talent (un de plus s'il y en avait déjà un à choisir)

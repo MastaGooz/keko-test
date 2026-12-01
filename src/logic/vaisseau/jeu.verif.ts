@@ -5114,6 +5114,26 @@ for (const vortex of [true, false]) {
   verifier(`un coup rompt les tentacules : lâchés (${lache}), dispersés dans trois sens (${ecartes}) ; liés pendant le répit ${pendant} (0), après ${apres} (3)`, lache && ecartes && pendant === 0 && apres === 3)
 }
 
+// LE DISPOSITIF EST SOLIDE (Keko, 01/12 — voir `heurterLeDispositif`) : un insecte posé dedans en est sorti ; le vaisseau
+// qui le percute à 60 rebondit et encaisse ; posé contre lui, lentement, il est seulement repoussé
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } }
+  const essai = (vx: number): { sorti: boolean; vx: number; perdu: number; dedans: boolean } => {
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    w.t = 10
+    w.progression = { ...(w.progression ?? {}), enCours: { sorte: 'defense', rang: 0, x: 60, y: 0, pv: 40, pvMax: 40, debut: 0, fin: 1e9 } } as unknown as Monde['progression']
+    const e: Ennemi = { id: 4200, corps: { ...nouveauVaisseau(), x: 62, y: 1 }, pv: 1e6, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+    w.ennemis.push(e)
+    w.vaisseau = { ...w.vaisseau, x: 60 - 22 - cfg.rayon - 1, y: 0, vx, vy: 0 }
+    const c0 = w.coque
+    for (let i = 0; i < 12; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    return { sorti: Math.hypot(e.corps.x - 60, e.corps.y) >= 22 + rayonDe(cfg, e) - 1e-6, vx: w.vaisseau.vx, perdu: c0 - w.coque, dedans: Math.hypot(w.vaisseau.x - 60, w.vaisseau.y) < 22 + cfg.rayon - 1e-6 }
+  }
+  const [vite, lent] = [essai(60), essai(3)]
+  verifier(`le dispositif est solide : l'insecte en est sorti (${vite.sorti}) ; percuté à 60, le vaisseau rebondit (${vite.vx.toFixed(0)} < 0) et perd ${vite.perdu} ; posé à 3, il perd ${lent.perdu} (0) ; jamais dedans (${!vite.dedans && !lent.dedans})`, vite.sorti && vite.vx < 0 && vite.perdu > 0 && lent.perdu === 0 && !vite.dedans && !lent.dedans)
+}
+
 // COMBUSTION, SURTENSION, AURA GLACIALE (Keko, 24/11 — voir `ELEMENTAIRES`) : un insecte en feu tué par un canon explose —
 // son voisin à 8 perd 60, le lointain rien ; sans la carte, rien. Un arc (à chance 1) frappe le plus proche seul, ou avec
 // la Surtension les deux voisins à portée. L'aure glace l'insecte à 30 du vaisseau, pas celui à 90, sans dégâts, et sans

@@ -719,7 +719,7 @@ export const VAISSEAU = {
       zone: { rayon: 160, distance: 160, tues: 12, tuesEnPlus: 4, duree: 60 },
       // (`rayon` 9 → 26 : le dispositif sur le pont de la station ; les assaillants s'arrêtent à son bord ; `chasse` : le
       // joueur à cette distance d'un assaillant, il le chasse ; à `lache`, il retourne au dispositif)
-      defense: { pv: 40, rayon: 26, distance: 150, cadence: 1.5, naissance: 250, cornus: 0.15, duree: 30, chasse: 120, lache: 240 },
+      defense: { pv: 40, rayon: 26, solide: 22, distance: 150, cadence: 1.5, naissance: 250, cornus: 0.15, duree: 30, chasse: 120, lache: 240 },
       portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, distanceMin: 200, distanceMax: 480, temps: 100 },
       couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 4, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: 120, repit: 1.5, dispersion: 70 } },
     /**
@@ -3499,6 +3499,44 @@ function heurterLesRoches(c: ConfigVaisseau, m: Monde): void {
       e.corps = { ...e.corps, x: r.corps.x + (dx / d) * min, y: r.corps.y + (dy / d) * min }
       break
     }
+  }
+}
+
+/**
+ * LE DISPOSITIF EST SOLIDE (Keko, 01/12 : « il ne faudrait pas qu'on puisse traverser le dispositif ; il est à hauteur du
+ * jeu ; les ennemis devraient le contourner, et si le joueur s'y percute, il subit des dégâts ») : un disque de `solide`
+ * (22, le générateur dessiné) au centre de l'événement ; un insecte entré dedans en est sorti, il glisse autour ; le
+ * vaisseau y rebondit, et un choc franc (au-delà de `seuilChoc`) lui coûte ce que lui coûte une roche (`derive.choc`).
+ */
+function heurterLeDispositif(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  const en = m.progression?.enCours
+  if (en?.sorte !== 'defense') return
+  const S = c.invasion.progression.defense.solide
+  for (const e of m.ennemis) {
+    if (e.asteroide !== undefined) continue
+    const dx = e.corps.x - en.x
+    const dy = e.corps.y - en.y
+    const d = Math.hypot(dx, dy) || 0.001
+    const min = S + rayonDe(c, e)
+    if (d >= min) continue
+    e.corps = { ...e.corps, x: en.x + (dx / d) * min, y: en.y + (dy / d) * min }
+  }
+  if (m.phase !== 'vol') return
+  const v = m.vaisseau
+  const dx = v.x - en.x
+  const dy = v.y - en.y
+  const d = Math.hypot(dx, dy) || 0.001
+  const min = S + c.rayon
+  if (d >= min) return
+  const nx = dx / d
+  const ny = dy / d
+  v.x = en.x + nx * min
+  v.y = en.y + ny * min
+  const vn = v.vx * nx + v.vy * ny
+  if (vn < 0) {
+    v.vx -= (1 + c.rebond) * vn * nx
+    v.vy -= (1 + c.rebond) * vn * ny
+    if (-vn >= c.seuilChoc) encaisser(c, m, en.x + nx * S, en.y + ny * S, c.derive.choc * c.uniteDeVie, ev)
   }
 }
 
@@ -9370,6 +9408,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     ecarterLesInsectes(c, m)
     heurterLesDerives(c, m)
     if (c.invasion.sansPortail) heurterLesRoches(c, m)
+    heurterLeDispositif(c, m, ev)
   }
   // (SANS PORTAIL, L'ÉPAVE GLISSE VERS SON POINT DE RETOUR — voir `invasion.retour` : les insectes y convergent, les roches
   // s'y comptent, la caméra y va)
@@ -9576,6 +9615,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     if (c.invasion.active) ecarterLesInsectes(c, m)
     heurterLesDerives(c, m)
     if (c.invasion.sansPortail) heurterLesRoches(c, m)
+    heurterLeDispositif(c, m, ev)
   }
   // (L'INVINCIBILITÉ DU RETOUR FINIE : ce qui le recouvre est écarté — voir `degager`)
   if (m.renaitJusque > -100 && m.t >= m.renaitJusque) {

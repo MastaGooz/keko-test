@@ -11368,3 +11368,14 @@ bord tient au rayon avant de s'effacer — pour toutes les explosions de glace (
   a une chair marbrée (taches, pores, reflets humides), sept veines de bile qui battent, six pustules luisantes, des
   épines d'os, des lèvres plissées et une couronne de dix dents d'os tournées vers l'orifice ; l'œuf, une coque marbrée,
   deux réseaux de veines, un embryon qui remue dedans, un reflet humide.
+
+**Le dispositif : il dit qu'on l'attaque, il est texturé, il est solide (01/12).** Keko :
+- « faire clignoter la petite lumière centrale en rouge lorsqu'elle est attaquée, signifier que des dégâts sont subis, en
+  plus du marqueur jaune de sa vie » : mordu il y a moins de 0,6 s, son cœur passe au rouge et clignote vite, sa lueur
+  grandit avec, ses voyants clignotent en rouge.
+- « la station autour est très bien texturée, la plateforme du dispositif est complètement flat » : six faces éclairées
+  chacune selon la lampe, un biseau au bord, les joints entre les faces, une rainure et son reflet, des rivets, trois
+  grilles d'aération, six voyants, le reflet du dôme.
+- « il ne faudrait pas qu'on puisse le traverser ; les ennemis devraient le contourner, et si le joueur s'y percute, il
+  subit des dégâts » : `heurterLeDispositif` — un disque de `solide` (22) ; un insecte entré en est sorti et glisse autour ;
+  le vaisseau rebondit, et un choc franc lui coûte ce que coûte une roche. Vérifié dans `jeu.verif.ts`.
