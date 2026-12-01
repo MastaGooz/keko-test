@@ -11379,3 +11379,25 @@ bord tient au rayon avant de s'effacer — pour toutes les explosions de glace (
 - « il ne faudrait pas qu'on puisse le traverser ; les ennemis devraient le contourner, et si le joueur s'y percute, il
   subit des dégâts » : `heurterLeDispositif` — un disque de `solide` (22) ; un insecte entré en est sorti et glisse autour ;
   le vaisseau rebondit, et un choc franc lui coûte ce que coûte une roche. Vérifié dans `jeu.verif.ts`.
+
+**Les événements : un contour commun, les portails qui se ferment, la balise refaite, la lumière d'apparition, la carte
+plus tard (01/12).** Keko :
+- « pour la totalité des événements, un contour à tirets, comme les portails ou la couveuse, les mêmes tirets, le même
+  espacement » : `contourDEvenement` — des tirets d'or de 5 pixels, 4 entre eux, quel que soit le rayon — pour la balise
+  (son cercle plein retiré), la couveuse, les portails, et autour de la station (au-delà de son anneau de vie). Les
+  pointillés de progression (la vie de la station, la charge d'un portail, les âmes de la balise) restent, en or.
+- les portails : « retravailler la texture des cristaux et des structures ; une animation de fermeture et de
+  téléportation pour le faire disparaître, qu'on ne le prenne plus pour un objectif » — chaque arche a trois bandes d'or
+  selon la lampe, une gravure, deux rivets, un mécanisme à sa base ; chaque cristal est un prisme à six pans, trois faces,
+  un reflet, et un filament d'énergie vers le tourbillon pendant la charge. Activé, il se ferme en 0,9 s (les arches
+  tournent de plus en plus vite et se resserrent, les cristaux s'embrasent, le tourbillon s'emballe), puis se téléporte —
+  un éclat, une colonne de lumière — et n'est plus dessiné (`fermetureDuPortail`).
+- la balise des Yhg'tharr : « pas fan du graphisme derrière et devant ; en cyan et violet, qui ne rappelle pas une
+  structure vectrane (or, cristaux bleus) » — en bas, une flaque de vide au bord qui ondule, un cercle de glyphes cyan qui
+  s'allument tour à tour, cinq cornes recourbées d'un violet presque noir ; en haut, une déchirure en amande, frangée de
+  violet qui frémit, où les âmes cyan tourbillonnent, plus nombreuses à mesure qu'on la nourrit ; trois glyphes en orbite.
+- « quand un événement apparaît et disparaît, le faire briller d'une lumière et le faire vanish » : `eclairerUnEvenement`
+  — un éclat blanc qui le couvre, un anneau d'or qui s'ouvre, des étincelles qui montent — à son début, à sa fin (réussi
+  ou raté), sur chacun de ses portails.
+- « proposer les cartes après que l'événement ait disparu, que le panneau ait dit succès, attendre un petit moment » :
+  la carte s'ouvre 2,4 s après la réussite (`carteDeLEvenementA`).

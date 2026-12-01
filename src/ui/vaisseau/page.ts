@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -17055,8 +17055,38 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * cœur de son cercle, en deux plans ; LA STATION DE L'EMPIRE et son dispositif ; LES PORTAILS DES VECTRANS (leur tourbillon
    * est dessiné avec le trou noir, voir `dessinerLesPortails`) ; LA COUVEUSE DES XÉNOÏDES et ses œufs.
    */
+  /**
+   * OÙ EN EST LA FERMETURE DU PORTAIL `k` : −1 tant qu'il n'est pas activé ; sinon, depuis combien de temps il se ferme —
+   * à `DUREE_DE_FERMETURE`, il se téléporte (un éclat et une colonne de lumière) et n'est plus dessiné.
+   */
+  function fermetureDuPortail(k: number, actif: boolean): number {
+    if (!actif) return -1
+    let tA = portailsFermesA.get(k)
+    if (tA === undefined) portailsFermesA.set(k, (tA = t))
+    const age = t - tA
+    if (age >= DUREE_DE_FERMETURE && !portailsTeleportes.has(k)) {
+      portailsTeleportes.add(k)
+      const en = m.progression?.enCours
+      const po = en?.sorte === 'portails' ? en.portails[k] : undefined
+      if (po !== undefined) {
+        eclairerUnEvenement(po.x, po.y, 30, true)
+        jouer('extrait', { dx: po.x - v.x, dy: po.y - v.y })
+      }
+    }
+    return age
+  }
+  const portailsTeleportes = new Set<number>()
+  /** Le dernier événement vu en cours : à sa fin, il disparaît dans une lumière (voir `eclairerUnEvenement`). */
+  let dernierEvenementVu: EvenementDeLaPartie | null = null
+  /** Où éclairer un événement : son cœur, et chacun de ses portails encore là. */
+  function lieuxDeLEvenement(en: EvenementDeLaPartie): { x: number; y: number }[] {
+    if (en.sorte === 'portails') return en.portails.filter((_, k) => !portailsTeleportes.has(k)).map((po) => ({ x: po.x, y: po.y }))
+    return [{ x: en.x, y: en.y }]
+  }
   function dessinerLEvenementAuSol(p: Peintre): void {
+    dessinerLesEclatsDEvenement(p)
     const en = m.progression?.enCours
+    if (en !== undefined && en !== null && en.sorte !== 'boss') dernierEvenementVu = en
     if (en === undefined || en === null || en.sorte === 'boss') return
     const O = OR_DES_OBJECTIFS
     // (à l'écran, et la parallaxe : ce qui est plus bas glisse moins que la caméra — comme la base, voir `RECUL_DE_LA_BASE`)
@@ -17072,11 +17102,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // d'une seule couleur, le jaune, et le contour avec les petits arcs aussi » : le voile, le cercle, ses tirets et la part
       // faite, aux teintes de `OR_DES_OBJECTIFS`, pour les quatre)
       p.disc(sx, sy, en.rayon, () => O[2], 0.04 + 0.06 * part)
-      p.ring(sx, sy, en.rayon, 1, O[3], 0.85)
-      for (let q = 0; q < 20; q++) {
-        const a = (q / 20) * Math.PI * 2 - m.t * 0.3
-        p.line(sx + Math.cos(a) * (en.rayon + 3), sy + Math.sin(a) * (en.rayon + 3), sx + Math.cos(a + 0.1) * (en.rayon + 3), sy + Math.sin(a + 0.1) * (en.rayon + 3), O[3], 0.8)
-      }
+      // (… UN CONTOUR EN TIRETS, le même pour tous — Keko, 01/12, voir `contourDEvenement`)
+      contourDEvenement(p, sx, sy, en.rayon)
       const n = Math.round(64 * part)
       for (let q = 0; q < n; q++) {
         const a = -Math.PI / 2 + (q / 64) * Math.PI * 2
@@ -17088,6 +17115,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const part = Math.max(0, en.pv / en.pvMax)
       const [sx, sy] = ecran(en.x, en.y)
       dessinerBase(p, sx, sy, t, false, TEINTES_STATION, recul(en.x, en.y), (ax, ay) => dessinerLeDispositif(p, ax, ay, part))
+      // (sa zone, en tirets comme toutes — Keko, 01/12 —, autour de son anneau de vie)
+      contourDEvenement(p, sx, sy, CONF.invasion.progression.defense.rayon + 9)
       // (son anneau de vie : d'or, qui rougit sous le quart)
       const R = CONF.invasion.progression.defense.rayon + 4
       const n = Math.round(64 * part)
@@ -17096,19 +17125,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.px(Math.round(sx + Math.cos(a) * R), Math.round(sy + Math.sin(a) * R), part < 0.25 ? TOILE[4] : O[3])
       }
     } else if (en.sorte === 'portails') {
-      for (const po of en.portails) {
+      en.portails.forEach((po, k) => {
+        const age = fermetureDuPortail(k, po.actif)
+        if (age >= DUREE_DE_FERMETURE) return
         const [sx, sy] = ecran(po.x, po.y)
-        dessinerUnPortailVectran(p, sx, sy, en.rayon, po.charge, po.actif)
-      }
+        dessinerUnPortailVectran(p, sx, sy, en.rayon, po.charge, po.actif, Math.max(0, age) / DUREE_DE_FERMETURE)
+      })
     } else {
       const [sx, sy] = ecran(en.x, en.y)
       dessinerLaCouveuse(p, sx, sy, en.absorbes / en.objectif)
-      // (la zone où elle les prend : un cercle en tirets qui tournent — EN OR, Keko, 01/12 : d'abord le vert de la bile)
-      const RC = CONF.invasion.progression.couveuse.rayon
-      for (let q = 0; q < 18; q++) {
-        const a = (q / 18) * Math.PI * 2 + m.t * 0.5
-        p.line(sx + Math.cos(a) * RC, sy + Math.sin(a) * RC, sx + Math.cos(a + 0.18) * RC, sy + Math.sin(a + 0.18) * RC, O[3], 0.8)
-      }
+      // (la zone où elle les prend : un cercle en tirets qui tournent — EN OR, Keko, 01/12 : d'abord le vert de la bile ; les
+      // tirets de toutes les zones, voir `contourDEvenement`)
+      contourDEvenement(p, sx, sy, CONF.invasion.progression.couveuse.rayon)
       // (les œufs, et le tentacule de ceux qu'on traîne)
       for (const o of en.oeufs) {
         if (o.absorbe === true) continue
@@ -17126,9 +17154,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     p.place(0, 0)
   }
-  /** LES ÂMES DE LA BALISE, en turquoise (Keko, 30/11 : le violet se perdait dans le fond), et la rune magenta de sa lanterne. */
+  /** LES ÂMES DE LA BALISE, en turquoise (Keko, 30/11 : le violet se perdait dans le fond). */
   const AMES_TURQUOISE = ['#04161a', '#0b3038', '#145a64', '#1f8f96', '#3cc8c4', '#7ff0e0', '#c8fff4', '#ffffff'].map((c) => N.hex(c))
-  const RUNE_MAGENTA = ['#1a0414', '#3e0a30', '#6c1456', '#a8207e', '#e03aa4', '#ff6ec8', '#ffb4e4', '#ffffff'].map((c) => N.hex(c))
   /** Le violet des Yhg'tharr (le vide du dépôt). */
   const YHGTHARR = VIDE_DU_TROU.map((c: string) => N.hex(c))
   /**
@@ -17140,102 +17167,109 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * fils de lumière qui se tordent avec la parallaxe ; l'ombre de la lanterne sur le socle.
    */
   function dessinerLaBaliseYhgtharr(p: Peintre, sx: number, sy: number, bx: number, by: number, part: number): void {
+    // (… REFAITE EN CYAN ET VIOLET — Keko, 01/12 : « je ne suis pas fan du graphisme derrière et devant ; en cyan et violet,
+    // mais qui ne rappelle pas une structure vectrane, qui utilisent de l'or et des cristaux bleus » : plus d'octogone
+    // d'obsidienne, ni de reliquaire d'or, ni de rune magenta. EN BAS, une FLAQUE DE VIDE au bord qui ondule, un CERCLE DE
+    // GLYPHES cyan qui tourne et s'allume tour à tour, CINQ CORNES recourbées d'un violet presque noir ; EN HAUT, UNE
+    // DÉCHIRURE qui flotte — un vide noir en amande, frangé de violet qui frémit, où les âmes cyan tourbillonnent, plus
+    // nombreuses à mesure qu'on la nourrit (`part`) ; entre les deux, des fils cyan qui se tordent avec la parallaxe)
     const V = YHGTHARR
-    const E = 1.6
-    const rot = m.t * 0.25
-    // LE SOCLE : huit pans d'obsidienne, une lisière violette, des runes
-    const octo = Array.from({ length: 8 }, (_, k) => [bx + Math.cos(rot * 0.3 + (k / 8) * Math.PI * 2) * 15 * E, by + Math.sin(rot * 0.3 + (k / 8) * Math.PI * 2) * 15 * E])
-    p.poly(octo.map(([x, y]) => [bx + (x - bx) * 1.1, by + (y - by) * 1.1]), V[0])
-    p.poly(octo, (x, y) => {
-      const d = Math.hypot(x - bx, y - by)
-      if (d > 13 * E) return V[2]
-      if (Math.abs(d - 9 * E) < 0.7) return V[3]
-      return ((Math.floor(x) + Math.floor(y)) & 1) === 0 ? V[2] : V[1]
-    })
-    for (let k = 0; k < 6; k++) {
-      // (six griffes recourbées, du socle vers le dehors, comme des doigts qui tiennent la balise)
-      const a = rot + (k / 6) * Math.PI * 2
-      let px_ = bx + Math.cos(a) * 12 * E
-      let py_ = by + Math.sin(a) * 12 * E
-      for (let q = 1; q <= 7; q++) {
-        const aa = a + q * 0.08
-        const r_ = (12 + q * 2.4) * E
-        const nx = bx + Math.cos(aa) * r_
-        const ny = by + Math.sin(aa) * r_
-        p.line(px_, py_, nx, ny, q < 4 ? V[3] : V[4])
-        p.line(px_ + 1, py_ + 1, nx + 1, ny + 1, V[1])
-        ;(px_ = nx), (py_ = ny)
-      }
-      p.px(Math.round(px_), Math.round(py_), V[6])
-      // (une rune qui s'allume tour à tour sur le socle)
-      const ra = -rot * 2 + (k / 6) * Math.PI * 2
-      const allume = ((m.t * 2 - k) % 6 + 6) % 6 < 1.5
-      const rx = bx + Math.cos(ra) * 11 * E
-      const ry = by + Math.sin(ra) * 11 * E
-      p.px(Math.round(rx), Math.round(ry), allume ? V[6] : V[3])
-      p.px(Math.round(rx + 1), Math.round(ry), allume ? V[5] : V[2])
-      if (allume) p.glow(rx, ry, 4, V[5], 0.45)
-    }
-    // L'OMBRE DE LA LANTERNE sur le socle
-    p.circle(bx + 4, by + 5, 8 * E, V[0], 0.3)
-    // LES FILS DE LUMIÈRE, du socle à la couronne : ils se tordent quand on tourne autour
-    for (let k = 0; k < 6; k++) {
-      const a = rot + (k / 6) * Math.PI * 2 + 0.3
-      p.line(bx + Math.cos(a) * 9 * E, by + Math.sin(a) * 9 * E, sx + Math.cos(a) * 11 * E, sy + Math.sin(a) * 11 * E, AMES_TURQUOISE[4], 0.6)
-    }
-    // LA LANTERNE (Keko, 30/11 : « l'œil, ça fait un peu bizarre ; pas forcément violet, ça se voit pas avec le fond ; au
-    // moins deux ou trois couleurs, c'est trop uni ; un concept un peu différent ») : UN RELIQUAIRE DE CRISTAL dans un cadre
-    // d'or, en losange allongé ; LES ÂMES S'Y AMASSENT en un liquide TURQUOISE qui monte avec `part`, sa surface qui ondule ;
-    // UNE RUNE MAGENTA flotte au cœur et bat ; trois éclats magenta tournent autour ; une âme arrivée fait tout flamber
     const T = AMES_TURQUOISE
-    const M = RUNE_MAGENTA
-    const O = OR_DES_OBJECTIFS
+    const rot = m.t * 0.25
     const bat = 0.5 + 0.5 * Math.sin(m.t * 3)
     const eclair = t - dernierAmeA < 0.25 ? 1 - (t - dernierAmeA) / 0.25 : 0
-    p.glow(sx, sy, 22 + 12 * part, T[4], 0.25 + 0.3 * part + 0.1 * bat + 0.5 * eclair)
-    const hl = 18
-    const hd = 6
-    const ll = 10
-    const demi = (y: number): number => (Math.abs(y) <= hd ? ll : ll * Math.max(0, 1 - (Math.abs(y) - hd) / (hl - hd)))
-    const niveau = hl - 2 * hl * Math.min(1, part)
-    for (let y = -hl - 1; y <= hl + 1; y++) {
-      const w_ = demi(y)
-      for (let x = -Math.ceil(w_) - 1; x <= Math.ceil(w_) + 1; x++) {
-        const bord = Math.abs(x) - w_
-        if (bord > 1.6) continue
+    // LA FLAQUE DE VIDE, au bord qui ondule
+    const bordFlaque = (a: number): number => 22 + 2.5 * Math.sin(a * 5 + m.t * 0.8) + 1.5 * Math.sin(a * 3 - m.t * 0.5)
+    const flaque = Array.from({ length: 40 }, (_, k) => {
+      const a = (k / 40) * Math.PI * 2
+      return [bx + Math.cos(a) * bordFlaque(a), by + Math.sin(a) * bordFlaque(a)]
+    })
+    p.poly(flaque, (x, y) => {
+      const d = Math.hypot(x - bx, y - by) / 22
+      return d > 0.9 ? V[2] : d > 0.75 ? V[1] : V[0]
+    })
+    // LE CERCLE DE GLYPHES : un anneau cyan, et douze glyphes qui s'allument tour à tour
+    p.ring(bx, by, 15, 1, T[3], 0.7)
+    for (let k = 0; k < 12; k++) {
+      const a = -rot * 1.5 + (k / 12) * Math.PI * 2
+      const allume = ((m.t * 3 - k) % 12 + 12) % 12 < 2
+      const gx = bx + Math.cos(a) * 18
+      const gy = by + Math.sin(a) * 18
+      const c = allume ? T[6] : T[3]
+      // (un glyphe : un trait et une encoche, tourné vers le centre)
+      p.line(gx, gy, gx - Math.cos(a) * 2, gy - Math.sin(a) * 2, c)
+      p.px(Math.round(gx + Math.cos(a + 1.57) * 1.5), Math.round(gy + Math.sin(a + 1.57) * 1.5), c)
+      if (allume) p.glow(gx, gy, 4, T[4], 0.5)
+    }
+    // LES CINQ CORNES, recourbées vers le haut de l'écran, d'un violet presque noir, leur arête claire
+    for (let k = 0; k < 5; k++) {
+      const a = rot * 0.4 + (k / 5) * Math.PI * 2
+      let px_ = bx + Math.cos(a) * 20
+      let py_ = by + Math.sin(a) * 20
+      for (let q = 1; q <= 6; q++) {
+        const aa = a + q * 0.16
+        const r_ = 20 + q * 2.2
+        const nx = bx + Math.cos(aa) * r_
+        const ny = by + Math.sin(aa) * r_ - q * 0.8
+        const ep = Math.max(0, 3 - q * 0.5)
+        for (let e = -Math.floor(ep); e <= Math.floor(ep); e++) p.line(px_ + e * 0.5, py_, nx + e * 0.5, ny, V[1])
+        p.line(px_, py_ - 1, nx, ny - 1, V[3])
+        ;(px_ = nx), (py_ = ny)
+      }
+      p.px(Math.round(px_), Math.round(py_), T[5])
+    }
+    // L'OMBRE DE LA DÉCHIRURE sur la flaque
+    p.circle(bx + 4, by + 5, 9, V[0], 0.4)
+    // LES FILS, de la flaque à la déchirure : ils se tordent quand on tourne autour
+    for (let k = 0; k < 5; k++) {
+      const a = rot + (k / 5) * Math.PI * 2 + 0.3
+      const x0 = bx + Math.cos(a) * 12
+      const y0 = by + Math.sin(a) * 12
+      const x1 = sx + Math.cos(a) * 6
+      const y1 = sy + Math.sin(a) * 14
+      const mx = (x0 + x1) / 2 + Math.sin(m.t * 2 + k) * 3
+      const my = (y0 + y1) / 2
+      p.line(x0, y0, mx, my, T[3], 0.5)
+      p.line(mx, my, x1, y1, T[4], 0.6)
+    }
+    // LA DÉCHIRURE : une amande verticale, frangée de violet qui frémit, un vide noir dedans
+    const hl = 19
+    const larg = 8.5
+    p.glow(sx, sy, 24 + 10 * part, V[4], 0.25 + 0.15 * bat + 0.4 * eclair)
+    p.glow(sx, sy, 16, T[4], 0.15 + 0.35 * part + 0.4 * eclair)
+    for (let y = -hl - 2; y <= hl + 2; y++) {
+      const u = y / hl
+      const w_ = larg * Math.max(0, 1 - u * u) ** 0.7
+      const frange = 1.6 + 0.9 * Math.sin(m.t * 9 + y * 0.9)
+      for (let x = -Math.ceil(w_ + frange) - 1; x <= Math.ceil(w_ + frange) + 1; x++) {
+        const ax_ = Math.abs(x)
+        if (ax_ > w_ + frange) continue
         let c: number
-        if (bord > 0.6) c = O[0]
-        else if (bord > -0.6) c = x < 0 || y < -hd ? O[4] : O[2]
-        else if (bord > -1.6) c = O[1]
-        else {
-          // (le liquide : sa surface ondule ; dessous, des bulles d'âme qui montent)
-          const surface = niveau + Math.sin(m.t * 4 + x * 0.7) * 0.9
-          if (y >= surface) {
-            const bulle = ((Math.floor(m.t * 9 - y * 0.6) + x * 7) % 11 + 11) % 11 === 0
-            c = y < surface + 1.2 ? T[6] : bulle ? T[5] : Math.abs(x) < w_ * 0.4 ? T[4] : T[3]
-          } else c = Math.abs(x + y * 0.4) < 1 ? T[2] : T[1]
-        }
+        if (ax_ > w_) c = ax_ > w_ + frange * 0.55 ? V[3] : V[5]
+        else if (ax_ > w_ - 1) c = V[6]
+        else c = V[0]
         p.px(Math.round(sx + x), Math.round(sy + y), c)
       }
     }
-    // (deux montants d'or aux pointes)
-    p.line(sx, sy - hl - 5, sx, sy - hl - 1, O[3])
-    p.px(Math.round(sx), Math.round(sy - hl - 6), O[4])
-    p.line(sx, sy + hl + 1, sx, sy + hl + 4, O[2])
-    // LA RUNE MAGENTA au cœur : un losange creux et ses quatre branches, qui bat
-    const rr = 3.5 + bat * 0.8 + 1.5 * eclair
-    p.glow(sx, sy, 7 + 3 * eclair, M[4], 0.5 + 0.3 * bat + 0.3 * eclair)
-    p.poly([[sx, sy - rr], [sx + rr, sy], [sx, sy + rr], [sx - rr, sy]], M[eclair > 0 ? 6 : 5])
-    p.poly([[sx, sy - rr * 0.45], [sx + rr * 0.45, sy], [sx, sy + rr * 0.45], [sx - rr * 0.45, sy]], M[2])
-    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) p.line(sx + dx * (rr + 1), sy + dy * (rr + 1), sx + dx * (rr + 3), sy + dy * (rr + 3), M[6])
-    // TROIS ÉCLATS MAGENTA en orbite
+    // LES ÂMES DEDANS : des points cyan qui tourbillonnent dans le vide, plus nombreux avec `part` ; leur cœur plus clair
+    const n = 4 + Math.round(18 * Math.min(1, part))
+    for (let k = 0; k < n; k++) {
+      const q = (m.t * (0.35 + 0.05 * (k % 3)) + k / n) % 1
+      const a = q * Math.PI * 2 * (k % 2 === 0 ? 1 : -1) + k
+      const ry_ = hl * 0.8 * Math.sin(q * Math.PI * 2 + k)
+      const rx_ = larg * 0.6 * Math.cos(a) * Math.max(0, 1 - (ry_ / hl) ** 2)
+      p.px(Math.round(sx + rx_), Math.round(sy + ry_), k % 4 === 0 ? T[7] : T[5])
+    }
+    if (part > 0) p.glow(sx, sy, 4 + 6 * part, T[5], 0.5 * part + 0.4 * eclair)
+    // TROIS GLYPHES cyan en orbite autour d'elle, sur une ellipse
     for (let k = 0; k < 3; k++) {
       const a = -rot * 2.4 + (k / 3) * Math.PI * 2
-      const cx = sx + Math.cos(a) * 17 * E
-      const cy = sy + Math.sin(a) * 12 * E
-      p.poly([[cx, cy - 3.5], [cx + 2, cy], [cx, cy + 3.5], [cx - 2, cy]], M[k === 0 ? 6 : 5])
-      p.px(Math.round(cx), Math.round(cy - 1), M[7])
-      p.glow(cx, cy, 4, M[4], 0.35)
+      const cx = sx + Math.cos(a) * 20
+      const cy = sy + Math.sin(a) * 9
+      p.line(cx - 2, cy, cx + 2, cy, T[5])
+      p.line(cx, cy - 2, cx, cy + 2, T[4])
+      p.px(Math.round(cx), Math.round(cy), T[7])
+      p.glow(cx, cy, 4, T[4], 0.4)
     }
   }
   /**
@@ -17413,12 +17447,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     en.portails.forEach((po, k) => {
+      // (… SE FERME, PUIS N'EST PLUS LÀ — voir `fermetureDuPortail`)
+      const age = po.actif ? t - (portailsFermesA.get(k) ?? t) : -1
+      if (age >= DUREE_DE_FERMETURE) return
       let fx = portailsFx.get(k)
       if (fx === undefined) portailsFx.set(k, (fx = N.createFx(VORTEX_FX as Module, { x: 0, y: 0, seed: 4 + k, width: 17, height: 17 })))
-      fx.update(dt_ * (po.actif ? 1.6 : 0.6 + po.charge))
+      fx.update(dt_ * (po.actif ? 1.6 + 4 * Math.max(0, age) : 0.6 + po.charge))
       fx.options.x = po.x - camera.x + W / 2
       fx.options.y = po.y - camera.y + centreY()
-      fx.options.light = po.actif ? 1 : 0.35 + 0.5 * po.charge
+      fx.options.light = po.actif ? 1 + 0.8 * Math.max(0, age) / DUREE_DE_FERMETURE : 0.35 + 0.5 * po.charge
       fx.draw(frame)
     })
     N.painterFor(frame)
@@ -17429,14 +17466,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * en croissant tournées vers le tourbillon, un cristal bleu au bout de chacune ; son cercle en tirets d'or, et la charge
    * en arc bleu ; actif, le cercle est plein, les cristaux brillent, des éclats montent.
    */
-  function dessinerUnPortailVectran(p: Peintre, sx: number, sy: number, rayon: number, charge: number, actif: boolean): void {
+  // (… RETEXTURÉ, ET IL SE FERME — Keko, 01/12 : « au niveau des cristaux et des structures autour, ça mérite un retravail de
+  // texture ; une animation de fermeture du portail et de téléportation pour le faire disparaître : comme ça on ne le prend
+  // pas pour un objectif » : chaque arche a trois bandes d'or éclairées, une gravure, deux rivets et un mécanisme à sa base ;
+  // chaque cristal est un prisme à six pans, trois faces, un reflet blanc, une lueur qui bat, et un filament d'énergie vers le
+  // tourbillon pendant la charge. `ferme` (0 à 1) : activé, il se referme — les arches tournent de plus en plus vite et se
+  // resserrent sur le tourbillon, les cristaux s'embrasent ; à 1, il n'est plus là (voir `portailsFermesA`).)
+  function dessinerUnPortailVectran(p: Peintre, sx: number, sy: number, rayon: number, charge: number, actif: boolean, ferme = 0): void {
     const G = OR_VECTRAN
     const B = CRISTAL_VECTRAN
-    const rot = m.t * (actif ? 0.6 : 0.2)
+    const e = ferme * ferme
+    const rot = m.t * (actif ? 0.6 : 0.2) + e * 9
+    const serre = 1 - 0.65 * e
     for (let k = 0; k < 4; k++) {
       const a = rot + (k / 4) * Math.PI * 2
-      // (l'arche : un croissant d'or plein, cerné, de 20 à 27, son dos éclairé, son ventre dans l'ombre)
-      const arc = (r_: number, da: number): number[] => [sx + Math.cos(a + da) * r_, sy + Math.sin(a + da) * r_]
+      // (l'arche : un croissant d'or de 20 à 27, trois bandes selon la lampe, une gravure, deux rivets)
+      const arc = (r_: number, da: number): number[] => [sx + Math.cos(a + da) * r_ * serre, sy + Math.sin(a + da) * r_ * serre]
       const dos: number[][] = []
       const ventre: number[][] = []
       for (let q = -5; q <= 5; q++) {
@@ -17446,37 +17491,113 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         ventre.unshift(arc(20, da))
       }
       p.poly([...dos, ...ventre].map(([x, y]) => [sx + (x - sx) * 1.04, sy + (y - sy) * 1.04]), G[0])
-      p.poly([...dos, ...ventre], (x, y) => (Math.hypot(x - sx, y - sy) > 23.5 ? G[3] : Math.hypot(x - sx, y - sy) < 21 ? G[1] : G[2]))
-      // (son cristal, un losange bleu à facettes au sommet de l'arche)
-      const cx = sx + Math.cos(a) * 31
-      const cy = sy + Math.sin(a) * 31
-      const ux = Math.cos(a) * 4.5
-      const uy = Math.sin(a) * 4.5
-      p.poly([[cx + ux * 1.15, cy + uy * 1.15], [cx - uy * 0.7, cy + ux * 0.7], [cx - ux * 1.15, cy - uy * 1.15], [cx + uy * 0.7, cy - ux * 0.7]], B[0])
-      p.poly([[cx + ux, cy + uy], [cx - uy * 0.55, cy + ux * 0.55], [cx, cy]], B[actif ? 3 : 2])
-      p.poly([[cx + ux, cy + uy], [cx, cy], [cx + uy * 0.55, cy - ux * 0.55]], B[actif ? 2 : 1])
-      p.poly([[cx - ux, cy - uy], [cx - uy * 0.55, cy + ux * 0.55], [cx, cy]], B[actif ? 2 : 1])
-      p.poly([[cx - ux, cy - uy], [cx, cy], [cx + uy * 0.55, cy - ux * 0.55]], B[1])
-      p.px(Math.round(cx), Math.round(cy), B[3])
-      p.glow(cx, cy, 8, B[2], actif ? 0.75 : 0.3 + 0.4 * charge)
-    }
-    // (son cercle : des tirets d'or qui tournent ; la charge en arc ; actif, un anneau plein — TOUT EN OR, comme les zones des
-    // autres événements, Keko, 01/12 : d'abord la charge et l'anneau actif en bleu)
-    const O = OR_DES_OBJECTIFS
-    if (actif) p.ring(sx, sy, rayon, 1, O[3], 0.9)
-    else
-      for (let q = 0; q < 16; q++) {
-        const a = (q / 16) * Math.PI * 2 + m.t * 0.4
-        p.line(sx + Math.cos(a) * rayon, sy + Math.sin(a) * rayon, sx + Math.cos(a + 0.18) * rayon, sy + Math.sin(a + 0.18) * rayon, O[3], 0.8)
+      const face = Math.cos(a - Math.atan2(-LUMIERE.y, -LUMIERE.x))
+      p.poly([...dos, ...ventre], (x, y) => {
+        const d = Math.hypot(x - sx, y - sy) / serre
+        if (Math.abs(d - 23.2) < 0.5) return G[1]
+        if (d > 24.5) return face > 0 ? G[4] : G[3]
+        if (d < 21) return G[1]
+        return face > 0.3 ? G[3] : G[2]
+      })
+      for (const da of [-0.25, 0.25]) {
+        const [rx, ry] = arc(22, da)
+        p.px(Math.round(rx), Math.round(ry), G[4])
+        p.px(Math.round(rx) + 1, Math.round(ry) + 1, G[0])
       }
+      // (le mécanisme, à la base de l'arche : une roue d'or et son moyeu)
+      const [mx, my] = arc(17.5, 0)
+      p.circle(mx, my, 2.4, G[0])
+      p.circle(mx, my, 1.8, G[2])
+      p.px(Math.round(mx), Math.round(my), G[4])
+      // (le cristal : un prisme à six pans au sommet de l'arche, trois faces, un reflet, une lueur qui bat)
+      const cx = sx + Math.cos(a) * 31 * serre
+      const cy = sy + Math.sin(a) * 31 * serre
+      const ux = Math.cos(a)
+      const uy = Math.sin(a)
+      const L = 5.5
+      const w = 2.6
+      const pts = [
+        [cx + ux * L, cy + uy * L],
+        [cx + ux * L * 0.45 - uy * w, cy + uy * L * 0.45 + ux * w],
+        [cx - ux * L * 0.45 - uy * w, cy - uy * L * 0.45 + ux * w],
+        [cx - ux * L, cy - uy * L],
+        [cx - ux * L * 0.45 + uy * w, cy - uy * L * 0.45 - ux * w],
+        [cx + ux * L * 0.45 + uy * w, cy + uy * L * 0.45 - ux * w],
+      ]
+      const vif = actif ? 1 : 0.35 + 0.65 * charge
+      p.glow(cx, cy, 8 + 4 * e, B[2], 0.3 + 0.4 * vif + 0.3 * e)
+      p.poly(pts.map(([x, y]) => [cx + (x - cx) * 1.25, cy + (y - cy) * 1.25]), B[0])
+      p.poly([pts[0], pts[1], pts[2], pts[3]], B[vif > 0.7 ? 3 : 2])
+      p.poly([pts[0], pts[5], pts[4], pts[3]], B[1])
+      p.poly([[cx + ux * L * 0.8, cy + uy * L * 0.8], [cx - uy * w * 0.4, cy + ux * w * 0.4], [cx - ux * L * 0.8, cy - uy * L * 0.8], [cx + uy * w * 0.4, cy - ux * w * 0.4]], B[2])
+      p.line(cx + ux * L * 0.6 - uy * w * 0.5, cy + uy * L * 0.6 + ux * w * 0.5, cx - ux * L * 0.2 - uy * w * 0.5, cy - uy * L * 0.2 + ux * w * 0.5, B[3])
+      p.px(Math.round(cx + ux * L * 0.5), Math.round(cy + uy * L * 0.5), N.WHITE)
+      // (le filament d'énergie, du cristal vers le tourbillon, tant qu'on le charge)
+      if (charge > 0 && !actif)
+        for (let q = 1; q < 6; q++) {
+          const u = q / 6
+          if ((Math.floor(m.t * 12) + q) % 2 === 0) p.px(Math.round(cx + (sx - cx) * u), Math.round(cy + (sy - cy) * u), B[2])
+        }
+    }
+    // (son cercle en tirets d'or, comme toutes les zones des événements ; la charge en pointillés d'or)
+    const O = OR_DES_OBJECTIFS
+    if (!actif) contourDEvenement(p, sx, sy, rayon)
     const n = Math.round(56 * charge)
-    for (let q = 0; q < n; q++) {
+    for (let q = 0; q < n && !actif; q++) {
       const a = -Math.PI / 2 + (q / 56) * Math.PI * 2
       p.px(Math.round(sx + Math.cos(a) * (rayon - 3)), Math.round(sy + Math.sin(a) * (rayon - 3)), O[4])
     }
-    if (actif) for (let q = 0; q < 3; q++) {
-      const u = ((m.t * 0.7 + q / 3) % 1)
-      p.dot(sx + Math.cos(q * 2.1 + m.t) * 12 * (1 - u), sy - 6 - u * 18, B[3], 1 - u)
+    if (actif && ferme < 1) p.glow(sx, sy, 20 + 20 * e, B[3], 0.3 + 0.6 * e)
+  }
+  /**
+   * LE CONTOUR D'UNE ZONE D'ÉVÉNEMENT (Keko, 01/12 : « pour la totalité des événements, un contour à tirets, comme pour les
+   * portails ou la couveuse ; les mêmes tirets, le même espacement, pour les différents cercles ») : des tirets d'or de cinq
+   * pixels, quatre pixels entre eux, quel que soit le rayon — qui tournent lentement.
+   */
+  function contourDEvenement(p: Peintre, sx: number, sy: number, rayon: number): void {
+    const O = OR_DES_OBJECTIFS
+    const n = Math.max(8, Math.round((2 * Math.PI * rayon) / 9))
+    const pas = (Math.PI * 2) / n
+    const tiret = pas * (5 / 9)
+    for (let q = 0; q < n; q++) {
+      const a = q * pas + m.t * 0.35
+      p.arc(sx, sy, rayon, 1, a, a + tiret, O[3], 0.85)
+    }
+  }
+  /** Quand chaque portail activé a commencé à se fermer (voir `dessinerUnPortailVectran`), par son rang ; refait à chaque événement. */
+  const portailsFermesA = new Map<number, number>()
+  const DUREE_DE_FERMETURE = 0.9
+  /** Les éclats de lumière d'un événement qui paraît ou disparaît, et d'un portail qui se téléporte (voir `eclairerUnEvenement`). */
+  let eclatsDEvenement: { x: number; y: number; r: number; t0: number; faisceau: boolean }[] = []
+  /**
+   * UN ÉVÉNEMENT PARAÎT OU DISPARAÎT DANS UNE LUMIÈRE (Keko, 01/12 : « quand un événement apparaît et disparaît, une petite
+   * animation : le faire briller d'une lumière et le faire vanish, un peu comme on fait apparaître le vaisseau au début ») :
+   * un éclat blanc qui le couvre et retombe, un anneau d'or qui s'ouvre, des étincelles qui montent ; `faisceau` : une
+   * colonne de lumière en plus — un portail qui se téléporte.
+   */
+  function eclairerUnEvenement(x: number, y: number, r: number, faisceau = false): void {
+    eclatsDEvenement.push({ x, y, r, t0: t, faisceau })
+    for (let i = 0; i < 18; i++) {
+      const a = R.range(0, Math.PI * 2)
+      const d = R.range(0, r)
+      etincelles.ajouter('etincelle', x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * R.range(5, 20), -R.range(20, 60), R.range(0.4, 0.8), [N.WHITE, OR_DES_OBJECTIFS[4], OR_DES_OBJECTIFS[3]][Math.floor(R.next() * 3)], 1, 1)
+    }
+  }
+  function dessinerLesEclatsDEvenement(p: Peintre): void {
+    eclatsDEvenement = eclatsDEvenement.filter((x) => t - x.t0 < 0.7)
+    for (const x of eclatsDEvenement) {
+      const u = (t - x.t0) / 0.7
+      const k = 1 - u
+      const sx = x.x - camera.x + W / 2
+      const sy = x.y - camera.y + centreY()
+      p.glow(sx, sy, x.r * 1.3, N.WHITE, 0.95 * k * k)
+      p.glow(sx, sy, x.r * 0.8, OR_DES_OBJECTIFS[4], 0.6 * k)
+      p.ring(sx, sy, x.r * (0.6 + 0.9 * (1 - (1 - u) ** 3)), u < 0.3 ? 2 : 1, OR_DES_OBJECTIFS[3], k)
+      if (x.faisceau) {
+        const h = 120 * Math.min(1, u * 4)
+        for (const [o, c, a] of [[0, N.WHITE, 1], [1, CRISTAL_VECTRAN[3], 0.7], [-1, CRISTAL_VECTRAN[3], 0.7], [2, CRISTAL_VECTRAN[2], 0.4], [-2, CRISTAL_VECTRAN[2], 0.4]] as [number, number, number][])
+          p.line(sx + o * (1 - u), sy, sx + o * (1 - u), sy - h, c, a * k)
+      }
     }
   }
   /** La chair et la bile des Xénoïdes. */
@@ -17784,7 +17905,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let finDuLeviathan: { x: number; y: number; rayon: number; cap: number; t0: number; prochaine: number; fini: boolean } | null = null
   /** Quand annoncer le boss abattu et ouvrir sa carte : après sa fin. */
   let bossAbattuA: number | null = null
+  /** Quand ouvrir la carte d'un événement réussi : un moment après sa disparition et son annonce (Keko, 01/12). */
+  let carteDeLEvenementA: number | null = null
   function menerLaFinDuLeviathan(): void {
+    if (carteDeLEvenementA !== null && t >= carteDeLEvenementA) {
+      carteDeLEvenementA = null
+      ouvrirUnChoixDeTalent()
+    }
     if (bossAbattuA !== null && t >= bossAbattuA) {
       bossAbattuA = null
       annoncer('Boss', 'Réussi : une carte spéciale')
@@ -22581,6 +22708,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         case 'evenementCommence':
           // (UN ÉVÉNEMENT DE LA PARTIE COMMENCE — voir `invasion.progression` : son annonce, la sirène douce de la désignation)
+          // (… IL PARAÎT DANS UNE LUMIÈRE — Keko, 01/12, voir `eclairerUnEvenement` ; les portails d'avant sont oubliés)
+          portailsFermesA.clear()
+          portailsTeleportes.clear()
+          if (ev.sorte !== 'boss' && m.progression?.enCours != null) for (const l of lieuxDeLEvenement(m.progression.enCours)) eclairerUnEvenement(l.x, l.y, 30)
           annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Nourrissez la balise' : ev.sorte === 'defense' ? 'Défendez le dispositif' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Ramenez les œufs' : 'Abattez-le', false, true)
           jouer('designe')
           break
@@ -22593,11 +22724,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           annoncer(`Événement ${ev.rang + 1}`, 'Réussi : une carte spéciale')
           jouer('extrait')
-          ouvrirUnChoixDeTalent()
+          // (… IL DISPARAÎT DANS UNE LUMIÈRE, ET LA CARTE VIENT APRÈS — Keko, 01/12 : « après que l'événement ait disparu, que le
+          // petit panneau ait dit succès, on attend un petit moment pour que le joueur comprenne que c'est réussi, et ensuite
+          // on lui donne la carte » : 2,4 s plus tard, voir `menerLaFinDuLeviathan`)
+          if (dernierEvenementVu !== null) for (const l of lieuxDeLEvenement(dernierEvenementVu)) eclairerUnEvenement(l.x, l.y, 30)
+          dernierEvenementVu = null
+          carteDeLEvenementA = t + 2.4
           break
         case 'evenementRate':
           annoncer(`Événement ${ev.rang + 1}`, 'Échoué', true)
           jouer('refus')
+          if (dernierEvenementVu !== null) for (const l of lieuxDeLEvenement(dernierEvenementVu)) eclairerUnEvenement(l.x, l.y, 30)
+          dernierEvenementVu = null
           break
         case 'ameAspiree':
           // (UNE ÂME AUX YHG'THARR — voir `dessinerLesAmes`)
