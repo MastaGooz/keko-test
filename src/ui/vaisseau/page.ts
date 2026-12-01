@@ -12640,12 +12640,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… PLUS CLAIRE, SANS LES TRAITS DE VENT — Keko, 01/12 : « enlève les petits traits de pixels autour du vaisseau,
       // garde juste les petits points qui renvoient au froid, éclaircis un tout petit peu la zone » : 0,09 → 0,13, un ton
       // plus clair)
-      // (… ET SON BORD S'ESTOMPE — Keko, 01/12 : « un petit fade pour qu'elle ne s'arrête pas net » : pleine jusqu'aux deux
-      // tiers de son rayon, puis elle s'efface en douceur jusqu'à son bord, qui reste la limite de la zone)
+      // (… ET SON BORD S'ESTOMPE EN TRAME — Keko, 01/12 : « un petit fade pour qu'elle ne s'arrête pas net », puis « pas un
+      // fading normal, il faut que ça reste dans la charte pixel art » : pas de dégradé ; le même voile, plein jusqu'aux trois
+      // quarts, puis UNE BANDE TRAMÉE en damier (un pixel sur deux), puis une autre à un pixel sur quatre jusqu'au bord — la
+      // trame calée sur la grille de l'écran : le pixel retrouvé de son centre, sans arrondi qui hésite)
       const voile = 0.13 * (0.85 + 0.15 * respire)
-      p.disc(gx, gy, rg, GLACE[4], (d: number) => {
-        const u = Math.max(0, Math.min(1, (d - 0.66) / 0.34))
-        return voile * (1 - u * u * (3 - 2 * u))
+      p.disc(gx, gy, rg, GLACE[4], (d: number, ang: number) => {
+        if (d < 0.75) return voile
+        const ix = Math.floor(gx + Math.cos(ang) * d * rg + 1e-6)
+        const iy = Math.floor(gy + Math.sin(ang) * d * rg + 1e-6)
+        if (d < 0.88) return (ix + iy) % 2 === 0 ? voile : 0
+        return ix % 2 === 0 && iy % 2 === 0 ? voile : 0
       })
       for (let k = 0; k < 14; k++) {
         const q = (t * 0.22 + k / 14) % 1

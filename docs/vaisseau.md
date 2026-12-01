@@ -11308,3 +11308,6 @@ voile passe un ton plus clair et de 0,09 à 0,13 ; il ne reste que lui et les fl
 **Le bord de l'Aura glaciale s'estompe (01/12).** Keko : « un petit fade sur la bordure, pour pas qu'elle s'arrête net » :
 le voile est plein jusqu'aux deux tiers de son rayon, puis s'efface en douceur (une courbe en S) jusqu'à son bord, qui
 reste la limite de la zone.
+Puis « pas un fading normal, il faut que ça reste dans la charte pixel art » : plus de dégradé — le même voile plein
+jusqu'aux trois quarts, une bande tramée en damier (un pixel sur deux), puis une à un pixel sur quatre jusqu'au bord, la
+trame prise sur les pixels du monde.
