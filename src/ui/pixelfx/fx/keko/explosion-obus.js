@@ -73,11 +73,14 @@ export function create(o) {
       const a = R.range(0, TAU), d = R.range(0, rad * 0.7), sp = R.range(10, 60);
       grains.ajouter("fumee", x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * sp, Math.sin(a) * sp, R.range(1.4, 2.2), 0, R.range(rad * 0.16, rad * 0.28), 1.2, R.range(0.12, 0.45));
     }
-    for (let i = 0; i < Math.round(80 * power); i++) {
-      const a = R.range(0, TAU), sp = R.range(140, main ? 420 : 340) * power;
-      grains.ajouter("etincelle", x, y, Math.cos(a) * sp, Math.sin(a) * sp, R.range(0.2, 0.65), R.pick([F[6], F[5], F[4]]), 1, 3);
+    // (… MOINS DE FEU D'ARTIFICE — Keko, 01/12 : « il fait un peu trop feu d'artifice ; enlever un peu des petits traits
+    // qui volent dans tous les sens » : 80 étincelles par battement jusqu'à 420, maintenant 28, moins vite et moins loin ;
+    // les braises de moitié)
+    for (let i = 0; i < Math.round(28 * power); i++) {
+      const a = R.range(0, TAU), sp = R.range(110, main ? 280 : 220) * power;
+      grains.ajouter("etincelle", x, y, Math.cos(a) * sp, Math.sin(a) * sp, R.range(0.15, 0.45), R.pick([F[6], F[5], F[4]]), 1, 3);
     }
-    for (let i = 0; i < Math.round(30 * power); i++) {
+    for (let i = 0; i < Math.round(15 * power); i++) {
       const a = R.range(0, TAU), sp = R.range(20, 130);
       grains.ajouter("braise", x + Math.cos(a) * rad * 0.4, y + Math.sin(a) * rad * 0.4, Math.cos(a) * sp, Math.sin(a) * sp, R.range(1.2, 2.6), F[3], 1, 1.2);
     }

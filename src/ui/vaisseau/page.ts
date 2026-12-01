@@ -13414,7 +13414,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // plus, et un cœur blanc s'y allume — voir `Arme.sphere.accumulateur`)
         const charge = Math.min(2, s.charge ?? 0)
         const Rb = (4 + bat) * k * zoneDuVol() * (1 + 0.25 * pouls) * (1 + 0.25 * charge)
-        p.ring(s.x, s.y, sp.rayon, 1, TESLA[2], 0.12 * k)
+        // (… UNE LÉGÈRE LUMIÈRE AU CONTOUR — Keko, 01/12 : « un peu trop fin » : le trait de la portée s'allume d'un ton, un
+        // liseré plus sombre de part et d'autre qui fait halo)
+        p.ring(s.x, s.y, sp.rayon + 1, 1, TESLA[2], 0.1 * k)
+        p.ring(s.x, s.y, sp.rayon - 1, 1, TESLA[2], 0.14 * k)
+        p.ring(s.x, s.y, sp.rayon, 1, TESLA[3], 0.3 * k)
         if (charge > 0) p.glow(s.x, s.y, Rb * 2.2, TESLA[4], Math.min(0.55, 0.2 + 0.15 * charge) * k)
         // (MAGNÉTIQUE — « Magnétisme », Keko, 24/11 : le cercle de son attraction, à peine marqué, et des grains de lumière
         // qui convergent vers elle — voir `Arme.sphere.magnetisme`)
@@ -13448,8 +13452,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const ey = s.y + Math.sin(a) * (Rb + 4)
           const mx = (s.x + ex) / 2 + (Math.sin(t * 40 + e) * 1.5)
           const my = (s.y + ey) / 2 + (Math.cos(t * 37 + e) * 1.5)
-          p.line(s.x, s.y, mx, my, TESLA[3], 0.8 * k)
-          p.line(mx, my, ex, ey, TESLA[3], 0.8 * k)
+          // (… PLUS ÉPAIS, SOUS UNE LUEUR — Keko, 01/12 : « ses arcs électriques un peu trop fins » : un liseré de part et
+          // d'autre, un cœur clair, une lueur au milieu et au bout)
+          for (const [ox, oy] of [[1, 0], [0, 1]]) {
+            p.line(s.x + ox, s.y + oy, mx + ox, my + oy, TESLA[2], 0.6 * k)
+            p.line(mx + ox, my + oy, ex + ox, ey + oy, TESLA[2], 0.6 * k)
+          }
+          p.line(s.x, s.y, mx, my, TESLA[4], 0.9 * k)
+          p.line(mx, my, ex, ey, TESLA[3], 0.9 * k)
+          p.glow(mx, my, 5, TESLA[3], 0.3 * k)
+          p.glow(ex, ey, 5, TESLA[3], 0.35 * k)
           p.circle(ex, ey, 1.4, TESLA[1], k)
           p.dot(ex, ey, TESLA[4], k)
         }
@@ -13814,6 +13826,30 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (si.parSegment === true && !glace) {
         const C = COULEURS_VOLT
         const demi = Math.max(6, si.largeur * 0.5)
+        // (… ET UNE TEXTURE AU SOL — Keko, 01/12 : « une petite texture en plus des mini-arcs, quelque chose de léger mais
+        // qui marque un peu plus la zone » : un voile violet à peine posé sur toute la largeur — un disque tous les
+        // trois quarts de demi-largeur de chemin, pour qu'ils ne s'empilent pas quand la boule va lentement —, et des
+        // reflets : des points clairs semés au hasard, fixes (tirés de l'instant de leur bout), qui scintillent
+        // lentement, comme la surface d'une eau électrifiée)
+        let chemin = demi
+        for (const g of si.segments) {
+          const k = fondu((m.t - (g.t ?? si.nee)) / si.duree)
+          const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0)
+          chemin += L
+          if (k <= 0 || chemin < demi * 0.75) continue
+          chemin = 0
+          const nx = -(g.y1 - g.y0) / (L || 1)
+          const ny = (g.x1 - g.x0) / (L || 1)
+          const graine = Math.round((g.t ?? si.nee) * 600) + si.balle * 7
+          // (le bord du disque s'efface : à bord net, ils se lisaient en bulles empilées — VU en capture)
+          p.disc(g.x0, g.y0, demi * 1.1, C[3], (d) => 0.11 * k * (1 - d * d))
+          for (let q = 0; q < 5; q++) {
+            const off = (alea(graine, q, 21) * 2 - 1) * demi * 0.9
+            const le = (alea(graine, q, 22) - 0.5) * demi * 0.75
+            const sc = 0.5 + 0.5 * Math.sin(t * 3 + alea(graine, q, 23) * 6.28)
+            p.dot(g.x0 + ny * le + nx * off, g.y0 - nx * le + ny * off, sc > 0.8 ? C[6] : C[4], (0.15 + 0.4 * sc) * k)
+          }
+        }
         for (const [n, g] of si.segments.entries()) {
           if (n % 3 !== 0) continue
           const k = fondu((m.t - (g.t ?? si.nee)) / si.duree)
