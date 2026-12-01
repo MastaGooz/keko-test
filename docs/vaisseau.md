@@ -11514,3 +11514,22 @@ récolter assez ; des petits objets à ramasser dans toute la map » ; le thème
   Ni pour celles qui restent à la fin de l'événement, ni pour les pépites d'or (Keko, 01/12).
 - **Une roche d'or ne lâche pas de cristaux** (Keko, 01/12) : seulement ses pépites d'or (vérifié).
 - **Tous les événements durent 2 minutes** (Keko, 01/12 : « tous les événements devraient avoir le même temps » ; 2 min 30 proposé par Keko, 2 min retenu — la barre de la partie s'arrête pendant un événement, quatre fois 2 min 30 ajoutaient dix minutes) : `TEMPS_DES_EVENEMENTS`, une seule valeur pour les sept. La balise passe de 60 s à 2 min, le satellite de 30 s à 2 min, les portails et l'or et les capsules de 100 s, les nids de 90 s ; la couveuse y était. **Le satellite rééquilibré** : sa vie ×3 (40 → 120 morsures), le même rythme d'assaillants. Ce que Spell Brigade fait : des objectifs à 2, 6, 10 et 14 min d'une partie de 12 à 15 min ; aucune durée officielle trouvée pour ses événements.
+
+### Les événements grandissent avec leur rang (01/12)
+
+Keko : « équilibrer les objectifs en fonction de leur moment d'apparition, le joueur est beaucoup plus puissant tard dans
+la partie ». Les événements tombent à 3, 6, 9 et 12 minutes de barre — 3, 8, 13 et 18 minutes de vol si chacun dure ses
+deux minutes —, le boss à 15 (23). Choisi : grandir avec le RANG de l'événement (1 à 4), pas avec le niveau du joueur —
+plus lisible, plus prévisible, et l'équipage n'a pas un seul niveau. `auRang` : 0 au premier, 1 au dernier.
+
+| | rang 1 → rang 4 |
+|---|---|
+| balise | 12 → 24 ennemis (déjà le cas, `tuesEnPlus`) |
+| satellite | un assaillant toutes les 1,5 → 0,9 s ; 15 → 45 % de cornus (`cadenceFin`, `cornusFin`) |
+| portails | 6 → 10 s de charge (`dureeFin`) |
+| couveuse | 5 → 8 œufs (`oeufsParRang`) |
+| nids | vie ×1 → ×4 (`vieParRang`, `vieDUnNid`) |
+| or | 20 → 35 pépites, 6 → 9 roches, soit 30 → 45 au sol (`objectifParRang`, `rochesParRang`) |
+| capsules | 8 → 14 à récupérer, 12 → 21 semées, jusqu'à 560 → 740 (`objectifParRang`, `nombreParRang`, `distanceParRang`) |
+
+*Chiffres de moi, à rejuger en jeu.* Vérifié dans `jeu.verif.ts` (couveuse, or, capsules, nids).

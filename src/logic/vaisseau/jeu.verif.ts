@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements } from './jeu.ts'
+import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -6358,6 +6358,22 @@ for (const vortex of [true, false]) {
       for (const e of avancerLeMonde(ck, wk, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'evenementReussi' && e.sorte === 'capsules') gagne = true
     }
     verifier(`les capsules : ${n} semées (${K.nombre}) pour ${K.objectif} à récupérer ; ramassées une à une, réussi (${gagne})`, n === K.nombre && n > K.objectif && gagne)
+  }
+  // PLUS DUR À CHAQUE RANG (Keko, 01/12 : « équilibrer les objectifs en fonction de leur moment d'apparition ») : du premier
+  // au quatrième, la couveuse, l'or, les capsules demandent plus, et en sèment plus ; les nids ont plus de vie
+  {
+    const cr = avec('zone')
+    const w = nouveauMonde(cr, 48)
+    const place = () => ({ x: 0, y: 0 })
+    const au = (sorte: SorteDEvenement, rang: number) => poserLEvenement(cr, w, sorte, rang, place)
+    const [c0, c3] = [au('couveuse', 0), au('couveuse', 3)]
+    const [o0, o3] = [au('or', 0), au('or', 3)]
+    const [k0, k3] = [au('capsules', 0), au('capsules', 3)]
+    const n3 = au('nids', 3)
+    const vie3 = n3.sorte === 'nids' ? w.ennemis.find((e) => e.id === n3.ids[0])!.pv : 0
+    const lu = (e: typeof c0) => (e.sorte === 'couveuse' ? `${e.objectif} œufs` : e.sorte === 'or' ? `${e.objectif} or sur ${e.roches.length * cr.invasion.progression.or.parRoche}` : e.sorte === 'capsules' ? `${e.objectif} sur ${e.objets.length}` : '')
+    verifier(`du rang 1 au rang 4 : la couveuse ${lu(c0)} → ${lu(c3)} ; l'or ${lu(o0)} → ${lu(o3)} ; les capsules ${lu(k0)} → ${lu(k3)} ; un nid ×${(vie3 / vieDUnNid(cr, 0)).toFixed(0)} de vie`,
+      c0.sorte === 'couveuse' && c3.sorte === 'couveuse' && c0.objectif === 5 && c3.objectif === 8 && o0.sorte === 'or' && o3.sorte === 'or' && o0.objectif === 20 && o3.objectif === 35 && o3.roches.length * cr.invasion.progression.or.parRoche > o3.objectif && k0.sorte === 'capsules' && k3.sorte === 'capsules' && k3.objectif === 14 && k3.objets.length > k3.objectif && Math.abs(vie3 / vieDUnNid(cr, 0) - 4) < 1e-9)
   }
   // LE TIRAGE (Keko, 01/12) : quatre sortes parmi les sept, sans doublon, dans un ordre qui change d'une partie à l'autre ;
   // la première imposée reste en tête

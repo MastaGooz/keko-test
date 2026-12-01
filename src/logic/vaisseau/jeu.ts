@@ -735,17 +735,23 @@ export const VAISSEAU = {
       // (`rayon` 9 → 26 : le dispositif sur le pont de la station ; les assaillants s'arrêtent à son bord ; `chasse` : le
       // joueur à cette distance d'un assaillant, il le chasse ; à `lache`, il retourne au dispositif)
       // (… TENIR DEUX MINUTES — Keko, 01/12 : sa vie ×3, 40 → 120, le même rythme d'assaillants)
-      defense: { pv: 120, rayon: 26, solide: 22, distance: 150, cadence: 1.5, naissance: 250, cornus: 0.15, duree: TEMPS_DES_EVENEMENTS, chasse: 120, lache: 240 },
-      portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, vidange: 6, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
+      // (… PLUS DUR À CHAQUE RANG — Keko, 01/12 : « équilibrer les objectifs en fonction de leur moment d'apparition ; le
+      // joueur est beaucoup plus puissant tard dans la partie » : chaque événement grandit du rang 1 au rang 4 — voir
+      // `auRang` ; le satellite, ses assaillants de plus en plus pressés, `cadenceFin`, et de plus en plus de cornus,
+      // `cornusFin` ; les portails, `dureeFin` de charge ; la couveuse, `oeufsParRang` ; les nids, `vieParRang` ; l'or,
+      // `objectifParRang` et `rochesParRang` ; les capsules, `objectifParRang`, `nombreParRang`, `distanceParRang`.
+      // *Chiffres de moi.*)
+      defense: { pv: 120, rayon: 26, solide: 22, distance: 150, cadence: 1.5, cadenceFin: 0.9, naissance: 250, cornus: 0.15, cornusFin: 0.45, duree: TEMPS_DES_EVENEMENTS, chasse: 120, lache: 240 },
+      portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, dureeFin: 10, vidange: 6, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
       // (LES TROIS NOUVEAUX — Keko, 01/12 : LES NIDS DU VIDE, l'événement des ennemis — des structures passives semées tout
       // autour, à détruire, `nombre` plus `parJoueur` ; L'OR, celui du minerai — des roches veinées d'or, qui lâchent en
       // éclatant `parRoche` pépites d'or, à ramasser une à une en passant dessus (l'aimant ne les prend pas), `objectif`
       // à récolter, plus qu'il n'en faut ; LES CAPSULES DE SAUVETAGE, l'événement neutre — semées sur toute la carte, à
       // récupérer en passant dessus. *Chiffres de moi.*)
-      nids: { nombre: 4, parJoueur: 1, distanceMin: 180, distanceMax: 460, temps: TEMPS_DES_EVENEMENTS },
-      or: { roches: 6, rochesParJoueur: 2, parRoche: 5, objectif: 20, objectifParJoueur: 6, rayonMin: 16, rayonMax: 21, distanceMin: 120, distanceMax: 420, prise: 9, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
-      capsules: { nombre: 12, parJoueur: 3, objectif: 8, objectifParJoueur: 2, distanceMin: 140, distanceMax: 560, prise: 9, temps: TEMPS_DES_EVENEMENTS },
-      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 0, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
+      nids: { nombre: 4, parJoueur: 1, vieParRang: 1, distanceMin: 180, distanceMax: 460, temps: TEMPS_DES_EVENEMENTS },
+      or: { roches: 6, rochesParJoueur: 2, rochesParRang: 1, parRoche: 5, objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 16, rayonMax: 21, distanceMin: 120, distanceMax: 420, prise: 9, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
+      capsules: { nombre: 12, parJoueur: 3, nombreParRang: 3, objectif: 8, objectifParJoueur: 2, objectifParRang: 2, distanceMin: 140, distanceMax: 560, distanceParRang: 60, prise: 9, temps: TEMPS_DES_EVENEMENTS },
+      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
@@ -4685,12 +4691,13 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
       else if (m.t >= en.prochainA && m.ennemis.filter((e) => e.asteroide === undefined).length < vivantsMaxDe(c, m)) {
         // (UN ASSAILLANT naît à `naissance` du relais, au hasard autour, et va droit sur lui)
         const D = P.defense
-        en.prochainA = m.t + D.cadence
+        const u = auRang(c, en.rang)
+        en.prochainA = m.t + D.cadence + (D.cadenceFin - D.cadence) * u
         const id = m.prochainId++
         const a = tire(m.graine, id, 95) * Math.PI * 2
         const x = en.x + Math.cos(a) * D.naissance
         const y = en.y + Math.sin(a) * D.naissance
-        const cornu = tire(m.graine, id, 96) < D.cornus
+        const cornu = tire(m.graine, id, 96) < D.cornus + (D.cornusFin - D.cornus) * u
         m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, cap: a + Math.PI }, pv: c.ennemi.pv * (cornu ? c.invasion.cornu.vie : 1), fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), assaut: true, ...(cornu ? { sorte: 'cornu' as SorteDInsecte } : {}) })
         ev.push({ type: 'ennemiApparait', id, x, y })
       }
@@ -4702,7 +4709,7 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         if (po.actif) continue
         // (… ET SE VIDE QUAND ON EN SORT — Keko, 01/12 : « si on s'éloigne du portail, le cercle se vide, comme s'il fallait
         // rester dedans ; quand on en sort, on perd la progression au fur et à mesure » : en `vidange` secondes de vide à plein)
-        if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / PT.duree)
+        if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / (PT.duree + (PT.dureeFin - PT.duree) * auRang(c, en.rang)))
         else po.charge = Math.max(0, po.charge - dt / PT.vidange)
         if (po.charge >= 1) (po.actif = true), ev.push({ type: 'portailActive', x: po.x, y: po.y })
       }
@@ -4795,6 +4802,13 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
   }
   ev.push({ type: 'evenementCommence', sorte: pr.enCours.sorte, rang, x: pr.enCours.x, y: pr.enCours.y })
 }
+/** OÙ EN EST LA PARTIE À L'ÉVÉNEMENT DE RANG `rang` : 0 au premier, 1 au dernier (voir `progression.etapes`). */
+export function auRang(c: ConfigVaisseau, rang: number): number {
+  const n = c.invasion.progression.etapes.length
+  return n <= 1 ? 0 : Math.min(1, Math.max(0, rang / (n - 1)))
+}
+/** LA VIE D'UN NID DE L'ÉVÉNEMENT DE RANG `rang` (voir `invasion.progression.nids.vieParRang`). */
+export const vieDUnNid = (c: ConfigVaisseau, rang: number): number => c.ennemi.pv * c.invasion.nid.vie * (1 + c.invasion.progression.nids.vieParRang * rang)
 /**
  * LES SORTES D'ÉVÉNEMENT DE LA PARTIE (voir `progression.melange`) : autant que d'étapes, tirées parmi `ordre` sans
  * remise et dans un ordre au hasard — de la graine du monde, à la première heure de la partie ; `premierImpose`, la
@@ -4810,7 +4824,7 @@ export function tirerLesEvenements(c: ConfigVaisseau, m: Monde): SorteDEvenement
   return [...tete, ...melange].slice(0, Math.max(1, P.etapes.length))
 }
 /** POSE L'ÉVÉNEMENT `sorte` de rang `rang` (voir `invasion.progression`) ; `place(d)` : un point à `d` du vaisseau, dans l'arène. */
-function poserLEvenement(c: ConfigVaisseau, m: Monde, sorte: SorteDEvenement, rang: number, place: (d: number) => Vecteur): EvenementDeLaPartie {
+export function poserLEvenement(c: ConfigVaisseau, m: Monde, sorte: SorteDEvenement, rang: number, place: (d: number) => Vecteur): EvenementDeLaPartie {
   const P = c.invasion.progression
   const joueurs = m.equipage?.pilotes.length ?? 1
   const dansLArene_ = (x: number, y: number): Vecteur => {
@@ -4854,8 +4868,9 @@ function poserLEvenement(c: ConfigVaisseau, m: Monde, sorte: SorteDEvenement, ra
     // (LES NIDS DU VIDE : des insectes « nid », immobiles, semés tout autour — voir `invasion.nid`)
     const N_ = P.nids
     const ids = semer(N_.nombre + N_.parJoueur * (joueurs - 1), 960, N_.distanceMin, N_.distanceMax).map((o, k) => {
+      // (leur vie grandit avec le rang — voir `vieDUnNid`)
       const id = m.prochainId++
-      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, cap: tire(m.graine, id, 4) * Math.PI * 2 }, pv: c.ennemi.pv * c.invasion.nid.vie, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), sorte: 'nid', mordA: 1e9 + k })
+      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, cap: tire(m.graine, id, 4) * Math.PI * 2 }, pv: vieDUnNid(c, rang), fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), sorte: 'nid', mordA: 1e9 + k })
       return id
     })
     const o = m.ennemis.find((e) => e.id === ids[0])!.corps
@@ -4865,25 +4880,25 @@ function poserLEvenement(c: ConfigVaisseau, m: Monde, sorte: SorteDEvenement, ra
     // (LES ROCHES D'OR : immobiles — elles ne dérivent pas —, veinées d'or ; leur vie, celle d'une roche de leur taille)
     const O = P.or
     const D = c.derive
-    const roches = semer(O.roches + O.rochesParJoueur * (joueurs - 1), 970, O.distanceMin, O.distanceMax).map((o) => {
+    const roches = semer(O.roches + O.rochesParJoueur * (joueurs - 1) + O.rochesParRang * rang, 970, O.distanceMin, O.distanceMax).map((o) => {
       const id = m.prochainId++
       const rayon = O.rayonMin + (O.rayonMax - O.rayonMin) * tire(m.graine, id, 46)
       const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant)
       m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, vx: 0, vy: 0, cap: 0 }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 0.6, pvMax: pv, or: true } })
       return { id, x: o.x, y: o.y }
     })
-    return { sorte, rang, x: roches[0].x, y: roches[0].y, roches, objets: [], ramasses: 0, objectif: O.objectif + O.objectifParJoueur * (joueurs - 1), debut: m.t, fin: m.t + O.temps }
+    return { sorte, rang, x: roches[0].x, y: roches[0].y, roches, objets: [], ramasses: 0, objectif: O.objectif + O.objectifParJoueur * (joueurs - 1) + O.objectifParRang * rang, debut: m.t, fin: m.t + O.temps }
   }
   if (sorte === 'capsules') {
     // (LES CAPSULES DE SAUVETAGE : semées sur toute la carte autour du vaisseau)
     const K = P.capsules
-    const objets = semer(K.nombre + K.parJoueur * (joueurs - 1), 980, K.distanceMin, K.distanceMax).map((o) => ({ id: m.prochainId++, x: o.x, y: o.y, vx: 0, vy: 0 }))
-    return { sorte, rang, x: objets[0].x, y: objets[0].y, objets, ramasses: 0, objectif: K.objectif + K.objectifParJoueur * (joueurs - 1), debut: m.t, fin: m.t + K.temps }
+    const objets = semer(K.nombre + K.parJoueur * (joueurs - 1) + K.nombreParRang * rang, 980, K.distanceMin, K.distanceMax + K.distanceParRang * rang).map((o) => ({ id: m.prochainId++, x: o.x, y: o.y, vx: 0, vy: 0 }))
+    return { sorte, rang, x: objets[0].x, y: objets[0].y, objets, ramasses: 0, objectif: K.objectif + K.objectifParJoueur * (joueurs - 1) + K.objectifParRang * rang, debut: m.t, fin: m.t + K.temps }
   }
   // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)
   const C = P.couveuse
   const o = place(C.distance)
-  const objectif = C.oeufs + C.oeufsParJoueur * (joueurs - 1)
+  const objectif = C.oeufs + C.oeufsParJoueur * (joueurs - 1) + C.oeufsParRang * rang
   const oeufs: Oeuf[] = Array.from({ length: objectif + C.enPlus }, (_, k) => {
     const a = tire(m.graine, 920 + rang, 1, k) * Math.PI * 2
     const d = C.semeMin + (C.semeMax - C.semeMin) * Math.sqrt(tire(m.graine, 920 + rang, 2, k))
