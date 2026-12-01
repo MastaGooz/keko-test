@@ -17068,8 +17068,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const [sx, sy] = ecran(en.x, en.y)
       // (le cercle : TURQUOISE, pas le violet — Keko, 30/11 : « ça se voit pas hyper bien avec le fond » ; ses tirets d'or
       // qui tournent, la part faite en arc plein turquoise clair)
-      p.disc(sx, sy, en.rayon, () => AMES_TURQUOISE[2], 0.05 + 0.07 * part)
-      p.ring(sx, sy, en.rayon, 1, AMES_TURQUOISE[4], 0.85)
+      // (… TOUTES LES ZONES DES ÉVÉNEMENTS EN OR — Keko, 01/12 : « normaliser la couleur de toutes les zones des événements,
+      // d'une seule couleur, le jaune, et le contour avec les petits arcs aussi » : le voile, le cercle, ses tirets et la part
+      // faite, aux teintes de `OR_DES_OBJECTIFS`, pour les quatre)
+      p.disc(sx, sy, en.rayon, () => O[2], 0.04 + 0.06 * part)
+      p.ring(sx, sy, en.rayon, 1, O[3], 0.85)
       for (let q = 0; q < 20; q++) {
         const a = (q / 20) * Math.PI * 2 - m.t * 0.3
         p.line(sx + Math.cos(a) * (en.rayon + 3), sy + Math.sin(a) * (en.rayon + 3), sx + Math.cos(a + 0.1) * (en.rayon + 3), sy + Math.sin(a + 0.1) * (en.rayon + 3), O[3], 0.8)
@@ -17077,7 +17080,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const n = Math.round(64 * part)
       for (let q = 0; q < n; q++) {
         const a = -Math.PI / 2 + (q / 64) * Math.PI * 2
-        p.px(Math.round(sx + Math.cos(a) * (en.rayon - 3)), Math.round(sy + Math.sin(a) * (en.rayon - 3)), AMES_TURQUOISE[6])
+        p.px(Math.round(sx + Math.cos(a) * (en.rayon - 3)), Math.round(sy + Math.sin(a) * (en.rayon - 3)), O[4])
       }
       const rc = recul(en.x, en.y)
       dessinerLaBaliseYhgtharr(p, sx, sy, sx + rc.x, sy + rc.y, part)
@@ -17100,11 +17103,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     } else {
       const [sx, sy] = ecran(en.x, en.y)
       dessinerLaCouveuse(p, sx, sy, en.absorbes / en.objectif)
-      // (la zone où elle les prend : un cercle vert de bile, en tirets qui tournent)
+      // (la zone où elle les prend : un cercle en tirets qui tournent — EN OR, Keko, 01/12 : d'abord le vert de la bile)
       const RC = CONF.invasion.progression.couveuse.rayon
       for (let q = 0; q < 18; q++) {
         const a = (q / 18) * Math.PI * 2 + m.t * 0.5
-        p.line(sx + Math.cos(a) * RC, sy + Math.sin(a) * RC, sx + Math.cos(a + 0.18) * RC, sy + Math.sin(a + 0.18) * RC, BILE_DE_LA_COUVEUSE[2], 0.7)
+        p.line(sx + Math.cos(a) * RC, sy + Math.sin(a) * RC, sx + Math.cos(a + 0.18) * RC, sy + Math.sin(a + 0.18) * RC, O[3], 0.8)
       }
       // (les œufs, et le tentacule de ceux qu'on traîne)
       for (const o of en.oeufs) {
@@ -17405,17 +17408,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.px(Math.round(cx), Math.round(cy), B[3])
       p.glow(cx, cy, 8, B[2], actif ? 0.75 : 0.3 + 0.4 * charge)
     }
-    // (son cercle : des tirets d'or qui tournent ; la charge en arc bleu ; actif, un anneau plein)
-    if (actif) p.ring(sx, sy, rayon, 1, B[2], 0.9)
+    // (son cercle : des tirets d'or qui tournent ; la charge en arc ; actif, un anneau plein — TOUT EN OR, comme les zones des
+    // autres événements, Keko, 01/12 : d'abord la charge et l'anneau actif en bleu)
+    const O = OR_DES_OBJECTIFS
+    if (actif) p.ring(sx, sy, rayon, 1, O[3], 0.9)
     else
       for (let q = 0; q < 16; q++) {
         const a = (q / 16) * Math.PI * 2 + m.t * 0.4
-        p.line(sx + Math.cos(a) * rayon, sy + Math.sin(a) * rayon, sx + Math.cos(a + 0.18) * rayon, sy + Math.sin(a + 0.18) * rayon, G[2], 0.8)
+        p.line(sx + Math.cos(a) * rayon, sy + Math.sin(a) * rayon, sx + Math.cos(a + 0.18) * rayon, sy + Math.sin(a + 0.18) * rayon, O[3], 0.8)
       }
     const n = Math.round(56 * charge)
     for (let q = 0; q < n; q++) {
       const a = -Math.PI / 2 + (q / 56) * Math.PI * 2
-      p.px(Math.round(sx + Math.cos(a) * (rayon - 3)), Math.round(sy + Math.sin(a) * (rayon - 3)), B[3])
+      p.px(Math.round(sx + Math.cos(a) * (rayon - 3)), Math.round(sy + Math.sin(a) * (rayon - 3)), O[4])
     }
     if (actif) for (let q = 0; q < 3; q++) {
       const u = ((m.t * 0.7 + q / 3) % 1)
@@ -17425,29 +17430,38 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** La chair et la bile des Xénoïdes. */
   const CHAIR_DE_LA_COUVEUSE = ['#12060c', '#2e0f1e', '#561a33', '#8a2c4c', '#c4506c', '#f08a9a'].map((c) => N.hex(c))
   const BILE_DE_LA_COUVEUSE = ['#14300c', '#3f7a1c', '#8fd63a', '#d8ff8a'].map((c) => N.hex(c))
+  /** L'os des Xénoïdes : les dents de la couveuse, ses épines. */
+  const OS_DE_LA_COUVEUSE = ['#2a2018', '#6a5a40', '#b8a47c', '#e8dcbc', '#fff8e4'].map((c) => N.hex(c))
   /**
    * LA COUVEUSE DES XÉNOÏDES (Keko, 30/11 : « un genre de couveuse, comme les structures zerg, un bâtiment flottant ») : une
    * masse de chair bosselée qui respire, des plaques de carapace en écailles autour, des épines d'os, une gueule au centre
    * où luit la bile, qui s'ouvre davantage à chaque œuf rendu (`part`) ; des vrilles qui pendent et ondulent.
+   * (… PLUS BIOLOGIQUE ET TEXTURÉE — Keko, 01/12 : « texturer un peu plus la couveuse, avec un peu plus d'éléments, des dents
+   * autour de l'orifice » : une chair marbrée — taches sombres, pores, reflets humides —, des veines de bile qui partent de
+   * la gueule et battent, des pustules luisantes, UNE COURONNE DE DENTS d'os tournées vers l'orifice, ses lèvres de chair
+   * plissée, la bile qui y palpite.)
    */
   function dessinerLaCouveuse(p: Peintre, sx: number, sy: number, part: number): void {
     const C = CHAIR_DE_LA_COUVEUSE
     const B = BILE_DE_LA_COUVEUSE
+    const OS = OS_DE_LA_COUVEUSE
     const souffle = 1 + 0.05 * Math.sin(m.t * 2.2)
-    // (les vrilles, sous elle : huit, qui ondulent)
+    const bat = 0.5 + 0.5 * Math.sin(m.t * 2.2)
+    // (les vrilles, sous elle : huit, qui ondulent, plus épaisses à leur racine)
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2 + 0.2
       let px_ = sx + Math.cos(a) * 20
       let py_ = sy + Math.sin(a) * 20
-      for (let q = 1; q <= 7; q++) {
-        const aa = a + Math.sin(m.t * 1.6 + k + q * 0.6) * 0.18
+      for (let q = 1; q <= 8; q++) {
+        const aa = a + Math.sin(m.t * 1.6 + k + q * 0.6) * 0.2
         const nx = px_ + Math.cos(aa) * 3.2
         const ny = py_ + Math.sin(aa) * 3.2
         p.line(px_, py_, nx, ny, q < 4 ? C[2] : C[1])
+        if (q < 3) p.line(px_ + 1, py_, nx + 1, ny, C[1])
         ;(px_ = nx), (py_ = ny)
       }
     }
-    // (le corps : une masse bosselée, cernée, ombrée vers le bas)
+    // (le corps : une masse bosselée, cernée, ombrée vers le bas, À LA CHAIR MARBRÉE — des taches sombres, des pores)
     const bord = (a: number): number => (24 + 2.2 * Math.sin(a * 5 + 0.7) + 1.6 * Math.sin(a * 3 - 1.1)) * souffle
     const pts = Array.from({ length: 36 }, (_, k) => {
       const a = (k / 36) * Math.PI * 2
@@ -17459,9 +17473,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const dy = y - sy
       const d = Math.hypot(dx, dy) / bord(Math.atan2(dy, dx))
       const l = (dx * LUMIERE.x + dy * LUMIERE.y) / (Math.hypot(dx, dy) || 1)
-      return d > 0.86 ? (l > 0.2 ? C[3] : C[1]) : d > 0.55 ? (l > 0.1 ? C[3] : C[2]) : C[2]
+      const tache = Math.sin(dx * 0.55 + Math.sin(dy * 0.4) * 2) * Math.sin(dy * 0.5 - Math.sin(dx * 0.3) * 2)
+      const pore = (((Math.floor(dx) * 7 + Math.floor(dy) * 13) % 23) + 23) % 23 === 0
+      if (d > 0.86) return l > 0.2 ? C[3] : C[1]
+      if (pore && d > 0.4) return C[1]
+      if (tache > 0.55) return C[1]
+      if (tache > 0.3) return C[2]
+      return d > 0.55 ? (l > 0.1 ? C[3] : C[2]) : C[2]
     })
-    // (les plaques de carapace : six arcs d'os en écailles, sur le pourtour)
+    // (les veines de bile : de la gueule vers le bord, en zigzag, qui battent)
+    for (let k = 0; k < 7; k++) {
+      const a0 = (k / 7) * Math.PI * 2 + 0.3
+      let px_ = sx + Math.cos(a0) * 9
+      let py_ = sy + Math.sin(a0) * 9
+      for (let q = 1; q <= 5; q++) {
+        const aa = a0 + Math.sin(k * 3.1 + q * 1.7) * 0.25
+        const r_ = 9 + q * 2.6
+        const nx = sx + Math.cos(aa) * r_
+        const ny = sy + Math.sin(aa) * r_
+        p.line(px_, py_, nx, ny, q < 3 && bat > 0.6 ? B[2] : B[1], 0.85)
+        ;(px_ = nx), (py_ = ny)
+      }
+    }
+    // (les plaques de carapace : six arcs d'os en écailles, sur le pourtour, une épine d'os à chacune)
     for (let k = 0; k < 6; k++) {
       const a = (k / 6) * Math.PI * 2 + 0.5
       for (let q = -3; q <= 3; q++) {
@@ -17469,33 +17503,96 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const r0 = bord(aa) * 0.72
         p.line(sx + Math.cos(aa) * r0, sy + Math.sin(aa) * r0, sx + Math.cos(aa) * (r0 + 5), sy + Math.sin(aa) * (r0 + 5), q === -3 ? C[1] : q < 0 ? C[5] : C[4])
       }
-      // (une épine d'os à chaque plaque)
-      p.line(sx + Math.cos(a) * bord(a) * 0.95, sy + Math.sin(a) * bord(a) * 0.95, sx + Math.cos(a + 0.12) * (bord(a) + 7), sy + Math.sin(a + 0.12) * (bord(a) + 7), C[5])
+      p.line(sx + Math.cos(a) * bord(a) * 0.95, sy + Math.sin(a) * bord(a) * 0.95, sx + Math.cos(a + 0.12) * (bord(a) + 7), sy + Math.sin(a + 0.12) * (bord(a) + 7), OS[3])
+      p.px(Math.round(sx + Math.cos(a + 0.12) * (bord(a) + 7)), Math.round(sy + Math.sin(a + 0.12) * (bord(a) + 7)), OS[4])
     }
-    // (la gueule : de la bile qui luit, plus ouverte à chaque œuf rendu)
+    // (les pustules : de petites cloques luisantes, entre les plaques)
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + 1.0
+      const r_ = bord(a) * 0.6
+      const px_ = sx + Math.cos(a) * r_
+      const py_ = sy + Math.sin(a) * r_
+      const rp = 1.6 + 0.6 * Math.sin(k * 2.3) + 0.3 * Math.sin(m.t * 3 + k)
+      p.circle(px_, py_, rp + 0.8, C[1])
+      p.circle(px_, py_, rp, B[1])
+      p.px(Math.round(px_ - rp * 0.4), Math.round(py_ - rp * 0.4), B[3])
+    }
+    // (les reflets humides, du côté de la lampe)
+    for (let k = 0; k < 4; k++) {
+      const a = Math.atan2(-LUMIERE.y, -LUMIERE.x) + (k - 1.5) * 0.35
+      const r_ = bord(a) * (0.78 + 0.05 * (k % 2))
+      p.px(Math.round(sx + Math.cos(a) * r_), Math.round(sy + Math.sin(a) * r_), C[5])
+    }
+    // (LA GUEULE : ses lèvres de chair plissée, une couronne de dents d'os tournées vers l'orifice, la bile qui luit au fond —
+    // plus ouverte à chaque œuf rendu)
     const og = 5 + 5 * part + 1.2 * Math.sin(m.t * 2.2)
+    p.circle(sx, sy, og + 4.5, C[1])
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2
+      p.px(Math.round(sx + Math.cos(a) * (og + 3.5)), Math.round(sy + Math.sin(a) * (og + 3.5)), k % 2 === 0 ? C[3] : C[0])
+    }
     p.circle(sx, sy, og + 2, C[0])
     p.circle(sx, sy, og, B[1])
     p.circle(sx, sy, og * 0.6, B[2])
     p.circle(sx, sy, og * 0.25, B[3])
+    const nd = 10
+    for (let k = 0; k < nd; k++) {
+      const a = (k / nd) * Math.PI * 2 + 0.15
+      const L = k % 2 === 0 ? 3.6 : 2.6
+      const ux = Math.cos(a)
+      const uy = Math.sin(a)
+      const bx = sx + ux * (og + 2)
+      const by = sy + uy * (og + 2)
+      const w = 1.3
+      p.poly([[bx - uy * w, by + ux * w], [bx + uy * w, by - ux * w], [bx - ux * L, by - uy * L]], OS[2])
+      p.line(bx - uy * w * 0.6, by + ux * w * 0.6, bx - ux * L, by - uy * L, OS[3])
+      p.px(Math.round(bx - ux * L), Math.round(by - uy * L), OS[4])
+    }
     p.glow(sx, sy, 18 + 8 * part, B[2], 0.35 + 0.2 * Math.sin(m.t * 2.2))
   }
-  /** UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : une coque de chair veinée de bile, qui palpite ; lié, il luit. */
+  /**
+   * UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : une coque de chair veinée de bile, qui palpite ; lié, il luit.
+   * (… MIEUX TEXTURÉ — Keko, 01/12 : une coque membraneuse, plus claire au cœur, marbrée, un réseau de veines qui bat, une
+   * silhouette sombre qui remue dedans — l'embryon —, un reflet humide sur le dessus, cerné d'un liseré sombre)
+   */
   function dessinerUnOeufXenoide(p: Peintre, x: number, y: number, taille: number, graine: number, lie: boolean): void {
     const C = CHAIR_DE_LA_COUVEUSE
     const B = BILE_DE_LA_COUVEUSE
     const bat = 0.5 + 0.5 * Math.sin(m.t * 3 + graine)
     const rx = taille * 0.85
     const ry = taille * 1.05
+    const remue = Math.sin(m.t * 1.7 + graine * 2.3) * 0.8
     p.glow(x, y, taille * 2, B[2], lie ? 0.45 : 0.15 + 0.15 * bat)
     for (let dy = -Math.ceil(ry) - 1; dy <= Math.ceil(ry) + 1; dy++)
       for (let dx = -Math.ceil(rx) - 1; dx <= Math.ceil(rx) + 1; dx++) {
         const d = Math.hypot(dx / (rx + 0.6), dy / (ry + 0.6))
         if (d > 1) continue
-        const veine = Math.abs(Math.sin(dx * 1.3 + graine) * 2 - dy) < 0.6 && d < 0.8
-        p.px(Math.round(x + dx), Math.round(y + dy), d > 0.82 ? C[0] : veine ? B[bat > 0.6 ? 2 : 1] : dx + dy < -1 ? C[4] : d < 0.45 ? C[3] : C[2])
+        // (l'embryon : une ombre en virgule, au fond, qui remue)
+        const ex = (dx - remue) / (rx * 0.5)
+        const ey = (dy + ry * 0.1) / (ry * 0.45)
+        const embryon = ex * ex + ey * ey < 1 && d < 0.75
+        // (les veines : deux réseaux qui se croisent, minces)
+        const veine = (Math.abs(Math.sin(dx * 1.3 + graine) * 2 - dy) < 0.55 || Math.abs(Math.sin(dy * 1.1 - graine) * 2 - dx) < 0.5) && d < 0.85
+        const marbre = Math.sin(dx * 0.9 + graine) * Math.sin(dy * 0.8 - graine * 0.5) > 0.45
+        const c =
+          d > 0.82
+            ? C[0]
+            : veine
+              ? B[bat > 0.6 ? 2 : 1]
+              : embryon
+                ? C[1]
+                : dx + dy < -1 && d > 0.45
+                  ? C[4]
+                  : marbre
+                    ? C[2]
+                    : d < 0.45
+                      ? C[4]
+                      : C[3]
+        p.px(Math.round(x + dx), Math.round(y + dy), c)
       }
-    p.px(Math.round(x - rx * 0.4), Math.round(y - ry * 0.45), C[5])
+    // (le reflet humide : deux pixels clairs, en haut à gauche)
+    p.px(Math.round(x - rx * 0.4), Math.round(y - ry * 0.5), C[5])
+    if (taille >= 6) p.px(Math.round(x - rx * 0.4) + 1, Math.round(y - ry * 0.5), C[5])
   }
   /** LE TENTACULE qui lie un œuf au vaisseau : une corde de chair qui ondule, plus fine vers l'œuf. */
   function dessinerUnTentacule(p: Peintre, x0: number, y0: number, x1: number, y1: number, graine: number): void {
@@ -23601,6 +23698,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           for (let i = 0; i < 5; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(25, 55), Math.sin(a) * R.range(25, 55), R.range(0.12, 0.25), N.WHITE, 1, 1.5)
+          }
+          break
+        case 'oeufsLaches':
+          // (LES TENTACULES SE ROMPENT — Keko, 01/12, voir `lacherLesOeufs` : un claquement de chair, une gerbe de bile là où
+          // pendaient les œufs)
+          jouer('gaz', { dx: ev.x - v.x, dy: ev.y - v.y })
+          for (let i = 0; i < 6 + 2 * ev.n; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vit = R.range(20, 60)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.2, 0.45), [BILE_DE_LA_COUVEUSE[2], BILE_DE_LA_COUVEUSE[3], CHAIR_DE_LA_COUVEUSE[4]][Math.floor(R.next() * 3)], 1, 2)
           }
           break
         case 'foudreDuCiel':

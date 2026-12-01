@@ -5092,6 +5092,28 @@ for (const vortex of [true, false]) {
   verifier(`la congélation : ${(fin - 0).toFixed(2)} s de glace (2), puis givré ${givre.toFixed(1)} s (6) ; une larve congelée ne s'amorce pas (${sansAmorce}) ; givrée à 0,5, son amorce prend ${retard.toFixed(3)} s de retard en 0,1 s (0,05)`, Math.abs(fin - 2) < 0.02 && Math.abs(givre - 6) < 1e-9 && sansAmorce && Math.abs(retard - 0.05) < 1e-9)
 }
 
+// UN COUP ROMPT LES TENTACULES (Keko, 01/12 — voir `lacherLesOeufs`) : trois œufs traînés ; un coup, et ils sont lâchés,
+// s'écartent les uns des autres, et ne se relient pas tant que dure le répit, même le vaisseau sur eux ; après, oui
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false } }
+  const w = nouveauMonde(cfg, 5)
+  w.invasion.prochainA = 1e9
+  w.t = 10
+  const oeufs = [0, 1, 2].map((k) => ({ id: 4100 + k, x: -20 - k, y: k - 1, vx: 0, vy: 0, taille: 7, poids: 1, lie: 0 }))
+  w.progression = { ...(w.progression ?? {}), enCours: { sorte: 'couveuse', rang: 0, x: 500, y: 0, oeufs, absorbes: 0, objectif: 3, debut: 0, fin: 1e9 } } as Monde['progression']
+  const ev: Evenement[] = []
+  encaisser(cfg, w, 0, 0, 1, ev)
+  const lache = oeufs.every((o) => o.lie === undefined) && ev.some((x) => x.type === 'oeufsLaches')
+  const ecartes = new Set(oeufs.map((o) => Math.round(Math.atan2(o.vy, o.vx) * 10))).size === 3 && oeufs.every((o) => Math.hypot(o.vx, o.vy) > 20)
+  // (le vaisseau reste sur eux : pas de lien pendant le répit, puis oui)
+  for (const o of oeufs) (o.vx = 0), (o.vy = 0), (o.x = 5), (o.y = 0)
+  for (let i = 0; i < 30; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const pendant = oeufs.filter((o) => o.lie !== undefined).length
+  for (let i = 0; i < 90; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const apres = oeufs.filter((o) => o.lie !== undefined).length
+  verifier(`un coup rompt les tentacules : lâchés (${lache}), dispersés dans trois sens (${ecartes}) ; liés pendant le répit ${pendant} (0), après ${apres} (3)`, lache && ecartes && pendant === 0 && apres === 3)
+}
+
 // COMBUSTION, SURTENSION, AURA GLACIALE (Keko, 24/11 — voir `ELEMENTAIRES`) : un insecte en feu tué par un canon explose —
 // son voisin à 8 perd 60, le lointain rien ; sans la carte, rien. Un arc (à chance 1) frappe le plus proche seul, ou avec
 // la Surtension les deux voisins à portée. L'aure glace l'insecte à 30 du vaisseau, pas celui à 90, sans dégâts, et sans

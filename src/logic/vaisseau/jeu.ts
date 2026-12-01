@@ -721,7 +721,7 @@ export const VAISSEAU = {
       // joueur à cette distance d'un assaillant, il le chasse ; à `lache`, il retourne au dispositif)
       defense: { pv: 40, rayon: 26, distance: 150, cadence: 1.5, naissance: 250, cornus: 0.15, duree: 30, chasse: 120, lache: 240 },
       portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, distanceMin: 200, distanceMax: 480, temps: 100 },
-      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 4, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: 120 } },
+      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 4, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: 120, repit: 1.5, dispersion: 70 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
@@ -1997,7 +1997,7 @@ export type Averse = { id: number; x0: number; y0: number; dx: number; dy: numbe
 /** LES SORTES D'ÉVÉNEMENT (voir `invasion.progression.ordre`). */
 export type SorteDEvenement = 'zone' | 'defense' | 'portails' | 'couveuse'
 /** UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : où il est, son élan, sa taille, son poids ; `lie` : le pilote qui le traîne ; `absorbe` : rendu à la couveuse. */
-export type Oeuf = { id: number; x: number; y: number; vx: number; vy: number; taille: number; poids: number; lie?: number; absorbe?: boolean }
+export type Oeuf = { id: number; x: number; y: number; vx: number; vy: number; taille: number; poids: number; lie?: number; absorbe?: boolean; /** Lâché par un coup (voir `lacherLesOeufs`) : il ne se lie à personne avant cet instant. */ libreA?: number }
 /** UN ÉVÉNEMENT DE LA PARTIE (voir `invasion.progression`) : la balise, le dispositif, les portails, la couveuse, ou le boss. */
 export type EvenementDeLaPartie =
   | { sorte: 'zone'; rang: number; x: number; y: number; rayon: number; tues: number; objectif: number; debut: number; fin: number }
@@ -2604,6 +2604,7 @@ export type Evenement =
   | { type: 'serpentSort'; x: number; y: number }
   /** La foudre tombe du ciel sur un insecte électrocuté (« Foudre » — voir `foudroyer`). */
   | { type: 'foudreDuCiel'; id: number; x: number; y: number }
+  | { type: 'oeufsLaches'; x: number; y: number; n: number }
   /** Un insecte mort rongé laisse une flaque d'acide (« Dissolution » — voir `ELEMENTAIRES`). */
   | { type: 'flaqueDAcide'; x: number; y: number; rayon: number }
   | { type: 'feuPropage'; de: number; vers: number; x0: number; y0: number; x1: number; y1: number }
@@ -4720,7 +4721,8 @@ function menerLesOeufsXenoides(c: ConfigVaisseau, m: Monde, en: Extract<Evenemen
     if (o.absorbe === true) continue
     if (o.lie !== undefined && !vs.some((x) => x.k === o.lie)) o.lie = undefined
     if (o.lie === undefined) {
-      const pris = vs.find((x) => Math.hypot(x.v.x - o.x, x.v.y - o.y) <= C.prise + o.taille)
+      // (… PAS TOUT DE SUITE APRÈS UN COUP — voir `lacherLesOeufs`)
+      const pris = (o.libreA ?? -1) > m.t ? undefined : vs.find((x) => Math.hypot(x.v.x - o.x, x.v.y - o.y) <= C.prise + o.taille)
       if (pris !== undefined) (o.lie = pris.k), ev.push({ type: 'oeufLie', x: o.x, y: o.y })
     }
     const lien = o.lie === undefined ? undefined : vs.find((x) => x.k === o.lie)
@@ -4750,6 +4752,32 @@ function menerLesOeufsXenoides(c: ConfigVaisseau, m: Monde, en: Extract<Evenemen
       ev.push({ type: 'oeufAbsorbe', x: o.x, y: o.y, vers: { x: en.x, y: en.y } })
     }
   }
+}
+/**
+ * UN COUP ROMPT LES TENTACULES (Keko, 01/12 : « quand le vaisseau subit des dégâts, les liaisons avec les œufs sont
+ * rompues : sinon le joueur prend beaucoup d'œufs, est très ralenti, et prend des dégâts à la chaîne ; il peut repartir sans
+ * sacrifier toute sa vie ») : les œufs du pilote `k` sont lâchés ET SE DISPERSENT (« pour pas qu'ils soient tous au même
+ * endroit et que le prochain qui revient se lie à tous d'un coup ») — chacun s'écarte du milieu du paquet, de biais d'un
+ * angle à lui, à `dispersion`, moins vite s'il est lourd —, et aucun ne se relie avant `repit` secondes.
+ */
+function lacherLesOeufs(c: ConfigVaisseau, m: Monde, k: number, ev: Evenement[]): void {
+  const en = m.progression?.enCours
+  if (en?.sorte !== 'couveuse') return
+  const siens = en.oeufs.filter((o) => o.lie === k && o.absorbe !== true)
+  if (siens.length === 0) return
+  const C = c.invasion.progression.couveuse
+  const mx = siens.reduce((s, o) => s + o.x, 0) / siens.length
+  const my = siens.reduce((s, o) => s + o.y, 0) / siens.length
+  for (const o of siens) {
+    const a0 = siens.length === 1 || Math.hypot(o.x - mx, o.y - my) < 1 ? tire(m.graine, o.id, 77) * Math.PI * 2 : Math.atan2(o.y - my, o.x - mx)
+    const a = a0 + (tire(m.graine, o.id, 78, Math.floor(m.t)) - 0.5) * 1.2
+    const vit = (C.dispersion * (0.7 + 0.6 * tire(m.graine, o.id, 79, Math.floor(m.t)))) / Math.sqrt(Math.max(0.5, o.poids))
+    o.lie = undefined
+    o.libreA = m.t + C.repit
+    o.vx = Math.cos(a) * vit
+    o.vy = Math.sin(a) * vit
+  }
+  ev.push({ type: 'oeufsLaches', x: mx, y: my, n: siens.length })
 }
 /** LE POIDS DES ŒUFS QUE TRAÎNE LE PILOTE `k` (voir `menerLesOeufsXenoides`) : il ralentit son vaisseau (voir `couveuse.ralenti`). */
 export function poidsDesOeufs(m: Monde, k: number): number {
@@ -5319,6 +5347,8 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
   // (encore intouchable depuis le dernier coup : celui-ci ne compte pas)
   if (m.t < m.intouchableJusque) return
   m.toucheA = m.t
+  // (UN COUP, BOUCLIER COMPRIS, ROMPT SES TENTACULES — voir `lacherLesOeufs`)
+  lacherLesOeufs(c, m, m.equipage?.actif ?? 0, ev)
   let reste = degats
   if (c.bouclier.points > 0 && m.bouclier > 0) {
     const pris = Math.min(m.bouclier, reste)

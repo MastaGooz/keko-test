@@ -11353,3 +11353,18 @@ un peu vers le dehors sans passer le bord (dix pour l'Éclatement). « Avec Cryo
 même taille ; elle semble plus petite » : le rayon était le même, mais l'explosion de glace ne marquait son bord que d'un
 anneau fin qui pâlissait en s'ouvrant, ses éclats s'arrêtant avant ; un voile de givre remplit désormais la zone et son
 bord tient au rayon avant de s'effacer — pour toutes les explosions de glace (grenades givrées comprises).
+
+**La couveuse : un coup rompt les tentacules ; les zones des événements en or ; la couveuse et ses œufs texturés
+(01/12).** Keko :
+- « quand le vaisseau subit des dégâts, les liaisons avec les œufs sont rompues — sinon il prend beaucoup d'œufs, est
+  très ralenti, et prend des dégâts à la chaîne » ; « on les fait se disperser légèrement, pour que le prochain qui revient
+  ne se connecte pas à tous d'un coup » : `lacherLesOeufs`, appelé par `encaisser` (tout coup, bouclier compris) — chaque
+  œuf s'écarte du milieu du paquet, de biais, à `dispersion` (70, moins vite s'il est lourd), et ne se relie à personne
+  avant `repit` (1,5 s) ; un claquement de chair et une gerbe de bile (`oeufsLaches`). Vérifié dans `jeu.verif.ts`.
+- « normaliser la couleur de toutes les zones des événements, le jaune, et le contour avec les petits arcs » : la balise
+  (d'abord turquoise), les portails (la charge et l'anneau actif d'abord bleus), la couveuse (d'abord vert de bile) et
+  l'anneau de la station prennent tous `OR_DES_OBJECTIFS`.
+- « texturer mieux les œufs, et surtout la couveuse, plus biologique, avec des dents autour de l'orifice » : la couveuse
+  a une chair marbrée (taches, pores, reflets humides), sept veines de bile qui battent, six pustules luisantes, des
+  épines d'os, des lèvres plissées et une couronne de dix dents d'os tournées vers l'orifice ; l'œuf, une coque marbrée,
+  deux réseaux de veines, un embryon qui remue dedans, un reflet humide.
