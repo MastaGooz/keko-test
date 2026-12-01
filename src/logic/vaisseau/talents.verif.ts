@@ -296,16 +296,16 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
 }
 {
   // L'ÉLECTROCUTION (Keko, 24/11) : posée sur les drones à arcs, la chaîne et la tempête, pas sur le canon ; sa carte n'est
-  // qu'à toutes les armes, au bonus entier ; elle ne touche pas la chance de l'arc (Keko, 01/12), qui reste à 20 %
+  // qu'à toutes les armes, au bonus entier ; légendaire, sa chance passe de 20 % à 25 % (Keko, 01/12)
   const chaine = { id: 'chaine', cadence: 1.5, degats: 80, portee: 90, vitesse: 0, vie: 0, dispersion: 0, guide: false, chaine: { rebonds: 4, saut: 45, attenuation: 0.8 } } as Arme
   const posee = electrocutionPosee(chaine)
   const nue = electrocutionPosee({ id: 'canon', cadence: 1, degats: 10, portee: 100, vitesse: 300, vie: 1, dispersion: 0, guide: false } as Arme)
   const plus = armeAmelioree(posee, 'electrocution', 0.25)
-  verifier(`l'électrocution : la chaîne électrocute (${posee.electrocution?.chance}), le canon non (${nue.electrocution === undefined}) ; une carte de +25 % : la chance ${plus.electrocution?.chance} (0,2) ; à toutes les armes seulement (${ETATS.has('electrocution') && statsDeLArme(posee).includes('electrocution')})`, posee.electrocution?.chance === 0.2 && nue.electrocution === undefined && plus.electrocution?.chance === 0.2 && ETATS.has('electrocution'))
+  verifier(`l'électrocution : la chaîne électrocute (${posee.electrocution?.chance}), le canon non (${nue.electrocution === undefined}) ; une carte de +25 % : la chance ${plus.electrocution?.chance} (0,25) ; à toutes les armes seulement (${ETATS.has('electrocution') && statsDeLArme(posee).includes('electrocution')})`, posee.electrocution?.chance === 0.2 && nue.electrocution === undefined && Math.abs((plus.electrocution?.chance ?? 0) - 0.25) < 1e-9 && ETATS.has('electrocution'))
 }
 {
   // CE QUE FONT LES QUATRE CARTES D'ÉTAT, PRISES COMME EN JEU (Keko, 01/12) — à +25 % chacune, sur des armes qui appliquent
-  // l'état : ÉLECTROCUTION, les dégâts de l'arc (le renfort, voir `jeu.verif.ts`), PAS sa chance — et « Zone / portée » de
+  // l'état : ÉLECTROCUTION, les dégâts de l'arc (le renfort, voir `jeu.verif.ts`) ET sa chance (20 % → 25 %) — et « Zone / portée » de
   // l'arme, son saut ; CORROSION, ce que l'insecte rongé prend en plus (20 % → 25 %) ; BRÛLURE, ses dégâts par seconde
   // (20 → 25) ; GIVRE, le ralentissement (un insecte à 0,5 de sa vitesse, la moitié ôtée ; +25 % : 0,625 ôtée, 0,375)
   const bobine = armeDeFaction('tesla')!.armes()[0]
@@ -316,8 +316,8 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const cv = avecLesBonus({ ...C, brulureDesEtats: 20, arcDElectrocution: 60, armes: [bobine, corrosif, flammes, glace] }, [tous('electrocution'), tous('corrosion'), tous('feu'), tous('givre'), { id: `arme:${bobine.id}:portee`, cible: { sorte: 'arme', arme: bobine.id }, stat: 'portee', somme: 0.25 }])
   const [b, l, , g] = cv.armes
   const ralenti = (g as unknown as { givre: { ralenti: number } }).givre.ralenti
-  verifier(`les quatre cartes d'état à +25 % : électrocution, renfort ${cv.renforts.electrocution} (0,25), chance ${b.electrocution?.chance} (0,2), saut sous « Zone / portée » ${b.electrocution?.saut} (56,25) ; corrosion ${l.corrosif?.bonus} (0,25) ; brûlure ${cv.brulureDesEtats} (25) ; givre, le ralenti ${ralenti} (0,375)`,
-    cv.renforts.electrocution === 0.25 && b.electrocution?.chance === 0.2 && b.electrocution?.saut === 56.25 && Math.abs((l.corrosif?.bonus ?? 0) - 0.25) < 1e-9 && cv.brulureDesEtats === 25 && Math.abs(ralenti - 0.375) < 1e-9)
+  verifier(`les quatre cartes d'état à +25 % : électrocution, renfort ${cv.renforts.electrocution} (0,25), chance ${b.electrocution?.chance} (0,25), saut sous « Zone / portée » ${b.electrocution?.saut} (56,25) ; corrosion ${l.corrosif?.bonus} (0,25) ; brûlure ${cv.brulureDesEtats} (25) ; givre, le ralenti ${ralenti} (0,375)`,
+    cv.renforts.electrocution === 0.25 && Math.abs((b.electrocution?.chance ?? 0) - 0.25) < 1e-9 && b.electrocution?.saut === 56.25 && Math.abs((l.corrosif?.bonus ?? 0) - 0.25) < 1e-9 && cv.brulureDesEtats === 25 && Math.abs(ralenti - 0.375) < 1e-9)
 }
 {
   // LA BRÛLURE UNIQUE DU VORTEX GRANDIT AVEC LA CARTE « BRÛLURE » (Keko, 24/11) : 20 par seconde, +25 % → 25

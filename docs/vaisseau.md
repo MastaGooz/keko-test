@@ -11145,3 +11145,8 @@ dégâts sur la durée ; celle de la glace, le ralentissement du givre. Tout y �
 56,25 sous « Zone / portée », la corrosion à 25 %, la brûlure à 25 par seconde, le givre ôte 62,5 % de la vitesse au lieu
 de 50 % ; dans le monde, l'arc fait 90 au lieu de 60 sous +50 %. (La chance de la carte spéciale Foudre, elle, grandit
 encore avec la carte « Électrocution » depuis ce matin : à trancher avec les cartes spéciales.)
+
+**… et la chance d'arc revient à la carte « Électrocution » (01/12, la même heure).** Keko : « finalement, la carte qui
+augmente les effets de l'électricité va également augmenter les chances de déclencher l'arc ; c'est additif, donc ça ne
+sera jamais 100 % ». Rendue comme avant : 20 % × (1 + la somme des cartes), 25 % à +25 %, 30 % à +50 % ; 100 % au plus,
+atteint seulement à +400 %. Les tests le disent de nouveau.
