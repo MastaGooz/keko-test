@@ -20239,6 +20239,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (e.segment !== undefined && e.invincible === true)
           bouclierAutour(p, sx, sy, Math.round(rayonDe(CONF, e) * 1.9 * echelleDuDessin + 8), e.id, (q) => dessinerUnInsecte(q, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t))
         else dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
+        // (LE SEGMENT VULNÉRABLE DU LÉVIATHAN : sa vie dessous — Keko, 01/12 : « afficher la barre de vie du segment
+        // vulnérable » ; celle de tout le boss reste en haut)
+        if (e.segment !== undefined && e.invincible !== true && echelleDuDessin >= 1) dessinerUneJauge(p, sx, sy + rayonDe(CONF, e) + 4, Math.max(14, Math.round(rayonDe(CONF, e) * 1.2)), e.pv / e.segment.pvMax, ROUGE[5], ROUGE[3], false)
         // (UN NID : sa vie dessous, comme une roche — en cramoisi, c'est un ennemi)
         if (e.sorte === 'nid') {
           const enN = m.progression?.enCours
@@ -20400,7 +20403,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const g = gabaritDInsecte(CONF, e)
         const pvMax = CONF.ennemi.pv * g.vie
         // (un grand a sa barre dans l'interface — voir `dessinerLaBarreDuGrand`)
-        if (e.pv < pvMax && e.grand !== true) dessinerUneJauge(p, sx, sy + rayonDe(CONF, e) + 5, Math.round(10 * Math.sqrt(g.taille)), e.pv / pvMax, ROUGE[4], ROUGE[5], false)
+        // (… PAS UN NID : il a la sienne, à sa vie du rang — Keko, 01/12 : « la barre de vie semble bizarre, comme si elle avait
+        // deux petits segments de chaque côté » : les deux se superposaient, celle-ci plus étroite)
+        if (e.pv < pvMax && e.grand !== true && e.sorte !== 'nid') dessinerUneJauge(p, sx, sy + rayonDe(CONF, e) + 5, Math.round(10 * Math.sqrt(g.taille)), e.pv / pvMax, ROUGE[4], ROUGE[5], false)
       }
       return
     }
