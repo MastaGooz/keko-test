@@ -11545,3 +11545,21 @@ plus lisible, plus prévisible, et l'équipage n'a pas un seul niveau. `auRang` 
   à l'impact, six fissures de Lichtenberg qui courent en un dixième de seconde et refroidissent du blanc au violet sombre,
   une brûlure de suie qui s'éteint, la lumière de chaque coup, une gerbe d'étincelles (`dessinerUneFoudreDuCiel`, 0,8 s).
 - Pour les voir : `&spe=arme-tesla,element-electrocution&seule` (la bobine seule, avec la carte Foudre).
+
+### Les boucliers du Léviathan (01/12)
+
+Keko : « plutôt qu'un cercle jaune sur le segment vulnérable, un bouclier rouge, un peu comme celui des Vectrans, avec un
+motif un peu différent ; sur la tête et tous les autres segments, de leur forme, un petit peu plus gros ; seul le segment
+vulnérable n'a pas de bouclier » ; puis « l'absence de bouclier suffit, on a déjà une flèche vers le boss » et « permettre
+de verrouiller n'importe quel segment et la tête, même s'il n'est pas vulnérable : il tire dessus et voit le bouclier réagir ».
+
+- **Le cercle d'or est retiré** ; c'est l'absence de bouclier qui désigne le segment vulnérable.
+- **Le bouclier** (`bouclierAutour`) : le segment peint à part, puis, autour de sa silhouette — trois pixels, la distance
+  au pixel près, deux passes de chanfrein —, un liseré rouge net, tramé dedans, traversé d'alvéoles en losange qui
+  défilent ; sur le segment, leur réseau à peine. Rouge : la couleur des ennemis.
+- **Un coup sur lui** l'allume autour de l'impact, rebond d'énergie étouffé (`bouclierDuBoss`, un toutes les 0,08 s au
+  plus), étincelles rouges ; pas de chiffre de dégâts — sa vie revient.
+- **Il se brise** quand le segment devient vulnérable : une gerbe d'éclats rouges, un éclair, `bouclierBrise`.
+- **Le verrou** (logique) : tout segment se verrouille ; LE SEUL SEGMENT PROTÉGÉ QUI RESTE AU MONDE PENDANT LES TIRS EST
+  LE VERROUILLÉ — les armes le visent et le touchent, il ne meurt pas ; les autres restent hors des tirs (les armes ne les
+  gaspillent pas d'elles-mêmes). Vérifié dans `jeu.verif.ts`.

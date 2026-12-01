@@ -1457,6 +1457,27 @@ const RECETTES = {
       souffle(m, h, 0.2, 0.3, 0, { f: 2400, glisse: { vers: 5200, en: 0.18, droit: true }, q: 1.6, bande: true, a: 0.02, d: 0.15 })
     },
   },
+  /**
+   * UN COUP SUR LE BOUCLIER DU LÉVIATHAN (Keko, 01/12) : un rebond d'énergie étouffé — un coup sourd qui ne porte pas, un
+   * bourdon bref qui vibre, un souffle filtré ; il dit « ça ne passe pas », sans couvrir les tirs
+   */
+  bouclierDuBoss: {
+    duree: 0.35, niveau: 0.14, salle: [0.3, 0.12], variantes: 4,
+    faire: (m, h) => {
+      note(m, 0, 0.8, 0, { f: 150 * (0.92 + 0.16 * h.next()), glisse: { vers: 90, en: 0.06 }, a: 0.001, d: 0.08, partiels: CORPS, sature: 1.4 })
+      note(m, 0.005, 0.4, 0, { f: 330 * (0.95 + 0.1 * h.next()), a: 0.003, d: 0.18, battement: 24, partiels: [[1, 1, 1], [2, 0.4, 0.8]] })
+      souffle(m, h, 0, 0.35, 0, { f: 900, glisse: { vers: 400, en: 0.1 }, q: 1.5, bande: true, a: 0.002, d: 0.08 })
+    },
+  },
+  /** LE BOUCLIER D'UN SEGMENT DU LÉVIATHAN SE BRISE (Keko, 01/12) : un éclat de verre d'énergie qui se fend, et son grave */
+  bouclierBrise: {
+    duree: 0.7, niveau: 0.24, salle: [0.45, 0.2], variantes: 2,
+    faire: (m, h) => {
+      for (let i = 0; i < 6; i++) note(m, 0.01 * i + 0.01 * h.next(), 0.35, (h.next() - 0.5) * 0.6, { f: 1400 + 900 * h.next(), a: 0.001, d: 0.15, partiels: [[1, 1, 1], [2.76, 0.4, 0.5]] })
+      note(m, 0, 0.7, 0, { f: 110, glisse: { vers: 45, en: 0.3 }, a: 0.002, d: 0.35, partiels: CORPS, sature: 1.8 })
+      souffle(m, h, 0, 0.5, 0, { f: 3200, glisse: { vers: 700, en: 0.25 }, q: 1, bande: true, a: 0.001, d: 0.3, large: true })
+    },
+  },
   /** UN REJETON EST PONDU : un « blop » gluant — une note ronde qui plonge, un gargouillis qui remonte */
   ponte: {
     duree: 0.45, niveau: 0.16, salle: [0.25, 0.1], variantes: 3,

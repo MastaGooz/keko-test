@@ -9312,7 +9312,8 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
 }
 
 /** UNE CIBLE QU'UNE ARME PEUT CHOISIR : tout, sauf une roche masquée (voir `rochesMasquees`) — qu'elle blesse pourtant si elle passe dessus. */
-const choisissable = (m: Monde, e: Ennemi): boolean => (m.masquees === undefined || !m.masquees.has(e.id)) && e.invincible !== true
+// (… UN SEGMENT PROTÉGÉ DU LÉVIATHAN, SEULEMENT VERROUILLÉ — Keko, 01/12 : voir `verrouiller`)
+const choisissable = (m: Monde, e: Ennemi): boolean => (m.masquees === undefined || !m.masquees.has(e.id)) && (e.invincible !== true || m.verrou === e.id)
 
 /** LE RANG D'UNE PROIE pour les chasseurs (voir `orbite.chasse`) : boss, mini-boss, cuirassier, cornu, moucheron, roche. */
 export function rangDeChasse(e: Ennemi): number {
@@ -9465,7 +9466,10 @@ function menerLesDrones(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
 /** Verrouille l'ennemi `id` — ou le déverrouille, s'il l'était déjà. Un id qui n'est pas un ennemi ne change rien. */
 export function verrouiller(m: Monde, id: number): void {
   if (m.verrou === id) m.verrou = null
-  else if (m.ennemis.some((e) => e.id === id && e.invincible !== true)) m.verrou = id
+  // (… MÊME UN SEGMENT PROTÉGÉ DU LÉVIATHAN — Keko, 01/12 : « permettre de verrouiller n'importe quel segment et la tête,
+  // même s'il n'est pas vulnérable ; il peut tirer dessus et il voit bien que le bouclier réagit » ; le 29/11, on ne
+  // pouvait pas : sans bouclier, « ça induisait en erreur »)
+  else if (m.ennemis.some((e) => e.id === id)) m.verrou = id
 }
 
 /** L'ennemi verrouillé, s'il est encore là. */
@@ -9818,8 +9822,9 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // (… ET LES SEGMENTS INVINCIBLES DU LÉVIATHAN N'Y SONT PAS — Keko, 29/11 : « empêche le tir et le verrouillage sur les
   // parties invulnérables du boss, ça induit en erreur » : les armes ne les voient pas, leurs tirs les traversent ; ils
   // reviennent au monde après elles)
-  const intangibles = m.ennemis.filter((e) => e.invincible === true)
-  if (intangibles.length > 0) m.ennemis = m.ennemis.filter((e) => e.invincible !== true)
+  // (… SAUF LE VERROUILLÉ — Keko, 01/12 : son bouclier prend les coups, sans dégâts — sa vie revient, voir `abattreLEnnemi`)
+  const intangibles = m.ennemis.filter((e) => e.invincible === true && e.id !== m.verrou)
+  if (intangibles.length > 0) m.ennemis = m.ennemis.filter((e) => e.invincible !== true || e.id === m.verrou)
   m.crache = false
   menerLesDrones(c, m, dt, ev)
   menerLesTourelles(c, m, dt, ev)

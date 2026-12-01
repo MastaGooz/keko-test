@@ -7303,6 +7303,33 @@ for (const vortex of [true, false]) {
   verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 20') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && vus.some((x) => x.startsWith('Rate portails')) && vus.some((x) => x.startsWith('Rate couveuse')) && ids.length === VAISSEAU.invasion.serpent.anneaux + 1 && ids.every((x) => x === 'serpent') && dues.some((ta) => ta.rarete === 'speciale'))
 }
 
+// LES BOUCLIERS DU LÉVIATHAN (Keko, 01/12) : un segment protégé se verrouille ; verrouillé, les armes le visent et le
+// touchent, sans qu'il perde de vie ; sans verrou, elles ne le visent pas
+{
+  const canon = { id: 'canon', cadence: 0.1, degats: 50, portee: 400, vitesse: 1e4, vie: 1, dispersion: 0, guide: false, infaillible: true }
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [canon] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const essai = (verrouille: boolean) => {
+    const w = nouveauMonde(cfg, 83)
+    w.invasion.prochainA = 1e9
+    w.prochainColosseA = 1e9
+    w.prochaineAverseA = 1e9
+    w.intouchableJusque = Infinity
+    const ids = faireNaitreLeSerpent(cfg, w, [])
+    // (il a fini de naître : tous ses segments à leur taille)
+    for (let i = 0; i < 60 * 8; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    const tete = w.ennemis.find((e) => e.id === ids[0])!
+    if (verrouille) verrouiller(w, tete.id)
+    let touches = 0
+    for (let i = 0; i < 60 * 2; i++) {
+      w.vaisseau = { ...w.vaisseau, x: tete.corps.x + 60, y: tete.corps.y, vx: 0, vy: 0 }
+      for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiTouche' && e.id === tete.id) touches++
+    }
+    return { touches, protegee: tete.invincible === true, vie: tete.pv > 0, verrou: w.verrou === tete.id, enVie: w.ennemis.includes(tete) }
+  }
+  const [avec, sans] = [essai(true), essai(false)]
+  verifier(`les boucliers du Léviathan : la tête protégée (${avec.protegee}) se verrouille (${avec.verrou}) ; verrouillée, touchée ${avec.touches} fois, jamais abattue (${avec.enVie && avec.vie}) ; sans verrou, touchée ${sans.touches} fois`, avec.protegee && avec.verrou && avec.touches > 5 && avec.enVie && avec.vie && sans.touches === 0)
+}
+
 // LE LÉVIATHAN (Keko, 29/11 — voir `invasion.serpent`) : il nage près du vaisseau, ses anneaux à la file ; seule sa queue
 // perd sa vie ; abattue, l'anneau d'avant devient vulnérable ; il attaque (charge, salve, souffle)
 {

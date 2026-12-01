@@ -9767,8 +9767,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     let meilleur: number | null = null
     let dm = Infinity
     for (const e of m.ennemis) {
-      // (un segment invincible du Léviathan ne se verrouille pas — Keko, 29/11)
-      if (e.invincible === true) continue
+      // (… MÊME UN SEGMENT PROTÉGÉ DU LÉVIATHAN — Keko, 01/12 : son bouclier réagit aux coups ; d'abord, le 29/11, il ne se
+      // verrouillait pas)
       const bord = Math.max(0, Math.hypot(e.corps.x - wx, e.corps.y - wy) - rayonDe(CONF, e))
       if (bord <= (e.asteroide !== undefined ? margeRoche : marge) && bord < dm) (dm = bord), (meilleur = e.id)
     }
@@ -18596,19 +18596,129 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     flashs.push({ x: f.x, y: f.y, t0: t, r: f.rayon * 3, c: [N.WHITE, N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4]] })
     secousse = Math.max(secousse, 2)
   }
-  function dessinerLaCibleDuSerpent(p: Peintre): void {
+  // (PLUS DE CERCLE D'OR SUR LE SEGMENT VULNÉRABLE — Keko, 01/12 : « plutôt que de mettre un cercle jaune sur le segment
+  // vulnérable, un bouclier rouge sur la tête et tous les autres segments ; seul le segment vulnérable n'a pas de bouclier »
+  // — voir `bouclierAutour` ; c'est l'absence de bouclier qui le désigne)
+  function dessinerLaCibleDuSerpent(_p: Peintre): void {
     menerLaFinDuLeviathan()
-    const cible = m.ennemis.find((e) => e.sorte === 'serpent' && e.invincible !== true)
-    if (cible === undefined || m.serpent === undefined) return
-    p.place(W / 2 - camera.x, centreY() - camera.y)
-    const R = rayonDe(CONF, cible) + 5 + Math.sin(m.t * 6)
-    const O = OR_DES_OBJECTIFS
-    p.ring(cible.corps.x, cible.corps.y, R, 1, O[3], 0.9)
-    for (let q = 0; q < 6; q++) {
-      const a = (q / 6) * Math.PI * 2 - m.t * 2
-      p.line(cible.corps.x + Math.cos(a) * (R + 3), cible.corps.y + Math.sin(a) * (R + 3), cible.corps.x + Math.cos(a) * (R + 7), cible.corps.y + Math.sin(a) * (R + 7), O[4], 0.9)
-    }
-    p.place(0, 0)
+  }
+  /**
+   * LE BOUCLIER D'UN SEGMENT DU LÉVIATHAN (Keko, 01/12 : « un bouclier rouge, un peu comme celui des Vectrans, avec un motif
+   * un peu différent ; de la forme de la tête et des segments, un petit peu plus gros » ; puis « permettre de verrouiller
+   * n'importe quel segment ; il voit bien que le bouclier réagit ») : le segment est peint à part, puis recopié, et AUTOUR DE
+   * SA SILHOUETTE — à `EPAISSEUR_DU_BOUCLIER` pixels, la distance au pixel près (une passe de chanfrein) — un liseré
+   * d'énergie rouge, net au bord, tramé dedans, que traversent des alvéoles en losange qui défilent lentement ; sur le
+   * segment même, leur réseau, à peine. Un coup l'allume autour de l'impact (`impactsDuBouclier`). Le rouge est aux ennemis.
+   */
+  const ROUGE_DU_BOUCLIER = ['#2a040c', '#6a0c1c', '#b41a30', '#ff3a4c', '#ffa8a0'].map((c) => N.hex(c))
+  const EPAISSEUR_DU_BOUCLIER = 3
+  let tamponDuBouclier: { w: number; h: number; color: Uint32Array; light: Uint32Array } | null = null
+  let distanceDuBouclier = new Float32Array(0)
+  /** Le dernier coup sur le bouclier de chaque segment : où, quand (voir `ennemiTouche`). */
+  const impactsDuBouclier = new Map<number, { x: number; y: number; t0: number }>()
+  /** Chaque segment était-il protégé à l'image d'avant (pour briser son bouclier quand il ne l'est plus) ? */
+  const boucliersVus = new Map<number, boolean>()
+  let bouclierSonneA = -10
+  function bouclierAutour(p: Peintre, cx: number, cy: number, rb: number, id: number, dessiner: (q: Peintre) => void): void {
+    const f = (p as unknown as { frame: { w: number; h: number; color: Uint32Array; light: Uint32Array } }).frame
+    if (tamponDuBouclier === null || tamponDuBouclier.w !== f.w || tamponDuBouclier.h !== f.h) tamponDuBouclier = N.createFrame(f.w, f.h)
+    const o = N.clearFrame(tamponDuBouclier)
+    const q = N.painterFor(o)
+    q.place(0, 0)
+    dessiner(q)
+    const w = f.w
+    const ox = Math.round(cx)
+    const oy = Math.round(cy)
+    const x0 = Math.max(0, ox - rb)
+    const x1 = Math.min(w - 1, ox + rb)
+    const y0 = Math.max(0, oy - rb)
+    const y1 = Math.min(f.h - 1, oy + rb)
+    const bw = x1 - x0 + 1
+    const bh = y1 - y0 + 1
+    if (bw <= 0 || bh <= 0) return
+    if (distanceDuBouclier.length < bw * bh) distanceDuBouclier = new Float32Array(bw * bh)
+    const D = distanceDuBouclier
+    // (la distance à la silhouette : 0 dessus, en pixels dehors — deux passes de chanfrein)
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) D[y * bw + x] = o.color[(y0 + y) * w + x0 + x] !== 0 ? 0 : 99
+    for (let y = 0; y < bh; y++)
+      for (let x = 0; x < bw; x++) {
+        const i = y * bw + x
+        let d = D[i]
+        if (x > 0) d = Math.min(d, D[i - 1] + 1)
+        if (y > 0) {
+          d = Math.min(d, D[i - bw] + 1)
+          if (x > 0) d = Math.min(d, D[i - bw - 1] + 1.41)
+          if (x < bw - 1) d = Math.min(d, D[i - bw + 1] + 1.41)
+        }
+        D[i] = d
+      }
+    for (let y = bh - 1; y >= 0; y--)
+      for (let x = bw - 1; x >= 0; x--) {
+        const i = y * bw + x
+        let d = D[i]
+        if (x < bw - 1) d = Math.min(d, D[i + 1] + 1)
+        if (y < bh - 1) {
+          d = Math.min(d, D[i + bw] + 1)
+          if (x < bw - 1) d = Math.min(d, D[i + bw + 1] + 1.41)
+          if (x > 0) d = Math.min(d, D[i + bw - 1] + 1.41)
+        }
+        D[i] = d
+      }
+    const B = ROUGE_DU_BOUCLIER
+    const E = EPAISSEUR_DU_BOUCLIER
+    const imp = impactsDuBouclier.get(id)
+    const ki = imp === undefined ? 0 : Math.max(0, 1 - (t - imp.t0) / 0.35)
+    const ix = imp === undefined ? 0 : imp.x - camera.x + W / 2
+    const iy = imp === undefined ? 0 : imp.y - camera.y + centreY()
+    const defile = Math.floor(t * 5)
+    const bat = 0.5 + 0.5 * Math.sin(t * 3 + id)
+    for (let y = 0; y < bh; y++)
+      for (let x = 0; x < bw; x++) {
+        const px_ = x0 + x
+        const py_ = y0 + y
+        const si = py_ * w + px_
+        const d = D[y * bw + x]
+        const c = o.color[si]
+        const l = o.light[si]
+        // (les alvéoles : deux réseaux de diagonales qui défilent, un losange tous les sept pixels)
+        const alveole = ((px_ + 2 * py_ + defile) % 7 + 7) % 7 === 0 || ((px_ - 2 * py_ - defile) % 7 + 7) % 7 === 0
+        const pres = ki > 0 ? Math.max(0, 1 - Math.hypot(px_ - ix, py_ - iy) / 16) * ki : 0
+        const seuil = BAYER_4[((py_ & 3) << 2) | (px_ & 3)]
+        let couleur = 0
+        let lumiere = 0
+        if (c !== 0) {
+          couleur = c
+          // (sur le segment, son réseau à peine — plus franc au coup)
+          if (alveole && seuil < 0.25 + 0.6 * pres) couleur = pres > 0.4 ? B[4] : meler(c, B[3], 0.55)
+        } else if (d <= E) {
+          if (d > E - 1) {
+            // (le bord, net, qui s'éclaire au coup)
+            couleur = pres > 0.3 ? B[4] : bat > 0.5 || alveole ? B[3] : B[2]
+            lumiere = 0.18 + 0.5 * pres
+          } else {
+            // (dedans, une trame : l'énergie, plus dense sur les alvéoles et sous le coup)
+            const k = 0.22 + (alveole ? 0.45 : 0) + 0.6 * pres
+            if (k > seuil) couleur = alveole || pres > 0.5 ? B[3] : B[1]
+            lumiere = 0.05 + 0.4 * pres
+          }
+        }
+        if (couleur !== 0) f.color[si] = couleur
+        let li = l
+        if (lumiere > 0) {
+          const kk = Math.round(255 * Math.min(1, lumiere))
+          const rr = Math.min(255, (li & 255) + ((B[3] & 255) * kk) / 255)
+          const gg = Math.min(255, ((li >>> 8) & 255) + (((B[3] >>> 8) & 255) * kk) / 255)
+          const bb = Math.min(255, ((li >>> 16) & 255) + (((B[3] >>> 16) & 255) * kk) / 255)
+          li = ((255 << 24) | (bb << 16) | (gg << 8) | rr) >>> 0
+        }
+        if (li !== 0) {
+          const dd = f.light[si]
+          const r = Math.min(255, (dd & 255) + (li & 255))
+          const g = Math.min(255, ((dd >>> 8) & 255) + ((li >>> 8) & 255))
+          const b = Math.min(255, ((dd >>> 16) & 255) + ((li >>> 16) & 255))
+          f.light[si] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0
+        }
+      }
   }
   /**
    * LE COULOIR D'UNE CHARGE (le colosse, le cuirassier, le Léviathan) : de (x0, y0) dans la direction (dx, dy), long de `L`,
@@ -20090,7 +20200,25 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         segmentDuDessin = e.segment ?? null
         idDuDessin = e.id
         echelleDuDessin = kn < 1 ? cranDeNaissance(kn) : 1
-        dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
+        // (UN SEGMENT PROTÉGÉ DU LÉVIATHAN : dans son bouclier rouge — voir `bouclierAutour` ; le segment qui cesse de l'être
+        // voit le sien se briser)
+        if (e.segment !== undefined) {
+          const protege = e.invincible === true
+          if (boucliersVus.get(e.id) === true && !protege) {
+            jouer('bouclierBrise', { dx: b.x - v.x, dy: b.y - v.y })
+            const r0 = rayonDe(CONF, e) + 2
+            for (let k = 0; k < 22; k++) {
+              const a = R.range(0, Math.PI * 2)
+              const vit = R.range(30, 90)
+              etincelles.ajouter('etincelle', b.x + Math.cos(a) * r0, b.y + Math.sin(a) * r0, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.25, 0.55), [N.WHITE, ROUGE_DU_BOUCLIER[4], ROUGE_DU_BOUCLIER[3], ROUGE_DU_BOUCLIER[2]][k % 4], 1, 1.5)
+            }
+            flashs.push({ x: b.x, y: b.y, t0: t, r: r0, c: [N.WHITE, ROUGE_DU_BOUCLIER[4], ROUGE_DU_BOUCLIER[3], ROUGE_DU_BOUCLIER[2], ROUGE_DU_BOUCLIER[1]] })
+          }
+          boucliersVus.set(e.id, protege)
+        }
+        if (e.segment !== undefined && e.invincible === true)
+          bouclierAutour(p, sx, sy, Math.round(rayonDe(CONF, e) * 1.9 * echelleDuDessin + 8), e.id, (q) => dessinerUnInsecte(q, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t))
+        else dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
         // (UN NID : sa vie dessous, comme une roche — en cramoisi, c'est un ennemi)
         if (e.sorte === 'nid') {
           const enN = m.progression?.enCours
@@ -23240,6 +23368,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           secousse = Math.max(secousse, 0.35)
           break
         case 'ennemiTouche': {
+          // (UN COUP SUR UN SEGMENT PROTÉGÉ DU LÉVIATHAN : son bouclier s'allume autour de l'impact, rebond étouffé, étincelles
+          // rouges — pas un son de chair, pas de blanc : il ne prend rien — Keko, 01/12)
+          if (VORTEX && m.ennemis.some((e) => e.id === ev.id && e.segment !== undefined && e.invincible === true)) {
+            impactsDuBouclier.set(ev.id, { x: ev.x, y: ev.y, t0: t })
+            if (t - bouclierSonneA > 0.08) {
+              bouclierSonneA = t
+              jouer('bouclierDuBoss', { dx: ev.x - v.x, dy: ev.y - v.y })
+            }
+            for (let i = 0; i < 4; i++) {
+              const a = R.range(0, Math.PI * 2)
+              const vit = R.range(30, 80)
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.12, 0.25), R.next() < 0.5 ? ROUGE_DU_BOUCLIER[4] : ROUGE_DU_BOUCLIER[3], 1, 1.5)
+            }
+            break
+          }
           // un obus touche le rival : il blanchit, des étincelles cyan
           // (un insecte, dans le jeu du vortex : un son organique — Keko, 15/11)
           jouer(VORTEX ? 'insecteTouche' : 'ennemiTouche', { dx: ev.x - v.x, dy: ev.y - v.y })
