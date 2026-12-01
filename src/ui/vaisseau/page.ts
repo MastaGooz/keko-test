@@ -18008,7 +18008,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LES NIDS, L'OR, LES CAPSULES : ce qui reste au sol se téléporte d'un éclat ; les nids et les roches qui restent
       // quittent le monde avec l'événement)
       if (en.sorte === 'nids' || en.sorte === 'or' || en.sorte === 'capsules') {
-        if (en.sorte !== 'nids') for (const o of en.objets) eclairerUnEvenement(o.x, o.y, 8, true)
+        // (sans colonne de lumière blanche — Keko, 01/12 : ni au ramassage, ni pour celles qui restent)
+        if (en.sorte !== 'nids') for (const o of en.objets) eclairerUnEvenement(o.x, o.y, 8, false)
         evenementSortant = null
         return 'fini'
       }
