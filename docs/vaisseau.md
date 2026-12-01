@@ -11508,3 +11508,4 @@ récolter assez ; des petits objets à ramasser dans toute la map » ; le thème
   pépites, qui ne viennent pas au vaisseau à 60 et se ramassent dessus ; les capsules ; le tirage (sans doublon, les sept
   sortes tombent, quarante ordres différents en quarante parties, la première imposée en tête).
 - **Pas de cercle en tirets autour des nids** (Keko, 01/12) : ce n'est pas une zone où aller ; leur barre de vie et leur pointeur suffisent.
+- **Aucun pointeur pour les nids, l'or et les capsules** (Keko, 01/12 : « trois quêtes de recherche, on n'a pas envie de donner un indicateur ») : on les cherche.
