@@ -133,12 +133,17 @@ export function create(o) {
   // (LA PLAQUE À LA TAILLE DE SES MOTS — Keko, 22/11 : « le message qui indique qu'on est bien connecté a un conteneur qui
   // ne correspond pas à la taille de son texte » : 164 au moins, et autant qu'il faut pour le titre et la ligne, plus la
   // place de l'emblème à gauche et une marge à droite)
-  const pw = Math.max(PW, 34 + Math.max(title.w * TS, sub.w) + 9), px = PX + (PW - pw) / 2, mx = px + 17;
+  // (… EN PIXELS ENTIERS — Keko, 01/12 : « un tremblement bizarre ; la petite barre jaune en haut semble se vider et se
+  // re-remplir » : MESURÉ, la plaque ne se posait jamais — son rebond, −3·e^(−12t)·sin(30t), tend vers zéro en changeant de
+  // signe, et sur une plaque à demi-pixel (`px` fractionnaire) chaque changement l'arrondissait de l'autre côté : un
+  // pixel d'aller-retour sans fin, toutes les 0,1 s, les bouts de sa barre d'or avec. Plus de rebond : elle glisse, se
+  // pose et ne bouge plus ; sa place et son pas sont des pixels entiers)
+  const pw = Math.round(Math.max(PW, 34 + Math.max(title.w * TS, sub.w) + 9)), px = Math.round(PX + (PW - pw) / 2), mx = px + 17;
   const TX = px + 34, SY = o.font === "mini" ? PY + 22 : PY + 18;
   let t = 0, popped = false;
   const end = meta.duration - 0.05;
-  // the toast slides in from the right, overshoots and settles; at the end it eases back and slides off
-  const xAt = (t) => (t < IN ? 30 * Math.pow(1 - t / IN, 3) : t < OUT ? -3 * Math.exp(-(t - IN) * 12) * Math.sin((t - IN) * 30) : seg(t, OUT, OUT + 0.06) < 1 ? -3 * seg(t, OUT, OUT + 0.06) : -3 + 33 * ease.inQuad(seg(t, OUT + 0.06, OUT + 0.24)));
+  // the toast slides in from the right and settles; at the end it eases back and slides off
+  const xAt = (t) => Math.round(t < IN ? 30 * Math.pow(1 - t / IN, 3) : t < OUT ? 0 : seg(t, OUT, OUT + 0.06) < 1 ? -3 * seg(t, OUT, OUT + 0.06) : -3 + 33 * ease.inQuad(seg(t, OUT + 0.06, OUT + 0.24)));
   return {
     update(dt) {
       t += dt;

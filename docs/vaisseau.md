@@ -11465,3 +11465,4 @@ plus tard (01/12).** Keko :
   partait —, un toutes les 0,07 s au plus.
 - L'annonce du dispositif dit aussi « Protéger le satellite » (Keko, 01/12 : un seul mot pour les deux).
 - **L'annonce et l'objectif disent la même chose, jamais à l'infinitif** (Keko, 01/12) : « Tuez des ennemis dans la zone », « Protégez le satellite », « Activez les portails », « Amenez les œufs à la couveuse » ; les avancées « PORTAILS ACTIVES » et « OEUFS AMENES » suivent.
+- **Le panneau d'annonce ne tremble plus** (Keko, 01/12 : « un tremblement bizarre ; la barre jaune semble se vider et se re-remplir ») : mesuré, il ne se posait jamais — son rebond tendait vers zéro en changeant de signe et, sur une plaque à demi-pixel, chaque changement l'arrondissait de l'autre côté : un pixel d'aller-retour sans fin. `keko/quete-terminee` glisse, se pose et ne bouge plus, en pixels entiers (tous les toasts du jeu en profitent).
