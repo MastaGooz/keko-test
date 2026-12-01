@@ -17266,14 +17266,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       })
       if (sortant && restants === 0) evenementSortant = null
     } else if (en.sorte === 'nids') {
-      // (LES NIDS : eux sont des insectes, dessinés avec les ennemis — voir `dessinerUnNid` ; ici, le cercle en tirets de
-      // chacun, comme tous les objectifs)
-      if (et !== 'cache')
-        for (const e of m.ennemis) {
-          if (!en.ids.includes(e.id)) continue
-          const [sx, sy] = ecran(e.corps.x, e.corps.y)
-          estomper(p, voile, () => contourDEvenement(p, sx, sy, rayonDe(CONF, e) + 9))
-        }
+      // (LES NIDS : eux sont des insectes, dessinés avec les ennemis — voir `dessinerUnNid` ; SANS CERCLE EN TIRETS — Keko,
+      // 01/12 : « pas de cercles en pointillés autour des structures à détruire » : ce n'est pas une zone où aller)
     } else if (en.sorte === 'or' || en.sorte === 'capsules') {
       // (L'OR ET LES CAPSULES AU SOL — voir `dessinerUnePepiteDOr`, `dessinerUneCapsule`)
       if (et !== 'cache')

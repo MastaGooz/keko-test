@@ -11507,3 +11507,4 @@ récolter assez ; des petits objets à ramasser dans toute la map » ; le thème
 - Vérifié dans `jeu.verif.ts` : les nids immobiles et inoffensifs, réussis une fois détruits ; la roche d'or qui sème ses
   pépites, qui ne viennent pas au vaisseau à 60 et se ramassent dessus ; les capsules ; le tirage (sans doublon, les sept
   sortes tombent, quarante ordres différents en quarante parties, la première imposée en tête).
+- **Pas de cercle en tirets autour des nids** (Keko, 01/12) : ce n'est pas une zone où aller ; leur barre de vie et leur pointeur suffisent.
