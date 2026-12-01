@@ -4866,13 +4866,28 @@ for (const vortex of [true, false]) {
   const feu = (carte: boolean): { voisin: boolean; loin: boolean } => {
     const cfg = { ...base, brulureDesEtats: 20, armes: [], elementaires: regles({ incendie: carte }) }
     const a = insecte(2510, 100, 0, { bruleA: 8, dpsBrulure: 20, dureeBrulure: 6 })
-    const v = insecte(2511, 100, 12)
+    // (collé : à 1 de son bord, l'écart que les insectes se gardent — Keko, 01/12 : il touche)
+    const v = insecte(2511, 100, 0)
+    v.corps = { ...v.corps, y: rayonDe(cfg, a) + rayonDe(cfg, v) + 1 }
     const l = insecte(2512, 100, 60)
     const w = monde({ ...cfg, ennemi: { ...cfg.ennemi, poussee: 0, vitesseMax: 0 } }, a, v, l)
     for (let i = 0; i < 70; i++) avancerLeMonde({ ...cfg, ennemi: { ...cfg.ennemi, poussee: 0, vitesseMax: 0 } }, w, 1 / 60, { x: 0, y: 0 })
     return { voisin: (v.bruleA ?? -1) > w.t, loin: (l.bruleA ?? -1) > w.t }
   }
   const [feuOui, feuNon] = [feu(true), feu(false)]
+  // (LE FEU SE PROPAGE AU CONTACT, DE BORD À BORD — Keko, 01/12 : un colosse en feu allume l'insecte qui le touche, à 1,5 de
+  // son bord, bien qu'il soit loin de son centre ; un moucheron en feu n'allume pas son voisin à 4 de lui, qui ne le touche pas)
+  const contact = (sorte: 'colosse' | 'moucheron', ecart: number): boolean => {
+    const cfg = { ...base, brulureDesEtats: 20, armes: [], elementaires: regles({ incendie: true }), ennemi: { ...base.ennemi, poussee: 0, vitesseMax: 0 } }
+    const a = insecte(2513, 100, 0, { sorte, bruleA: 8, dpsBrulure: 20, dureeBrulure: 6, ...(sorte === 'colosse' ? { grand: true } : {}) })
+    const v = insecte(2514, 100, 0)
+    v.corps = { ...v.corps, y: rayonDe(cfg, a) + rayonDe(cfg, v) + ecart }
+    const w = monde(cfg, a, v)
+    for (let i = 0; i < 70; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    return (v.bruleA ?? -1) > w.t
+  }
+  const [gros, petit] = [contact('colosse', 1.5), contact('moucheron', 4)]
+  verifier(`la propagation au contact : le colosse en feu allume celui qui le touche (${gros}), le moucheron n'allume pas celui qui ne le touche pas (${!petit})`, gros && !petit)
   // POINT FAIBLE
   const sauveV = { ...ELEMENTAIRES.vulnerabilite }
   ELEMENTAIRES.vulnerabilite.chance = 1
@@ -5033,6 +5048,23 @@ for (const vortex of [true, false]) {
     jouer(cfg, 30, insecte(2704, 60, 0, { pv: 5, bruleA: 10, dpsBrulure: 0, dureeBrulure: 6 }), v)
     return 1e6 - v.pv
   })()
+  // (… ET GRANDIE PAR LES CARTES DE ZONE DES ARMES QUI ENFLAMMENT — Keko, 01/12 : sa zone ×1,5, l'événement le dit, et le
+  // voisin à 4,2 fois le rayon, hors de la zone de base, est touché)
+  const cZone = (() => {
+    const cfg = { ...base, armes: [canon], elementaires: { ...base.elementaires, combustion: true }, explosionDeCombustion: 1.5 }
+    const mort = insecte(2705, 60, 0, { pv: 5, bruleA: 10, dpsBrulure: 0, dureeBrulure: 6 })
+    const r = rayonDe(cfg, mort)
+    const v = insecte(2706, 60, r * 4.2)
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    w.t = 2
+    w.armesA = [0]
+    w.ennemis.push(mort, v)
+    let rayon = 0
+    for (let i = 0; i < 30; i++) for (const x of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (x.type === 'explosionDeZone') rayon = x.rayon / r
+    return { rayon, voisin: 1e6 - v.pv }
+  })()
+  verifier(`la combustion sous +50 % de zone : l'explosion à ${cZone.rayon.toFixed(1)} fois son rayon (4,5), le voisin à 4,2 perd ${cZone.voisin} (60)`, Math.abs(cZone.rayon - 4.5) < 1e-9 && cZone.voisin === 60)
   // SURTENSION
   const surtension = (carte: boolean): number => {
     const arme = { ...canon, electrocution: { duree: 6, chance: 100, degats: 20, saut: 45 } }

@@ -145,8 +145,10 @@ export function ajouterLeBonus(b: Bonus, ta: Talent): Bonus {
  * de la flaque sont affectées par les cartes de zone et de durée ») : la flaque n'est à aucune arme ; elle prend les cartes
  * « Zone / portée » et « Cadence / durée » de l'arme qui ronge le mieux servie — les siennes, et celles de toutes les armes.
  */
-function facteursDeLaFlaque(c: ConfigVaisseau, b: Bonus): { zone: number; duree: number } {
-  const rongent = c.armes.filter((a) => corrodeDe(a).length > 0).map((a) => a.id)
+// (… ET L'EXPLOSION DE LA COMBUSTION, par les armes qui ENFLAMMENT — Keko, 01/12 : « augmentée en taille par les cartes
+// de zone, on prend le même modèle » ; sa zone seulement)
+function facteursDeLaFlaque(c: ConfigVaisseau, b: Bonus, rongeuse: (a: Arme) => boolean = (a) => corrodeDe(a).length > 0): { zone: number; duree: number } {
+  const rongent = c.armes.filter(rongeuse).map((a) => a.id)
   if (rongent.length === 0) return { zone: 1, duree: 1 }
   const somme = (id: string, stat: 'portee' | 'cadence'): number =>
     b.filter((x) => x.stat === stat && (x.cible.sorte === 'armes' || (x.cible.sorte === 'arme' && x.cible.arme === id))).reduce((s, x) => s + x.somme, 0)
@@ -167,7 +169,7 @@ export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
     c = x.cible.sorte === 'arme' ? { ...c, armes: c.armes.map((a) => (a.id === (x.cible as { arme: string }).arme ? armeAmelioree(a, x.stat as StatDArme, x.somme) : a)) } : factionAmelioree(c, x.stat as StatDeFaction, x.somme)
   }
   // TOUTES LES ARMES : chaque arme portée qui a cette stat — même prise après la carte
-  c = { ...c, flaqueDeDissolution: facteursDeLaFlaque(c, b) }
+  c = { ...c, flaqueDeDissolution: facteursDeLaFlaque(c, b), explosionDeCombustion: facteursDeLaFlaque(c, b, (a) => statsDeLArme(a).includes('feu')).zone }
   for (const x of b) {
     if (x.cible.sorte !== 'armes' || x.stat === 'mutation') continue
     const stat = x.stat as StatDArme

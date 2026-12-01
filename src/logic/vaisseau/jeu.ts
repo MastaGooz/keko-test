@@ -187,6 +187,8 @@ export const VAISSEAU = {
   renforts: { feu: 0, corrosion: 0, givre: 0, electrocution: 0 } as { feu: number; corrosion: number; givre: number; electrocution: number },
   /** LA FLAQUE DE LA DISSOLUTION, grandie et prolongée par les cartes des armes qui rongent (voir `facteursDeLaFlaque`). */
   flaqueDeDissolution: { zone: 1, duree: 1 } as { zone: number; duree: number },
+  /** L'EXPLOSION DE LA COMBUSTION, grandie par les cartes de zone des armes qui enflamment (voir `facteursDeLaFlaque`). */
+  explosionDeCombustion: 1 as number,
   /** LES CARTES SPÉCIALES D'ÉLÉMENT PRISES (Keko, 24/11 — voir `ELEMENTAIRES`). */
   elementaires: { gelure: false, incendie: false, vulnerabilite: false, foudre: false, dissolution: false, combustion: false, surtension: false, auraGlaciale: false, affaiblissement: false } as { gelure: boolean; incendie: boolean; vulnerabilite: boolean; foudre: boolean; dissolution: boolean; combustion: boolean; surtension: boolean; auraGlaciale: boolean; affaiblissement: boolean },
   /**
@@ -2944,7 +2946,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   // (« COMBUSTION » : mort en feu, il explose — voir `ELEMENTAIRES` ; ce qu'elle tue en feu explose à son tour)
   if (ro === undefined && !sansButin && c.elementaires.combustion && (e.bruleA ?? -1) > m.t) {
     const B = ELEMENTAIRES.combustion
-    const r = rayonDe(c, e) * B.taille
+    const r = rayonDe(c, e) * B.taille * c.explosionDeCombustion
     ev.push({ type: 'explosionDeZone', x: e.corps.x, y: e.corps.y, rayon: r })
     for (const o of [...m.ennemis]) {
       if (o.asteroide !== undefined || Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) > r + rayonDe(c, o)) continue
@@ -3602,7 +3604,10 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  * spéciales, si une attaque portée applique l'élément ; voir `MUTATIONS`, `ConfigVaisseau.elementaires`) — leurs chiffres :
  * - GEL PROFOND : un coup de givre sur un insecte déjà sous givre a 15 % de chance de le geler net 1,5 s (pris dans la
  *   glace, immobile, il ne mord pas) — « 15 %, 1,5 s », choisi par Keko ;
- * - PROPAGATION : chaque seconde, un insecte en feu allume ses voisins presque collés, à 6 de bord à bord — choisi par Keko ;
+ * - PROPAGATION : chaque seconde, un insecte en feu allume ses voisins QUI LE TOUCHENT, de bord à bord — d'abord à 6, choisi par
+ *   Keko ; 2 le 01/12 (« quand deux ennemis se touchent, le feu se propage » : les insectes se tiennent à 1 l'un de l'autre,
+ *   `invasion.ecart`) ; DE BORD À BORD, un grand propage à ceux qui le touchent, un petit qui ne touche pas n'allume
+ *   rien ; jamais grandie par une carte de zone ;
  * - POINT FAIBLE : un insecte rongé prend +25 points de chance critique et +50 points de dégâts critiques (150 % → 200 %) —
  *   « +25 points », choisi par Keko ; RETIRÉE le même jour (sa règle reste écrite — `vulnerable`, `critiqueSur`), pour :
  * - AFFAIBLISSEMENT (Keko : « réduire les dégâts infligés par les ennemis atteints de corrosion ») : un insecte rongé mord
@@ -3625,7 +3630,8 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  *   durée » des armes qui rongent (01/12, `ConfigVaisseau.flaqueDeDissolution`). Un insecte qui meurt rongé par elle en
  *   laisse une à son tour : c'est d'être rongé qui la fait, pas ses dégâts. La flaque est une plaque de la traînée corrosive de la Vouivre (`Givre`, `poison`).
  * - COMBUSTION (Keko : « les ennemis qui meurent alors qu'ils sont affectés par brûlure déclenchent une explosion ») : 60
- *   à tout ce qui est à trois fois son rayon ; elle n'allume rien — un insecte en feu qu'elle tue explose à son tour, pas
+ *   à tout ce qui est à trois fois son rayon — GRANDI PAR LES CARTES « ZONE / PORTÉE » des armes qui enflamment, comme la
+ *   flaque de la Dissolution (01/12, `ConfigVaisseau.explosionDeCombustion`) ; elle n'allume rien — un insecte en feu qu'elle tue explose à son tour, pas
  *   plus (« 60, à sa taille ×3 », le nom : Keko).
  * - RAMIFICATION (d'abord « Surtension », renommée le 01/12 : la bobine avait eu une « Surtension », devenue « Haute
  *   tension » — un doublon de racine ; Keko : « lorsque l'effet d'électrocution se déclenche, à la place de toucher un autre
@@ -3655,7 +3661,7 @@ export function faiblesseDe(c: ConfigVaisseau, m: Monde, e: Ennemi): number {
   if (!c.elementaires.affaiblissement || e.acide === undefined || e.acide.jusque <= m.t) return 1
   return 1 - reductionDAffaiblissement(ELEMENTAIRES.affaiblissement.reduction * (1 + c.renforts.corrosion))
 }
-export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 6, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 3, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.35, lineaire: 0.65 } }
+export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 2, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 3, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.35, lineaire: 0.65 } }
 /** UN INSECTE VULNÉRABLE (« Point faible ») : rongé, il prend plus de critiques, et plus forts. */
 const vulnerable = (c: ConfigVaisseau, m: Monde, e: Ennemi | undefined): boolean => e !== undefined && c.elementaires.vulnerabilite && e.acide !== undefined && e.acide.jusque > m.t
 /**

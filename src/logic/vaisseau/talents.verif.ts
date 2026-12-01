@@ -364,6 +364,10 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   ]
   const f = avecLesBonus({ ...C, armes: [corrosif, sain] }, b).flaqueDeDissolution
   const rien = avecLesBonus({ ...C, armes: [sain] }, b).flaqueDeDissolution
+  // (… ET L'EXPLOSION DE LA COMBUSTION, celles de l'arme qui enflamme : un canon incendiaire à « Zone / portée » +40 %)
+  const brule = { ...sain, id: 'feu', incendiaire: { duree: 3, dps: 20 } } as Arme
+  const ex = avecLesBonus({ ...C, armes: [brule, sain] }, [...b, { id: 'arme:feu:portee', cible: { sorte: 'arme', arme: 'feu' }, stat: 'portee', somme: 0.4 }]).explosionDeCombustion
+  verifier(`l'explosion de la combustion prend les cartes de l'arme qui enflamme : ${ex.toFixed(2)} (1,5)`, Math.abs(ex - 1.5) < 1e-9)
   verifier(`la flaque prend les cartes de l'arme qui ronge : zone ${f.zone.toFixed(2)} (1,35), durée ${f.duree} (1,5) ; sans arme qui ronge, ${rien.zone} et ${rien.duree} (1)`, Math.abs(f.zone - 1.35) < 1e-9 && f.duree === 1.5 && rien.zone === 1 && rien.duree === 1)
 }
 // LES BALLES ACIDES DE L'ESCORTE (Keko, 24/11) : prise, la carte pose la corrosion du vortex sur tous les mini-avions,

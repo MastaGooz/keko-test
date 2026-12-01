@@ -11202,3 +11202,13 @@ du cracheur lourd, la bombe du mortier et ses éclats, le rayon, les coups du co
 salve du colosse, le souffle, la charge, la salve et le contact du Léviathan, l'explosion de la larve et celle de son
 cadavre (rongée à sa mort, elle le garde). Un projectile est pris AU DÉPART : un crachat lancé par un rongé reste faible
 même si l'acide s'en va avant qu'il touche. Les roches (la vague de roches, les chocs) ne sont pas des insectes.
+
+**Le feu : la Propagation au contact, la Combustion grandie par la zone (01/12).** Keko : « l'explosion doit être augmentée
+en taille par les cartes de zone, même modèle que la flaque ; la propagation ne doit jamais augmenter avec la zone : c'est
+quand deux ennemis se touchent ; un monstre très gros dont le rayon dépasse la portée de la propagation propage quand même
+à ceux qui le touchent ; un ennemi tout petit qui ne touche pas un ennemi proche ne doit pas le contaminer ». La
+Propagation se mesurait déjà de bord à bord (la taille ne compte pas), mais à 6 : elle allumait des voisins qui ne
+touchaient pas ; elle est à 2 (les insectes se tiennent à 1, `invasion.ecart`). Vérifié : un colosse en feu allume
+l'insecte à 1,5 de son bord ; un moucheron n'allume pas celui à 4. La Combustion : 3 fois le rayon de l'insecte × les
+cartes « Zone / portée » des armes qui enflamment (la mieux servie, `ConfigVaisseau.explosionDeCombustion`) ; son dessin
+suit (l'événement `explosionDeZone` porte le rayon).
