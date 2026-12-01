@@ -181,8 +181,9 @@ export const VAISSEAU = {
    * augmentent tous les effets d'un élément » — contre les dégâts fixes des cartes spéciales, qui seraient devenus obsolètes
    * en fin de partie ; « juste la solution des cartes suffit », pas d'indexation au niveau) : la somme de leurs bonus, en part
    * (0,25 = +25 %). Brûlure : la combustion ; corrosion : la flaque, l'affaiblissement, le point faible ; électrocution :
-   * l'arc, la foudre (ses dégâts ET sa chance, 01/12) ; givre : la chance du gel profond. Ce que ces cartes grandissaient déjà — la brûlure (`brulureDesEtats`), la vulnérabilité, la
-   * chance d'arc, le ralenti — reste aux armes (voir `avecLesBonus`).
+   * l'arc, la foudre (ses dégâts ET sa chance, 01/12) ; givre : la chance du gel profond. Ce que ces cartes grandissaient déjà — la brûlure (`brulureDesEtats`), la vulnérabilité, le
+   * ralenti — reste aux armes (voir `avecLesBonus`). LA CHANCE D'ARC NE GRANDIT PAS (Keko, 01/12 : la carte
+   * « Électrocution » grandit les dégâts de l'arc, pas sa chance).
    */
   renforts: { feu: 0, corrosion: 0, givre: 0, electrocution: 0 } as { feu: number; corrosion: number; givre: number; electrocution: number },
   /** LES CARTES SPÉCIALES D'ÉLÉMENT PRISES (Keko, 24/11 — voir `ELEMENTAIRES`). */

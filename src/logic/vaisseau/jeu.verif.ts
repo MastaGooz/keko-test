@@ -4810,6 +4810,21 @@ for (const vortex of [true, false]) {
     return { brule: e.dpsBrulure ?? 0, arc: 1000 - o.pv }
   }
   const [v, n] = [essai(true), essai(false)]
+  // (LES DÉGÂTS DE L'ARC GRANDISSENT AVEC LA CARTE « ÉLECTROCUTION » — Keko, 01/12 : +50 %, 60 → 90)
+  const renforce = (() => {
+    const arme = { id: 'canon', cadence: 99, degats: 10, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true, electrocution: { duree: 6, chance: 1, degats: 20, saut: 45 } }
+    const cfg = { ...VAISSEAU, coque: 1e9, dureeDesEtats: 6, arcDElectrocution: 60, renforts: { ...VAISSEAU.renforts, electrocution: 0.5 }, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } }
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    w.t = 2
+    w.armesA = [0]
+    const e: Ennemi = { id: 2402, corps: { ...nouveauVaisseau(), x: 40, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, electrocute: { jusque: 8, chance: 1, degats: 20, saut: 45 } }
+    const o: Ennemi = { id: 2403, corps: { ...nouveauVaisseau(), x: 40, y: 30 }, pv: 1000, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+    w.ennemis.push(e, o)
+    for (let i = 0; i < 40; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    return 1000 - o.pv
+  })()
+  verifier(`l'arc sous une carte « Électrocution » de +50 % : ${renforce} (90)`, renforce === 90)
   verifier(`la brûlure et l'arc, les mêmes partout au vortex : une source à 300 brûle à ${v.brule} (20), ailleurs à ${n.brule} (300) ; l'arc fait ${v.arc} (60), ailleurs ${n.arc} (20)`, v.brule === 20 && n.brule === 300 && v.arc === 60 && n.arc === 20)
 }
 

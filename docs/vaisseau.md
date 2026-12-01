@@ -11134,3 +11134,14 @@ des huit cartes spéciales d'élément sous leurs cartes d'état : Gel profond (
 plus), Foudre (chance et dégâts), Surtension (dégâts de l'arc, sa chance aux armes), Dissolution (dégâts de la flaque),
 Combustion (dégâts), Propagation (elle transmet la brûlure, déjà grandie), Aura glaciale (le ralenti des armes, déjà
 grandi). Les tailles, rayons et durées ne grandissent pas.
+
+**Ce que font les quatre cartes d'état (01/12).** Keko, en mettant les cartes spéciales de côté : l'électrocution donne,
+à chaque coup électrique sur une cible électrocutée, une chance qu'un arc saute sur un voisin ; « la portée de l'arc doit
+être augmentée par les cartes de portée ; ses dégâts par la carte d'état ; par contre la carte d'état ne doit pas
+augmenter les chances qu'un arc se produise » ; la carte de l'acide augmente encore les dégâts subis ; celle du feu, les
+dégâts sur la durée ; celle de la glace, le ralentissement du givre. Tout y était sauf un point : la carte
+« Électrocution » grandissait aussi la chance d'arc (20 % → 25 % à +25 %) ; elle ne la touche plus (`armeAmelioree`,
+`'electrocution'`). Vérifié par la règle, cartes prises comme en jeu : à +25 %, l'arc reste à 20 %, son saut passe à
+56,25 sous « Zone / portée », la corrosion à 25 %, la brûlure à 25 par seconde, le givre ôte 62,5 % de la vitesse au lieu
+de 50 % ; dans le monde, l'arc fait 90 au lieu de 60 sous +50 %. (La chance de la carte spéciale Foudre, elle, grandit
+encore avec la carte « Électrocution » depuis ce matin : à trancher avec les cartes spéciales.)

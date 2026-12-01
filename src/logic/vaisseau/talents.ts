@@ -315,9 +315,11 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       }
     case 'givre':
       return changer(a, CLES_DU_GIVRE, (v) => (v < 1 ? Math.max(0.1, 1 - (1 - v) * (1 + k)) : v))
-    // (la chance qu'un coup fasse sauter un arc, en relatif : 20 % +25 % → 25 % ; jamais plus que toujours)
+    // (LA CARTE « ÉLECTROCUTION » NE TOUCHE PAS LA CHANCE DE L'ARC — Keko, 01/12 : « on augmente juste les dégâts de l'arc,
+    // pas les chances qu'un arc se produise » ; d'abord 20 % +25 % → 25 % : ses dégâts grandissent par
+    // `ConfigVaisseau.renforts`, sa portée par la carte « Zone / portée » de l'arme)
     case 'electrocution':
-      return a.electrocution === undefined ? a : { ...a, electrocution: { ...a.electrocution, chance: Math.min(1, a.electrocution.chance * (1 + k)) } }
+      return a
     // (LE CRITIQUE EST À L'ARME — Keko, 22/11 : en points, ajoutés à ceux du vaisseau — voir `Arme.critique`)
     case 'critique':
       return { ...a, critique: (a.critique ?? 0) + k }
