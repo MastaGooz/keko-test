@@ -11401,3 +11401,22 @@ plus tard (01/12).** Keko :
   ou raté), sur chacun de ses portails.
 - « proposer les cartes après que l'événement ait disparu, que le panneau ait dit succès, attendre un petit moment » :
   la carte s'ouvre 2,4 s après la réussite (`carteDeLEvenementA`).
+
+### Les événements : la chute de FPS de la balise, le socle du dispositif, l'arrivée et le départ (01/12)
+
+- **La chute de FPS de la balise** (Keko : « un énorme chute de FPS, je peux même pas jouer ») : le contour en tirets
+  traçait chaque tiret par un `arc`, qui parcourt toute la boîte du cercle — la zone de la balise a 160 de rayon, soit
+  112 tirets × 100 000 pixels : **2 images par seconde** mesurées. `contourDEvenement` pose maintenant ses points un par
+  un le long du cercle : **56 images par seconde**, comme les autres événements.
+- **Le dernier portail finit sa fermeture** (Keko : « quand je fais le 3e, l'animation du dernier portail ne se joue
+  pas ») : l'événement fini, `evenementSortant` garde ses portails dessinés jusqu'à leur téléportation ; raté, ceux qui
+  restaient se ferment aussi.
+- **Le socle du dispositif est texturé** (Keko : « le cercle gris est toujours complètement flat ») : un disque de tôles
+  fixe sous le générateur qui tourne — douze plaques et leurs joints, l'ombre du générateur, un biseau éclairé, une
+  couronne striée d'acier (pas d'or : l'or dit la zone et la vie de l'événement), des boulons.
+- **Chaque événement arrive et s'en va** (Keko : « pas d'animation d'apparition ni de disparition ; les faire
+  disparaître un peu comme le portail ») : une colonne de lumière tombe, il s'ouvre d'un trait vertical blanc et prend
+  ses couleurs en 0,9 s ; à la fin, réussi ou raté, il se referme pareil puis se téléporte dans la colonne. Il est peint
+  dans un tampon à part puis recopié étiré au plus proche pixel et blanchi d'une trame (`transformer`,
+  `peindreEnTransition`) ; son contour s'estompe d'une trame ; les portails s'ouvrent par leur fermeture à rebours.
+- `&pres` : les événements naissent tout près du vaisseau, pour regarder leur arrivée et leur départ.
