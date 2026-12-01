@@ -12870,6 +12870,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
     dessinerLesExplosionsDeGlace(p)
+    dessinerLesExplosionsDEnergie(p)
     dessinerLesExplosionsDAcide(p)
     ondesDeZone = ondesDeZone.filter((o) => t - o.t0 < 0.25)
     for (const o of ondesDeZone) {
@@ -14599,14 +14600,67 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (… VIOLET, OU BLEU GIVRÉ — Keko, 29/11 : « le rayon de la balise doit avoir une autre couleur que le rouge, le rouge
   // est celui des télégraphes des ennemis ; un laser violet ; et avec la carte de givre, un bleu givré » : d'abord
   // `ROUGE_LASER` ; tout ce qui est d'elle — rayon, onde, décharge, gerbes — prend `laserDeLaBalise()`)
-  const LASER_VIOLET = ['#1e0832', '#4a1478', '#9a3ae6', '#c890ff', '#f2e4ff'].map((c) => N.hex(c))
+  // (… JAUNE, AUX NUANCES ORANGÉES — Keko, 01/12 : « le violet, on l'a associé à la foudre ; ni le vert, l'acide, ni le bleu
+  // et le blanc, le gel, ni le rouge, les ennemis : un laser jaune, et la balise et ses cartes en jaune aux nuances orangées »)
+  const LASER_JAUNE = ['#2e1804', '#8a4608', '#ff9a1a', '#ffd23a', '#fff6c8'].map((c) => N.hex(c))
   // (… BLANC ET BLEU — Keko, 01/12 : « transformer le laser cryogénique en un laser blanc et bleu » : un cœur blanc, des
   // liserés bleu franc, d'abord un cyan)
   const LASER_GIVRE = ['#0c1640', '#2446b8', '#5a8cff', '#d2e4ff', '#ffffff'].map((c) => N.hex(c))
   /** L'ambre des cibles que posent nos armes (la Désignation de l'escorte, le silo des missiles) : rien de rouge, c'est la couleur des ennemis. */
   const AMBRE_DES_CIBLES = ['#3a2206', '#8a5410', '#ffb42a', '#ffd870', '#fff4c8'].map((c) => N.hex(c))
   /** Les teintes de la balise laser : violettes, bleu givré si elle porte le givre (sa carte « Cryogénique »). */
-  const laserDeLaBalise = (): number[] => (CONF.armes.some((a) => a.lien !== undefined && a.gel !== undefined) ? LASER_GIVRE : LASER_VIOLET)
+  const laserDeLaBalise = (): number[] => (CONF.armes.some((a) => a.lien !== undefined && a.gel !== undefined) ? LASER_GIVRE : LASER_JAUNE)
+  /**
+   * LES EXPLOSIONS D'ÉNERGIE DE LA BALISE (sa Surcharge, son Éclatement — Keko, 01/12 : « pas une explosion qui rappelle du
+   * feu ; une explosion énergétique, un peu comme quand elle est posée, mais d'un autre graphisme ») : la Décharge s'ouvre en
+   * anneaux et en arcs ; celle-ci SE CONCENTRE puis ÉCLATE EN ÉTOILE — un point blanc où un anneau se resserre, puis huit
+   * rais de lumière qui jaillissent jusqu'au bord de la zone et s'amincissent, un anneau épais qui court au bord, un voile
+   * jaune sur la zone, des étincelles en croix posées sur le bord. Aux couleurs de la balise.
+   */
+  let explosionsDEnergie: { x: number; y: number; t0: number; r: number; g: number }[] = []
+  const DUREE_DE_L_ENERGIE = 0.55
+  function dessinerLesExplosionsDEnergie(p: Peintre): void {
+    explosionsDEnergie = explosionsDEnergie.filter((x) => t - x.t0 < DUREE_DE_L_ENERGIE)
+    const C = laserDeLaBalise()
+    for (const x of explosionsDEnergie) {
+      const age = t - x.t0
+      const ox = x.x - camera.x + W / 2
+      const oy = x.y - camera.y + centreY()
+      const charge = 0.07
+      if (age < charge) {
+        // (elle se concentre : un anneau qui se resserre sur un cœur blanc)
+        const q = age / charge
+        p.ring(ox, oy, x.r * 0.35 * (1 - q) + 1, 1, C[4], 0.9)
+        p.glow(ox, oy, 4 + 4 * q, N.WHITE, 0.8)
+        continue
+      }
+      const u = (age - charge) / (DUREE_DE_L_ENERGIE - charge)
+      const k = 1 - u
+      const ouvre = 1 - (1 - Math.min(1, u / 0.35)) ** 3
+      // (le voile sur la zone)
+      p.disc(ox, oy, x.r, C[2], (d: number) => (d <= ouvre ? 0.16 * k : 0))
+      // (les huit rais : de longs triangles, du cœur au bord)
+      for (let i = 0; i < 8; i++) {
+        const a = x.g + (i * Math.PI) / 4
+        const L = x.r * ouvre * (i % 2 === 0 ? 1 : 0.72)
+        const w = (i % 2 === 0 ? 3 : 2) * k
+        const ux = Math.cos(a)
+        const uy = Math.sin(a)
+        p.poly([[ox - uy * w, oy + ux * w], [ox + ux * L, oy + uy * L], [ox + uy * w, oy - ux * w]], u < 0.25 ? C[4] : C[3], 0.85 * k)
+        p.line(ox, oy, ox + ux * L * 0.8, oy + uy * L * 0.8, N.WHITE, 0.8 * k)
+      }
+      // (l'anneau qui court au bord, et un second, plus fin, derrière lui)
+      p.ring(ox, oy, x.r * ouvre, u < 0.3 ? 3 : 2, u < 0.2 ? N.WHITE : C[3], Math.min(1, 1.3 * k))
+      if (u > 0.1) p.ring(ox, oy, x.r * ouvre * 0.7, 1, C[2], 0.7 * k)
+      // (les étincelles en croix sur le bord)
+      for (let i = 0; i < 6; i++) {
+        const a = x.g * 1.7 + (i * Math.PI) / 3 + 0.4
+        if ((Math.floor(age * 18) + i) % 3 === 0) N.sparkle(p, ox + Math.cos(a) * x.r * ouvre * 0.9, oy + Math.sin(a) * x.r * ouvre * 0.9, 1.8, C[4], C[3], k)
+      }
+      p.glow(ox, oy, x.r * 0.5, C[3], 0.5 * k)
+      if (u < 0.15) p.glow(ox, oy, x.r * 0.35, N.WHITE, 0.9 * (1 - u / 0.15))
+    }
+  }
   /**
    * LES DÉCHARGES DE BALISE (Keko, 25/11 : « une décharge énergétique assez large à l'endroit où la balise est posée » —
    * voir `lien.decharge`) : un éclair blanc, une lueur rouge sur toute la zone, un anneau de choc qui s'ouvre jusqu'à son
@@ -21989,6 +22043,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             secousse = Math.max(secousse, 0.12)
             break
           }
+          // (LA SURCHARGE ET L'ÉCLATEMENT DE LA BALISE, HORS CRYOGÉNIQUE — Keko, 01/12 : une explosion d'énergie, pas de feu —
+          // voir `dessinerLesExplosionsDEnergie` ; le zap de l'impulsion, un boum, des étincelles jaunes jusqu'au bord)
+          if (ev.arme === 'lien') {
+            jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
+            jouer('explosionMini', { dx: ev.x - v.x, dy: ev.y - v.y })
+            explosionsDEnergie.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, g: R.range(0, Math.PI * 2) })
+            for (let i = 0; i < 14; i++) {
+              const a = R.range(0, Math.PI * 2)
+              const vie = R.range(0.15, 0.35)
+              const vit = (ev.rayon * R.range(0.5, 0.95)) / vie
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, [N.WHITE, laserDeLaBalise()[3], laserDeLaBalise()[4]][Math.floor(R.next() * 3)], 1, 2)
+            }
+            secousse = Math.max(secousse, ev.rayon > 30 ? 0.3 : 0.12)
+            break
+          }
           // UN MINI-MISSILE EXPLOSE (Keko, 15/11) : un éclair, un anneau qui s'ouvre jusqu'à son rayon, une boule de
           // feu (les flammes, braises et fumées du dépôt), son « boum »
           jouer(ev.arme === 'obusier' ? 'impactObus' : 'explosionMini', { dx: ev.x - v.x, dy: ev.y - v.y })
@@ -22067,8 +22136,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // le craquement du givre en plus avec Cryogénique —, une gerbe d'étincelles rouges, une secousse)
           jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
           jouer('explosionMini', { dx: ev.x - v.x, dy: ev.y - v.y })
-          if (CONF.armes.some((a) => a.id === 'lien' && a.gel !== undefined)) jouer('gel', { dx: ev.x - v.x, dy: ev.y - v.y })
-          dechargesDeBalise.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, g: R.range(0, 1000) })
+          // (… GIVRÉE AVEC CRYOGÉNIQUE — Keko, 01/12 : « de la bonne couleur, mais toujours dans un aspect énergétique ; un
+          // aspect plus givré, comme l'explosion finale » : l'explosion de glace, à sa taille)
+          if (CONF.armes.some((a) => a.id === 'lien' && a.gel !== undefined)) {
+            jouer('gel', { dx: ev.x - v.x, dy: ev.y - v.y })
+            flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.35, c: [GLACE[1], GLACE[2], GLACE[4], GLACE[5], GLACE[6]] })
+            explosionsDeGlace.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, g: R.range(0, Math.PI * 2) })
+          } else dechargesDeBalise.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, g: R.range(0, 1000) })
           for (let i = 0; i < 14; i++) {
             const a = R.range(0, Math.PI * 2)
             const vit = R.range(50, 120)

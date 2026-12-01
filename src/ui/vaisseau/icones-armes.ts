@@ -495,17 +495,18 @@ export const ICONES_DES_ARMES: Record<string, readonly string[]> = {
     'eE.E........',
     '.eE.........',
   ],
-  // (la balise laser : une balise d'acier à l'œil rouge, son rayon rouge qui part en travers)
+  // (la balise laser : une balise d'acier à l'œil jaune, son rayon jaune aux bords orangés qui part en travers — Keko, 01/12 :
+  // « on va passer sur un laser jaune », d'abord rouge)
   'imp-lien': [
-    '..........rw',
-    '.........rr.',
-    '........rr..',
-    '.......rr...',
-    '......rr....',
-    '.....rr.....',
-    '..MMmrr.....',
-    '.MmsmMr.....',
-    '.MsrsM......',
+    '..........ow',
+    '.........of.',
+    '........of..',
+    '.......of...',
+    '......of....',
+    '.....of.....',
+    '..MMmof.....',
+    '.MmsmMf.....',
+    '.MsosM......',
     '.MmsmM......',
     '..MMM.......',
     '...M........',

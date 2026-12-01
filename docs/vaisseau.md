@@ -11320,3 +11320,16 @@ actuelle est trop bizarre ; je préfère celle des mini-missiles du Déluge, uti
 zone et portée augmentent la zone d'explosion » : leur fumée a la largeur de celle du Déluge (0,5 au lieu de 1), partie de
 la queue du missile ; leur rayon d'explosion (`missiles.rayon`, 11) est une clé de zone, grandie par la carte de l'escorte
 — vérifié dans les deux ordres de prise (`talents.verif.ts`).
+
+**La balise laser en jaune ; la Surcharge, une explosion d'énergie plus grande ; la Décharge givrée (01/12).** Keko :
+- « l'explosion de fin de vie ne devrait pas rappeler du feu : une explosion énergétique, un peu comme quand elle est
+  posée, mais d'un autre graphisme » : `dessinerLesExplosionsDEnergie` — elle se concentre (un anneau se resserre sur un
+  cœur blanc), puis éclate en étoile : huit rais jusqu'au bord, un anneau épais qui y court, un voile sur la zone, des
+  étincelles en croix sur le bord ; l'Éclatement la prend aussi (c'était le feu des missiles).
+- « plus grande et plus puissante que la Décharge, plus dure à toucher » : la Surcharge passe de 30 et 300 % à 46 et
+  350 % (la Décharge : 36 et 150 %).
+- avec Cryogénique, « la Décharge est de la bonne couleur mais toujours énergétique ; un aspect plus givré, comme
+  l'explosion finale » : elle éclate en glace (l'explosion des grenades givrées, à sa taille).
+- « le violet, on l'a associé à la foudre ; ni le vert (l'acide), ni le bleu et le blanc (le gel), ni le rouge (les
+  ennemis) : un laser jaune, la balise et ses cartes en jaune aux nuances orangées » : `LASER_JAUNE` remplace
+  `LASER_VIOLET` partout où la balise prend `laserDeLaBalise()`.

@@ -740,7 +740,9 @@ export const MUTATIONS: Mutation[] = [
   // par passage à 8 d'elle, la moitié des dégâts — voir `lien.onde` ; chiffres de moi ; puis, avec le Fauchage, « augmente
   // un petit peu le rayon de la résonance et ses dégâts » : 10, 60 %)
   variation('lien-onde', 'lien', 'Résonance', 'Une onde d’énergie fait des allers-retours le long du rayon.', changerA('lien', (a) => ({ ...a, lien: a.lien === undefined ? undefined : { ...a.lien, onde: { trajet: 0.5, rayon: 10, part: 0.6 } } }))),
-  variation('lien-surcharge', 'lien', 'Surcharge', 'À la fin de sa vie, la balise explose.', changerA('lien', (a) => ({ ...a, lien: a.lien === undefined ? undefined : { ...a.lien, explosion: { rayon: 30, part: 3 } } }))),
+  // (… PLUS GRANDE ET PLUS FORTE QUE LA DÉCHARGE — Keko, 01/12 : « plus dure à toucher avec, alors que l'explosion quand
+  // on la pose, c'est plus facile » : 46 et 350 %, d'abord 30 et 300 % ; la Décharge, 36 et 150 %)
+  variation('lien-surcharge', 'lien', 'Surcharge', 'À la fin de sa vie, la balise explose.', changerA('lien', (a) => ({ ...a, lien: a.lien === undefined ? undefined : { ...a.lien, explosion: { rayon: 46, part: 3.5 } } }))),
   // (ÉCLATEMENT, SA VARIATION SUR COUP CRITIQUE — Keko, 25/11 : d'abord la Réfraction, un second rayon vers le voisin ;
   // puis « à la place de rebondir sur un autre ennemi, une petite explosion de zone autour de l'ennemi qui subit le
   // critique » : sur 16, 60 % des dégâts, avec le givre — voir `lien.eclat` ; le rayon tire ses critiques)
