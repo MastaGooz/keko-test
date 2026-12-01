@@ -11314,3 +11314,9 @@ trame prise sur les pixels du monde.
 
 **Le bouton « Essai : l'aura congèle » retiré du debug (01/12).** Keko, le visuel de la congélation jugé. La règle
 (`ConfigVaisseau.auraCongele`) reste, pour la vérification de la congélation dans `jeu.verif.ts`.
+
+**Les mini-missiles de l'escorte : la traînée du Déluge, leur zone sous « Zone / portée » (01/12).** Keko : « la traînée
+actuelle est trop bizarre ; je préfère celle des mini-missiles du Déluge, utilise la même ; assure-toi que les cartes de
+zone et portée augmentent la zone d'explosion » : leur fumée a la largeur de celle du Déluge (0,5 au lieu de 1), partie de
+la queue du missile ; leur rayon d'explosion (`missiles.rayon`, 11) est une clé de zone, grandie par la carte de l'escorte
+— vérifié dans les deux ordres de prise (`talents.verif.ts`).

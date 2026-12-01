@@ -378,6 +378,16 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   verifier(`le givre ôte ${(ote(0) * 100).toFixed(1)} % (50), +50 % ${(ote(0.5) * 100).toFixed(1)} % (75), +100 % ${(ote(1) * 100).toFixed(1)} % (87,5), +900 % ${(ote(9) * 100).toFixed(1)} % (sous 100)`, Math.abs(ote(0) - 0.5) < 1e-9 && Math.abs(ote(0.5) - 0.75) < 1e-9 && Math.abs(ote(1) - 0.875) < 1e-9 && ote(9) < 1)
   verifier(`la flaque prend les cartes de l'arme qui ronge : zone ${f.zone.toFixed(2)} (1,35), durée ${f.duree} (1,5) ; sans arme qui ronge, ${rien.zone} et ${rien.duree} (1)`, Math.abs(f.zone - 1.35) < 1e-9 && f.duree === 1.5 && rien.zone === 1 && rien.duree === 1)
 }
+{
+  // (LES MINI-MISSILES DE L'ESCORTE EXPLOSENT PLUS LARGE AVEC « ZONE / PORTÉE » — Keko, 01/12 : leur rayon, 11, est une zone ;
+  // la carte de l'escorte, légendaire, le grandit — dans les deux ordres)
+  const esc = armeDeFaction('escorte')!.armes()
+  const zone = (b: Bonus): number | undefined => avecLesBonus({ ...C, armes: esc.map((a, i) => ({ ...a, place: i })) }, b).armes.find((a) => a.id === 'escorte')?.missiles?.rayon
+  const mi = carteSpeciale(MUTATIONS.find((x) => x.id === 'escorte-missiles')!)
+  const po = carte({ sorte: 'arme', arme: 'escorte' }, 'portee', 'legendaire')
+  const [z0, z1, z2] = [zone(ajouterLeBonus([], mi)), zone(ajouterLeBonus(ajouterLeBonus([], mi), po)), zone(ajouterLeBonus(ajouterLeBonus([], po), mi))]
+  verifier(`les mini-missiles de l'escorte : explosion ${z0} (11), sous « Zone / portée » légendaire ${z1} et ${z2} (${11 * (1 + po.bonus)})`, z0 === 11 && z1 !== undefined && Math.abs(z1 - 11 * (1 + po.bonus)) < 1e-9 && z1 === z2)
+}
 // LES BALLES ACIDES DE L'ESCORTE (Keko, 24/11) : prise, la carte pose la corrosion du vortex sur tous les mini-avions,
 // ceux de l'Escadrille compris, dans les deux ordres
 {

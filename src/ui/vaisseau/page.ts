@@ -13931,12 +13931,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       let f = fumeesDesMissiles.get(o.id)
       // (… PLUS LARGE DERRIÈRE LE MISSILE — Keko, 26/11 : « élargir un petit peu la traînée », pour le distinguer des
       // mini-missiles du Déluge, à qui reste un filet)
-      if (f === undefined) fumeesDesMissiles.set(o.id, (f = { pts: [], k: o.taille ?? (o.arme === 'roquettes' ? 0.65 : o.arme === 'minimissile' ? 2 : 1) }))
+      // (… ET LES MINI-MISSILES DE L'ESCORTE, LE FILET DU DÉLUGE — Keko, 01/12 : « la traînée actuelle est trop bizarre ; je
+      // préfère celle des mini-missiles du Déluge, utilise la même » : la largeur du Déluge, 0,5, au lieu de 1)
+      if (f === undefined) fumeesDesMissiles.set(o.id, (f = { pts: [], k: o.taille ?? (o.missile === true && o.arme === 'escorte' ? 0.5 : o.arme === 'roquettes' ? 0.65 : o.arme === 'minimissile' ? 2 : 1) }))
       // (la fumée sort de la queue, pas de l'ogive)
       // (le missile du silo fume là où on le voit, à sa hauteur — voir `positionDuSilo`)
       const ps = o.silo === undefined ? null : positionDuSilo(o)
       const l = Math.hypot(o.vx, o.vy) || 1
-      const queue = o.arme === 'minimissile' && o.taille === undefined ? 7 * GROS_MISSILE : 6 * f.k
+      // (le filet de l'escorte part de la queue de son missile, qui garde la taille d'un missile)
+      const queue = o.arme === 'minimissile' && o.taille === undefined ? 7 * GROS_MISSILE : o.missile === true && o.arme === 'escorte' ? 6 : 6 * f.k
       const x = ps !== null ? ps.x - ps.ux * queue : o.x - (o.vx / l) * queue
       const y = ps !== null ? ps.y - ps.uy * queue : o.y - (o.vy / l) * queue
       const der = f.pts[f.pts.length - 1]
