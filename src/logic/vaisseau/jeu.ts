@@ -192,7 +192,7 @@ export const VAISSEAU = {
   /** L'AURA GLACIALE, grandie par les cartes de zone des armes qui givrent (voir `facteursDeLaFlaque`). */
   auraGlaciale: 1 as number,
   /** (UN ESSAI — Keko, 01/12 : « que l'aura congèle automatiquement les ennemis qu'elle touche, pour tester le visuel de la
-   * congélation » : posé par le debug ou `&auragele` ; voir `menerLAuraGlaciale`) */
+   * congélation » ; son bouton du debug retiré le même jour, la règle reste pour les vérifications, voir `menerLAuraGlaciale`) */
   auraCongele: false as boolean,
   /** LES CARTES SPÉCIALES D'ÉLÉMENT PRISES (Keko, 24/11 — voir `ELEMENTAIRES`). */
   elementaires: { gelure: false, incendie: false, vulnerabilite: false, foudre: false, dissolution: false, combustion: false, surtension: false, auraGlaciale: false, affaiblissement: false } as { gelure: boolean; incendie: boolean; vulnerabilite: boolean; foudre: boolean; dissolution: boolean; combustion: boolean; surtension: boolean; auraGlaciale: boolean; affaiblissement: boolean },

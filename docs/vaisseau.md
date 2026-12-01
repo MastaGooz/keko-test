@@ -11311,3 +11311,6 @@ reste la limite de la zone.
 Puis « pas un fading normal, il faut que ça reste dans la charte pixel art » : plus de dégradé — le même voile plein
 jusqu'aux trois quarts, une bande tramée en damier (un pixel sur deux), puis une à un pixel sur quatre jusqu'au bord, la
 trame prise sur les pixels du monde.
+
+**Le bouton « Essai : l'aura congèle » retiré du debug (01/12).** Keko, le visuel de la congélation jugé. La règle
+(`ConfigVaisseau.auraCongele`) reste, pour la vérification de la congélation dans `jeu.verif.ts`.

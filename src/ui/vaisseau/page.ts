@@ -3826,15 +3826,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     sansArmeEnDebug = piece === armeDuVortex() && !sansArmeEnDebug
     armesChoisies[flotte.actif] = piece
     const base = configDuVol(piece, graineDuVol)
-    confSansTalents = { ...base, critiqueToujours: critiqueEnDebug, auraCongele: auraCongeleeEnDebug, ...(sansArmeEnDebug ? { armes: [] } : {}) }
-    CONF = avecLesBonus(confSansTalents, bonusDuVol)
-  }
-  /** (L'AURA QUI CONGÈLE, un essai au debug — Keko, 01/12 — voir `ConfigVaisseau.auraCongele`) */
-  let auraCongeleeEnDebug = false
-  function basculerLAuraEnDebug(): void {
-    auraCongeleeEnDebug = !auraCongeleeEnDebug
-    if (confSansTalents === null) confSansTalents = CONF
-    confSansTalents = { ...confSansTalents, auraCongele: auraCongeleeEnDebug }
+    confSansTalents = { ...base, critiqueToujours: critiqueEnDebug, ...(sansArmeEnDebug ? { armes: [] } : {}) }
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
   }
   function basculerLeCritiqueEnDebug(): void {
@@ -3901,9 +3893,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         let yy = y
         for (const g of groupes) yy = colonne(g.titre, x0, yy, g.lignes) + 4
       }
-      // (l'essai de l'aura qui congèle, sous les cartes — avec la carte Aura glaciale prise)
-      const ye = couche ? y + 2 * (10 + 2 * 15 + 4) + 2 : y + 4 * (10 + 2 * 15 + 4) + 2
-      bouton(p, x0, ye, L, 13, 'Essai : l’aura congèle', true, basculerLAuraEnDebug, 'clic', auraCongeleeEnDebug ? 'or' : 'acier')
     } else if (pauseDebug === 'vaisseau') {
       const montee = armeDuVortex()
       // (l'arme montée en or ; retirée — voir `sansArmeEnDebug` —, aucune)
