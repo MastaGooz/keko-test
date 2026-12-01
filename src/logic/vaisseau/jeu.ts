@@ -720,8 +720,8 @@ export const VAISSEAU = {
       // (`rayon` 9 → 26 : le dispositif sur le pont de la station ; les assaillants s'arrêtent à son bord ; `chasse` : le
       // joueur à cette distance d'un assaillant, il le chasse ; à `lache`, il retourne au dispositif)
       defense: { pv: 40, rayon: 26, solide: 22, distance: 150, cadence: 1.5, naissance: 250, cornus: 0.15, duree: 30, chasse: 120, lache: 240 },
-      portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, distanceMin: 200, distanceMax: 480, temps: 100 },
-      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 4, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: 120, repit: 1.5, dispersion: 70 } },
+      portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, vidange: 6, distanceMin: 200, distanceMax: 480, temps: 100 },
+      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, enPlus: 0, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: 120, repit: 1.5, dispersion: 70 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
@@ -4659,7 +4659,10 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
       const vs = vaisseauxEnVol(m)
       for (const po of en.portails) {
         if (po.actif) continue
+        // (… ET SE VIDE QUAND ON EN SORT — Keko, 01/12 : « si on s'éloigne du portail, le cercle se vide, comme s'il fallait
+        // rester dedans ; quand on en sort, on perd la progression au fur et à mesure » : en `vidange` secondes de vide à plein)
         if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / PT.duree)
+        else po.charge = Math.max(0, po.charge - dt / PT.vidange)
         if (po.charge >= 1) (po.actif = true), ev.push({ type: 'portailActive', x: po.x, y: po.y })
       }
       if (en.portails.every((po) => po.actif)) finir(true)

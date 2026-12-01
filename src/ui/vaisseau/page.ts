@@ -1823,25 +1823,32 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * sur X ») : la balise, ce qu'il reste à nourrir ; le dispositif, sa vie ; les portails et les œufs, un compte. Le nom
    * en petite lettre pâle, comme celui d'un grand ; le chiffre en clair. Un grand en vue, sa barre a la place.
    */
+  // (… L'OBJECTIF, PUIS SON AVANCÉE NOMMÉE — Keko, 01/12 : « indiquer l'objectif, ce qu'il faut faire, avec la progression ;
+  // et à côté du pourcentage, ce que ça représente » : deux lignes — ce qu'il faut faire, en pâle ; ce que mesure le
+  // chiffre, en pâle, et le chiffre en blanc. La balise de 0 à 100 % ; le dispositif de 100 % à 0, c'est perdu ; les
+  // portails et les œufs en compte — la charge d'un portail se lit sur son cercle, voir `contourDEvenement`)
   function dessinerLAvanceeDeLEvenement(p: Peintre): void {
     const en = m.progression?.enCours
     if (en === undefined || en === null || en.sorte === 'boss') return
     if (m.ennemis.some((x) => x.grand === true && x.asteroide === undefined && x.sorte !== undefined)) return
     if (t - evenementEntreA < ARRIVE_A) return
-    const [nom, valeur] =
+    const [but, nom, valeur] =
       en.sorte === 'zone'
-        ? ['BALISE', `RESTE ${Math.max(0, Math.ceil(100 * (1 - en.tues / en.objectif)))}%`]
+        ? ['TUER DES ENNEMIS DANS LA ZONE', 'PROGRESSION', `${Math.min(100, Math.floor((100 * en.tues) / en.objectif))}%`]
         : en.sorte === 'defense'
-          ? ['DISPOSITIF', `${Math.max(0, Math.ceil((100 * en.pv) / en.pvMax))}%`]
+          ? ['PROTEGER LE SATELLITE', 'INTEGRITE', `${Math.max(0, Math.ceil((100 * en.pv) / en.pvMax))}%`]
           : en.sorte === 'portails'
-            ? ['PORTAILS', `${en.portails.filter((po) => po.actif).length}/${en.portails.length}`]
-            : ['OEUFS', `${en.absorbes}/${en.objectif}`]
+            ? ['FERMER LES PORTAILS', 'PORTAILS FERMES', `${en.portails.filter((po) => po.actif).length}/${en.portails.length}`]
+            : ['RAMENER LES OEUFS A LA COUVEUSE', 'OEUFS RAMENES', `${en.absorbes}/${en.objectif}`]
+    const pale = N.hex('#b89cd8')
+    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active ? 18 : 0)
+    const wb = textWidth(but, 'mini')
+    p.text(but, Math.round((W - wb) / 2), y0, pale, { font: 'mini' })
     const wn = textWidth(nom, 'mini')
     const wv = textWidth(valeur, 'mini')
     const x0 = Math.round((W - (wn + 5 + wv)) / 2)
-    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active ? 18 : 0)
-    p.text(nom, x0, y0, N.hex('#b89cd8'), { font: 'mini' })
-    p.text(valeur, x0 + wn + 5, y0, N.WHITE, { font: 'mini' })
+    p.text(nom, x0, y0 + 8, pale, { font: 'mini' })
+    p.text(valeur, x0 + wn + 5, y0 + 8, N.WHITE, { font: 'mini' })
   }
   function dessinerLaBarreDuGrand(p: Peintre): void {
     // (un grand qui n'est pas une roche — les roches qui dérivent en sont aussi)
@@ -17174,7 +17181,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         restants++
         if (et === 'cache') return
         const [sx, sy] = ecran(po.x, po.y)
-        const dessiner = (q: Peintre): void => dessinerUnPortailVectran(q, sx, sy, en.rayon, po.charge, po.actif || sortant, Math.max(0, age) / DUREE_DE_FERMETURE)
+        const dessiner = (q: Peintre): void => dessinerUnPortailVectran(q, sx, sy, en.rayon, po.charge, po.actif || sortant, Math.max(0, age) / DUREE_DE_FERMETURE, angleDesPortails.get(k) ?? k * 0.7, quelquUnDansLePortail(po, en.rayon))
         if (!sortant && et.blanc > 0) transformer(p, sx, sy, 40, (dx, dy, o) => ((o.x = dx), (o.y = dy), (o.blanc = et.blanc), true), dessiner)
         else dessiner(p)
       })
@@ -17365,6 +17372,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * l'œil s'illumine.
    */
   const ames: { x0: number; y0: number; x1: number; y1: number; t0: number; cote: number }[] = []
+  let absorptionEntendueA = -10
   function dessinerLesAmes(p: Peintre): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     for (let i = ames.length - 1; i >= 0; i--) {
@@ -17373,6 +17381,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (u >= 1) {
         ames.splice(i, 1)
         dernierAmeA = t
+        // (… ELLE EST AVALÉE, ET ÇA S'ENTEND — Keko, 01/12 : discret, et pas plus d'un toutes les 0,07 s — elles arrivent
+        // par dizaines quand on fauche un groupe)
+        if (t - absorptionEntendueA > 0.07) {
+          absorptionEntendueA = t
+          jouer('absorption', { dx: a.x1 - v.x, dy: a.y1 - v.y })
+        }
         continue
       }
       // (une courbe : elle monte de côté, puis plonge vers l'œil, de plus en plus vite)
@@ -17526,6 +17540,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** L'or et le bleu des Vectrans. */
   const OR_VECTRAN = ['#2a1c06', '#7a5614', '#d9a83a', '#ffe08a', '#fff6d2'].map((c) => N.hex(c))
   const CRISTAL_VECTRAN = ['#0b2a4a', '#1f6fd0', '#6fd6ff', '#e0fbff'].map((c) => N.hex(c))
+  /** L'angle des arches de chaque portail : il n'avance que quand le portail s'anime (voir `dessinerLesPortails`). */
+  const angleDesPortails = new Map<number, number>()
+  /** Un vaisseau de l'équipage est-il dans ce portail (le joueur, ses alliés) ? */
+  function quelquUnDansLePortail(po: { x: number; y: number }, rayon: number): boolean {
+    if (Math.hypot(v.x - po.x, v.y - po.y) <= rayon) return true
+    return (m.equipage?.pilotes ?? []).some((pi) => pi.vaisseau !== undefined && Math.hypot(pi.vaisseau.x - po.x, pi.vaisseau.y - po.y) <= rayon)
+  }
   /** Les tourbillons des portails, un par portail (voir `dessinerLesPortails`). */
   const portailsFx = new Map<number, Instance>()
   /**
@@ -17546,7 +17567,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (age >= DUREE_DE_FERMETURE) return
       let fx = portailsFx.get(k)
       if (fx === undefined) portailsFx.set(k, (fx = N.createFx(VORTEX_FX as Module, { x: 0, y: 0, seed: 4 + k, width: 17, height: 17 })))
-      fx.update(dt_ * (ferme ? 1.6 + 4 * Math.max(0, age) : 0.6 + po.charge))
+      // (… FIGÉ, TANT QU'ON N'EST PAS DEDANS — Keko, 01/12 : « figer le tournoiement du portail et ses particules ; les
+      // animer à partir du moment où le joueur est dans la zone, pour signifier qu'il est en train de s'activer » : le
+      // tourbillon et les arches n'avancent que pendant qu'on le charge, ou qu'il se ferme)
+      const anime = ferme || quelquUnDansLePortail(po, en.rayon)
+      const pas = anime ? dt_ * (ferme ? 1.6 + 4 * Math.max(0, age) : 0.6 + 1.4 * po.charge) : 0
+      fx.update(pas)
+      angleDesPortails.set(k, (angleDesPortails.get(k) ?? k * 0.7) + pas * 0.6)
       fx.options.x = po.x - camera.x + W / 2
       fx.options.y = po.y - camera.y + centreY()
       fx.options.light = ferme ? 1 + 0.8 * Math.max(0, age) / DUREE_DE_FERMETURE : 0.35 + 0.5 * po.charge
@@ -17566,11 +17593,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // chaque cristal est un prisme à six pans, trois faces, un reflet blanc, une lueur qui bat, et un filament d'énergie vers le
   // tourbillon pendant la charge. `ferme` (0 à 1) : activé, il se referme — les arches tournent de plus en plus vite et se
   // resserrent sur le tourbillon, les cristaux s'embrasent ; à 1, il n'est plus là (voir `portailsFermesA`).)
-  function dessinerUnPortailVectran(p: Peintre, sx: number, sy: number, rayon: number, charge: number, actif: boolean, ferme = 0): void {
+  function dessinerUnPortailVectran(p: Peintre, sx: number, sy: number, rayon: number, charge: number, actif: boolean, ferme = 0, angle = 0, dedans = false): void {
     const G = OR_VECTRAN
     const B = CRISTAL_VECTRAN
     const e = ferme * ferme
-    const rot = m.t * (actif ? 0.6 : 0.2) + e * 9
+    // (FIGÉ HORS DE LA CHARGE — Keko, 01/12 : `angle` n'avance que quand on le charge ou qu'il se ferme)
+    const rot = angle + e * 9
     const serre = 1 - 0.65 * e
     for (let k = 0; k < 4; k++) {
       const a = rot + (k / 4) * Math.PI * 2
@@ -17627,14 +17655,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.line(cx + ux * L * 0.6 - uy * w * 0.5, cy + uy * L * 0.6 + ux * w * 0.5, cx - ux * L * 0.2 - uy * w * 0.5, cy - uy * L * 0.2 + ux * w * 0.5, B[3])
       p.px(Math.round(cx + ux * L * 0.5), Math.round(cy + uy * L * 0.5), N.WHITE)
       // (le filament d'énergie, du cristal vers le tourbillon, tant qu'on le charge)
-      if (charge > 0 && !actif)
+      if (charge > 0 && !actif && dedans)
         for (let q = 1; q < 6; q++) {
           const u = q / 6
           if ((Math.floor(m.t * 12) + q) % 2 === 0) p.px(Math.round(cx + (sx - cx) * u), Math.round(cy + (sy - cy) * u), B[2])
         }
     }
     // (son cercle en tirets d'or, comme toutes les zones des événements ; sa charge s'écrit en haut, voir `dessinerLAvanceeDeLEvenement`)
-    if (!actif) contourDEvenement(p, sx, sy, rayon)
+    // (… ET IL SE REMPLIT : ses tirets s'allument un à un, du haut, dans le sens des aiguilles d'une montre, à mesure qu'on
+    // le charge — Keko, 01/12 : « la progression de la fermeture d'un portail, visuellement : les pointillés plus lumineux ;
+    // une fois tout le cercle rempli, c'est terminé » ; ils s'éteignent quand on en sort, voir `vidange`)
+    if (!actif) contourDEvenement(p, sx, sy, rayon, charge, true)
     if (actif && ferme < 1) p.glow(sx, sy, 20 + 20 * e, B[3], 0.3 + 0.6 * e)
   }
   /**
@@ -17685,11 +17716,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     contoursDEvenement.set(r0, l)
     return l
   }
-  function contourDEvenement(p: Peintre, sx: number, sy: number, rayon: number): void {
-    const c = OR_DES_OBJECTIFS[3]
+  // (`plein` : la part de ses tirets allumés — plus clairs, et qui luisent —, du haut, dans le sens des aiguilles d'une
+  // montre ; un tiret s'allume en entier)
+  function contourDEvenement(p: Peintre, sx: number, sy: number, rayon: number, plein = 0, estUnPortail = false): void {
+    const O = OR_DES_OBJECTIFS
     const x0 = Math.round(sx)
     const y0 = Math.round(sy)
-    for (const [x, y] of pixelsDuContour(rayon)) p.px(x0 + x, y0 + y, c)
+    const l = pixelsDuContour(rayon)
+    const allumes = Math.floor((l.length / TIRET) * Math.min(1, plein) + 1e-6)
+    for (let i = 0; i < l.length; i++) {
+      const [x, y] = l[i]
+      if (Math.floor(i / TIRET) < allumes) {
+        p.px(x0 + x, y0 + y, N.WHITE)
+        p.light(x0 + x, y0 + y, O[4], 0.8)
+      } else p.px(x0 + x, y0 + y, plein > 0 || estUnPortail ? O[2] : O[3])
+    }
   }
   /** Quand chaque portail activé a commencé à se fermer (voir `dessinerUnPortailVectran`), par son rang ; refait à chaque événement. */
   const portailsFermesA = new Map<number, number>()
@@ -23060,13 +23101,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'ameAspiree':
           // (UNE ÂME AUX YHG'THARR — voir `dessinerLesAmes`)
+          // (son son, à son arrivée dans la balise — voir `dessinerLesAmes`)
           ames.push({ x0: ev.x, y0: ev.y, x1: ev.vers.x, y1: ev.vers.y, t0: t, cote: R.next() < 0.5 ? -1 : 1 })
-          jouer('ame', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         case 'portailActive':
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 30, c: [N.WHITE, CRISTAL_VECTRAN[3], CRISTAL_VECTRAN[2], CRISTAL_VECTRAN[1], OR_VECTRAN[2]] })
           // (LE SON DE LA VALIDATION, UNE SEULE FOIS, À LA FIN — Keko, 01/12 : « on ne le joue pas à chaque œuf ou à chaque
-          // portail ; on le joue quand l'événement est fini, quand on affiche le panneau validé » : voir `evenementReussi`)
+          // portail ; on le joue quand l'événement est fini, quand on affiche le panneau validé » : voir `evenementReussi` ;
+          // … MAIS LE PORTAIL A LE SIEN, qui se ferme et se téléporte — Keko, 01/12 : « un son science-fiction »)
+          jouer('portailFerme', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         case 'oeufLie':
           jouer('ponte', { dx: ev.x - v.x, dy: ev.y - v.y })
@@ -23078,7 +23121,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'relaisMordu':
           if (R.next() < 0.5) flashs.push({ x: ev.x, y: ev.y, t0: t, r: 6 })
-          // (IL EST ATTAQUÉ — Keko, 01/12 : sa lumière passe au rouge et clignote, voir `dessinerLeDispositif`)
+          // (IL EST ATTAQUÉ — Keko, 01/12 : sa lumière passe au rouge et clignote, voir `dessinerLeDispositif` ; ET IL SONNE —
+          // Keko, 01/12 : « si on est proche de lui, on entend le son » : la distance le fait taire au loin ; un toutes les
+          // 0,18 s au plus, ils mordent à plusieurs)
+          if (t - dispositifMorduA > 0.18) jouer('dispositifTouche', { dx: ev.x - v.x, dy: ev.y - v.y })
           dispositifMorduA = t
           break
         case 'niveau': {

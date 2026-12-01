@@ -1382,6 +1382,54 @@ const RECETTES = {
       souffle(m, h, 0, 0.3, 0, { f: 1500, q: 2, bande: true, a: 0.002, d: 0.1 })
     },
   },
+  /**
+   * UN PORTAIL DES VECTRANS SE FERME ET SE TÉLÉPORTE (Keko, 01/12 : « un son un peu science-fiction pour la fermeture du
+   * portail ») : un bourdon d'énergie qui monte en accélérant, battu de plus en plus vite — les arches qui tournent et se
+   * resserrent —, un souffle en bande qui monte avec lui ; puis, à 0,9 s, LA TÉLÉPORTATION — un « zwip » cristallin qui
+   * plonge, une cloche de verre brève (partiels inharmoniques), un coup sourd ; une salle
+   */
+  portailFerme: {
+    duree: 1.8, niveau: 0.3, salle: [0.55, 0.22], variantes: 2,
+    faire: (m, h) => {
+      const f = 180 * (0.96 + 0.08 * h.next())
+      note(m, 0, 0.7, 0, { f, glisse: { vers: f * 4, en: 0.9, droit: true }, a: 0.3, d: 0.62, battement: 9, partiels: [[1, 1, 1], [2, 0.45, 0.8], [3, 0.2, 0.6]] })
+      note(m, 0.05, 0.35, 0, { f: f * 1.5, glisse: { vers: f * 6, en: 0.85, droit: true }, a: 0.3, d: 0.55, battement: 21 })
+      souffle(m, h, 0, 0.45, 0, { f: 600, glisse: { vers: 3200, en: 0.9, droit: true }, q: 2.4, bande: true, a: 0.5, d: 0.42 })
+      note(m, 0.9, 0.8, 0, { f: 2600, glisse: { vers: 420, en: 0.14 }, a: 0.002, d: 0.16, partiels: [[1, 1, 1], [1.5, 0.4, 0.8]] })
+      note(m, 0.9, 0.45, 0, { f: 1320, a: 0.002, d: 0.7, partiels: [[1, 1, 1], [2.76, 0.4, 0.5], [5.4, 0.18, 0.3]] })
+      note(m, 0.9, 0.6, 0, { f: 90, glisse: { vers: 42, en: 0.25 }, a: 0.003, d: 0.35, partiels: CORPS, sature: 1.6 })
+      souffle(m, h, 0.9, 0.5, 0, { f: 4200, glisse: { vers: 900, en: 0.2 }, q: 1.2, bande: true, a: 0.001, d: 0.25, large: true })
+    },
+  },
+  /**
+   * LE DISPOSITIF DE L'EMPIRE EST MORDU (Keko, 01/12 : « un son quand le dispositif humain prend des dégâts ; si on est
+   * proche, on l'entend ») : un choc de tôle — un coup sourd et des partiels métalliques inharmoniques qui sonnent un
+   * instant —, un grésillement électrique bref, et un bip d'alarme grave en dessous
+   */
+  dispositifTouche: {
+    duree: 0.6, niveau: 0.26, salle: [0.3, 0.12], variantes: 4,
+    faire: (m, h) => {
+      note(m, 0, 0.9, 0, { f: 120 * (0.9 + 0.2 * h.next()), glisse: { vers: 60, en: 0.08 }, a: 0.001, d: 0.12, partiels: CORPS, sature: 1.8 })
+      note(m, 0.002, 0.5, (h.next() - 0.5) * 0.4, { f: 520 * (0.92 + 0.16 * h.next()), a: 0.001, d: 0.28, partiels: [[1, 1, 1], [2.32, 0.6, 0.7], [3.87, 0.35, 0.5], [5.1, 0.2, 0.35]] })
+      for (let i = 0; i < 5; i++) souffle(m, h, 0.01 + 0.03 * i + 0.01 * h.next(), 0.45 * (1 - i / 5), (h.next() - 0.5) * 0.6, { f: 3200 + 1600 * h.next(), q: 3, bande: true, a: 0.0005, d: 0.012 })
+      note(m, 0.05, 0.22, 0, { f: 440, a: 0.005, d: 0.14, partiels: [[1, 1, 1], [3, 0.3, 1]] })
+    },
+  },
+  /**
+   * LA BALISE DES YHG'THARR AVALE UNE ÂME (Keko, 01/12 : « un petit son d'absorption discret, parce que ça peut arriver
+   * beaucoup d'un coup ») : un « fwoup » doux — un souffle en bande qui plonge, aspiré, et un sinus rond qui tombe d'une
+   * octave ; un reflet de verre très bas ; court, sans attaque, pour que dix d'affilée fassent un frémissement et pas un
+   * vacarme (et `jouerLAbsorption` en espace la cadence)
+   */
+  absorption: {
+    duree: 0.45, niveau: 0.11, salle: [0.45, 0.2], variantes: 4,
+    faire: (m, h) => {
+      souffle(m, h, 0, 0.8, 0, { f: 1600 + 400 * h.next(), glisse: { vers: 300, en: 0.18 }, q: 2.6, bande: true, a: 0.03, d: 0.15 })
+      const f = 520 * (0.9 + 0.2 * h.next())
+      note(m, 0.04, 0.6, 0, { f, glisse: { vers: f / 2, en: 0.16 }, a: 0.02, d: 0.2, battement: 6 })
+      note(m, 0.12, 0.12, 0, { f: f * 3.1, a: 0.01, d: 0.22 })
+    },
+  },
   /** UN REJETON EST PONDU : un « blop » gluant — une note ronde qui plonge, un gargouillis qui remonte */
   ponte: {
     duree: 0.45, niveau: 0.16, salle: [0.25, 0.1], variantes: 3,

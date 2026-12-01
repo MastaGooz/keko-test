@@ -6267,6 +6267,22 @@ for (const vortex of [true, false]) {
       wp.vaisseau = { ...wp.vaisseau, x: po.x, y: po.y, vx: 0, vy: 0 }
       for (const e of avancerLeMonde(cp, wp, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'evenementReussi') reussi = true
     }
+  // (… ET SA CHARGE SE VIDE QUAND ON EN SORT — Keko, 01/12 : à moitié chargé, une moitié de `vidange` dehors en rend la moitié)
+  {
+    const wv = lancer(cp, 44)
+    const ev_ = wv.progression!.enCours!
+    const po = ev_.sorte === 'portails' ? ev_.portails[0] : { x: 0, y: 0, charge: -1 }
+    for (let i = 0; i < 60 * (PT.duree / 2); i++) {
+      wv.vaisseau = { ...wv.vaisseau, x: po.x, y: po.y, vx: 0, vy: 0 }
+      avancerLeMonde(cp, wv, 1 / 60, { x: 0, y: 0 })
+    }
+    const mi = po.charge
+    for (let i = 0; i < 60 * (PT.vidange / 4); i++) {
+      wv.vaisseau = { ...wv.vaisseau, x: po.x + 3 * cp.invasion.progression.portails.rayon, y: po.y, vx: 0, vy: 0 }
+      avancerLeMonde(cp, wv, 1 / 60, { x: 0, y: 0 })
+    }
+    verifier(`un portail qu'on quitte se vide : chargé à ${mi.toFixed(2)} (0,50), un quart de vidange dehors le laisse à ${po.charge.toFixed(2)} (0,25)`, Math.abs(mi - 0.5) < 0.02 && Math.abs(po.charge - 0.25) < 0.02)
+  }
   // LA COUVEUSE
   const cc = avec('couveuse')
   const wc = lancer(cc, 44)

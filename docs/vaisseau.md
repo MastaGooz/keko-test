@@ -11445,3 +11445,21 @@ plus tard (01/12).** Keko :
   seul pointeur, vers le plus proche, le cachait.
 - `&pres` les fait aussi durer 12 s, pour voir leur départ sans attendre.
 - `&lent=N` : tout le jeu N fois plus lent, pour regarder (ou filmer en captures) une animation brève.
+
+### Les événements : leurs sons, l'objectif écrit, le portail figé qui se remplit (01/12)
+
+- **Le portail est figé tant qu'on n'est pas dedans** (Keko : « figer le tournoiement et les particules ; les animer quand
+  le joueur est dans la zone, pour signifier qu'il s'active ») : le tourbillon (`keko/vortex`) et les arches n'avancent
+  que pendant qu'un vaisseau est dans son cercle, ou qu'il se ferme (`angleDesPortails`, `quelquUnDansLePortail`).
+- **Sa charge se lit sur son cercle** (Keko : « les pointillés plus lumineux ; tout le cercle rempli, c'est terminé ») :
+  ses tirets s'allument en blanc lumineux, du haut, dans le sens des aiguilles d'une montre ; les éteints sont d'un or
+  sombre. **Elle se vide quand on en sort**, au même rythme (`portails.vidange`, 6 s ; vérifié dans `jeu.verif.ts`).
+- **L'objectif s'écrit, puis son avancée nommée**, sur deux lignes à la place de la barre du boss : « TUER DES ENNEMIS DANS
+  LA ZONE / PROGRESSION 0% » (jusqu'à 100) ; « PROTEGER LE SATELLITE / INTEGRITE 100% » (à 0, c'est perdu) ; « FERMER LES
+  PORTAILS / PORTAILS FERMES 0/3 » ; « RAMENER LES OEUFS A LA COUVEUSE / OEUFS RAMENES 0/5 ».
+- **Autant d'œufs que d'œufs à ramener** (`couveuse.enPlus` 4 → 0).
+- **Les sons** (`synthe.ts`) : `portailFerme` à l'activation — un bourdon qui monte en accélérant pendant la fermeture,
+  puis la téléportation en « zwip » cristallin, une cloche de verre, un coup sourd ; `dispositifTouche` quand il est mordu
+  — un choc de tôle, un grésillement, un bip grave — entendu de près seulement (la distance l'éteint), un toutes les
+  0,18 s au plus ; `absorption` quand une âme entre dans la balise — un « fwoup » doux, à la place du son de l'âme qui
+  partait —, un toutes les 0,07 s au plus.
