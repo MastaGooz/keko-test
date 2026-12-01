@@ -12640,7 +12640,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… PLUS CLAIRE, SANS LES TRAITS DE VENT — Keko, 01/12 : « enlève les petits traits de pixels autour du vaisseau,
       // garde juste les petits points qui renvoient au froid, éclaircis un tout petit peu la zone » : 0,09 → 0,13, un ton
       // plus clair)
-      p.disc(gx, gy, rg, GLACE[4], 0.13 * (0.85 + 0.15 * respire))
+      // (… ET SON BORD S'ESTOMPE — Keko, 01/12 : « un petit fade pour qu'elle ne s'arrête pas net » : pleine jusqu'aux deux
+      // tiers de son rayon, puis elle s'efface en douceur jusqu'à son bord, qui reste la limite de la zone)
+      const voile = 0.13 * (0.85 + 0.15 * respire)
+      p.disc(gx, gy, rg, GLACE[4], (d: number) => {
+        const u = Math.max(0, Math.min(1, (d - 0.66) / 0.34))
+        return voile * (1 - u * u * (3 - 2 * u))
+      })
       for (let k = 0; k < 14; k++) {
         const q = (t * 0.22 + k / 14) % 1
         const a = k * 2.4 + q * 2.6

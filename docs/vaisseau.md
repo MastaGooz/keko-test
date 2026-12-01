@@ -11304,3 +11304,7 @@ congèle » (`ConfigVaisseau.auraCongele`) — dans l'aura, figé 1,5 s, libre u
 **L'Aura glaciale, plus claire, sans traits de vent (01/12).** Keko : « enlève les petits traits de pixels censés
 représenter du vent ; garde juste les petits points qui renvoient au froid, et éclaircis un tout petit peu la zone » : le
 voile passe un ton plus clair et de 0,09 à 0,13 ; il ne reste que lui et les flocons.
+
+**Le bord de l'Aura glaciale s'estompe (01/12).** Keko : « un petit fade sur la bordure, pour pas qu'elle s'arrête net » :
+le voile est plein jusqu'aux deux tiers de son rayon, puis s'efface en douceur (une courbe en S) jusqu'à son bord, qui
+reste la limite de la zone.
