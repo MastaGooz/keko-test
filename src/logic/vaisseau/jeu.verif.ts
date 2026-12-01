@@ -4797,13 +4797,13 @@ for (const vortex of [true, false]) {
 // porterait 20 fait 60 au vortex
 {
   const essai = (vortex: boolean): { brule: number; arc: number } => {
-    const arme = { id: 'canon', cadence: 99, degats: 10, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true, incendiaire: { duree: 3, dps: 300 }, electrocution: { duree: 6, chance: 1, degats: 20, saut: 45 } }
+    const arme = { id: 'canon', cadence: 99, degats: 10, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true, incendiaire: { duree: 3, dps: 300 }, electrocution: { duree: 6, chance: 100, degats: 20, saut: 45 } }
     const cfg = { ...VAISSEAU, coque: 1e9, dureeDesEtats: 6, brulureDesEtats: vortex ? 20 : 0, arcDElectrocution: vortex ? 60 : 0, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } }
     const w = nouveauMonde(cfg, 5)
     w.invasion.prochainA = 1e9
     w.t = 2
     w.armesA = [0]
-    const e: Ennemi = { id: 2400, corps: { ...nouveauVaisseau(), x: 40, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, electrocute: { jusque: 8, chance: 1, degats: 20, saut: 45 } }
+    const e: Ennemi = { id: 2400, corps: { ...nouveauVaisseau(), x: 40, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, electrocute: { jusque: 8, chance: 100, degats: 20, saut: 45 } }
     const o: Ennemi = { id: 2401, corps: { ...nouveauVaisseau(), x: 40, y: 30 }, pv: 1000, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
     w.ennemis.push(e, o)
     for (let i = 0; i < 40; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
@@ -4812,13 +4812,13 @@ for (const vortex of [true, false]) {
   const [v, n] = [essai(true), essai(false)]
   // (LES DÉGÂTS DE L'ARC GRANDISSENT AVEC LA CARTE « ÉLECTROCUTION » — Keko, 01/12 : +50 %, 60 → 90)
   const renforce = (() => {
-    const arme = { id: 'canon', cadence: 99, degats: 10, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true, electrocution: { duree: 6, chance: 1, degats: 20, saut: 45 } }
+    const arme = { id: 'canon', cadence: 99, degats: 10, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true, electrocution: { duree: 6, chance: 100, degats: 20, saut: 45 } }
     const cfg = { ...VAISSEAU, coque: 1e9, dureeDesEtats: 6, arcDElectrocution: 60, renforts: { ...VAISSEAU.renforts, electrocution: 0.5 }, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } }
     const w = nouveauMonde(cfg, 5)
     w.invasion.prochainA = 1e9
     w.t = 2
     w.armesA = [0]
-    const e: Ennemi = { id: 2402, corps: { ...nouveauVaisseau(), x: 40, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, electrocute: { jusque: 8, chance: 1, degats: 20, saut: 45 } }
+    const e: Ennemi = { id: 2402, corps: { ...nouveauVaisseau(), x: 40, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, electrocute: { jusque: 8, chance: 100, degats: 20, saut: 45 } }
     const o: Ennemi = { id: 2403, corps: { ...nouveauVaisseau(), x: 40, y: 30 }, pv: 1000, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
     w.ennemis.push(e, o)
     for (let i = 0; i < 40; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
@@ -4847,7 +4847,7 @@ for (const vortex of [true, false]) {
   const regles = (r: Partial<ConfigVaisseau['elementaires']>) => ({ ...base.elementaires, ...r })
   // GEL PROFOND
   const sauve = { ...ELEMENTAIRES.gelure }
-  ELEMENTAIRES.gelure.chance = 1
+  ELEMENTAIRES.gelure.chance = 100
   const gel = (carte: boolean): { fige: boolean; bouge: number } => {
     const cfg = { ...base, armes: [{ ...canon, gel: { duree: 1.5, ralenti: 0.5 } }], elementaires: regles({ gelure: carte }) }
     const e = insecte(2500, 60, 0, { geleA: 10, ralenti: 0.5 })
@@ -4889,7 +4889,7 @@ for (const vortex of [true, false]) {
   // FOUDRE (à chance 1 pour le test) : un canon électrique (son arc à chance 0) électrocute l'insecte — la foudre tombe : il
   // perd 10 + 150 ; SUR LUI SEUL (Keko, 01/12) : son voisin à 15 ne perd rien, le lointain non plus ; sans la carte, 10
   const sauveF = { ...ELEMENTAIRES.foudre }
-  ELEMENTAIRES.foudre.chance = 1
+  ELEMENTAIRES.foudre.chance = 100
   const foudre = (carte: boolean): { cible: number; voisin: number; loin: number } => {
     const arme = { ...canon, cadence: 99, electrocution: { duree: 6, chance: 0, degats: 20, saut: 45 } }
     const cfg = { ...base, armes: [arme], elementaires: regles({ foudre: carte }), ennemi: { ...base.ennemi, poussee: 0, vitesseMax: 0 } }
@@ -4920,7 +4920,7 @@ for (const vortex of [true, false]) {
   const surLaDuree = (() => {
     const cfg = { ...base, armes: [], brulureDesEtats: 20, elementaires: regles({ foudre: true }), ennemi: { ...base.ennemi, poussee: 0, vitesseMax: 0 } }
     const e = insecte(2537, 40, 0, { bruleA: 1e9, dpsBrulure: 20, dureeBrulure: 6 })
-    e.electrocute = { jusque: 1e9, chance: 1, degats: 20, saut: 45 }
+    e.electrocute = { jusque: 1e9, chance: 100, degats: 20, saut: 45 }
     const o = insecte(2538, 40, 20)
     const w = monde(cfg, e, o)
     w.givres.push({ id: 99999, arme: -1, x: 40, y: 0, nee: w.t, rayon: 20, duree: 99, dps: 30, ralenti: 1, poison: true })
@@ -4930,9 +4930,9 @@ for (const vortex of [true, false]) {
     return { foudres, arcs, perdu: 1e6 - e.pv }
   })()
   verifier(`la brûlure et une flaque n'appellent ni foudre ni arc : ${surLaDuree.foudres} foudre, ${surLaDuree.arcs} arc (0), l'insecte perd pourtant ${surLaDuree.perdu.toFixed(0)}`, surLaDuree.foudres === 0 && surLaDuree.arcs === 0 && surLaDuree.perdu > 50)
-  // (… SA CHANCE GRANDIT AVEC LES CARTES « ÉLECTROCUTION » — Keko, 01/12 : à 0,5 et +100 %, elle tombe à coup sûr ; ses
+  // (… SA CHANCE GRANDIT AVEC LES CARTES « ÉLECTROCUTION » — Keko, 01/12 : à 50 points et +100 %, 100 points, pratiquement à coup sûr (le test en met beaucoup : une chance se tire comme un critique, jamais certaine) ; ses
   // dégâts doublent aussi : 10 + 300)
-  ELEMENTAIRES.foudre.chance = 0.5
+  ELEMENTAIRES.foudre.chance = 50
   const renforcee = (() => {
     const cfg = { ...base, armes: [{ ...canon, cadence: 99 }], elementaires: regles({ foudre: true }), renforts: { ...base.renforts, electrocution: 1 }, ennemi: { ...base.ennemi, poussee: 0, vitesseMax: 0 } }
     const e = insecte(2534, 40, 0)
@@ -4943,7 +4943,7 @@ for (const vortex of [true, false]) {
     return 1e6 - e.pv
   })()
   Object.assign(ELEMENTAIRES.foudre, sauveF)
-  verifier(`la foudre sous les cartes « Électrocution » (+100 %) : sa chance double (0,5 → 1), ses dégâts aussi — l'électrocuté perd ${renforcee} (310)`, renforcee === 310)
+  verifier(`la foudre sous les cartes « Électrocution » (+100 %) : sa chance double (50 → 100 points), ses dégâts aussi — l'électrocuté perd ${renforcee} (310)`, renforcee === 310)
   verifier(`la foudre, d'un coup qui n'est pas électrique : l'électrocuté perd ${nueOui} (160), le sain ${nueNon} (10)`, nueOui === 160 && nueNon === 10)
   verifier(`les cartes d'élément : gel profond, figé ${gelOui.fige} et immobile (${gelOui.bouge.toFixed(2)}), sans la carte ${gelNon.fige} ; propagation, le voisin collé brûle (${feuOui.voisin}), le lointain non (${feuOui.loin}), sans la carte ${feuNon.voisin} ; point faible, un coup de 10 ôte ${faibleOui} au rongé (${10 * (base.passifs.critiqueFacteur + 0.5)}), ${faibleNon} au sain (10) ; foudre, la cible perd ${fOui.cible} (160), le voisin ${fOui.voisin} (0), le lointain ${fOui.loin} (0) ; sans la carte, ${fNon.cible} (10)`,
     gelOui.fige && gelOui.bouge === 0 && !gelNon.fige && feuOui.voisin && !feuOui.loin && !feuNon.voisin && Math.abs(faibleOui - 10 * (base.passifs.critiqueFacteur + 0.5)) < 1e-9 && faibleNon === 10 && fOui.cible === 160 && fOui.voisin === 0 && fOui.loin === 0 && fNon.cible === 10)
@@ -5008,28 +5008,28 @@ for (const vortex of [true, false]) {
   })()
   // SURTENSION
   const surtension = (carte: boolean): number => {
-    const arme = { ...canon, electrocution: { duree: 6, chance: 1, degats: 20, saut: 45 } }
+    const arme = { ...canon, electrocution: { duree: 6, chance: 100, degats: 20, saut: 45 } }
     const cfg = { ...base, armes: [arme], elementaires: { ...base.elementaires, surtension: carte } }
     const a = insecte(2711, 40, 25)
     const b = insecte(2712, 40, -30)
-    jouer(cfg, 30, insecte(2710, 40, 0, { electrocute: { jusque: 8, chance: 1, degats: 20, saut: 45 } }), a, b)
+    jouer(cfg, 30, insecte(2710, 40, 0, { electrocute: { jusque: 8, chance: 100, degats: 20, saut: 45 } }), a, b)
     return [a, b].filter((x) => x.pv < 1e6).length
   }
   const [sOui, sNon] = [surtension(true), surtension(false)]
   // (RAMIFICATION, TOUS CEUX À PORTÉE ET LE SAUT GRANDI — Keko, 01/12 : quatre voisins à 25, 30, 40 et 55 de lui ; au saut de
   // 45, trois sont frappés, pas celui à 55 ; au saut de 56,25 — « Zone / portée » +25 % —, les quatre)
   const ramification = (saut: number): number => {
-    const arme = { ...canon, electrocution: { duree: 6, chance: 1, degats: 20, saut } }
+    const arme = { ...canon, electrocution: { duree: 6, chance: 100, degats: 20, saut } }
     const cfg = { ...base, armes: [arme], elementaires: { ...base.elementaires, surtension: true } }
     const vs = [insecte(2731, 40, 25), insecte(2732, 40, -30), insecte(2733, 80, 0), insecte(2734, 40, 55)]
-    jouer(cfg, 30, insecte(2730, 40, 0, { electrocute: { jusque: 8, chance: 1, degats: 20, saut } }), ...vs)
+    jouer(cfg, 30, insecte(2730, 40, 0, { electrocute: { jusque: 8, chance: 100, degats: 20, saut } }), ...vs)
     return vs.filter((x) => x.pv < 1e6).length
   }
   const [r45, r56] = [ramification(45), ramification(56.25)]
   verifier(`ramification : l'arc frappe ${r45} voisins sur 4 au saut de 45 (3), ${r56} au saut grandi de 56,25 (4)`, r45 === 3 && r56 === 4)
   // AURA GLACIALE
   const sauve = { ...ELEMENTAIRES.gelure }
-  ELEMENTAIRES.gelure.chance = 1
+  ELEMENTAIRES.gelure.chance = 100
   const cfgA = { ...base, armes: [], elementaires: { ...base.elementaires, auraGlaciale: true, gelure: true } }
   const pres = insecte(2720, 30, 0)
   const loin = insecte(2721, 90, 0)
@@ -5272,7 +5272,7 @@ for (const vortex of [true, false]) {
     for (let i = 0; i < 40; i++) arcs += avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements.filter((x) => x.type === 'arcDElectrocution').length
     return { arcs, perdu: 1000 - o.pv, electrocute: (o.electrocute?.jusque ?? 0) > w.t }
   }
-  const [oui, non, ronge, brule, loin] = [essai(1, true), essai(0, true), essai(1, true, 30, false), essai(1, false), essai(1, true, 60)]
+  const [oui, non, ronge, brule, loin] = [essai(100, true), essai(0, true), essai(100, true, 30, false), essai(100, false), essai(100, true, 60)]
   verifier(`l'électrocution saute sur un coup électrique : chance 1, ${oui.arcs} arc (1), le voisin perd ${oui.perdu} (20), électrocuté ${oui.electrocute} ; chance 0, ${non.arcs} arc ; un coup qui ronge, ${ronge.arcs} ; brûlé sans coup, ${brule.arcs} ; voisin à 60, personne à portée, pas d'arc (Keko, 01/12) : ${loin.arcs} (0), le voisin perd ${loin.perdu} (0)`, oui.arcs === 1 && oui.perdu === 20 && oui.electrocute && non.arcs === 0 && ronge.arcs === 0 && brule.arcs === 0 && loin.arcs === 0 && loin.perdu === 0)
   // (LA PORTÉE GRANDIT LE SAUT DE L'ARC — Keko, 30/11 : « Zone / portée » +25 %, 45 → 56,25)
   const portee = armeAmelioree({ id: 'canon', cadence: 1, degats: 10, portee: 100, vitesse: 300, vie: 1, dispersion: 0, guide: false, electrocution: { duree: 6, chance: 0.2, degats: 20, saut: 45 } } as Arme, 'portee', 0.25)

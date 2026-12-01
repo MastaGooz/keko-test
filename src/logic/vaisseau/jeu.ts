@@ -3586,6 +3586,9 @@ const chanceDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => (c.
  * à chaque fois qu'on tire, on donne 1 % de chance de critique fois le nombre de pourcentage de chance de critique qu'on
  * a ; comme ça, on n'a jamais une certitude absolue ») : au moins un des `100 × ch` tirages réussit, 1 − 0,99^(100 ch) —
  * 1 point, 1 % ; 10, 9,6 % ; 25, 22 % ; 50, 39 % ; 100, 63 % ; 200, 87 %. Jamais certain.
+ * (… ET TOUTE CHANCE DE DÉCLENCHER UN EFFET — Keko, 01/12 : « à chaque fois qu'un pourcentage de chance est utilisé, on
+ * utilise la même méthode que le critique pour ne jamais arriver à 100 % » : l'arc d'électrocution, la Foudre, le Gel
+ * profond, le déphasage ; l'Étourdissement des grenades est un critique. Pas le butin des insectes ni le tirage du monde.)
  */
 export const probaDeCritique = (ch: number): number => (ch <= 0 ? 0 : 1 - Math.pow(0.99, ch * 100))
 const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.passifs.critiqueFacteur + (a?.critiques ?? 0)
@@ -5549,7 +5552,7 @@ function geler(c: ConfigVaisseau, m: Monde, e: Ennemi, duree: number, ralenti: n
   const stg = c.invasion.colosse.stagger
   if (e.grand === true && m.t - (e.staggerGivreA ?? -1e9) >= stg.givrePas) (e.staggerGivreA = m.t), ebranler(c, m, e, stg.givre, ev)
   // (« GEL PROFOND » : un COUP de givre — pas une zone qui gèle sans cesse — sur un insecte qui l'était déjà ; voir `ELEMENTAIRES`)
-  if (coup && deja && c.elementaires.gelure && e.asteroide === undefined && tire(m.graine, m.prochainId++, 99) < ELEMENTAIRES.gelure.chance * (1 + c.renforts.givre)) figer(c, m, e, ELEMENTAIRES.gelure.duree, 'glace', ev)
+  if (coup && deja && c.elementaires.gelure && e.asteroide === undefined && tire(m.graine, m.prochainId++, 99) < probaDeCritique(ELEMENTAIRES.gelure.chance * (1 + c.renforts.givre))) figer(c, m, e, ELEMENTAIRES.gelure.duree, 'glace', ev)
   if (!deja) ev.push({ type: 'gele', id: e.id, x: e.corps.x, y: e.corps.y })
   e.ralenti = e.grand === true ? 1 : deja ? Math.min(e.ralenti ?? 1, ralenti) : ralenti
   e.geleA = Math.max(e.geleA ?? -1, m.t + dureeDEtat(c, duree))
@@ -6589,7 +6592,7 @@ function appelerLaFoudre(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (e === undefined || e.pv <= 0 || e.asteroide !== undefined || e.electrocute === undefined || e.electrocute.jusque <= m.t) continue
     // (SA CHANCE GRANDIT AVEC LES CARTES « ÉLECTROCUTION », comme celle de l'arc — Keko, 01/12 —, et ses dégâts aussi, voir
     // `foudroyer` ; un tirage à elle, pas celui de l'arc)
-    if (tire(m.graine, m.prochainId++, 96) < ELEMENTAIRES.foudre.chance * (1 + c.renforts.electrocution)) foudroyer(c, m, e, ev)
+    if (tire(m.graine, m.prochainId++, 96) < probaDeCritique(ELEMENTAIRES.foudre.chance * (1 + c.renforts.electrocution))) foudroyer(c, m, e, ev)
   }
 }
 /**
@@ -6619,7 +6622,7 @@ function propagerLElectrocution(c: ConfigVaisseau, m: Monde, ev: Evenement[]): v
   for (let i = 0; i < coups && arcs < ARCS_PAR_PAS; i++) {
     const x = ev[i]
     if (x.type !== 'coupElectrique') continue
-    if (tire(m.graine, m.prochainId++, 97) >= x.chance) continue
+    if (tire(m.graine, m.prochainId++, 97) >= probaDeCritique(x.chance)) continue
     // (le plus proche à son saut ; avec « RAMIFICATION », tous ceux qui y sont — voir `ELEMENTAIRES`)
     // (PERSONNE À PORTÉE, PAS D'ARC — Keko, 01/12 : « l'arc ne doit bondir que sur des cibles autres que la cible originelle ;
     // l'électrocution est avant tout faite pour les groupes » ; le 30/11, il revenait sur lui)

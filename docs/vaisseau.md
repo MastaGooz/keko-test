@@ -11166,3 +11166,12 @@ atteint seulement à +400 %. Les tests le disent de nouveau.
   l'effet quasiment inutile de l'état électrique sur une mono-cible ; il y a déjà les arcs pour les ennemis autour » —
   d'abord 75 à 20 autour ; une zone grandie par « Zone / portée », et dessinée à sa taille, a été écrite puis retirée
   avant d'être poussée). Ses étincelles restent sur lui.
+
+**Toute chance se tire comme le critique (01/12).** Keko : « le système des chances de coup critique, 1 % par 1 % afin
+d'éviter d'être sûr et certain, doit s'appliquer à tout ce qui utilise un proc aléatoire : l'arc électrique, l'éclair de
+la Foudre, le gel, l'étourdissement des grenades ; à chaque fois qu'un pourcentage de chance est utilisé ». `probaDeCritique`
+(1 − 0,99^points) tire désormais l'arc d'électrocution, la Foudre et le Gel profond (le déphasage l'était déjà ;
+l'Étourdissement des grenades et la Vulnérabilité passent par le critique). Les 20 % affichés de l'arc et de la Foudre
+valent 18,2 % ; +25 % de carte, 25 points, 22,2 % ; le Gel profond, 15 points, 14 %. La chance de l'arc n'a plus de
+plafond à 100 % (elle n'en a plus besoin). Restent tels quels : le butin des insectes (aimant, soin, plaque) et les
+tirages du monde (sortes d'insectes, roches).
