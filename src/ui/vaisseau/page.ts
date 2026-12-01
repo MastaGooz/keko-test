@@ -16,7 +16,7 @@ import { vieDUnNid, ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type Evene
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
-import { bowed, crackle, stroke, zigzag } from 'pixelfx/fx/lightning/_lib'
+import { bend, bowed, crackle, flight, spark, stroke, zigzag } from 'pixelfx/fx/lightning/_lib'
 import { VOID as VIDE_DU_TROU, halo as haloDuDepot } from 'pixelfx/fx/shadow/_lib'
 import { Panes, snowflake } from 'pixelfx/fx/ice/_lib'
 import { slash as slashDuDepot, through as entailleQuiPasse, slashEnd as boutDuSlash } from 'pixelfx/fx/melee/_lib'
@@ -13651,6 +13651,79 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** LES FOUDRES DE LA BOBINE TESLA (voir `Arme.sphere.foudre`) : un instant chacune, en fourche. */
   const foudresTesla: { x0: number; y0: number; x1: number; y1: number; t0: number; g: number; /** La foudre du ciel (la carte « Foudre ») : sa lumière. */ ciel?: boolean }[] = []
   const DUREE_DE_LA_FOUDRE = 0.26
+  /** Le vacillement d'un arc de la bobine, image par image (trente par seconde) — celui de la « Tesla coil » de pixelfx. */
+  const VACILLE_DE_LA_BOBINE = [1, 0.7, 0.95, 0.55, 0.85, 0.45, 0.7, 0.35]
+  /** LA FOUDRE DU CIEL : ses trois coups (leur instant, leur force), son vacillement, sa durée — la « Lightning strike » de pixelfx. */
+  const COUPS_DE_LA_FOUDRE = [{ a: 0, k: 1 }, { a: 0.1, k: 0.8 }, { a: 0.2, k: 0.55 }]
+  const VACILLE_DE_LA_FOUDRE = [1, 0.72, 0.3, 0.95, 0.5, 0.8, 0.22]
+  const DUREE_DE_LA_FOUDRE_DU_CIEL = 0.8
+  const SUIE_DE_LA_FOUDRE = N.hex('#110c16')
+  /**
+   * UNE FOUDRE DU CIEL (la carte « Foudre » — Keko, 01/12, voir `dessinerLesSpheres`) : son tronc tiré une fois de sa graine,
+   * frappé trois fois, chaque coup décalé d'un rien en son milieu ; ses fourches ; à l'impact, les fissures qui courent et
+   * rougeoient de violet puis s'éteignent, la brûlure qui se refroidit, la lumière de chaque coup.
+   */
+  function dessinerUneFoudreDuCiel(p: Peintre, f: (typeof foudresTesla)[number], C: number[], S: number[]): void {
+    const a = t - f.t0
+    const niveau = (x: number): number => (x < 0 ? 0 : VACILLE_DE_LA_FOUDRE[Math.floor(x * 30 + 1e-4)] ?? 0)
+    let k = 0
+    let coup = 0
+    COUPS_DE_LA_FOUDRE.forEach((c, i) => {
+      const n = niveau(a - c.a) * c.k
+      if (n > k) (k = n), (coup = i)
+    })
+    const R0 = new N.Rng((f.g * 977) | 0)
+    const tronc = zigzag(R0, f.x0, f.y0, f.x1, f.y1, 0.17, 0.5)
+    // (chaque coup, son chenal décalé de quelques pixels en son milieu, ses bouts en place)
+    const decale = coup * 1.5
+    const chenal = coup === 0 ? tronc : bend(tronc, (x: number, y: number) => [x + decale * Math.sin((Math.PI * (y - f.y0)) / ((f.y1 - f.y0) || 1)), y])
+    // (LA BRÛLURE : une tache de suie qui refroidit, sous tout)
+    const brule = Math.max(0, 1 - Math.max(0, a - 0.2) / 0.55)
+    if (brule > 0) p.disc(f.x1, f.y1, 6, () => SUIE_DE_LA_FOUDRE, (d: number) => 0.55 * brule * (1 - d))
+    // (LES FISSURES : six branches de Lichtenberg qui courent de l'impact en un dixième de seconde, une fourche ou deux ;
+    // brûlantes au coup, puis violettes, puis sombres)
+    const chaud = Math.max(0, 1 - a / 0.6)
+    if (chaud > 0) {
+      const R1 = new N.Rng((f.g * 313) | 0)
+      const course = Math.min(1, a / 0.1)
+      const couleur = chaud > 0.7 ? C[7] : chaud > 0.45 ? C[6] : chaud > 0.2 ? C[4] : C[2]
+      const branche = (x: number, y: number, ang: number, longueur: number, prof: number): void => {
+        let px_ = x
+        let py_ = y
+        const n = Math.round(longueur * course)
+        for (let q = 0; q < n; q++) {
+          ang += R1.range(-0.35, 0.35)
+          const nx = px_ + Math.cos(ang)
+          const ny = py_ + Math.sin(ang)
+          p.dot(nx, ny, couleur, prof === 0 ? 1 : 0.8)
+          ;(px_ = nx), (py_ = ny)
+          if (prof < 1 && q > 3 && R1.next() < 0.12) branche(px_, py_, ang + (R1.next() < 0.5 ? -1 : 1) * R1.range(0.5, 1.1), (n - q) * 0.5, prof + 1)
+        }
+      }
+      for (let i = 0; i < 6; i++) branche(f.x1, f.y1, (i / 6) * Math.PI * 2 + R1.range(-0.4, 0.4), R1.range(10, 20), 0)
+      p.glow(f.x1, f.y1, 18, C[4], 0.35 * chaud)
+    }
+    // (LE TRONC, épais au premier coup ; ses fourches)
+    if (k > 0.02) {
+      stroke(p, chenal, k, C, coup === 0 ? 1 : 0.85, { light: 0.6 })
+      // (la lumière de chaque coup : le long du chenal, et sur la cible)
+      const pts = chenal.paths[0].pts
+      for (let q = 0; q < pts.length; q += 4) p.glow(pts[q][0], pts[q][1], 12, C[4], 0.2 * k)
+      p.glow(f.x1, f.y1, 30, C[5], 0.5 * k)
+      p.glow(f.x1, f.y1, 9, N.WHITE, 0.7 * k)
+      if (niveau(a - COUPS_DE_LA_FOUDRE[coup].a) > 0.9) p.circle(f.x1, f.y1, 3 + 2 * (1 - coup / 3), N.WHITE)
+    }
+    // (les étincelles du premier coup : une gerbe qui file autour de la cible et s'éteint)
+    for (let jj = 0; jj < 14; jj++) {
+      const r = new N.Rng((f.g * 29 + jj * 211) | 0)
+      const vie = r.range(0.2, 0.5)
+      if (a >= vie) continue
+      const b = r.range(0, Math.PI * 2)
+      const sp = r.range(60, 180)
+      const [x, y, vx, vy] = flight(f.x1, f.y1, Math.cos(b) * sp, Math.sin(b) * sp, a, { g: 0, drag: 3.5 })
+      spark(p, x, y, vx, vy, 1 - a / vie, S)
+    }
+  }
   /** Le bleu électrique de l'Empire, du sombre au blanc. */
   // (… UNE TOUCHE VIOLETTE — Keko, 30/11 : « on a du mal à distinguer le froid de l'électricité, ils sont tous les deux un
   // peu bleus ; donner à tous les effets électriques, leurs arcs, etc., une légère touche violacée — toutes les activités
@@ -13672,52 +13745,48 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const JAUNE_DU_RAILGUN = ['#3a2806', '#7a4a08', '#d99a1c', '#ffd23a', '#fff4b0'].map((c) => N.hex(c))
   const couleursDuRailgun = (): number[] => (CONF.armes.some((a) => a.id === 'railgun' && a.electrocution !== undefined) ? CYAN_DU_RAILGUN : JAUNE_DU_RAILGUN)
   function dessinerLesSpheres(p: Peintre): void {
-    for (let i = foudresTesla.length - 1; i >= 0; i--) if (t - foudresTesla[i].t0 > DUREE_DE_LA_FOUDRE) foudresTesla.splice(i, 1)
+    for (let i = foudresTesla.length - 1; i >= 0; i--) if (t - foudresTesla[i].t0 > (foudresTesla[i].ciel === true ? DUREE_DE_LA_FOUDRE_DU_CIEL : DUREE_DE_LA_FOUDRE)) foudresTesla.splice(i, 1)
     // (LA FOUDRE : un trait brisé qui change de forme à chaque image, une fourche qui s'en détache, un point blanc à l'impact)
-    // (… QUI FRAPPE PLUS FORT — Keko, 22/11 : « la bobine tesla manque de punch » : un cœur blanc dans un trait bleu de
-    // trois pixels, deux fourches, plus longue à s'éteindre, et à l'impact un éclair rond qui s'ouvre)
+    // (… QUI FRAPPE PLUS FORT — Keko, 22/11, puis PLUS DE JUICE — Keko, 23/11 : un cœur blanc, deux fourches, une lueur)
+    // (… À LA « TESLA COIL » DE PIXELFX — Keko, 01/12 : « tu peux t'inspirer de l'effet Tesla Coil de pixelfx pour les arcs
+    // électriques de la bobine, je le trouve super joli » : SES ARCS, REFRAPPÉS À CHAQUE IMAGE — `zigzag`, l'éclair du dépôt,
+    // ses fourches, encré par `stroke` : halo, corps, cœur et lumière, sans qu'une fourche couvre le tronc —, SON
+    // VACILLEMENT (frappé, faibli, refrappé, éteint : `VACILLE_DE_LA_BOBINE`, une valeur par image), une lueur à sa racine,
+    // et à sa pointe LES ÉTINCELLES qu'il crache, qui filent et s'éteignent — `flight`, `spark` ; dans notre violet, le cyan
+    // est au givre)
+    // (LA FOUDRE DU CIEL — la carte « Foudre » — À LA « LIGHTNING STRIKE » DE PIXELFX — Keko, 01/12 : un tronc épais qui frappe
+    // TROIS FOIS, de moins en moins fort, son chenal qui se décale un peu à chaque coup ; LES FISSURES de Lichtenberg qui
+    // courent de l'impact et refroidissent ; une brûlure au sol ; la lumière à chaque coup — voir `dessinerUneFoudreDuCiel`)
+    const C = COULEURS_VOLT
+    const ETINCELLES_VIOLETTES = [N.WHITE, C[6], C[5], C[3]]
     for (const f of foudresTesla) {
-      const u = (t - f.t0) / DUREE_DE_LA_FOUDRE
+      if (f.ciel === true) {
+        dessinerUneFoudreDuCiel(p, f, C, ETINCELLES_VIOLETTES)
+        continue
+      }
+      const a = t - f.t0
+      const age = Math.min(VACILLE_DE_LA_BOBINE.length - 1, Math.floor(a * 30))
+      const k = VACILLE_DE_LA_BOBINE[age]
+      // (refrappé à chaque image du dépôt — trente par seconde —, sa forme tirée de sa graine et de l'image)
       const R2 = new N.Rng((f.g * 131 + Math.floor(t * 30) * 7) | 0)
       const L = Math.hypot(f.x1 - f.x0, f.y1 - f.y0) || 1
-      const nx = -(f.y1 - f.y0) / L
-      const ny = (f.x1 - f.x0) / L
-      const n = Math.max(3, Math.round(L / 7))
-      const points: [number, number][] = [[f.x0, f.y0]]
-      for (let k = 1; k <= n; k++) {
-        const q = k / n
-        const j = k === n ? 0 : R2.range(-5, 5)
-        points.push([f.x0 + (f.x1 - f.x0) * q + nx * j, f.y0 + (f.y1 - f.y0) * q + ny * j])
+      stroke(p, zigzag(R2, f.x0, f.y0, f.x1, f.y1, 0.32, 0.6), k, C, 0.6, { light: 0.4 })
+      p.glow(f.x0, f.y0, 10, C[5], 0.5 * k)
+      // (à l'impact : un éclair blanc la première image, une lueur qui vacille avec l'arc)
+      p.glow(f.x1, f.y1, 12, C[4], 0.55 * k)
+      if (age < 2) p.circle(f.x1, f.y1, 2.5 - age, N.WHITE)
+      // (les étincelles crachées à sa pointe : quatre, chacune sa vie, sa vitesse, sa direction autour de l'arc)
+      const ux = (f.x1 - f.x0) / L
+      const uy = (f.y1 - f.y0) / L
+      for (let jj = 0; jj < 4; jj++) {
+        const r = new N.Rng((f.g * 17 + jj * 101) | 0)
+        const vie = r.range(0.15, 0.35)
+        if (a >= vie) continue
+        const b = Math.atan2(uy, ux) + Math.PI + r.range(-1.3, 1.3)
+        const sp = r.range(50, 150)
+        const [x, y, vx, vy] = flight(f.x1, f.y1, Math.cos(b) * sp, Math.sin(b) * sp, a, { g: 0, drag: 3 })
+        spark(p, x, y, vx, vy, 1 - a / vie, ETINCELLES_VIOLETTES)
       }
-      // (… ET PLUS DE JUICE — Keko, 23/11 : « un petit peu plus de juice à ses décharges » : une lueur tout du long, un
-      // second liseré plus sombre, des fourches plus longues, un éclair au départ, à l'impact une lueur et un anneau qui
-      // s'ouvre plus large)
-      for (let k = 0; k < points.length; k += 1) p.glow(points[k][0], points[k][1], 6, TESLA[2], 0.3 * (1 - u))
-      // (LA FOUDRE DU CIEL ÉCLAIRE — Keko, 01/12 : « un petit effet de lumière à l'éclair » : un halo large le long du trait,
-      // et une grande lueur sur la cible qui s'éteint)
-      if (f.ciel === true) {
-        for (let k = 0; k < points.length; k += 2) p.glow(points[k][0], points[k][1], 12, TESLA[3], 0.22 * (1 - u))
-        p.glow(f.x1, f.y1, 30 * (1 - 0.3 * u), TESLA[3], 0.45 * (1 - u))
-      }
-      for (const [dx, dy] of [[nx * 2, ny * 2], [-nx * 2, -ny * 2]]) for (let k = 1; k < points.length; k++) p.line(points[k - 1][0] + dx, points[k - 1][1] + dy, points[k][0] + dx, points[k][1] + dy, TESLA[1], 0.6 * (1 - u))
-      for (const [dx, dy] of [[nx, ny], [-nx, -ny]]) for (let k = 1; k < points.length; k++) p.line(points[k - 1][0] + dx, points[k - 1][1] + dy, points[k][0] + dx, points[k][1] + dy, TESLA[2], 0.9 * (1 - u))
-      for (let k = 1; k < points.length; k++) p.line(points[k - 1][0], points[k - 1][1], points[k][0], points[k][1], u < 0.5 ? N.WHITE : TESLA[4], 1 - u * 0.5)
-      for (const k of [Math.floor(n / 4), Math.floor(n / 2), Math.floor((3 * n) / 4)]) {
-        if (k < 1) continue
-        const [fx, fy] = points[k]
-        const bx = fx + nx * R2.range(-14, 14) + (f.x1 - f.x0) * 0.2
-        const by = fy + ny * R2.range(-14, 14) + (f.y1 - f.y0) * 0.2
-        const mx = (fx + bx) / 2 + nx * R2.range(-3, 3)
-        const my = (fy + by) / 2 + ny * R2.range(-3, 3)
-        p.line(fx, fy, mx, my, TESLA[3], 0.85 * (1 - u))
-        p.line(mx, my, bx, by, TESLA[3], 0.7 * (1 - u))
-      }
-      if (u < 0.4) p.glow(f.x0, f.y0, 10, N.WHITE, 0.6 * (1 - u / 0.4))
-      p.glow(f.x1, f.y1, 14 + 8 * u, TESLA[2], 0.6 * (1 - u))
-      p.glow(f.x1, f.y1, 7, N.WHITE, 0.8 * (1 - u))
-      if (u < 0.5) p.circle(f.x1, f.y1, 2.5 + 6 * (u / 0.5), N.WHITE, 0.85 * (1 - u / 0.5))
-      p.ring(f.x1, f.y1, 3 + 10 * u, 1, TESLA[3], 0.8 * (1 - u))
-      p.dot(f.x1, f.y1, N.WHITE)
     }
     for (const s of m.spheres) {
       const sp = CONF.armes[s.arme]?.sphere

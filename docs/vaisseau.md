@@ -11533,3 +11533,15 @@ plus lisible, plus prévisible, et l'équipage n'a pas un seul niveau. `auRang` 
 | capsules | 8 → 14 à récupérer, 12 → 21 semées, jusqu'à 560 → 740 (`objectifParRang`, `nombreParRang`, `distanceParRang`) |
 
 *Chiffres de moi, à rejuger en jeu.* Vérifié dans `jeu.verif.ts` (couveuse, or, capsules, nids).
+
+### Les arcs de la bobine et la Foudre, à la manière de pixelfx (01/12)
+
+- **Les arcs de la bobine Tesla** (Keko : « s'inspirer de l'effet Tesla Coil de pixelfx, je le trouve super joli ») : ses
+  arcs refrappés à chaque image (`zigzag` du dépôt, ses fourches), encrés par `stroke` — halo, corps, cœur, lumière —, son
+  vacillement image par image (`VACILLE_DE_LA_BOBINE`), une lueur à la racine, et les étincelles crachées à la pointe
+  (`flight`, `spark`). Dans notre violet : le cyan des étincelles du dépôt est au givre.
+- **La Foudre** (la carte d'élément électrique — Keko : « s'inspirer de Lightning Strike de pixelfx ») : un tronc épais
+  frappé trois fois, de moins en moins fort (`COUPS_DE_LA_FOUDRE`), son chenal décalé d'un rien à chaque coup (`bend`) ;
+  à l'impact, six fissures de Lichtenberg qui courent en un dixième de seconde et refroidissent du blanc au violet sombre,
+  une brûlure de suie qui s'éteint, la lumière de chaque coup, une gerbe d'étincelles (`dessinerUneFoudreDuCiel`, 0,8 s).
+- Pour les voir : `&spe=arme-tesla,element-electrocution&seule` (la bobine seule, avec la carte Foudre).
