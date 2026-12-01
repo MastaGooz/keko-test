@@ -12637,11 +12637,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // horloge, le cercle suffit ; enlève le motif de spirale, un motif plein »)
       const respire = 0.5 + 0.5 * Math.sin(t * 1.6)
       // (… ET SANS CERCLE — Keko, 01/12 : « le fond est suffisant finalement »)
-      p.disc(gx, gy, rg, GLACE[3], 0.09 * (0.85 + 0.15 * respire))
-      for (let k = 0; k < 3; k++) {
-        const a0 = t * (0.5 + 0.15 * k) + k * 2.1
-        p.arc(gx, gy, rg * (0.62 + 0.12 * k), 1, a0, a0 + 0.55, GLACE[6], 0.22)
-      }
+      // (… PLUS CLAIRE, SANS LES TRAITS DE VENT — Keko, 01/12 : « enlève les petits traits de pixels autour du vaisseau,
+      // garde juste les petits points qui renvoient au froid, éclaircis un tout petit peu la zone » : 0,09 → 0,13, un ton
+      // plus clair)
+      p.disc(gx, gy, rg, GLACE[4], 0.13 * (0.85 + 0.15 * respire))
       for (let k = 0; k < 14; k++) {
         const q = (t * 0.22 + k / 14) % 1
         const a = k * 2.4 + q * 2.6

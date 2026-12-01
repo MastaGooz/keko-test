@@ -11300,3 +11300,7 @@ congèle » (`ConfigVaisseau.auraCongele`) — dans l'aura, figé 1,5 s, libre u
   il la garde en suspens (un grand, étourdi, la perd toujours).
 - « l'état de givre doit aussi ralentir le remplissage des télégraphes, la charge, le rayon ou l'explosion du kamikaze » :
   la charge et le rayon l'étaient (`givreDesAttaques`) ; la larve en était exclue, elle ne l'est plus.
+
+**L'Aura glaciale, plus claire, sans traits de vent (01/12).** Keko : « enlève les petits traits de pixels censés
+représenter du vent ; garde juste les petits points qui renvoient au froid, et éclaircis un tout petit peu la zone » : le
+voile passe un ton plus clair et de 0,09 à 0,13 ; il ne reste que lui et les flocons.
