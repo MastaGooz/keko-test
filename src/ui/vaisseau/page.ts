@@ -14639,15 +14639,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ouvre = 1 - (1 - Math.min(1, u / 0.35)) ** 3
       // (le voile sur la zone)
       p.disc(ox, oy, x.r, C[2], (d: number) => (d <= ouvre ? 0.16 * k : 0))
-      // (les huit rais : de longs triangles, du cœur au bord)
-      for (let i = 0; i < 8; i++) {
-        const a = x.g + (i * Math.PI) / 4
-        const L = x.r * ouvre * (i % 2 === 0 ? 1 : 0.72)
-        const w = (i % 2 === 0 ? 3 : 2) * k
-        const ux = Math.cos(a)
-        const uy = Math.sin(a)
-        p.poly([[ox - uy * w, oy + ux * w], [ox + ux * L, oy + uy * L], [ox + uy * w, oy - ux * w]], u < 0.25 ? C[4] : C[3], 0.85 * k)
-        p.line(ox, oy, ox + ux * L * 0.8, oy + uy * L * 0.8, N.WHITE, 0.8 * k)
+      // (… PLUS D'ÉTOILE — Keko, 01/12 : « ça fait un peu trop une étoile » : les huit rais retirés ; UNE COQUE D'ÉNERGIE QUI SE
+      // BRISE — des éclats d'arc, chacun sa longueur et son rayon, qui s'ouvrent avec l'anneau et se défont ; et des lueurs
+      // d'énergie qui filent du cœur vers le bord, inégales)
+      for (let i = 0; i < 11; i++) {
+        const h1 = (Math.sin(x.g * 9.7 + i * 12.3) * 4375.85) % 1
+        const h2 = (Math.sin(x.g * 3.1 + i * 7.9) * 9173.13) % 1
+        const a0 = x.g + (i / 11) * Math.PI * 2 + Math.abs(h1) * 0.3
+        const L = (0.18 + 0.3 * Math.abs(h2)) * (1 - 0.5 * u)
+        const rr = x.r * ouvre * (0.82 + 0.16 * Math.abs(h1))
+        p.arc(ox, oy, rr, u < 0.3 ? 2 : 1, a0, a0 + L, u < 0.2 ? N.WHITE : C[4], Math.min(1, 1.2 * k))
+      }
+      for (let i = 0; i < 9; i++) {
+        const h = Math.abs((Math.sin(x.g * 5.3 + i * 4.1) * 7351.7) % 1)
+        const a = x.g * 2 + (i / 9) * Math.PI * 2 + h
+        const d = x.r * ouvre * (0.35 + 0.55 * h)
+        p.glow(ox + Math.cos(a) * d, oy + Math.sin(a) * d, 3, C[3], 0.7 * k)
+        p.dot(ox + Math.cos(a) * d, oy + Math.sin(a) * d, u < 0.5 ? N.WHITE : C[4], k)
       }
       // (l'anneau qui court au bord, et un second, plus fin, derrière lui)
       p.ring(ox, oy, x.r * ouvre, u < 0.3 ? 3 : 2, u < 0.2 ? N.WHITE : C[3], Math.min(1, 1.3 * k))

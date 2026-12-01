@@ -11333,3 +11333,7 @@ la queue du missile ; leur rayon d'explosion (`missiles.rayon`, 11) est une clé
 - « le violet, on l'a associé à la foudre ; ni le vert (l'acide), ni le bleu et le blanc (le gel), ni le rouge (les
   ennemis) : un laser jaune, la balise et ses cartes en jaune aux nuances orangées » : `LASER_JAUNE` remplace
   `LASER_VIOLET` partout où la balise prend `laserDeLaBalise()`.
+
+**La Surcharge, moins une étoile (01/12).** Keko : « pas mal, mais ça fait un peu trop une étoile » : les huit rais
+retirés ; à leur place, une coque d'énergie qui se brise — onze éclats d'arc, chacun sa longueur et son rayon, qui
+s'ouvrent avec l'anneau et se défont — et neuf lueurs d'énergie, inégales, entre le cœur et le bord.
