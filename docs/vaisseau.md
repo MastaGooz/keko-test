@@ -11512,3 +11512,4 @@ récolter assez ; des petits objets à ramasser dans toute la map » ; le thème
 - **La couveuse : son pointeur va à elle seule, jamais aux œufs** (Keko, 01/12).
 - **La capsule ramassée, sans colonne de lumière blanche** (Keko, 01/12) : l'onde d'or et les étincelles seulement.
   Ni pour celles qui restent à la fin de l'événement, ni pour les pépites d'or (Keko, 01/12).
+- **Une roche d'or ne lâche pas de cristaux** (Keko, 01/12) : seulement ses pépites d'or (vérifié).

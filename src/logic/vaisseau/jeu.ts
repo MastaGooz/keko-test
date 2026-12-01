@@ -3023,6 +3023,8 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   const rendues: Minerai[] = []
   for (const k of MINERAIS) for (let i = 0; i < e.cargaison[k]; i++) rendues.push(k)
   if (sansButin) return
+  // (UNE ROCHE D'OR ne lâche pas de cristaux — Keko, 01/12 : seulement ses pépites d'or, voir `invasion.progression.or`)
+  if (ro?.or === true) return
   const total = ro !== undefined ? butinDeLaRoche(c, ro.pvMax) : butinDe(c, e)
   // (AU VORTEX, LE BUTIN EN GEMMES — voir `invasion.gemmes` ; et l'aimant, rarement — voir `invasion.aimant`)
   const valeurs: number[] = []

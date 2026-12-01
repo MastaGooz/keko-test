@@ -6322,6 +6322,13 @@ for (const vortex of [true, false]) {
     wo.vaisseau = { ...wo.vaisseau, x: r0.x + 300, y: r0.y, vx: 0, vy: 0 }
     avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 })
     const semees = eo.sorte === 'or' ? eo.objets.length : 0
+    // (… ET PAS DE CRISTAUX — Keko, 01/12 : une roche d'or abattue pour de bon n'en lâche aucun)
+    const r1 = wo.ennemis.find((e) => e.asteroide?.or === true)!
+    const avantCristaux = wo.pepites.length
+    r1.pv = -1
+    avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 })
+    for (let i = 0; i < 3; i++) avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 })
+    const cristaux = wo.pepites.length - avantCristaux
     // (le vaisseau tout près mais pas dessus : elles ne viennent pas à lui)
     for (let i = 0; i < 60; i++) {
       wo.vaisseau = { ...wo.vaisseau, x: r0.x + 60, y: r0.y, vx: 0, vy: 0 }
@@ -6334,7 +6341,8 @@ for (const vortex of [true, false]) {
       wo.vaisseau = { ...wo.vaisseau, x: o.x, y: o.y, vx: 0, vy: 0 }
       for (const e of avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'objetRamasse') ramassees++
     }
-    verifier(`l'or : ${dOr} roches d'or (${O.roches}) ; une brisée sème ${semees} pépites (${O.parRoche}) ; le vaisseau à 60, aucune ne vient (${restees} au sol) ; passé dessus, ${ramassees} ramassées, compte ${eo.sorte === 'or' ? eo.ramasses : -1} / ${eo.sorte === 'or' ? eo.objectif : -1}`, dOr === O.roches && semees === O.parRoche && restees === O.parRoche && ramassees === O.parRoche && eo.sorte === 'or' && eo.ramasses === O.parRoche)
+    verifier(`une roche d'or abattue ne lâche aucun cristal (${cristaux})`, cristaux === 0)
+    verifier(`l'or : ${dOr} roches d'or (${O.roches}) ; une brisée sème ${semees} pépites (${O.parRoche}) ; deux roches brisées, le vaisseau à 60, aucune ne vient (${restees} au sol) ; passé dessus, ${ramassees} ramassées, compte ${eo.sorte === 'or' ? eo.ramasses : -1} / ${eo.sorte === 'or' ? eo.objectif : -1}`, dOr === O.roches && semees === O.parRoche && restees === 2 * O.parRoche && ramassees === 2 * O.parRoche && eo.sorte === 'or' && eo.ramasses === 2 * O.parRoche)
   }
   // LES CAPSULES (Keko, 01/12) : plus qu'il n'en faut ; ramassées une à une, assez, c'est gagné
   {
