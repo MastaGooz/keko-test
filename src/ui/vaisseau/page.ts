@@ -24558,7 +24558,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             }
           } else {
             jouer('capsule', { dx: ev.x - v.x, dy: ev.y - v.y })
-            eclairerUnEvenement(ev.x, ev.y, 10, true)
+            // (sans la colonne de lumière blanche — Keko, 01/12 : « enlève le trait blanc » : l'onde d'or et les étincelles)
+            eclairerUnEvenement(ev.x, ev.y, 10, false)
           }
           break
         case 'ennemiDetruit': {
