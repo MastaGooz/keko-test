@@ -1823,6 +1823,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * sur X ») : la balise, ce qu'il reste à nourrir ; le dispositif, sa vie ; les portails et les œufs, un compte. Le nom
    * en petite lettre pâle, comme celui d'un grand ; le chiffre en clair. Un grand en vue, sa barre a la place.
    */
+  // (… LE MÊME TEXTE QUE L'ANNONCE, JAMAIS À L'INFINITIF — Keko, 01/12 : « le panneau et le texte disent la même chose »)
   // (… L'OBJECTIF, PUIS SON AVANCÉE NOMMÉE — Keko, 01/12 : « indiquer l'objectif, ce qu'il faut faire, avec la progression ;
   // et à côté du pourcentage, ce que ça représente » : deux lignes — ce qu'il faut faire, en pâle ; ce que mesure le
   // chiffre, en pâle, et le chiffre en blanc. La balise de 0 à 100 % ; le dispositif de 100 % à 0, c'est perdu ; les
@@ -1834,12 +1835,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (t - evenementEntreA < ARRIVE_A) return
     const [but, nom, valeur] =
       en.sorte === 'zone'
-        ? ['TUER DES ENNEMIS DANS LA ZONE', 'PROGRESSION', `${Math.min(100, Math.floor((100 * en.tues) / en.objectif))}%`]
+        ? ['TUEZ DES ENNEMIS DANS LA ZONE', 'PROGRESSION', `${Math.min(100, Math.floor((100 * en.tues) / en.objectif))}%`]
         : en.sorte === 'defense'
-          ? ['PROTEGER LE SATELLITE', 'INTEGRITE', `${Math.max(0, Math.ceil((100 * en.pv) / en.pvMax))}%`]
+          ? ['PROTEGEZ LE SATELLITE', 'INTEGRITE', `${Math.max(0, Math.ceil((100 * en.pv) / en.pvMax))}%`]
           : en.sorte === 'portails'
-            ? ['FERMER LES PORTAILS', 'PORTAILS FERMES', `${en.portails.filter((po) => po.actif).length}/${en.portails.length}`]
-            : ['RAMENER LES OEUFS A LA COUVEUSE', 'OEUFS RAMENES', `${en.absorbes}/${en.objectif}`]
+            ? ['ACTIVEZ LES PORTAILS', 'PORTAILS ACTIVES', `${en.portails.filter((po) => po.actif).length}/${en.portails.length}`]
+            : ['AMENEZ LES OEUFS A LA COUVEUSE', 'OEUFS AMENES', `${en.absorbes}/${en.objectif}`]
     const pale = N.hex('#b89cd8')
     const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active ? 18 : 0)
     const wb = textWidth(but, 'mini')
@@ -23071,7 +23072,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (ev.sorte !== 'boss') evenementEntreA = t
           if (ev.sorte !== 'boss' && m.progression?.enCours != null)
             for (const l of lieuxDeLEvenement(m.progression.enCours)) effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: l.x - camera.x + W / 2, y: l.y - camera.y + centreY(), rayon: 14, seed: 4 }), x: l.x, y: l.y })
-          annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Nourrissez la balise' : ev.sorte === 'defense' ? 'Protéger le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Ramenez les œufs' : 'Abattez-le', false, true)
+          annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : 'Abattez-le', false, true)
           jouer('designe')
           break
         case 'evenementReussi':

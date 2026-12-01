@@ -11464,3 +11464,4 @@ plus tard (01/12).** Keko :
   0,18 s au plus ; `absorption` quand une âme entre dans la balise — un « fwoup » doux, à la place du son de l'âme qui
   partait —, un toutes les 0,07 s au plus.
 - L'annonce du dispositif dit aussi « Protéger le satellite » (Keko, 01/12 : un seul mot pour les deux).
+- **L'annonce et l'objectif disent la même chose, jamais à l'infinitif** (Keko, 01/12) : « Tuez des ennemis dans la zone », « Protégez le satellite », « Activez les portails », « Amenez les œufs à la couveuse » ; les avancées « PORTAILS ACTIVES » et « OEUFS AMENES » suivent.
