@@ -11341,7 +11341,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
         if (im === undefined) return
       }
-      if (im === undefined && sorte === 'serpent') {
+      // (… SAUF LA TÊTE — Keko, 01/12 : « les mandibules ne sont pas toujours dans le sens de sa tête ; il tourne la tête et
+      // elles restent en place » : sa coque empruntait une pose voisine pas encore peinte — parfois loin —, ses mâchoires,
+      // elles, sont tracées à son cap exact ; la tête se peint tout de suite à sa pose, les anneaux gardent l'emprunt)
+      if (im === undefined && sorte === 'serpent' && f !== TETE_DU_SERPENT) {
         const base = cle.slice(0, cle.lastIndexOf(':') + 1)
         for (let d = 1; d <= poses / 2 && im === undefined; d++) im = imagesDesCoques.get(base + ((q + d) % poses)) ?? imagesDesCoques.get(base + ((q - d + poses) % poses))
         if (im !== undefined && !coquesDemandees.has(cle)) coquesDemandees.set(cle, { cle, f, S, q, poses })
