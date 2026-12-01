@@ -11470,3 +11470,4 @@ plus tard (01/12).** Keko :
 - **Couché, la barre de la partie est en bas aussi** (Keko, 01/12 : « garder l'espace en haut pour les objectifs, les panneaux et la vie du boss ») : à gauche du bouton menu, comme en portrait ; l'objectif et la barre du boss remontent tout en haut, les flèches du bord s'écartent d'elle.
 - **Couchée, la barre garde sa largeur d'avant** (Keko, 01/12 : « qu'elle ne devienne pas plus large, juste qu'elle passe en bas ») : 150 au plus, centrée. Aucune bande n'est ajoutée sous la vue.
 - **Le panneau d'annonce est tout en haut, à la place du texte d'objectif** (Keko, 01/12), en paysage comme en portrait : `hautDesTextes()` donne le haut de l'objectif, de la barre d'un grand et du panneau.
+- **La barre de la partie centrée dans la bande noire du bas** (Keko, 01/12, téléphone couché) : dès que la bande a 8 pixels (22 avant — en dessous, elle se posait à 12 du bord) ; mesuré sur un téléphone émulé de 844 × 390, une bande de 15.

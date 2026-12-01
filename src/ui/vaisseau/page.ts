@@ -1763,7 +1763,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // garder l'espace en haut pour les objectifs, les panneaux et la vie du boss »)
     const enBas = true
     const xMenu = W - 6 - PLAQUE_DE_REGLETTE
-    const yb = enBas ? (bandeBas() >= 22 ? H - Math.round(bandeBas() / 2) : H - 12) - 1 : y
+    // (… CENTRÉE DANS LA BANDE NOIRE DU BAS dès qu'elle y tient — Keko, 01/12 : d'abord seulement au-delà de 22 pixels de
+    // bande ; en dessous, elle se posait à 12 du bord, pas au milieu de la bande ; huit suffisent à sa barre de quatre)
+    const yb = enBas ? (bandeBas() >= 8 ? H - Math.round(bandeBas() / 2) : H - 12) - 1 : y
     // (… COUCHÉE, À SA LARGEUR D'AVANT — Keko, 01/12 : « qu'elle ne devienne pas plus large, juste qu'elle passe en bas » :
     // centrée, comme quand elle était en haut ; debout, elle va du bord gauche au menu)
     const L = paysage ? Math.min(150, W - 40) : Math.max(40, xMenu - 22 - 10)
@@ -21099,7 +21101,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… EN PORTRAIT, LOIN DE LA LIGNE DE L'ÉVÉNEMENT EN HAUT, et de la barre de la partie en bas si elle est dans la vue —
     // Keko, 29/11 : les flèches passaient par-dessus)
     if (VORTEX && !paysage && CONF.invasion.progression.active) return { cote, haut: haut - 14, bas: bandeBas() >= 22 ? bas : bas - 10 }
-    if (VORTEX && CONF.invasion.progression.active) return { cote, haut, bas: bas - 10 }
+    if (VORTEX && CONF.invasion.progression.active) return { cote, haut, bas: bandeBas() >= 8 ? bas : bas - 10 }
     return { cote, haut, bas }
   }
   /**
@@ -21735,7 +21737,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (ZOOM_A_LA_MAIN) dessinerLeZoom(p, bx + BW - 30, by + bh + 5, false)
     // (LA RÉGLETTE FIXE DU ZOOM, debout : couchée en bas à droite de l'écran, au milieu du bandeau du bas, « + » à droite)
     else if (VORTEX && !ZOOM_PAR_PINCE) {
-      const axe = bandeBas() >= 22 ? H - Math.round(bandeBas() / 2) : H - 12
+      // (sur la même ligne que la barre de la partie — voir `dessinerLaProgression`)
+      const axe = bandeBas() >= 8 ? H - Math.round(bandeBas() / 2) : H - 12
       // (… UN PEU PLUS COURTE, LE BOUTON DU MENU À SA DROITE, tout en bas à droite — Keko, 17/11)
       const xMenu = W - 6 - PLAQUE_DE_REGLETTE
       const a0 = xMenu - 6 - PLAQUE_DE_REGLETTE - ECART_DE_REGLETTE
