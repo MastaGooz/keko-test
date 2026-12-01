@@ -11119,3 +11119,9 @@ zone d'effet de l'explosion : actuellement le moindre ennemi qui met un pied ded
 côté ne subissent pas de dégâts ». Elle se déclenchait au bord de sa zone ; elle se déclenche quand le bord d'un insecte
 est à la moitié de sa zone (`DETECTION_DE_LA_MINE`, 0,5 : 14 pour 28). Deux cercles d'ambre : la détection, marquée ;
 l'explosion, à peine.
+
+**La détection de la mine suit son explosion (01/12).** Keko : « la zone de détection doit toujours être un pourcentage de
+la zone d'explosion ». Elle l'était déjà — elle se lit à chaque image sur le rayon de la grenade elle-même,
+`zone.rayon × DETECTION_DE_LA_MINE`, et la vue de la mine téléguidée aussi (`× VUE_DE_LA_MINE`) — ; c'est maintenant
+vérifié : « Zone / portée » légendaire porte l'explosion des Mines de 28 à 35 (`talents.verif.ts`), et une mine de 56
+de zone saute pour l'insecte à 24 qui ne déclenche pas celle de 28 (`jeu.verif.ts`).

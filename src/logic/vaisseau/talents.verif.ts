@@ -168,6 +168,9 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   // modifient la durée des effets »)
   const gr = armeDeFaction('grenades')!.armes()[0]
   const gm = avecLesBonus({ ...C, armes: [{ ...gr, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'grenades' }, 'cadence', 'legendaire')), spe('grenades-mines'))).armes[0]
+  // (« ZONE / PORTÉE » SUR LES MINES grandit leur explosion, donc leur détection, qui en est la moitié — `DETECTION_DE_LA_MINE`)
+  const gz = avecLesBonus({ ...C, armes: [{ ...gr, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'grenades' }, 'portee', 'legendaire')), spe('grenades-mines'))).armes[0]
+  verifier(`« Zone / portée » légendaire sur les Mines : l'explosion ${gz.zone?.rayon} (28), la mine gardée (${gz.amorce !== undefined})`, gz.zone?.rayon === 35 && gz.amorce !== undefined)
   verifier(`« Cadence / durée » légendaire sur les Mines : la mine dure ${gm.amorce?.duree} s (4), la cadence ${gm.cadence} (1,5)`, gm.amorce?.duree === 5 && gm.cadence === 1.2)
   // (LA DURÉE, CE QUI A UNE VIE À SOI — Keko, 26/11 : la balise laser oui, la flaque de napalm non)
   const li = armeDeFaction('lien')!.armes()[0]
