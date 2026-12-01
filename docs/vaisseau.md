@@ -11042,3 +11042,13 @@ disque tous les trois quarts de demi-largeur de chemin, pour ne pas s'empiler qu
 reflets fixes par disque, tirés de l'instant de leur bout, qui scintillent lentement. L'explosion de l'obus
 (`explosion-obus.js`) passe de 80 étincelles par battement, lancées jusqu'à 420, à 28 jusqu'à 280, plus brèves ; ses
 braises de 30 à 15.
+
+**La traînée de la bobine devient un sol électrique (01/12).** Keko : « toutes les traînées posent une texture sur le
+sol, comme la traînée de poison de la Vouivre ou la glace du Frimas ; fouille dans pixelfx, sinon invente une texture
+qui dise : voici une zone électrique ». pixelfx n'a pas de sol électrique (ses effets de foudre sont des éclairs, des
+boules, des corps électrifiés) : texture inventée sur le modèle de la traînée de poison du Dévoreur. Un seul ruban
+peint en deux passes pleines — le liseré vif de toutes les plaques, qui bat, puis leur dedans, qui recouvre les bords
+intérieurs —, une plaque tous les tiers de demi-largeur de chemin. Le dedans : un sol indigo sombre parcouru de veines
+de courant tirées de la position dans le monde (continues d'une plaque à l'autre), qui courent vite, et de temps en
+temps une surtension, un front blanc qui traverse le ruban. Il s'efface en rétrécissant ; les mini-arcs crépitent
+par-dessus. Le voile et les reflets du matin sont remplacés.

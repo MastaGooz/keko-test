@@ -13826,29 +13826,42 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (si.parSegment === true && !glace) {
         const C = COULEURS_VOLT
         const demi = Math.max(6, si.largeur * 0.5)
-        // (… ET UNE TEXTURE AU SOL — Keko, 01/12 : « une petite texture en plus des mini-arcs, quelque chose de léger mais
-        // qui marque un peu plus la zone » : un voile violet à peine posé sur toute la largeur — un disque tous les
-        // trois quarts de demi-largeur de chemin, pour qu'ils ne s'empilent pas quand la boule va lentement —, et des
-        // reflets : des points clairs semés au hasard, fixes (tirés de l'instant de leur bout), qui scintillent
-        // lentement, comme la surface d'une eau électrifiée)
+        // (… UNE TEXTURE AU SOL, COMME LES AUTRES TRAÎNÉES — Keko, 01/12 : « toutes les traînées posent une texture sur le
+        // sol, comme le poison ou la glace ; créer une texture qui dise : voici une zone électrique » ; pixelfx n'a pas de
+        // sol électrique — ses effets de foudre sont des éclairs, des boules, des corps électrifiés — : inventée, sur le
+        // modèle de la traînée de poison (`dessinerLeGivre`). UN SEUL RUBAN, PEINT EN DEUX PASSES PLEINES — d'abord le
+        // liseré vif de toutes ses plaques, puis leur dedans, qui recouvre les bords intérieurs —, des plaques tous les
+        // tiers de demi-largeur de chemin ; le dedans est un sol chargé, indigo sombre, parcouru de VEINES DE COURANT tirées
+        // de la position dans le monde — continues d'une plaque à l'autre — qui courent vite, et que traverse de temps en
+        // temps une SURTENSION : un front blanc qui remonte le ruban. Il s'efface en rétrécissant ; les mini-arcs crépitent
+        // par-dessus.)
+        const plaques: { x: number; y: number; r: number }[] = []
         let chemin = demi
         for (const g of si.segments) {
-          const k = fondu((m.t - (g.t ?? si.nee)) / si.duree)
+          const age = m.t - (g.t ?? si.nee)
           const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0)
           chemin += L
-          if (k <= 0 || chemin < demi * 0.75) continue
+          if (age >= si.duree || chemin < demi * 0.33) continue
           chemin = 0
-          const nx = -(g.y1 - g.y0) / (L || 1)
-          const ny = (g.x1 - g.x0) / (L || 1)
-          const graine = Math.round((g.t ?? si.nee) * 600) + si.balle * 7
-          // (le bord du disque s'efface : à bord net, ils se lisaient en bulles empilées — VU en capture)
-          p.disc(g.x0, g.y0, demi * 1.1, C[3], (d) => 0.11 * k * (1 - d * d))
-          for (let q = 0; q < 5; q++) {
-            const off = (alea(graine, q, 21) * 2 - 1) * demi * 0.9
-            const le = (alea(graine, q, 22) - 0.5) * demi * 0.75
-            const sc = 0.5 + 0.5 * Math.sin(t * 3 + alea(graine, q, 23) * 6.28)
-            p.dot(g.x0 + ny * le + nx * off, g.y0 - nx * le + ny * off, sc > 0.8 ? C[6] : C[4], (0.15 + 0.4 * sc) * k)
-          }
+          plaques.push({ x: g.x0, y: g.y0, r: demi * Math.min(1, Math.max(0, (si.duree - age) / 0.6)) })
+        }
+        const bat = 0.5 + 0.5 * Math.sin(t * 9 + si.balle)
+        for (const q of plaques) if (q.r >= 1) p.circle(q.x, q.y, q.r, bat > 0.7 ? C[5] : C[4])
+        const front = (t * 140 + si.balle * 37) % 900
+        for (const q of plaques) {
+          const r = q.r - 1
+          if (r < 0.6) continue
+          p.circle(q.x, q.y, r, (d, ang) => {
+            const x = q.x + Math.cos(ang) * d * r
+            const y = q.y + Math.sin(ang) * d * r
+            // (deux ondes tordues l'une par l'autre ; un terme lent de plus casse la régularité — sans lui, des écailles en
+            // rangées, VU en capture)
+            const veine = Math.abs(Math.sin(x * 0.41 + Math.sin(y * 0.23 + t * 2.6) * 2.6 + Math.sin(x * 0.11 - y * 0.17) * 1.6) + Math.sin(y * 0.37 - x * 0.19 - t * 2.1 + Math.sin(x * 0.29 + y * 0.07) * 1.3))
+            const sur = Math.abs(((((x + y) * 0.7 + front) % 900) + 900) % 900 - 450) < 6
+            if (veine < 0.06) return sur ? N.WHITE : C[6]
+            if (veine < 0.16) return sur ? C[6] : C[4]
+            return veine < 0.42 ? C[1] : C[0]
+          })
         }
         for (const [n, g] of si.segments.entries()) {
           if (n % 3 !== 0) continue
