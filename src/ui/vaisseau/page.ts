@@ -6754,6 +6754,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerLesTourelles(p)
       dessinerLesBalises(p)
       dessinerLesEnnemis(p)
+      dessinerLesImpactsDuBouclier(p)
       dessinerLesTentacules(p)
       dessinerLesVrilles(p)
       dessinerLesOeufs(p)
@@ -18619,6 +18620,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Chaque segment était-il protégé à l'image d'avant (pour briser son bouclier quand il ne l'est plus) ? */
   const boucliersVus = new Map<number, boolean>()
   let bouclierSonneA = -10
+  /** LES MARQUES DES COUPS SUR LES BOUCLIERS (voir `ennemiTouche`) : un petit hexagone rouge qui s'ouvre à l'impact. */
+  let marquesDuBouclier: { id: number; x: number; y: number; t0: number; a: number }[] = []
+  function dessinerLesImpactsDuBouclier(p: Peintre): void {
+    marquesDuBouclier = marquesDuBouclier.filter((q) => t - q.t0 < 0.3)
+    const B = ROUGE_DU_BOUCLIER
+    for (const q of marquesDuBouclier) {
+      const u = (t - q.t0) / 0.3
+      const sx = q.x - camera.x + W / 2
+      const sy = q.y - camera.y + centreY()
+      const r = 2 + 7 * (1 - (1 - u) ** 2)
+      const pts = Array.from({ length: 7 }, (_, k): [number, number] => [sx + Math.cos(q.a + (k / 6) * Math.PI * 2) * r, sy + Math.sin(q.a + (k / 6) * Math.PI * 2) * r])
+      for (let k = 0; k < 6; k++) p.line(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], u < 0.3 ? B[4] : B[3], 1 - u)
+      if (u < 0.25) p.circle(sx, sy, 2, N.WHITE)
+      p.glow(sx, sy, 8, B[3], 0.5 * (1 - u))
+    }
+  }
   function bouclierAutour(p: Peintre, cx: number, cy: number, rb: number, id: number, dessiner: (q: Peintre) => void): void {
     const f = (p as unknown as { frame: { w: number; h: number; color: Uint32Array; light: Uint32Array } }).frame
     if (tamponDuBouclier === null || tamponDuBouclier.w !== f.w || tamponDuBouclier.h !== f.h) tamponDuBouclier = N.createFrame(f.w, f.h)
@@ -23376,11 +23393,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               bouclierSonneA = t
               jouer('bouclierDuBoss', { dx: ev.x - v.x, dy: ev.y - v.y })
             }
-            for (let i = 0; i < 4; i++) {
+            // (… DES PARTICULES ROUGES D'IMPACT, ET UNE PETITE MARQUE SUR LE BOUCLIER — Keko, 01/12 : « juste pour dire : salut, je
+            // suis un bouclier » : une gerbe rouge plus fournie, et à l'impact un petit hexagone qui s'ouvre et s'éteint —
+            // voir `dessinerLesImpactsDuBouclier` ; pas plus d'une marque tous les quinze centièmes par segment)
+            for (let i = 0; i < 9; i++) {
               const a = R.range(0, Math.PI * 2)
-              const vit = R.range(30, 80)
-              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.12, 0.25), R.next() < 0.5 ? ROUGE_DU_BOUCLIER[4] : ROUGE_DU_BOUCLIER[3], 1, 1.5)
+              const vit = R.range(35, 110)
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.35), [N.WHITE, ROUGE_DU_BOUCLIER[4], ROUGE_DU_BOUCLIER[3], ROUGE_DU_BOUCLIER[3]][i % 4], 1, 1.5)
             }
+            const derniere = marquesDuBouclier.filter((q) => q.id === ev.id).at(-1)
+            if (derniere === undefined || t - derniere.t0 > 0.15) marquesDuBouclier.push({ id: ev.id, x: ev.x, y: ev.y, t0: t, a: R.range(0, Math.PI / 3) })
             break
           }
           // un obus touche le rival : il blanchit, des étincelles cyan
@@ -25634,6 +25656,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesBalises(p)
     chacunDesAutres(() => dessinerLeSolDuSecond(p))
     dessinerLesEnnemis(p)
+    dessinerLesImpactsDuBouclier(p)
     dessinerLesPochesAmorcees(p)
     dessinerLesVisees(p)
     dessinerLesRayonsEnnemis(p)
