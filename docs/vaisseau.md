@@ -11283,3 +11283,20 @@ aux heures d'une horloge, le cercle suffit ; enlève le motif de spirale, un mot
 cercle, les traits de vent et les flocons. Et « pour tester, que l'aura congèle automatiquement les ennemis qu'elle
 touche ; je voudrais tester le visuel de la congélation » : un bouton du debug, onglet Éléments, « Essai : l'aura
 congèle » (`ConfigVaisseau.auraCongele`) — dans l'aura, figé 1,5 s, libre une demi-seconde, et ainsi de suite.
+
+**La congélation en glacier, 2 s, puis givré ; les télégraphes figés et ralentis (01/12).** Keko :
+- « enlève le cercle autour de l'aura, le fond est suffisant ».
+- la glace : « c'est dommage de dessiner une sphère parfaite ; une forme irrégulière, un genre de glacier, une figure
+  géométrique qui englobe bien son corps » : un polygone de sept sommets tirés de son identité (0,95 à 1,45 fois son rayon,
+  décentré d'un rien), le même voile bleu et le même liseré, deux arêtes de facette, un reflet blanc sur l'arête du haut.
+- « l'effet de congélation à 2 s au lieu de 1,5 ; quand il prend fin, la cible reste givrée 6 s » : `ELEMENTAIRES.gelure`
+  à 2 s ; `figer` en glace pose le givre jusqu'à 6 s après la fin de la glace.
+- « un kamikaze congelé dessine autour de lui une petite sphère rouge vif ; son télégraphe n'est pas rouge plein comme
+  ça » : deux causes — une larve congelée pouvait s'amorcer (son télégraphe restait alors figé à sa première image) ; et
+  tout près du centre, le front du télégraphe, épais d'un pixel et demi, couvrait tout le disque. Congelée, elle ne
+  s'amorce plus ; le front n'apparaît qu'une fois le disque large de quelques pixels.
+- « si un télégraphe est en cours et qu'on le gèle, tout est gelé, il reprend à la fin » : la larve et le cracheur / le
+  rayonneur figeaient déjà leur compte ; la recharge du tir aussi désormais ; LE CUIRASSIER perdait sa charge en cours —
+  il la garde en suspens (un grand, étourdi, la perd toujours).
+- « l'état de givre doit aussi ralentir le remplissage des télégraphes, la charge, le rayon ou l'explosion du kamikaze » :
+  la charge et le rayon l'étaient (`givreDesAttaques`) ; la larve en était exclue, elle ne l'est plus.

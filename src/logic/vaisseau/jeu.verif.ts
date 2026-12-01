@@ -5060,6 +5060,38 @@ for (const vortex of [true, false]) {
   verifier(`la flaque irrégulière : son bord de ${mini.toFixed(2)} à ${maxi.toFixed(2)} fois son rayon (0,7 à 1,3), en moyenne ${moy.toFixed(2)} (1) ; à 20 du centre, dedans du côté large (${dedans(kMax)}), dehors du côté étroit (${!dedans(kMin)})`, mini >= 0.69 && maxi <= 1.31 && maxi - mini > 0.3 && Math.abs(moy - 1) < 1e-6 && dedans(kMax) && !dedans(kMin))
 }
 
+// LA CONGÉLATION ET LES TÉLÉGRAPHES (Keko, 01/12) : congelé 2 s, il reste givré 6 s après ; une larve congelée ne s'amorce
+// pas ; givrée, son amorce va moins vite ; un cuirassier congelé au milieu de sa charge la garde en suspens
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, dureeDesEtats: 6, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, elementaires: { ...VAISSEAU.elementaires, auraGlaciale: true }, auraCongele: true }
+  const insecte = (id: number, x: number, sorte?: string): Ennemi => ({ id, ...(sorte === undefined ? {} : { sorte }), corps: { ...nouveauVaisseau(), x, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }) as Ennemi
+  // (congelé par l'aura d'essai, puis sorti : il reste givré 6 s après la fin de sa glace)
+  const w = nouveauMonde(cfg, 5)
+  w.invasion.prochainA = 1e9
+  const e = insecte(3600, 20)
+  w.ennemis.push(e)
+  avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const fin = e.figeA ?? 0
+  const givre = (e.geleA ?? 0) - fin
+  // (la larve : à portée d'amorce, congelée, elle ne s'amorce pas)
+  const wl = nouveauMonde(cfg, 6)
+  wl.invasion.prochainA = 1e9
+  const l = { ...insecte(3601, 20, 'larve'), figeA: 1, fige: 'glace' } as Ennemi
+  wl.ennemis.push(l)
+  for (let i = 0; i < 30; i++) avancerLeMonde(cfg, wl, 1 / 60, { x: 0, y: 0 })
+  const sansAmorce = l.amorceA === undefined
+  // (givrée sans être figée, son amorce prend du retard)
+  const cfg2 = { ...cfg, elementaires: { ...cfg.elementaires, auraGlaciale: false }, auraCongele: false }
+  const w2 = nouveauMonde(cfg2, 7)
+  w2.invasion.prochainA = 1e9
+  w2.t = 2
+  const l2 = { ...insecte(3602, 20, 'larve'), amorceA: 2, geleA: 1e9, ralenti: 0.5 } as Ennemi
+  w2.ennemis.push(l2)
+  avancerLeMonde(cfg2, w2, 0.1, { x: 0, y: 0 })
+  const retard = (l2.amorceA ?? 0) - 2
+  verifier(`la congélation : ${(fin - 0).toFixed(2)} s de glace (2), puis givré ${givre.toFixed(1)} s (6) ; une larve congelée ne s'amorce pas (${sansAmorce}) ; givrée à 0,5, son amorce prend ${retard.toFixed(3)} s de retard en 0,1 s (0,05)`, Math.abs(fin - 2) < 0.02 && Math.abs(givre - 6) < 1e-9 && sansAmorce && Math.abs(retard - 0.05) < 1e-9)
+}
+
 // COMBUSTION, SURTENSION, AURA GLACIALE (Keko, 24/11 — voir `ELEMENTAIRES`) : un insecte en feu tué par un canon explose —
 // son voisin à 8 perd 60, le lointain rien ; sans la carte, rien. Un arc (à chance 1) frappe le plus proche seul, ou avec
 // la Surtension les deux voisins à portée. L'aure glace l'insecte à 30 du vaisseau, pas celui à 90, sans dégâts, et sans

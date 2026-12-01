@@ -12636,8 +12636,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… UN VOILE PLEIN ET LE SEUL CERCLE — Keko, 01/12 : « enlève les petits segments qui ressemblent aux heures d'une
       // horloge, le cercle suffit ; enlève le motif de spirale, un motif plein »)
       const respire = 0.5 + 0.5 * Math.sin(t * 1.6)
+      // (… ET SANS CERCLE — Keko, 01/12 : « le fond est suffisant finalement »)
       p.disc(gx, gy, rg, GLACE[3], 0.09 * (0.85 + 0.15 * respire))
-      p.ring(gx, gy, rg, 1, GLACE[5], 0.28 + 0.1 * respire)
       for (let k = 0; k < 3; k++) {
         const a0 = t * (0.5 + 0.15 * k) + k * 2.1
         p.arc(gx, gy, rg * (0.62 + 0.12 * k), 1, a0, a0 + 0.55, GLACE[6], 0.22)
@@ -16692,6 +16692,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
       const front = u
       const trait = 1.5 / R
+      // (… PAS DE PETIT DISQUE PLEIN — Keko, 01/12 : « une petite sphère rouge vif autour du kamikaze congelé » : tout près du
+      // centre, le front, épais d'un pixel et demi, couvrait tout le disque ; il n'apparaît qu'une fois le disque assez large)
+      const vifDuFront = Math.max(0, Math.min(1, (front * R - 2) / 3))
       p.disc(
         e.x,
         e.y,
@@ -16699,7 +16702,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         (d) => (d > front - trait ? (alerte ? TOILE[6] : TOILE[4]) : TOILE[3]),
         (d) => {
           if (d > front) return 0
-          if (d > front - trait) return 0.8
+          if (d > front - trait) return 0.8 * vifDuFront + (0.15 + 0.07 * u) * (1 - vifDuFront)
           // (les ondes : un fil plus clair tous les sept pixels, qui file vers le bord)
           const onde = Math.max(0, Math.sin(d * R * 0.9 - m.t * 9)) ** 6
           return 0.15 + 0.07 * u + 0.16 * onde
@@ -19176,12 +19179,50 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             N.sparkle(p, ex, ey, 1.6, N.hex('#ffe46a'), N.hex('#ffb02a'), 0.95)
           }
         } else if ((e.figeA ?? -1) > m.t) {
-          const r = rayonDe(CONF, e) * 1.5 + 1
-          p.disc(sx, sy, r, BLEU_DU_GIVRE, () => 0.32)
-          p.ring(sx, sy, r, 1, N.hex('#dff4ff'), 0.75)
+          // (… UN BLOC DE GLACIER, PAS UNE SPHÈRE — Keko, 01/12 : « la texture et le contour sont bien, c'est la forme : une
+          // forme irrégulière, un genre de glacier ; une figure géométrique qui englobe bien son corps, peut-être pas à
+          // 100 %, mais qu'on comprenne qu'il y a un gros glaçon sur une grosse partie de son corps » : un polygone de sept
+          // sommets tirés de son identité, de 0,95 à 1,45 fois son rayon, décentré d'un rien ; le même voile bleu, le même
+          // liseré clair ; deux arêtes de facette du centre vers deux sommets, un reflet sur l'arête du haut, des éclats)
+          const r = rayonDe(CONF, e) * 1.25 + 1
+          const n = 7
+          const h = (k: number, q: number): number => {
+            const x = Math.sin(e.id * 12.9898 + k * 78.233 + q * 37.719) * 43758.5453
+            return x - Math.floor(x)
+          }
+          const tour = h(0, 9) * Math.PI * 2
+          const cx = sx + (h(0, 7) - 0.5) * r * 0.2
+          const cy = sy + (h(0, 8) - 0.5) * r * 0.2
+          const som: [number, number][] = []
+          const rs: number[] = []
+          for (let k = 0; k < n; k++) {
+            const a = tour + ((k + (h(k, 1) - 0.5) * 0.5) * Math.PI * 2) / n
+            const rr = r * (0.76 + 0.4 * h(k, 2))
+            rs.push(rr)
+            som.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr])
+          }
+          // (le voile : dans le disque de son plus grand rayon, translucide là où il est dans le polygone)
+          const dedans = (x: number, y: number): boolean => {
+            let ok = false
+            for (let i = 0, j = n - 1; i < n; j = i++) {
+              const [xi, yi] = som[i]
+              const [xj, yj] = som[j]
+              if (yi > y !== yj > y && x < xi + ((y - yi) / (yj - yi)) * (xj - xi)) ok = !ok
+            }
+            return ok
+          }
+          const rm = Math.max(...rs) + 1
+          p.disc(cx, cy, rm, BLEU_DU_GIVRE, (d: number, ang: number) => (dedans(cx + Math.cos(ang) * d * rm, cy + Math.sin(ang) * d * rm) ? 0.34 : 0))
+          const clair = N.hex('#dff4ff')
+          for (let i = 0, j = n - 1; i < n; j = i++) p.line(som[j][0], som[j][1], som[i][0], som[i][1], clair, 0.75)
+          // (deux arêtes de facette, et le reflet de l'arête la plus haute)
+          for (const k of [1, 4]) p.line(cx, cy, som[k][0], som[k][1], clair, 0.3)
+          let haut = 0
+          for (let k = 1; k < n; k++) if (som[k][1] + som[(k + 1) % n][1] < som[haut][1] + som[(haut + 1) % n][1]) haut = k
+          p.line(som[haut][0], som[haut][1], som[(haut + 1) % n][0], som[(haut + 1) % n][1], N.WHITE, 0.9)
           for (let k = 0; k < plus(3); k++) {
             const a = e.id * 1.3 + k * 2.1
-            if ((Math.floor(t * 6) + k + e.id) % 3 === 0) p.dot(sx + Math.cos(a) * r * 0.6, sy + Math.sin(a) * r * 0.6, N.WHITE, 0.9)
+            if ((Math.floor(t * 6) + k + e.id) % 3 === 0) p.dot(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, N.WHITE, 0.9)
           }
         }
         // IL BRÛLE (le lance-flammes) : il rougeoie, et des braises s'en échappent

@@ -3685,7 +3685,7 @@ export function faiblesseDe(c: ConfigVaisseau, m: Monde, e: Ennemi): number {
   if (!c.elementaires.affaiblissement || e.acide === undefined || e.acide.jusque <= m.t) return 1
   return 1 - reductionDAffaiblissement(ELEMENTAIRES.affaiblissement.reduction * (1 + c.renforts.corrosion))
 }
-export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 2, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 6, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.35, lineaire: 0.65 } }
+export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 2 }, incendie: { ecart: 2, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 6, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.35, lineaire: 0.65 } }
 /** UN INSECTE VULNÉRABLE (« Point faible ») : rongé, il prend plus de critiques, et plus forts. */
 const vulnerable = (c: ConfigVaisseau, m: Monde, e: Ennemi | undefined): boolean => e !== undefined && c.elementaires.vulnerabilite && e.acide !== undefined && e.acide.jusque > m.t
 /**
@@ -3970,11 +3970,18 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     else if (m.t < e.tirA) e.tirA += retard
     if (e.attaque !== undefined) e.attaque.depuis += retard
     else if (e.attaqueA !== undefined && m.t < e.attaqueA) e.attaqueA += retard
+    // (… ET LE TÉLÉGRAPHE DE LA LARVE — Keko, 01/12 : « le givre doit aussi ralentir le remplissage des télégraphes, la
+    // charge, le rayon ou l'explosion du kamikaze » ; d'abord la larve en était exclue)
+    if (e.amorceA !== undefined) e.amorceA += retard
   }
+  // (FIGÉ, TOUT EST FIGÉ — Keko, 01/12 : « si un télégraphe est en cours et qu'on le gèle, tout est gelé, et il reprend à la
+  // fin » : la recharge du tir aussi, pas seulement sa visée)
+  if (fige && e.viseA === undefined && m.t < e.tirA) e.tirA += dt
   // LA LARVE EXPLOSIVE (voir `invasion.larve`) : assez près, elle s'arrête et s'amorce ; son délai passé, elle explose
   if (e.sorte === 'larve') {
     const ex = I.larve.explosion
-    if (e.amorceA === undefined && enVol && !abattu && e.fait === 'aggro' && dj <= Math.max(ex.declenche, c.rayon + rayonDe(c, e) + 4)) {
+    // (… PAS FIGÉE — Keko, 01/12 : prise dans la glace, elle ne s'amorce pas ; elle s'amorcera en sortant)
+    if (e.amorceA === undefined && !fige && enVol && !abattu && e.fait === 'aggro' && dj <= Math.max(ex.declenche, c.rayon + rayonDe(c, e) + 4)) {
       e.amorceA = m.t
       ev.push({ type: 'larveAmorcee', id: e.id, x: b.x, y: b.y, rayon: ex.rayon, delai: ex.delai })
     }
@@ -4252,7 +4259,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
  * de la position du joueur »), PAS UN GRAND (le givre remplit sa jauge, `geler` le laisse à 1). Rend la part, 1 sans givre.
  */
 function givreDesAttaques(m: Monde, e: Ennemi): number {
-  if (e.sorte === 'larve' || e.grand === true || (e.geleA ?? -1) <= m.t) return 1
+  // (… LA LARVE AUSSI, son amorce — Keko, 01/12)
+  if (e.grand === true || (e.geleA ?? -1) <= m.t) return 1
   return Math.max(0, Math.min(1, e.ralenti ?? 1))
 }
 function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: Evenement[], vise: boolean, fige: boolean, v: Vaisseau, k?: number): boolean {
@@ -4260,7 +4268,13 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   // (le cuirassier : la charge seule, voir `invasion.cuirassier.attaques`)
   const A = e.sorte === 'cuirassier' ? I.cuirassier.attaques : I.colosse.attaques
   const b = e.corps
-  // (étourdi, figé : l'attaque en cours est perdue)
+  // (étourdi, figé : l'attaque en cours est perdue — UN GRAND ; LE CUIRASSIER PRIS DANS LA GLACE, LUI, LA GARDE EN SUSPENS —
+  // Keko, 01/12 : « tout est gelé, et il reprend à la fin de sa congélation »)
+  if (fige && e.grand !== true) {
+    if (e.attaque !== undefined) e.attaque.depuis += dt
+    else if (e.attaqueA !== undefined && m.t < e.attaqueA) e.attaqueA += dt
+    return false
+  }
   if (fige) {
     if (e.attaque !== undefined) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
     return false
@@ -6562,6 +6576,12 @@ function figer(c: ConfigVaisseau, m: Monde, e: Ennemi, duree: number, sorte: 'gl
   }
   e.figeA = Math.max(e.figeA ?? -1, m.t + duree)
   e.fige = sorte
+  // (LA CONGÉLATION FINIE, IL RESTE GIVRÉ — Keko, 01/12 : « quand la congélation prend fin, la cible reste givrée 6 s ; la
+  // fin de la congélation relance l'effet de givre » : son givre court jusqu'à la durée d'un état après la glace)
+  if (sorte === 'glace') {
+    e.geleA = Math.max(e.geleA ?? -1, e.figeA + dureeDEtat(c, 6))
+    e.ralenti = Math.min(e.ralenti ?? 1, ralentiDesArmes(c, 0.5))
+  }
   ev.push({ type: 'fige', id: e.id, x: e.corps.x, y: e.corps.y, sorte })
 }
 
