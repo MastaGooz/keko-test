@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
+import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -6213,7 +6213,7 @@ for (const vortex of [true, false]) {
   const avec = (sorte: SorteDEvenement): ConfigVaisseau => {
     const P = base.invasion.progression
     const k = P.ordre.indexOf(sorte)
-    return { ...base, invasion: { ...base.invasion, active: true, sansPortail: true, premiere: 1e9, continu: { ...base.invasion.continu, actif: false }, progression: { ...P, duree: 5, ordre: [...P.ordre.slice(k), ...P.ordre.slice(0, k)] } } } as ConfigVaisseau
+    return { ...base, invasion: { ...base.invasion, active: true, sansPortail: true, premiere: 1e9, continu: { ...base.invasion.continu, actif: false }, progression: { ...P, duree: 5, melange: false, ordre: [...P.ordre.slice(k), ...P.ordre.slice(0, k)] } } } as ConfigVaisseau
   }
   const lancer = (cfg: ConfigVaisseau, graine: number): Monde => {
     const w = nouveauMonde(cfg, graine)
@@ -6282,7 +6282,88 @@ for (const vortex of [true, false]) {
       avancerLeMonde(cp, wv, 1 / 60, { x: 0, y: 0 })
     }
     verifier(`un portail qu'on quitte se vide : chargé à ${mi.toFixed(2)} (0,50), un quart de vidange dehors le laisse à ${po.charge.toFixed(2)} (0,25)`, Math.abs(mi - 0.5) < 0.02 && Math.abs(po.charge - 0.25) < 0.02)
+  }  // LES NIDS DU VIDE (Keko, 01/12) : passifs — ils ne bougent ni ne mordent, même le vaisseau dessus ; tous abattus, c'est
+  // gagné
+  {
+    const cn = avec('nids')
+    const wn = lancer(cn, 45)
+    const en = wn.progression!.enCours!
+    const ids = en.sorte === 'nids' ? en.ids : []
+    const nids = wn.ennemis.filter((e) => ids.includes(e.id))
+    const avant = nids.map((e) => `${e.corps.x},${e.corps.y}`).join(';')
+    const coque0 = wn.coque
+    for (let i = 0; i < 60 * 2; i++) {
+      wn.vaisseau = { ...wn.vaisseau, x: nids[0].corps.x, y: nids[0].corps.y, vx: 0, vy: 0 }
+      avancerLeMonde(cn, wn, 1 / 60, { x: 0, y: 0 })
+    }
+    const immobiles = nids.map((e) => `${e.corps.x},${e.corps.y}`).join(';') === avant
+    const intacte = wn.coque === coque0
+    let gagne = false
+    for (const e of nids) e.pv = 0.001
+    for (let i = 0; i < 60 * 1; i++) {
+      for (const e of wn.ennemis) if (ids.includes(e.id)) e.pv = -1
+      wn.ennemis = wn.ennemis.filter((e) => !ids.includes(e.id))
+      for (const e of avancerLeMonde(cn, wn, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'evenementReussi' && e.sorte === 'nids') gagne = true
+    }
+    verifier(`les nids du Vide : ${ids.length} (${cn.invasion.progression.nids.nombre}), immobiles (${immobiles}), le vaisseau posé dessus sans dégâts (${intacte}) ; tous détruits, réussi (${gagne})`, ids.length === cn.invasion.progression.nids.nombre && immobiles && intacte && gagne)
   }
+  // L'OR (Keko, 01/12) : une roche d'or brisée sème ses pépites ; ramassées une à une en passant dessus, l'aimant ne les
+  // prend pas ; assez, c'est gagné
+  {
+    const co = avec('or')
+    const wo = lancer(co, 46)
+    const eo = wo.progression!.enCours!
+    const O = co.invasion.progression.or
+    const roches = eo.sorte === 'or' ? eo.roches.map((r) => r.id) : []
+    const dOr = wo.ennemis.filter((e) => roches.includes(e.id) && e.asteroide?.or === true).length
+    // (une roche brisée : elle n'est plus là, ses pépites tombent)
+    const r0 = eo.sorte === 'or' ? eo.roches[0] : { id: -1, x: 0, y: 0 }
+    wo.ennemis = wo.ennemis.filter((e) => e.id !== r0.id)
+    wo.vaisseau = { ...wo.vaisseau, x: r0.x + 300, y: r0.y, vx: 0, vy: 0 }
+    avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 })
+    const semees = eo.sorte === 'or' ? eo.objets.length : 0
+    // (le vaisseau tout près mais pas dessus : elles ne viennent pas à lui)
+    for (let i = 0; i < 60; i++) {
+      wo.vaisseau = { ...wo.vaisseau, x: r0.x + 60, y: r0.y, vx: 0, vy: 0 }
+      avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 })
+    }
+    const restees = eo.sorte === 'or' ? eo.objets.length : 0
+    // (puis il passe sur chacune)
+    let ramassees = 0
+    for (const o of eo.sorte === 'or' ? [...eo.objets] : []) {
+      wo.vaisseau = { ...wo.vaisseau, x: o.x, y: o.y, vx: 0, vy: 0 }
+      for (const e of avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'objetRamasse') ramassees++
+    }
+    verifier(`l'or : ${dOr} roches d'or (${O.roches}) ; une brisée sème ${semees} pépites (${O.parRoche}) ; le vaisseau à 60, aucune ne vient (${restees} au sol) ; passé dessus, ${ramassees} ramassées, compte ${eo.sorte === 'or' ? eo.ramasses : -1} / ${eo.sorte === 'or' ? eo.objectif : -1}`, dOr === O.roches && semees === O.parRoche && restees === O.parRoche && ramassees === O.parRoche && eo.sorte === 'or' && eo.ramasses === O.parRoche)
+  }
+  // LES CAPSULES (Keko, 01/12) : plus qu'il n'en faut ; ramassées une à une, assez, c'est gagné
+  {
+    const ck = avec('capsules')
+    const wk = lancer(ck, 47)
+    const ek = wk.progression!.enCours!
+    const K = ck.invasion.progression.capsules
+    const n = ek.sorte === 'capsules' ? ek.objets.length : 0
+    let gagne = false
+    for (const o of ek.sorte === 'capsules' ? [...ek.objets] : []) {
+      if (gagne) break
+      wk.vaisseau = { ...wk.vaisseau, x: o.x, y: o.y, vx: 0, vy: 0 }
+      for (const e of avancerLeMonde(ck, wk, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'evenementReussi' && e.sorte === 'capsules') gagne = true
+    }
+    verifier(`les capsules : ${n} semées (${K.nombre}) pour ${K.objectif} à récupérer ; ramassées une à une, réussi (${gagne})`, n === K.nombre && n > K.objectif && gagne)
+  }
+  // LE TIRAGE (Keko, 01/12) : quatre sortes parmi les sept, sans doublon, dans un ordre qui change d'une partie à l'autre ;
+  // la première imposée reste en tête
+  {
+    const P = VAISSEAU.invasion.progression
+    const cfgT = { ...VAISSEAU, invasion: { ...VAISSEAU.invasion, progression: { ...P, melange: true, premierImpose: false } } } as ConfigVaisseau
+    const tirages = Array.from({ length: 40 }, (_, g) => tirerLesEvenements(cfgT, nouveauMonde(cfgT, 100 + g)))
+    const sansDoublon = tirages.every((l) => l.length === P.etapes.length && new Set(l).size === l.length)
+    const vues = new Set(tirages.flat())
+    const ordres = new Set(tirages.map((l) => l.join(','))).size
+    const impose = tirerLesEvenements({ ...cfgT, invasion: { ...cfgT.invasion, progression: { ...cfgT.invasion.progression, premierImpose: true, ordre: ['or', ...P.ordre.filter((x) => x !== 'or')] } } } as ConfigVaisseau, nouveauMonde(cfgT, 7))
+    verifier(`le tirage des événements : ${P.etapes.length} par partie sans doublon (${sansDoublon}), les ${vues.size} sortes tombent (${P.ordre.length}), ${ordres} ordres différents en 40 parties ; imposé, « or » en tête : ${impose.join(', ')}`, sansDoublon && vues.size === P.ordre.length && ordres >= 25 && impose[0] === 'or' && impose.length === P.etapes.length)
+  }
+
   // LA COUVEUSE
   const cc = avec('couveuse')
   const wc = lancer(cc, 44)
@@ -7168,7 +7249,7 @@ for (const vortex of [true, false]) {
 // insectes abattus dans sa zone la réussissent ; à 40 s de barre — elle s'arrête pendant un événement —, LA DÉFENSE — sans arme, les assaillants détruisent le relais :
 // ratée ; à 100 s, LE BOSS — le Léviathan ; un événement réussi rend une carte spéciale due
 {
-  const P = { ...VAISSEAU.invasion.progression, duree: 100 }
+  const P = { ...VAISSEAU.invasion.progression, duree: 100, melange: false }
   const canon = { id: 'canon', cadence: 0.05, degats: 1e6, portee: 2000, vitesse: 1e5, vie: 1, dispersion: 0, guide: false, infaillible: true }
   const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: P }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
   const w = nouveauMonde(cfg, 81)

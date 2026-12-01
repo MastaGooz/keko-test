@@ -1115,17 +1115,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (`&evenement=balise|station|portails|couveuse` : la partie commence par cet événement, à 4 s — Keko, 30/11 ; les
       // suivants dans l'ordre, la barre en 20 s ; `&quetes=N` la règle encore)
       if (parametres.has('evenement')) {
-        const noms: Record<string, SorteDEvenement> = { balise: 'zone', zone: 'zone', station: 'defense', defense: 'defense', portails: 'portails', couveuse: 'couveuse' }
+        const noms: Record<string, SorteDEvenement> = { balise: 'zone', zone: 'zone', station: 'defense', defense: 'defense', portails: 'portails', couveuse: 'couveuse', nids: 'nids', or: 'or', capsules: 'capsules' }
         const premier = noms[parametres.get('evenement') ?? ''] ?? 'zone'
         const o = conf.invasion.progression.ordre
         const k = Math.max(0, o.indexOf(premier))
-        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...conf.invasion.progression, ordre: [...o.slice(k), ...o.slice(0, k)], duree: parametres.has('quetes') ? conf.invasion.progression.duree : 20 } } }
+        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...conf.invasion.progression, ordre: [...o.slice(k), ...o.slice(0, k)], premierImpose: true, duree: parametres.has('quetes') ? conf.invasion.progression.duree : 20 } } }
       }
       // (`&pres` : les événements naissent tout près du vaisseau, à l'écran, et ne durent que 12 s — pour regarder leur
       // arrivée et leur départ)
       if (parametres.has('pres')) {
         const pg = conf.invasion.progression
-        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, zone: { ...pg.zone, distance: 70, duree: 12 }, defense: { ...pg.defense, distance: 70, duree: 12 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110, temps: 12 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120, temps: 12 } } } }
+        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, zone: { ...pg.zone, distance: 70, duree: 12 }, defense: { ...pg.defense, distance: 70, duree: 12 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110, temps: 12 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120, temps: 12 }, nids: { ...pg.nids, distanceMin: 60, distanceMax: 110, temps: 12 }, or: { ...pg.or, distanceMin: 50, distanceMax: 120, temps: 12 }, capsules: { ...pg.capsules, distanceMin: 40, distanceMax: 140, temps: 12 } } } }
       }
       if (parametres.has('bestiaire')) conf = { ...conf, ennemi: { ...conf.ennemi, poussee: 0, vitesseMax: 0 }, invasion: { ...conf.invasion, colosse: { ...conf.invasion.colosse, premier: 1e9, attaques: { ...conf.invasion.colosse.attaques, premiere: 1e9 } }, cuirassier: { ...conf.invasion.cuirassier, attaques: { ...conf.invasion.cuirassier.attaques, premiere: 1e9 } }, spectre: { ...conf.invasion.spectre, attaques: { ...conf.invasion.spectre.attaques, premiere: 1e9 } } } }
       // (`&festin=P` : la nuée part nourrie à P de son maximum — pour voir son nuage grand sans mordre longtemps)
@@ -1794,7 +1794,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (révélé : il frappe — deux fois plus grand, puis à sa taille, en un quart de seconde ; un éclat)
       const depuis = enCours && pr.enCours !== null ? m.t - pr.enCours.debut : 9
       if (depuis < 0.25) p.glow(cx, cy, 12, OR_DES_OBJECTIFS[3], 0.7 * (1 - depuis / 0.25))
-      dessinerUneIcone(p, cx, cy, symboleDe(P.ordre[i % P.ordre.length]), { '#': c, o: OR_DES_OBJECTIFS[0] }, depuis < 0.12 ? 2 : 1)
+      const tirees = pr.tirage ?? P.ordre
+      dessinerUneIcone(p, cx, cy, symboleDe(tirees[i % tirees.length]), { '#': c, o: OR_DES_OBJECTIFS[0] }, depuis < 0.12 ? 2 : 1)
     })
     const [tx, ty] = [x0 + L + 6, yb + 1]
     dessinerUneIcone(p, tx, ty, TETE_DE_MORT, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
@@ -1810,7 +1811,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const plusProche = <T extends { x: number; y: number }>(l: T[]): T | undefined => l.reduce<T | undefined>((b, o) => (b === undefined || Math.hypot(o.x - v.x, o.y - v.y) < Math.hypot(b.x - v.x, b.y - v.y) ? o : b), undefined)
       // (… UN POINTEUR PAR PORTAIL — Keko, 01/12 : « plusieurs pointeurs qui pointent vers les portails, que le joueur voie
       // leurs positions » : chaque portail pas encore activé a le sien)
-      const buts = en.sorte === 'portails' ? en.portails.filter((po) => !po.actif) : [en.sorte === 'couveuse' ? (en.oeufs.some((o) => o.lie === moi && o.absorbe !== true) ? en : (plusProche(en.oeufs.filter((o) => o.lie === undefined && o.absorbe !== true)) ?? en)) : en]
+      // (… ET UN PAR NID, UN PAR ROCHE D'OR — Keko, 01/12 ; la pépite d'or et la capsule les plus proches)
+      const enVie = (ids: number[]): { x: number; y: number }[] => m.ennemis.filter((e) => ids.includes(e.id) && !e.parti).map((e) => e.corps)
+      const procheDe = <T extends { x: number; y: number }>(l: T[]): T[] => {
+        const o = plusProche(l)
+        return o === undefined ? [] : [o]
+      }
+      const buts: { x: number; y: number }[] =
+        en.sorte === 'portails'
+          ? en.portails.filter((po) => !po.actif)
+          : en.sorte === 'nids'
+            ? enVie(en.ids)
+            : en.sorte === 'or'
+              ? [...enVie(en.roches.map((r) => r.id)), ...procheDe(en.objets)]
+              : en.sorte === 'capsules'
+                ? procheDe(en.objets)
+                : [en.sorte === 'couveuse' ? (en.oeufs.some((o) => o.lie === moi && o.absorbe !== true) ? en : (plusProche(en.oeufs.filter((o) => o.lie === undefined && o.absorbe !== true)) ?? en)) : en]
       for (const but of buts) {
         const dx = but.x - camera.x
         const dy = but.y - camera.y
@@ -1859,7 +1875,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           ? ['PROTEGEZ LE SATELLITE', 'INTEGRITE', `${Math.max(0, Math.ceil((100 * en.pv) / en.pvMax))}%`]
           : en.sorte === 'portails'
             ? ['ACTIVEZ LES PORTAILS', 'PORTAILS ACTIVES', `${en.portails.filter((po) => po.actif).length}/${en.portails.length}`]
-            : ['AMENEZ LES OEUFS A LA COUVEUSE', 'OEUFS AMENES', `${en.absorbes}/${en.objectif}`]
+            : en.sorte === 'couveuse'
+              ? ['AMENEZ LES OEUFS A LA COUVEUSE', 'OEUFS AMENES', `${en.absorbes}/${en.objectif}`]
+              : en.sorte === 'nids'
+                ? ['DETRUISEZ LES NIDS', 'NIDS DETRUITS', `${en.detruits}/${en.ids.length}`]
+                : en.sorte === 'or'
+                  ? ["RECOLTEZ L'OR", 'OR RECOLTE', `${en.ramasses}/${en.objectif}`]
+                  : ['RECUPEREZ LES CAPSULES', 'CAPSULES', `${en.ramasses}/${en.objectif}`]
     const pale = N.hex('#b89cd8')
     const y0 = hautDesTextes()
     // (… ET LE TEMPS QUI RESTE, EN BLANC, À DROITE DE L'OBJECTIF — Keko, 01/12 : « on n'a pas d'indication sur le timer
@@ -10905,6 +10927,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     return r
   }
   function dessinerUnInsecte(p: Peintre, x: number, y: number, cap: number, phase: number, blanchi: boolean, aggro: boolean, deforme?: { axe: number; long: number; large: number; part: number }, sorte?: SorteDInsecte, ronge = false, gele = false): void {
+    // (UN NID DU VIDE : sa structure à lui — voir `dessinerUnNid`)
+    if (sorte === 'nid') return dessinerUnNid(p, x, y, phase, blanchi, ronge, gele)
     // (UN SEGMENT DU LÉVIATHAN : sa taille à lui, sa forme selon son rang — la tête, ou un anneau — voir `segmentDuDessin`)
     const taille = segmentDuDessin !== null ? segmentDuDessin.taille : sorte === undefined ? 1 : CONF.invasion[sorte].taille
     const marche = t * (aggro ? 22 : 13) + phase
@@ -17011,7 +17035,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (… UN PAR ÉVÉNEMENT — Keko, 30/11 : la porte des portails vectrans, l'œuf de la couveuse)
   const SYMBOLE_PORTAILS = ['.#####.', '##...##', '#..o..#', '#.ooo.#', '#..o..#', '#.....#', '#.....#']
   const SYMBOLE_COUVEUSE = ['..###..', '.#ooo#.', '#ooooo#', '#oo#oo#', '#ooooo#', '#ooooo#', '.#####.']
-  const symboleDe = (sorte: SorteDEvenement): string[] => (sorte === 'zone' ? SYMBOLE_PURGE : sorte === 'defense' ? SYMBOLE_DEFENSE : sorte === 'portails' ? SYMBOLE_PORTAILS : SYMBOLE_COUVEUSE)
+  // (les trois du 01/12 : le nid — un dôme hérissé ; l'or — une pépite ; la capsule — une cosse et son feu)
+  const SYMBOLE_NIDS = ['#..#..#', '.#.#.#.', '.#####.', '#ooooo#', '#oo#oo#', '#ooooo#', '.#####.']
+  const SYMBOLE_OR = ['..###..', '.#ooo#.', '#ooooo#', '#o#ooo#', '#ooooo#', '.#ooo#.', '..###..']
+  const SYMBOLE_CAPSULES = ['...#...', '..#o#..', '.#ooo#.', '.#o#o#.', '.#ooo#.', '.#ooo#.', '..###..']
+  const symboleDe = (sorte: SorteDEvenement): string[] => (sorte === 'zone' ? SYMBOLE_PURGE : sorte === 'defense' ? SYMBOLE_DEFENSE : sorte === 'portails' ? SYMBOLE_PORTAILS : sorte === 'nids' ? SYMBOLE_NIDS : sorte === 'or' ? SYMBOLE_OR : sorte === 'capsules' ? SYMBOLE_CAPSULES : SYMBOLE_COUVEUSE)
   const TETE_DE_MORT = ['.#####.', '#######', '#oo#oo#', '#oo#oo#', '###o###', '.#####.', '.#.#.#.']
   const PANNEAU_DES_AVERSES = parametres.has('panneau')
   const PANNEAU = ['....r....', '...rrr...', '...rwr...', '..rrwrr..', '..rrwrr..', '.rrrrrrr.', '.rrrwrrr.', 'rrrrrrrrr']
@@ -17174,6 +17202,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Où éclairer un événement : son cœur, et chacun de ses portails encore là. */
   function lieuxDeLEvenement(en: EvenementDeLaPartie): { x: number; y: number }[] {
     if (en.sorte === 'portails') return en.portails.filter((_, k) => !portailsTeleportes.has(k)).map((po) => ({ x: po.x, y: po.y }))
+    if (en.sorte === 'nids') return m.ennemis.filter((e) => en.ids.includes(e.id)).map((e) => ({ x: e.corps.x, y: e.corps.y }))
+    if (en.sorte === 'or') return en.roches.map((r) => ({ x: r.x, y: r.y }))
+    if (en.sorte === 'capsules') return en.objets.map((o) => ({ x: o.x, y: o.y }))
     return [{ x: en.x, y: en.y }]
   }
   /** L'événement à dessiner : celui en cours, sinon celui qui s'en va (et s'il s'en va). */
@@ -17234,6 +17265,25 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         else dessiner(p)
       })
       if (sortant && restants === 0) evenementSortant = null
+    } else if (en.sorte === 'nids') {
+      // (LES NIDS : eux sont des insectes, dessinés avec les ennemis — voir `dessinerUnNid` ; ici, le cercle en tirets de
+      // chacun, comme tous les objectifs)
+      if (et !== 'cache')
+        for (const e of m.ennemis) {
+          if (!en.ids.includes(e.id)) continue
+          const [sx, sy] = ecran(e.corps.x, e.corps.y)
+          estomper(p, voile, () => contourDEvenement(p, sx, sy, rayonDe(CONF, e) + 9))
+        }
+    } else if (en.sorte === 'or' || en.sorte === 'capsules') {
+      // (L'OR ET LES CAPSULES AU SOL — voir `dessinerUnePepiteDOr`, `dessinerUneCapsule`)
+      if (et !== 'cache')
+        for (const o of en.objets) {
+          const [ox, oy] = ecran(o.x, o.y)
+          if (ox < -20 || ox > W + 20 || oy < -20 || oy > H + 20) continue
+          const dessiner = (q: Peintre): void => (en.sorte === 'or' ? dessinerUnePepiteDOr(q, ox, oy, o.id) : dessinerUneCapsule(q, ox, oy, o.id))
+          if (et.blanc > 0) transformer(p, ox, oy, 12, (dx, dy, s_) => ((s_.x = dx), (s_.y = dy), (s_.blanc = et.blanc), true), dessiner)
+          else dessiner(p)
+        }
     } else {
       const [sx, sy] = ecran(en.x, en.y)
       peindreEnTransition(p, sx, sy, 56, et, (q) => dessinerLaCouveuse(q, sx, sy, en.absorbes / en.objectif))
@@ -17256,6 +17306,148 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
     p.place(0, 0)
+  }
+  /**
+   * UNE PÉPITE D'OR (Keko, 01/12 : « un aspect différent des pépites de cristaux, pour éviter que le joueur se dise que c'est
+   * la même chose ; un petit peu plus grosses ») : pas une gemme taillée — UNE PÉPITE DE MÉTAL, ronde et bosselée, de neuf
+   * pixels, cernée d'encre, éclairée par la lumière du vol, un reflet blanc ; elle tourne un peu sur elle-même et lance un
+   * éclat de lumière de temps en temps ; une lueur d'or dessous. Les cristaux restent verts, taillés, plus petits.
+   */
+  const OR_DES_PEPITES = ['#2a1a04', '#7a4e08', '#c48a14', '#f0c040', '#ffe890', '#fffbe0'].map((c) => N.hex(c))
+  function dessinerUnePepiteDOr(p: Peintre, x: number, y: number, graine: number): void {
+    const G = OR_DES_PEPITES
+    const r0 = 4.6
+    const tour = m.t * 0.8 + graine
+    const bord = (a: number): number => r0 * (1 + 0.16 * Math.sin(a * 3 + graine) + 0.1 * Math.sin(a * 5 - graine * 1.7))
+    p.glow(x, y, 10, G[3], 0.35 + 0.1 * Math.sin(m.t * 3 + graine))
+    const pts = Array.from({ length: 16 }, (_, k) => {
+      const a = (k / 16) * Math.PI * 2 + tour * 0.3
+      return [x + Math.cos(a) * bord(a), y + Math.sin(a) * bord(a) * 0.85]
+    })
+    p.poly(pts.map(([px_, py_]) => [x + (px_ - x) * 1.25, y + (py_ - y) * 1.25]), G[0])
+    p.poly(pts, (px_, py_) => {
+      const dx = px_ - x
+      const dy = py_ - y
+      const l = -(dx * 0.6 + dy * 0.8) / r0
+      const bosse = Math.sin(dx * 1.7 + graine) * Math.sin(dy * 1.9 - graine) > 0.55
+      if (bosse) return l > 0 ? G[3] : G[2]
+      return l > 0.45 ? G[4] : l > 0 ? G[3] : l > -0.45 ? G[2] : G[1]
+    })
+    p.px(Math.round(x - 1.5), Math.round(y - 2), G[5])
+    p.px(Math.round(x - 0.5), Math.round(y - 2), G[4])
+    // (l'éclat : une étoile à quatre branches, une fois toutes les deux secondes environ, chacune à son heure)
+    const u = ((m.t * 0.55 + graine * 0.37) % 1 + 1) % 1
+    if (u < 0.12) N.sparkle(p, x + 1, y - 2, 4 * Math.sin((u / 0.12) * Math.PI), N.WHITE, 1, 0.8)
+  }
+  /**
+   * UNE CAPSULE DE SAUVETAGE (Keko, 01/12 — l'événement neutre) : une cosse blanche ovale, couchée selon sa graine, sa
+   * moitié avant vitrée de cyan, une bande grise, un liseré d'encre ; son FEU DE DÉTRESSE au bout, qui bat en or ; elle
+   * dérive en tournant lentement ; un petit halo de sa balise qui s'ouvre de temps en temps.
+   */
+  function dessinerUneCapsule(p: Peintre, x: number, y: number, graine: number): void {
+    const a = graine * 1.3 + m.t * 0.25
+    const ux = Math.cos(a)
+    const uy = Math.sin(a)
+    const L = 6
+    const l = 3.4
+    const coque = [N.hex('#2a2e3a'), N.hex('#7a8296'), N.hex('#c4cad8'), N.hex('#f2f4f8')]
+    const verre = [N.hex('#0e3a4a'), N.hex('#3cc8e8'), N.hex('#c8f4ff')]
+    for (let dy = -9; dy <= 9; dy++)
+      for (let dx = -9; dx <= 9; dx++) {
+        const u = (dx * ux + dy * uy) / L
+        const w = (-dx * uy + dy * ux) / l
+        const d = u * u + w * w
+        if (d > 1.25) continue
+        const lum = -(dx * 0.55 + dy * 0.72) / L
+        let c: number
+        if (d > 0.95) c = coque[0]
+        else if (u > 0.25) c = w < -0.1 && u > 0.45 ? verre[2] : lum > 0 ? verre[1] : verre[0]
+        else if (Math.abs(u + 0.15) < 0.09) c = coque[1]
+        else c = lum > 0.35 ? coque[3] : lum > -0.2 ? coque[2] : coque[1]
+        p.px(Math.round(x + dx), Math.round(y + dy), c)
+      }
+    // (le feu de détresse, au bout arrière : il bat en or)
+    const bat = Math.floor(m.t * 3 + graine) % 2 === 0
+    const fx = x - ux * (L + 0.5)
+    const fy = y - uy * (L + 0.5)
+    p.px(Math.round(fx), Math.round(fy), bat ? OR_DES_OBJECTIFS[4] : OR_DES_OBJECTIFS[2])
+    if (bat) p.glow(fx, fy, 5, OR_DES_OBJECTIFS[3], 0.6)
+    // (sa balise : un anneau d'or qui s'ouvre toutes les deux secondes)
+    const k = ((m.t * 0.5 + graine * 0.13) % 1 + 1) % 1
+    if (k < 0.4) p.ring(x, y, 4 + 14 * (k / 0.4), 1, OR_DES_OBJECTIFS[3], 0.6 * (1 - k / 0.4))
+  }
+  /**
+   * UN NID DU VIDE (Keko, 01/12 : « des structures ennemies qui n'attaquent pas, passives, qu'il faut détruire ; qui ont un
+   * peu le style des ennemis ») : de la même espèce que les raies — une EXCROISSANCE de leur manteau indigo, ancrée par
+   * six racines qui ondulent, hérissée d'épines d'os en couronne ; au milieu, UNE POCHE DE BILE ROUGE qui bat sous une
+   * membrane fendue, comme le cœur des raies ; deux yeux rouges qui s'allument tour à tour. Elle respire lentement.
+   * Touchée, elle blanchit un instant (comme un insecte).
+   */
+  function dessinerUnNid(p: Peintre, x: number, y: number, phase: number, blanchi: boolean, ronge: boolean, gele: boolean): void {
+    const M = MANTEAU_DES_RAIES
+    const O = OS_DES_RAIES
+    // (À SA VRAIE TAILLE : le corps dans son rayon de coups, les épines un peu au-delà — `rayonDe`)
+    const R0 = CONF.ennemi.rayon * CONF.invasion.nid.taille * 0.82
+    const souffle = 1 + 0.06 * Math.sin(t * 1.6 + phase)
+    const bat = 0.5 + 0.5 * Math.sin(t * 3.2 + phase)
+    const teinte = (c: number): number => (blanchi ? N.WHITE : gele ? meler(c, BLEU_DU_GIVRE, 0.45) : ronge ? meler(c, N.hex('#7cc81c'), 0.3) : c)
+    // (les racines, sous lui : six, qui ondulent, plus épaisses à leur base)
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + phase
+      let px_ = x + Math.cos(a) * R0 * 0.7
+      let py_ = y + Math.sin(a) * R0 * 0.7
+      for (let q = 1; q <= 6; q++) {
+        const aa = a + Math.sin(t * 1.3 + k + q * 0.7) * 0.25
+        const nx = px_ + Math.cos(aa) * 2.6
+        const ny = py_ + Math.sin(aa) * 2.6
+        p.line(px_, py_, nx, ny, teinte(q < 3 ? M[3] : M[2]))
+        if (q < 3) p.line(px_ + 1, py_, nx + 1, ny, teinte(M[1]))
+        ;(px_ = nx), (py_ = ny)
+      }
+    }
+    // (le corps : un dôme bosselé de manteau, ombré, sa crête claire du côté de la lampe)
+    const bord = (a: number): number => R0 * souffle * (1 + 0.1 * Math.sin(a * 4 + phase) + 0.07 * Math.sin(a * 7 - phase))
+    const pts = Array.from({ length: 28 }, (_, k) => {
+      const a = (k / 28) * Math.PI * 2
+      return [x + Math.cos(a) * bord(a), y + Math.sin(a) * bord(a)]
+    })
+    p.poly(pts.map(([px_, py_]) => [x + (px_ - x) * 1.1, y + (py_ - y) * 1.1]), teinte(M[0]))
+    p.poly(pts, (px_, py_) => {
+      const dx = px_ - x
+      const dy = py_ - y
+      const d = Math.hypot(dx, dy) / R0
+      const l = (dx * LUMIERE.x + dy * LUMIERE.y) / (Math.hypot(dx, dy) || 1)
+      const sillon = Math.abs(Math.sin(Math.atan2(dy, dx) * 5 + phase)) < 0.12 && d > 0.35
+      if (sillon) return teinte(M[2])
+      if (d > 0.85) return teinte(l > 0.3 ? M[5] : M[3])
+      return teinte(d < 0.45 ? M[3] : l > 0.2 ? M[6] : l > -0.3 ? M[4] : M[3])
+    })
+    // (la couronne d'épines d'os, tournées vers le dehors)
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + 0.3 + phase
+      const r1 = bord(a) * 0.78
+      const L = k % 2 === 0 ? 6 : 4
+      const bx = x + Math.cos(a) * r1
+      const by = y + Math.sin(a) * r1
+      const ex = bx + Math.cos(a + 0.25) * L
+      const ey = by + Math.sin(a + 0.25) * L
+      p.line(bx, by, ex, ey, teinte(O[2]))
+      p.line(bx + 1, by, ex, ey, teinte(O[1]))
+      p.px(Math.round(ex), Math.round(ey), teinte(O[3]))
+    }
+    // (la poche de bile rouge, sous sa membrane fendue, qui bat)
+    const rp = R0 * (0.32 + 0.06 * bat)
+    p.circle(x, y, rp + 1.4, teinte(M[0]))
+    p.circle(x, y, rp, teinte(N.hex('#5a0a18')))
+    p.circle(x, y, rp * 0.65, teinte(N.hex('#c41e34')))
+    p.circle(x - rp * 0.2, y - rp * 0.25, rp * 0.3, teinte(N.hex('#ff6a5a')))
+    p.line(x - rp, y, x + rp, y, teinte(M[1]))
+    if (!blanchi) p.glow(x, y, rp * 3, N.hex('#ff3a4a'), 0.25 + 0.25 * bat)
+    // (deux yeux rouges, tour à tour)
+    for (const [k, s_] of [[0, -1], [1, 1]] as [number, number][]) {
+      const allume = Math.floor(t * 0.8 + phase + k * 0.5) % 2 === 0
+      p.px(Math.round(x + s_ * R0 * 0.55), Math.round(y - R0 * 0.45), allume && !blanchi ? N.hex('#ff4a5a') : teinte(M[1]))
+    }
   }
   /** LES ÂMES DE LA BALISE, en turquoise (Keko, 30/11 : le violet se perdait dans le fond). */
   const AMES_TURQUOISE = ['#04161a', '#0b3038', '#145a64', '#1f8f96', '#3cc8c4', '#7ff0e0', '#c8fff4', '#ffffff'].map((c) => N.hex(c))
@@ -17827,7 +18019,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (en.sorte === 'boss') return 'fini'
     if (sortant && evenementSortant !== null) {
       if (en.sorte === 'portails') return { arrive: false, e: 0, blanc: 0, voile: 1, sorte: en.sorte }
-      const e = (t - evenementSortant.t0) / SORTIES[en.sorte]
+      // (LES NIDS, L'OR, LES CAPSULES : ce qui reste au sol se téléporte d'un éclat ; les nids et les roches qui restent
+      // quittent le monde avec l'événement)
+      if (en.sorte === 'nids' || en.sorte === 'or' || en.sorte === 'capsules') {
+        if (en.sorte !== 'nids') for (const o of en.objets) eclairerUnEvenement(o.x, o.y, 8, true)
+        evenementSortant = null
+        return 'fini'
+      }
+      const e = (t - evenementSortant.t0) / SORTIES[en.sorte as 'zone' | 'defense' | 'couveuse']
       if (e >= 1) {
         // (parti : son effet de fin, là où il était)
         const x = en.x - camera.x + W / 2
@@ -19805,13 +20004,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (UNE ROCHE QUI DÉRIVE — voir `derive` : la roche du Nova Drifter, de fer veiné, qui tourne ; touchée, elle tremble
         // un instant ; entamée, sa jauge dessous)
         const ro = e.asteroide
+        // (LES NIDS ET LES ROCHES D'OR D'UN ÉVÉNEMENT n'apparaissent qu'à leur matérialisation — voir `etatDeLEvenement`)
+        if ((e.sorte === 'nid' || ro?.or === true) && t - evenementEntreA < ARRIVE_A) continue
         if (ro !== undefined) {
           const tremble = blanchi ? 1 : 0
           // (… UNE ROCHE NATURELLE, SES PÉPITES PRISES DANS LA PIERRE — Keko, 21/11 : voir `dessinerRocheDuVortex` ;
           // REDESSINÉE À CHAQUE IMAGE, QUI TOURNE EN CONTINU — Keko : « la rotation des astéroïdes est saccadée ; il
           // faudrait une rotation beaucoup plus fluide ; il n'y a pas beaucoup d'astéroïdes dans la zone de jeu » : une
           // image par pose, quarante-huit poses par tour, tournait par crans de 7,5°)
-          dessinerRocheDuVortex(p, { id: e.id, x: 0, y: 0, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0, vitesseAngulaire: ro.vitesseAngulaire, minerai: 'fer', richesse: 0.2 }, t, Math.round(sx + tremble * (alea(e.id, Math.floor(t * 30), 3) - 0.5) * 2), Math.round(sy), gemmesDuButin(CONF, butinDeLaRoche(CONF, ro.pvMax)), XP)
+          dessinerRocheDuVortex(p, { id: e.id, x: 0, y: 0, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0, vitesseAngulaire: ro.vitesseAngulaire, minerai: 'fer', richesse: 0.2 }, t, Math.round(sx + tremble * (alea(e.id, Math.floor(t * 30), 3) - 0.5) * 2), Math.round(sy), gemmesDuButin(CONF, butinDeLaRoche(CONF, ro.pvMax)), ro.or === true ? TEINTES_MINERAI.or : XP)
+          // (UNE ROCHE D'OR : ses filons d'or luisent — Keko, 01/12)
+          if (ro.or === true) p.glow(sx, sy, ro.rayon * 1.3, TEINTES_MINERAI.or[2], 0.18 + 0.06 * Math.sin(t * 2 + e.id))
           // (SA BARRE EN GRIS CLAIR, PAS EN ROUGE, ET AUCUNE BARRE NE CLIGNOTE — Keko, 21/11 : « ne fais pas clignoter en
           // blanc les barres de vie ; la barre des astéroïdes en gris clair pour bien les distinguer des ennemis »)
           if (e.pv < ro.pvMax) dessinerUneJauge(p, sx, sy + ro.rayon + 4, Math.round(ro.rayon * 1.6), e.pv / ro.pvMax, GRIS_DE_ROCHE[0], GRIS_DE_ROCHE[1], false)
@@ -19832,6 +20035,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         idDuDessin = e.id
         echelleDuDessin = kn < 1 ? cranDeNaissance(kn) : 1
         dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
+        // (UN NID : sa vie dessous, comme une roche — en cramoisi, c'est un ennemi)
+        if (e.sorte === 'nid') {
+          const pvMax = CONF.ennemi.pv * CONF.invasion.nid.vie
+          if (e.pv < pvMax) dessinerUneJauge(p, sx, sy + rayonDe(CONF, e) + 5, Math.round(rayonDe(CONF, e) * 1.6), e.pv / pvMax, ROUGE[5], ROUGE[3], false)
+        }
         echelleDuDessin = 1
         segmentDuDessin = null
         // (SES ÉTATS À SA TAILLE — Keko, 23/11 : « quand un ennemi est enflammé, gelé ou sous l'effet de la corrosion, que
@@ -23126,7 +23334,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (ev.sorte !== 'boss') evenementEntreA = t
           if (ev.sorte !== 'boss' && m.progression?.enCours != null)
             for (const l of lieuxDeLEvenement(m.progression.enCours)) effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: l.x - camera.x + W / 2, y: l.y - camera.y + centreY(), rayon: 14, seed: 4 }), x: l.x, y: l.y })
-          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : 'Abattez-le', false, true)
+          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : ev.sorte === 'nids' ? 'Détruisez les nids' : ev.sorte === 'or' ? 'Récoltez l’or' : ev.sorte === 'capsules' ? 'Récupérez les capsules' : 'Abattez-le', false, true)
           jouer('designe')
           break
         case 'evenementReussi':
@@ -24354,7 +24562,31 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             etincelles.ajouter('braise', ev.x0 + (ev.x1 - ev.x0) * u, ev.y0 + (ev.y1 - ev.y0) * u, R.range(-8, 8), R.range(-14, -4), R.range(0.3, 0.6), 0, 1, 1.5)
           }
           break
+        case 'objetRamasse':
+          // (UNE PÉPITE D'OR, UNE CAPSULE RAMASSÉE — Keko, 01/12 : un éclat, son son ; la capsule se téléporte)
+          if (ev.sorte === 'or') {
+            jouer('pepiteDOr', { dx: ev.x - v.x, dy: ev.y - v.y })
+            for (let k = 0; k < 8; k++) {
+              const a = (k / 8) * Math.PI * 2
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * 35, Math.sin(a) * 35, R.range(0.2, 0.4), [N.WHITE, OR_DES_PEPITES[4], OR_DES_PEPITES[3]][k % 3], 1, 1)
+            }
+          } else {
+            jouer('capsule', { dx: ev.x - v.x, dy: ev.y - v.y })
+            eclairerUnEvenement(ev.x, ev.y, 10, true)
+          }
+          break
         case 'ennemiDetruit': {
+          // (UN NID DU VIDE ÉCLATE EN ROUGE — Keko, 01/12 : « une petite explosion comme celle des segments du boss » : le
+          // plasma rouge du Léviathan, des lambeaux de manteau indigo, une secousse)
+          if (VORTEX && ev.sorte === 'nid') {
+            exploserUnSegment(ev.x, ev.y, ev.rayon ?? 16, 1, 0)
+            for (let k = 0; k < 16; k++) {
+              const a = R.range(0, Math.PI * 2)
+              const vit = R.range(30, 80)
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.3, 0.6), [MANTEAU_DES_RAIES[5], MANTEAU_DES_RAIES[4], OS_DES_RAIES[2], N.hex('#ff4a5a')][k % 4], 1, 1.5)
+            }
+            secousse = Math.max(secousse, 0.5)
+          }
           // MORT GELÉ : il vole en ÉCLATS DE GLACE — des morceaux de glace qui tournent, des étincelles froides, un
           // flocon qui éclate, le bruit du verre qui se brise
           if (VORTEX && ev.gele === true) {

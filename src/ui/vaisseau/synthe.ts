@@ -1430,6 +1430,33 @@ const RECETTES = {
       note(m, 0.12, 0.12, 0, { f: f * 3.1, a: 0.01, d: 0.22 })
     },
   },
+  /**
+   * UNE PÉPITE D'OR RAMASSÉE (Keko, 01/12 — l'événement de l'or) : un « ting » de métal précieux — deux notes claires en
+   * tierce montante, des partiels de cloche, un éclat d'air ; plus rond et plus chaud que les cristaux
+   */
+  pepiteDOr: {
+    duree: 0.55, niveau: 0.16, salle: [0.35, 0.15], variantes: 4,
+    faire: (m, h) => {
+      const f = 1050 * (0.96 + 0.08 * h.next())
+      note(m, 0, 0.8, 0, { f, a: 0.001, d: 0.25, partiels: [[1, 1, 1], [2.4, 0.35, 0.6], [4.1, 0.15, 0.4]] })
+      note(m, 0.06, 0.7, 0, { f: f * 1.26, a: 0.001, d: 0.35, partiels: [[1, 1, 1], [2.4, 0.3, 0.6]] })
+      souffle(m, h, 0, 0.25, 0, { f: 6000, q: 2, bande: true, a: 0.001, d: 0.04 })
+    },
+  },
+  /**
+   * UNE CAPSULE DE SAUVETAGE RÉCUPÉRÉE (Keko, 01/12) : le bip de sa balise, deux fois, puis sa téléportation — un « vwip »
+   * qui monte et une note de verre
+   */
+  capsule: {
+    duree: 0.8, niveau: 0.18, salle: [0.4, 0.16], variantes: 2,
+    faire: (m, h) => {
+      note(m, 0, 0.5, 0, { f: 1320, a: 0.002, d: 0.06, partiels: [[1, 1, 1], [3, 0.2, 1]] })
+      note(m, 0.09, 0.5, 0, { f: 1760, a: 0.002, d: 0.06, partiels: [[1, 1, 1], [3, 0.2, 1]] })
+      note(m, 0.2, 0.6, 0, { f: 400 * (0.95 + 0.1 * h.next()), glisse: { vers: 1600, en: 0.18, droit: true }, a: 0.01, d: 0.2, battement: 12 })
+      note(m, 0.38, 0.4, 0, { f: 2093, a: 0.002, d: 0.35, partiels: [[1, 1, 1], [2.76, 0.3, 0.5]] })
+      souffle(m, h, 0.2, 0.3, 0, { f: 2400, glisse: { vers: 5200, en: 0.18, droit: true }, q: 1.6, bande: true, a: 0.02, d: 0.15 })
+    },
+  },
   /** UN REJETON EST PONDU : un « blop » gluant — une note ronde qui plonge, un gargouillis qui remonte */
   ponte: {
     duree: 0.45, niveau: 0.16, salle: [0.25, 0.1], variantes: 3,

@@ -11475,3 +11475,35 @@ plus tard (01/12).** Keko :
   Sur ses 30 dernières secondes, il clignote en rouge, deux fois par seconde, quatre sur les dix dernières (Keko, 01/12).
   Pour la défense du satellite, où l'on veut que le temps s'écoule, il clignote en vert, celui du réussi (Keko, 01/12).
 - **Couché, les vies sous la barre de vie** (Keko, 01/12 : « plutôt que sous la barre d'XP ») : sur l'axe de toute la barre, bouclier compris (`placeDesViesEnBande`) ; la réglette du zoom, quand elle est là, descend d'autant.
+
+### Trois événements de plus, et le tirage au hasard (01/12)
+
+Keko : « des structures ennemies passives qu'il faut détruire ; des astéroïdes à minerai d'or qu'il faut briser pour en
+récolter assez ; des petits objets à ramasser dans toute la map » ; le thème du troisième, à moi : des capsules de sauvetage.
+
+- **LE TIRAGE** (Keko : « tirer 4 événements au hasard parmi les 7, avec une randomisation de l'ordre ; qu'on ne sache pas
+  ce qui va tomber ») : `progression.melange` — quatre sortes tirées sans remise de la graine de la partie
+  (`tirerLesEvenements`, gardé dans `Monde.progression.tirage`) ; `premierImpose` garde la première d'`ordre` en tête
+  (`&evenement=X`, les autres au hasard). La barre de la partie montre les symboles du tirage.
+- **LES NIDS DU VIDE** (`nids`, l'événement des ennemis) : quatre (plus un par joueur) semés tout autour, à 180–460, tous
+  ensemble, un pointeur chacun ; ce sont des insectes de la sorte `nid` — PASSIFS : ils ne bougent pas, ne mordent pas, ne
+  sont ni écartés ni ramenés devant le vaisseau, ne naissent jamais du flot ; toutes les armes les touchent. Dessin
+  (`dessinerUnNid`) : une excroissance du manteau indigo des raies, ses racines qui ondulent, une couronne d'épines d'os,
+  une poche de bile rouge qui bat, deux yeux rouges ; à sa vraie taille ; sa vie en cramoisi dessous, son cercle en
+  tirets d'or. Détruit, il éclate comme un segment du Léviathan — le plasma rouge, des lambeaux indigo, une secousse.
+  Tous détruits en 90 s, c'est réussi ; sinon ceux qui restent s'en vont.
+- **L'OR** (`or`, l'événement du minerai) : six roches d'or (plus deux par joueur), immobiles, veinées d'or et qui luisent
+  (les gemmes de `dessinerRocheDuVortex` en `TEINTES_MINERAI.or`), un pointeur chacune ; brisée, une roche sème cinq
+  pépites d'or ; il en faut vingt (plus six par joueur) en 100 s. **L'AIMANT NE LES PREND PAS** (Keko) : on passe dessus,
+  une à une. **Elles ne ressemblent pas aux cristaux** (Keko : « un aspect différent ; un petit peu plus grosses ») : une
+  pépite de métal ronde et bosselée de neuf pixels, pas une gemme taillée, sous une lueur d'or, qui lance un éclat de
+  temps en temps (`dessinerUnePepiteDOr`) ; ramassée, un « ting » d'or (`pepiteDOr`).
+- **LES CAPSULES DE SAUVETAGE** (`capsules`, l'événement neutre) : douze (plus trois par joueur) semées de 140 à 560, il en
+  faut huit (plus deux par joueur) en 100 s, ramassées en passant dessus ; une cosse blanche vitrée de cyan, un feu de
+  détresse d'or qui bat, l'anneau de sa balise qui s'ouvre (`dessinerUneCapsule`) ; récupérée, elle se téléporte, son bip
+  et son « vwip » (`capsule`). Le pointeur va à la plus proche.
+- Les textes : « Détruisez les nids / NIDS DETRUITS », « Récoltez l'or / OR RECOLTE », « Récupérez les capsules / CAPSULES ».
+- Liens d'essai : `&evenement=nids`, `&evenement=or`, `&evenement=capsules` (avec `&pres` : tout près, 12 s).
+- Vérifié dans `jeu.verif.ts` : les nids immobiles et inoffensifs, réussis une fois détruits ; la roche d'or qui sème ses
+  pépites, qui ne viennent pas au vaisseau à 60 et se ramassent dessus ; les capsules ; le tirage (sans doublon, les sept
+  sortes tombent, quarante ordres différents en quarante parties, la première imposée en tête).
