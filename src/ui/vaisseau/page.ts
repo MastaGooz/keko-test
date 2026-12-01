@@ -23361,9 +23361,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // son claquement, une gerbe d'étincelles sur sa zone et une secousse)
           foudresTesla.push({ x0: ev.x + R.range(-12, 12), y0: ev.y - 170, x1: ev.x, y1: ev.y, t0: t, g: Math.round(ev.x * 13 + ev.y * 7) })
           jouer('foudre', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (… SUR LUI SEUL — Keko, 01/12 : plus de zone ; les étincelles restent sur lui, elles ne s'étalent plus à 20 autour)
           for (let i = 0; i < 12; i++) {
             const a = R.range(0, Math.PI * 2)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(30, 80), Math.sin(a) * R.range(30, 80), R.range(0.12, 0.3), R.next() < 0.5 ? N.WHITE : COULEURS_VOLT[5], 1, 1.5)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(15, 40), Math.sin(a) * R.range(15, 40), R.range(0.1, 0.22), R.next() < 0.5 ? N.WHITE : COULEURS_VOLT[5], 1, 1.5)
           }
           secousse = Math.max(secousse, 0.35)
           break

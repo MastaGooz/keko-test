@@ -11150,3 +11150,19 @@ encore avec la carte « Électrocution » depuis ce matin : à trancher avec les
 augmente les effets de l'électricité va également augmenter les chances de déclencher l'arc ; c'est additif, donc ça ne
 sera jamais 100 % ». Rendue comme avant : 20 % × (1 + la somme des cartes), 25 % à +25 %, 30 % à +50 % ; 100 % au plus,
 atteint seulement à +400 %. Les tests le disent de nouveau.
+
+**L'électrocution, la Foudre, la Ramification (01/12).** Keko :
+- « tout ce qui est dégâts sur la durée, comme le feu ou les effets au sol, ne doit pas déclencher l'arc ni la foudre » :
+  c'était le cas (ni la brûlure ni les zones ne poussent de coup) ; un test le dit désormais (un électrocuté en feu dans
+  une flaque d'acide, sans arme : ni foudre ni arc).
+- « l'arc électrique ne doit bondir que sur des cibles autres que la cible originelle ; l'électrocution est avant tout
+  faite pour les groupes » : l'arc qui revenait sur un insecte isolé (30/11) est retiré ; personne à portée, pas d'arc.
+- la carte « Surtension » de l'électrocution partageait sa racine avec la « Haute tension » de la bobine (d'abord
+  « Surtension » elle aussi) : elle devient RAMIFICATION (« L'arc électrique frappe tous les ennemis à portée. ») ;
+  vérifié : quatre voisins, trois à portée de 45 frappés, les quatre au saut de 56,25 (« Zone / portée » +25 %).
+- la Foudre : sa chance passe de 10 % à 20 %, celle de l'arc, mais tirée à part (« on peut déclencher un arc sans
+  déclencher un éclair, et inversement ») ; les cartes « Électrocution » la grandissent, comme celle de l'arc. ET PLUS
+  DE ZONE : 150 à la cible seule (Keko, dans la même demande, après réflexion : « le but de cette carte est de compenser
+  l'effet quasiment inutile de l'état électrique sur une mono-cible ; il y a déjà les arcs pour les ennemis autour » —
+  d'abord 75 à 20 autour ; une zone grandie par « Zone / portée », et dessinée à sa taille, a été écrite puis retirée
+  avant d'être poussée). Ses étincelles restent sur lui.

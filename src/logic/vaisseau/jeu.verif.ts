@@ -4887,7 +4887,7 @@ for (const vortex of [true, false]) {
   const [faibleOui, faibleNon] = [faible(true), faible(false)]
   Object.assign(ELEMENTAIRES.vulnerabilite, sauveV)
   // FOUDRE (à chance 1 pour le test) : un canon électrique (son arc à chance 0) électrocute l'insecte — la foudre tombe : il
-  // perd 10 + 150, son voisin à 15 en perd 75, le lointain rien ; sans la carte, il ne perd que 10
+  // perd 10 + 150 ; SUR LUI SEUL (Keko, 01/12) : son voisin à 15 ne perd rien, le lointain non plus ; sans la carte, 10
   const sauveF = { ...ELEMENTAIRES.foudre }
   ELEMENTAIRES.foudre.chance = 1
   const foudre = (carte: boolean): { cible: number; voisin: number; loin: number } => {
@@ -4914,6 +4914,22 @@ for (const vortex of [true, false]) {
     return 1e6 - e.pv
   }
   const [nueOui, nueNon] = [foudreNue(true), foudreNue(false)]
+  // (NI LA BRÛLURE NI UNE ZONE AU SOL N'APPELLENT LA FOUDRE NI L'ARC — Keko, 01/12 : « tout ce qui est dégâts sur la durée,
+  // comme le feu ou les effets au sol, ne doit pas déclencher l'arc ni la foudre » : un électrocuté (arc à chance 1), en feu,
+  // dans une flaque d'acide, sans arme — aucune foudre, aucun arc, et il perd bien sa vie)
+  const surLaDuree = (() => {
+    const cfg = { ...base, armes: [], brulureDesEtats: 20, elementaires: regles({ foudre: true }), ennemi: { ...base.ennemi, poussee: 0, vitesseMax: 0 } }
+    const e = insecte(2537, 40, 0, { bruleA: 1e9, dpsBrulure: 20, dureeBrulure: 6 })
+    e.electrocute = { jusque: 1e9, chance: 1, degats: 20, saut: 45 }
+    const o = insecte(2538, 40, 20)
+    const w = monde(cfg, e, o)
+    w.givres.push({ id: 99999, arme: -1, x: 40, y: 0, nee: w.t, rayon: 20, duree: 99, dps: 30, ralenti: 1, poison: true })
+    let foudres = 0
+    let arcs = 0
+    for (let i = 0; i < 120; i++) for (const x of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) (foudres += x.type === 'foudreDuCiel' ? 1 : 0), (arcs += x.type === 'arcDElectrocution' ? 1 : 0)
+    return { foudres, arcs, perdu: 1e6 - e.pv }
+  })()
+  verifier(`la brûlure et une flaque n'appellent ni foudre ni arc : ${surLaDuree.foudres} foudre, ${surLaDuree.arcs} arc (0), l'insecte perd pourtant ${surLaDuree.perdu.toFixed(0)}`, surLaDuree.foudres === 0 && surLaDuree.arcs === 0 && surLaDuree.perdu > 50)
   // (… SA CHANCE GRANDIT AVEC LES CARTES « ÉLECTROCUTION » — Keko, 01/12 : à 0,5 et +100 %, elle tombe à coup sûr ; ses
   // dégâts doublent aussi : 10 + 300)
   ELEMENTAIRES.foudre.chance = 0.5
@@ -4929,8 +4945,8 @@ for (const vortex of [true, false]) {
   Object.assign(ELEMENTAIRES.foudre, sauveF)
   verifier(`la foudre sous les cartes « Électrocution » (+100 %) : sa chance double (0,5 → 1), ses dégâts aussi — l'électrocuté perd ${renforcee} (310)`, renforcee === 310)
   verifier(`la foudre, d'un coup qui n'est pas électrique : l'électrocuté perd ${nueOui} (160), le sain ${nueNon} (10)`, nueOui === 160 && nueNon === 10)
-  verifier(`les cartes d'élément : gel profond, figé ${gelOui.fige} et immobile (${gelOui.bouge.toFixed(2)}), sans la carte ${gelNon.fige} ; propagation, le voisin collé brûle (${feuOui.voisin}), le lointain non (${feuOui.loin}), sans la carte ${feuNon.voisin} ; point faible, un coup de 10 ôte ${faibleOui} au rongé (${10 * (base.passifs.critiqueFacteur + 0.5)}), ${faibleNon} au sain (10) ; foudre, la cible perd ${fOui.cible} (160), le voisin ${fOui.voisin} (75), le lointain ${fOui.loin} (0) ; sans la carte, ${fNon.cible} (10)`,
-    gelOui.fige && gelOui.bouge === 0 && !gelNon.fige && feuOui.voisin && !feuOui.loin && !feuNon.voisin && Math.abs(faibleOui - 10 * (base.passifs.critiqueFacteur + 0.5)) < 1e-9 && faibleNon === 10 && fOui.cible === 160 && fOui.voisin === 75 && fOui.loin === 0 && fNon.cible === 10)
+  verifier(`les cartes d'élément : gel profond, figé ${gelOui.fige} et immobile (${gelOui.bouge.toFixed(2)}), sans la carte ${gelNon.fige} ; propagation, le voisin collé brûle (${feuOui.voisin}), le lointain non (${feuOui.loin}), sans la carte ${feuNon.voisin} ; point faible, un coup de 10 ôte ${faibleOui} au rongé (${10 * (base.passifs.critiqueFacteur + 0.5)}), ${faibleNon} au sain (10) ; foudre, la cible perd ${fOui.cible} (160), le voisin ${fOui.voisin} (0), le lointain ${fOui.loin} (0) ; sans la carte, ${fNon.cible} (10)`,
+    gelOui.fige && gelOui.bouge === 0 && !gelNon.fige && feuOui.voisin && !feuOui.loin && !feuNon.voisin && Math.abs(faibleOui - 10 * (base.passifs.critiqueFacteur + 0.5)) < 1e-9 && faibleNon === 10 && fOui.cible === 160 && fOui.voisin === 0 && fOui.loin === 0 && fNon.cible === 10)
 }
 
 // DISSOLUTION (Keko, 24/11 — voir `ELEMENTAIRES`) : un insecte rongé tué par un canon laisse une flaque d'acide (1,5 fois
@@ -5000,6 +5016,17 @@ for (const vortex of [true, false]) {
     return [a, b].filter((x) => x.pv < 1e6).length
   }
   const [sOui, sNon] = [surtension(true), surtension(false)]
+  // (RAMIFICATION, TOUS CEUX À PORTÉE ET LE SAUT GRANDI — Keko, 01/12 : quatre voisins à 25, 30, 40 et 55 de lui ; au saut de
+  // 45, trois sont frappés, pas celui à 55 ; au saut de 56,25 — « Zone / portée » +25 % —, les quatre)
+  const ramification = (saut: number): number => {
+    const arme = { ...canon, electrocution: { duree: 6, chance: 1, degats: 20, saut } }
+    const cfg = { ...base, armes: [arme], elementaires: { ...base.elementaires, surtension: true } }
+    const vs = [insecte(2731, 40, 25), insecte(2732, 40, -30), insecte(2733, 80, 0), insecte(2734, 40, 55)]
+    jouer(cfg, 30, insecte(2730, 40, 0, { electrocute: { jusque: 8, chance: 1, degats: 20, saut } }), ...vs)
+    return vs.filter((x) => x.pv < 1e6).length
+  }
+  const [r45, r56] = [ramification(45), ramification(56.25)]
+  verifier(`ramification : l'arc frappe ${r45} voisins sur 4 au saut de 45 (3), ${r56} au saut grandi de 56,25 (4)`, r45 === 3 && r56 === 4)
   // AURA GLACIALE
   const sauve = { ...ELEMENTAIRES.gelure }
   ELEMENTAIRES.gelure.chance = 1
@@ -5246,7 +5273,7 @@ for (const vortex of [true, false]) {
     return { arcs, perdu: 1000 - o.pv, electrocute: (o.electrocute?.jusque ?? 0) > w.t }
   }
   const [oui, non, ronge, brule, loin] = [essai(1, true), essai(0, true), essai(1, true, 30, false), essai(1, false), essai(1, true, 60)]
-  verifier(`l'électrocution saute sur un coup électrique : chance 1, ${oui.arcs} arc (1), le voisin perd ${oui.perdu} (20), électrocuté ${oui.electrocute} ; chance 0, ${non.arcs} arc ; un coup qui ronge, ${ronge.arcs} ; brûlé sans coup, ${brule.arcs} ; voisin à 60, l'arc revient sur lui : ${loin.arcs} arc (1), le voisin perd ${loin.perdu} (0)`, oui.arcs === 1 && oui.perdu === 20 && oui.electrocute && non.arcs === 0 && ronge.arcs === 0 && brule.arcs === 0 && loin.arcs === 1 && loin.perdu === 0)
+  verifier(`l'électrocution saute sur un coup électrique : chance 1, ${oui.arcs} arc (1), le voisin perd ${oui.perdu} (20), électrocuté ${oui.electrocute} ; chance 0, ${non.arcs} arc ; un coup qui ronge, ${ronge.arcs} ; brûlé sans coup, ${brule.arcs} ; voisin à 60, personne à portée, pas d'arc (Keko, 01/12) : ${loin.arcs} (0), le voisin perd ${loin.perdu} (0)`, oui.arcs === 1 && oui.perdu === 20 && oui.electrocute && non.arcs === 0 && ronge.arcs === 0 && brule.arcs === 0 && loin.arcs === 0 && loin.perdu === 0)
   // (LA PORTÉE GRANDIT LE SAUT DE L'ARC — Keko, 30/11 : « Zone / portée » +25 %, 45 → 56,25)
   const portee = armeAmelioree({ id: 'canon', cadence: 1, degats: 10, portee: 100, vitesse: 300, vie: 1, dispersion: 0, guide: false, electrocution: { duree: 6, chance: 0.2, degats: 20, saut: 45 } } as Arme, 'portee', 0.25)
   verifier(`« Zone / portée » +25 % : le saut de l'arc d'électrocution ${portee.electrocution?.saut} (56.25)`, portee.electrocution?.saut === 56.25)

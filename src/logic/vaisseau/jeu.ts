@@ -2580,7 +2580,7 @@ export type Evenement =
   | { type: 'trouNoirEffondre'; x: number; y: number; rayon: number }
   | { type: 'serpentSort'; x: number; y: number }
   /** La foudre tombe du ciel sur un insecte électrocuté (« Foudre » — voir `foudroyer`). */
-  | { type: 'foudreDuCiel'; id: number; x: number; y: number; rayon: number }
+  | { type: 'foudreDuCiel'; id: number; x: number; y: number }
   /** Un insecte mort rongé laisse une flaque d'acide (« Dissolution » — voir `ELEMENTAIRES`). */
   | { type: 'flaqueDAcide'; x: number; y: number; rayon: number }
   | { type: 'feuPropage'; de: number; vers: number; x0: number; y0: number; x1: number; y1: number }
@@ -3601,9 +3601,12 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  *   30 % moins fort ; les cartes « Corrosion » grandissent la réduction, jusqu'à 60 % (« −30 % » et le nom : Keko) ;
  * - FOUDRE (à la place de la Paralysie, le même jour — Keko : « ça fait doublon avec le gel ; je préfère garder le givre pour
  *   le contrôle ; quand l'effet d'électrocution est appliqué, une chance pour qu'un éclair tombe du ciel sur la cible ») :
- *   chaque coup — DE TOUTE SORTE (30/11, voir `appelerLaFoudre`) — que prend un insecte électrocuté, 10 % de chance que
- *   la foudre tombe sur lui : 150, et la moitié à ce qui est à 20 autour — « 10 %, 150, petite zone », choisi par Keko.
- *   Les mêmes partout, comme l'arc.
+ *   chaque coup — DE TOUTE SORTE (30/11, voir `appelerLaFoudre`) — que prend un insecte électrocuté, 20 % de chance que
+ *   la foudre tombe sur lui (Keko, 01/12 : « égal au pourcentage de chance de déclencher un arc, 20 % » — d'abord 10 % ;
+ *   tirée À PART de l'arc : l'un sans l'autre, et inversement ; les cartes « Électrocution » la grandissent) : 150 À LA
+ *   CIBLE SEULE (01/12 : « l'éclair ne devrait faire de dégâts qu'à sa cible ; le but de cette carte est de compenser
+ *   l'électrocution, presque inutile sur une cible seule ; les arcs font déjà les dégâts autour » — d'abord la moitié à
+ *   20 autour). Les mêmes partout, comme l'arc.
  * LA SECONDE CARTE DE CHAQUE ÉTAT (Keko, 24/11 : « une carte de plus spéciale pour chaque état, à commencer par la
  * corrosion ») :
  * - DISSOLUTION : un insecte qui meurt rongé laisse une flaque d'acide là où il est mort, d'un rayon de 1,5 fois le sien,
@@ -3612,15 +3615,16 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  * - COMBUSTION (Keko : « les ennemis qui meurent alors qu'ils sont affectés par brûlure déclenchent une explosion ») : 60
  *   à tout ce qui est à trois fois son rayon ; elle n'allume rien — un insecte en feu qu'elle tue explose à son tour, pas
  *   plus (« 60, à sa taille ×3 », le nom : Keko).
- * - SURTENSION (Keko : « lorsque l'effet d'électrocution se déclenche, à la place de toucher un autre ennemi proche, la
- *   cible déclenche son effet sur tous les ennemis à portée ») : l'arc frappe tous les insectes à son saut, pas le plus
- *   proche seul — chacun ses dégâts, électrocuté (le nom : Keko).
+ * - RAMIFICATION (d'abord « Surtension », renommée le 01/12 : la bobine avait eu une « Surtension », devenue « Haute
+ *   tension » — un doublon de racine ; Keko : « lorsque l'effet d'électrocution se déclenche, à la place de toucher un autre
+ *   ennemi proche, la cible déclenche son effet sur tous les ennemis à portée ») : l'arc frappe tous les insectes à son
+ *   saut, pas le plus proche seul — chacun ses dégâts, électrocuté. Ses portées : celles de l'arc.
  * - AURA GLACIALE (Keko : « tous les ennemis dans une zone autour du vaisseau ont automatiquement l'effet givre ; ça
  *   n'inflige pas de dégâts, et ça ne peut pas déclencher la congélation de l'autre carte de givre ») : tout insecte à 50
  *   du vaisseau est sous givre, au ralenti le plus fort des armes portées (leurs cartes « Givre » comprises) ; ce n'est
  *   pas un coup : Gel profond ne s'y déclenche pas (« 50 », le nom : Keko).
  */
-export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 6, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.1, degats: 150, rayon: 20, part: 0.5 }, dissolution: { taille: 1.5, duree: 3, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.3, max: 0.6 } }
+export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 6, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 3, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.3, max: 0.6 } }
 /** UN INSECTE VULNÉRABLE (« Point faible ») : rongé, il prend plus de critiques, et plus forts. */
 const vulnerable = (c: ConfigVaisseau, m: Monde, e: Ennemi | undefined): boolean => e !== undefined && c.elementaires.vulnerabilite && e.acide !== undefined && e.acide.jusque > m.t
 /**
@@ -6583,27 +6587,20 @@ function appelerLaFoudre(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (x.type !== 'ennemiTouche') continue
     const e = parId.get(x.id)
     if (e === undefined || e.pv <= 0 || e.asteroide !== undefined || e.electrocute === undefined || e.electrocute.jusque <= m.t) continue
-    // (SA CHANCE GRANDIT AVEC LES CARTES « ÉLECTROCUTION », comme celle du Gel profond avec le « Givre » — Keko, 01/12 —,
-    // et ses dégâts aussi, voir `foudroyer`)
+    // (SA CHANCE GRANDIT AVEC LES CARTES « ÉLECTROCUTION », comme celle de l'arc — Keko, 01/12 —, et ses dégâts aussi, voir
+    // `foudroyer` ; un tirage à elle, pas celui de l'arc)
     if (tire(m.graine, m.prochainId++, 96) < ELEMENTAIRES.foudre.chance * (1 + c.renforts.electrocution)) foudroyer(c, m, e, ev)
   }
 }
 /**
- * LA FOUDRE TOMBE DU CIEL (« Foudre » — voir `ELEMENTAIRES`) sur `e` : ses dégâts, et leur part à ce qui est autour, dans
- * son rayon. Ce ne sont pas des coups électriques : elle ne fait pas sauter d'arc, et n'en appelle pas une autre.
+ * LA FOUDRE TOMBE DU CIEL (« Foudre » — voir `ELEMENTAIRES`) sur `e`, et sur lui seul : ses dégâts. Ce n'est pas un coup
+ * électrique : elle ne fait pas sauter d'arc, et n'en appelle pas une autre.
  */
 function foudroyer(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[]): void {
-  const F = ELEMENTAIRES.foudre
-  const x = e.corps.x
-  const y = e.corps.y
-  ev.push({ type: 'foudreDuCiel', id: e.id, x, y, rayon: F.rayon })
-  for (const o of [...m.ennemis]) {
-    if (o.asteroide !== undefined) continue
-    if (o !== e && Math.hypot(o.corps.x - x, o.corps.y - y) > F.rayon + rayonDe(c, o)) continue
-    o.pv -= (o === e ? F.degats : F.degats * F.part) * (1 + c.renforts.electrocution)
-    ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
-    if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
-  }
+  ev.push({ type: 'foudreDuCiel', id: e.id, x: e.corps.x, y: e.corps.y })
+  e.pv -= ELEMENTAIRES.foudre.degats * (1 + c.renforts.electrocution)
+  ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: false })
+  if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
 }
 /** (au plus tant d'arcs d'électrocution par pas) */
 const ARCS_PAR_PAS = 24
@@ -6623,14 +6620,10 @@ function propagerLElectrocution(c: ConfigVaisseau, m: Monde, ev: Evenement[]): v
     const x = ev[i]
     if (x.type !== 'coupElectrique') continue
     if (tire(m.graine, m.prochainId++, 97) >= x.chance) continue
-    // (le plus proche à son saut ; avec « SURTENSION », tous ceux qui y sont — voir `ELEMENTAIRES`)
+    // (le plus proche à son saut ; avec « RAMIFICATION », tous ceux qui y sont — voir `ELEMENTAIRES`)
+    // (PERSONNE À PORTÉE, PAS D'ARC — Keko, 01/12 : « l'arc ne doit bondir que sur des cibles autres que la cible originelle ;
+    // l'électrocution est avant tout faite pour les groupes » ; le 30/11, il revenait sur lui)
     const aPortee = m.ennemis.filter((o) => o.id !== x.id && o.asteroide === undefined && Math.hypot(o.corps.x - x.x, o.corps.y - x.y) <= x.saut + rayonDe(c, o))
-    // (PERSONNE À PORTÉE : L'ARC REVIENT SUR LUI — Keko, 30/11 : « faire rebondir l'arc sur la cible elle-même ; ça permet à
-    // l'effet d'électricité de ne pas être inutile sur les ennemis isolés » ; s'il est encore en vie)
-    if (aPortee.length === 0) {
-      const lui = m.ennemis.find((o) => o.id === x.id && o.pv > 0)
-      if (lui !== undefined) aPortee.push(lui)
-    }
     if (aPortee.length === 0) continue
     const vises = c.elementaires.surtension ? aPortee : [aPortee.reduce((p, o) => (Math.hypot(o.corps.x - x.x, o.corps.y - x.y) < Math.hypot(p.corps.x - x.x, p.corps.y - x.y) ? o : p))]
     arcs++

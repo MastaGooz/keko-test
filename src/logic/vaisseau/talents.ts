@@ -827,9 +827,10 @@ export const MUTATIONS: Mutation[] = [
   // (« AURA GLACIALE », la seconde du givre — Keko, 24/11)
   element('element-aura', 'givre', 'Aura glaciale', 'Les ennemis proches sont sous givre.', 'auraGlaciale'),
   element('element-givre', 'givre', 'Gel profond', 'Le givre peut geler net les ennemis déjà sous givre.', 'gelure'),
-  // (« COMBUSTION » et « SURTENSION », les secondes de la brûlure et de l'électrocution — Keko, 24/11)
+  // (« COMBUSTION » et « RAMIFICATION » — d'abord « Surtension », un doublon de racine avec la « Haute tension » de la
+  // bobine, renommée le 01/12 —, les secondes de la brûlure et de l'électrocution — Keko, 24/11)
   element('element-combustion', 'feu', 'Combustion', 'Les ennemis qui meurent en brûlant explosent.', 'combustion'),
-  element('element-surtension', 'electrocution', 'Surtension', 'L’électrocution frappe tous les ennemis à portée.', 'surtension'),
+  element('element-surtension', 'electrocution', 'Ramification', 'L’arc électrique frappe tous les ennemis à portée.', 'surtension'),
   element('element-feu', 'feu', 'Propagation', 'La brûlure se propage aux ennemis tout proches.', 'incendie'),
   // (« DISSOLUTION », la seconde de la corrosion — Keko, 24/11 : « une carte de plus spéciale pour chaque état, à commencer par
   // la corrosion : un ennemi qui meurt sous l'effet de la corrosion laisse une flaque d'acide »)
