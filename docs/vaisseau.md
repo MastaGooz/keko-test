@@ -11463,3 +11463,4 @@ plus tard (01/12).** Keko :
   — un choc de tôle, un grésillement, un bip grave — entendu de près seulement (la distance l'éteint), un toutes les
   0,18 s au plus ; `absorption` quand une âme entre dans la balise — un « fwoup » doux, à la place du son de l'âme qui
   partait —, un toutes les 0,07 s au plus.
+- L'annonce du dispositif dit aussi « Protéger le satellite » (Keko, 01/12 : un seul mot pour les deux).
