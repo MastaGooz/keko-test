@@ -1811,6 +1811,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const plusProche = <T extends { x: number; y: number }>(l: T[]): T | undefined => l.reduce<T | undefined>((b, o) => (b === undefined || Math.hypot(o.x - v.x, o.y - v.y) < Math.hypot(b.x - v.x, b.y - v.y) ? o : b), undefined)
       // (… UN POINTEUR PAR PORTAIL — Keko, 01/12 : « plusieurs pointeurs qui pointent vers les portails, que le joueur voie
       // leurs positions » : chaque portail pas encore activé a le sien)
+      // (… LA COUVEUSE SEULE, JAMAIS SES ŒUFS — Keko, 01/12 : « on indique où est la couveuse, mais pas d'indicateur pour
+      // les œufs »)
+      void moi
       // (… AUCUN POUR LES NIDS, L'OR ET LES CAPSULES — Keko, 01/12 : « ce sont trois quêtes de recherche, on n'a pas envie
       // de donner un indicateur » : on les cherche)
       const buts: { x: number; y: number }[] =
@@ -1818,7 +1821,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           ? en.portails.filter((po) => !po.actif)
           : en.sorte === 'nids' || en.sorte === 'or' || en.sorte === 'capsules'
             ? []
-            : [en.sorte === 'couveuse' ? (en.oeufs.some((o) => o.lie === moi && o.absorbe !== true) ? en : (plusProche(en.oeufs.filter((o) => o.lie === undefined && o.absorbe !== true)) ?? en)) : en]
+            : [en]
       for (const but of buts) {
         const dx = but.x - camera.x
         const dy = but.y - camera.y
