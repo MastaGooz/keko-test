@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, reductionDAffaiblissement, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
+import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -4989,7 +4989,7 @@ for (const vortex of [true, false]) {
 }
 
 // LA FLAQUE GRANDIT ET DURE AVEC LES CARTES DES ARMES QUI RONGENT, ET UN INSECTE RONGÉ PAR ELLE EN LAISSE UNE (Keko, 01/12) :
-// sous +50 % de zone et +100 % de durée, la flaque d'un insecte rongé tué est 1,5 fois plus large et dure 6 s ; un second
+// sous +50 % de zone et +100 % de durée, la flaque d'un insecte rongé tué est 1,5 fois plus large et dure 12 s ; un second
 // insecte, sain, posé dedans, y est rongé, puis tué par le canon : il laisse sa flaque à son tour
 {
   const canon = { id: 'canon', cadence: 99, degats: 10, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, infaillible: true }
@@ -5011,8 +5011,21 @@ for (const vortex of [true, false]) {
   w.armesA = [0]
   for (let i = 0; i < 30; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const flaques = w.givres.filter((g) => g.arme === -1).length
-  verifier(`la flaque sous +50 % de zone et +100 % de durée : rayon ${fl?.rayon.toFixed(1)} (2,25 fois l'insecte : ${(rayonDe(cfg, e) * 2.25).toFixed(1)}), ${fl?.duree} s (6) ; l'insecte qui y passe est rongé (${rongeParElle}), tué il laisse la sienne : ${flaques} flaques (2)`,
-    fl !== undefined && Math.abs(fl.rayon - rayonDe(cfg, e) * 2.25) < 1e-9 && fl.duree === 6 && rongeParElle && flaques === 2)
+  verifier(`la flaque sous +50 % de zone et +100 % de durée : rayon ${fl?.rayon.toFixed(1)} (2,25 fois l'insecte : ${(rayonDe(cfg, e) * 2.25).toFixed(1)}), ${fl?.duree} s (12) ; l'insecte qui y passe est rongé (${rongeParElle}), tué il laisse la sienne : ${flaques} flaques (2)`,
+    fl !== undefined && Math.abs(fl.rayon - rayonDe(cfg, e) * 2.25) < 1e-9 && fl.duree === 12 && rongeParElle && flaques === 2)
+}
+
+// LA FLAQUE IRRÉGULIÈRE (Keko, 01/12) : son bord va de 0,7 à 1,3 fois son rayon selon la direction, la moyenne à 1 ; un
+// insecte posé au même écart du centre est dedans d'un côté, dehors de l'autre
+{
+  const fs = Array.from({ length: 360 }, (_, k) => formeDeLaFlaque(4242, (k * Math.PI) / 180))
+  const [mini, maxi] = [Math.min(...fs), Math.max(...fs)]
+  const moy = fs.reduce((s, x) => s + x, 0) / fs.length
+  const kMin = fs.indexOf(mini)
+  const kMax = fs.indexOf(maxi)
+  const g = { id: 4242, arme: -1, x: 0, y: 0, nee: 0, rayon: 20, duree: 6, dps: 30, ralenti: 1, poison: true, irreguliere: true }
+  const dedans = (k: number): boolean => 20 <= g.rayon * formeDuGivre(g, (k * Math.PI) / 180)
+  verifier(`la flaque irrégulière : son bord de ${mini.toFixed(2)} à ${maxi.toFixed(2)} fois son rayon (0,7 à 1,3), en moyenne ${moy.toFixed(2)} (1) ; à 20 du centre, dedans du côté large (${dedans(kMax)}), dehors du côté étroit (${!dedans(kMin)})`, mini >= 0.69 && maxi <= 1.31 && maxi - mini > 0.3 && Math.abs(moy - 1) < 1e-6 && dedans(kMax) && !dedans(kMin))
 }
 
 // COMBUSTION, SURTENSION, AURA GLACIALE (Keko, 24/11 — voir `ELEMENTAIRES`) : un insecte en feu tué par un canon explose —

@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { ELEMENTAIRES, DETECTION_DE_LA_MINE, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -62,7 +62,7 @@ type Peintre = {
   place(x: number, y: number, flip?: boolean, angle?: number): Peintre
   px(x: number, y: number, c: number): void
   dot(x: number, y: number, c: number, a?: number): void
-  circle(x: number, y: number, r: number, c: number | ((x: number, y: number) => number), a?: number): void
+  circle(x: number, y: number, r: number, c: number | ((x: number, y: number) => number), a?: number | ((d: number, ang: number) => number)): void
   ring(x: number, y: number, r: number, w: number, c: number | ((x: number, y: number) => number), a?: number): void
   text(texte: string, x: number, y: number, c: number, o?: { font?: string; scale?: number; align?: string; outline?: number; shadow?: number; a?: number }): void
   glowLine(x0: number, y0: number, x1: number, y1: number, r: number, c: number, k?: number): void
@@ -13108,25 +13108,31 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // grandissait encore ; elle ne fait plus que rétrécir en s'effaçant)
       return g.rayon * Math.min(1, Math.max(0, (g.duree - age) / 0.9))
     }
+    // (… UNE FLAQUE DE LA DISSOLUTION A SON BORD IRRÉGULIER — Keko, 01/12 — : la même forme que la règle, `formeDuGivre` ;
+    // peinte dans le disque de son plus grand rayon, transparente hors de son bord)
+    const MAX_DE_FORME = 1.3
+    const dansLaForme = (g: (typeof m.givres)[number], r: number, d: number, ang: number): boolean => g.irreguliere !== true || d * r * MAX_DE_FORME <= r * formeDuGivre(g, ang)
+    const disque = (g: (typeof m.givres)[number], r: number): number => (g.irreguliere === true ? r * MAX_DE_FORME : r)
     for (const g of m.givres) {
       if (g.poison !== true) continue
       const r = rayonDuPoison(g)
-      if (r >= 1) p.circle(g.x, g.y, r, GOUDRON[5])
+      if (r >= 1) p.circle(g.x, g.y, disque(g, r), GOUDRON[5], (d: number, ang: number) => (dansLaForme(g, r, d, ang) ? 1 : 0))
     }
     for (const g of m.givres) {
       if (g.poison !== true) continue
       const r = rayonDuPoison(g) - 1
       if (r < 0.6) continue
-      p.circle(g.x, g.y, r, (d, ang) => {
-        const x = g.x + Math.cos(ang) * d * r
-        const y = g.y + Math.sin(ang) * d * r
+      const R0 = disque(g, r)
+      p.circle(g.x, g.y, R0, (d, ang) => {
+        const x = g.x + Math.cos(ang) * d * R0
+        const y = g.y + Math.sin(ang) * d * R0
         const veine = Math.abs(Math.sin(x * 0.33 + Math.sin(y * 0.21 + m.t * 0.8) * 2.2) + Math.sin(y * 0.29 - x * 0.13 - m.t * 0.6))
         if (veine < 0.07) return GOUDRON[6]
         if (veine < 0.18) return GOUDRON[5]
         // (plus de reflet huileux violet — Keko, 17/11 : « c'est un peu bizarre, les taches violettes » : sur un ruban
         // si étroit, ce n'étaient plus des reflets, mais des taches)
         return veine < 0.45 ? GOUDRON[4] : GOUDRON[3]
-      })
+      }, (d: number, ang: number) => (dansLaForme(g, r, d, ang) ? 1 : 0))
     }
     for (const g of m.givres) {
       if (g.poison !== true) continue

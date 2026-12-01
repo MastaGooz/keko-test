@@ -11240,3 +11240,10 @@ vie au plus le rayon). La même pour la balise laser cryogénique.
 différents effets ». Un bouton « Éléments » à côté de « Critique 100 % » ouvre un troisième onglet : les deux cartes de
 chaque état (Électrocution, Corrosion, Brûlure, Givre), en or quand elles sont prises ; une tape prend ou retire, à
 l'instant, comme les variations (`basculerEnDebug`). Une carte d'élément ne fait rien sans une arme qui applique l'état.
+
+**La flaque de la Dissolution, irrégulière, et deux fois plus longue (01/12).** Keko : « une forme un peu irrégulière,
+car ça dessine des cercles parfaits, ça fait bizarre ; augmenter sa durée de base, la doubler ». 3 s → 6 s (avant les
+cartes « Cadence / durée »). Son bord suit `formeDeLaFlaque` : trois ondes de phases tirées de son identité, de 0,7 à 1,3
+fois son rayon, la moyenne à 1 — LA RÈGLE ET LE DESSIN LISENT LA MÊME FORME (`formeDuGivre`) : un insecte est dedans là où
+elle est peinte. Elle fusionne toujours avec ses voisines et la traînée de la Vouivre (les deux passes, bord puis dedans,
+dans le disque de son plus grand rayon, transparent hors de son bord).

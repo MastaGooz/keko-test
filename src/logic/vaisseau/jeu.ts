@@ -2339,7 +2339,21 @@ export type Puits = { id: number; arme: number; x0: number; y0: number; cx: numb
 export type Tornade = { id: number; arme: number; x: number; y: number; vx: number; vy: number; nee: number }
 
 /** Une plaque de givre semée par le vaisseau (voir `Arme.givre`). */
-export type Givre = { id: number; arme: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; ralenti: number; /** De poison (le Ver), pas de givre ; de verglas (la nova). */ poison?: boolean; verglas?: boolean; corrosion?: { duree: number; bonus: number } }
+export type Givre = { id: number; arme: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; ralenti: number; /** De poison (le Ver), pas de givre ; de verglas (la nova). */ poison?: boolean; verglas?: boolean; corrosion?: { duree: number; bonus: number }; /** Une flaque au bord irrégulier (la Dissolution — voir `formeDeLaFlaque`). */ irreguliere?: boolean }
+/**
+ * LE BORD D'UNE FLAQUE IRRÉGULIÈRE (la Dissolution — Keko, 01/12 : « donner une forme un peu irrégulière à la flaque : des
+ * cercles parfaits, ça fait bizarre ») : la part de son rayon dans la direction `ang`, tirée de son identité — trois ondes
+ * de phases à elle, de 0,7 à 1,3, la moyenne à 1. LA RÈGLE ET LE DESSIN LISENT LA MÊME : un insecte est dedans là où elle
+ * est peinte.
+ */
+export function formeDeLaFlaque(id: number, ang: number): number {
+  const p1 = tire(id, 61) * 6.283
+  const p2 = tire(id, 62) * 6.283
+  const p3 = tire(id, 63) * 6.283
+  return 1 + 0.16 * Math.sin(3 * ang + p1) + 0.09 * Math.sin(5 * ang + p2) + 0.05 * Math.sin(7 * ang + p3)
+}
+/** La forme d'une flaque de givre ou de poison dans la direction `ang` : 1, sauf une flaque irrégulière. */
+export const formeDuGivre = (g: Givre, ang: number): number => (g.irreguliere === true ? formeDeLaFlaque(g.id, ang) : 1)
 
 /** Une balise posée (voir `Arme.balise`) : où, quand, son arme, la balise à laquelle elle est reliée (son id, ou null), le prochain tir de leur paire. */
 export type Balise = { id: number; x: number; y: number; nee: number; arme: number; /** Son rang dans son trio (0, 1, 2 : la troisième ferme le triangle), et son trio (l'id de sa première balise). */ rang: number; trio: number; /** Les balises auxquelles elle est reliée (posées avant elle), et pour chaque ligne les insectes qui sont dessus et l'instant de sa prochaine décharge s'ils y restent. */ liens: { vers: number; sur: number[]; dechargeA: number }[] }
@@ -2942,7 +2956,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
     // (sa taille, celle de l'insecte ; sa taille et sa durée, grandies par les cartes des armes qui rongent — Keko, 01/12)
     const F = c.flaqueDeDissolution
     const rayon = rayonDe(c, e) * D.taille * F.zone
-    m.givres.push({ id: m.prochainId++, arme: -1, x: e.corps.x, y: e.corps.y, nee: m.t, rayon, duree: D.duree * F.duree, dps: D.dps * (1 + c.renforts.corrosion), ralenti: 1, poison: true, corrosion: { duree: D.duree, bonus: e.acide.bonus } })
+    m.givres.push({ id: m.prochainId++, arme: -1, x: e.corps.x, y: e.corps.y, nee: m.t, rayon, duree: D.duree * F.duree, dps: D.dps * (1 + c.renforts.corrosion), ralenti: 1, poison: true, irreguliere: true, corrosion: { duree: D.duree, bonus: e.acide.bonus } })
     ev.push({ type: 'flaqueDAcide', x: e.corps.x, y: e.corps.y, rayon })
   }
   // (« COMBUSTION » : mort en feu, il explose — voir `ELEMENTAIRES` ; ce qu'elle tue en feu explose à son tour)
@@ -3627,7 +3641,7 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  * LA SECONDE CARTE DE CHAQUE ÉTAT (Keko, 24/11 : « une carte de plus spéciale pour chaque état, à commencer par la
  * corrosion ») :
  * - DISSOLUTION : un insecte qui meurt rongé laisse une flaque d'acide là où il est mort, d'un rayon de 1,5 fois le sien,
- *   3 s — elle ronge ce qui y passe, et le blesse de 30 par seconde (« ronge et blesse, mais pour 30/s », « 1,5 fois la
+ *   3 s (6 s le 01/12 : « doubler sa durée de base »), AU BORD IRRÉGULIER (`formeDeLaFlaque`) — elle ronge ce qui y passe, et le blesse de 30 par seconde (« ronge et blesse, mais pour 30/s », « 1,5 fois la
  *   taille, 3 s », le nom : Keko) ; SA TAILLE ET SA DURÉE GRANDISSENT avec les cartes « Zone / portée » et « Cadence /
  *   durée » des armes qui rongent (01/12, `ConfigVaisseau.flaqueDeDissolution`). Un insecte qui meurt rongé par elle en
  *   laisse une à son tour : c'est d'être rongé qui la fait, pas ses dégâts. La flaque est une plaque de la traînée corrosive de la Vouivre (`Givre`, `poison`).
@@ -3665,7 +3679,7 @@ export function faiblesseDe(c: ConfigVaisseau, m: Monde, e: Ennemi): number {
   if (!c.elementaires.affaiblissement || e.acide === undefined || e.acide.jusque <= m.t) return 1
   return 1 - reductionDAffaiblissement(ELEMENTAIRES.affaiblissement.reduction * (1 + c.renforts.corrosion))
 }
-export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 2, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 3, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.35, lineaire: 0.65 } }
+export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 2, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 6, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.35, lineaire: 0.65 } }
 /** UN INSECTE VULNÉRABLE (« Point faible ») : rongé, il prend plus de critiques, et plus forts. */
 const vulnerable = (c: ConfigVaisseau, m: Monde, e: Ennemi | undefined): boolean => e !== undefined && c.elementaires.vulnerabilite && e.acide !== undefined && e.acide.jusque > m.t
 /**
@@ -5512,7 +5526,7 @@ function menerLeGivre(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]):
     let pire: Givre | undefined
     let venin: Givre | undefined
     for (const g of m.givres) {
-      if (Math.hypot(e.corps.x - g.x, e.corps.y - g.y) > g.rayon + rayonDe(c, e) * 0.5) continue
+      if (Math.hypot(e.corps.x - g.x, e.corps.y - g.y) > g.rayon * formeDuGivre(g, Math.atan2(e.corps.y - g.y, e.corps.x - g.x)) + rayonDe(c, e) * 0.5) continue
       if (g.arme === -1 && e.asteroide !== undefined) continue
       if (g.poison === true) {
         if (venin === undefined || g.dps > venin.dps) venin = g
