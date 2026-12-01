@@ -11052,3 +11052,12 @@ intérieurs —, une plaque tous les tiers de demi-largeur de chemin. Le dedans 
 de courant tirées de la position dans le monde (continues d'une plaque à l'autre), qui courent vite, et de temps en
 temps une surtension, un front blanc qui traverse le ruban. Il s'efface en rétrécissant ; les mini-arcs crépitent
 par-dessus. Le voile et les reflets du matin sont remplacés.
+
+**Le sol électrique de la bobine : à sa largeur, dessous, percé (01/12).** Keko : « l'aire de la zone ne correspond pas à
+l'aire de la bobine, le rayon semble plus petit ; la texture se dessine par-dessus la bobine et la cache ; un peu trop
+opaque : moins d'opacité, ou garder certains éléments et en retirer d'autres pour laisser des trous ». La règle frappe à
+`largeur` de la course (`menerLesSillons`) — un rayon, celui de la bobine — et le dessin n'en prenait que la moitié :
+corrigé, mini-arcs compris. Le sol a quitté la couche des effets pour celle des sols (`dessinerLeSolElectrique`, appelé
+après `dessinerLeGivre`), sous tout. Il est transparent et percé : chaque pixel n'est peint que par la première plaque
+qui le couvre (sinon la transparence s'empile), un voile indigo à 8 %, le liseré sur le seul bord extérieur à 35-50 %,
+les veines à 30-55 %, la surtension plus vive ; entre les veines, du vide.

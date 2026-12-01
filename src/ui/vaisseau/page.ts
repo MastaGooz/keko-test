@@ -6615,6 +6615,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       effets = effets.filter((e) => !e.fx.done())
       dessinerLeGivre(p)
+      dessinerLeSolElectrique(p)
       dessinerLesNovas(p)
       dessinerLesFlaques(p)
       dessinerLesMeteoresAuSol(p)
@@ -10445,6 +10446,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Ce qui est au sol, à lui (le second, prêté — voir `avecLAutre`). */
   function dessinerLeSolDuSecond(p: Peintre): void {
     dessinerLeGivre(p)
+    dessinerLeSolElectrique(p)
     dessinerLesFlaques(p)
     dessinerLesMeteoresAuSol(p)
     dessinerLesFlaquesAcides(p)
@@ -12921,6 +12923,69 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * qui se pose en grandissant et fond en pâlissant, un cœur plus clair ; des cristaux — les petits flocons des effets
    * de glace du dépôt — qui scintillent dessus, des points de givre blanc.
    */
+  /**
+   * LE SOL ÉLECTRIQUE DE LA TRAÎNÉE DE LA BOBINE (Keko, 01/12 : « toutes les traînées posent une texture sur le sol, comme le
+   * poison ou la glace ; créer une texture qui dise : voici une zone électrique » ; pixelfx n'a pas de sol électrique — ses
+   * effets de foudre sont des éclairs, des boules, des corps électrifiés — : inventée sur le modèle de la traînée de poison).
+   * SOUS TOUT, avec les autres sols (Keko : « elle se dessine par-dessus la bobine et la cache »), À LA LARGEUR DE LA RÈGLE
+   * — un rayon, celui de la bobine, le cercle qui l'entoure. UN SEUL RUBAN fait de plaques semées le long du chemin ; chaque
+   * pixel n'est peint QUE PAR LA PREMIÈRE PLAQUE qui le couvre, sinon la transparence s'empilerait. Le ruban est
+   * TRANSPARENT, PERCÉ (Keko : « trop opaque et visible ; moins d'opacité, ou garder certains éléments et retirer d'autres
+   * pour laisser des trous ») : un voile indigo à peine, un liseré violet sur son seul bord extérieur, qui bat, et des VEINES
+   * DE COURANT tirées de la position dans le monde — continues d'une plaque à l'autre — qui courent vite ; entre elles, du
+   * vide. De temps en temps une SURTENSION, un front blanc, les traverse. Il s'efface en rétrécissant ; les mini-arcs
+   * crépitent dans la couche des effets — voir `dessinerLesSillons`.
+   */
+  function dessinerLeSolElectrique(p: Peintre): void {
+    if (!m.sillons.some((si) => si.parSegment === true && si.gel === undefined)) return
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    const C = COULEURS_VOLT
+    for (const si of m.sillons) {
+      if (si.parSegment !== true || si.gel !== undefined) continue
+      const demi = Math.max(6, si.largeur)
+      const plaques: { x: number; y: number; r: number }[] = []
+      let chemin = demi
+      for (const g of si.segments) {
+        const age = m.t - (g.t ?? si.nee)
+        chemin += Math.hypot(g.x1 - g.x0, g.y1 - g.y0)
+        if (age >= si.duree || chemin < demi * 0.4) continue
+        chemin = 0
+        plaques.push({ x: g.x0, y: g.y0, r: demi * Math.min(1, Math.max(0, (si.duree - age) / 0.6)) })
+      }
+      const bat = 0.5 + 0.5 * Math.sin(t * 9 + si.balle)
+      const front = (t * 140 + si.balle * 37) % 900
+      for (const [i, q] of plaques.entries()) {
+        if (q.r < 1) continue
+        // (une seule évaluation par pixel pour la couleur et l'opacité)
+        let cle = NaN
+        let c = C[0]
+        let a = 0
+        const peindre = (d: number, ang: number): void => {
+          if (d + ang * 7 === cle) return
+          cle = d + ang * 7
+          const x = q.x + Math.cos(ang) * d * q.r
+          const y = q.y + Math.sin(ang) * d * q.r
+          a = 0
+          for (let j = 0; j < i; j++) if (Math.hypot(x - plaques[j].x, y - plaques[j].y) < plaques[j].r) return
+          let bord = d * q.r > q.r - 1.5
+          if (bord) for (let j = i + 1; j < plaques.length; j++) if (Math.hypot(x - plaques[j].x, y - plaques[j].y) < plaques[j].r - 1.5) bord = false
+          if (bord) {
+            c = bat > 0.7 ? C[5] : C[4]
+            a = 0.35 + 0.15 * bat
+            return
+          }
+          // (deux ondes tordues l'une par l'autre ; un terme lent de plus casse la régularité — sans lui, des écailles en
+          // rangées, VU en capture)
+          const veine = Math.abs(Math.sin(x * 0.41 + Math.sin(y * 0.23 + t * 2.6) * 2.6 + Math.sin(x * 0.11 - y * 0.17) * 1.6) + Math.sin(y * 0.37 - x * 0.19 - t * 2.1 + Math.sin(x * 0.29 + y * 0.07) * 1.3))
+          const sur = Math.abs(((((x + y) * 0.7 + front) % 900) + 900) % 900 - 450) < 6
+          if (veine < 0.06) [c, a] = [sur ? N.WHITE : C[6], sur ? 0.85 : 0.55]
+          else if (veine < 0.16) [c, a] = [sur ? C[6] : C[4], sur ? 0.6 : 0.3]
+          else [c, a] = [C[1], 0.08]
+        }
+        p.disc(q.x, q.y, q.r, (d, ang) => (peindre(d, ang), c), (d, ang) => (peindre(d, ang), a))
+      }
+    }
+  }
   function dessinerLeGivre(p: Peintre): void {
     if (m.givres.length === 0) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
@@ -13825,44 +13890,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // créneau — environ 0,2 s, décalé des autres —, s'allume et s'éteint en fondu)
       if (si.parSegment === true && !glace) {
         const C = COULEURS_VOLT
-        const demi = Math.max(6, si.largeur * 0.5)
-        // (… UNE TEXTURE AU SOL, COMME LES AUTRES TRAÎNÉES — Keko, 01/12 : « toutes les traînées posent une texture sur le
-        // sol, comme le poison ou la glace ; créer une texture qui dise : voici une zone électrique » ; pixelfx n'a pas de
-        // sol électrique — ses effets de foudre sont des éclairs, des boules, des corps électrifiés — : inventée, sur le
-        // modèle de la traînée de poison (`dessinerLeGivre`). UN SEUL RUBAN, PEINT EN DEUX PASSES PLEINES — d'abord le
-        // liseré vif de toutes ses plaques, puis leur dedans, qui recouvre les bords intérieurs —, des plaques tous les
-        // tiers de demi-largeur de chemin ; le dedans est un sol chargé, indigo sombre, parcouru de VEINES DE COURANT tirées
-        // de la position dans le monde — continues d'une plaque à l'autre — qui courent vite, et que traverse de temps en
-        // temps une SURTENSION : un front blanc qui remonte le ruban. Il s'efface en rétrécissant ; les mini-arcs crépitent
-        // par-dessus.)
-        const plaques: { x: number; y: number; r: number }[] = []
-        let chemin = demi
-        for (const g of si.segments) {
-          const age = m.t - (g.t ?? si.nee)
-          const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0)
-          chemin += L
-          if (age >= si.duree || chemin < demi * 0.33) continue
-          chemin = 0
-          plaques.push({ x: g.x0, y: g.y0, r: demi * Math.min(1, Math.max(0, (si.duree - age) / 0.6)) })
-        }
-        const bat = 0.5 + 0.5 * Math.sin(t * 9 + si.balle)
-        for (const q of plaques) if (q.r >= 1) p.circle(q.x, q.y, q.r, bat > 0.7 ? C[5] : C[4])
-        const front = (t * 140 + si.balle * 37) % 900
-        for (const q of plaques) {
-          const r = q.r - 1
-          if (r < 0.6) continue
-          p.circle(q.x, q.y, r, (d, ang) => {
-            const x = q.x + Math.cos(ang) * d * r
-            const y = q.y + Math.sin(ang) * d * r
-            // (deux ondes tordues l'une par l'autre ; un terme lent de plus casse la régularité — sans lui, des écailles en
-            // rangées, VU en capture)
-            const veine = Math.abs(Math.sin(x * 0.41 + Math.sin(y * 0.23 + t * 2.6) * 2.6 + Math.sin(x * 0.11 - y * 0.17) * 1.6) + Math.sin(y * 0.37 - x * 0.19 - t * 2.1 + Math.sin(x * 0.29 + y * 0.07) * 1.3))
-            const sur = Math.abs(((((x + y) * 0.7 + front) % 900) + 900) % 900 - 450) < 6
-            if (veine < 0.06) return sur ? N.WHITE : C[6]
-            if (veine < 0.16) return sur ? C[6] : C[4]
-            return veine < 0.42 ? C[1] : C[0]
-          })
-        }
+        // (LA LARGEUR EST UN RAYON — Keko, 01/12 : « la zone ne correspond pas à l'aire de la bobine, le rayon semble plus
+        // petit » : la règle frappe à `largeur` de la course — `menerLesSillons` —, le dessin en prenait la moitié ; le sol,
+        // lui, est sous tout — voir `dessinerLeSolElectrique`)
+        const demi = Math.max(6, si.largeur)
         for (const [n, g] of si.segments.entries()) {
           if (n % 3 !== 0) continue
           const k = fondu((m.t - (g.t ?? si.nee)) / si.duree)
@@ -24091,6 +24122,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerLaTempete(p)
     } else dessinerLesStations(p, separe ? 'monde' : 'tout')
     dessinerLeGivre(p)
+    dessinerLeSolElectrique(p)
     dessinerLesNovas(p)
     dessinerLesFlaques(p)
     dessinerLesMeteoresAuSol(p)
