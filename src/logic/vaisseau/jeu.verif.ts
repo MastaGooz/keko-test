@@ -4887,6 +4887,21 @@ for (const vortex of [true, false]) {
     return (v.bruleA ?? -1) > w.t
   }
   const [gros, petit] = [contact('colosse', 1.5), contact('moucheron', 4)]
+  // (LE FEU S'ENTRETIENT DANS UN GROUPE — Keko, 01/12 : « A propage à B, A finit son feu, B peut le repropager à A ; dans un
+  // gros pack, les mobs s'auto-enflamment » : A en feu jusqu'à 3,5 s, B collé et sain ; en 20 s, le feu va et revient, et l'un
+  // d'eux brûle encore à la fin)
+  const entretien = (() => {
+    const cfg = { ...base, brulureDesEtats: 20, armes: [], elementaires: regles({ incendie: true }), ennemi: { ...base.ennemi, poussee: 0, vitesseMax: 0 } }
+    const a = insecte(2515, 100, 0, { bruleA: 3.5, dpsBrulure: 20, dureeBrulure: 6 })
+    const b = insecte(2516, 100, 0)
+    b.corps = { ...b.corps, y: rayonDe(cfg, a) + rayonDe(cfg, b) + 1 }
+    const w = monde(cfg, a, b)
+    let versA = 0
+    let versB = 0
+    for (let i = 0; i < 60 * 20; i++) for (const x of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (x.type === 'feuPropage') x.vers === a.id ? versA++ : versB++
+    return { versA, versB, brule: (a.bruleA ?? -1) > w.t || (b.bruleA ?? -1) > w.t }
+  })()
+  verifier(`le feu s'entretient : A rallumé par B ${entretien.versA} fois, B par A ${entretien.versB} fois (au moins 1 et 2), l'un brûle encore à 20 s (${entretien.brule})`, entretien.versA >= 1 && entretien.versB >= 2 && entretien.brule)
   verifier(`la propagation au contact : le colosse en feu allume celui qui le touche (${gros}), le moucheron n'allume pas celui qui ne le touche pas (${!petit})`, gros && !petit)
   // POINT FAIBLE
   const sauveV = { ...ELEMENTAIRES.vulnerabilite }
@@ -5077,6 +5092,14 @@ for (const vortex of [true, false]) {
     for (let i = 0; i < 30; i++) for (const x of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (x.type === 'explosionDeZone') rayon = x.rayon / r
     return { rayon, voisin: 1e6 - v.pv }
   })()
+  // (… ET ELLE ENFLAMME CE QU'ELLE TOUCHE — Keko, 01/12 : le voisin survit, et brûle)
+  const cFeu = (() => {
+    const cfg = { ...base, brulureDesEtats: 20, armes: [canon], elementaires: { ...base.elementaires, combustion: true } }
+    const v = insecte(2707, 60, 8)
+    const w = jouer(cfg, 30, insecte(2708, 60, 0, { pv: 5, bruleA: 10, dpsBrulure: 20, dureeBrulure: 6 }), v)
+    return (v.bruleA ?? -1) > w.t && v.pv > 0
+  })()
+  verifier(`la combustion enflamme ce qu'elle touche : le voisin brûle (${cFeu})`, cFeu)
   verifier(`la combustion sous +50 % de zone : l'explosion à ${cZone.rayon.toFixed(1)} fois son rayon (4,5), le voisin à 4,2 perd ${cZone.voisin} (60)`, Math.abs(cZone.rayon - 4.5) < 1e-9 && cZone.voisin === 60)
   // SURTENSION
   const surtension = (carte: boolean): number => {

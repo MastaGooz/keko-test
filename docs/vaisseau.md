@@ -11255,3 +11255,10 @@ petites étincelles ; un petit effet de lumière ». L'éclair part de 110 au-de
 grondement qui roule, quatre bouffées graves de plus en plus sourdes ; la bobine tesla garde son claquement. Sa lumière :
 un halo large le long du trait, une grande lueur sur la cible, un éclair blanc-bleu ; ses étincelles : la gerbe vive, et
 dix plus lentes qui volent autour de lui et s'éteignent.
+
+**La Combustion enflamme ; le feu s'entretient dans un groupe (01/12).** Keko : « l'explosion doit appliquer l'état
+enflammé aux cibles qu'elle touche » — elle n'allumait rien : elle brûle maintenant ce qu'elle touche (6 s, la brûlure du
+vortex), et ce qu'elle tue, enflammé par elle, explose à son tour. Et « A propage à B, A finit son feu, B peut le
+repropager à A ; dans un gros pack, les mobs s'auto-enflamment, c'est déjà le cas j'espère » : oui — la Propagation
+allume tout voisin qui touche et ne brûle pas, y compris celui qui l'avait allumé ; un test le dit (deux insectes collés,
+le feu va et revient pendant 20 s).

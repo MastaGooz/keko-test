@@ -2959,13 +2959,15 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
     m.givres.push({ id: m.prochainId++, arme: -1, x: e.corps.x, y: e.corps.y, nee: m.t, rayon, duree: D.duree * F.duree, dps: D.dps * (1 + c.renforts.corrosion), ralenti: 1, poison: true, irreguliere: true, corrosion: { duree: D.duree, bonus: e.acide.bonus } })
     ev.push({ type: 'flaqueDAcide', x: e.corps.x, y: e.corps.y, rayon })
   }
-  // (« COMBUSTION » : mort en feu, il explose — voir `ELEMENTAIRES` ; ce qu'elle tue en feu explose à son tour)
+  // (« COMBUSTION » : mort en feu, il explose — voir `ELEMENTAIRES` ; ELLE ENFLAMME CE QU'ELLE TOUCHE — Keko, 01/12 —, donc ce
+  // qu'elle tue explose à son tour)
   if (ro === undefined && !sansButin && c.elementaires.combustion && (e.bruleA ?? -1) > m.t) {
     const B = ELEMENTAIRES.combustion
     const r = rayonDe(c, e) * B.taille * c.explosionDeCombustion
     ev.push({ type: 'explosionDeZone', x: e.corps.x, y: e.corps.y, rayon: r })
     for (const o of [...m.ennemis]) {
       if (o.asteroide !== undefined || Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) > r + rayonDe(c, o)) continue
+      brulerAuContact(c, m, o, 6, c.brulureDesEtats > 0 ? c.brulureDesEtats : e.dpsBrulure ?? 0)
       o.pv -= B.degats * (1 + c.renforts.feu)
       ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
       if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
@@ -3646,9 +3648,10 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  *   durée » des armes qui rongent (01/12, `ConfigVaisseau.flaqueDeDissolution`). Un insecte qui meurt rongé par elle en
  *   laisse une à son tour : c'est d'être rongé qui la fait, pas ses dégâts. La flaque est une plaque de la traînée corrosive de la Vouivre (`Givre`, `poison`).
  * - COMBUSTION (Keko : « les ennemis qui meurent alors qu'ils sont affectés par brûlure déclenchent une explosion ») : 60
- *   à tout ce qui est à trois fois son rayon — GRANDI PAR LES CARTES « ZONE / PORTÉE » des armes qui enflamment, comme la
- *   flaque de la Dissolution (01/12, `ConfigVaisseau.explosionDeCombustion`) ; elle n'allume rien — un insecte en feu qu'elle tue explose à son tour, pas
- *   plus (« 60, à sa taille ×3 », le nom : Keko).
+ *   à tout ce qui est à trois fois son rayon, ET ELLE L'ENFLAMME (Keko, 01/12 : « l'explosion applique aussi l'état enflammé
+ *   aux cibles qu'elle touche » — d'abord elle n'allumait rien) — GRANDI PAR LES CARTES « ZONE / PORTÉE » des armes qui enflamment, comme la
+ *   flaque de la Dissolution (01/12, `ConfigVaisseau.explosionDeCombustion`) ; ce qu'elle tue, enflammé par elle, explose à son
+ *   tour (« 60, à sa taille ×3 », le nom : Keko).
  * - RAMIFICATION (d'abord « Surtension », renommée le 01/12 : la bobine avait eu une « Surtension », devenue « Haute
  *   tension » — un doublon de racine ; Keko : « lorsque l'effet d'électrocution se déclenche, à la place de toucher un autre
  *   ennemi proche, la cible déclenche son effet sur tous les ennemis à portée ») : l'arc frappe tous les insectes à son
