@@ -12653,25 +12653,66 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * une face claire, une face sombre, l'arête et la pointe blanches —, se figent, puis pâlissent ; un voile froid au
    * centre ; de la buée de givre sur toute la zone.
    */
+  // (… QUI ÉCLATE — Keko, 01/12 : « on dirait que ça fait apparaître un glaçon ; plutôt une explosion d'éclats de glace que
+  // des pics figés sur place ; le même effet en taille réduite, compensé par une projection de particules et de froid
+  // autour, sans dépasser la zone » : l'étoile de cristaux pousse au tiers de la zone, tient un instant et VOLE EN ÉCLATS —
+  // des échardes qui tournent et filent du centre, freinées, jusqu'au bord de la zone au plus ; une buée froide qui s'ouvre
+  // avec elles ; les étincelles et les flocons de l'événement s'arrêtent au bord)
+  const DUREE_DE_LA_GLACE = 0.75
   function dessinerLesExplosionsDeGlace(p: Peintre): void {
-    explosionsDeGlace = explosionsDeGlace.filter((x) => t - x.t0 < 0.7)
+    explosionsDeGlace = explosionsDeGlace.filter((x) => t - x.t0 < DUREE_DE_LA_GLACE)
+    const h = (g: number, i: number, k: number): number => {
+      const v = Math.sin(g * 12.9898 + i * 78.233 + k * 37.719) * 43758.5453
+      return v - Math.floor(v)
+    }
     for (const x of explosionsDeGlace) {
       const age = t - x.t0
       const ox = x.x - camera.x + W / 2
       const oy = x.y - camera.y + centreY()
-      const fond = age < 0.45 ? 1 : 1 - (age - 0.45) / 0.25
-      // (le voile froid, puis l'anneau de givre)
-      p.glow(ox, oy, x.r * 0.9, GLACE[4], 0.35 * fond)
+      // (le voile froid, puis l'anneau de givre jusqu'au bord)
+      const fond = age < 0.45 ? 1 : Math.max(0, 1 - (age - 0.45) / 0.3)
+      p.glow(ox, oy, x.r * 0.9, GLACE[4], 0.3 * fond)
       const ua = Math.min(1, age / 0.22)
       p.ring(ox, oy, 3 + (x.r - 3) * Math.sqrt(ua), 2, ua < 0.3 ? N.WHITE : GLACE[5], 0.9 * (1 - ua))
       p.ring(ox, oy, 2 + (x.r - 5) * Math.sqrt(ua), 1, GLACE[3], 0.5 * (1 - ua))
-      // (les cristaux en étoile : neuf grands, neuf petits entre eux)
-      const pousse = 1 - Math.pow(1 - Math.min(1, age / 0.1), 3)
+      // (LA BUÉE FROIDE : des bouffées pâles qui s'ouvrent avec les éclats et se dissipent, en deçà du bord)
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + x.g * 0.7 + h(x.g, i, 9) * 0.5
+        const q = 1 - Math.pow(1 - Math.min(1, age / 0.5), 2)
+        const d = x.r * (0.25 + 0.5 * h(x.g, i, 8)) * q
+        const rb = x.r * (0.12 + 0.08 * h(x.g, i, 7)) * (0.6 + 0.6 * q)
+        p.glow(ox + Math.cos(a) * d, oy + Math.sin(a) * d, rb, GLACE[5], 0.22 * (1 - Math.min(1, age / DUREE_DE_LA_GLACE)))
+      }
+      // (LES ÉCHARDES : nées quand l'étoile éclate, elles filent du centre, freinées, et s'arrêtent avant le bord en tournant)
+      const casse = 0.1
+      if (age >= casse) {
+        const u = Math.min(1, (age - casse) / (DUREE_DE_LA_GLACE - casse))
+        const vole = 1 - Math.pow(1 - u, 3)
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2 + x.g + (h(x.g, i, 1) - 0.5) * 0.35
+          const fin = x.r * (0.55 + 0.38 * h(x.g, i, 2))
+          const d = x.r * 0.2 + (fin - x.r * 0.2) * vole
+          const sx = ox + Math.cos(a) * d
+          const sy = oy + Math.sin(a) * d
+          const tour = h(x.g, i, 3) * 6.3 + (age - casse) * (6 + 10 * h(x.g, i, 4)) * (1 - u * 0.6)
+          const tl = (1.6 + 1.8 * h(x.g, i, 5)) * (1 - u * 0.5)
+          const cx = Math.cos(tour) * tl
+          const cy = Math.sin(tour) * tl
+          const k = 1 - u
+          p.poly([[sx + cx, sy + cy], [sx - cx * 0.6 - cy * 0.5, sy - cy * 0.6 + cx * 0.5], [sx - cx * 0.6 + cy * 0.5, sy - cy * 0.6 - cx * 0.5]], i % 3 === 0 ? GLACE[6] : GLACE[5], 0.95 * k)
+          p.dot(sx + cx, sy + cy, u < 0.4 ? N.WHITE : GLACE[7], k)
+        }
+      }
+      // (L'ÉTOILE DE CRISTAUX, AU TIERS DE LA ZONE : elle pousse en un dixième de seconde, puis éclate et s'efface vite)
+      const pousse = 1 - Math.pow(1 - Math.min(1, age / 0.08), 3)
+      const etoile = age < casse ? 1 : Math.max(0, 1 - (age - casse) / 0.12)
+      if (etoile <= 0) continue
       for (let i = 0; i < 18; i++) {
         const grand = i % 2 === 0
         const a = (i / 18) * Math.PI * 2 + x.g + (grand ? 0 : 0.05)
-        const L = x.r * (grand ? 0.72 + 0.18 * Math.sin(x.g * 7 + i) : 0.4 + 0.1 * Math.sin(x.g * 5 + i)) * pousse
-        const w = grand ? 2.6 : 1.6
+        const L = x.r * 0.4 * (grand ? 0.72 + 0.18 * Math.sin(x.g * 7 + i) : 0.4 + 0.1 * Math.sin(x.g * 5 + i)) * pousse
+        const w = grand ? 1.8 : 1.1
+        const fond = etoile
         const ux = Math.cos(a)
         const uy = Math.sin(a)
         const nx = -uy
@@ -19426,11 +19467,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const phase = amorce !== undefined && !armee ? t * 4 + o.id : armee ? t * (1.5 + 9 * u) + o.id : vie0 > 0 ? 3 * age + (5 * age * age * age) / (vie0 * vie0) : t * 6 + o.id
         const allume = phase - Math.floor(phase) < 0.5
         if (armee && o.zone !== undefined) {
-          const bat = 0.5 + 0.5 * Math.sin(t * 3 + o.id)
-          // (… DEUX CERCLES — Keko, 01/12 : sa détection est plus petite que son explosion, voir `DETECTION_DE_LA_MINE` : celui
-          // qui la déclenche, marqué ; celui de l'explosion, à peine)
-          p.ring(o.x, o.y, o.zone.rayon, 1, AMBRE_DES_CIBLES[1], 0.1 * Math.min(1, age * 4))
-          p.ring(o.x, o.y, o.zone.rayon * DETECTION_DE_LA_MINE, 1, AMBRE_DES_CIBLES[2], (0.2 + 0.12 * bat) * Math.min(1, age * 4))
+          // (… SA SEULE DÉTECTION — Keko, 01/12 : « n'affiche pas la zone de l'explosion, juste le cercle de la zone de
+          // détection, avec le cercle qui marquait l'explosion, je le trouve mieux » ; voir `DETECTION_DE_LA_MINE`)
+          p.ring(o.x, o.y, o.zone.rayon * DETECTION_DE_LA_MINE, 1, AMBRE_DES_CIBLES[1], 0.1 * Math.min(1, age * 4))
           for (let q = 0; q < 3; q++) {
             const an = (q * Math.PI * 2) / 3 + o.id
             p.px(Math.round(o.x + Math.cos(an) * 3), Math.round(o.y + Math.sin(an) * 3), N.hex('#7a8a44'))
@@ -21819,15 +21858,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             jouer('gel', { dx: ev.x - v.x, dy: ev.y - v.y })
             flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.35, c: [GLACE[1], GLACE[2], GLACE[4], GLACE[5], GLACE[6]] })
             explosionsDeGlace.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, g: R.range(0, Math.PI * 2) })
-            for (let i = 0; i < 16; i++) {
+            // (… QUI S'ARRÊTENT AU BORD DE LA ZONE — Keko, 01/12 : vitesse × vie, au plus le rayon)
+            for (let i = 0; i < 22; i++) {
               const a = R.range(0, Math.PI * 2)
-              const vit = R.range(40, 110)
-              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.4), [N.WHITE, GLACE[6], GLACE[5], GLACE[4]][Math.floor(R.next() * 4)], 1, 2)
+              const vie = R.range(0.15, 0.4)
+              const vit = (ev.rayon * R.range(0.45, 0.95)) / vie
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, [N.WHITE, GLACE[6], GLACE[5], GLACE[4]][Math.floor(R.next() * 4)], 1, 2)
             }
-            for (let i = 0; i < 10; i++) {
+            for (let i = 0; i < 12; i++) {
               const a = R.range(0, Math.PI * 2)
-              const d = R.range(0, ev.rayon * 0.6)
-              feuDesConsumes.spawn(N.P.FLAKE, ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, Math.cos(a) * R.range(8, 25), Math.sin(a) * R.range(8, 25), R.range(0.5, 0.9), R.next() < 0.5 ? GLACE[6] : GLACE[7], R.range(0.6, 1.2))
+              const d = R.range(0, ev.rayon * 0.5)
+              const vie = R.range(0.5, 0.9)
+              const vit = (R.range(0.15, 0.4) * ev.rayon) / vie
+              feuDesConsumes.spawn(N.P.FLAKE, ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, Math.cos(a) * vit, Math.sin(a) * vit, vie, R.next() < 0.5 ? GLACE[6] : GLACE[7], R.range(0.6, 1.2))
             }
             secousse = Math.max(secousse, 0.2)
             break

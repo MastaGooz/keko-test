@@ -11225,3 +11225,13 @@ suit (l'événement `explosionDeZone` porte le rayon).
   facile de monter jusqu'à 75, ensuite dégressif » : `ralentissementDuGivre`, telle quelle jusqu'à 75 % (+50 % de cartes),
   puis 1 − 0,25 / (1 + (x − 0,75) / 0,25) : +75 %, 83 % ; +100 %, 87,5 % ; +150 %, 92 % ; +200 %, 94 % (d'abord sans
   courbe, la vitesse gardée à 10 % au moins).
+
+**La mine ne montre que sa détection ; la glace des grenades éclate (01/12).** Keko : « n'affiche pas la zone de
+l'explosion de la mine, juste le cercle de la zone de détection, avec le cercle qui marquait l'explosion, je le trouve
+mieux » : un seul cercle, à `DETECTION_DE_LA_MINE`, au trait fin et pâle de l'ancien cercle d'explosion. Et « l'explosion
+des grenades givrées, on dirait que ça fait apparaître un glaçon ; plutôt une explosion d'éclats de glace que des pics
+figés ; le même effet en taille réduite, compensé par une projection de particules et de froid, sans dépasser la zone » :
+l'étoile de cristaux pousse au tiers de la zone (plus fine), tient un dixième de seconde et vole en éclats — seize
+échardes qui tournent et filent, freinées, jusqu'à 55-93 % du rayon —, une buée froide de dix bouffées qui s'ouvre avec
+elles, l'anneau de givre jusqu'au bord ; les étincelles et les flocons, plus nombreux, s'arrêtent avant le bord (vitesse ×
+vie au plus le rayon). La même pour la balise laser cryogénique.
