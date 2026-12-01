@@ -11270,3 +11270,10 @@ de vent glacé ; quatorze flocons qui spiralent du bord vers le vaisseau. Et « 
 congeler, ou est-ce des dégâts sur la durée ? il faudrait qu'elle le puisse » : elle ne le pouvait pas (son rayon gelait
 sans être un coup) ; CHAQUE TIC DU RAYON — une fois par `TIC_DU_LIEN`, 0,5 s, comme ses critiques — est désormais un coup de
 givre, qui tire le Gel profond. (Ses variations le tiraient déjà.)
+
+**La balise cryogénique en blanc et bleu ; les givrés plus bleus (01/12).** Keko : « tenter une congélation toutes les
+0,5 s avec la carte spéciale, ça me paraît ok » ; « changer l'apparence de la balise laser, de son rayon et de son
+crépitement avec Cryogénique : un laser blanc et bleu, et des petites particules de givre à la place du crépitement » —
+`LASER_GIVRE` passe du cyan à un cœur blanc aux liserés bleu franc ; sur ce qu'il traverse, des flocons qui dérivent
+lentement et de fins éclats froids, courts, au lieu des étincelles. « L'effet de givre de base n'est pas très visible sur
+les monstres, une teinte plus bleutée » : `gelee` mêle 45 % de bleu (24 %).

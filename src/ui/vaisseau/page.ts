@@ -10804,7 +10804,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function gelee(im: ImageGardee): ImageGardee {
     let r = imagesGelees.get(im)
     if (r === undefined) {
-      r = { ...im, c: Uint32Array.from(im.c, (c) => meler(c, BLEU_DU_GIVRE, 0.24)) }
+      // (… PLUS BLEUTÉ — Keko, 01/12 : « l'effet de givre de base n'est pas très visible sur les monstres » : 0,45, d'abord 0,24)
+      r = { ...im, c: Uint32Array.from(im.c, (c) => meler(c, BLEU_DU_GIVRE, 0.45)) }
       imagesGelees.set(im, r)
     }
     return r
@@ -14601,7 +14602,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // est celui des télégraphes des ennemis ; un laser violet ; et avec la carte de givre, un bleu givré » : d'abord
   // `ROUGE_LASER` ; tout ce qui est d'elle — rayon, onde, décharge, gerbes — prend `laserDeLaBalise()`)
   const LASER_VIOLET = ['#1e0832', '#4a1478', '#9a3ae6', '#c890ff', '#f2e4ff'].map((c) => N.hex(c))
-  const LASER_GIVRE = ['#06202e', '#14587a', '#3ab4e6', '#a0e6ff', '#eafbff'].map((c) => N.hex(c))
+  // (… BLANC ET BLEU — Keko, 01/12 : « transformer le laser cryogénique en un laser blanc et bleu » : un cœur blanc, des
+  // liserés bleu franc, d'abord un cyan)
+  const LASER_GIVRE = ['#0c1640', '#2446b8', '#5a8cff', '#d2e4ff', '#ffffff'].map((c) => N.hex(c))
   /** L'ambre des cibles que posent nos armes (la Désignation de l'escorte, le silo des missiles) : rien de rouge, c'est la couleur des ennemis. */
   const AMBRE_DES_CIBLES = ['#3a2206', '#8a5410', '#ffb42a', '#ffd870', '#fff4c8'].map((c) => N.hex(c))
   /** Les teintes de la balise laser : violettes, bleu givré si elle porte le givre (sa carte « Cryogénique »). */
@@ -23935,6 +23938,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               const ty = v.y + uy * qq
               // (la normale au rayon, d'un côté ou de l'autre, et un éventail autour)
               const a = (R.next() < 0.5 ? Math.atan2(ux, -uy) : Math.atan2(-ux, uy)) + R.range(-0.9, 0.9)
+              // (… DES PARTICULES DE GIVRE, LE RAYON CRYOGÉNIQUE — Keko, 01/12 : « remplacer le crépitement par des petites
+              // particules de givre » : des flocons qui dérivent lentement, et de fins éclats froids, courts)
+              if (CONF.armes.some((x) => x.lien !== undefined && x.gel !== undefined)) {
+                if (R.next() < 0.55) {
+                  const lent = R.range(6, 20)
+                  feuDesConsumes.spawn(N.P.FLAKE, tx, ty, Math.cos(a) * lent, Math.sin(a) * lent, R.range(0.4, 0.8), R.next() < 0.5 ? N.WHITE : laserDeLaBalise()[3], R.range(0.6, 1))
+                } else {
+                  const vif = R.range(20, 45)
+                  etincelles.ajouter('etincelle', tx, ty, Math.cos(a) * vif, Math.sin(a) * vif, R.range(0.12, 0.25), [laserDeLaBalise()[3], laserDeLaBalise()[2], N.WHITE][Math.floor(R.next() * 3)], 1, 1.5)
+                }
+                continue
+              }
               const vit = R.range(45, 110)
               etincelles.ajouter('etincelle', tx, ty, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.14, 0.3), [laserDeLaBalise()[3], laserDeLaBalise()[3], laserDeLaBalise()[4], N.hex('#ffeae4')][Math.floor(R.next() * 4)], 1, 2)
             }
