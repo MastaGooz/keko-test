@@ -12931,7 +12931,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * — un rayon, celui de la bobine, le cercle qui l'entoure. UN SEUL RUBAN fait de plaques semées le long du chemin ; chaque
    * pixel n'est peint QUE PAR LA PREMIÈRE PLAQUE qui le couvre, sinon la transparence s'empilerait. Le ruban est
    * TRANSPARENT, PERCÉ (Keko : « trop opaque et visible ; moins d'opacité, ou garder certains éléments et retirer d'autres
-   * pour laisser des trous ») : un voile indigo à peine, un liseré violet sur son seul bord extérieur, qui bat, et des VEINES
+   * pour laisser des trous ») : un voile indigo à peine, un bord diffus (le liseré est retiré), et des VEINES
    * DE COURANT tirées de la position dans le monde — continues d'une plaque à l'autre — qui courent vite ; entre elles, du
    * vide. De temps en temps une SURTENSION, un front blanc, les traverse. Il s'efface en rétrécissant ; les mini-arcs
    * crépitent dans la couche des effets — voir `dessinerLesSillons`.
@@ -12940,50 +12940,66 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (!m.sillons.some((si) => si.parSegment === true && si.gel === undefined)) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     const C = COULEURS_VOLT
+    // (TOUTES LES TRAÎNÉES FONDUES EN UNE — Keko, 01/12 : « si deux traînées se croisent, qu'elles fusionnent plutôt que se
+    // superposer » : les plaques de toutes les traînées vont dans une seule liste, et chaque pixel n'est peint que par la
+    // première qui le couvre)
+    // (DES PLAQUES TIRÉES DE L'INSTANT DE LEUR BOUT — Keko : « elle disparaît par à-coups, comme si elle se contractait » :
+    // elles étaient semées tous les tant de chemin EN PARTANT DU PLUS VIEUX BOUT, et chaque bout qui s'éteignait décalait
+    // toutes les plaques d'un coup. Une plaque par dixième de seconde de pose, maintenant : elle ne bouge plus de sa vie)
+    const plaques: { x: number; y: number; r: number; k: number; demi: number }[] = []
     for (const si of m.sillons) {
       if (si.parSegment !== true || si.gel !== undefined) continue
       const demi = Math.max(6, si.largeur)
-      const plaques: { x: number; y: number; r: number }[] = []
-      let chemin = demi
+      let avant = NaN
       for (const g of si.segments) {
-        const age = m.t - (g.t ?? si.nee)
-        chemin += Math.hypot(g.x1 - g.x0, g.y1 - g.y0)
-        if (age >= si.duree || chemin < demi * 0.4) continue
-        chemin = 0
-        plaques.push({ x: g.x0, y: g.y0, r: demi * Math.min(1, Math.max(0, (si.duree - age) / 0.6)) })
+        const pose = g.t ?? si.nee
+        const tranche = Math.floor(pose * 10)
+        if (tranche === avant) continue
+        avant = tranche
+        const reste = si.duree - (m.t - pose)
+        if (reste <= 0) continue
+        // (elle rétrécit sur sa dernière seconde et pâlit sur sa dernière demie, en douceur)
+        const u = Math.min(1, reste / 1)
+        plaques.push({ x: g.x0, y: g.y0, r: demi * (0.35 + 0.65 * u * (2 - u)), k: Math.min(1, reste / 0.5), demi })
       }
-      const bat = 0.5 + 0.5 * Math.sin(t * 9 + si.balle)
-      const front = (t * 140 + si.balle * 37) % 900
-      for (const [i, q] of plaques.entries()) {
-        if (q.r < 1) continue
-        // (une seule évaluation par pixel pour la couleur et l'opacité)
-        let cle = NaN
-        let c = C[0]
-        let a = 0
-        const peindre = (d: number, ang: number): void => {
-          if (d + ang * 7 === cle) return
-          cle = d + ang * 7
-          const x = q.x + Math.cos(ang) * d * q.r
-          const y = q.y + Math.sin(ang) * d * q.r
-          a = 0
-          for (let j = 0; j < i; j++) if (Math.hypot(x - plaques[j].x, y - plaques[j].y) < plaques[j].r) return
-          let bord = d * q.r > q.r - 1.5
-          if (bord) for (let j = i + 1; j < plaques.length; j++) if (Math.hypot(x - plaques[j].x, y - plaques[j].y) < plaques[j].r - 1.5) bord = false
-          if (bord) {
-            c = bat > 0.7 ? C[5] : C[4]
-            a = 0.35 + 0.15 * bat
-            return
-          }
-          // (deux ondes tordues l'une par l'autre ; un terme lent de plus casse la régularité — sans lui, des écailles en
-          // rangées, VU en capture)
-          const veine = Math.abs(Math.sin(x * 0.41 + Math.sin(y * 0.23 + t * 2.6) * 2.6 + Math.sin(x * 0.11 - y * 0.17) * 1.6) + Math.sin(y * 0.37 - x * 0.19 - t * 2.1 + Math.sin(x * 0.29 + y * 0.07) * 1.3))
-          const sur = Math.abs(((((x + y) * 0.7 + front) % 900) + 900) % 900 - 450) < 6
-          if (veine < 0.06) [c, a] = [sur ? N.WHITE : C[6], sur ? 0.85 : 0.55]
-          else if (veine < 0.16) [c, a] = [sur ? C[6] : C[4], sur ? 0.6 : 0.3]
-          else [c, a] = [C[1], 0.08]
+    }
+    if (plaques.length === 0) return
+    const front = (t * 140) % 900
+    for (const [i, q] of plaques.entries()) {
+      // (une seule évaluation par pixel pour la couleur et l'opacité)
+      let cle = NaN
+      let c = C[0]
+      let a = 0
+      const peindre = (d: number, ang: number): void => {
+        if (d + ang * 7 === cle) return
+        cle = d + ang * 7
+        const x = q.x + Math.cos(ang) * d * q.r
+        const y = q.y + Math.sin(ang) * d * q.r
+        a = 0
+        // (PLUS DE LISERÉ, UN BORD DIFFUS — Keko, 01/12 : « enlever le contour, quelque chose de plus diffus sur les
+        // contours » : la profondeur du pixel dans le ruban — jusqu'au bord le plus loin, toutes plaques comprises — éteint
+        // tout sur le dernier tiers de sa largeur ; l'opacité est celle de la plaque la plus vive)
+        let fond = 0
+        let vif = 0
+        for (let j = 0; j < plaques.length; j++) {
+          const o = plaques[j]
+          const dj = Math.hypot(x - o.x, y - o.y)
+          if (dj >= o.r) continue
+          if (j < i) return
+          fond = Math.max(fond, Math.min(1, (o.r - dj) / (o.demi * 0.4)))
+          vif = Math.max(vif, o.k)
         }
-        p.disc(q.x, q.y, q.r, (d, ang) => (peindre(d, ang), c), (d, ang) => (peindre(d, ang), a))
+        const k = fond * fond * vif
+        if (k <= 0) return
+        // (deux ondes tordues l'une par l'autre ; un terme lent de plus casse la régularité — sans lui, des écailles en
+        // rangées, VU en capture)
+        const veine = Math.abs(Math.sin(x * 0.41 + Math.sin(y * 0.23 + t * 2.6) * 2.6 + Math.sin(x * 0.11 - y * 0.17) * 1.6) + Math.sin(y * 0.37 - x * 0.19 - t * 2.1 + Math.sin(x * 0.29 + y * 0.07) * 1.3))
+        const sur = Math.abs(((((x + y) * 0.7 + front) % 900) + 900) % 900 - 450) < 6
+        if (veine < 0.06) [c, a] = [sur ? N.WHITE : C[6], (sur ? 0.85 : 0.55) * k]
+        else if (veine < 0.16) [c, a] = [sur ? C[6] : C[4], (sur ? 0.6 : 0.3) * k]
+        else [c, a] = [C[1], 0.08 * k]
       }
+      p.disc(q.x, q.y, q.r, (d, ang) => (peindre(d, ang), c), (d, ang) => (peindre(d, ang), a))
     }
   }
   function dessinerLeGivre(p: Peintre): void {

@@ -11061,3 +11061,12 @@ corrigé, mini-arcs compris. Le sol a quitté la couche des effets pour celle de
 après `dessinerLeGivre`), sous tout. Il est transparent et percé : chaque pixel n'est peint que par la première plaque
 qui le couvre (sinon la transparence s'empile), un voile indigo à 8 %, le liseré sur le seul bord extérieur à 35-50 %,
 les veines à 30-55 %, la surtension plus vive ; entre les veines, du vide.
+
+**Le sol électrique : les traînées fusionnent, il s'éteint sans à-coups, son bord est diffus (01/12).** Keko : « si deux
+traînées se croisent, qu'elles fusionnent plutôt que se superposer ; quand la traînée disparaît, elle se contracte par
+à-coups ; enlever le contour, quelque chose de plus diffus ». Les plaques de toutes les traînées vont dans une seule liste,
+chaque pixel peint par la première qui le couvre. Les à-coups venaient de l'échantillonnage : une plaque tous les tant de
+chemin EN PARTANT DU PLUS VIEUX BOUT — chaque bout éteint décalait toutes les plaques. Une plaque par dixième de seconde
+de pose maintenant, fixe de sa vie ; elle rétrécit sur sa dernière seconde (jusqu'à 35 %) et pâlit sur sa dernière
+demie. Le liseré est retiré : la profondeur du pixel dans le ruban, toutes plaques comprises, éteint tout sur le dernier
+tiers de la largeur (au carré).
