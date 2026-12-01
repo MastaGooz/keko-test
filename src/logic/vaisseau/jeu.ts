@@ -191,6 +191,9 @@ export const VAISSEAU = {
   explosionDeCombustion: 1 as number,
   /** L'AURA GLACIALE, grandie par les cartes de zone des armes qui givrent (voir `facteursDeLaFlaque`). */
   auraGlaciale: 1 as number,
+  /** (UN ESSAI — Keko, 01/12 : « que l'aura congèle automatiquement les ennemis qu'elle touche, pour tester le visuel de la
+   * congélation » : posé par le debug ou `&auragele` ; voir `menerLAuraGlaciale`) */
+  auraCongele: false as boolean,
   /** LES CARTES SPÉCIALES D'ÉLÉMENT PRISES (Keko, 24/11 — voir `ELEMENTAIRES`). */
   elementaires: { gelure: false, incendie: false, vulnerabilite: false, foudre: false, dissolution: false, combustion: false, surtension: false, auraGlaciale: false, affaiblissement: false } as { gelure: boolean; incendie: boolean; vulnerabilite: boolean; foudre: boolean; dissolution: boolean; combustion: boolean; surtension: boolean; auraGlaciale: boolean; affaiblissement: boolean },
   /**
@@ -6589,6 +6592,8 @@ function menerLAuraGlaciale(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void 
     // (SON RAYON GRANDIT AVEC LES CARTES « ZONE / PORTÉE » des armes qui givrent — Keko, 01/12 ; qui en sort reste givré 6 s)
     if (e.asteroide !== undefined || Math.hypot(e.corps.x - v.x, e.corps.y - v.y) > A.rayon * c.auraGlaciale + rayonDe(c, e)) continue
     geler(c, m, e, 0.25, ralenti, ev)
+    // (L'ESSAI : figé 1,5 s, puis libre une demi-seconde, et ainsi de suite tant qu'il y est)
+    if (c.auraCongele && (e.figeA ?? -1) < m.t - 0.5) figer(c, m, e, ELEMENTAIRES.gelure.duree, 'glace', ev)
   }
 }
 

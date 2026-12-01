@@ -3826,7 +3826,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     sansArmeEnDebug = piece === armeDuVortex() && !sansArmeEnDebug
     armesChoisies[flotte.actif] = piece
     const base = configDuVol(piece, graineDuVol)
-    confSansTalents = { ...base, critiqueToujours: critiqueEnDebug, ...(sansArmeEnDebug ? { armes: [] } : {}) }
+    confSansTalents = { ...base, critiqueToujours: critiqueEnDebug, auraCongele: auraCongeleeEnDebug, ...(sansArmeEnDebug ? { armes: [] } : {}) }
+    CONF = avecLesBonus(confSansTalents, bonusDuVol)
+  }
+  /** (L'AURA QUI CONGÈLE, un essai au debug — Keko, 01/12 — voir `ConfigVaisseau.auraCongele`) */
+  let auraCongeleeEnDebug = false
+  function basculerLAuraEnDebug(): void {
+    auraCongeleeEnDebug = !auraCongeleeEnDebug
+    if (confSansTalents === null) confSansTalents = CONF
+    confSansTalents = { ...confSansTalents, auraCongele: auraCongeleeEnDebug }
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
   }
   function basculerLeCritiqueEnDebug(): void {
@@ -3893,6 +3901,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         let yy = y
         for (const g of groupes) yy = colonne(g.titre, x0, yy, g.lignes) + 4
       }
+      // (l'essai de l'aura qui congèle, sous les cartes — avec la carte Aura glaciale prise)
+      const ye = couche ? y + 2 * (10 + 2 * 15 + 4) + 2 : y + 4 * (10 + 2 * 15 + 4) + 2
+      bouton(p, x0, ye, L, 13, 'Essai : l’aura congèle', true, basculerLAuraEnDebug, 'clic', auraCongeleeEnDebug ? 'or' : 'acier')
     } else if (pauseDebug === 'vaisseau') {
       const montee = armeDuVortex()
       // (l'arme montée en or ; retirée — voir `sansArmeEnDebug` —, aucune)
@@ -12622,26 +12633,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // plus sympa » : UN VOILE DE GIVRE translucide, plus dense vers le bord, parcouru de RAFALES qui tournent en spirale ;
       // UN BORD DE CRISTAUX — de petites aiguilles de glace tournées vers le dedans, qui tournent lentement et scintillent ;
       // des traits de VENT GLACÉ qui filent en arc ; des FLOCONS qui spiralent du bord vers le vaisseau et s'éteignent)
+      // (… UN VOILE PLEIN ET LE SEUL CERCLE — Keko, 01/12 : « enlève les petits segments qui ressemblent aux heures d'une
+      // horloge, le cercle suffit ; enlève le motif de spirale, un motif plein »)
       const respire = 0.5 + 0.5 * Math.sin(t * 1.6)
-      p.disc(
-        gx,
-        gy,
-        rg,
-        (d: number, ang: number) => (Math.sin(ang * 5 + Math.sin(d * 6 - t * 0.7) * 1.4 - t * 0.8 + d * 9) > 0.55 && d > 0.3 ? GLACE[5] : GLACE[3]),
-        (d: number, ang: number) => {
-          const raf = 0.5 + 0.5 * Math.sin(ang * 5 + Math.sin(d * 6 - t * 0.7) * 1.4 - t * 0.8 + d * 9)
-          return (0.025 + 0.11 * Math.pow(d, 2.4) + 0.08 * raf * raf * d) * (0.85 + 0.15 * respire)
-        },
-      )
+      p.disc(gx, gy, rg, GLACE[3], 0.09 * (0.85 + 0.15 * respire))
       p.ring(gx, gy, rg, 1, GLACE[5], 0.28 + 0.1 * respire)
-      for (let k = 0; k < 28; k++) {
-        const a = t * 0.12 + (k * Math.PI * 2) / 28
-        const L = 2 + 3 * (0.5 + 0.5 * Math.sin(k * 2.7))
-        const sc = 0.5 + 0.5 * Math.sin(t * 3 + k * 1.9)
-        const x0 = gx + Math.cos(a) * rg
-        const y0 = gy + Math.sin(a) * rg
-        p.line(x0, y0, gx + Math.cos(a) * (rg - L), gy + Math.sin(a) * (rg - L), sc > 0.8 ? N.WHITE : GLACE[6], 0.45 + 0.35 * sc)
-      }
       for (let k = 0; k < 3; k++) {
         const a0 = t * (0.5 + 0.15 * k) + k * 2.1
         p.arc(gx, gy, rg * (0.62 + 0.12 * k), 1, a0, a0 + 0.55, GLACE[6], 0.22)

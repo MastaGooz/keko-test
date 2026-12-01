@@ -11277,3 +11277,9 @@ crépitement avec Cryogénique : un laser blanc et bleu, et des petites particul
 `LASER_GIVRE` passe du cyan à un cœur blanc aux liserés bleu franc ; sur ce qu'il traverse, des flocons qui dérivent
 lentement et de fins éclats froids, courts, au lieu des étincelles. « L'effet de givre de base n'est pas très visible sur
 les monstres, une teinte plus bleutée » : `gelee` mêle 45 % de bleu (24 %).
+
+**L'Aura glaciale épurée ; l'essai de l'aura qui congèle (01/12).** Keko : « enlève les petits segments qui ressemblent
+aux heures d'une horloge, le cercle suffit ; enlève le motif de spirale, un motif plein » : un voile plein qui respire, le
+cercle, les traits de vent et les flocons. Et « pour tester, que l'aura congèle automatiquement les ennemis qu'elle
+touche ; je voudrais tester le visuel de la congélation » : un bouton du debug, onglet Éléments, « Essai : l'aura
+congèle » (`ConfigVaisseau.auraCongele`) — dans l'aura, figé 1,5 s, libre une demi-seconde, et ainsi de suite.
