@@ -377,7 +377,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (toasts.length === 0) return
     // (EN VOL COUCHÉ, TOUT EN HAUT — Keko, 13/11 : « presque au milieu de l'écran, ça cache l'écran » : il se rangeait
     // sous l'interface du haut, qui, couchée, est dans les bandeaux de côté ou dans les coins — le milieu du haut est libre)
-    const y0 = (enJeu && !ecranVisible() ? (paysage ? 3 : basDuHud() + 14) : HAUT_BARRE + 6) + 18
+    // (… EN VOL, À LA PLACE DU TEXTE D'OBJECTIF — Keko, 01/12 : tout en haut, en paysage comme en portrait ; son haut sur
+    // celui du texte, qui attend qu'il soit reparti — voir `dessinerLAvanceeDeLEvenement`)
+    const y0 = enJeu && !ecranVisible() ? hautDesTextes() + 17 : HAUT_BARRE + 6 + 18
     toasts.forEach((fx, i) => {
       fx.update(dt)
       fx.options.x = W / 2
@@ -1762,8 +1764,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const enBas = true
     const xMenu = W - 6 - PLAQUE_DE_REGLETTE
     const yb = enBas ? (bandeBas() >= 22 ? H - Math.round(bandeBas() / 2) : H - 12) - 1 : y
-    const L = enBas ? Math.max(40, xMenu - 22 - 10) : Math.min(150, W - 40)
-    const x0 = enBas ? 10 : Math.round(W / 2 - L / 2)
+    // (… COUCHÉE, À SA LARGEUR D'AVANT — Keko, 01/12 : « qu'elle ne devienne pas plus large, juste qu'elle passe en bas » :
+    // centrée, comme quand elle était en haut ; debout, elle va du bord gauche au menu)
+    const L = paysage ? Math.min(150, W - 40) : Math.max(40, xMenu - 22 - 10)
+    const x0 = paysage ? Math.round(W / 2 - L / 2) : 10
     // (le point de la barre à la part `e` : sur son axe)
     const ou_ = (e: number): [number, number] => [x0 + Math.round(L * e), yb + 1]
     p.rect(x0 - 1, yb - 1, L + 2, 4, MATIERES.encre.contour)
@@ -1855,7 +1859,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             ? ['ACTIVEZ LES PORTAILS', 'PORTAILS ACTIVES', `${en.portails.filter((po) => po.actif).length}/${en.portails.length}`]
             : ['AMENEZ LES OEUFS A LA COUVEUSE', 'OEUFS AMENES', `${en.absorbes}/${en.objectif}`]
     const pale = N.hex('#b89cd8')
-    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active && !paysage ? 18 : 0)
+    const y0 = hautDesTextes()
     const wb = textWidth(but, 'mini')
     // (l'objectif EN OR — Keko, 01/12 : la couleur des zones des événements ; l'avancée reste pâle, le chiffre blanc)
     p.text(but, Math.round((W - wb) / 2), y0, OR_DES_OBJECTIFS[4], { font: 'mini', a: k })
@@ -1864,6 +1868,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const x0 = Math.round((W - (wn + 5 + wv)) / 2)
     p.text(nom, x0, y0 + 8, pale, { font: 'mini', a: k })
     p.text(valeur, x0 + wn + 5, y0 + 8, N.WHITE, { font: 'mini', a: k })
+  }
+  /**
+   * LE HAUT DES TEXTES DU VOL : la ligne de l'objectif, la barre d'un grand, et le panneau d'une annonce (Keko, 01/12 : « le
+   * panneau doit apparaître tout en haut de l'écran, en paysage comme en portrait, comme le texte d'objectif »).
+   */
+  function hautDesTextes(): number {
+    return (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active && !paysage ? 18 : 0)
   }
   function dessinerLaBarreDuGrand(p: Peintre): void {
     // (un grand qui n'est pas une roche — les roches qui dérivent en sont aussi)
@@ -1899,7 +1910,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (l'expérience rangée dans le bandeau de côté, rien n'est au-dessus : tout en haut — mesuré en capture)
     // (… SOUS LA BARRE DE LA PARTIE — Keko, 29/11 : « la barre de vie du boss devrait être en dessous de la barre des
     // événements » : elle prend sa place, et descend sous elle et sa ligne)
-    const y0 = (paysage ? (interfaceEnBande() ? 4 : 13) : hautDuHud() - RANG_DE_L_EXPERIENCE + 24) + (CONF.invasion.progression.active && !paysage ? 18 : 0)
+    const y0 = hautDesTextes()
     p.text(nom, x0, y0, N.hex('#b89cd8'), { font: 'mini' })
     const encre = MATIERES.encre.contour
     // (la vie : deux pixels, cernés d'encre, à hauteur du nom)
