@@ -1862,9 +1862,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             : ['AMENEZ LES OEUFS A LA COUVEUSE', 'OEUFS AMENES', `${en.absorbes}/${en.objectif}`]
     const pale = N.hex('#b89cd8')
     const y0 = hautDesTextes()
+    // (… ET LE TEMPS QUI RESTE, EN BLANC, À DROITE DE L'OBJECTIF — Keko, 01/12 : « on n'a pas d'indication sur le timer
+    // durant lequel les joueurs doivent résoudre l'objectif » : en minutes et secondes, la ligne entière centrée)
+    const reste = Math.max(0, Math.ceil(en.fin - m.t))
+    const minuteur = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}`
     const wb = textWidth(but, 'mini')
+    const wm = textWidth(minuteur, 'mini')
+    const xb = Math.round((W - (wb + 5 + wm)) / 2)
     // (l'objectif EN OR — Keko, 01/12 : la couleur des zones des événements ; l'avancée reste pâle, le chiffre blanc)
-    p.text(but, Math.round((W - wb) / 2), y0, OR_DES_OBJECTIFS[4], { font: 'mini', a: k })
+    p.text(but, xb, y0, OR_DES_OBJECTIFS[4], { font: 'mini', a: k })
+    // (… QUI CLIGNOTE EN ROUGE SUR LA FIN — Keko, 01/12 : « les 30 dernières secondes, on fait clignoter en rouge » : blanc
+    // et rouge tour à tour, deux fois par seconde, quatre sur les dix dernières)
+    const presse = reste <= 30 && reste > 0 && Math.floor(tReel * (reste <= 10 ? 8 : 4)) % 2 === 0
+    p.text(minuteur, xb + wb + 5, y0, presse ? TOILE[4] : N.WHITE, { font: 'mini', a: k })
     const wn = textWidth(nom, 'mini')
     const wv = textWidth(valeur, 'mini')
     const x0 = Math.round((W - (wn + 5 + wv)) / 2)

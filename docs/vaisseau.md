@@ -11471,3 +11471,5 @@ plus tard (01/12).** Keko :
 - **Couchée, la barre garde sa largeur d'avant** (Keko, 01/12 : « qu'elle ne devienne pas plus large, juste qu'elle passe en bas ») : 150 au plus, centrée. Aucune bande n'est ajoutée sous la vue.
 - **Le panneau d'annonce est tout en haut, à la place du texte d'objectif** (Keko, 01/12), en paysage comme en portrait : `hautDesTextes()` donne le haut de l'objectif, de la barre d'un grand et du panneau.
 - **La barre de la partie centrée dans la bande noire du bas** (Keko, 01/12, téléphone couché) : dès que la bande a 8 pixels (22 avant — en dessous, elle se posait à 12 du bord) ; mesuré sur un téléphone émulé de 844 × 390, une bande de 15.
+- **Le temps qui reste** (Keko, 01/12 : « pas d'indication sur le timer ») : en blanc, à droite de l'objectif doré, en « M:SS » ; la ligne entière centrée.
+  Sur ses 30 dernières secondes, il clignote en rouge, deux fois par seconde, quatre sur les dix dernières (Keko, 01/12).
