@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, reductionDAffaiblissement, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
+import { ELEMENTAIRES, reductionDAffaiblissement, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -5217,6 +5217,31 @@ for (const vortex of [true, false]) {
   const courbe = [0.65, 0.8, 1.05, 1.75].map((x) => (reductionDAffaiblissement(x) * 100).toFixed(1)).join(' / ')
   verifier(`affaiblissement : une morsure de ${sain} ; rongé, ${r0.toFixed(3)} (0,65) ; +50 % de corrosion, ${r5.toFixed(3)} (0,475) ; +100 %, ${r10.toFixed(3)} (0,306) ; +900 %, ${r9.toFixed(3)} (0,038, jamais 0) ; la courbe aux brutes 65, 80, 105, 175 : ${courbe} %`,
     sain > 0 && Math.abs(r0 - 0.65) < 1e-6 && Math.abs(r5 - 0.475) < 1e-6 && Math.abs(r10 - 0.30625) < 1e-6 && r9 > 0 && r9 < 0.04 && reductionDAffaiblissement(0.65) === 0.65 && reductionDAffaiblissement(0.9125) > 0.799 && reductionDAffaiblissement(0.9125) < 0.801)
+}
+
+// L'AFFAIBLISSEMENT SUR TOUS LES DÉGÂTS (Keko, 01/12 : « projectiles, charges, contact, tout ») : un cracheur rongé lance des
+// crachats à 65 % ; sain, entiers ; la larve morte rongée explose à 65 %
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, elementaires: { ...VAISSEAU.elementaires, affaiblissement: true } }
+  const crachat = (ronge: boolean): number => {
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    w.t = 2
+    w.ennemis.push({ id: 3510, sorte: 'cracheur', corps: { ...nouveauVaisseau(), x: 90, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, ...(ronge ? { acide: { jusque: 1e9, dps: 0, bonus: 0 } } : {}) } as Ennemi)
+    for (let i = 0; i < 180; i++) {
+      avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+      const tr = w.tirs.find((x) => x.arme === 'crachat')
+      if (tr !== undefined) return tr.degats ?? 0
+    }
+    return -1
+  }
+  const [sain, ronge] = [crachat(false), crachat(true)]
+  const larve = (() => {
+    const w = nouveauMonde(cfg, 5)
+    const e = { id: 3511, sorte: 'larve', corps: { ...nouveauVaisseau(), x: 0, y: 0 }, pv: 0, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, acide: { jusque: 1e9, dps: 0, bonus: 0 } } as Ennemi
+    return faiblesseDe(cfg, w, e)
+  })()
+  verifier(`l'affaiblissement sur tout : un crachat sain ${sain}, rongé ${ronge} (${(sain * 0.65).toFixed(2)}) ; la faiblesse d'une larve rongée ${larve} (0,65)`, sain > 0 && Math.abs(ronge - sain * 0.65) < 1e-9 && Math.abs(larve - 0.65) < 1e-9)
 }
 
 // COURT-CIRCUIT (Keko, 24/11 — voir `Arme.sphere.court`) : à sa fin, la boule de rayon 20 décharge 2,5 fois ses dégâts de

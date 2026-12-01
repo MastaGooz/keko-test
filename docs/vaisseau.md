@@ -11194,3 +11194,11 @@ tirages du monde (sortes d'insectes, roches).
   elles le font — une flaque de la Dissolution est une plaque `poison` de `m.givres`, peinte par la même passe que la
   traînée (`dessinerLeGivre` : tous les bords, puis tous les dedans par-dessus, les veines tirées de la position dans le
   monde) : deux flaques qui se touchent n'en font qu'une, sans bord entre elles.
+
+**L'Affaiblissement sur tous les dégâts des ennemis (01/12).** Keko : « la réduction des dégâts infligés doit
+s'appliquer à tous les dégâts que les ennemis font : projectiles, charges, contact, tout » — elle ne touchait que la
+morsure. `faiblesseDe` (la part qui reste) multiplie désormais : la morsure, la collision, les crachats du cracheur et
+du cracheur lourd, la bombe du mortier et ses éclats, le rayon, les coups du colosse et du cuirassier (charge) et la
+salve du colosse, le souffle, la charge, la salve et le contact du Léviathan, l'explosion de la larve et celle de son
+cadavre (rongée à sa mort, elle le garde). Un projectile est pris AU DÉPART : un crachat lancé par un rongé reste faible
+même si l'acide s'en va avant qu'il touche. Les roches (la vague de roches, les chocs) ne sont pas des insectes.

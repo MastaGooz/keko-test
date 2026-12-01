@@ -2277,7 +2277,7 @@ export type Monde = {
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
-  larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number }[]
+  larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number; /** Rongée à sa mort (voir `faiblesseDe`) : la part de ses dégâts qui reste. */ faible?: number }[]
   /** LES TEMPÊTES D'ASTÉROÏDES en cours (voir `invasion.averse`, `rocheDeLAverse`). */
   averses?: Averse[]
   /** L'heure de la prochaine tempête d'astéroïdes. */
@@ -2919,7 +2919,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   }
   // (UNE LARVE EXPLOSIVE ABATTUE LAISSE SON CADAVRE, qui explosera — voir `invasion.larve`, `menerLesLarvesMortes`)
   if (e.sorte === 'larve' && !sansButin && c.invasion.active) {
-    m.larvesMortes.push({ id: e.id, x: e.corps.x, y: e.corps.y, cap: e.corps.cap, amorceA: e.amorceA ?? m.t })
+    m.larvesMortes.push({ id: e.id, x: e.corps.x, y: e.corps.y, cap: e.corps.cap, amorceA: e.amorceA ?? m.t, faible: faiblesseDe(c, m, e) })
     if (e.amorceA === undefined) ev.push({ type: 'larveAmorcee', id: e.id, x: e.corps.x, y: e.corps.y, rayon: c.invasion.larve.explosion.rayon, delai: c.invasion.larve.explosion.delai })
   }
   // (PONDU PAR LA NUÉE, il éclate en un petit nuage — voir `Arme.eclosion`)
@@ -3606,7 +3606,7 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  * - POINT FAIBLE : un insecte rongé prend +25 points de chance critique et +50 points de dégâts critiques (150 % → 200 %) —
  *   « +25 points », choisi par Keko ; RETIRÉE le même jour (sa règle reste écrite — `vulnerable`, `critiqueSur`), pour :
  * - AFFAIBLISSEMENT (Keko : « réduire les dégâts infligés par les ennemis atteints de corrosion ») : un insecte rongé mord
- *   35 % moins fort (d'abord 30 %) ; les cartes « Corrosion » grandissent la réduction — SANS PLAFOND, DÉGRESSIVE AU-DELÀ
+ *   35 % moins fort (d'abord 30 %) — TOUS SES DÉGÂTS, pas sa seule morsure (01/12, voir `faiblesseDe`) ; les cartes « Corrosion » grandissent la réduction — SANS PLAFOND, DÉGRESSIVE AU-DELÀ
  *   DE 65 % (Keko, 01/12 : « tendre vers 100 % sans jamais l'atteindre ; jusqu'à 65 % assez facilement, au-delà la
  *   dégression se sent, passer 80 % devrait être difficile » ; d'abord 60 % au plus), voir `reductionDAffaiblissement` ;
  * - FOUDRE (à la place de la Paralysie, le même jour — Keko : « ça fait doublon avec le gel ; je préfère garder le givre pour
@@ -3644,6 +3644,16 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
 export function reductionDAffaiblissement(x: number): number {
   const L = ELEMENTAIRES.affaiblissement.lineaire
   return x <= L ? x : 1 - (1 - L) / (1 + (x - L) / (1 - L))
+}
+/**
+ * CE QUE FAIT ENCORE UN INSECTE RONGÉ (« Affaiblissement » — voir `reductionDAffaiblissement`) : la part de ses dégâts qui
+ * reste, 1 sans la carte ou sain. TOUS SES DÉGÂTS (Keko, 01/12 : « s'applique à tous les dégâts que les ennemis font :
+ * projectiles, charges, contact, tout ») — morsure, contact, crachats (pris au départ : un crachat parti d'un rongé reste
+ * faible), bombe et ses éclats, rayons, charges, salves, souffle, explosion de la larve et de son cadavre, collision.
+ */
+export function faiblesseDe(c: ConfigVaisseau, m: Monde, e: Ennemi): number {
+  if (!c.elementaires.affaiblissement || e.acide === undefined || e.acide.jusque <= m.t) return 1
+  return 1 - reductionDAffaiblissement(ELEMENTAIRES.affaiblissement.reduction * (1 + c.renforts.corrosion))
 }
 export const ELEMENTAIRES = { gelure: { chance: 0.15, duree: 1.5 }, incendie: { ecart: 6, periode: 1 }, vulnerabilite: { chance: 0.25, facteur: 0.5 }, foudre: { chance: 0.2, degats: 150 }, dissolution: { taille: 1.5, duree: 3, dps: 30 }, combustion: { degats: 60, taille: 3 }, auraGlaciale: { rayon: 50, ralenti: 0.5 }, affaiblissement: { reduction: 0.35, lineaire: 0.65 } }
 /** UN INSECTE VULNÉRABLE (« Point faible ») : rongé, il prend plus de critiques, et plus forts. */
@@ -3946,7 +3956,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
         const touche = enVol && dj <= ex.rayon
         ev.push({ type: 'larveExplose', x: b.x, y: b.y, rayon: ex.rayon, touche })
         if (touche) {
-          const degats = I.morsure * I.larve.morsure
+          const degats = I.morsure * I.larve.morsure * faiblesseDe(c, m, e)
           if (m.equipage === undefined || cible!.k === m.equipage.actif) encaisser(c, m, v.x, v.y, degats, ev)
           else m.equipage.pilotes[cible!.k].morsures.push({ x: v.x, y: v.y, degats })
         }
@@ -4029,7 +4039,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
             const py = v.y - y0
             const s = px * d.dx + py * d.dy
             if (s >= -c.rayon && s <= ry.longueur + c.rayon && Math.abs(px * d.dy - py * d.dx) <= ry.largeur / 2 + c.rayon) {
-              const degats = I.morsure * ry.degats
+              const degats = I.morsure * ry.degats * faiblesseDe(c, m, e)
               if (m.equipage === undefined || cible!.k === m.equipage.actif) encaisser(c, m, v.x, v.y, degats, ev)
               else m.equipage.pilotes[cible!.k].morsures.push({ x: v.x, y: v.y, degats })
             }
@@ -4041,11 +4051,11 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
           const mo = e.sorte === 'mortier' ? c.invasion.mortier.tir : undefined
           if (mo !== undefined) {
             const ec = mo.eclat
-            m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(a0) * mo.vitesse, vy: Math.sin(a0) * mo.vitesse, vie: mo.vie, degats: I.morsure * mo.degats, arme: 'bombe', gros: mo.gros, eclat: { pres: ec.pres, n: ec.n, vitesse: ec.vitesse, vie: ec.vie, degats: I.morsure * ec.degats } })
+            m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(a0) * mo.vitesse, vy: Math.sin(a0) * mo.vitesse, vie: mo.vie, degats: I.morsure * mo.degats * faiblesseDe(c, m, e), arme: 'bombe', gros: mo.gros, eclat: { pres: ec.pres, n: ec.n, vitesse: ec.vitesse, vie: ec.vie, degats: I.morsure * ec.degats * faiblesseDe(c, m, e) } })
           } else
           for (let q = 0; q < tr.eventail.n; q++) {
             const a = a0 + (q - (tr.eventail.n - 1) / 2) * tr.eventail.ecart
-            m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(a) * tr.vitesse, vy: Math.sin(a) * tr.vitesse, vie: tr.vie, degats: I.morsure * tr.degats, arme: 'crachat' })
+            m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(a) * tr.vitesse, vy: Math.sin(a) * tr.vitesse, vie: tr.vie, degats: I.morsure * tr.degats * faiblesseDe(c, m, e), arme: 'crachat' })
           }
           ev.push({ type: 'cracheurCrache', id: e.id, x: x0, y: y0 })
           }
@@ -4068,10 +4078,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     if (enVol && !fige && e.sorte !== 'larve' && dj <= c.rayon + rayonDe(c, e) + 2 && m.t >= (e.mordA ?? 0)) {
       e.mordA = m.t + I.cadenceMorsure
       // (un autre pilote que celui dont c'est le tour : sa morsure l'attend, il l'encaissera à son tour)
-      // (« AFFAIBLISSEMENT » : rongé, il mord moins fort — voir `ELEMENTAIRES.affaiblissement`)
-      const A = ELEMENTAIRES.affaiblissement
-      const affaibli = c.elementaires.affaiblissement && e.acide !== undefined && e.acide.jusque > m.t ? reductionDAffaiblissement(A.reduction * (1 + c.renforts.corrosion)) : 0
-      const degats = I.morsure * gabaritDInsecte(c, e).morsure * (1 - affaibli)
+      // (« AFFAIBLISSEMENT » : rongé, il mord moins fort — voir `faiblesseDe`)
+      const degats = I.morsure * gabaritDInsecte(c, e).morsure * faiblesseDe(c, m, e)
       if (m.equipage === undefined || cible!.k === m.equipage.actif) encaisser(c, m, v.x, v.y, degats, ev)
       else m.equipage.pilotes[cible!.k].morsures.push({ x: v.x, y: v.y, degats })
     }
@@ -4228,8 +4236,9 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     return false
   }
   const frapper = (degats: number): void => {
-    if (m.equipage === undefined || k === undefined || k === m.equipage.actif) encaisser(c, m, v.x, v.y, I.morsure * degats, ev)
-    else m.equipage.pilotes[k].morsures.push({ x: v.x, y: v.y, degats: I.morsure * degats })
+    const f = faiblesseDe(c, m, e)
+    if (m.equipage === undefined || k === undefined || k === m.equipage.actif) encaisser(c, m, v.x, v.y, I.morsure * degats * f, ev)
+    else m.equipage.pilotes[k].morsures.push({ x: v.x, y: v.y, degats: I.morsure * degats * f })
   }
   const dj = Math.hypot(v.x - b.x, v.y - b.y) || 1
   e.attaqueA ??= m.t + A.premiere
@@ -4302,7 +4311,7 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
       const r0 = rayonDe(c, e) * 0.8
       for (let q = 0; q < sv.n; q++) {
         const a = a0 + (q * Math.PI * 2) / sv.n
-        m.tirs.push({ id: m.prochainId++, x: b.x + Math.cos(a) * r0, y: b.y + Math.sin(a) * r0, vx: Math.cos(a) * sv.vitesse, vy: Math.sin(a) * sv.vitesse, vie: sv.vie, degats: I.morsure * sv.degats, arme: 'crachat' })
+        m.tirs.push({ id: m.prochainId++, x: b.x + Math.cos(a) * r0, y: b.y + Math.sin(a) * r0, vx: Math.cos(a) * sv.vitesse, vy: Math.sin(a) * sv.vitesse, vie: sv.vie, degats: I.morsure * sv.degats * faiblesseDe(c, m, e), arme: 'crachat' })
       }
       at.vagues += 1
       ev.push({ type: 'colosseSalve', id: e.id, x: b.x, y: b.y })
@@ -4501,7 +4510,7 @@ function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     const py = v.y - y0
     const s = px * at.dx + py * at.dy
     if (vise && s >= -c.rayon && s <= R.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= R.largeur / 2 + c.rayon) {
-      const degats = I.morsure * R.degats
+      const degats = I.morsure * R.degats * faiblesseDe(c, m, e)
       if (m.equipage === undefined || k === undefined || k === m.equipage.actif) encaisser(c, m, v.x, v.y, degats, ev)
       else m.equipage.pilotes[k].morsures.push({ x: v.x, y: v.y, degats })
     }
@@ -4876,7 +4885,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
             const px = v.x - x0
             const py = v.y - y0
             const s = px * at.dx + py * at.dy
-            if (enVol && s >= -c.rayon && s <= A.souffle.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= A.souffle.largeur / 2 + c.rayon) encaisser(c, m, v.x, v.y, c.invasion.morsure * A.souffle.degats, ev)
+            if (enVol && s >= -c.rayon && s <= A.souffle.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= A.souffle.largeur / 2 + c.rayon) encaisser(c, m, v.x, v.y, c.invasion.morsure * A.souffle.degats * faiblesseDe(c, m, tete), ev)
             ev.push({ type: 'rayonTire', id: tete.id, x: x0, y: y0, dx: at.dx, dy: at.dy, longueur: A.souffle.longueur, largeur: A.souffle.largeur })
             ;(at.phase = 'repos'), (at.depuis = m.t)
           }
@@ -4886,7 +4895,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         vitesse = A.charge.vitesse
         vers = Math.atan2(at.dy, at.dx)
         se.cap = vers
-        if (!at.touche && enVol && Math.hypot(v.x - b.x, v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.touche = true), encaisser(c, m, v.x, v.y, c.invasion.morsure * A.charge.degats, ev)
+        if (!at.touche && enVol && Math.hypot(v.x - b.x, v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.touche = true), encaisser(c, m, v.x, v.y, c.invasion.morsure * A.charge.degats * faiblesseDe(c, m, tete), ev)
         // (elle s'arrête au bord de l'arène : il ne charge pas dans la tempête)
         const auBord = c.arene.active && Math.hypot(b.x, b.y) > c.arene.rayon - rayonDe(c, tete) && b.x * at.dx + b.y * at.dy > 0
         if (Math.hypot(b.x - at.x0, b.y - at.y0) >= A.charge.longueur || auBord) {
@@ -4906,7 +4915,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           const e = vivants[at.vagues]
           e.crachatA = m.t
           const a0 = Math.atan2(v.y - e.corps.y, v.x - e.corps.x)
-          m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats, arme: 'crachat', gros: A.salve.gros })
+          m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: A.salve.gros })
           ev.push({ type: 'serpentTire', id: e.id, x: e.corps.x, y: e.corps.y, dx: Math.cos(a0), dy: Math.sin(a0) })
           at.vagues += 1
         }
@@ -4964,7 +4973,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     for (const e of vivants)
       if (croissanceDuSegment(c, m, e) >= 1 && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) + c.rayon && m.t >= (e.mordA ?? 0)) {
         e.mordA = m.t + c.invasion.cadenceMorsure
-        encaisser(c, m, v.x, v.y, c.invasion.morsure * S.morsure, ev)
+        encaisser(c, m, v.x, v.y, c.invasion.morsure * S.morsure * faiblesseDe(c, m, e), ev)
       }
 }
 /** LES COLOSSES (voir `invasion.colosse`) : le prochain naît à son heure, un seul à la fois ; leur jauge fond sans contrôle. */
@@ -5034,7 +5043,7 @@ function menerLesLarvesMortes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): voi
     ev.push({ type: 'larveExplose', x: l.x, y: l.y, rayon: ex.rayon, touche })
     soufflerLesInsectes(c, m, l.x, l.y, ev)
     if (!touche) continue
-    const degats = I.morsure * I.larve.morsure
+    const degats = I.morsure * I.larve.morsure * (l.faible ?? 1)
     if (m.equipage === undefined || cible!.k === m.equipage.actif) encaisser(c, m, cible!.v.x, cible!.v.y, degats, ev)
     else m.equipage.pilotes[cible!.k].morsures.push({ x: cible!.v.x, y: cible!.v.y, degats })
   }
@@ -5241,7 +5250,7 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
       bvy += j * ny
       const choc: Choc = { x: v.x + nx * c.rayon, y: v.y + ny * c.rayon, force: -vn, asteroide: -1 }
       const protege = sousBouclier(c, m)
-      const contreJoueur = coutDuChoc(c, choc, c.collision.degatsCoque)
+      const contreJoueur = coutDuChoc(c, choc, c.collision.degatsCoque) * faiblesseDe(c, m, e)
       if (contreJoueur > 0) encaisser(c, m, choc.x, choc.y, contreJoueur, ev)
       const contreRival = protege ? 0 : coutDuChoc(c, choc, c.collision.degatsEnnemi)
       if (contreRival > 0) {
