@@ -1807,13 +1807,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (en.sorte !== 'boss') {
       // (… VERS LE BON BUT — Keko, 30/11 : le portail pas encore actif le plus proche ; la couveuse si l'on traîne un œuf,
       // sinon l'œuf libre le plus proche)
-      const moi = m.equipage?.actif ?? 0
-      const plusProche = <T extends { x: number; y: number }>(l: T[]): T | undefined => l.reduce<T | undefined>((b, o) => (b === undefined || Math.hypot(o.x - v.x, o.y - v.y) < Math.hypot(b.x - v.x, b.y - v.y) ? o : b), undefined)
       // (… UN POINTEUR PAR PORTAIL — Keko, 01/12 : « plusieurs pointeurs qui pointent vers les portails, que le joueur voie
       // leurs positions » : chaque portail pas encore activé a le sien)
       // (… LA COUVEUSE SEULE, JAMAIS SES ŒUFS — Keko, 01/12 : « on indique où est la couveuse, mais pas d'indicateur pour
       // les œufs »)
-      void moi
       // (… AUCUN POUR LES NIDS, L'OR ET LES CAPSULES — Keko, 01/12 : « ce sont trois quêtes de recherche, on n'a pas envie
       // de donner un indicateur » : on les cherche)
       const buts: { x: number; y: number }[] =
