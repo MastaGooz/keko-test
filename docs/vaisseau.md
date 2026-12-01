@@ -11235,3 +11235,8 @@ l'étoile de cristaux pousse au tiers de la zone (plus fine), tient un dixième 
 échardes qui tournent et filent, freinées, jusqu'à 55-93 % du rayon —, une buée froide de dix bouffées qui s'ouvre avec
 elles, l'anneau de givre jusqu'au bord ; les étincelles et les flocons, plus nombreux, s'arrêtent avant le bord (vitesse ×
 vie au plus le rayon). La même pour la balise laser cryogénique.
+
+**Le debug : les cartes spéciales d'élément (01/12).** Keko : « ajouter la possibilité d'activer les cartes spéciales des
+différents effets ». Un bouton « Éléments » à côté de « Critique 100 % » ouvre un troisième onglet : les deux cartes de
+chaque état (Électrocution, Corrosion, Brûlure, Givre), en or quand elles sont prises ; une tape prend ou retire, à
+l'instant, comme les variations (`basculerEnDebug`). Une carte d'élément ne fait rien sans une arme qui applique l'état.

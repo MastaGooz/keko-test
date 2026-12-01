@@ -3809,7 +3809,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * tape prend ou retire, À L'INSTANT, dans la partie en cours (les bonus du vol, comme une carte : voir `prendreLeTalent`).
    * Changer d'arme montée refait la configuration du vol avec elle, ses cartes reprises par-dessus.
    */
-  let pauseDebug: 'vaisseau' | 'faction' | null = null
+  // (… ET LES CARTES SPÉCIALES D'ÉLÉMENT — Keko, 01/12 : « ajouter la possibilité d'activer les cartes spéciales des
+  // différents effets » : un troisième onglet, ÉLÉMENTS, leurs deux cartes par état ; une tape prend ou retire)
+  let pauseDebug: 'vaisseau' | 'faction' | 'elements' | null = null
   /** (« Critique 100 % » au debug — Keko, 30/11 : posé sur la configuration du vol, et sur celle qu'on refait — voir `critiqueToujours`) */
   let critiqueEnDebug = false
   let debugFaction: string | null = null
@@ -3856,8 +3858,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     bouton(p, x0 + lt + 4, y, lt, 14, 'Faction', true, () => (pauseDebug = 'faction'), 'clic', pauseDebug === 'faction' ? 'or' : 'acier')
     bouton(p, x0 + 2 * (lt + 4), y, lt, 14, 'Retour', true, () => (pauseDebug = null), 'retour', 'acier')
     y += 18
-    // (« CRITIQUE 100 % » : tous les coups critiques, à l'instant ; en or quand c'est mis)
-    bouton(p, x0, y, L, 13, 'Critique 100 %', true, basculerLeCritiqueEnDebug, 'clic', critiqueEnDebug ? 'or' : 'acier')
+    // (« CRITIQUE 100 % » : tous les coups critiques, à l'instant ; en or quand c'est mis ; à côté, l'onglet des éléments)
+    const lm = Math.floor((L - 4) / 2)
+    bouton(p, x0, y, lm, 13, 'Critique 100 %', true, basculerLeCritiqueEnDebug, 'clic', critiqueEnDebug ? 'or' : 'acier')
+    bouton(p, x0 + lm + 4, y, L - lm - 4, 13, 'Éléments', true, () => (pauseDebug = 'elements'), 'clic', pauseDebug === 'elements' ? 'or' : 'acier')
     y += 19
     // (deux colonnes couché, l'une sous l'autre debout)
     const lc = couche ? Math.floor((L - 6) / 2) : L
@@ -3874,7 +3878,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       return yy
     }
-    if (pauseDebug === 'vaisseau') {
+    if (pauseDebug === 'elements') {
+      // (les deux cartes de chaque état, deux états par colonne couché, l'un sous l'autre debout)
+      const ETATS_DU_DEBUG: [string, string][] = [['electrocution', 'ELECTROCUTION'], ['corrosion', 'CORROSION'], ['feu', 'BRULURE'], ['givre', 'GIVRE']]
+      const groupes = ETATS_DU_DEBUG.map(([etat, titre]) => ({ titre, lignes: MUTATIONS.filter((mu) => mu.sorte === 'element' && mu.etat === etat).map((mu) => ({ nom: mu.nom, vif: prise(mu), action: () => basculerEnDebug(mu) })) }))
+      if (couche) {
+        let ya = y
+        let yb = y
+        groupes.forEach((g, i) => {
+          if (i % 2 === 0) ya = colonne(g.titre, x0, ya, g.lignes) + 4
+          else yb = colonne(g.titre, x0 + lc + 6, yb, g.lignes) + 4
+        })
+      } else {
+        let yy = y
+        for (const g of groupes) yy = colonne(g.titre, x0, yy, g.lignes) + 4
+      }
+    } else if (pauseDebug === 'vaisseau') {
       const montee = armeDuVortex()
       // (l'arme montée en or ; retirée — voir `sansArmeEnDebug` —, aucune)
       const armes = armesDuVortex().map((id) => ({ nom: pieceDe(id)?.nom ?? id, vif: id === montee && !sansArmeEnDebug, action: () => changerDArmeEnDebug(id) }))
