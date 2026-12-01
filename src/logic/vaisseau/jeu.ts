@@ -189,6 +189,8 @@ export const VAISSEAU = {
   flaqueDeDissolution: { zone: 1, duree: 1 } as { zone: number; duree: number },
   /** L'EXPLOSION DE LA COMBUSTION, grandie par les cartes de zone des armes qui enflamment (voir `facteursDeLaFlaque`). */
   explosionDeCombustion: 1 as number,
+  /** L'AURA GLACIALE, grandie par les cartes de zone des armes qui givrent (voir `facteursDeLaFlaque`). */
+  auraGlaciale: 1 as number,
   /** LES CARTES SPÉCIALES D'ÉLÉMENT PRISES (Keko, 24/11 — voir `ELEMENTAIRES`). */
   elementaires: { gelure: false, incendie: false, vulnerabilite: false, foudre: false, dissolution: false, combustion: false, surtension: false, auraGlaciale: false, affaiblissement: false } as { gelure: boolean; incendie: boolean; vulnerabilite: boolean; foudre: boolean; dissolution: boolean; combustion: boolean; surtension: boolean; auraGlaciale: boolean; affaiblissement: boolean },
   /**
@@ -3639,6 +3641,8 @@ const facteurDeCritique = (c: ConfigVaisseau, a: Arme | undefined): number => c.
  *   saut, pas le plus proche seul — chacun ses dégâts, électrocuté. Ses portées : celles de l'arc.
  * - AURA GLACIALE (Keko : « tous les ennemis dans une zone autour du vaisseau ont automatiquement l'effet givre ; ça
  *   n'inflige pas de dégâts, et ça ne peut pas déclencher la congélation de l'autre carte de givre ») : tout insecte à 50
+ *   — × les cartes « Zone / portée » des armes qui givrent (01/12, `ConfigVaisseau.auraGlaciale`) ; qui en sort reste
+ *   givré 6 s, comme de tout givre —
  *   du vaisseau est sous givre, au ralenti le plus fort des armes portées (leurs cartes « Givre » comprises) ; ce n'est
  *   pas un coup : Gel profond ne s'y déclenche pas (« 50 », le nom : Keko).
  */
@@ -6565,7 +6569,8 @@ function menerLAuraGlaciale(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void 
   const v = m.vaisseau
   const ralenti = ralentiDesArmes(c, A.ralenti)
   for (const e of m.ennemis) {
-    if (e.asteroide !== undefined || Math.hypot(e.corps.x - v.x, e.corps.y - v.y) > A.rayon + rayonDe(c, e)) continue
+    // (SON RAYON GRANDIT AVEC LES CARTES « ZONE / PORTÉE » des armes qui givrent — Keko, 01/12 ; qui en sort reste givré 6 s)
+    if (e.asteroide !== undefined || Math.hypot(e.corps.x - v.x, e.corps.y - v.y) > A.rayon * c.auraGlaciale + rayonDe(c, e)) continue
     geler(c, m, e, 0.25, ralenti, ev)
   }
 }

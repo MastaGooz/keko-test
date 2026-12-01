@@ -169,7 +169,7 @@ export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
     c = x.cible.sorte === 'arme' ? { ...c, armes: c.armes.map((a) => (a.id === (x.cible as { arme: string }).arme ? armeAmelioree(a, x.stat as StatDArme, x.somme) : a)) } : factionAmelioree(c, x.stat as StatDeFaction, x.somme)
   }
   // TOUTES LES ARMES : chaque arme portée qui a cette stat — même prise après la carte
-  c = { ...c, flaqueDeDissolution: facteursDeLaFlaque(c, b), explosionDeCombustion: facteursDeLaFlaque(c, b, (a) => statsDeLArme(a).includes('feu')).zone }
+  c = { ...c, flaqueDeDissolution: facteursDeLaFlaque(c, b), explosionDeCombustion: facteursDeLaFlaque(c, b, (a) => statsDeLArme(a).includes('feu')).zone, auraGlaciale: facteursDeLaFlaque(c, b, (a) => statsDeLArme(a).includes('givre')).zone }
   for (const x of b) {
     if (x.cible.sorte !== 'armes' || x.stat === 'mutation') continue
     const stat = x.stat as StatDArme
@@ -266,6 +266,14 @@ export const ELECTROCUTION_DU_VORTEX = { duree: 6, chance: 0.2, degats: 60, saut
 export const electrocutionPosee = (a: Arme): Arme => (a.eclair === true || a.chaine !== undefined || a.aura !== undefined ? { ...a, electrocution: { ...ELECTROCUTION_DU_VORTEX } } : a)
 export const corrodeDe = (a: Arme): number[] => [a.crachat?.acide.bonus, a.mine?.corrosion?.bonus, a.givre?.corrosion?.bonus, a.parasite?.acide?.bonus, a.corrosif?.bonus].filter((b): b is number => b !== undefined && b > 0)
 
+/**
+ * LA PART DE VITESSE QU'ÔTE LE GIVRE pour une part brute `x` (celle de l'arme, × (1 + les cartes « Givre ») — Keko, 01/12) :
+ * telle quelle jusqu'à 75 %, puis dégressive sans jamais atteindre 100 % : 1 − 0,25 / (1 + (x − 0,75) / 0,25), qui part à la
+ * même pente. Depuis 50 % : +50 %, 75 % ; +75 %, 83 % ; +100 %, 88 % ; +150 %, 92 % ; +200 %, 94 %.
+ */
+export function ralentissementDuGivre(x: number): number {
+  return x <= 0.75 ? x : 1 - 0.25 / (1 + (x - 0.75) / 0.25)
+}
 /** LE POOL D'UNE ARME : le commun (dégâts, critique), puis ce qu'elle porte. */
 export function statsDeLArme(a: Arme): StatDArme[] {
   const s: StatDArme[] = ['degats', 'critique', 'critiques']
@@ -329,8 +337,11 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
         ...(a.parasite?.acide !== undefined ? { parasite: { ...a.parasite, acide: { ...a.parasite.acide, bonus: a.parasite.acide.bonus * (1 + k) } } } : {}),
         ...(a.corrosif !== undefined ? { corrosif: { ...a.corrosif, bonus: a.corrosif.bonus * (1 + k) } } : {}),
       }
+    // (LE RALENTISSEMENT GRANDIT, DÉGRESSIF AU-DELÀ DE 75 % — Keko, 01/12 : « comme pour la réduction des dégâts de l'acide ;
+    // très facile de monter jusqu'à 75, ensuite dégressif » ; d'abord sans courbe, la vitesse gardée à 10 % au moins —
+    // voir `ralentissementDuGivre`)
     case 'givre':
-      return changer(a, CLES_DU_GIVRE, (v) => (v < 1 ? Math.max(0.1, 1 - (1 - v) * (1 + k)) : v))
+      return changer(a, CLES_DU_GIVRE, (v) => (v < 1 ? 1 - ralentissementDuGivre((1 - v) * (1 + k)) : v))
     // (LA CARTE « ÉLECTROCUTION » GRANDIT LA CHANCE DE L'ARC, en relatif : 20 points +25 % → 25 ; sans plafond, elle se tire
     // comme un critique, point par point, jamais certaine — voir `probaDeCritique`, Keko, 01/12 —
     // Keko, 01/12, retiré puis rendu dans la même heure : « finalement la carte devrait affecter ces chances également ; c'est
@@ -842,8 +853,8 @@ export const MUTATIONS: Mutation[] = [
   // proposera dans le pool des cartes spéciales, si le joueur a au moins une attaque avec l'élément en question » — voir
   // `ELEMENTAIRES` pour leurs chiffres ; leurs noms et leurs textes sont de moi)
   // (« AURA GLACIALE », la seconde du givre — Keko, 24/11)
-  element('element-aura', 'givre', 'Aura glaciale', 'Les ennemis proches sont sous givre.', 'auraGlaciale'),
-  element('element-givre', 'givre', 'Gel profond', 'Le givre peut geler net les ennemis déjà sous givre.', 'gelure'),
+  element('element-aura', 'givre', 'Aura glaciale', 'Givre tous les ennemis proches.', 'auraGlaciale'),
+  element('element-givre', 'givre', 'Gel profond', 'Le givre peut congeler les ennemis déjà givrés.', 'gelure'),
   // (« COMBUSTION » et « RAMIFICATION » — d'abord « Surtension », un doublon de racine avec la « Haute tension » de la
   // bobine, renommée le 01/12 —, les secondes de la brûlure et de l'électrocution — Keko, 24/11)
   element('element-combustion', 'feu', 'Combustion', 'Les ennemis qui meurent en brûlant explosent.', 'combustion'),

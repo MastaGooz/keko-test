@@ -368,6 +368,14 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const brule = { ...sain, id: 'feu', incendiaire: { duree: 3, dps: 20 } } as Arme
   const ex = avecLesBonus({ ...C, armes: [brule, sain] }, [...b, { id: 'arme:feu:portee', cible: { sorte: 'arme', arme: 'feu' }, stat: 'portee', somme: 0.4 }]).explosionDeCombustion
   verifier(`l'explosion de la combustion prend les cartes de l'arme qui enflamme : ${ex.toFixed(2)} (1,5)`, Math.abs(ex - 1.5) < 1e-9)
+  // (… ET L'AURA GLACIALE, celles de l'arme qui givre : « Zone / portée » +30 %, et +10 % à toutes les armes : 1,4)
+  const glace = { ...sain, id: 'glace', gel: { duree: 1.5, ralenti: 0.5 } } as Arme
+  const au = avecLesBonus({ ...C, armes: [glace, sain] }, [...b, { id: 'arme:glace:portee', cible: { sorte: 'arme', arme: 'glace' }, stat: 'portee', somme: 0.3 }]).auraGlaciale
+  verifier(`l'aura glaciale prend les cartes de l'arme qui givre : ${au.toFixed(2)} (1,4)`, Math.abs(au - 1.4) < 1e-9)
+  // (LE RALENTISSEMENT DU GIVRE, DÉGRESSIF AU-DELÀ DE 75 % — Keko, 01/12 : de 50 %, +50 % le mène à 75 %, +100 % à 87,5 %,
+  // +900 % reste sous 100 %)
+  const ote = (k: number): number => 1 - ((armeAmelioree(glace, 'givre', k) as unknown as { gel: { ralenti: number } }).gel.ralenti)
+  verifier(`le givre ôte ${(ote(0) * 100).toFixed(1)} % (50), +50 % ${(ote(0.5) * 100).toFixed(1)} % (75), +100 % ${(ote(1) * 100).toFixed(1)} % (87,5), +900 % ${(ote(9) * 100).toFixed(1)} % (sous 100)`, Math.abs(ote(0) - 0.5) < 1e-9 && Math.abs(ote(0.5) - 0.75) < 1e-9 && Math.abs(ote(1) - 0.875) < 1e-9 && ote(9) < 1)
   verifier(`la flaque prend les cartes de l'arme qui ronge : zone ${f.zone.toFixed(2)} (1,35), durée ${f.duree} (1,5) ; sans arme qui ronge, ${rien.zone} et ${rien.duree} (1)`, Math.abs(f.zone - 1.35) < 1e-9 && f.duree === 1.5 && rien.zone === 1 && rien.duree === 1)
 }
 // LES BALLES ACIDES DE L'ESCORTE (Keko, 24/11) : prise, la carte pose la corrosion du vortex sur tous les mini-avions,

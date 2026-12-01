@@ -11212,3 +11212,16 @@ touchaient pas ; elle est à 2 (les insectes se tiennent à 1, `invasion.ecart`)
 l'insecte à 1,5 de son bord ; un moucheron n'allume pas celui à 4. La Combustion : 3 fois le rayon de l'insecte × les
 cartes « Zone / portée » des armes qui enflamment (la mieux servie, `ConfigVaisseau.explosionDeCombustion`) ; son dessin
 suit (l'événement `explosionDeZone` porte le rayon).
+
+**Le givre : son ralentissement dégressif, l'Aura glaciale grandie par la zone (01/12).** Keko :
+- la morsure n'est pas ralentie par le givre, exprès : « la morsure correspond à une touche ; le joueur ne reste jamais au
+  corps à corps et ne subit pas des morsures en chaîne ». La durée du gel net (Gel profond, 1,5 s) ne grandit pas.
+- « le rayon de l'aura de glace doit grandir avec la carte Zone / portée » : 50 × les cartes des armes qui givrent (la
+  mieux servie, `ConfigVaisseau.auraGlaciale`), son dessin aussi ; « un ennemi qui quitte l'aura reste givré 6 s » (c'était
+  le cas).
+- les textes : Aura glaciale, « Givre tous les ennemis proches. » ; Gel profond, « Le givre peut congeler les ennemis déjà
+  givrés. »
+- « le ralentissement de base, 50 %, c'est bien ; comme pour la réduction des dégâts de l'acide, un truc dégressif, très
+  facile de monter jusqu'à 75, ensuite dégressif » : `ralentissementDuGivre`, telle quelle jusqu'à 75 % (+50 % de cartes),
+  puis 1 − 0,25 / (1 + (x − 0,75) / 0,25) : +75 %, 83 % ; +100 %, 87,5 % ; +150 %, 92 % ; +200 %, 94 % (d'abord sans
+  courbe, la vitesse gardée à 10 % au moins).

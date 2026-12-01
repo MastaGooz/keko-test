@@ -12596,7 +12596,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // qui respire, et des flocons qui y tournent lentement
     if (CONF.elementaires.auraGlaciale && m.phase === 'vol' && t - arriveA >= ARRIVE_A) {
       const [gx, gy] = ecran(v.x, v.y)
-      const rg = ELEMENTAIRES.auraGlaciale.rayon
+      // (… À SON RAYON, grandi par les cartes de zone — Keko, 01/12 ; voir `ConfigVaisseau.auraGlaciale`)
+      const rg = ELEMENTAIRES.auraGlaciale.rayon * CONF.auraGlaciale
       p.ring(gx, gy, rg, 1, BLEU_DU_GIVRE, 0.22 + 0.08 * Math.sin(t * 2))
       p.glow(gx, gy, rg, BLEU_DU_GIVRE, 0.06)
       for (let k = 0; k < 10; k++) {
