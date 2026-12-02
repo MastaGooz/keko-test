@@ -500,6 +500,29 @@ for (const [modele, l] of Object.entries(A_DEBLOQUER)) {
   for (const d of l) soeurs.push({ id: d.id, nom: d.nom, principale: d.principale, rampes: d.rampes, accent: d.rampes.decor ?? d.rampes[d.principale] ?? ROUGE, habit: (soeurs[d.depuis] ?? soeurs[0]).habit, verrouillee: true })
 }
 
+/**
+ * LE PETIT MOT DE CHAQUE APPARENCE (Keko, 02/12 : « quand on clique sur le slot d'une apparence disponible, un petit
+ * message qui décrit la couleur simplement ») : une phrase, trois lignes au plus dans l'encart du hangar.
+ */
+const DESCRIPTIONS: Record<string, Record<string, string>> = {
+  chasseur: { 'origine': 'L’acier bleuté de série, sobre et fiable.', 'corsaire': 'Noir et cramoisi, une verrière d’ambre.', 'aube': 'Ivoire et orange, une bande du nez à la poupe.', 'jungle': 'Vert camouflage, des liserés de laiton.', 'polaire': 'Blanc de neige, des ailes bleu glacier.', 'pourpre': 'Violet profond, rehaussé d’or.' },
+  salamandre: { 'origine': 'La suie, le cuivre, des réservoirs de laiton.', 'cendre': 'Gris cendre, des flammes peintes sur les réservoirs.', 'dragon': 'Écailles vert sombre, un œil rouge, des touches d’or.', 'givre': 'Un brasier gelé : acier pâle et réservoirs bleus.', 'soufre': 'Jaune soufre, des fumées de bile.', 'magma': 'Roche noire, fendue de lave orange.' },
+  sentinelle: { 'origine': 'Un disque de perle dans un anneau de sarcelle.', 'ambre': 'Bronze et orange, trois rayons de feu.', 'royale': 'Blanc et or, un dôme violet.', 'jade': 'Une pierre de jade, verte et polie.', 'obsidienne': 'Noir volcanique, un anneau violet qui luit.', 'corail': 'Rose corail, des voyants turquoise.' },
+  ingenieur: { 'origine': 'Un caisson kaki au pont tôlé et riveté.', 'chantier': 'Jaune d’engin de chantier, des bandes de danger.', 'arctique': 'Blanc de secours, une bande rouge en travers.', 'desert': 'Sable et ocre, poussiéreux comme une piste.', 'marine': 'Bleu marine, des voyants dorés.', 'rouille': 'Une tôle rouillée, des voyants vert d’eau.' },
+  frimas: { 'origine': 'Bleu d’iceberg, des croissants de neige.', 'aurore': 'Vert d’eau et magenta, deux traînées d’aurore.', 'glace-noire': 'Une glace sombre, fissurée de cyan.', 'cerisier': 'Rose pâle, comme un givre de fleurs.', 'tempete': 'Gris d’orage, zébré d’éclairs jaunes.', 'lune': 'Une nacre argentée, une glace dorée.' },
+  pulsar: { 'origine': 'Obsidienne et mauve, un plasma bleu.', 'nova': 'Bleu nuit et or, un plasma de soleil.', 'nebuleuse': 'Sarcelle sombre, semée d’étoiles roses.', 'eclipse': 'Noir absolu, cerné de rouge.', 'aurore': 'Vert boréal, un plasma émeraude.', 'solaire': 'Or brûlant, un plasma d’ambre.' },
+  kraken: { 'origine': 'Chitine, chair et bile verte.', 'abysses': 'Une bête des grands fonds, aux taches qui luisent.', 'corail': 'Une bête de récif, corail et épines blanches.', 'volcan': 'Une chitine de cendre, une bile de lave.', 'toxique': 'Violet vénéneux, un venin vert vif.', 'ivoire': 'Un os blanchi, une bile rouge sang.' },
+  vouivre: { 'origine': 'Des écailles vert sombre, un venin acide.', 'charogne': 'Rouille et sang, deux cicatrices pâles.', 'spectre': 'Gris-violet pâle, un venin bleu électrique.', 'doree': 'Des écailles d’or, un venin d’ambre.', 'peste': 'Vert malade, un venin violet.', 'marais': 'Une vase sarcelle, un venin vert d’eau.' },
+  prisme: { 'origine': 'Un cristal d’or blanc, sa lumière pure.', 'rubis': 'Un cristal de rubis, une énergie rouge.', 'emeraude': 'Un cristal d’émeraude, une énergie verte.', 'saphir': 'Un cristal de saphir, une énergie bleue.', 'amethyste': 'Un cristal d’améthyste, une énergie violette.', 'onyx': 'Un cristal noir, une lumière blanche.' },
+  mante: { 'origine': 'Une chair de sable, des anneaux bruns, une bouche de bile.', 'abysses': 'Un ver des abysses, aux lueurs cyan.', 'braise': 'Rouge sang taché d’ambre, une bouche de feu.', 'dune': 'Sable doré, des taches d’ambre.', 'givre': 'Blanc de glace, des lueurs bleues.', 'toxine': 'Violet malade, taché de venin vert.' },
+  tesseract: { 'origine': 'Une lumière vert d’eau autour d’un cœur clair.', 'ecarlate': 'Des arêtes rouge sang, un cœur de braise.', 'vide': 'Violet pâle, un anneau de lumière blanche.', 'or': 'Des arêtes d’or, un cœur de lumière chaude.', 'absinthe': 'Vert absinthe, un cœur acidulé.', 'azur': 'Bleu azur, un cœur blanc bleuté.' },
+  neant: { 'origine': 'Un cœur magenta, des anneaux de rayonnement.', 'supernova': 'Un trou noir qui avale une étoile orange.', 'abime': 'Un abîme froid, aux anneaux d’outremer.', 'venin': 'Un cœur vert qui ronge la lumière.', 'sang': 'Un cœur rouge qui bat dans le noir.', 'pale': 'Un cœur blanc, presque éteint.' },
+}
+/** Le petit mot d'une apparence (rien si elle n'en a pas). */
+export function descriptionDeLaPeau(modele: string, p: Peau): string {
+  return DESCRIPTIONS[modele]?.[p.id] ?? ''
+}
+
 /** Les apparences d'un modèle de vaisseau, les verrouillées au bout (un modèle sans les siennes n'a que son origine). */
 export function peauxDe(modele: string): Peau[] {
   return PEAUX[modele] ?? [origine('coque', ROUGE)]

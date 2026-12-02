@@ -11658,3 +11658,10 @@ vaisseaux et les armes ; un petit message pour indiquer que c'est un truc à dé
 - Une apparence verrouillée gardée sur l'appareil rend l'origine ; en `&coop`, le second n'en prend pas.
 - `&tous` les ouvre toutes, `&peau=ID` ouvre celle-là. *Les conditions de déblocage restent à trancher, et les couleurs
   sont de moi.*
+
+L'ENCART SUIT LA CASE TOUCHÉE (Keko, 02/12 : « le message de verrouillage ne devrait s'afficher que quand on clique sur
+le slot d'une apparence verrouillée ; sur une apparence disponible, à la place, un petit mot qui décrit la couleur ») :
+`peauVue`, la case touchée en dernier, cerclée de gris. Disponible, elle est prise et l'encart dit son petit mot
+(`DESCRIPTIONS`, `descriptionDeLaPeau` : une phrase, trois lignes au plus). Verrouillée : le cadenas et « Cette
+apparence est à débloquer. » À l'ouverture du panneau, le mot de l'apparence choisie. (« sûr » se lisait « s0r » en
+petit : « fiable ».)
