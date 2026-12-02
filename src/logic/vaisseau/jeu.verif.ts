@@ -6617,6 +6617,18 @@ for (const vortex of [true, false]) {
   w.plaques = [true, true, true]
   for (let i = 0; i < 60; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   verifier(`une plaque ramassée restaure la dernière cassée (${prise}), sans expérience (${xp}) ; plaques pleines, elle reste là (${w.pepites.filter((p) => p.plaque === true).length})`, prise === 'false,true,true' && xp === 0 && w.pepites.some((p) => p.plaque === true))
+  // (… ET ELLE S'ÉVANOUIT, faute d'être prise — Keko, 02/12, voir `invasion.plaqueTient`)
+  {
+    const PT = cfg.invasion.plaqueTient
+    const e = nouveauMonde(cfg, 6)
+    e.plaques = [true, true, true]
+    e.pepites.push({ id: 902, x: 40, y: 0, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 0, plaque: true, neeA: e.t })
+    let avant = 0
+    while (e.t < PT.vie - 0.1) avancerLeMonde(cfg, e, 1 / 60, { x: 0, y: 0 }), (avant = e.pepites.filter((p) => p.plaque === true).length)
+    let evanouie = false
+    for (let i = 0; i < 30; i++) evanouie = avancerLeMonde(cfg, e, 1 / 60, { x: 0, y: 0 }).evenements.some((x) => x.type === 'plaqueEvanouie') || evanouie
+    verifier(`une plaque tombée tient ${PT.vie} s (encore là juste avant : ${avant}), puis s'évanouit (${evanouie}, ${e.pepites.filter((p) => p.plaque === true).length} restante)`, avant === 1 && evanouie && !e.pepites.some((p) => p.plaque === true))
+  }
   // (sans plus de réparation : dix minutes, les plaques cassées le restent)
   const r = nouveauMonde(cfg, 5)
   r.plaques = [false, false, false]

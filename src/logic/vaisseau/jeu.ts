@@ -647,6 +647,13 @@ export const VAISSEAU = {
      */
     plaque: 1 / 250,
     /**
+     * … QUI NE RESTE PAS (Keko, 02/12 : « les surblindages de l'Empire sont trop fréquents ; limiter le temps de leur
+     * existence, au bout d'un moment on le fait clignoter et disparaître, avec un petit effet, pour éviter leur accumulation
+     * au cours de la partie ») : `vie` secondes après sa chute, elle s'évanouit ; les `clignote` dernières, elle clignote de
+     * plus en plus vite. *Les chiffres sont de moi.*
+     */
+    plaqueTient: { vie: 12, clignote: 3 },
+    /**
      * LES POINTS D'UN ABATTU (Keko, 22/11 : « chaque monstre aura un score en points ») : le petit insecte, le moucheron,
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
@@ -2081,7 +2088,8 @@ export type EvenementDeLaPartie =
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
-export type Pepite = { id: number; x: number; y: number; vx: number; vy: number; graine: number; minerai: Minerai; /** Sa valeur (au vortex, en points d'expérience) : 1, 3 ou 10 — une petite, une moyenne, une grosse ; 1 si absente. */ valeur?: number; /** EMPORTÉ PAR L'ANNEAU D'UNE BOULE MAGNÉTIQUE (son id — voir `Arme.sphere.magnetisme`) : il se referme avec lui, et compte au centre. */ emportee?: number; /** L'AIMANT (voir `invasion.aimant`) : pris, il attire toutes les pépites. */ aimant?: boolean; /** UNE PLAQUE (voir `recuperation`) : prise, elle restaure une plaque cassée ; personne n'en manque, elle attend. */ plaque?: boolean; /** UN SOIN (voir `invasion.soin`) : pris, il rend du blindage ; personne n'est blessé, il attend. */ soin?: boolean; /** UN SUPER CRISTAL, violet (voir `invasion.superCristal`) : sa `valeur` est la sienne. */ super?: boolean; /** L'instant où l'aimant du JOUEUR l'a prise : elle ne le lâche plus (voir plus bas, « une pépite aimantée »). */ aimanteeA?: number; /** À plusieurs : le pilote qui l'aimante (voir `avancerLEquipage`). */ par?: number }
+export type Pepite = { id: number; x: number; y: number; vx: number; vy: number; graine: number; minerai: Minerai; /** Sa valeur (au vortex, en points d'expérience) : 1, 3 ou 10 — une petite, une moyenne, une grosse ; 1 si absente. */ valeur?: number; /** EMPORTÉ PAR L'ANNEAU D'UNE BOULE MAGNÉTIQUE (son id — voir `Arme.sphere.magnetisme`) : il se referme avec lui, et compte au centre. */ emportee?: number; /** L'AIMANT (voir `invasion.aimant`) : pris, il attire toutes les pépites. */ aimant?: boolean; /** Quand elle est tombée (une plaque : voir `invasion.plaqueTient`). */ neeA?: number
+ /** UNE PLAQUE (voir `recuperation`) : prise, elle restaure une plaque cassée ; personne n'en manque, elle attend. */ plaque?: boolean; /** UN SOIN (voir `invasion.soin`) : pris, il rend du blindage ; personne n'est blessé, il attend. */ soin?: boolean; /** UN SUPER CRISTAL, violet (voir `invasion.superCristal`) : sa `valeur` est la sienne. */ super?: boolean; /** L'instant où l'aimant du JOUEUR l'a prise : elle ne le lâche plus (voir plus bas, « une pépite aimantée »). */ aimanteeA?: number; /** À plusieurs : le pilote qui l'aimante (voir `avancerLEquipage`). */ par?: number }
 /** Un choc contre un astéroïde : où, et avec quelle vitesse normale (pour l'étincelle et la vibration). */
 export type Choc = { x: number; y: number; force: number; asteroide: number; /** Le vaisseau a TRAVERSÉ la roche, trop légère pour lui : la part de sa vitesse qu'il y a laissée (roche ÷ vaisseau). */ perce?: number }
 /** Un trait tiré par l'ennemi. */
@@ -2450,6 +2458,8 @@ export type Drone = { x: number; y: number; vx: number; vy: number; cible: numbe
 /** Ce qui s'est passé pendant un pas, pour le dessin et le son. */
 export type Evenement =
   | { type: 'plaqueReparee'; k: number }
+  /** Une plaque tombée s'est évanouie, faute d'avoir été prise (voir `invasion.plaqueTient`). */
+  | { type: 'plaqueEvanouie'; x: number; y: number }
   | { type: 'aimant'; x: number; y: number }
   /** Un soin ramassé (voir `invasion.soin`). */
   | { type: 'soin'; x: number; y: number }
@@ -3111,7 +3121,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
       ev.push({ type: 'ramasse', x: e.corps.x, y: e.corps.y, par: 'joueur', minerai: rendues[i] })
       continue
     }
-    m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 ? { plaque: true, valeur: 0 } : val === -2 ? { soin: true, valeur: 0 } : val === -3 ? { super: true, valeur: c.invasion.superCristal.valeur } : { valeur: val }) })
+    m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 ? { plaque: true, valeur: 0, neeA: m.t } : val === -2 ? { soin: true, valeur: 0 } : val === -3 ? { super: true, valeur: c.invasion.superCristal.valeur } : { valeur: val }) })
   }
 }
 /** LES SUPER CRISTAUX D'UNE ROCHE VIOLETTE (voir `derive.violette`) : la petite ou la grosse, selon son rayon ; par sa vie, `rentabilite` fois ce qu'une verte rend par point de vie. */
@@ -10724,6 +10734,12 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     if (p.emportee !== undefined) {
       if (m.spheres.some((s) => s.id === p.emportee)) continue
       delete p.emportee
+    }
+    // (UNE PLAQUE QUI A FAIT SON TEMPS S'ÉVANOUIT — voir `invasion.plaqueTient`)
+    if (p.plaque === true && p.neeA !== undefined && m.t - p.neeA >= c.invasion.plaqueTient.vie) {
+      m.pepites.splice(i, 1)
+      ev.push({ type: 'plaqueEvanouie', x: p.x, y: p.y })
+      continue
     }
     // (UNE PLAQUE, UN SOIN NE VONT QU'À QUI EN MANQUE — voir `recuperation`, `invasion.soin` : à plusieurs, au plus proche
     // de ceux-là ; personne n'en manque, ils flottent, au plus proche de tous)

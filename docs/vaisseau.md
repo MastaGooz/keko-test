@@ -11705,3 +11705,7 @@ mini-boss pour qu'on les distingue bien ; on en fait l'événement de milieu de 
 ### L'icône du mini-boss : l'ancienne tête du boss (02/12)
 
 Keko : « utiliser l'ancienne icône qu'on utilisait pour le boss, pour le mini-boss, je la trouve trop petite ». `TETE_DU_MINI_BOSS` reprend la tête de mort 7 × 7 d'avant (`TETE_DE_MORT`), sur la barre comme sur le marqueur de bord ; le boss garde sa grande à cornes et aux yeux rouges, 9 × 9.
+
+### Le surblindage tombé ne reste pas (02/12)
+
+Keko : « les surblindages de l'Empire sont trop fréquents… limiter le temps de leur existence ; au bout d'un moment on le fait clignoter et disparaître, avec un petit effet, pour éviter leur accumulation ». Une plaque tombée tient 12 s (`invasion.plaqueTient`, `Pepite.neeA`), clignote les 3 dernières de plus en plus vite, puis s'évanouit (`plaqueEvanouie` : un éclair d'acier, sept éclats qui s'éteignent). La chance de chute ne bouge pas. *Chiffres de moi.*

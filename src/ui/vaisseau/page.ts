@@ -22462,7 +22462,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (!VORTEX) dessinerPepite(p, pe, t, m.refuses[pe.minerai])
       else if (pe.aimant === true) dessinerAimant(p, pe.x, pe.y, t, XP, pe.graine)
       // (UNE PLAQUE, tombée d'un insecte — voir `recuperation` : un écu d'acier qui brille)
-      else if (pe.plaque === true) dessinerPlaqueTombee(p, pe.x, pe.y, t, ACIER_DE_LA_PLAQUE, pe.graine)
+      else if (pe.plaque === true) {
+        // (… QUI CLIGNOTE DE PLUS EN PLUS VITE AVANT DE S'ÉVANOUIR — voir `invasion.plaqueTient`)
+        const PT = CONF.invasion.plaqueTient
+        const u = pe.neeA === undefined ? 0 : (m.t - pe.neeA - (PT.vie - PT.clignote)) / PT.clignote
+        if (u > 0 && Math.floor(u * PT.clignote * (4 + 8 * u)) % 2 === 1) continue
+        dessinerPlaqueTombee(p, pe.x, pe.y, t, ACIER_DE_LA_PLAQUE, pe.graine)
+      }
       // (UN SOIN — voir `invasion.soin` : la croix à la couleur de la barre de vie, l'or, ou le vert des Xénoïdes)
       else if (pe.soin === true) dessinerSoin(p, pe.x, pe.y, t, vieVerte() ? SOIN_VERT : SOIN_OR, pe.graine)
       else dessinerPepiteDuVortex(p, pe, t, XP)
@@ -23067,6 +23073,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           secousse = Math.max(secousse, Math.min(1, 0.3 + ev.rayon / 20))
           if (typeof navigator.vibrate === 'function') vibrer(30)
+          break
+        }
+        case 'plaqueEvanouie': {
+          // (UNE PLAQUE QUI S'ÉVANOUIT — voir `invasion.plaqueTient` : un éclair d'acier, quelques éclats qui s'éteignent)
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 3, c: [...ACIER_DE_LA_PLAQUE, ACIER_DE_LA_PLAQUE[3]] })
+          for (let k = 0; k < 7; k++) {
+            const a = (k / 7) * Math.PI * 2 + R.range(-0.3, 0.3)
+            const vit = R.range(20, 45)
+            morceaux.add({ kind: N.B.SHARD, x: ev.x, y: ev.y, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, g: 0, drag: 2, bounce: 0, life: R.range(0.35, 0.6), a: R.range(0, Math.PI * 2), va: R.range(-9, 9), s: R.range(1, 2), c: ACIER_DE_LA_PLAQUE[2 + (k % 2)] })
+          }
           break
         }
         case 'plaqueReparee':
