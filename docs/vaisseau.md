@@ -11585,3 +11585,5 @@ particules qui montent, juste l'aspect du cristal ».
 - La rampe en huit tons est tirée des cinq teintes du minerai (`rampeDuCristal`), avec des tons intermédiaires : la rampe
   brute n'avait que du clair, les pans ne se lisaient pas.
 - Rendu une fois par pose (32 par tour, six formes par taille, `POSES_DES_CRISTAUX`), puis posé pixel par pixel.
+- Puis DEUX FOIS PLUS VITE (Keko, 02/12 : « essaie 2 fois plus vite ») : un tour en 3 à 6 s au lieu de 6 à 12. Sans coût :
+  les poses sont en cache, la vitesse ne choisit que laquelle on pose.

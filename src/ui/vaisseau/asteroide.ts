@@ -433,8 +433,8 @@ export function dessinerPepiteDuVortex(p: PeintreRoche, pe: Pepite, t: number, T
   const x = Math.round(pe.x)
   const y = Math.round(pe.y) + flotte
   const bat = 0.5 + 0.5 * Math.sin(t * 3.5 + tire(pe.graine, 63) * 6.28)
-  // (il tourne sur lui-même, chacun à son allure et dans son sens)
-  const tour = tire(pe.graine, 60) + (t * (0.08 + 0.08 * tire(pe.graine, 61)) * (tire(pe.graine, 62) < 0.5 ? -1 : 1))
+  // (il tourne sur lui-même, chacun à son allure et dans son sens — deux fois plus vite, Keko 02/12 : un tour en 3 à 6 s)
+  const tour = tire(pe.graine, 60) + (t * (0.16 + 0.16 * tire(pe.graine, 61)) * (tire(pe.graine, 62) < 0.5 ? -1 : 1))
   const pose = ((Math.floor(tour * POSES_DU_CRISTAL) % POSES_DU_CRISTAL) + POSES_DU_CRISTAL) % POSES_DU_CRISTAL
   const casse = v >= 3
   const o = poseDuCristal(T, R, Math.floor(tire(pe.graine, 67) * FORMES_DU_CRISTAL), casse, pose)
