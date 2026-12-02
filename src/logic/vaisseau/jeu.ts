@@ -2504,7 +2504,7 @@ export type Evenement =
   /** Un insecte abattu a purgé de la corruption (`x`, `y` : où il est mort). */
   | { type: 'purge'; x: number; y: number }
   /** Une arme du joueur tire. */
-  | { type: 'obus'; x: number; y: number; arme: string; /** Une traçante part (voir `Arme.tracante`). */ tracante?: boolean; /** UNE BALLE DE GATLING (voir `Arme.gatling`) : là où elle va — la page en tire le trait tout de suite, elle arrive souvent dans l'image même. */ vers?: Vecteur; /** Sa Cohérence, de 0 à 1 (voir `Arme.surchauffe`) : son son s'alourdit. */ chauffe?: number; /** Son BOUT PORTANT, de 0 à 1 (voir `Arme.boutPortant`). */ pres?: number }
+  | { type: 'obus'; x: number; y: number; arme: string; /** Une traçante part (voir `Arme.tracante`). */ tracante?: boolean; /** UNE BALLE DE GATLING (voir `Arme.gatling`) : là où elle va — la page en tire le trait tout de suite, elle arrive souvent dans l'image même. */ vers?: Vecteur; /** Sa Cohérence, de 0 à 1 (voir `Arme.surchauffe`) : son son s'alourdit. */ chauffe?: number; /** Son BOUT PORTANT, de 0 à 1 (voir `Arme.boutPortant`). */ pres?: number; /** UN RAYON CONCENTRÉ (voir `Arme.concentre`) : sa cible au départ — la page en tire un trait, même si elle meurt dans l'image. */ rayonVers?: Vecteur }
   | { type: 'ennemiApparait'; id: number; x: number; y: number }
   /** Une tourelle est lancée ; elle se déploie (posée) ; une tourelle s'éteint (sa durée est passée, ou une plus jeune l'a remplacée). */
   | { type: 'tourelleLancee'; x: number; y: number }
@@ -10230,7 +10230,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       m.faisceaux.push({ arme: i, cible: cibleDuTir.id, nee: m.t, dps: (arme.degats * (critique ? facteurSur(c, m, arme, cibleDuTir) : 1)) / arme.concentre.duree })
       // (UN RAYON CRITIQUE DÉTONE à son départ, de `part` fois tout ce qu'il ronge — voir `Arme.detonation`)
       if (critique && arme.detonation !== undefined) exploser(c, m, cibleDuTir.corps.x, cibleDuTir.corps.y, { rayon: arme.detonation.rayon, degats: arme.degats * facteurSur(c, m, arme, cibleDuTir) * arme.detonation.part }, cibleDuTir, ev, arme.id, true)
-      ev.push({ type: 'obus', x: bx, y: by, arme: arme.id })
+      ev.push({ type: 'obus', x: bx, y: by, arme: arme.id, rayonVers: { x: cibleDuTir.corps.x, y: cibleDuTir.corps.y } })
       return
     }
     // (UNE TRAÇANTE TOUS LES `tous` TIRS — voir `Arme.tracante`)

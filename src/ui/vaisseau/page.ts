@@ -582,6 +582,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const coupesAnnoncees = new Set<number>()
   /** L'instant où chaque rival a pris un obus (il blanchit), et celui du dernier coup pris par le bouclier (son anneau flashe). */
   const toucheEnnemiA = new Map<number, number>()
+  /**
+   * UN INSECTE TOUCHÉ BLANCHIT — MAIS PAS SANS CESSE (Keko, 02/12 : « avec la mitraillette, à très haute vitesse d'attaque,
+   * les ennemis restent tout blancs, le flash devient permanent ») : au vortex, un flash ne repart qu'après
+   * `REPOS_DU_FLASH` secondes de couleur, quelle que soit la cadence.
+   */
+  const REPOS_DU_FLASH = 0.12
+  const blanchirLEnnemi = (id: number): void => {
+    if (VORTEX && t - (toucheEnnemiA.get(id) ?? -10) < 0.035 + REPOS_DU_FLASH) return
+    toucheEnnemiA.set(id, t)
+  }
   let bouclierA = -10
   /** Les coups récents que le bouclier a pris : où (dans le monde), quand, et s'il en a été vidé (la bulle se fêle). */
   const coupsAuBouclier: { x: number; y: number; t0: number; brise: boolean }[] = []
@@ -13717,6 +13727,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const VACILLE_DE_LA_FOUDRE = [1, 0.72, 0.3, 0.95, 0.5, 0.8, 0.22]
   const DUREE_DE_LA_FOUDRE_DU_CIEL = 0.8
   const SUIE_DE_LA_FOUDRE = N.hex('#110c16')
+  /** Pas plus de foudres du ciel à la fois (voir `dessinerUneFoudreDuCiel`) : la plus ancienne cède sa place. */
+  const FOUDRES_DU_CIEL_MAX = 3
   /**
    * UNE FOUDRE DU CIEL (la carte « Foudre » — Keko, 01/12, voir `dessinerLesSpheres`) : son tronc tiré une fois de sa graine,
    * frappé trois fois, chaque coup décalé d'un rien en son milieu ; ses fourches ; à l'impact, les fissures qui courent et
@@ -13764,10 +13776,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // (LE TRONC, épais au premier coup ; ses fourches)
     if (k > 0.02) {
-      stroke(p, chenal, k, C, coup === 0 ? 1 : 0.85, { light: 0.6 })
-      // (la lumière de chaque coup : le long du chenal, et sur la cible)
-      const pts = chenal.paths[0].pts
-      for (let q = 0; q < pts.length; q += 4) p.glow(pts[q][0], pts[q][1], 12, C[4], 0.2 * k)
+      // (… UN TRAIT, PAS UNE COLONNE DE LUMIÈRE — Keko, 02/12 : « parfois la foudre est floue, comme une colonne de lumière
+      // floue au lieu d'un bel éclair » : la lueur posée en plus tout le long du chenal s'ajoutait à celle de `stroke`, et
+      // plusieurs foudres à la fois s'additionnaient en un pilier ; la lueur du chenal est réduite à celle de `stroke`,
+      // plus faible, et pas plus de `FOUDRES_DU_CIEL_MAX` foudres à la fois)
+      stroke(p, chenal, k, C, coup === 0 ? 1 : 0.85, { light: 0.25 })
+      // (la lumière de chaque coup, sur la cible)
       p.glow(f.x1, f.y1, 30, C[5], 0.5 * k)
       p.glow(f.x1, f.y1, 9, N.WHITE, 0.7 * k)
       if (niveau(a - COUPS_DE_LA_FOUDRE[coup].a) > 0.9) p.circle(f.x1, f.y1, 3 + 2 * (1 - coup / 3), N.WHITE)
@@ -15066,6 +15080,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** LES ONDES VERTES DE L'IMPULSION (voir l'événement `explosionDeZone` du laser) : un anneau qui s'ouvre jusqu'au bord de la zone en 0,25 s, une lueur qui pâlit. */
   const impulsionsVertes: { x: number; y: number; t0: number; r: number; g: number }[] = []
   /**
+   * LE RAYON SE VOIT TOUJOURS (Keko, 02/12 : « avec une très haute vitesse d'attaque, le laser concentré n'apparaît plus ;
+   * le forcer à apparaître au moins un court instant pour qu'on voie qu'il a tiré ») : chaque tir remplaçait le rayon
+   * d'avant et relançait son allumage de 0,04 s — à cette cadence, il restait presque transparent ; et une cible tuée dans
+   * l'image même ne laissait aucun rayon. Son allumage court maintenant tant que l'arme tire sans trou
+   * (`rayonAllumeA`), et chaque tir laisse un ÉCHO de `DUREE_DE_L_ECHO` secondes, de la bouche à la cible (`echosDuRayon`).
+   */
+  const rayonAllumeA = new Map<number, { allume: number; vu: number }>()
+  const echosDuRayon: { x0: number; y0: number; x1: number; y1: number; t0: number }[] = []
+  const DUREE_DE_L_ECHO = 0.08
+  /**
    * DE PETITS ÉCLATS QUI PÈTENT DANS LA ZONE (Keko, 23/11 : « quelques petites particules qui explosent dans la zone d'effet de
    * l'impulsion ») : `n` points tirés dans le disque de rayon `r` (graine `g`), chacun pète à son instant — un point blanc,
    * une petite croix verte qui s'ouvre et s'éteint en 0,12 s ; `u`, le temps de l'onde (0 à 1, sur `duree` secondes).
@@ -15134,13 +15158,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.ring(o.x, o.y, r, u < 0.4 ? 2 : 1, u < 0.3 ? LASER_VERT[4] : LASER_VERT[3], 0.9 * (1 - u))
       petiller(p, o.x, o.y, o.r, o.g, Math.max(4, Math.round(o.r / 3)), u, DUREE_DE_L_IMPULSION, 1)
     }
+    // (LES ÉCHOS : un trait qui pâlit, sous le rayon vivant — voir `echosDuRayon`)
+    for (let i = echosDuRayon.length - 1; i >= 0; i--) if (t - echosDuRayon[i].t0 > DUREE_DE_L_ECHO) echosDuRayon.splice(i, 1)
+    for (const o of echosDuRayon) {
+      const ke = 1 - (t - o.t0) / DUREE_DE_L_ECHO
+      p.glowLine(o.x0, o.y0, o.x1, o.y1, 3, LASER_VERT[2], 0.3 * ke)
+      p.line(o.x0, o.y0, o.x1, o.y1, LASER_VERT[4], ke)
+      p.glow(o.x1, o.y1, 5, LASER_VERT[3], 0.6 * ke)
+    }
     for (const f of m.faisceaux) {
       const a = CONF.armes[f.arme]
       const co = a?.concentre
       const e = m.ennemis.find((x) => x.id === f.cible)
       if (a === undefined || co === undefined || e === undefined) continue
       const age = m.t - f.nee
-      const k = Math.max(0, Math.min(1, age / 0.04) * Math.min(1, (co.duree - age) / (co.duree * 0.2)))
+      const ra = rayonAllumeA.get(f.arme)
+      const allume = ra !== undefined && t - ra.vu < 0.1 ? ra.allume : t
+      rayonAllumeA.set(f.arme, { allume, vu: t })
+      const k = Math.max(0, Math.min(1, (t - allume) / 0.04) * Math.min(1, (co.duree - age) / (co.duree * 0.2)))
       const bo = a.bouche
       const x0 = bo === undefined ? v.x : v.x + Math.cos(v.cap) * bo.x - Math.sin(v.cap) * bo.y
       const y0 = bo === undefined ? v.y : v.y + Math.sin(v.cap) * bo.x + Math.cos(v.cap) * bo.y
@@ -23412,6 +23447,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'obus':
           // (UN RAYON CONCENTRÉ À ZONE S'ALLUME — Concentration et Impulsion : le son de l'impulsion, sur sa cible)
+          if (ev.rayonVers !== undefined) echosDuRayon.push({ x0: ev.x, y0: ev.y, x1: ev.rayonVers.x, y1: ev.rayonVers.y, t0: t })
           if (ev.arme === 'laser' && CONF.armes.some((a) => a.id === 'laser' && a.concentre !== undefined && a.zone !== undefined)) {
             const fa = m.faisceaux[m.faisceaux.length - 1]
             const ci = fa === undefined ? undefined : m.ennemis.find((x) => x.id === fa.cible)
@@ -23508,7 +23544,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // un obus touche le rival : il blanchit, des étincelles cyan
           // (un insecte, dans le jeu du vortex : un son organique — Keko, 15/11)
           jouer(VORTEX ? 'insecteTouche' : 'ennemiTouche', { dx: ev.x - v.x, dy: ev.y - v.y })
-          toucheEnnemiA.set(ev.id, t)
+          blanchirLEnnemi(ev.id)
           // (un coup critique : un éclair de plus, une petite secousse)
           // (… UN ÉCLAIR PAR ENNEMI TOUS LES QUINZE CENTIÈMES AU PLUS — Keko, 30/11, la Gatling : « l'effet de lumière se cumule
           // sur les ennemis, on ne voit plus rien » : à ~37 tirs par seconde, ses critiques s'empilaient en un blanc continu)
@@ -23838,7 +23874,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'parasiteAccroche':
           // (il s'accroche : ses crocs se plantent, une giclée)
           jouer('piqure', { dx: ev.x - v.x, dy: ev.y - v.y })
-          toucheEnnemiA.set(ev.id, t)
+          blanchirLEnnemi(ev.id)
           for (let i = 0; i < 5; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(15, 40), Math.sin(a) * R.range(15, 40), R.range(0.15, 0.3), R.next() < 0.5 ? cerveauDuVer()[3] : membraneDuVer()[2], 1, 1.5)
@@ -24102,7 +24138,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'morsure':
           // (le nuage mord : l'insecte blanchit ; plus de son à chaque morsure — Keko, 20/11 : « pas un son par à-coups » —,
           // c'est le bourdonnement continu de la nuée qui enfle, voir `regler`)
-          toucheEnnemiA.set(ev.id, t)
+          blanchirLEnnemi(ev.id)
           break
         case 'fouet':
           // (LE FOUET part : le claquement mouillé de la tentacule)
@@ -24861,6 +24897,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (… MOINS HAUTE, AU TONNERRE, PLUS RICHE — Keko, 01/12 : « réduire un peu la hauteur de l'éclair ; un son plus sourd,
           // plus grave, comme un vrai coup de tonnerre ; un petit effet de particules autour de la cible, comme des petites
           // étincelles ; un petit effet de lumière » : 110 au lieu de 170, `tonnerre`, un éclair de lumière, deux gerbes)
+          {
+            const cieux = foudresTesla.filter((f) => f.ciel === true)
+            if (cieux.length >= FOUDRES_DU_CIEL_MAX) foudresTesla.splice(foudresTesla.indexOf(cieux[0]), 1)
+          }
           foudresTesla.push({ x0: ev.x + R.range(-10, 10), y0: ev.y - 110, x1: ev.x, y1: ev.y, t0: t, g: Math.round(ev.x * 13 + ev.y * 7), ciel: true })
           jouer('tonnerre', { dx: ev.x - v.x, dy: ev.y - v.y })
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 9, c: [N.WHITE, N.WHITE, TESLA[4], TESLA[3], TESLA[2]] })

@@ -11749,3 +11749,11 @@ Keko : « l'événement de défense du satellite est plus difficile que les autr
 ### Les armes du Chasseur ouvertes à l'essai (02/12)
 
 Keko : « tu peux unlock les armes de base du chasseur pour test ? » La mitrailleuse et les missiles rejoignent le canon laser : ajoutés à `ARMES_OUVERTES_A_L_ESSAI`, comme la nuée et les rejetons du Kraken. À retirer une fois testées.
+
+### La foudre nette, le flash qui respire, le rayon qui se voit (02/12)
+
+Keko : la foudre du ciel est « parfois floue, comme une colonne de lumière floue au lieu d'un bel éclair » ; à très haute cadence de mitrailleuse, les ennemis « restent tout blancs » ; le laser avec Concentration « n'apparaît plus au bout d'une certaine vitesse d'attaque ».
+
+- **La foudre** : une lueur était posée tout le long du chenal, EN PLUS de celle de `stroke`, et plusieurs foudres proches s'additionnaient en pilier. Cette lueur est retirée, celle de `stroke` passe de 0,6 à 0,25, et trois foudres du ciel au plus à la fois (`FOUDRES_DU_CIEL_MAX`, la plus ancienne cède).
+- **Le flash blanc** : il durait déjà deux images, mais il repartait à chaque coup. Au vortex, il ne repart qu'après 0,12 s de couleur (`REPOS_DU_FLASH`, `blanchirLEnnemi`).
+- **Le rayon concentré** : chaque tir remplace le rayon d'avant et relançait son allumage de 0,04 s, si bien qu'à forte cadence il restait presque transparent ; une cible tuée dans l'image ne laissait aucun rayon. L'allumage court maintenant tant que l'arme tire sans trou (`rayonAllumeA`), et chaque tir laisse un écho de 0,08 s de la bouche à la cible (`rayonVers` sur l'événement `obus`, `echosDuRayon`).
