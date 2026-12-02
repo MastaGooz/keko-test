@@ -122,7 +122,8 @@ let rien = true
 for (let n = 1; n < 200; n++) for (const x of proposer(3, n, 0, canon, 'humains')) if (x.stat === 'bouclier' || x.stat === 'regeneration' || x.stat === 'dephasage' || x.stat === 'feu') rien = false
 verifier('une carte hors du pool n’est jamais proposée (le canon n’a pas de feu, l’Empire ni bouclier, ni régénération, ni déphasage)', rien)
 const rar = new Map<string, number>()
-for (let n = 1; n <= 3000; n++) for (const x of proposer(11, n, 0, canon, 'etheres')) rar.set(x.rarete, (rar.get(x.rarete) ?? 0) + 1)
+// (des choix ordinaires : aucune spéciale due — sinon, sans spéciale possible, des légendaires tiendraient lieu, voir `proposer`)
+for (let n = 1; n <= 3000; n++) for (const x of proposer(11, n, 0, canon, 'etheres', Array.from({ length: 999 }, (_, k) => `deja-${k}`))) rar.set(x.rarete, (rar.get(x.rarete) ?? 0) + 1)
 verifier(`sur 9 000 cartes tirées : ${RARETES.map((r) => `${r.nom} ${Math.round(((rar.get(r.id) ?? 0) / 9000) * 1000) / 10} %`).join(', ')}`, Math.abs((rar.get('commune') ?? 0) / 9000 - 0.55) < 0.03 && (rar.get('legendaire') ?? 0) > 30 && (rar.get('legendaire') ?? 0) < 160)
 
 verifier('un choix à faire, plus la réserve ; le dernier choisi, c’est fini', ouvrirLeChoix(0).aFaire === 1 && ouvrirLeChoix(1).aFaire === 2 && apresUnChoix(ouvrirLeChoix(0)) === null && apresUnChoix(ouvrirLeChoix(1))?.aFaire === 1 && apresUnChoix(ouvrirLeChoix(1))?.rang === 1)
@@ -436,5 +437,21 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   cartes.forEach((x, i) => cartes.slice(i + 1).forEach((y) => proches(x.nom, y.nom) && doublons.push(`${x.nom} (${x.id}) / ${y.nom} (${y.id})`)))
   verifier(`${cartes.length} cartes spéciales, aucun nom trop proche d'un autre (${doublons.join(' ; ') || 'aucun'})`, doublons.length === 0)
 }
+// PLUS DE SPÉCIALES POUR L'ARME (Keko, 02/12 — voir `proposer`) : toutes les variations du laser prises, sans nouvelle
+// arme, une spéciale due propose des LÉGENDAIRES DE SES ARMES, pas une hors armement ; prise, elle compte comme une spéciale
+{
+  const laser = { id: 'laser', cadence: 1, degats: 10, portee: 120, vitesse: 400, vie: 0.7, dispersion: 0, guide: false } as Arme
+  const variations = MUTATIONS.filter((mu) => mu.sorte === 'variation' && mu.arme === 'laser').map((mu) => mu.id)
+  // (assez de spéciales déjà prises pour dépasser les niveaux mixtes : seules les variations seraient proposées)
+  const prises = [...variations, ...Array.from({ length: 6 }, (_, k) => `deja-${k}`)]
+  const niveau = (prises.length + 1) * NIVEAU_SPECIAL
+  const c = proposer(31, niveau, 0, laser, 'humains', prises, [laser])
+  const toutes = c.every((ta) => ta.rarete === 'legendaire' && ta.tientLieu === true && ta.cible.sorte === 'arme' && ta.cible.arme === 'laser')
+  let b: Bonus = []
+  b = ajouterLeBonus(b, c[0])
+  b = ajouterLeBonus(b, c[0])
+  verifier(`plus de spéciales pour l'arme : ${c.map((ta) => `${ta.rarete} ${ta.stat}`).join(', ')} ; prises deux fois, ${mutationsPrises(b).length} spéciales comptées`, c.length === 3 && toutes && new Set(c.map((ta) => ta.stat)).size === 3 && mutationsPrises(b).length === 2)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')

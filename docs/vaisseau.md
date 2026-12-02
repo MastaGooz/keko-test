@@ -11686,3 +11686,18 @@ mini-boss pour qu'on les distingue bien ; on en fait l'événement de milieu de 
   MINI-BOSS, une petite tête nue (`TETE_DU_MINI_BOSS`, 5 × 5). Sur la barre de la partie, la petite toujours montrée à
   sa place (pas de « ? »), qui bat en rouge pendant le combat, verte abattue ; la grande au bout. Au bord de l'écran, la
   flèche d'un grand porte la sienne.
+
+### Trois retouches : la vague d'astéroïdes après la mort, la vie des mini-boss, les spéciales épuisées (02/12)
+
+- LA VAGUE FINIT SA COURSE (Keko : « je suis mort durant une vague d'astéroïdes ; les astéroïdes continuent à tourner sur
+  eux-mêmes mais restent sur place ») : `menerLesAverses` ne s'arrêtait plus qu'en vol. Hors du vol, aucune vague ne naît
+  et elles ne frappent plus le vaisseau, mais celles qui passent vont au bout de leur droite.
+- LES MINI-BOSS, TROIS FOIS PLUS DE VIE (Keko : « je les ai vraiment tués très très vite ») : le colosse 60 → 180, le
+  spectre 50 → 150 (en fois la vie d'un petit). *Le chiffre est de moi.*
+- PLUS DE SPÉCIALES POUR SON ARME (Keko : « si je ne prends que les cartes spéciales de mon arme de base, sans nouvelle
+  arme, je n'ai vite plus de cartes spéciales ; on lui propose uniquement des cartes légendaires des armes qu'il a — pas
+  des légendaires hors armement ») : une spéciale due et moins de trois à proposer, des LÉGENDAIRES DES ARMES PORTÉES
+  complètent (`proposer`, jamais de faction ni de « toutes les armes », ni un état) ; prise, une légendaire TIENT LIEU de
+  la spéciale due (`Talent.tientLieu` : `ajouterLeBonus` lui inscrit une spéciale sans effet, `legendaire-N`, que
+  `mutationsPrises` compte).
+- Le soin vert des Xénoïdes l'était déjà (`vieVerte`, `SOIN_VERT`) : vérifié en capture avec le Kraken.

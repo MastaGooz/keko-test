@@ -132,14 +132,20 @@ export type Talent = {
   bonus: number
   /** Une carte spéciale : laquelle (voir `MUTATIONS`). */
   mutation?: string
+  /** UNE LÉGENDAIRE À LA PLACE D'UNE SPÉCIALE (voir `proposer`) : prise, elle compte comme une spéciale prise. */
+  tientLieu?: boolean
 }
 /** LES BONUS DU VOL : par cible et par stat, la somme des bonus pris (en part) ; les cartes spéciales prises, dans l'ordre. */
 export type Bonus = { id: string; cible: Cible; stat: StatDArme | StatDeFaction | 'mutation'; somme: number }[]
 /** Les bonus, une carte de plus : sa somme grossit de son bonus. */
 export function ajouterLeBonus(b: Bonus, ta: Talent): Bonus {
   const deja = b.find((x) => x.id === ta.id)
-  return deja === undefined ? [...b, { id: ta.id, cible: ta.cible, stat: ta.stat, somme: ta.bonus }] : b.map((x) => (x === deja ? { ...x, somme: x.somme + ta.bonus } : x))
+  const avec: Bonus = deja === undefined ? [...b, { id: ta.id, cible: ta.cible, stat: ta.stat, somme: ta.bonus }] : b.map((x) => (x === deja ? { ...x, somme: x.somme + ta.bonus } : x))
+  // (une légendaire prise à la place d'une spéciale la compte — une spéciale sans effet, voir `mutationsPrises`)
+  return ta.tientLieu === true ? [...avec, { id: `mutation:${LEGENDAIRE_A_LA_PLACE}${avec.filter((x) => x.id.startsWith(`mutation:${LEGENDAIRE_A_LA_PLACE}`)).length}`, cible: ta.cible, stat: 'mutation', somme: 0 }] : avec
 }
+/** Le nom des spéciales « prises » par une légendaire tenant lieu (voir `proposer`). */
+const LEGENDAIRE_A_LA_PLACE = 'legendaire-'
 /**
  * LA FLAQUE DE LA DISSOLUTION GRANDIT ET DURE AVEC LES CARTES DES ARMES QUI RONGENT (Keko, 01/12 : « la taille et la durée
  * de la flaque sont affectées par les cartes de zone et de durée ») : la flaque n'est à aucune arme ; elle prend les cartes
@@ -989,6 +995,17 @@ export function proposer(graine: number, niveau: number, rang: number, arme: Arm
   if (arme !== undefined && Math.floor(niveau / NIVEAU_SPECIAL) + enPlus > prises.length) {
     speciales = proposerLesSpeciales(graine, niveau, prises.length + 1, arme.id, portees, race, prises)
     if (speciales.length >= 3) return speciales
+    // (PLUS ASSEZ DE SPÉCIALES — Keko, 02/12 : « si je ne prends que les cartes spéciales de mon arme de base, sans nouvelle
+    // arme, je n'ai vite plus de cartes spéciales ; dans ce cas, on lui propose uniquement des cartes légendaires des armes
+    // qu'il a — pas des légendaires hors armement » : des légendaires des armes portées complètent, chacune tient lieu de
+    // la spéciale due, `tientLieu`)
+    const legendaires = portees.flatMap((a) => statsDeLArme(a).filter((stat) => !ETATS.has(stat) && (SEULEMENT_EN[stat] === undefined || SEULEMENT_EN[stat] === 'legendaire')).map((stat) => ({ cible: { sorte: 'arme', arme: a.id } as Cible, stat })))
+    const completees = [...speciales]
+    for (let k = 0; completees.length < 3 && legendaires.length > 0; k++) {
+      const x = legendaires.splice(hache(hache(graine, niveau, 53), hache(rang, k)) % legendaires.length, 1)[0]
+      completees.push({ ...carte(x.cible, x.stat, 'legendaire'), tientLieu: true })
+    }
+    if (completees.length > 0) return completees
   }
   // (MOINS DE TROIS SPÉCIALES QUI RESTENT — toutes les variations d'une arme seule prises — : des cartes ordinaires complètent)
   const pool: { cible: Cible; stat: StatDArme | StatDeFaction }[] = [

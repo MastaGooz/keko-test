@@ -2749,7 +2749,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const tirees = proposer(graineDuVol + 7919 * (autre?.k ?? 0), niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
-    return rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' ? ta : carte(ta.cible, ta.stat, rareteForcee)))
+    return rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, rareteForcee)))
   }
 
   // ---------------------------------------------------------------- le jeu à distance (voir `estHote`, `estInvite`)

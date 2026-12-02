@@ -485,7 +485,9 @@ export const VAISSEAU = {
     // que de 260 la limite de l'arène — la tempête et 40 —, quand un joueur près du bord, dézoomé, voit jusqu'à 310 ; elle
     // passe maintenant de `horsDeVue` la tempête, et de 1 200 le vaisseau sans arène)
     averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, grosses: { part: 0.2, min: 20, max: 30 }, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 130, pres: 70, degats: 3, choc: 1200, egales: 1, horsDeVue: 500 },
-    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    // (… TROIS FOIS PLUS DE VIE POUR LES DEUX MINI-BOSS — Keko, 02/12 : « je les ai vraiment tués très très vite ; il faut
+    // rajouter beaucoup de points de vie aux mini-boss » : le colosse 60 → 180, le spectre 50 → 150)
+    colosse: { vie: 180, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -559,7 +561,7 @@ export const VAISSEAU = {
     // peu trop précis ; à peu près la même taille que le colosse » : il n'anticipe plus que la moitié du chemin du vaisseau
     // (`anticipe`) ; la bande se fige plus tôt — le rayon large 0,35 → 0,6 s avant, la rafale 0,25 → 0,4, ses suivants
     // 0,5 → 0,65 s ; taille 3,4 → 4, celle du colosse)
-    spectre: { vie: 50, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, part: 0,
+    spectre: { vie: 150, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, part: 0,
       attaques: { premiere: 2, pause: 1.6, repos: 0.6, garde: 120, loin: 230, anticipe: 0.5,
         large: { prepare: 1.4, verrou: 0.6, largeur: 40, longueur: 700, degats: 4 },
         rafale: { n: 3, prepare: 0.9, suite: 0.65, verrou: 0.4, largeur: 12, longueur: 700, degats: 3 },
@@ -4538,11 +4540,15 @@ export function rocheDeLAverse(c: ConfigVaisseau, a: Averse, k: number, t: numbe
 /** LES TEMPÊTES D'ASTÉROÏDES (voir `invasion.averse`) : la suivante annoncée à son heure ; les roches lancées frappent le vaisseau qu'elles touchent. */
 function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   const A = c.invasion.averse
-  if (!c.invasion.active || !c.invasion.sansPortail || m.phase !== 'vol') return
+  // (… ABATTU, ELLE FINIT SA COURSE — Keko, 02/12 : « je suis mort durant une vague d'astéroïdes ; les astéroïdes
+  // continuent à tourner sur eux-mêmes mais restent sur place au lieu de finir leur vague » : hors du vol, aucune ne naît
+  // et elles ne frappent plus le vaisseau, mais celles qui passent vont au bout de leur droite)
+  if (!c.invasion.active || !c.invasion.sansPortail) return
+  const enVol = m.phase === 'vol'
   m.averses ??= []
   m.prochaineAverseA ??= A.premiere
   const v = m.vaisseau
-  if (m.t >= m.prochaineAverseA) {
+  if (enVol && m.t >= m.prochaineAverseA) {
     const id = m.prochainId++
     m.prochaineAverseA = m.t + A.tousMin + (A.tousMax - A.tousMin) * tire(m.graine, id, 81)
     // (une droite au hasard, qui passe à moins de `pres` du vaisseau, d'un bord de l'arène à l'autre)
@@ -4632,7 +4638,7 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
           abattreLEnnemi(c, m, o, ev)
         }
       }
-      if (r.brisee === true || r.touche || Math.hypot(q.x - v.x, q.y - v.y) > r.rayon + c.rayon) return
+      if (!enVol || r.brisee === true || r.touche || Math.hypot(q.x - v.x, q.y - v.y) > r.rayon + c.rayon) return
       r.touche = true
       encaisser(c, m, q.x, q.y, c.invasion.morsure * A.degats, ev)
     })
