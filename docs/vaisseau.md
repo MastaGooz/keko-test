@@ -11664,4 +11664,4 @@ le slot d'une apparence verrouillée ; sur une apparence disponible, à la place
 `peauVue`, la case touchée en dernier, cerclée de gris. Disponible, elle est prise et l'encart dit son petit mot
 (`DESCRIPTIONS`, `descriptionDeLaPeau` : une phrase, trois lignes au plus). Verrouillée : le cadenas et « Cette
 apparence est à débloquer. » À l'ouverture du panneau, le mot de l'apparence choisie. (« sûr » se lisait « s0r » en
-petit : « fiable ».)
+petit : « fiable ».) Une tape sur une verrouillée ne fait pas de son (Keko, 02/12).

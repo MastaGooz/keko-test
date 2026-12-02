@@ -7955,7 +7955,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       zone(cx - 2, cy - 2, cw + 4, ch + 16, () => {
         peauVue = pe.id
         if (!choisie && !ferme) choisirLaPeau(pe.id)
-      }, ferme || choisie ? 'ouvre' : 'equipe')
+      // (une verrouillée, sans son — Keko, 02/12)
+      }, ferme ? null : choisie ? 'ouvre' : 'equipe')
     })
     const yBas = y + 22 + rangs * (ch + 14)
     if (aDebloquer) {
