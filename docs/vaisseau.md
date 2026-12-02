@@ -11737,3 +11737,7 @@ Keko, aussitôt : « faut pas empêcher les mini-boss de subir des dégâts des 
 ### Pas de vague pendant un événement ni contre un grand (02/12)
 
 Keko : « si on empêchait les vagues d'astéroïdes de se produire pendant les combats de mini-boss, boss ou pendant les événements, ce serait plus simple ». Tant qu'un événement est en cours (mini-boss et boss compris) ou qu'un grand vit, aucune vague n'est annoncée ; la suivante vient au plus tôt 15 s après (`averse.apresCalme`, de moi). L'esquive du mini-boss et le passage sur les nids restent, pour une vague annoncée juste avant.
+
+### Les objets à ramasser par-dessus le sol (02/12)
+
+Keko : « les flaques d'acide de dissolution couvrent les pickups (surblindage etc), corrige ça et vérifie que d'autres effets au sol ne le fassent pas aussi ». Les cristaux, plaques, soins et l'aimant se peignaient avec les gerbes (`dessinerLesGerbes`), juste après les roches, donc SOUS toutes les couches du sol : givre, sol électrique, novas, flaques de napalm, météores au sol, flaques d'acide, amorces des larves, télégraphes (colosse, vagues, spectre), l'événement au sol, les âmes, les ondes rouges, les mines, les dés et les coupes, les tourelles, les balises, et le sol du second vaisseau. Ils ont maintenant leur propre passe, `dessinerLesObjetsARamasser`, juste sous les ennemis : plus aucun effet au sol ne les couvre. Braises, morceaux et étincelles restent avec les gerbes.

@@ -6768,6 +6768,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerLesCoupes(p)
       dessinerLesTourelles(p)
       dessinerLesBalises(p)
+      dessinerLesObjetsARamasser(p)
       dessinerLesEnnemis(p)
       dessinerLesImpactsDuBouclier(p)
       dessinerLesTentacules(p)
@@ -22458,6 +22459,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
 
   /** Les pépites libres, aux teintes de leur minerai. */
+  /**
+   * LES OBJETS À RAMASSER — cristaux, plaques, soins, aimant —, PAR-DESSUS TOUT CE QUI EST AU SOL (Keko, 02/12 : « les
+   * flaques d'acide de la Dissolution couvrent les pickups ») : ils se peignaient avec les gerbes, avant le givre, les
+   * flaques, les novas, les télégraphes et le sol du second ; ils passent maintenant juste sous les ennemis.
+   */
+  function dessinerLesObjetsARamasser(p: Peintre): void {
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    dessinerLesPepites(p)
+    p.place(0, 0)
+  }
   function dessinerLesPepites(p: Peintre): void {
     // (VIOLETTES dans le jeu du vortex — Keko, 14/11 : en gris-blanc, « on les voit mal parmi les étoiles »)
     // (… EN GEMMES AU VORTEX, trois tailles, et l'aimant — Keko, 21/11 : voir `dessinerPepiteDuVortex`)
@@ -22956,7 +22967,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     braises.draw(p)
     morceaux.draw(p)
-    dessinerLesPepites(p)
     etincelles.draw(p)
     // les « pops » d'une pépite montée à bord : un disque blanc qui se referme, puis un anneau qui s'ouvre
     for (let i = pops.length - 1; i >= 0; i--) {
@@ -25744,6 +25754,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesTourelles(p)
     dessinerLesBalises(p)
     chacunDesAutres(() => dessinerLeSolDuSecond(p))
+    dessinerLesObjetsARamasser(p)
     dessinerLesEnnemis(p)
     dessinerLesImpactsDuBouclier(p)
     dessinerLesPochesAmorcees(p)
