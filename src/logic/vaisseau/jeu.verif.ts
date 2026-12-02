@@ -5115,7 +5115,8 @@ for (const vortex of [true, false]) {
 }
 
 // LE DISPOSITIF EST SOLIDE (Keko, 01/12 — voir `heurterLeDispositif`) : un insecte posé dedans en est sorti ; le vaisseau
-// qui le percute à 60 rebondit et encaisse ; posé contre lui, lentement, il est seulement repoussé
+// qui le percute à 60 rebondit SANS RIEN PERDRE (Keko, 02/12) ; posé contre lui, lentement, il est seulement repoussé ;
+// une roche qui l'atteint s'y brise
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } }
   const essai = (vx: number): { sorti: boolean; vx: number; perdu: number; dedans: boolean } => {
@@ -5131,7 +5132,17 @@ for (const vortex of [true, false]) {
     return { sorti: Math.hypot(e.corps.x - 60, e.corps.y) >= 22 + rayonDe(cfg, e) - 1e-6, vx: w.vaisseau.vx, perdu: c0 - w.coque, dedans: Math.hypot(w.vaisseau.x - 60, w.vaisseau.y) < 22 + cfg.rayon - 1e-6 }
   }
   const [vite, lent] = [essai(60), essai(3)]
-  verifier(`le dispositif est solide : l'insecte en est sorti (${vite.sorti}) ; percuté à 60, le vaisseau rebondit (${vite.vx.toFixed(0)} < 0) et perd ${vite.perdu} ; posé à 3, il perd ${lent.perdu} (0) ; jamais dedans (${!vite.dedans && !lent.dedans})`, vite.sorti && vite.vx < 0 && vite.perdu > 0 && lent.perdu === 0 && !vite.dedans && !lent.dedans)
+  {
+    const w = nouveauMonde(cfg, 6)
+    w.invasion.prochainA = 1e9
+    w.progression = { ...(w.progression ?? {}), enCours: { sorte: 'defense', rang: 0, x: 60, y: 0, pv: 40, pvMax: 40, debut: 0, fin: 1e9 } } as unknown as Monde['progression']
+    const r: Ennemi = { id: 4300, corps: { ...nouveauVaisseau(), x: 60, y: -60, vx: 0, vy: 200 }, pv: 1e6, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, grand: true, asteroide: { rayon: 12, graine: 1, angle0: 0, vitesseAngulaire: 0, pvMax: 1e6 } }
+    w.ennemis.push(r)
+    const n0 = w.pepites.length
+    for (let i = 0; i < 40; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    verifier(`une roche lancée sur le dispositif s'y brise (${!w.ennemis.includes(r) || r.pv <= 0}), sans butin (${w.pepites.length - n0})`, (!w.ennemis.includes(r) || r.pv <= 0) && w.pepites.length === n0)
+  }
+  verifier(`le dispositif est solide : l'insecte en est sorti (${vite.sorti}) ; percuté à 60, le vaisseau rebondit (${vite.vx.toFixed(0)} < 0) et perd ${vite.perdu} (0) ; posé à 3, il perd ${lent.perdu} (0) ; jamais dedans (${!vite.dedans && !lent.dedans})`, vite.sorti && vite.vx < 0 && vite.perdu === 0 && lent.perdu === 0 && !vite.dedans && !lent.dedans)
 }
 
 // COMBUSTION, SURTENSION, AURA GLACIALE (Keko, 24/11 — voir `ELEMENTAIRES`) : un insecte en feu tué par un canon explose —

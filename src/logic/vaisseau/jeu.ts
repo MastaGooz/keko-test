@@ -311,7 +311,13 @@ export const VAISSEAU = {
      * d'expérience ; `xpBase` points pour le niveau 2, `xpPas` de plus à chaque niveau ; un niveau gagné s'annonce
      * (`niveau`) — la page met alors le jeu en pause pour le choix d'un talent.
      */
-    penalite: 10, xpBase: 5, xpPas: 3, /** Ce que vaut l'expérience d'une pépite, en part (les cartes « Expérience » le grandissent). */ gainXp: 1,
+    penalite: 10, xpBase: 5, xpPas: 3,
+    /**
+     * … PLUS DURS EN HAUT (Keko, 02/12 : « j'ai tué le boss vers le niveau 130, un peu trop élevé ; ne pas changer le rythme
+     * au début, on prend des bons niveaux ; mais les niveaux élevés vont un peu trop vite ») : au-delà du niveau `des`,
+     * chaque niveau demande en plus `facteur` fois le carré des niveaux passés depuis. *Chiffres de moi.*
+     */
+    xpCourbe: { des: 40, facteur: 0.06 }, /** (MESURÉ : l'expérience qui menait au niveau 130 mène au 110 ; rien ne change jusqu'au 40, +10 % de 40 à 80) */ /** Ce que vaut l'expérience d'une pépite, en part (les cartes « Expérience » le grandissent). */ gainXp: 1,
     /**
      * LE RETOUR, SANS PORTAIL (Keko, 21/11 : « on ne devrait pas faire respawn le vaisseau au milieu de la map, mais là où
      * il est mort ; mort dans le vortex, en dehors de la zone, au coin de la zone le plus proche ; on garde le compteur et
@@ -487,7 +493,8 @@ export const VAISSEAU = {
     averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, grosses: { part: 0.2, min: 20, max: 30 }, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 130, pres: 70, degats: 3, choc: 1200, egales: 1, horsDeVue: 500 },
     // (… TROIS FOIS PLUS DE VIE POUR LES DEUX MINI-BOSS — Keko, 02/12 : « je les ai vraiment tués très très vite ; il faut
     // rajouter beaucoup de points de vie aux mini-boss » : le colosse 60 → 180, le spectre 50 → 150)
-    colosse: { vie: 180, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    // (… ENCORE TROIS FOIS — Keko, 02/12 : « encore un peu trop faible ; il a explosé d'un coup » : 180 → 540, 150 → 450)
+    colosse: { vie: 540, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -520,8 +527,10 @@ export const VAISSEAU = {
      * DORSALE (chaque anneau crache, l'un après l'autre de la tête à la queue), LE SOUFFLE (un rayon large de sa gueule,
      * comme celui du spectre). *Chiffres de moi.*
      */
-    serpent: { vie: 20, taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, part: 0,
-      anneaux: 15, vieTete: 40, /** (… PLUS ESPACÉS — Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches » : 40 → 54, ils se touchent sans se recouvrir — mesuré en capture, un anneau est dessiné 1,35 fois plus large que 40) */ ecart: 54, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
+    // (… BIEN PLUS SOLIDE — Keko, 02/12 : « je l'ai complètement anéanti ; il manque énormément de points de vie » : chaque
+    // anneau 20 → 80, la tête 40 → 200 — quatre et cinq fois)
+    serpent: { vie: 80, taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, part: 0,
+      anneaux: 15, vieTete: 200, /** (… PLUS ESPACÉS — Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches » : 40 → 54, ils se touchent sans se recouvrir — mesuré en capture, un anneau est dessiné 1,35 fois plus large que 40) */ ecart: 54, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
       /**
        * IL NAÎT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 : « pour le boss, c'est compliqué car il est vraiment gros ;
        * on s'inspire de l'animation Black Hole de PixelFX : un énorme trou noir au centre de l'arène, duquel sort le boss ») :
@@ -561,7 +570,7 @@ export const VAISSEAU = {
     // peu trop précis ; à peu près la même taille que le colosse » : il n'anticipe plus que la moitié du chemin du vaisseau
     // (`anticipe`) ; la bande se fige plus tôt — le rayon large 0,35 → 0,6 s avant, la rafale 0,25 → 0,4, ses suivants
     // 0,5 → 0,65 s ; taille 3,4 → 4, celle du colosse)
-    spectre: { vie: 150, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, part: 0,
+    spectre: { vie: 450, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, part: 0,
       attaques: { premiere: 2, pause: 1.6, repos: 0.6, garde: 120, loin: 230, anticipe: 0.5,
         large: { prepare: 1.4, verrou: 0.6, largeur: 40, longueur: 700, degats: 4 },
         rafale: { n: 3, prepare: 0.9, suite: 0.65, verrou: 0.4, largeur: 12, longueur: 700, degats: 3 },
@@ -756,7 +765,9 @@ export const VAISSEAU = {
       // → 12 abattus (+6 → +4 par rang), 45 → 60 s ; le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 %
       // de cornus, tenir 40 → 30 s)
       // (… ENCORE PLUS GRAND — Keko, 30/11 : 120 → 160)
-      zone: { rayon: 160, distance: 160, tues: 12, tuesEnPlus: 4, duree: TEMPS_DES_EVENEMENTS },
+      // (… BIEN PLUS D'ABATTUS — Keko, 02/12 : « beaucoup trop facile à réaliser ; il faudrait beaucoup plus de kills à
+      // l'intérieur pour la remplir » : 12 → 40, +4 → +15 par rang)
+      zone: { rayon: 160, distance: 160, tues: 40, tuesEnPlus: 15, duree: TEMPS_DES_EVENEMENTS },
       // (`rayon` 9 → 26 : le dispositif sur le pont de la station ; les assaillants s'arrêtent à son bord ; `chasse` : le
       // joueur à cette distance d'un assaillant, il le chasse ; à `lache`, il retourne au dispositif)
       // (… TENIR DEUX MINUTES — Keko, 01/12 : sa vie ×3, 40 → 120, le même rythme d'assaillants)
@@ -767,7 +778,10 @@ export const VAISSEAU = {
       // `objectifParRang` et `rochesParRang` ; les capsules, `objectifParRang`, `nombreParRang`, `distanceParRang`.
       // *Chiffres de moi.*)
       defense: { pv: 120, rayon: 26, solide: 22, distance: 150, cadence: 1.5, cadenceFin: 0.9, naissance: 250, cornus: 0.15, cornusFin: 0.45, duree: TEMPS_DES_EVENEMENTS, chasse: 120, lache: 240 },
-      portails: { nombre: 3, parJoueur: 1, rayon: 42, duree: 6, dureeFin: 10, vidange: 6, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
+      // (… UNE ZONE DEUX FOIS PLUS GRANDE, DIX SECONDES À TOUS LES RANGS — Keko, 02/12 : « leur zone d'activation est trop
+      // petite, ça pousse le joueur à rester dans cette petite zone ; garder le même temps pour activer un portail, peu importe
+      // le niveau, c'est plus lisible ; 10 secondes ; au moins doubler la zone » : 42 → 90 de rayon, 6 à 10 s → 10 s)
+      portails: { nombre: 3, parJoueur: 1, rayon: 90, duree: 10, dureeFin: 10, vidange: 6, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
       // (LES TROIS NOUVEAUX — Keko, 01/12 : LES NIDS DU VIDE, l'événement des ennemis — des structures passives semées tout
       // autour, à détruire, `nombre` plus `parJoueur` ; L'OR, celui du minerai — des roches veinées d'or, qui lâchent en
       // éclatant `parRoche` pépites d'or, à ramasser une à une en passant dessus (l'aimant ne les prend pas), `objectif`
@@ -3635,8 +3649,16 @@ function heurterLeDispositif(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
   const en = m.progression?.enCours
   if (en?.sorte !== 'defense') return
   const S = c.invasion.progression.defense.solide
-  for (const e of m.ennemis) {
-    if (e.asteroide !== undefined) continue
+  for (const e of [...m.ennemis]) {
+    // (UNE ROCHE NE LE TRAVERSE PAS, elle s'y brise, sans butin — Keko, 02/12 : « s'assurer qu'aucune vague d'astéroïdes ne
+    // peut traverser la balise, ça serait bizarre » ; la roche qui dérive aussi)
+    if (e.asteroide !== undefined) {
+      if (e.pv > 0 && Math.hypot(e.corps.x - en.x, e.corps.y - en.y) < S + e.asteroide.rayon) {
+        e.pv = 0
+        abattreLEnnemi(c, m, e, ev, true)
+      }
+      continue
+    }
     const dx = e.corps.x - en.x
     const dy = e.corps.y - en.y
     const d = Math.hypot(dx, dy) || 0.001
@@ -3659,7 +3681,8 @@ function heurterLeDispositif(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
   if (vn < 0) {
     v.vx -= (1 + c.rebond) * vn * nx
     v.vy -= (1 + c.rebond) * vn * ny
-    if (-vn >= c.seuilChoc) encaisser(c, m, en.x + nx * S, en.y + ny * S, c.derive.choc * c.uniteDeVie, ev)
+    // (… SANS DÉGÂTS — Keko, 02/12 : « le joueur peut se tuer en la percutant assez facilement, et ce n'est pas lisible que
+    // c'est une collision » : il rebondit, c'est tout)
   }
 }
 
@@ -9658,7 +9681,7 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     ev.push({ type: 'niveau', niveau: m.invasion.niveau })
   }
 }
-export const xpDuNiveau = (c: ConfigVaisseau, n: number): number => c.invasion.xpBase + (Math.max(1, n) - 1) * c.invasion.xpPas
+export const xpDuNiveau = (c: ConfigVaisseau, n: number): number => c.invasion.xpBase + (Math.max(1, n) - 1) * c.invasion.xpPas + Math.round(c.invasion.xpCourbe.facteur * Math.max(0, n - c.invasion.xpCourbe.des) ** 2)
 
 /**
  * L'INVASION CONTINUE SANS LE JOUEUR ABATTU : les vagues naissent, les insectes marchent et traversent le portail ; sa

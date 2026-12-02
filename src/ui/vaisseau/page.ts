@@ -17925,7 +17925,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const age = ferme ? t - (portailsFermesA.get(k) ?? t) : -1
       if (age >= DUREE_DE_FERMETURE) return
       let fx = portailsFx.get(k)
-      if (fx === undefined) portailsFx.set(k, (fx = N.createFx(VORTEX_FX as Module, { x: 0, y: 0, seed: 4 + k, width: 17, height: 17 })))
+      if (fx === undefined) portailsFx.set(k, (fx = N.createFx(VORTEX_FX as Module, { x: 0, y: 0, seed: 4 + k, width: Math.round(17 * TAILLE_DU_PORTAIL), height: Math.round(17 * TAILLE_DU_PORTAIL) })))
       // (… FIGÉ, TANT QU'ON N'EST PAS DEDANS — Keko, 01/12 : « figer le tournoiement du portail et ses particules ; les
       // animer à partir du moment où le joueur est dans la zone, pour signifier qu'il est en train de s'activer » : le
       // tourbillon et les arches n'avancent que pendant qu'on le charge, ou qu'il se ferme)
@@ -17952,7 +17952,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // chaque cristal est un prisme à six pans, trois faces, un reflet blanc, une lueur qui bat, et un filament d'énergie vers le
   // tourbillon pendant la charge. `ferme` (0 à 1) : activé, il se referme — les arches tournent de plus en plus vite et se
   // resserrent sur le tourbillon, les cristaux s'embrasent ; à 1, il n'est plus là (voir `portailsFermesA`).)
+  // (… UN PEU PLUS GRAND — Keko, 02/12 : « agrandir un petit peu le portail aussi » : ses arches, ses cristaux, son tourbillon)
+  const TAILLE_DU_PORTAIL = 1.3
   function dessinerUnPortailVectran(p: Peintre, sx: number, sy: number, rayon: number, charge: number, actif: boolean, ferme = 0, angle = 0, dedans = false): void {
+    const K = TAILLE_DU_PORTAIL
     const G = OR_VECTRAN
     const B = CRISTAL_VECTRAN
     const e = ferme * ferme
@@ -17962,7 +17965,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (let k = 0; k < 4; k++) {
       const a = rot + (k / 4) * Math.PI * 2
       // (l'arche : un croissant d'or de 20 à 27, trois bandes selon la lampe, une gravure, deux rivets)
-      const arc = (r_: number, da: number): number[] => [sx + Math.cos(a + da) * r_ * serre, sy + Math.sin(a + da) * r_ * serre]
+      const arc = (r_: number, da: number): number[] => [sx + Math.cos(a + da) * r_ * K * serre, sy + Math.sin(a + da) * r_ * K * serre]
       const dos: number[][] = []
       const ventre: number[][] = []
       for (let q = -5; q <= 5; q++) {
@@ -17974,7 +17977,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.poly([...dos, ...ventre].map(([x, y]) => [sx + (x - sx) * 1.04, sy + (y - sy) * 1.04]), G[0])
       const face = Math.cos(a - Math.atan2(-LUMIERE.y, -LUMIERE.x))
       p.poly([...dos, ...ventre], (x, y) => {
-        const d = Math.hypot(x - sx, y - sy) / serre
+        const d = Math.hypot(x - sx, y - sy) / serre / K
         if (Math.abs(d - 23.2) < 0.5) return G[1]
         if (d > 24.5) return face > 0 ? G[4] : G[3]
         if (d < 21) return G[1]
@@ -17987,16 +17990,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       // (le mécanisme, à la base de l'arche : une roue d'or et son moyeu)
       const [mx, my] = arc(17.5, 0)
-      p.circle(mx, my, 2.4, G[0])
-      p.circle(mx, my, 1.8, G[2])
+      p.circle(mx, my, 2.4 * K, G[0])
+      p.circle(mx, my, 1.8 * K, G[2])
       p.px(Math.round(mx), Math.round(my), G[4])
       // (le cristal : un prisme à six pans au sommet de l'arche, trois faces, un reflet, une lueur qui bat)
-      const cx = sx + Math.cos(a) * 31 * serre
-      const cy = sy + Math.sin(a) * 31 * serre
+      const cx = sx + Math.cos(a) * 31 * K * serre
+      const cy = sy + Math.sin(a) * 31 * K * serre
       const ux = Math.cos(a)
       const uy = Math.sin(a)
-      const L = 5.5
-      const w = 2.6
+      const L = 5.5 * K
+      const w = 2.6 * K
       const pts = [
         [cx + ux * L, cy + uy * L],
         [cx + ux * L * 0.45 - uy * w, cy + uy * L * 0.45 + ux * w],
@@ -18006,7 +18009,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         [cx + ux * L * 0.45 + uy * w, cy + uy * L * 0.45 - ux * w],
       ]
       const vif = actif ? 1 : 0.35 + 0.65 * charge
-      p.glow(cx, cy, 8 + 4 * e, B[2], 0.3 + 0.4 * vif + 0.3 * e)
+      p.glow(cx, cy, (8 + 4 * e) * K, B[2], 0.3 + 0.4 * vif + 0.3 * e)
       p.poly(pts.map(([x, y]) => [cx + (x - cx) * 1.25, cy + (y - cy) * 1.25]), B[0])
       p.poly([pts[0], pts[1], pts[2], pts[3]], B[vif > 0.7 ? 3 : 2])
       p.poly([pts[0], pts[5], pts[4], pts[3]], B[1])
@@ -18025,7 +18028,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // le charge — Keko, 01/12 : « la progression de la fermeture d'un portail, visuellement : les pointillés plus lumineux ;
     // une fois tout le cercle rempli, c'est terminé » ; ils s'éteignent quand on en sort, voir `vidange`)
     if (!actif) contourDEvenement(p, sx, sy, rayon, charge, true)
-    if (actif && ferme < 1) p.glow(sx, sy, 20 + 20 * e, B[3], 0.3 + 0.6 * e)
+    if (actif && ferme < 1) p.glow(sx, sy, (20 + 20 * e) * K, B[3], 0.3 + 0.6 * e)
   }
   /**
    * LE CONTOUR D'UNE ZONE D'ÉVÉNEMENT (Keko, 01/12 : « pour la totalité des événements, un contour à tirets, comme pour les

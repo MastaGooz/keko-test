@@ -11709,3 +11709,15 @@ Keko : « utiliser l'ancienne icône qu'on utilisait pour le boss, pour le mini-
 ### Le surblindage tombé ne reste pas (02/12)
 
 Keko : « les surblindages de l'Empire sont trop fréquents… limiter le temps de leur existence ; au bout d'un moment on le fait clignoter et disparaître, avec un petit effet, pour éviter leur accumulation ». Une plaque tombée tient 12 s (`invasion.plaqueTient`, `Pepite.neeA`), clignote les 3 dernières de plus en plus vite, puis s'évanouit (`plaqueEvanouie` : un éclair d'acier, sept éclats qui s'éteignent). La chance de chute ne bouge pas. *Chiffres de moi.*
+
+### Après une partie entière (02/12)
+
+Keko a joué une partie jusqu'au boss. Ce qui change :
+
+- **Mini-boss** encore ×3 : colosse 180 → 540, spectre 150 → 450 (« encore un peu trop faible, il a explosé d'un coup »). Rien dans la règle ne l'abat d'un coup (l'Exécution et le retour épargnent les grands) : c'est la puissance de fin de partie — et le chiffre de dégâts s'additionne, il le montre en un seul.
+- **Léviathan** : chaque anneau 20 → 80, la tête 40 → 200 (« il manque énormément de points de vie »).
+- **La zone** : 12 → 40 abattus, +4 → +15 par rang (« beaucoup trop facile »).
+- **Les portails** : zone 42 → 90 de rayon, 10 s de charge à tous les rangs (`duree` = `dureeFin`) ; le dessin ×1,3 (`TAILLE_DU_PORTAIL`).
+- **Le dispositif** : le percuter ne coûte plus rien, on rebondit ; une roche (vague ou dérive) qui l'atteint s'y brise sans butin.
+- **L'expérience** : au-delà du niveau 40, chaque niveau demande en plus 0,06 × (niveau − 40)² (`invasion.xpCourbe`) — mesuré, l'expérience du niveau 130 mène au 110 ; identique jusqu'au 40.
+- **Les cristaux roses des anneaux** : non reproduits — la règle ne fait rien tomber d'un anneau (vérifié en simulation : quinze anneaux abattus, zéro cristal), seule la tête lâche ses super cristaux. Question posée à Keko.
