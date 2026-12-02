@@ -11672,7 +11672,9 @@ Keko : « on va changer le fonctionnement des mini-boss : après le deuxième é
 un événement mini-boss avec sa propre icône, comme celle du boss mais plus petite ; retravailler l'icône du boss et du
 mini-boss pour qu'on les distingue bien ; on en fait l'événement de milieu de partie ».
 
-- `progression.etapes` : cinq étapes, [0,2 ; 0,4 ; 0,5 ; 0,6 ; 0,8] de la barre (15 min hors événements). La troisième
+- `progression.etapes` : cinq étapes À PAS ÉGAUX (Keko, 02/12 : « l'écart entre les événements le même qu'entre les
+  événements et le mini-boss »), un sixième de barre entre chacune et jusqu'au boss — 2 min 30 de barre (15 min hors
+  événements) ; d'abord [0,2 ; 0,4 ; 0,5 ; 0,6 ; 0,8]. La troisième
   (`progression.miniBoss.rang`, 2) n'est pas tirée : c'est le MINI-BOSS (`SorteDEvenement` 'miniBoss'), le colosse ou le
   spectre, au hasard de la graine. Abattu, l'événement est réussi : une carte spéciale due, comme les autres ; il n'a pas
   de temps.

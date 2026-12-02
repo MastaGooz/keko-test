@@ -741,7 +741,7 @@ export const VAISSEAU = {
      * rang `miniBoss.rang` n'est pas tirée, c'est lui — le colosse ou le spectre, au hasard de la graine ; abattu, c'est
      * réussi (une carte spéciale) ; il n'a pas de temps. Les mini-boss ne naissent plus au niveau (`colosse.seulEnEvenement`).
      */
-    progression: { active: true as boolean, duree: 900, etapes: [0.2, 0.4, 0.5, 0.6, 0.8] as number[], miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
+    progression: { active: true as boolean, duree: 900, etapes: [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6] as number[] /* (… À PAS ÉGAUX — Keko, 02/12 : « l'écart entre les événements le même qu'entre les événements et le mini-boss ; cinq étapes réparties de manière uniforme » : un sixième de barre entre chacune, et jusqu'au boss) */, miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
       // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
       // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
       // → 12 abattus (+6 → +4 par rang), 45 → 60 s ; le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 %
