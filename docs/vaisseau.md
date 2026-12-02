@@ -11729,3 +11729,7 @@ Keko : « le rayonneur est clairement l'ennemi le plus dangereux, mets-le en der
 ### La vague d'astéroïdes ne blesse plus un grand (02/12)
 
 Keko : « le mini-boss s'est encore fait éclater d'un coup, je crois qu'il a pris une vague d'astéroïdes ». C'était bien elle : une roche de vague qui croise un grand lui ôtait `averse.choc` × (rayon/10)² × sa vitesse relative — 10 800 pour une roche de 30, quand le colosse en a 19 440. Désormais un grand (mini-boss, boss) brise la roche sans rien perdre. La cause de l'explosion d'un coup rapportée plus tôt était sans doute la même.
+
+### … puis : le mini-boss esquive la vague, les nids ne la sentent pas (02/12)
+
+Keko, aussitôt : « faut pas empêcher les mini-boss de subir des dégâts des astéroïdes ; il faudrait leur donner la capacité de les éviter en se déplaçant ; en priorité, il doit toujours essayer de sortir d'une zone d'astéroïdes ; et les zones d'astéroïdes ne doivent pas toucher les structures ennemies de la quête ». Les dégâts aux grands reviennent. Un mini-boss dans la bande d'une vague — du télégraphe au passage de sa dernière roche — en sort par le bord le plus proche, deux fois plus vite que sa marche, avant toute attaque (`fuiteDeLAverse`, `averse.esquive`, `averse.ecart`). Une roche de vague passe sur un nid sans rien lui faire.

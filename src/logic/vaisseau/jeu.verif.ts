@@ -7191,9 +7191,25 @@ for (const vortex of [true, false]) {
   const grosse = essai(roche(20))
   const egale = essai(roche(10))
   const insecte = essai(() => ({ id: 702, corps: { ...nouveauVaisseau(), x: 0, y: 400 }, pv: 1e9, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'cuirassier' }))
-  const grand = essai(() => ({ id: 703, corps: { ...nouveauVaisseau(), x: 0, y: 400 }, pv: 1e6, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'colosse', grand: true }))
+  const grand = essai(() => ({ id: 703, corps: { ...nouveauVaisseau(), x: 0, y: 400 }, pv: 1e6, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'cornu', grand: true }))
+  // (UN MINI-BOSS L'ESQUIVE, UN NID NE LA SENT PAS — Keko, 02/12, voir `fuiteDeLAverse`)
+  // (le colosse, à sa vitesse, sur la droite d'une vague télégraphiée 1,8 s, large de 30 de part et d'autre)
+  const colosse = (() => {
+    const cfg = { ...base, ennemi: VAISSEAU.ennemi } as ConfigVaisseau
+    const w = nouveauMonde(cfg, 44)
+    w.invasion.prochainA = 1e9
+    w.prochainColosseA = 1e9
+    w.prochaineAverseA = 1e9
+    w.averses = [{ id: 700, x0: -400, y0: 400, dx: 1, dy: 0, longueur: 800, demi: 30, nee: 0, roches: [{ rayon: 20, retard: 0, decale: 0, graine: 1, touche: false }, { rayon: 20, retard: 0.2, decale: 10, graine: 2, touche: false }] }]
+    const o: Ennemi = { id: 704, corps: { ...nouveauVaisseau(), x: 0, y: 405 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'colosse', grand: true }
+    w.ennemis.push(o)
+    for (let k = 0; k < 60 * 4; k++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    return { o }
+  })()
+  const nid = essai(() => ({ id: 705, corps: { ...nouveauVaisseau(), x: 0, y: 400 }, pv: 1e6, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'nid', grand: true }))
+  verifier(`une vague : le colosse en sort (à ${Math.round(Math.abs(colosse.o.corps.y - 400))} de la droite) et ne perd rien (${1e6 - colosse.o.pv}) ; un nid ne perd rien (${1e6 - nid.o.pv}), elle file (${!nid.brisee})`, colosse.o.pv === 1e6 && nid.o.pv === 1e6 && !nid.brisee)
   const A = base.invasion.averse
-  verifier(`les roches d'une tempête heurtent : une plus petite éclate (${!petite.vivant}), elle file (${!petite.brisee}) ; une plus grosse la brise (${grosse.brisee}) et tient (${grosse.vivant}) ; à grosseur égale, toutes deux (${!egale.vivant}, ${egale.brisee}) ; un cuirassier meurt (${!insecte.vivant}), elle file ; la plus grosse perd ${1e9 - grosse.o.pv} (${A.choc} : une roche de 10 à pleine vitesse) ; le colosse perd ${1e6 - grand.o.pv} (0, Keko 02/12) et la brise (${grand.brisee}) ; sans chiffres (${grand.o.horsArmeA !== undefined}) ; brisée, ses cristaux tombent (${grosse.cristaux}), et ceux de la roche qu'elle brise (${petite.cristaux})`, !petite.vivant && !petite.brisee && grosse.brisee && grosse.vivant && !egale.vivant && egale.brisee && !insecte.vivant && !insecte.brisee && grand.o.pv === 1e6 && Math.abs(1e9 - grosse.o.pv - A.choc) < 1e-6 && grand.brisee && grand.o.horsArmeA !== undefined && grosse.cristaux > 0 && petite.cristaux > 0)
+  verifier(`les roches d'une tempête heurtent : une plus petite éclate (${!petite.vivant}), elle file (${!petite.brisee}) ; une plus grosse la brise (${grosse.brisee}) et tient (${grosse.vivant}) ; à grosseur égale, toutes deux (${!egale.vivant}, ${egale.brisee}) ; un cuirassier meurt (${!insecte.vivant}), elle file ; la plus grosse perd ${1e9 - grosse.o.pv} (${A.choc} : une roche de 10 à pleine vitesse) ; un grand perd ${1e6 - grand.o.pv} (${A.choc}) et la brise (${grand.brisee}) ; sans chiffres (${grand.o.horsArmeA !== undefined}) ; brisée, ses cristaux tombent (${grosse.cristaux}), et ceux de la roche qu'elle brise (${petite.cristaux})`, !petite.vivant && !petite.brisee && grosse.brisee && grosse.vivant && !egale.vivant && egale.brisee && !insecte.vivant && !insecte.brisee && Math.abs(1e6 - grand.o.pv - A.choc) < 1e-6 && Math.abs(1e9 - grosse.o.pv - A.choc) < 1e-6 && grand.brisee && grand.o.horsArmeA !== undefined && grosse.cristaux > 0 && petite.cristaux > 0)
 }
 
 // LES ROCHES D'UNE TEMPÊTE SONT DESTRUCTIBLES PAR LE JOUEUR (Keko, 29/11 : « verrouillables, etc. ») : partie, chacune

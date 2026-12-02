@@ -490,7 +490,7 @@ export const VAISSEAU = {
     // parfois le bout est visible, c'est très moche ; qu'elle dépasse du vortex un peu plus loin » : MESURÉ, elle ne passait
     // que de 260 la limite de l'arène — la tempête et 40 —, quand un joueur près du bord, dézoomé, voit jusqu'à 310 ; elle
     // passe maintenant de `horsDeVue` la tempête, et de 1 200 le vaisseau sans arène)
-    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, grosses: { part: 0.2, min: 20, max: 30 }, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 130, pres: 70, degats: 3, choc: 1200, egales: 1, horsDeVue: 500 },
+    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, grosses: { part: 0.2, min: 20, max: 30 }, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 130, pres: 70, degats: 3, choc: 1200, egales: 1, horsDeVue: 500, /** (LE MINI-BOSS L'ESQUIVE — voir `fuiteDeLAverse` : sa vitesse fois tant, et ce qu'il garde d'écart au bord de la bande. *De moi.*) */ esquive: 2, ecart: 8 },
     // (… TROIS FOIS PLUS DE VIE POUR LES DEUX MINI-BOSS — Keko, 02/12 : « je les ai vraiment tués très très vite ; il faut
     // rajouter beaucoup de points de vie aux mini-boss » : le colosse 60 → 180, le spectre 50 → 150)
     // (… ENCORE TROIS FOIS — Keko, 02/12 : « encore un peu trop faible ; il a explosé d'un coup » : 180 → 540, 150 → 450)
@@ -4199,6 +4199,15 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   if (e.sorte === 'serpent') return []
   // LE COLOSSE ATTAQUE (voir `invasion.colosse.attaques`) : pendant une attaque, c'est elle qui le mène
   // (… ET LE CUIRASSIER, SA CHARGE — voir `invasion.cuirassier.attaques`)
+  // (UN MINI-BOSS ESQUIVE LES VAGUES D'ASTÉROÏDES, AVANT TOUT — voir `fuiteDeLAverse`)
+  if (e.grand === true && (e.sorte === 'colosse' || e.sorte === 'spectre') && !fige) {
+    const fuite = fuiteDeLAverse(c, m, b.x, b.y, rayonDe(c, e))
+    if (fuite !== null) {
+      const k = gabaritDInsecte(c, e).vitesse * I.averse.esquive
+      e.corps = voler(c, { ...c.ennemi, poussee: c.ennemi.poussee * k, vitesseMax: c.ennemi.vitesseMax * k }, b, dt, fuite, m.detruits).vaisseau
+      return []
+    }
+  }
   if ((e.sorte === 'colosse' || e.sorte === 'cuirassier') && menerLeColosse(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
   // (LE SPECTRE, SES RAYONS ET SA TÉLÉPORTATION — voir `invasion.spectre`)
   if (e.sorte === 'spectre' && menerLeSpectre(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
@@ -4572,6 +4581,28 @@ export function rocheDeLAverse(c: ConfigVaisseau, a: Averse, k: number, t: numbe
   if (t - a.nee - A.telegraphe - r.retard < 0 || s > a.longueur + r.rayon * 2) return null
   return { x: a.x0 + a.dx * s - a.dy * r.decale, y: a.y0 + a.dy * s + a.dx * r.decale }
 }
+/**
+ * LE MINI-BOSS SORT D'UNE VAGUE D'ASTÉROÏDES (Keko, 02/12 : « il s'est encore fait éclater d'un coup, il a pris une vague ;
+ * ne pas l'empêcher de subir les dégâts des astéroïdes, mais lui donner la capacité de les éviter en se déplaçant ; en
+ * priorité, il doit toujours essayer de sortir d'une zone d'astéroïdes ») : dans la bande d'une vague — du télégraphe au
+ * passage de sa dernière roche, `marge` en plus —, la direction qui l'en sort par le bord le plus proche ; sinon `null`.
+ */
+export function fuiteDeLAverse(c: ConfigVaisseau, m: Monde, x: number, y: number, marge: number): Vecteur | null {
+  const A = c.invasion.averse
+  for (const a of m.averses ?? []) {
+    const rx = x - a.x0
+    const ry = y - a.y0
+    const s = rx * a.dx + ry * a.dy
+    const travers = -rx * a.dy + ry * a.dx
+    if (Math.abs(travers) >= a.demi + marge + A.ecart) continue
+    // (une roche encore à venir à sa hauteur : pas brisée, pas encore passée)
+    const aVenir = a.roches.some((r) => r.brisee !== true && (m.t - a.nee - A.telegraphe - r.retard) * A.vitesse - r.rayon * 2 < s + r.rayon + marge)
+    if (!aVenir) continue
+    const cote = travers === 0 ? 1 : Math.sign(travers)
+    return { x: -a.dy * cote, y: a.dx * cote }
+  }
+  return null
+}
 /** LES TEMPÊTES D'ASTÉROÏDES (voir `invasion.averse`) : la suivante annoncée à son heure ; les roches lancées frappent le vaisseau qu'elles touchent. */
 function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   const A = c.invasion.averse
@@ -4640,8 +4671,9 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       }
       e.corps = { ...e.corps, x: q.x, y: q.y, vx: a.dx * A.vitesse, vy: a.dy * A.vitesse, cap: Math.atan2(a.dy, a.dx) }
       const elle = e
-      // (CE QU'ELLE CROISE : une roche qui dérive — la plus grosse brise l'autre ; un insecte — il meurt ; un grand — elle
-      // se brise sur lui)
+      // (CE QU'ELLE CROISE : une roche qui dérive — la plus grosse brise l'autre ; un insecte — il meurt ; un grand — il
+      // encaisse, elle se brise ; UN NID, RIEN — Keko, 02/12 : « les vagues ne doivent pas toucher les structures ennemies de
+      // la quête » : elle passe dessus)
       const briser = (): void => {
         r.brisee = true
         if (m.verrou === elle.id) m.verrou = null
@@ -4651,7 +4683,7 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       }
       for (const o of [...m.ennemis]) {
         if (r.brisee === true) break
-        if (o === elle || o.averse !== undefined || !m.ennemis.includes(o)) continue
+        if (o === elle || o.averse !== undefined || o.sorte === 'nid' || !m.ennemis.includes(o)) continue
         const ro = o.asteroide
         if (Math.hypot(o.corps.x - q.x, o.corps.y - q.y) > r.rayon + (ro !== undefined ? ro.rayon : rayonDe(c, o))) continue
         o.horsArmeA = m.t
@@ -4666,9 +4698,8 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
           else encaisse()
           if (ro.rayon >= r.rayon - A.egales) briser()
         } else if (o.grand === true) {
-          // (… SANS DÉGÂTS — Keko, 02/12 : « le mini-boss s'est encore fait éclater d'un coup, je crois qu'il a pris une vague
-          // d'astéroïdes ; il faudrait empêcher ça » : MESURÉ, une roche de 30 lui ôtait 10 800, deux suffisaient au colosse ;
-          // un grand — mini-boss, boss — brise la roche et n'y perd rien)
+          // (un grand encaisse, elle se brise — un mini-boss, lui, ESQUIVE la vague, voir `fuiteDeLAverse`)
+          encaisse()
           briser()
         } else {
           o.pv = Math.min(o.pv, 0)
