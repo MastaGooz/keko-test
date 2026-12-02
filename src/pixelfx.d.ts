@@ -16,3 +16,5 @@ declare module 'pixelfx/fx/ice/_lib'
 declare module 'pixelfx/fx/melee/_lib'
 /** Les aides des effets d'ombre du dépôt (sa palette du vide, ses halos) : le trou noir du Léviathan s'en sert. */
 declare module 'pixelfx/fx/shadow/_lib'
+/** Les aides des ramassables du dépôt (le cristal en solide facetté de la « Crystal shard ») : les cristaux du vortex s'en servent. */
+declare module 'pixelfx/fx/pickups/_lib'

@@ -18,6 +18,7 @@
  * Tout est fonction de la graine et du temps : rien n'est stocké, et le même astéroïde se redessine pareil.
  */
 import * as noyau from 'pixelfx'
+import { drawGem, Layer } from 'pixelfx/fx/pickups/_lib'
 import { tire, type Asteroide, type Minerai, type Pepite } from '../../logic/vaisseau/jeu.ts'
 
 export type PeintreRoche = {
@@ -28,7 +29,7 @@ export type PeintreRoche = {
   line(x0: number, y0: number, x1: number, y1: number, c: number, a?: number): void
   glow(x: number, y: number, r: number, c: number, a?: number): void
 }
-type Noyau = { fit(palette: string[], n: number): number[]; fbm(x: number, y: number, seed?: number, octaves?: number): number; PAL: Record<string, string[]> }
+type Noyau = { fit(palette: string[], n: number): number[]; scale(c: number, k: number): number; fbm(x: number, y: number, seed?: number, octaves?: number): number; PAL: Record<string, string[]> }
 const N = noyau as unknown as Noyau
 
 /** Les trois roches, du sombre au clair, huit tons : la grise, l'ocre, la bleutée. */
@@ -317,6 +318,114 @@ const rayonDePepite = (valeur: number): number => (valeur >= 10 ? 4.6 : valeur >
  * grosse et la moyenne —, à la taille de sa valeur, qui culbute doucement et FLOTTE d'un pixel, dans un halo qui
  * respire, et UN ÉCLAT EN ÉTOILE qui s'ouvre sur elle de temps en temps, à contretemps des autres.
  */
+// (FACETTÉES À LA « CRYSTAL SHARD » DE PIXELFX — Keko, 02/12 : « modifier un peu la texture des cristaux en utilisant
+// l'effet Crystal Shard ; j'aime beaucoup le côté texturé, facetté, avec les petits jeux de lumière — pas les effets
+// qui tournent autour ni les particules qui montent, juste l'aspect du cristal » : chaque cristal est un SOLIDE
+// CONVEXE — un éclat trapu, ses pans inégaux, sa pointe d'un côté, cassée net sur les moyens et les gros (la cassure
+// montre l'intérieur clair), un ou deux coins ébréchés — rendu par `drawGem` du dépôt : chaque pixel prend le pan qu'il
+// voit, les pans tournés vers la lampe s'allument, les arêtes se marquent, un reflet blanc passe quand un pan croise la
+// lampe ; il TOURNE sur lui-même, penché, et la lumière court de pan en pan. Sur les moyens et les gros, UNE FÊLURE où
+// une lueur monte, comme dans la Crystal shard. Toujours un caillou, pas un diamant taillé (Keko, 21/11).)
+// (rendu une fois par pose — 32 par tour, six formes par taille — puis posé pixel par pixel)
+/** Les poses d'un cristal par tour, et ses formes par taille. */
+const POSES_DU_CRISTAL = 32
+const FORMES_DU_CRISTAL = 6
+type Plan = { n: number[]; d: number; kind: number }
+type Solide = { planes: Plan[]; r: number; top: number; bottom: number; fele: number[][] | null }
+type PoseDuCristal = { px: Int16Array; c: Uint32Array; felure: Int16Array; fx: number; fy: number }
+const unitaire = (x: number, y: number, z: number): number[] => {
+  const l = Math.hypot(x, y, z)
+  return [x / l, y / l, z / l]
+}
+/** L'ÉCLAT : une graine et une taille → son solide (les plans de ses pans, à la manière du `SOLID` de la Crystal shard). */
+function solideDuCristal(R: number, forme: number, casse: boolean): Solide {
+  const g = 7700 + forme * 31 + Math.round(R * 10)
+  const cotes = 5 + Math.floor(tire(g, 1) * 2)
+  const r = R * 0.92
+  const moitie = R * 0.3
+  const planes: Plan[] = []
+  for (let k = 0; k < cotes; k++) {
+    const a = ((k + (tire(g, 2, k) - 0.5) * 0.45) / cotes) * Math.PI * 2
+    const rk = r * (0.84 + 0.26 * tire(g, 3, k))
+    const ct = Math.atan2(R * (0.8 + 0.5 * tire(g, 4, k)), rk)
+    const cb = Math.atan2(R * (0.55 + 0.35 * tire(g, 5, k)), rk)
+    planes.push({ n: [Math.cos(a), 0, Math.sin(a)], d: rk, kind: 6 })
+    planes.push({ n: [Math.sin(ct) * Math.cos(a), Math.cos(ct), Math.sin(ct) * Math.sin(a)], d: Math.sin(ct) * rk + Math.cos(ct) * moitie, kind: 7 })
+    planes.push({ n: [Math.sin(cb) * Math.cos(a), -Math.cos(cb), Math.sin(cb) * Math.sin(a)], d: Math.sin(cb) * rk + Math.cos(cb) * moitie, kind: 8 })
+  }
+  // (la pointe cassée net d'un côté : une cassure qui montre l'intérieur, clair)
+  if (casse) {
+    const a = tire(g, 6) * Math.PI * 2
+    const n = unitaire(Math.cos(a) * 0.7, 0.66, Math.sin(a) * 0.7)
+    planes.push({ n, d: R * 0.62, kind: 9 })
+  }
+  // (un ou deux coins ébréchés)
+  for (let k = 0; k < (casse ? 2 : 1); k++) {
+    const a = tire(g, 7, k) * Math.PI * 2
+    const n = unitaire(Math.cos(a) * 0.75, (tire(g, 8, k) - 0.5) * 0.9, Math.sin(a) * 0.75)
+    planes.push({ n, d: r * 0.86, kind: 10 })
+  }
+  // (penché, de son côté)
+  const pente = (tire(g, 9) - 0.5) * 0.8
+  const [cl, sl] = [Math.cos(pente), Math.sin(pente)]
+  for (const q of planes) q.n = [q.n[0] * cl - q.n[1] * sl, q.n[0] * sl + q.n[1] * cl, q.n[2]]
+  // (la fêlure, dans son repère : de bas en haut, un peu de travers)
+  const fele = casse ? [[-R * 0.2, -R * 0.75, R * 0.3], [R * 0.15, -R * 0.15, R * 0.45], [-R * 0.1, R * 0.35, R * 0.4], [R * 0.25, R * 0.8, R * 0.25]].map(([x, y, z]) => [x * cl - y * sl, x * sl + y * cl, z]) : null
+  return { planes, r: r * 1.2, top: moitie + R * 1.4, bottom: moitie + R * 0.95, fele }
+}
+const RAMPES_DU_CRISTAL = new WeakMap<number[], number[]>()
+/** La rampe en huit tons d'un minerai à cinq (l'encre, puis les teintes, puis le blanc), pour `drawGem`. */
+function rampeDuCristal(T: number[]): number[] {
+  let C = RAMPES_DU_CRISTAL.get(T)
+  if (C === undefined) {
+    // (des tons entre les teintes : sans eux, le cristal n'avait que du clair et ses pans ne se lisaient pas)
+    const mi = (a: number, b: number, k: number): number => {
+      let o = 0xff000000
+      for (const s of [0, 8, 16]) o |= Math.round(((a >>> s) & 255) * (1 - k) + ((b >>> s) & 255) * k) << s
+      return o >>> 0
+    }
+    C = [N.scale(T[0], 0.45), mi(N.scale(T[0], 0.45), T[0], 0.6), T[0], mi(T[0], T[1], 0.5), T[1], mi(T[1], T[2], 0.55), T[2], T[3]]
+    RAMPES_DU_CRISTAL.set(T, C)
+  }
+  return C
+}
+const CALQUE_DU_CRISTAL = new Layer(28, 36)
+const POSES_DES_CRISTAUX = new Map<string, PoseDuCristal>()
+function poseDuCristal(T: number[], R: number, forme: number, casse: boolean, pose: number): PoseDuCristal {
+  const C = rampeDuCristal(T)
+  const cle = `${C[4]}|${R}|${forme}|${pose}`
+  let o = POSES_DES_CRISTAUX.get(cle)
+  if (o !== undefined) return o
+  const g = solideDuCristal(R, forme, casse)
+  const spin = (pose / POSES_DU_CRISTAL) * Math.PI * 2
+  const px: number[] = []
+  const c: number[] = []
+  const brillant = drawGem(CALQUE_DU_CRISTAL, { dot: (x: number, y: number, k: number) => (px.push(x, y), c.push(k >>> 0)) }, g, 0, 0, spin, C, { tilt: 0.3, gain: 0.75 }) as { x: number; y: number }
+  // (la fêlure, projetée à cette pose, gardée là où elle tombe dans le cristal, hors du liseré ; sa hauteur pour la lueur)
+  const felure: number[] = []
+  if (g.fele !== null) {
+    const [cs, sn, ct, st] = [Math.cos(spin), Math.sin(spin), Math.cos(0.3), Math.sin(0.3)]
+    const dedans = new Set<number>()
+    for (let i = 0; i < c.length; i++) if (c[i] !== C[0] >>> 0) dedans.add((px[i * 2] + 100) * 1000 + px[i * 2 + 1] + 100)
+    const vus = new Set<number>()
+    for (let i = 1; i < g.fele.length; i++) {
+      const [a, b] = [g.fele[i - 1], g.fele[i]]
+      for (let j = 0; j <= 8; j++) {
+        const u = j / 8
+        const [x, y, z] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]
+        const sx = Math.floor(x * cs - z * sn)
+        const sy = Math.floor(-(y * ct - (x * sn + z * cs) * st))
+        const k = (sx + 100) * 1000 + sy + 100
+        if (!dedans.has(k) || vus.has(k)) continue
+        vus.add(k)
+        felure.push(sx, sy, Math.round(((i - 1 + u) / (g.fele.length - 1)) * 100))
+      }
+    }
+  }
+  o = { px: Int16Array.from(px), c: Uint32Array.from(c), felure: Int16Array.from(felure), fx: brillant.x, fy: brillant.y }
+  POSES_DES_CRISTAUX.set(cle, o)
+  return o
+}
 export function dessinerPepiteDuVortex(p: PeintreRoche, pe: Pepite, t: number, T: number[]): void {
   const v = pe.valeur ?? 1
   const R = rayonDePepite(v)
@@ -324,30 +433,27 @@ export function dessinerPepiteDuVortex(p: PeintreRoche, pe: Pepite, t: number, T
   const x = Math.round(pe.x)
   const y = Math.round(pe.y) + flotte
   const bat = 0.5 + 0.5 * Math.sin(t * 3.5 + tire(pe.graine, 63) * 6.28)
-  const angle = tire(pe.graine, 60) * 6.28 + t * (0.5 + 0.7 * tire(pe.graine, 61)) * (tire(pe.graine, 62) < 0.5 ? -1 : 1)
-  const n = v >= 10 ? 8 : v >= 3 ? 6 : 5
-  const forme = (plus: number): number[][] => {
-    const pts: number[][] = []
-    for (let k = 0; k < n; k++) {
-      const th = angle + ((k + (tire(pe.graine, 64, k) - 0.5) * 0.55) / n) * Math.PI * 2
-      const r = R * (0.72 + 0.32 * tire(pe.graine, 65, k)) + plus
-      pts.push([x + 0.5 + Math.cos(th) * r, y + 0.5 + Math.sin(th) * r])
-    }
-    return pts
-  }
+  // (il tourne sur lui-même, chacun à son allure et dans son sens)
+  const tour = tire(pe.graine, 60) + (t * (0.08 + 0.08 * tire(pe.graine, 61)) * (tire(pe.graine, 62) < 0.5 ? -1 : 1))
+  const pose = ((Math.floor(tour * POSES_DU_CRISTAL) % POSES_DU_CRISTAL) + POSES_DU_CRISTAL) % POSES_DU_CRISTAL
+  const casse = v >= 3
+  const o = poseDuCristal(T, R, Math.floor(tire(pe.graine, 67) * FORMES_DU_CRISTAL), casse, pose)
   p.glow(x, y, 4 + R * 2, T[2], 0.2 + 0.15 * bat)
-  p.poly(forme(1.1), T[0])
-  p.poly(forme(0), (px, py) => {
-    const k = ((px - x - 0.5) * LUMIERE.x + (py - y - 0.5) * LUMIERE.y) / R
-    return k > 0.45 ? T[3] : k < -0.4 ? T[1] : T[2]
-  })
-  if (v >= 3) p.dot(x - Math.round(R * 0.35), y - Math.round(R * 0.4), 0xffffffff)
-  // (l'éclat : une étoile à quatre branches qui s'ouvre et se referme, plus grande sur une grosse)
+  for (let i = 0; i < o.c.length; i++) p.dot(x + o.px[i * 2], y + o.px[i * 2 + 1], o.c[i])
+  // (LA FÊLURE : une lueur qui y monte, deux fois par cycle, à contretemps d'un cristal à l'autre)
+  if (o.felure.length > 0) {
+    const monte = ((t * 0.6 + tire(pe.graine, 68)) % 1) * 1.6 - 0.3
+    for (let i = 0; i < o.felure.length; i += 3) {
+      const b = 0.25 + Math.exp(-(((o.felure[i + 2] / 100 - monte) / 0.16) ** 2))
+      p.dot(x + o.felure[i], y + o.felure[i + 1], b > 0.9 ? 0xffffffff : b > 0.55 ? T[3] : T[2])
+    }
+  }
+  // (l'éclat : une étoile à quatre branches qui s'ouvre et se referme sur le point le plus brillant, plus grande sur une grosse)
   const u = (t * 0.5 + tire(pe.graine, 66)) % 1
   if (u < 0.16) {
     const k = Math.sin((u / 0.16) * Math.PI)
-    const gx = x - Math.round(R * 0.35)
-    const gy = y - Math.round(R * 0.4)
+    const gx = x + Math.floor(o.fx)
+    const gy = y + Math.floor(o.fy)
     const L = Math.round((v >= 10 ? 4 : v >= 3 ? 3 : 2) * k)
     p.dot(gx, gy, 0xffffffff)
     for (let e = 1; e <= L; e++) for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.dot(gx + ax * e, gy + ay * e, e === L ? T[3] : 0xffffffff, 1 - e / (L + 1))

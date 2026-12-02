@@ -11568,3 +11568,20 @@ de verrouiller n'importe quel segment et la tête, même s'il n'est pas vulnéra
 - **Les mâchoires suivent la tête** (Keko, 01/12 : « parfois il tourne la tête et les mandibules restent en place ») : la coque de la tête, gardée en 96 poses peintes peu à peu, empruntait une pose voisine pas encore peinte — parfois loin —, alors que les mâchoires sont tracées à son cap exact. La tête se peint désormais tout de suite à sa pose ; les anneaux gardent l'emprunt (ils n'ont pas d'arme).
 - **Une seule barre sous un nid** (Keko, 01/12 : « comme si elle avait deux petits segments de chaque côté ») : la barre générique des insectes s'y superposait, plus étroite et comptée sans le rang ; elle n'est plus tracée pour un nid.
 - **La barre du segment vulnérable du Léviathan** (Keko, 01/12) : sous lui, en cramoisi, sa vie sur la sienne ; la barre de tout le boss reste en haut.
+
+### Les cristaux facettés, à la « Crystal shard » de pixelfx (02/12)
+
+Keko : « modifier un peu la texture des cristaux en utilisant l'effet Crystal Shard dans les pickups de PixelFX ; j'aime
+beaucoup le côté texturé, facetté, avec les petits jeux de lumière — pas les effets qui tournent autour ni les petites
+particules qui montent, juste l'aspect du cristal ».
+
+- Chaque cristal libre (`dessinerPepiteDuVortex`, `asteroide.ts`) est un SOLIDE CONVEXE (`solideDuCristal`) rendu par
+  `drawGem` de `pixelfx/fx/pickups/_lib`, le moteur de la Crystal shard : chaque pixel prend le pan qu'il voit, les pans
+  tournés vers la lampe s'allument, les arêtes se marquent, un reflet blanc passe quand un pan croise la lampe.
+- Un éclat TRAPU, pas un diamant taillé (Keko l'avait refusé le 21/11) : cinq ou six pans inégaux, sa pointe, un ou deux
+  coins ébréchés ; sur les moyens et les gros, la pointe cassée net (la cassure montre l'intérieur clair) et UNE FÊLURE où
+  une lueur monte, comme dans la Crystal shard. Penché, il tourne sur lui-même, la lumière court de pan en pan.
+- Ni les éclats en orbite, ni les braises, ni l'ombre au sol de l'effet.
+- La rampe en huit tons est tirée des cinq teintes du minerai (`rampeDuCristal`), avec des tons intermédiaires : la rampe
+  brute n'avait que du clair, les pans ne se lisaient pas.
+- Rendu une fois par pose (32 par tour, six formes par taille, `POSES_DES_CRISTAUX`), puis posé pixel par pixel.
