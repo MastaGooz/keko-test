@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { gemmesSerties, vieDUnNid, ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { gemmesSerties, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -1089,7 +1089,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (VORTEX) conf = { ...conf, armes: conf.armes.map((a) => corrosionPosee(a, CORROSION_DU_VORTEX)) }
       // (SES ARMES ÉLECTRIQUES ÉLECTROCUTENT — Keko, 24/11 — voir `ELECTROCUTION_DU_VORTEX` ; après l'échelle : ses dégâts y sont)
       if (VORTEX) conf = { ...conf, armes: conf.armes.map(electrocutionPosee) }
-      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, niveau: 0, plein: 0, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, niveau: 0, plein: 0, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0 } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, niveau: 0, plein: 0, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('averse') ? { averse: { ...conf.invasion.averse, premiere: 3, tousMin: 9, tousMax: 9 } } : {}) /* (`&averse` : une tempête d'astéroïdes à 3 s, puis toutes les 9 s) */, ...(parametres.has('spectre') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0, ordre: ['spectre', 'colosse'] as SorteDInsecte[] } } : {}) /* (`&spectre` : le spectre, le second mini-boss, à deux secondes) */, ...(parametres.has('serpent') ? { progression: { ...conf.invasion.progression, duree: 3, etapes: [] as unknown as readonly [number, number, number, number] }, serpent: { ...conf.invasion.serpent, anneaux: Number(parametres.get('serpent')) || conf.invasion.serpent.anneaux } } : {}) /* (`&serpent` : le boss, le Léviathan, à trois secondes — la barre de la partie sans événement ; `&serpent=N`, N anneaux) */, ...(parametres.has('quetes') ? { progression: { ...conf.invasion.progression, duree: Number(parametres.get('quetes')) || 100 } } : {}) /* (`&quetes=N` : la barre de la partie remplie en N secondes — 100 sans nombre —, pour juger les événements) */, ...(parametres.has('rayonneurs') ? { rayonneur: { ...conf.invasion.rayonneur, niveau: 0, plein: 0, part: Number(parametres.get('rayonneurs')) || 0.2 } } : {}) /* (`&rayonneurs=P` : cette part de rayonneurs dès le départ) */, ...(parametres.has('mortiers') || parametres.has('bombardiers') ? { mortier: { ...conf.invasion.mortier, niveau: 0, plein: 0, part: Number(parametres.get('bombardiers') ?? parametres.get('mortiers')) || 0.2 } } : {}) /* (`&bombardiers=P` — d'abord `&mortiers=P`, qui marche encore : cette part de BOMBARDIERS dès le départ ; l'ennemi s'appelait le Mortier, renommé le 30/11 — l'identifiant reste `mortier`) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, niveau: 0, plein: 0, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, niveau: 0, plein: 0, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, niveau: 0, plein: 0, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
+      if (VORTEX) conf = { ...conf, champ: { ...conf.champ, densite: 0 }, station: { ...conf.station, portee: -1 }, invasion: { ...conf.invasion, active: true, sansPortail: true /* (PLUS DE PORTAIL — Keko, 20/11 : voir `sansPortail`) */, continu: { ...conf.invasion.continu, actif: true, ...(FLOT > 0 ? { debut: FLOT, max: FLOT } : {}) }, ...(parametres.has('cornus') ? { cornu: { ...conf.invasion.cornu, niveau: 0, plein: 0, part: Number(parametres.get('cornus')) || 0.5 } } : {}), ...(parametres.has('cuirassiers') ? { cuirassier: { ...conf.invasion.cuirassier, niveau: 0, plein: 0, part: Number(parametres.get('cuirassiers')) || 0.3 } } : {}), ...(parametres.has('moucherons') ? { moucheron: { ...conf.invasion.moucheron, part: Number(parametres.get('moucherons')) || 0 } } : {}), ...(parametres.has('colosse') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0, seulEnEvenement: false } } : {}) /* (`&colosse` : le premier colosse à deux secondes) */, ...(parametres.has('eventreurs') ? { eventreur: { ...conf.invasion.eventreur, niveau: 0, plein: 0, part: Number(parametres.get('eventreurs')) || 0.2 } } : {}) /* (`&eventreurs=P` : cette part d'éventreurs dès le départ) */, ...(parametres.has('averse') ? { averse: { ...conf.invasion.averse, premiere: 3, tousMin: 9, tousMax: 9 } } : {}) /* (`&averse` : une tempête d'astéroïdes à 3 s, puis toutes les 9 s) */, ...(parametres.has('spectre') ? { colosse: { ...conf.invasion.colosse, premier: 2, apparait: 0, seulEnEvenement: false, ordre: ['spectre', 'colosse'] as SorteDInsecte[] } } : {}) /* (`&spectre` : le spectre, le second mini-boss, à deux secondes) */, ...(parametres.has('serpent') ? { progression: { ...conf.invasion.progression, duree: 3, etapes: [] as number[] }, serpent: { ...conf.invasion.serpent, anneaux: Number(parametres.get('serpent')) || conf.invasion.serpent.anneaux } } : {}) /* (`&serpent` : le boss, le Léviathan, à trois secondes — la barre de la partie sans événement ; `&serpent=N`, N anneaux) */, ...(parametres.has('quetes') ? { progression: { ...conf.invasion.progression, duree: Number(parametres.get('quetes')) || 100 } } : {}) /* (`&quetes=N` : la barre de la partie remplie en N secondes — 100 sans nombre —, pour juger les événements) */, ...(parametres.has('rayonneurs') ? { rayonneur: { ...conf.invasion.rayonneur, niveau: 0, plein: 0, part: Number(parametres.get('rayonneurs')) || 0.2 } } : {}) /* (`&rayonneurs=P` : cette part de rayonneurs dès le départ) */, ...(parametres.has('mortiers') || parametres.has('bombardiers') ? { mortier: { ...conf.invasion.mortier, niveau: 0, plein: 0, part: Number(parametres.get('bombardiers') ?? parametres.get('mortiers')) || 0.2 } } : {}) /* (`&bombardiers=P` — d'abord `&mortiers=P`, qui marche encore : cette part de BOMBARDIERS dès le départ ; l'ennemi s'appelait le Mortier, renommé le 30/11 — l'identifiant reste `mortier`) */, ...(parametres.has('lourds') ? { cracheurLourd: { ...conf.invasion.cracheurLourd, niveau: 0, plein: 0, part: Number(parametres.get('lourds')) || 0.2 } } : {}) /* (`&lourds=P` : cette part de cracheurs lourds dès le départ) */, ...(parametres.has('cracheurs') ? { cracheur: { ...conf.invasion.cracheur, niveau: 0, plein: 0, part: Number(parametres.get('cracheurs')) || 0.3 } } : {}) /* (`&cracheurs=P` : cette part de cracheurs dès le départ) */, ...(parametres.has('larves') ? { larve: { ...conf.invasion.larve, niveau: 0, plein: 0, part: Number(parametres.get('larves')) || 0.3 } } : {}) /* (`&larves=P` : cette part de larves explosives dès le départ — 0,3 sans nombre) */ /* (`&cornus=P`, `&cuirassiers=P`, `&moucherons=P` : cette part de cornus, de cuirassiers, de moucherons, dès le départ) */, ...(parametres.has('aimant') ? { aimant: Number(parametres.get('aimant')) || 0.2 } : {}) /* (`&aimant=P` : la chance qu'un insecte lâche l'aimant — 0,2 sans nombre) */ /* (ET PLUS DE VAGUES : voir `continu`) */, viePortail: Math.max(1, Number(parametres.get('portail')) || conf.invasion.viePortail) /* (`&portail=N` : la vie du portail au départ, pour voir la fin d'un lien) */ }, ennemi: { ...conf.ennemi, ...INSECTE }, bouclier: { ...conf.bouclier, points: Math.max(conf.bouclier.points, BOUCLIER_DU_VORTEX), delai: 5, plein: 10 } /* (LE BOUCLIER SE RECHARGE EN PART DE LUI-MÊME — Keko, 21/11 : « après 5 secondes sans subir de dégâts, en 10 secondes totalement » ; voir `bouclier.plein`) */, passifs: { ...conf.passifs, critique: conf.passifs.critique + CRITIQUE_DU_VORTEX, critiqueFacteur: FACTEUR_CRITIQUE_DU_VORTEX } }
       // LE RIVAL EST UN CUIRASSÉ LOURDEMENT ARMÉ (Keko, 14/11, à l'essai : « pour voir si je peux arriver à le tuer avec mon
       // chasseur ») : gros, lent, qui vire mal, très solide, et qui tire trois fois plus souvent, de plus loin ; il ne
       // fuit plus. `&rival=serie` rend le petit rival d'avant. *Chiffres au jugé.*
@@ -1791,6 +1791,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const [cx, cy] = ou_(e)
       const res = pr.resultats[i]
       const enCours = pr.enCours?.rang === i
+      // (LE MINI-BOSS, L'ÉVÉNEMENT DU MILIEU — Keko, 02/12 : « avec sa propre icône, comme celle du boss, mais plus petite » :
+      // toujours montré, comme le boss au bout ; vert abattu, il bat en rouge pendant le combat — voir `TETE_DU_MINI_BOSS`)
+      if (i === P.miniBoss.rang) {
+        if (enCours) p.glow(cx, cy, 8, TOILE[4], bat ? 0.55 : 0.3)
+        dessinerUneIcone(p, cx, cy, TETE_DU_MINI_BOSS, { '#': res === 'reussi' ? N.hex('#4ae07a') : enCours && bat ? N.hex('#ffd2c8') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
+        return
+      }
       if (res === undefined && !enCours) {
         // (… DANS UN PETIT LOSANGE — Keko, 29/11 : « un petit losange derrière le point d'interrogation, pour faire conteneur »)
         dessinerUneIcone(p, cx, cy, LOSANGE, { '#': COQUE[1] }, 1)
@@ -1805,13 +1812,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerUneIcone(p, cx, cy, symboleDe(tirees[i % tirees.length]), { '#': c, o: OR_DES_OBJECTIFS[0] }, depuis < 0.12 ? 2 : 1)
     })
     const [tx, ty] = [x0 + L + 6, yb + 1]
-    dessinerUneIcone(p, tx, ty, TETE_DE_MORT, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
+    dessinerUneIcone(p, tx, ty, TETE_DU_BOSS, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610'), r: TOILE[4] }, 1)
     const en = pr.enCours
     if (en === null) return
     // (PLUS DE LIGNE D'OR SOUS LA BARRE — Keko, 30/11 : « le nom boss et les avancées d'objectifs écrits en jaune, c'est
     // moche » : « BOSS », « PURGE 3/12 41s », « DEFENSE 80% 22s » retirés ; la purge a son arc d'or, le boss sa barre)
     // (la flèche d'or vers l'objectif, hors de l'écran)
-    if (en.sorte !== 'boss') {
+    // (le mini-boss, comme le boss : son marqueur de grand le montre — voir `dessinerLesMarqueurs`)
+    if (en.sorte !== 'boss' && en.sorte !== 'miniBoss') {
       // (… VERS LE BON BUT — Keko, 30/11 : le portail pas encore actif le plus proche ; la couveuse si l'on traîne un œuf,
       // sinon l'œuf libre le plus proche)
       // (… UN POINTEUR PAR PORTAIL — Keko, 01/12 : « plusieurs pointeurs qui pointent vers les portails, que le joueur voie
@@ -1856,7 +1864,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let objectifParuA = -1
   function dessinerLAvanceeDeLEvenement(p: Peintre): void {
     const en = m.progression?.enCours
-    if (en === undefined || en === null || en.sorte === 'boss') return
+    if (en === undefined || en === null || en.sorte === 'boss' || en.sorte === 'miniBoss') return
     if (m.ennemis.some((x) => x.grand === true && x.asteroide === undefined && x.sorte !== undefined)) return
     if (t - evenementEntreA < ARRIVE_A) return
     // (… APRÈS LE PANNEAU — Keko, 01/12 : « on affiche d'abord le bandeau, et ensuite le texte d'objectif » : il paraît quand
@@ -17149,8 +17157,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const SYMBOLE_NIDS = ['#..#..#', '.#.#.#.', '.#####.', '#ooooo#', '#oo#oo#', '#ooooo#', '.#####.']
   const SYMBOLE_OR = ['..###..', '.#ooo#.', '#ooooo#', '#o#ooo#', '#ooooo#', '.#ooo#.', '..###..']
   const SYMBOLE_CAPSULES = ['...#...', '..#o#..', '.#ooo#.', '.#o#o#.', '.#ooo#.', '.#ooo#.', '..###..']
-  const symboleDe = (sorte: SorteDEvenement): string[] => (sorte === 'zone' ? SYMBOLE_PURGE : sorte === 'defense' ? SYMBOLE_DEFENSE : sorte === 'portails' ? SYMBOLE_PORTAILS : sorte === 'nids' ? SYMBOLE_NIDS : sorte === 'or' ? SYMBOLE_OR : sorte === 'capsules' ? SYMBOLE_CAPSULES : SYMBOLE_COUVEUSE)
-  const TETE_DE_MORT = ['.#####.', '#######', '#oo#oo#', '#oo#oo#', '###o###', '.#####.', '.#.#.#.']
+  const symboleDe = (sorte: SorteDEvenement): string[] => (sorte === 'zone' ? SYMBOLE_PURGE : sorte === 'defense' ? SYMBOLE_DEFENSE : sorte === 'portails' ? SYMBOLE_PORTAILS : sorte === 'nids' ? SYMBOLE_NIDS : sorte === 'or' ? SYMBOLE_OR : sorte === 'capsules' ? SYMBOLE_CAPSULES : sorte === 'miniBoss' ? TETE_DU_MINI_BOSS : SYMBOLE_COUVEUSE)
+  /**
+   * LES DEUX TÊTES DE MORT (Keko, 02/12 : « retravailler l'icône du boss et du mini-boss pour qu'on les distingue bien ») :
+   * LE BOSS, la grande — deux cornes, des orbites rouges ; LE MINI-BOSS, une petite tête nue, cinq sur cinq.
+   */
+  const TETE_DU_BOSS = ['#.......#', '#.......#', '##.###.##', '.#######.', '##rr#rr##', '##rr#rr##', '.###o###.', '..#####..', '..#.#.#..']
+  const TETE_DU_MINI_BOSS = ['.###.', '#####', '#o#o#', '.###.', '.#.#.']
   const PANNEAU_DES_AVERSES = parametres.has('panneau')
   const PANNEAU = ['....r....', '...rrr...', '...rwr...', '..rrwrr..', '..rrwrr..', '.rrrrrrr.', '.rrrwrrr.', 'rrrrrrrrr']
   /**
@@ -17174,7 +17187,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const a = Math.atan2(dy, dx)
       // (… UN ROUGE PLUS VIF — Keko, 29/11 : « un petit peu plus vive, rouge vif ; pas trop » : le rouge des télégraphes)
       dessinerUneFleche(p, ou.x, ou.y, a, TOILE[4], TOILE[5], 0.45)
-      dessinerUneIcone(p, ou.x - Math.cos(a) * 14 * e, ou.y - Math.sin(a) * 14 * e, TETE_DE_MORT, { '#': OS_DU_MARQUEUR, o: N.hex('#2a0610') }, e)
+      // (le boss sa grande tête, un mini-boss la petite — voir `TETE_DU_BOSS`)
+      dessinerUneIcone(p, ou.x - Math.cos(a) * 14 * e, ou.y - Math.sin(a) * 14 * e, g.segment !== undefined ? TETE_DU_BOSS : TETE_DU_MINI_BOSS, { '#': OS_DU_MARQUEUR, o: N.hex('#2a0610'), r: TOILE[4] }, e)
     }
     const A = CONF.invasion.averse
     // (… SUR LE TÉLÉGRAPHE, LÀ OÙ IL ENTRE DANS L'ÉCRAN — Keko, 29/11 : « le panneau devrait toujours se trouver sur la
@@ -17320,14 +17334,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** L'événement à dessiner : celui en cours, sinon celui qui s'en va (et s'il s'en va). */
   function evenementADessiner(): { en: EvenementDeLaPartie; sortant: boolean } | null {
     const en = m.progression?.enCours
-    if (en !== undefined && en !== null && en.sorte !== 'boss') return { en, sortant: false }
+    if (en !== undefined && en !== null && en.sorte !== 'boss' && en.sorte !== 'miniBoss') return { en, sortant: false }
     if (evenementSortant !== null) return { en: evenementSortant.en, sortant: true }
     return null
   }
   function dessinerLEvenementAuSol(p: Peintre): void {
     dessinerLesEclatsDEvenement(p)
     const ad = evenementADessiner()
-    if (ad === null || ad.en.sorte === 'boss') return
+    if (ad === null || ad.en.sorte === 'boss' || ad.en.sorte === 'miniBoss') return
     const { en, sortant } = ad
     if (!sortant) dernierEvenementVu = en
     // (… IL ARRIVE COMME LE VAISSEAU, IL S'EN VA À SA MANIÈRE — Keko, 01/12 : voir `etatDeLEvenement`)
@@ -18112,6 +18126,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const ENTRE_A = REFROIDI_A + 0.35
   const SORTIES: Record<'zone' | 'defense' | 'couveuse', number> = { zone: 0.85, defense: 1.1, couveuse: 0.7 }
   let evenementEntreA = -10
+  /** LE NUMÉRO D'UN ÉVÉNEMENT À L'ANNONCE : son rang, sans compter le mini-boss d'avant lui (voir `progression.miniBoss`). */
+  const numeroDeLEvenement = (rang: number): number => rang + 1 - (CONF.invasion.progression.miniBoss.rang < rang ? 1 : 0)
   let evenementSortant: { en: EvenementDeLaPartie; t0: number } | null = null
   type EtatDeTransition = { arrive: boolean; e: number; blanc: number; voile: number; sorte: SorteDEvenement }
   /**
@@ -18120,7 +18136,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * arrivée, `voile` ce qui reste de son contour.
    */
   function etatDeLEvenement(en: EvenementDeLaPartie, sortant: boolean): EtatDeTransition | 'cache' | 'fini' {
-    if (en.sorte === 'boss') return 'fini'
+    if (en.sorte === 'boss' || en.sorte === 'miniBoss') return 'fini'
     if (sortant && evenementSortant !== null) {
       if (en.sorte === 'portails') return { arrive: false, e: 0, blanc: 0, voile: 1, sorte: en.sorte }
       // (LES NIDS, L'OR, LES CAPSULES : ce qui reste au sol se téléporte d'un éclat ; les nids et les roches qui restent
@@ -20290,7 +20306,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (UN NID : sa vie dessous, comme une roche — en cramoisi, c'est un ennemi)
         if (e.sorte === 'nid') {
           const enN = m.progression?.enCours
-          const pvMax = vieDUnNid(CONF, enN?.sorte === 'nids' ? enN.rang : 0)
+          const pvMax = vieDUnNid(CONF, enN?.sorte === 'nids' ? rangSansLeMiniBoss(CONF, enN.rang) : 0)
           if (e.pv < pvMax) dessinerUneJauge(p, sx, sy + rayonDe(CONF, e) + 5, Math.round(rayonDe(CONF, e) * 1.6), e.pv / pvMax, ROUGE[5], ROUGE[3], false)
         }
         echelleDuDessin = 1
@@ -23609,7 +23625,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (ev.sorte !== 'boss') evenementEntreA = t
           if (ev.sorte !== 'boss' && m.progression?.enCours != null)
             for (const l of lieuxDeLEvenement(m.progression.enCours)) effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: l.x - camera.x + W / 2, y: l.y - camera.y + centreY(), rayon: 14, seed: 4 }), x: l.x, y: l.y })
-          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : `Événement ${ev.rang + 1}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : ev.sorte === 'nids' ? 'Détruisez les nids' : ev.sorte === 'or' ? 'Récoltez l’or' : ev.sorte === 'capsules' ? 'Récupérez les capsules' : 'Abattez-le', false, true)
+          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : ev.sorte === 'nids' ? 'Détruisez les nids' : ev.sorte === 'or' ? 'Récoltez l’or' : ev.sorte === 'capsules' ? 'Récupérez les capsules' : 'Abattez-le', false, true)
           jouer('designe')
           break
         case 'evenementReussi':
@@ -23619,7 +23635,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             bossAbattuA = t + 2.6
             break
           }
-          annoncer(`Événement ${ev.rang + 1}`, 'Réussi : une carte spéciale')
+          annoncer(ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'miniBoss' ? 'Abattu : une carte spéciale' : 'Réussi : une carte spéciale')
           jouer('extrait')
           // (… IL DISPARAÎT DANS UNE LUMIÈRE, ET LA CARTE VIENT APRÈS — Keko, 01/12 : « après que l'événement ait disparu, que le
           // petit panneau ait dit succès, on attend un petit moment pour que le joueur comprenne que c'est réussi, et ensuite
@@ -23631,7 +23647,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           carteDeLEvenementA = t + 2.4
           break
         case 'evenementRate':
-          annoncer(`Événement ${ev.rang + 1}`, 'Échoué', true)
+          annoncer(`Événement ${numeroDeLEvenement(ev.rang)}`, 'Échoué', true)
           jouer('refus')
           // (… IL SE DÉMATÉRIALISE, PUIS SE TÉLÉPORTE — voir `evenementSortant`)
           if (dernierEvenementVu !== null) evenementSortant = { en: dernierEvenementVu, t0: t }

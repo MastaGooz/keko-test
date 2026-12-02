@@ -11665,3 +11665,22 @@ le slot d'une apparence verrouillée ; sur une apparence disponible, à la place
 (`DESCRIPTIONS`, `descriptionDeLaPeau` : une phrase, trois lignes au plus). Verrouillée : le cadenas et « Cette
 apparence est à débloquer. » À l'ouverture du panneau, le mot de l'apparence choisie. (« sûr » se lisait « s0r » en
 petit : « fiable ».) Une tape sur une verrouillée ne fait pas de son (Keko, 02/12).
+
+### Le mini-boss, l'événement du milieu de la partie (02/12)
+
+Keko : « on va changer le fonctionnement des mini-boss : après le deuxième événement, entre le deuxième et le troisième,
+un événement mini-boss avec sa propre icône, comme celle du boss mais plus petite ; retravailler l'icône du boss et du
+mini-boss pour qu'on les distingue bien ; on en fait l'événement de milieu de partie ».
+
+- `progression.etapes` : cinq étapes, [0,2 ; 0,4 ; 0,5 ; 0,6 ; 0,8] de la barre (15 min hors événements). La troisième
+  (`progression.miniBoss.rang`, 2) n'est pas tirée : c'est le MINI-BOSS (`SorteDEvenement` 'miniBoss'), le colosse ou le
+  spectre, au hasard de la graine. Abattu, l'événement est réussi : une carte spéciale due, comme les autres ; il n'a pas
+  de temps.
+- LES MINI-BOSS NE NAISSENT PLUS AU NIVEAU (`colosse.seulEnEvenement`) ; `&colosse` et `&spectre` les rendent.
+- La difficulté des quatre autres se compte sans lui (`rangSansLeMiniBoss`, `auRang`) : la courbe d'avant, du premier au
+  dernier. À l'annonce, les événements gardent leurs numéros 1 à 4 (`numeroDeLEvenement`) ; lui s'annonce « Mini-boss —
+  Abattez-le », puis « Mini-boss — Abattu : une carte spéciale ».
+- LES DEUX TÊTES DE MORT : LE BOSS, une grande tête à deux cornes, aux orbites rouges (`TETE_DU_BOSS`, 9 × 9) ; LE
+  MINI-BOSS, une petite tête nue (`TETE_DU_MINI_BOSS`, 5 × 5). Sur la barre de la partie, la petite toujours montrée à
+  sa place (pas de « ? »), qui bat en rouge pendant le combat, verte abattue ; la grande au bout. Au bord de l'écran, la
+  flèche d'un grand porte la sienne.

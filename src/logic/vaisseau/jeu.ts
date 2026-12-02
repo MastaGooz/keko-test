@@ -485,7 +485,7 @@ export const VAISSEAU = {
     // que de 260 la limite de l'arène — la tempête et 40 —, quand un joueur près du bord, dézoomé, voit jusqu'à 310 ; elle
     // passe maintenant de `horsDeVue` la tempête, et de 1 200 le vaisseau sans arène)
     averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, grosses: { part: 0.2, min: 20, max: 30 }, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 130, pres: 70, degats: 3, choc: 1200, egales: 1, horsDeVue: 500 },
-    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    colosse: { vie: 60, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -735,7 +735,13 @@ export const VAISSEAU = {
     // (… SEPT SORTES, QUATRE TIRÉES AU HASARD, DANS UN ORDRE AU HASARD — Keko, 01/12 : « tirer 4 événements au hasard parmi
     // les 7, avec une randomisation de l'ordre ; qu'on ne sache pas ce qui va tomber » : `melange` ; `premierImpose` garde
     // la première de `ordre` en tête — un lien d'essai, `&evenement` —, les autres au hasard)
-    progression: { active: true as boolean, duree: 900, etapes: [0.2, 0.4, 0.6, 0.8], ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
+    /**
+     * LE MINI-BOSS, L'ÉVÉNEMENT DU MILIEU DE LA PARTIE (Keko, 02/12 : « après le deuxième événement, entre le deuxième et le
+     * troisième, un événement mini-boss avec sa propre icône ; on en fait l'événement de milieu de partie ») : l'étape de
+     * rang `miniBoss.rang` n'est pas tirée, c'est lui — le colosse ou le spectre, au hasard de la graine ; abattu, c'est
+     * réussi (une carte spéciale) ; il n'a pas de temps. Les mini-boss ne naissent plus au niveau (`colosse.seulEnEvenement`).
+     */
+    progression: { active: true as boolean, duree: 900, etapes: [0.2, 0.4, 0.5, 0.6, 0.8] as number[], miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
       // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
       // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
       // → 12 abattus (+6 → +4 par rang), 45 → 60 s ; le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 %
@@ -2053,7 +2059,7 @@ export const totalDe = (c: Cargaison): number => c.fer + c.or + c.cristal
 /** UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : sa droite — son départ (`x0`, `y0`), sa direction, sa longueur —, l'heure de son télégraphe, et ses roches. */
 export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean; /** Brisée sur une roche plus grosse, ou sur un grand — ou détruite par le joueur. */ brisee?: boolean; /** L'ennemi qui la porte, une fois partie. */ ennemi?: number }[] }
 /** LES SORTES D'ÉVÉNEMENT (voir `invasion.progression.ordre`). */
-export type SorteDEvenement = 'zone' | 'defense' | 'portails' | 'couveuse' | 'nids' | 'or' | 'capsules'
+export type SorteDEvenement = 'zone' | 'defense' | 'portails' | 'couveuse' | 'nids' | 'or' | 'capsules' | 'miniBoss'
 /** UN OBJET À RAMASSER D'UN ÉVÉNEMENT — une pépite d'or, une capsule (voir `invasion.progression.or`, `.capsules`) : où il est, son élan. */
 export type ObjetARamasser = { id: number; x: number; y: number; vx: number; vy: number }
 /** UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : où il est, son élan, sa taille, son poids ; `lie` : le pilote qui le traîne ; `absorbe` : rendu à la couveuse. */
@@ -2068,6 +2074,8 @@ export type EvenementDeLaPartie =
   | { sorte: 'or'; rang: number; x: number; y: number; roches: { id: number; x: number; y: number }[]; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   | { sorte: 'capsules'; rang: number; x: number; y: number; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   | { sorte: 'boss'; rang: number; x: number; y: number; ids: number[]; debut: number }
+  /** LE MINI-BOSS, l'événement du milieu de la partie (voir `progression.miniBoss`) : abattu, c'est réussi. */
+  | { sorte: 'miniBoss'; rang: number; x: number; y: number; ids: number[]; debut: number }
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
@@ -4753,7 +4761,7 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
       else if (m.t >= en.prochainA && m.ennemis.filter((e) => e.asteroide === undefined).length < vivantsMaxDe(c, m)) {
         // (UN ASSAILLANT naît à `naissance` du relais, au hasard autour, et va droit sur lui)
         const D = P.defense
-        const u = auRang(c, en.rang)
+        const u = auRang(c, rangSansLeMiniBoss(c, en.rang))
         en.prochainA = m.t + D.cadence + (D.cadenceFin - D.cadence) * u
         const id = m.prochainId++
         const a = tire(m.graine, id, 95) * Math.PI * 2
@@ -4771,7 +4779,7 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         if (po.actif) continue
         // (… ET SE VIDE QUAND ON EN SORT — Keko, 01/12 : « si on s'éloigne du portail, le cercle se vide, comme s'il fallait
         // rester dedans ; quand on en sort, on perd la progression au fur et à mesure » : en `vidange` secondes de vide à plein)
-        if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / (PT.duree + (PT.dureeFin - PT.duree) * auRang(c, en.rang)))
+        if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / (PT.duree + (PT.dureeFin - PT.duree) * auRang(c, rangSansLeMiniBoss(c, en.rang))))
         else po.charge = Math.max(0, po.charge - dt / PT.vidange)
         if (po.charge >= 1) (po.actif = true), ev.push({ type: 'portailActive', x: po.x, y: po.y })
       }
@@ -4860,13 +4868,25 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
     pr.enCours = { sorte: 'boss', rang, x: 0, y: 0, ids, debut: m.t }
   } else {
     const tirees = pr.tirage ?? P.ordre
-    pr.enCours = poserLEvenement(c, m, tirees[rang % tirees.length], rang, place)
+    const sorte = tirees[rang % tirees.length]
+    if (sorte === 'miniBoss') {
+      // (LE MINI-BOSS — voir `progression.miniBoss` : le colosse ou le spectre, au hasard de la graine)
+      const co = c.invasion.colosse
+      const grand = co.ordre[Math.floor(tire(m.graine, 961) * co.ordre.length) % co.ordre.length]
+      const avant = m.prochainId
+      faireNaitreUnInsecte(c, m, ev, grand)
+      m.grandsNes = (m.grandsNes ?? 0) + 1
+      const ids = m.ennemis.filter((e) => e.id >= avant && e.grand === true).map((e) => e.id)
+      const g = m.ennemis.find((e) => e.id === ids[0])
+      pr.enCours = { sorte: 'miniBoss', rang, x: g?.corps.x ?? v.x, y: g?.corps.y ?? v.y, ids, debut: m.t }
+    } else pr.enCours = poserLEvenement(c, m, sorte, rang, place)
   }
   ev.push({ type: 'evenementCommence', sorte: pr.enCours.sorte, rang, x: pr.enCours.x, y: pr.enCours.y })
 }
 /** OÙ EN EST LA PARTIE À L'ÉVÉNEMENT DE RANG `rang` : 0 au premier, 1 au dernier (voir `progression.etapes`). */
 export function auRang(c: ConfigVaisseau, rang: number): number {
-  const n = c.invasion.progression.etapes.length
+  const P = c.invasion.progression
+  const n = P.etapes.length - (P.miniBoss.rang >= 0 && P.miniBoss.rang < P.etapes.length ? 1 : 0)
   return n <= 1 ? 0 : Math.min(1, Math.max(0, rang / (n - 1)))
 }
 /** LA VIE D'UN NID DE L'ÉVÉNEMENT DE RANG `rang` (voir `invasion.progression.nids.vieParRang`). */
@@ -4878,15 +4898,29 @@ export const vieDUnNid = (c: ConfigVaisseau, rang: number): number => c.ennemi.p
  */
 export function tirerLesEvenements(c: ConfigVaisseau, m: Monde): SorteDEvenement[] {
   const P = c.invasion.progression
-  if (!P.melange) return [...P.ordre]
-  const tete = P.premierImpose ? [P.ordre[0]] : []
-  const reste = P.ordre.slice(tete.length)
+  // (… LE MINI-BOSS À SA PLACE, NON TIRÉ — voir `progression.miniBoss`)
+  const mb = P.miniBoss.rang
+  const avecMb = mb >= 0 && mb < P.etapes.length
+  const poser = (l: SorteDEvenement[]): SorteDEvenement[] => (avecMb ? [...l.slice(0, mb), 'miniBoss', ...l.slice(mb)] : l)
+  const ordre = P.ordre.filter((s) => s !== 'miniBoss')
+  if (!P.melange) return poser([...ordre])
+  const tete = P.premierImpose ? [ordre[0]] : []
+  const reste = ordre.slice(tete.length)
   const g = m.graine
   const melange = reste.map((s, k) => ({ s, u: tire(g, 950, k) })).sort((a, b) => a.u - b.u).map((x) => x.s)
-  return [...tete, ...melange].slice(0, Math.max(1, P.etapes.length))
+  return poser([...tete, ...melange].slice(0, Math.max(1, P.etapes.length - (avecMb ? 1 : 0))))
 }
 /** POSE L'ÉVÉNEMENT `sorte` de rang `rang` (voir `invasion.progression`) ; `place(d)` : un point à `d` du vaisseau, dans l'arène. */
-export function poserLEvenement(c: ConfigVaisseau, m: Monde, sorte: SorteDEvenement, rang: number, place: (d: number) => Vecteur): EvenementDeLaPartie {
+export function poserLEvenement(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement, 'miniBoss'>, rangDeLaBarre: number, place: (d: number) => Vecteur): EvenementDeLaPartie {
+  // (SA DIFFICULTÉ SE COMPTE SANS LE MINI-BOSS d'avant lui — voir `progression.miniBoss` : la courbe d'avant ; il garde
+  // son rang sur la barre)
+  const ev = poserAuRang(c, m, sorte, rangSansLeMiniBoss(c, rangDeLaBarre), place)
+  ev.rang = rangDeLaBarre
+  return ev
+}
+/** LE RANG D'UN ÉVÉNEMENT SANS LE MINI-BOSS (voir `progression.miniBoss`) : celui qui fait sa difficulté. */
+export const rangSansLeMiniBoss = (c: ConfigVaisseau, rang: number): number => rang - (c.invasion.progression.miniBoss.rang >= 0 && c.invasion.progression.miniBoss.rang < rang ? 1 : 0)
+function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement, 'miniBoss'>, rang: number, place: (d: number) => Vecteur): EvenementDeLaPartie {
   const P = c.invasion.progression
   const joueurs = m.equipage?.pilotes.length ?? 1
   const dansLArene_ = (x: number, y: number): Vecteur => {
@@ -5320,7 +5354,7 @@ function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
   m.prochainColosseA ??= co.premier
   m.prochainColosseNiveau ??= co.apparait
   // (il compte dans le plafond des vivants du flot : au plafond, il attend une place ; pendant le boss de la partie, rien)
-  if (m.progression?.enCours?.sorte !== 'boss' && m.t >= m.prochainColosseA && m.invasion.niveau >= m.prochainColosseNiveau && m.ennemis.filter((e) => e.asteroide === undefined).length < vivantsMaxDe(c, m)) {
+  if (!co.seulEnEvenement && m.progression?.enCours?.sorte !== 'boss' && m.t >= m.prochainColosseA && m.invasion.niveau >= m.prochainColosseNiveau && m.ennemis.filter((e) => e.asteroide === undefined).length < vivantsMaxDe(c, m)) {
     m.prochainColosseA = m.t + co.tous
     m.prochainColosseNiveau = m.invasion.niveau + co.tousNiveaux
     // (… À TOUR DE RÔLE, LE COLOSSE ET LE SPECTRE — voir `colosse.ordre`)

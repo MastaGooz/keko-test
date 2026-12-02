@@ -6089,7 +6089,7 @@ for (const vortex of [true, false]) {
 // distance au centre, invincible, sans mordre le vaisseau posé sur le trou ; la queue à sa taille, le trou s'effondre, son
 // onde repousse un insecte proche, puis il s'en va ; le boss nage
 {
-  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true, roches: 0 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: true, duree: 1, etapes: [] as unknown as readonly [number, number, number, number] } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: true, roches: 0 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: true, duree: 1, etapes: [] as number[] } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
   const T = cfg.invasion.serpent.trou
   const w = nouveauMonde(cfg, 84)
   w.invasion.prochainA = 1e9
@@ -6365,11 +6365,13 @@ for (const vortex of [true, false]) {
     const cr = avec('zone')
     const w = nouveauMonde(cr, 48)
     const place = () => ({ x: 0, y: 0 })
-    const au = (sorte: SorteDEvenement, rang: number) => poserLEvenement(cr, w, sorte, rang, place)
-    const [c0, c3] = [au('couveuse', 0), au('couveuse', 3)]
-    const [o0, o3] = [au('or', 0), au('or', 3)]
-    const [k0, k3] = [au('capsules', 0), au('capsules', 3)]
-    const n3 = au('nids', 3)
+    const au = (sorte: Exclude<SorteDEvenement, 'miniBoss'>, rang: number) => poserLEvenement(cr, w, sorte, rang, place)
+    // (le dernier événement : la dernière étape — le mini-boss est au milieu, voir `progression.miniBoss`)
+    const der = cr.invasion.progression.etapes.length - 1
+    const [c0, c3] = [au('couveuse', 0), au('couveuse', der)]
+    const [o0, o3] = [au('or', 0), au('or', der)]
+    const [k0, k3] = [au('capsules', 0), au('capsules', der)]
+    const n3 = au('nids', der)
     const vie3 = n3.sorte === 'nids' ? w.ennemis.find((e) => e.id === n3.ids[0])!.pv : 0
     const lu = (e: typeof c0) => (e.sorte === 'couveuse' ? `${e.objectif} œufs` : e.sorte === 'or' ? `${e.objectif} or sur ${e.roches.length * cr.invasion.progression.or.parRoche}` : e.sorte === 'capsules' ? `${e.objectif} sur ${e.objets.length}` : '')
     verifier(`du rang 1 au rang 4 : la couveuse ${lu(c0)} → ${lu(c3)} ; l'or ${lu(o0)} → ${lu(o3)} ; les capsules ${lu(k0)} → ${lu(k3)} ; un nid ×${(vie3 / vieDUnNid(cr, 0)).toFixed(0)} de vie`,
@@ -6381,8 +6383,8 @@ for (const vortex of [true, false]) {
     const P = VAISSEAU.invasion.progression
     const cfgT = { ...VAISSEAU, invasion: { ...VAISSEAU.invasion, progression: { ...P, melange: true, premierImpose: false } } } as ConfigVaisseau
     const tirages = Array.from({ length: 40 }, (_, g) => tirerLesEvenements(cfgT, nouveauMonde(cfgT, 100 + g)))
-    const sansDoublon = tirages.every((l) => l.length === P.etapes.length && new Set(l).size === l.length)
-    const vues = new Set(tirages.flat())
+    const sansDoublon = tirages.every((l) => l.length === P.etapes.length && new Set(l).size === l.length && l[P.miniBoss.rang] === 'miniBoss')
+    const vues = new Set(tirages.flat().filter((s) => s !== 'miniBoss'))
     const ordres = new Set(tirages.map((l) => l.join(','))).size
     const impose = tirerLesEvenements({ ...cfgT, invasion: { ...cfgT.invasion, progression: { ...cfgT.invasion.progression, premierImpose: true, ordre: ['or', ...P.ordre.filter((x) => x !== 'or')] } } } as ConfigVaisseau, nouveauMonde(cfgT, 7))
     verifier(`le tirage des événements : ${P.etapes.length} par partie sans doublon (${sansDoublon}), les ${vues.size} sortes tombent (${P.ordre.length}), ${ordres} ordres différents en 40 parties ; imposé, « or » en tête : ${impose.join(', ')}`, sansDoublon && vues.size === P.ordre.length && ordres >= 25 && impose[0] === 'or' && impose.length === P.etapes.length)
@@ -6915,7 +6917,7 @@ for (const vortex of [true, false]) {
 // givre ne le ralentit pas mais remplit sa jauge (une fois par quart de seconde au plus), le gel la remplit davantage ;
 // pleine, il est étourdi trois secondes et elle repart de zéro ; étourdi, rien ne la remplit
 {
-  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, colosse: { ...VAISSEAU.invasion.colosse, premier: 1, tous: 2, apparait: 0, tousNiveaux: 0 } }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, arene: { ...VAISSEAU.arene, active: false } }
+  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, colosse: { ...VAISSEAU.invasion.colosse, premier: 1, tous: 2, apparait: 0, tousNiveaux: 0, seulEnEvenement: false } }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, arene: { ...VAISSEAU.arene, active: false } }
   const st = cfg.invasion.colosse.stagger
   const w = nouveauMonde(cfg, 5)
   w.invasion.prochainA = 1e9
@@ -7087,7 +7089,7 @@ for (const vortex of [true, false]) {
 // `invasion.colosse.apparait`) : pas avant son niveau, quelle que soit l'heure ; à son niveau, il naît ; le suivant attend
 // `tousNiveaux` niveaux de plus
 {
-  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, colosse: { ...VAISSEAU.invasion.colosse, tous: 1 } }, derive: { ...VAISSEAU.derive, active: false } }
+  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, colosse: { ...VAISSEAU.invasion.colosse, tous: 1, seulEnEvenement: false } }, derive: { ...VAISSEAU.derive, active: false } }
   const w = nouveauMonde(cfg, 31)
   w.invasion.prochainA = 1e9
   const colosses = (): number => w.ennemis.filter((e) => e.sorte === 'colosse').length
@@ -7258,11 +7260,11 @@ for (const vortex of [true, false]) {
   }
   const perdu = 1e9 - w.coque
   // (l'alternance : deux mini-boss d'affilée, le colosse puis le spectre)
-  const w2 = nouveauMonde({ ...cfg, invasion: { ...cfg.invasion, colosse: { ...cfg.invasion.colosse, premier: 0, apparait: 0, tous: 0, tousNiveaux: 0 } } } as ConfigVaisseau, 72)
+  const w2 = nouveauMonde({ ...cfg, invasion: { ...cfg.invasion, colosse: { ...cfg.invasion.colosse, premier: 0, apparait: 0, tous: 0, tousNiveaux: 0, seulEnEvenement: false } } } as ConfigVaisseau, 72)
   w2.invasion.prochainA = 1e9
   const nes: string[] = []
   for (let k = 0; k < 20 && nes.length < 2; k++) {
-    avancerLeMonde({ ...cfg, invasion: { ...cfg.invasion, colosse: { ...cfg.invasion.colosse, premier: 0, apparait: 0, tous: 0, tousNiveaux: 0 } } } as ConfigVaisseau, w2, 1 / 60, { x: 0, y: 0 })
+    avancerLeMonde({ ...cfg, invasion: { ...cfg.invasion, colosse: { ...cfg.invasion.colosse, premier: 0, apparait: 0, tous: 0, tousNiveaux: 0, seulEnEvenement: false } } } as ConfigVaisseau, w2, 1 / 60, { x: 0, y: 0 })
     const g = w2.ennemis.find((e) => e.grand === true && e.asteroide === undefined)
     if (g !== undefined) (nes.push(g.sorte!), (w2.ennemis = w2.ennemis.filter((e) => e !== g)))
   }
@@ -7294,13 +7296,15 @@ for (const vortex of [true, false]) {
       if (w.ennemis.length === 0) for (let q = 0; q < 6; q++) w.ennemis.push({ id: 5000 + k * 10 + q, corps: { ...nouveauVaisseau(), x: en.x + q, y: en.y }, pv: 1, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
       c2 = { ...cfg, armes: [canon] } as ConfigVaisseau
     }
+    // (LE MINI-BOSS, au milieu — voir `progression.miniBoss` : abattu deux secondes après sa naissance)
+    if (en?.sorte === 'miniBoss' && w.t - en.debut > 2) for (const e of w.ennemis) if (en.ids.includes(e.id)) e.pv = 0
     for (const ev of avancerLeMonde(c2, w, 1 / 60, { x: 0, y: 0 }).evenements)
       if (ev.type === 'evenementCommence' || ev.type === 'evenementReussi' || ev.type === 'evenementRate') vus.push(`${ev.type.replace('evenement', '')} ${ev.sorte} ${Math.round(w.t)}`)
   }
   const boss = w.progression?.enCours
   const ids = boss?.sorte === 'boss' ? boss.ids.map((id) => w.ennemis.find((e) => e.id === id)?.sorte) : []
   const dues = proposer(1, 1, 0, cfg.armes[0] ?? (canon as never), 'humains', [], [canon as never], 1)
-  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 20') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && vus.some((x) => x.startsWith('Rate portails')) && vus.some((x) => x.startsWith('Rate couveuse')) && ids.length === VAISSEAU.invasion.serpent.anneaux + 1 && ids.every((x) => x === 'serpent') && dues.some((ta) => ta.rarete === 'speciale'))
+  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 20') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && vus.some((x) => x.startsWith('Rate portails')) && vus.some((x) => x.startsWith('Rate couveuse')) && vus.some((x) => x.startsWith('Reussi miniBoss')) && vus.findIndex((x) => x.startsWith('Commence miniBoss')) === 4 && ids.length === VAISSEAU.invasion.serpent.anneaux + 1 && ids.every((x) => x === 'serpent') && dues.some((ta) => ta.rarete === 'speciale'))
 }
 
 // LES BOUCLIERS DU LÉVIATHAN (Keko, 01/12) : un segment protégé se verrouille ; verrouillé, les armes le visent et le
