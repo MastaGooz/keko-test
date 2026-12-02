@@ -11605,3 +11605,23 @@ cristaux sur leurs pépites incrustées, sans changer la manière dont elles son
   pointe vue de dessus, cinq ou six pans autour et une table au cœur des gros, chaque pan sa pente vers la lampe, aux huit
   tons de la rampe des cristaux libres ; une arête prend un ton de plus, BLANCHE sur le pan face à la lampe (le pan entier
   en blanc faisait une tache, essayé et retiré) ; la lumière de la roche à sa place l'assombrit toujours.
+
+### Les roches violettes, petites et grosses (02/12)
+
+Keko : « ça fait bizarre d'avoir un seul cristal violet sur l'astéroïde ; créer des astéroïdes spéciaux uniquement
+violets, avec une couleur de roche différente » (« astéroïde violet à part », « rare, après 5 min », choisis parmi trois) ;
+puis : « plutôt qu'une grosse, qui nous forcerait à faire plus de pépites violettes : des petits, rapides à attraper donc
+plus difficiles à choper, un peu plus résistants que les verts de la même taille ; et des gros, avec plus de pépites
+violettes, plus solides, difficiles à détruire, et toujours plus rapides que les astéroïdes classiques ».
+
+- Les géantes ne portent plus que du vert (`superCristal.geante` retiré).
+- `derive.violette` : aucune avant 5 min, puis une roche sur 25 ; une sur trois environ est GROSSE (`partGrosse` 0,3).
+  - LA PETITE : rayon 9 à 14, 2 à 3 super cristaux, 70 à 95 de vitesse (une courante : 10 à 42), ×1,5 la vie d'une verte
+    de sa taille.
+  - LA GROSSE : rayon 22 à 30, 4 à 6 super cristaux, 50 à 65 de vitesse, ×2,5 la vie.
+  - Toutes deux sans cristal vert : elles lâchent leurs super cristaux, tous sertis dans la pierre (`gemmesSerties`,
+    `cristauxDeLaViolette`) — l'éclat violet à la taille de la roche (plusieurs tiennent sur une petite), sa poussière
+    violette aussi.
+- LA PIERRE : une obsidienne violacée (`PIERRE_VIOLETTE`), passée au peintre des roches (`dessinerRocheDuVortex`,
+  `pierre`) ; une roche prise par la tempête la garde (`RochePrise.violette`).
+- `&violette` : rien que des roches violettes, dès le départ (avec `&roche`, tout de suite). *Les chiffres sont de moi.*

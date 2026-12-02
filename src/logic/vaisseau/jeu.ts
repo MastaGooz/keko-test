@@ -609,8 +609,11 @@ export const VAISSEAU = {
      * mini-boss et les astéroïdes énormes — on voit des pépites vertes et violettes sur eux ») : de l'expérience, beaucoup
      * (`valeur`, « beaucoup d'XP », choisi parmi trois) ; le Léviathan en lâche `boss` à sa mort, un mini-boss `miniBoss`,
      * une géante `geante` (voir `derive.tailles.geante`), EN PLUS de leurs cristaux verts. Une géante les porte sertis.
+     * (… PLUS SUR LES GÉANTES, MAIS SUR UNE ROCHE VIOLETTE À PART — Keko, 02/12 : « ça fait bizarre d'avoir un seul cristal
+     * violet sur l'astéroïde ; créer des astéroïdes spéciaux uniquement violets, avec une couleur de roche différente » :
+     * voir `derive.violette` ; les géantes ne portent plus que du vert.)
      */
-    superCristal: { valeur: 25, boss: 5, miniBoss: 2, geante: 1 },
+    superCristal: { valeur: 25, boss: 5, miniBoss: 2 },
     // (LE RENDEMENT MONTE AVEC LA TAILLE — Keko, 21/11 : « pas terrible que le moucheron ait un rendement plus haut que
     // les autres ennemis ; plus l'ennemi est gros, plus son rendement devrait être important, sans écart énorme ; et les
     // astéroïdes plus rentables que les ennemis par PV » — « monter les gros », choisi parmi deux : en pépites pour 100
@@ -879,7 +882,20 @@ export const VAISSEAU = {
      * du rayon (1,5 avant), le butin suivant : la plus grosse, 46 de rayon (34 avant), 10 580 points et 176 d'expérience
      * (3 135 et 52 pour celle de 34 avant). *Les chiffres sont de moi.*
      */
-    tailles: { courante: 32, geante: 36, kDebut: 2.6, k: 1.3, montee: 420, apres: 480, partDebut: 0.03, partFin: 0.1 } },
+    tailles: { courante: 32, geante: 36, kDebut: 2.6, k: 1.3, montee: 420, apres: 480, partDebut: 0.03, partFin: 0.1 },
+    /**
+     * LA ROCHE VIOLETTE (Keko, 02/12 — voir `invasion.superCristal`) : une pierre d'obsidienne violacée, sertie UNIQUEMENT
+     * de super cristaux, qu'elle lâche tous, sans cristal vert. Rare : aucune avant `apres` secondes, puis une roche sur
+     * `1 / part` (« rare, après 5 min », choisi parmi trois). DE DEUX SORTES (Keko, 02/12 : « plutôt qu'une grosse, qui
+     * nous forcerait à faire plus de pépites violettes ; quelque chose de rare, relativement rapide, un peu plus solide ») :
+     * LA PETITE (`petite`), la plupart, rapide — difficile à attraper — et un peu plus solide qu'une verte de sa taille ;
+     * LA GROSSE (`grosse`, une sur `1 / partGrosse`), plus riche, bien plus solide, et toujours plus rapide qu'une roche
+     * courante (`vitesseMax`). Chacune : son rayon, ses cristaux (de `cristauxMin` à `cristauxMax` selon le rayon), sa
+     * vitesse, et `solidite` fois la vie d'une verte de sa taille. *Les chiffres sont de moi.*
+     */
+    violette: { apres: 300, part: 0.04, partGrosse: 0.3,
+      petite: { rayonMin: 9, rayonMax: 14, cristauxMin: 2, cristauxMax: 3, vitesseMin: 70, vitesseMax: 95, solidite: 1.5 },
+      grosse: { rayonMin: 22, rayonMax: 30, cristauxMin: 4, cristauxMax: 6, vitesseMin: 50, vitesseMax: 65, solidite: 2.5 } } },
     // (LES ROCHES NE FONT PLUS TOMBER DE PLAQUES — Keko, 23/11 : ce sont les insectes, voir `invasion.plaque` ; elles en
     // donnaient de 1 % pour la plus petite à 5 % pour la plus grosse)
   ennemi: { apparait: 10, revient: 5, distance: 320, pv: 36, poussee: 120, vitesseMax: 85, rotation: 5, rayon: 4, cherche: 260, rode: 450, voit: 130, accourt: 420, tient: 80, fuit: 10, lache: 260, cadence: 1.8, vitesseTir: 130, dispersion: 0.16, vieTir: 2, butinRendu: 3,
@@ -2155,7 +2171,7 @@ export type Ennemi = {
   /** Son dernier choc contre une roche qui dérive (voir `sansPortail`). */
   heurteA?: number
   /** UN ASTÉROÏDE QUI DÉRIVE (voir `derive`) : sa taille, son dessin (graine, angle, rotation), ses points au départ. */
-  asteroide?: { rayon: number; graine: number; angle0: number; vitesseAngulaire: number; pvMax: number; /** Une roche d'or d'un événement (voir `invasion.progression.or`) : elle ne dérive pas, ses filons sont d'or. */ or?: boolean }
+  asteroide?: { rayon: number; graine: number; angle0: number; vitesseAngulaire: number; pvMax: number; /** Une roche d'or d'un événement (voir `invasion.progression.or`) : elle ne dérive pas, ses filons sont d'or. */ or?: boolean; /** UNE ROCHE VIOLETTE (voir `derive.violette`) : rien que des super cristaux. */ violette?: boolean }
   butin: number
   cargaison: Cargaison
 }
@@ -3053,11 +3069,12 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   if (sansButin) return
   // (UNE ROCHE D'OR ne lâche pas de cristaux — Keko, 01/12 : seulement ses pépites d'or, voir `invasion.progression.or`)
   if (ro?.or === true) return
-  const total = ro !== undefined ? butinDeLaRoche(c, ro.pvMax) : butinDe(c, e)
+  // (une roche violette : pas de cristal vert, seulement ses super cristaux — voir `derive.violette`)
+  const total = ro?.violette === true ? 0 : ro !== undefined ? butinDeLaRoche(c, ro.pvMax) : butinDe(c, e)
   // (AU VORTEX, LE BUTIN EN GEMMES — voir `invasion.gemmes` ; et l'aimant, rarement — voir `invasion.aimant`)
   const valeurs: number[] = []
   if (c.invasion.active) for (const v of gemmesDuButin(c, total)) (rendues.push('fer'), valeurs.push(v))
-  // (UN MINI-BOSS, UNE GÉANTE : leurs super cristaux, en plus — voir `invasion.superCristal`)
+  // (UN MINI-BOSS, UNE ROCHE VIOLETTE : leurs super cristaux — voir `invasion.superCristal`, `derive.violette`)
   if (c.invasion.active) for (let i = 0; i < superCristauxDe(c, e); i++) (rendues.push('fer'), valeurs.push(-3))
   else for (let i = 0; i < total; i++) rendues.push('fer')
   const aimant = c.invasion.active && ro === undefined && tire(e.id, 35) < c.invasion.aimant
@@ -3082,16 +3099,20 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
     m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 ? { plaque: true, valeur: 0 } : val === -2 ? { soin: true, valeur: 0 } : val === -3 ? { super: true, valeur: c.invasion.superCristal.valeur } : { valeur: val }) })
   }
 }
-/** LES SUPER CRISTAUX D'UN ENNEMI ABATTU (voir `invasion.superCristal`) : un mini-boss, une géante ; le Léviathan, à part. */
-export function superCristauxDe(c: ConfigVaisseau, e: Ennemi): number {
-  const S = c.invasion.superCristal
-  if (e.asteroide !== undefined) return e.asteroide.or !== true && e.asteroide.rayon >= c.derive.tailles.geante ? S.geante : 0
-  return e.grand === true && e.boss !== true ? S.miniBoss : 0
+/** LES SUPER CRISTAUX D'UNE ROCHE VIOLETTE (voir `derive.violette`) : la petite ou la grosse, selon son rayon ; d'autant plus qu'elle est grosse. */
+export function cristauxDeLaViolette(c: ConfigVaisseau, rayon: number): number {
+  const V = rayon <= c.derive.violette.petite.rayonMax ? c.derive.violette.petite : c.derive.violette.grosse
+  const u = Math.min(1, Math.max(0, (rayon - V.rayonMin) / Math.max(1, V.rayonMax - V.rayonMin)))
+  return Math.round(V.cristauxMin + (V.cristauxMax - V.cristauxMin) * u)
 }
-/** CE QU'UNE ROCHE PORTE SERTI (voir `dessinerRocheDuVortex`) : ses super cristaux d'abord — une géante —, puis ses gemmes. */
-export function gemmesSerties(c: ConfigVaisseau, rayon: number, butin: number): number[] {
-  const S = c.invasion.superCristal
-  return [...Array<number>(rayon >= c.derive.tailles.geante ? S.geante : 0).fill(S.valeur), ...gemmesDuButin(c, butin)]
+/** LES SUPER CRISTAUX D'UN ENNEMI ABATTU (voir `invasion.superCristal`) : un mini-boss, une roche violette ; le Léviathan, à part. */
+export function superCristauxDe(c: ConfigVaisseau, e: Ennemi): number {
+  if (e.asteroide !== undefined) return e.asteroide.violette === true ? cristauxDeLaViolette(c, e.asteroide.rayon) : 0
+  return e.grand === true && e.boss !== true ? c.invasion.superCristal.miniBoss : 0
+}
+/** CE QU'UNE ROCHE PORTE SERTI (voir `dessinerRocheDuVortex`) : une violette, ses super cristaux seuls ; une autre, ses gemmes. */
+export function gemmesSerties(c: ConfigVaisseau, rayon: number, butin: number, violette = false): number[] {
+  return violette ? Array<number>(cristauxDeLaViolette(c, rayon)).fill(c.invasion.superCristal.valeur) : gemmesDuButin(c, butin)
 }
 
 /** Le tableau d'un pilote (voir `Monde.tableau`). */
@@ -3373,9 +3394,15 @@ function menerLesDerives(c: ConfigVaisseau, m: Monde): void {
   const Tl = D.tailles
   const partGeante = m.t < Tl.apres ? 0 : Tl.partDebut + (Tl.partFin - Tl.partDebut) * Math.min(1, (m.t - Tl.apres) / Tl.montee)
   const kT = Tl.kDebut + (Tl.k - Tl.kDebut) * Math.min(1, m.t / Tl.montee)
-  const rayon = tire(m.graine, id, 49) < partGeante ? Tl.geante + (D.rayonMax - Tl.geante) * tire(m.graine, id, 46) : D.rayonMin + (Tl.courante - D.rayonMin) * tire(m.graine, id, 46) ** kT
-  const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant)
-  m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, vx: Math.cos(cap) * vit, vy: Math.sin(cap) * vit, cap }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 1.2, pvMax: pv } })
+  const geante = tire(m.graine, id, 49) < partGeante
+  // (… OU, RAREMENT, UNE VIOLETTE — voir `derive.violette`)
+  // (la petite, rapide et un peu plus solide ; ou la grosse, plus riche, bien plus solide, plus rapide qu'une courante)
+  const violette = !geante && m.t >= D.violette.apres && tire(m.graine, id, 50) < D.violette.part
+  const V = tire(m.graine, id, 51) < D.violette.partGrosse ? D.violette.grosse : D.violette.petite
+  const rayon = geante ? Tl.geante + (D.rayonMax - Tl.geante) * tire(m.graine, id, 46) : violette ? V.rayonMin + (V.rayonMax - V.rayonMin) * tire(m.graine, id, 46) : D.rayonMin + (Tl.courante - D.rayonMin) * tire(m.graine, id, 46) ** kT
+  const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant * (violette ? V.solidite : 1))
+  const vv = violette ? V.vitesseMin + (V.vitesseMax - V.vitesseMin) * tire(m.graine, id, 52) : vit
+  m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, vx: Math.cos(cap) * vv, vy: Math.sin(cap) * vv, cap }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 1.2, pvMax: pv, ...(violette ? { violette: true } : {}) } })
 }
 
 /**
@@ -3429,7 +3456,7 @@ function deriver(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number): void {
   const ro = e.asteroide!
   if (A.active && Math.hypot(b.x, b.y) > A.rayon) {
     // (… et, comme elles, elle cesse de tourner sur elle-même : figée à l'angle où elle est prise)
-    m.rochesPrises.push({ id: e.id, x: b.x, y: b.y, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0 + ro.vitesseAngulaire * m.t, vitesseAngulaire: 0, butin: butinDeLaRoche(c, ro.pvMax) })
+    m.rochesPrises.push({ id: e.id, x: b.x, y: b.y, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0 + ro.vitesseAngulaire * m.t, vitesseAngulaire: 0, butin: butinDeLaRoche(c, ro.pvMax), ...(ro.violette === true ? { violette: true } : {}) })
     if (m.verrou === e.id) m.verrou = null
     e.parti = true
     return
@@ -3458,7 +3485,7 @@ function centreDesRoches(c: ConfigVaisseau, m: Monde): Vecteur {
 }
 
 /** Une roche prise par la tempête (voir `deriver`) : où elle est, et de quoi la peindre. */
-export type RochePrise = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; /** Ce qu'elle portait de points (voir `butinDeLaRoche`) : on voit encore ses gemmes. */ butin?: number }
+export type RochePrise = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; /** Ce qu'elle portait de points (voir `butinDeLaRoche`) : on voit encore ses gemmes. */ butin?: number; /** Une roche violette (voir `derive.violette`). */ violette?: boolean }
 
 /**
  * LES ROCHES PRISES PAR LA TEMPÊTE (voir `deriver`) : elles tournent autour du centre comme les siennes, à `arene.vitesse`

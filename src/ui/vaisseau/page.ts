@@ -35,7 +35,7 @@ import { ajouterLeVaisseau, avecLeHangar, choisirLeVaisseau, coutEnMinerai, estD
 import { annulerLOrdre, coursA, gainDe, historiqueDe, marcheNeuf, ordreNumero, ordresDe, poserUnOrdre, previsionDe, prixPlafond, reglerLeMarche, tendanceDe, vendreAuCours } from '../../logic/vaisseau/marche.ts'
 import { aLaMecanique, BRANCHES, configDuLabo, coutDe, debloquer, estDebloque, laboNeuf, noeudDe, noeudsDe, NOMS_BRANCHE, passifsDe, peutDebloquer, rangOuvert, RANGS, type Branche, type Mecanique, type Noeud } from '../../logic/vaisseau/labo.ts'
 import { ECLOSION_DE_L_ARRIVEE, jouer as jouerLeSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
-import { dessinerAimant, dessinerPlaqueTombee, dessinerSoin, dessinerAsteroide, dessinerPepite, dessinerPepiteDuVortex, dessinerRocheDuVortex, LUMIERE, rocheDe, TEINTES_MINERAI } from './asteroide.ts'
+import { dessinerAimant, dessinerPlaqueTombee, dessinerSoin, dessinerAsteroide, dessinerPepite, dessinerPepiteDuVortex, dessinerRocheDuVortex, LUMIERE, PIERRE_VIOLETTE, rocheDe, TEINTES_MINERAI } from './asteroide.ts'
 import { dessinerBase, dessinerStation, ENVERGURE_BASE, RECUL_DE_LA_BASE } from './station.ts'
 import { animerAstre, astresVisibles, demiTailleDeLAstre, peindreAstre, rayonQuiCache, voilerLAstre, type Astre, type PeintreCeleste } from './celeste.ts'
 import * as EXPLOSION from '../pixelfx/fx/keko/explosion-espace.js'
@@ -1106,7 +1106,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // toutes les quatre, `&roche=0` les éteint)
       // (L'ARÈNE ET SA TEMPÊTE, au vortex — voir `arene`)
       if (VORTEX) conf = { ...conf, arene: { ...conf.arene, active: true } }
-      if (VORTEX) conf = { ...conf, derive: { ...conf.derive, active: parametres.get('roche') !== '0', ...(parametres.has('roche') && parametres.get('roche') !== '0' ? { premier: 2, tousMin: 4, tousMax: 4 } : {}), ...(parametres.has('geante') ? { tailles: { ...conf.derive.tailles, apres: 0, partDebut: 1, partFin: 1 } } : {}) /* (`&geante` : rien que des géantes) */ } }
+      if (VORTEX) conf = { ...conf, derive: { ...conf.derive, active: parametres.get('roche') !== '0', ...(parametres.has('roche') && parametres.get('roche') !== '0' ? { premier: 2, tousMin: 4, tousMax: 4 } : {}), ...(parametres.has('geante') ? { tailles: { ...conf.derive.tailles, apres: 0, partDebut: 1, partFin: 1 } } : {}) /* (`&geante` : rien que des géantes) */, ...(parametres.has('violette') ? { violette: { ...conf.derive.violette, apres: 0, part: 1 } } : {}) /* (`&violette` : rien que des roches violettes) */ } }
       // (`&paix` : le vaisseau sans aucune arme — pour juger un ennemi sans l'abattre : la larve explosive, son télégraphe)
       // (… sauf une fois une arme choisie au panneau de debug — Keko, 30/11 : « j'arrive pas à tirer » : `&paix` retirait
       // aussi l'arme qu'il venait de monter ; voir `paixLevee`)
@@ -20134,9 +20134,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // `IMAGES_DES_ROCHES_MAX` dernières)
     // (… ET LES ROCHES QU'ELLE A PRISES — voir `menerLesRochesPrises` : peintes comme les siennes, sans barre de vie ; leur clé
     // d'image est négative, celles de la tempête vont de 0 à `roches` × `POSES_DES_ROCHES`)
-    const poser = (n: number, id: number, r: { x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; butin?: number }): void => {
+    const poser = (n: number, id: number, r: { x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; butin?: number; violette?: boolean }): void => {
       if (!dedans(r.x, r.y, r.rayon + 4)) return
-      poserUneRoche(p, n, id, r, Math.round(r.x + ox), Math.round(r.y + oy), r.butin === undefined ? [] : gemmesSerties(CONF, r.rayon, r.butin))
+      poserUneRoche(p, n, id, r, Math.round(r.x + ox), Math.round(r.y + oy), r.butin === undefined ? [] : gemmesSerties(CONF, r.rayon, r.butin, r.violette === true), r.violette === true ? PIERRE_VIOLETTE : undefined)
     }
     for (let k = 0; k < A.roches; k++) poser(k, 90000 + k, rocheDeLaTempete(CONF, k, m.t))
     for (const r of m.rochesPrises) poser(-1, r.id, r)
@@ -20146,14 +20146,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * `POSES_DES_ROCHES`), peinte une fois et gardée. `n` : le rang d'une roche de la tempête (sa clé), sinon négatif —
    * la clé suit l'identité.
    */
-  function poserUneRoche(p: Peintre, n: number, id: number, r: { rayon: number; graine: number; angle0: number; vitesseAngulaire: number }, sx: number, sy: number, gemmes: number[]): void {
+  function poserUneRoche(p: Peintre, n: number, id: number, r: { rayon: number; graine: number; angle0: number; vitesseAngulaire: number }, sx: number, sy: number, gemmes: number[], pierre?: number[]): void {
     const tour = Math.PI * 2
     const ia = ((Math.round(((r.angle0 + r.vitesseAngulaire * t) / tour) * POSES_DES_ROCHES) % POSES_DES_ROCHES) + POSES_DES_ROCHES) % POSES_DES_ROCHES
     const cle = n >= 0 ? n * POSES_DES_ROCHES + ia : -(id * POSES_DES_ROCHES + ia) - 1
     let im = imagesDesRoches.get(cle)
     if (im === undefined) {
       const taille = Math.ceil(r.rayon * 2.4) + 6
-      im = imageDe(taille, (p2, c) => dessinerRocheDuVortex(p2, { id, x: 0, y: 0, rayon: r.rayon, graine: r.graine, angle0: (ia / POSES_DES_ROCHES) * tour, vitesseAngulaire: 0, minerai: 'fer', richesse: 0.2 }, 0, Math.floor(c), Math.floor(c), gemmes, XP))
+      im = imageDe(taille, (p2, c) => dessinerRocheDuVortex(p2, { id, x: 0, y: 0, rayon: r.rayon, graine: r.graine, angle0: (ia / POSES_DES_ROCHES) * tour, vitesseAngulaire: 0, minerai: 'fer', richesse: 0.2 }, 0, Math.floor(c), Math.floor(c), gemmes, XP, pierre))
       if (imagesDesRoches.size >= IMAGES_DES_ROCHES_MAX) imagesDesRoches.delete(imagesDesRoches.keys().next().value as number)
     } else imagesDesRoches.delete(cle)
     imagesDesRoches.set(cle, im)
@@ -20199,7 +20199,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // REDESSINÉE À CHAQUE IMAGE, QUI TOURNE EN CONTINU — Keko : « la rotation des astéroïdes est saccadée ; il
           // faudrait une rotation beaucoup plus fluide ; il n'y a pas beaucoup d'astéroïdes dans la zone de jeu » : une
           // image par pose, quarante-huit poses par tour, tournait par crans de 7,5°)
-          dessinerRocheDuVortex(p, { id: e.id, x: 0, y: 0, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0, vitesseAngulaire: ro.vitesseAngulaire, minerai: 'fer', richesse: 0.2 }, t, Math.round(sx + tremble * (alea(e.id, Math.floor(t * 30), 3) - 0.5) * 2), Math.round(sy), gemmesSerties(CONF, ro.rayon, butinDeLaRoche(CONF, ro.pvMax)), ro.or === true ? TEINTES_MINERAI.or : XP)
+          dessinerRocheDuVortex(p, { id: e.id, x: 0, y: 0, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0, vitesseAngulaire: ro.vitesseAngulaire, minerai: 'fer', richesse: 0.2 }, t, Math.round(sx + tremble * (alea(e.id, Math.floor(t * 30), 3) - 0.5) * 2), Math.round(sy), gemmesSerties(CONF, ro.rayon, butinDeLaRoche(CONF, ro.pvMax), ro.violette === true), ro.or === true ? TEINTES_MINERAI.or : XP, ro.violette === true ? PIERRE_VIOLETTE : undefined)
           // (UNE ROCHE D'OR : ses filons d'or luisent — Keko, 01/12)
           if (ro.or === true) p.glow(sx, sy, ro.rayon * 1.3, TEINTES_MINERAI.or[2], 0.18 + 0.06 * Math.sin(t * 2 + e.id))
           // (SA BARRE EN GRIS CLAIR, PAS EN ROUGE, ET AUCUNE BARRE NE CLIGNOTE — Keko, 21/11 : « ne fais pas clignoter en

@@ -44,8 +44,10 @@ export const TEINTES_MINERAI: Record<Minerai, number[]> = {
   or: N.fit(['#3a2a06', '#b8860b', '#ffd23a', '#fff6c0', '#ffffff'], 5),
   cristal: N.fit(['#063a30', '#10a080', '#3ff0c8', '#b8fff0', '#ffffff'], 5),
 }
-/** LES SUPER CRISTAUX, VIOLETS (Keko, 02/12 — voir `invasion.superCristal`) : libres, et sertis dans une géante. */
+/** LES SUPER CRISTAUX, VIOLETS (Keko, 02/12 — voir `invasion.superCristal`) : libres, et sertis dans une roche violette. */
 export const TEINTES_SUPER = N.fit(['#2a0a50', '#7a28c8', '#b866ff', '#ecd0ff', '#ffffff'], 5)
+/** LA PIERRE D'UNE ROCHE VIOLETTE (voir `derive.violette`) : une obsidienne violacée, sombre, pour que ses cristaux ressortent. */
+export const PIERRE_VIOLETTE = N.fit(['#0e0816', '#1e1430', '#2e2044', '#40305c', '#544074', '#6c5490', '#8a70ac', '#b09ccc'], 8)
 /** La lumière du monde : d'en haut à gauche, un peu de face (le z). Les astéroïdes ET le vaisseau la prennent. */
 export const LUMIERE = { x: -0.55, y: -0.72, z: 0.42 }
 
@@ -700,9 +702,11 @@ function champsDe(a: Asteroide, gemmes: number[]): Champs {
   let place = 0.3 * Math.PI * R * R
   const echelle = Math.max(1, Math.min(1.75, 0.65 + R / 30))
   // (UN SUPER CRISTAL, le plus gros, violet — voir `TEINTES_SUPER`)
-  const tailles = [...gemmes].sort((u, v) => v - u).map((val) => ({ r: (val >= 25 ? 4 : val >= 10 ? 3.2 : val >= 3 ? 2.3 : 1.5) * echelle, sup: val >= 25 }))
+  // (… À LA TAILLE DE LA ROCHE : plusieurs tiennent sur une petite roche violette ; sa poussière est violette aussi)
+  const tailles = [...gemmes].sort((u, v) => v - u).map((val) => ({ r: (val >= 25 ? Math.min(4, 1.6 + R * 0.12) : val >= 10 ? 3.2 : val >= 3 ? 2.3 : 1.5) * echelle, sup: val >= 25 }))
+  const toutViolet = gemmes.length > 0 && gemmes.every((v) => v >= 25)
   const poussiere = R < 12 ? 0 : Math.round((R * R) / 75)
-  for (let k = 0; k < poussiere; k++) tailles.push({ r: 1.1 + 0.6 * tire(a.graine, 94, k), sup: false })
+  for (let k = 0; k < poussiere; k++) tailles.push({ r: 1.1 + 0.6 * tire(a.graine, 94, k), sup: toutViolet })
   for (const [i, { r, sup }] of tailles.entries()) {
     if (Math.PI * r * r > place) continue
     const auBord = tire(a.graine, 92, i) < 0.34
@@ -785,8 +789,8 @@ function champsDe(a: Asteroide, gemmes: number[]): Champs {
 
 /** (la grille de l'écran autour d'une roche : quel pixel propre chaque pixel montre, -1 aucun — réutilisée) */
 let QUI = new Int32Array(64)
-export function dessinerRocheDuVortex(p: PeintreRoche, a: Asteroide, t: number, cx: number, cy: number, gemmes: number[] = [], T: number[] = TEINTES_MINERAI.cristal): void {
-  const C = rocheDe(a.minerai)
+export function dessinerRocheDuVortex(p: PeintreRoche, a: Asteroide, t: number, cx: number, cy: number, gemmes: number[] = [], T: number[] = TEINTES_MINERAI.cristal, pierre?: number[]): void {
+  const C = pierre ?? rocheDe(a.minerai)
   const ch = champsDe(a, gemmes)
   const { S, c0, eclats } = ch
   const angle = a.angle0 + t * a.vitesseAngulaire

@@ -7390,7 +7390,8 @@ for (const vortex of [true, false]) {
 }
 
 // LES SUPER CRISTAUX (Keko, 02/12 — voir `invasion.superCristal`) : le Léviathan en lâche cinq à la mort de son dernier
-// segment, et pas avant ; un mini-boss deux ; une géante un, qu'elle porte serti ; un insecte, une roche courante, aucun
+// segment, et pas avant ; un mini-boss deux ; une roche violette deux à six, petite ou grosse, qu'elle porte sertis, et pas un vert ; une
+// géante, un insecte, aucun
 {
   const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
   const w = nouveauMonde(cfg, 84)
@@ -7413,14 +7414,48 @@ for (const vortex of [true, false]) {
   const S = cfg.invasion.superCristal
   const valeur = w.pepites.find((p) => p.super === true)?.valeur
   const faux = (o: Partial<Ennemi>) => o as Ennemi
-  const roche = (rayon: number) => faux({ asteroide: { rayon, pvMax: 1, graine: 1, angle0: 0, vitesseAngulaire: 0 } as never })
+  const [Vp, V] = [cfg.derive.violette.petite, cfg.derive.violette.grosse]
+  const roche = (rayon: number, violette = false) => faux({ asteroide: { rayon, pvMax: 1, graine: 1, angle0: 0, vitesseAngulaire: 0, ...(violette ? { violette: true } : {}) } as never })
   const mini = superCristauxDe(cfg, faux({ grand: true }))
   const geante = superCristauxDe(cfg, roche(cfg.derive.tailles.geante))
-  const courante = superCristauxDe(cfg, roche(cfg.derive.tailles.geante - 1))
+  const [petiteV, grosseV] = [superCristauxDe(cfg, roche(Vp.rayonMin, true)), superCristauxDe(cfg, roche(V.rayonMax, true))]
   const insecte = superCristauxDe(cfg, faux({}))
-  const sertis = gemmesSerties(cfg, cfg.derive.tailles.geante, 30)
-  verifier(`les super cristaux : le Léviathan ${avant} avant son dernier segment, ${apres} à sa mort (valeur ${valeur}) ; un mini-boss ${mini}, une géante ${geante} (sertis ${sertis.join(',')}), une roche courante ${courante}, un insecte ${insecte}`,
-    avant === 0 && apres === S.boss && valeur === S.valeur && mini === S.miniBoss && geante === S.geante && courante === 0 && insecte === 0 && sertis[0] === S.valeur && sertis.filter((v) => v === S.valeur).length === S.geante)
+  const sertisV = gemmesSerties(cfg, V.rayonMax, 30, true)
+  const sertisG = gemmesSerties(cfg, cfg.derive.tailles.geante, 30)
+  // (une violette abattue : ses super cristaux, pas un vert)
+  const w3 = nouveauMonde(cfg, 85)
+  w3.ennemis.push({ id: 999, corps: { ...nouveauVaisseau(), x: 300, y: 0 }, pv: 0, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, grand: true, asteroide: { rayon: V.rayonMax, graine: 3, angle0: 0, vitesseAngulaire: 0, pvMax: 100, violette: true } })
+  avancerLeMonde(cfg, w3, 1 / 60, { x: 0, y: 0 })
+  const lachesV = w3.pepites.filter((p) => p.super === true).length
+  const vertsV = w3.pepites.filter((p) => p.super !== true && (p.valeur ?? 0) > 0).length
+  verifier(`les super cristaux : le Léviathan ${avant} avant son dernier segment, ${apres} à sa mort (valeur ${valeur}) ; un mini-boss ${mini} ; une roche violette ${petiteV} à ${grosseV} (sertis ${sertisV.join(',')}), abattue ${lachesV} violets et ${vertsV} verts ; une géante ${geante} (sertis ${sertisG.join(',')}), un insecte ${insecte}`,
+    avant === 0 && apres === S.boss && valeur === S.valeur && mini === S.miniBoss && petiteV === Vp.cristauxMin && grosseV === V.cristauxMax && sertisV.length === V.cristauxMax && sertisV.every((v) => v === S.valeur) && lachesV === V.cristauxMax && vertsV === 0 && geante === 0 && !sertisG.includes(S.valeur) && insecte === 0)
+}
+
+// LES ROCHES VIOLETTES EN VOL (Keko, 02/12 — voir `derive.violette`) : la petite plus rapide que toute roche courante et
+// un peu plus solide qu'une verte de sa taille ; la grosse aussi plus rapide qu'une courante, bien plus solide
+{
+  const base = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } } } as ConfigVaisseau
+  const D = base.derive
+  const cfg = { ...base, derive: { ...D, active: true, premier: 0, tousMin: 0.05, tousMax: 0.05, max: 400, violette: { ...D.violette, apres: 0, part: 1 } } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 86)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  // (leur vitesse à la naissance : ensuite, elles se heurtent entre elles)
+  const nees = new Map<number, number>()
+  for (let i = 0; i < 60 * 6; i++) {
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    for (const e of w.ennemis) if (e.asteroide?.violette === true && !nees.has(e.id)) nees.set(e.id, Math.hypot(e.corps.vx, e.corps.vy))
+  }
+  const vs = w.ennemis.filter((e) => e.asteroide?.violette === true)
+  const P = D.violette.petite
+  const [petites, grosses] = [vs.filter((e) => e.asteroide!.rayon <= P.rayonMax), vs.filter((e) => e.asteroide!.rayon > P.rayonMax)]
+  const solidite = (e: Ennemi) => e.asteroide!.pvMax / (D.pvA10 * (e.asteroide!.rayon / 10) ** D.exposant)
+  // (la médiane : nées serrées pour l'essai, quelques-unes se heurtent dès la première image)
+  const vMin = [...nees.values()].sort((u, v) => u - v)[Math.floor(nees.size / 2)]
+  verifier(`les roches violettes en vol : ${petites.length} petites, ${grosses.length} grosses ; à leur naissance, ${Math.round(vMin)} en médiane (une courante ${D.vitesseMax} au plus) ; ×${solidite(petites[0]).toFixed(1)} et ×${solidite(grosses[0]).toFixed(1)} la vie d'une verte de leur taille`,
+    petites.length > grosses.length && grosses.length > 0 && vMin > D.vitesseMax && Math.abs(solidite(petites[0]) - P.solidite) < 0.01 && Math.abs(solidite(grosses[0]) - D.violette.grosse.solidite) < 0.01)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
