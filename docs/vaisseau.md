@@ -11643,3 +11643,18 @@ Keko : « il faudrait que la rentabilité s'inverse : les petits moins rentables
   point de vie, en super cristaux de 25, un au moins — la petite 1,5 (×1,2 à ×1,8 après l'arrondi : 1 ou 2 cristaux), la
   grosse 2 (8 à 15 cristaux, 200 à 375 d'expérience).
 - Sertis, ils rapetissent pour tous tenir sur la pierre (`rSup` dans `champsDe`). *Les chiffres sont de moi.*
+
+### Trois apparences de plus par vaisseau, à débloquer (02/12)
+
+Keko : « rajouter trois variations de couleurs par vaisseau et les verrouiller, qu'on puisse les débloquer comme les
+vaisseaux et les armes ; un petit message pour indiquer que c'est un truc à débloquer ».
+
+- `A_DEBLOQUER` dans `peaux.ts` : trente-six apparences, trois par vaisseau (le Chasseur : Jungle, Polaire, Pourpre ; le
+  Kraken : Volcan, Toxique, Ivoire…), `Peau.verrouillee`. Chacune reprend le motif d'une de ses sœurs (`depuis`) sous
+  d'autres couleurs.
+- Au hangar, le panneau « Apparence » passe en rangées de trois. Une verrouillée (`peauVerrouillee`) n'y est que la
+  silhouette noire du châssis, un cadenas d'or, « ??? », et ne se prend pas. Sous les cartes, un encart au cadenas qui
+  luit : « Ces apparences sont à débloquer. »
+- Une apparence verrouillée gardée sur l'appareil rend l'origine ; en `&coop`, le second n'en prend pas.
+- `&tous` les ouvre toutes, `&peau=ID` ouvre celle-là. *Les conditions de déblocage restent à trancher, et les couleurs
+  sont de moi.*

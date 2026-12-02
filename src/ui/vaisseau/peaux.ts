@@ -31,6 +31,8 @@ export type Peau = {
   /** Les feux de position et les voyants de ce que le vaisseau pose (six tons, la matière `marque`). */
   accent: number[]
   habit: (cran: number) => Habit
+  /** UNE APPARENCE À DÉBLOQUER (Keko, 02/12 — voir `A_DEBLOQUER`) : au hangar, sa silhouette, un cadenas, « ??? ». */
+  verrouillee?: boolean
 }
 
 const NU = (): Habit => ({ ailes: [], coque: [] })
@@ -425,7 +427,80 @@ const PEAUX: Record<string, Peau[]> = {
   ],
 }
 
-/** Les trois apparences d'un modèle de vaisseau (un modèle sans les siennes n'a que son origine). */
+/**
+ * TROIS APPARENCES DE PLUS PAR VAISSEAU, VERROUILLÉES (Keko, 02/12 : « rajouter trois variations de couleurs par vaisseau
+ * et les verrouiller, qu'on puisse les débloquer comme les vaisseaux et les armes ; un petit message pour indiquer que
+ * c'est un truc à débloquer ») : chacune reprend le motif d'une de ses soeurs (`depuis`, son rang dans la liste) sous
+ * d'autres couleurs ; l'accent est son décor. Leurs conditions viendront.
+ */
+const A_DEBLOQUER: Record<string, { id: string; nom: string; principale: Matiere; rampes: Partial<Record<Matiere, number[]>>; depuis: number }[]> = {
+  chasseur: [
+    { id: 'jungle', nom: 'Jungle', principale: 'aile', depuis: 1, rampes: { coque: T(95, 0.3, 0.7), blinde: T(95, 0.25, 0.62, 0.02), aile: T(80, 0.45, 0.6, 0.02), acier: T(40, 0.2, 0.6), verre: AMBRE, decor: T(40, 0.55, 0.9), decor2: T(90, 0.3, 0.4) } },
+    { id: 'polaire', nom: 'Polaire', principale: 'aile', depuis: 2, rampes: { coque: T(205, 0.12, 1.2), blinde: T(205, 0.1, 1.1, 0.02), aile: T(200, 0.65, 0.95, 0.02), acier: T(210, 0.2, 0.8), verre: ENERGIE, decor: T(200, 0.75, 1.05), decor2: T(215, 0.45, 0.55) } },
+    { id: 'pourpre', nom: 'Pourpre', principale: 'aile', depuis: 1, rampes: { coque: T(275, 0.25, 0.55), blinde: T(275, 0.2, 0.5, 0.02), aile: T(300, 0.65, 0.85, 0.02), acier: T(44, 0.45, 0.9), verre: T(44, 0.85, 1.05), decor: T(44, 0.85, 1.1), decor2: T(280, 0.3, 0.4) } },
+  ],
+  salamandre: [
+    { id: 'givre', nom: 'Givre', principale: 'or', depuis: 1, rampes: { suie: T(210, 0.15, 0.9), or: T(195, 0.6, 1), cuivre: T(215, 0.35, 0.6), ambre: ENERGIE, decor: T(190, 0.7, 1.15) } },
+    { id: 'soufre', nom: 'Soufre', principale: 'suie', depuis: 2, rampes: { suie: T(55, 0.3, 0.6), or: T(58, 0.8, 1.05), cuivre: T(30, 0.5, 0.6), ambre: BILE, acier: T(55, 0.2, 0.8), decor: T(60, 0.9, 1.15), decor2: T(40, 0.4, 0.4) } },
+    { id: 'magma', nom: 'Magma', principale: 'or', depuis: 2, rampes: { suie: T(0, 0.12, 0.38), or: T(14, 0.9, 0.95), cuivre: T(0, 0.1, 0.32), ambre: ROUGE, acier: T(0, 0.1, 0.6), decor: T(22, 0.95, 1.1), decor2: T(0, 0.1, 0.28) } },
+  ],
+  sentinelle: [
+    { id: 'jade', nom: 'Jade', principale: 'sarcelle', depuis: 1, rampes: { perle: T(150, 0.2, 0.95), sarcelle: T(140, 0.6, 0.85), acier: T(150, 0.15, 0.6), verre: T(150, 0.6, 1), decor: T(140, 0.7, 1.05) } },
+    { id: 'obsidienne', nom: 'Obsidienne', principale: 'sarcelle', depuis: 2, rampes: { perle: T(260, 0.15, 0.45), sarcelle: T(285, 0.7, 0.9), acier: T(260, 0.1, 0.5), verre: PLASMA, decor: T(290, 0.75, 1.1) } },
+    { id: 'corail', nom: 'Corail', principale: 'perle', depuis: 1, rampes: { perle: T(15, 0.35, 1.1), sarcelle: T(5, 0.65, 0.95), acier: T(15, 0.2, 0.7), verre: T(180, 0.6, 1), decor: T(180, 0.6, 1.05) } },
+  ],
+  ingenieur: [
+    { id: 'desert', nom: 'Désert', principale: 'kaki', depuis: 0, rampes: { kaki: T(34, 0.45, 1), graphite: T(28, 0.3, 0.6), acier: T(30, 0.15, 0.8), verre: T(190, 0.5, 0.8), decor: T(20, 0.6, 0.6), decor2: T(30, 0.6, 0.85) } },
+    { id: 'marine', nom: 'Marine', principale: 'kaki', depuis: 2, rampes: { kaki: T(215, 0.35, 0.65), graphite: T(215, 0.2, 0.45), acier: T(210, 0.12, 0.75), verre: AMBRE, decor: T(44, 0.85, 1.1) } },
+    { id: 'rouille', nom: 'Rouille', principale: 'kaki', depuis: 1, rampes: { kaki: T(18, 0.6, 0.72), graphite: T(25, 0.25, 0.4), acier: T(20, 0.15, 0.55), verre: T(160, 0.5, 0.8), decor: T(40, 0.7, 0.9), decor2: T(160, 0.5, 0.9) } },
+  ],
+  frimas: [
+    { id: 'cerisier', nom: 'Cerisier', principale: 'indigo', depuis: 1, rampes: { nacre: T(340, 0.25, 1.15), indigo: T(330, 0.55, 0.85), glace: T(335, 0.75, 1.15), decor: T(340, 0.5, 1.2) } },
+    { id: 'tempete', nom: 'Tempête', principale: 'nacre', depuis: 2, rampes: { nacre: T(230, 0.15, 0.8), indigo: T(240, 0.3, 0.55), glace: ENERGIE, decor: T(55, 0.85, 1.15) } },
+    { id: 'lune', nom: 'Lune', principale: 'nacre', depuis: 0, rampes: { nacre: T(45, 0.1, 1.2), indigo: T(220, 0.25, 0.6), glace: T(48, 0.5, 1.2), decor: T(44, 0.6, 1.15) } },
+  ],
+  pulsar: [
+    { id: 'eclipse', nom: 'Éclipse', principale: 'mauve', depuis: 1, rampes: { obsidienne: T(0, 0, 0.32), mauve: T(0, 0.75, 0.75), plasma: ROUGE, decor: T(0, 0.8, 1.05) } },
+    { id: 'aurore', nom: 'Aurore', principale: 'mauve', depuis: 2, rampes: { obsidienne: T(160, 0.4, 0.45), mauve: T(130, 0.6, 0.9), plasma: T(140, 0.8, 1.1), decor: T(140, 0.7, 1.1) } },
+    { id: 'solaire', nom: 'Solaire', principale: 'mauve', depuis: 1, rampes: { obsidienne: T(35, 0.3, 0.5), mauve: T(48, 0.85, 1.05), plasma: AMBRE, decor: T(50, 0.9, 1.15) } },
+  ],
+  kraken: [
+    { id: 'volcan', nom: 'Volcan', principale: 'chitine', depuis: 1, rampes: { chitine: T(0, 0.2, 0.38), chair: T(14, 0.8, 0.9), os: T(30, 0.2, 0.8), bile: AMBRE, decor: AMBRE } },
+    { id: 'toxique', nom: 'Toxique', principale: 'chitine', depuis: 2, rampes: { chitine: T(285, 0.45, 0.55), chair: T(300, 0.4, 0.75), os: T(80, 0.3, 1), bile: VENIN, decor: VENIN } },
+    { id: 'ivoire', nom: 'Ivoire', principale: 'chitine', depuis: 1, rampes: { chitine: T(40, 0.15, 1.1), chair: T(20, 0.35, 0.9), os: T(40, 0.08, 1.2), bile: ROUGE, decor: ROUGE } },
+  ],
+  vouivre: [
+    { id: 'doree', nom: 'Dorée', principale: 'ecaille', depuis: 2, rampes: { ecaille: T(44, 0.6, 0.95), lie: T(30, 0.5, 0.55), venin: AMBRE, os: T(44, 0.2, 1.15), decor: AMBRE } },
+    { id: 'peste', nom: 'Peste', principale: 'ecaille', depuis: 1, rampes: { ecaille: T(80, 0.25, 0.5), lie: T(60, 0.3, 0.35), venin: T(285, 0.75, 1.05), os: T(70, 0.2, 0.85), decor: T(285, 0.75, 1.05) } },
+    { id: 'marais', nom: 'Marais', principale: 'ecaille', depuis: 2, rampes: { ecaille: T(170, 0.35, 0.55), lie: T(190, 0.4, 0.4), venin: T(165, 0.8, 1.1), os: T(170, 0.15, 0.9), decor: T(165, 0.8, 1.1) } },
+  ],
+  prisme: [
+    { id: 'saphir', nom: 'Saphir', principale: 'facette', depuis: 1, rampes: { facette: T(220, 0.6, 0.7), quartz: T(215, 0.5, 1.15), energie: ENERGIE, decor: ENERGIE } },
+    { id: 'amethyste', nom: 'Améthyste', principale: 'facette', depuis: 1, rampes: { facette: T(280, 0.55, 0.7), quartz: T(285, 0.45, 1.15), energie: T(285, 0.8, 1.1), decor: T(285, 0.8, 1.1) } },
+    { id: 'onyx', nom: 'Onyx', principale: 'facette', depuis: 1, rampes: { facette: T(230, 0.05, 0.38), quartz: T(220, 0.05, 0.85), energie: T(210, 0.08, 1.25), decor: T(210, 0.08, 1.25) } },
+  ],
+  mante: [
+    { id: 'dune', nom: 'Dune', principale: 'ver', depuis: 2, rampes: { ver: T(40, 0.35, 1.05), anneau: T(30, 0.4, 0.6), chair: T(20, 0.4, 0.85), bile: AMBRE, decor: AMBRE, cerveau: T(30, 0.5, 0.95), voile: AMBRE, oeuf: T(40, 0.3, 1.15) } },
+    { id: 'givre', nom: 'Givre', principale: 'ver', depuis: 1, rampes: { ver: T(200, 0.2, 1.15), anneau: T(210, 0.4, 0.6), chair: T(195, 0.3, 0.9), bile: ENERGIE, decor: ENERGIE, cerveau: T(200, 0.5, 1), voile: ENERGIE, oeuf: T(195, 0.25, 1.2) } },
+    { id: 'toxine', nom: 'Toxine', principale: 'ver', depuis: 2, rampes: { ver: T(290, 0.45, 0.6), anneau: T(280, 0.3, 0.35), chair: T(300, 0.45, 0.8), bile: VENIN, decor: VENIN, cerveau: T(100, 0.6, 0.95), voile: VENIN, oeuf: T(90, 0.4, 1.1) } },
+  ],
+  tesseract: [
+    { id: 'or', nom: 'Or', principale: 'spectre', depuis: 2, rampes: { spectre: T(42, 0.75, 0.95), lumiere: T(48, 0.4, 1.25), decor: T(42, 0.75, 0.95) } },
+    { id: 'absinthe', nom: 'Absinthe', principale: 'spectre', depuis: 1, rampes: { spectre: T(95, 0.7, 0.85), lumiere: T(85, 0.7, 1.2), decor: T(95, 0.7, 0.85) } },
+    { id: 'azur', nom: 'Azur', principale: 'spectre', depuis: 2, rampes: { spectre: T(210, 0.75, 0.9), lumiere: T(195, 0.35, 1.25), decor: T(210, 0.75, 0.9) } },
+  ],
+  neant: [
+    { id: 'venin', nom: 'Venin', principale: 'rayonnement', depuis: 1, rampes: { rayonnement: T(135, 0.8, 0.85), neant: T(130, 0.85, 0.9), obsidienne: T(150, 0.3, 0.5), decor: T(130, 0.8, 1.1) } },
+    { id: 'sang', nom: 'Sang', principale: 'rayonnement', depuis: 1, rampes: { rayonnement: T(355, 0.85, 0.8), neant: T(358, 0.85, 0.85), obsidienne: T(350, 0.3, 0.45), decor: T(0, 0.8, 1.05) } },
+    { id: 'pale', nom: 'Pâle', principale: 'rayonnement', depuis: 1, rampes: { rayonnement: T(230, 0.08, 1), neant: T(230, 0.08, 1.05), obsidienne: T(230, 0.1, 0.6), decor: T(220, 0.1, 1.2) } },
+  ],
+}
+for (const [modele, l] of Object.entries(A_DEBLOQUER)) {
+  const soeurs = PEAUX[modele]
+  for (const d of l) soeurs.push({ id: d.id, nom: d.nom, principale: d.principale, rampes: d.rampes, accent: d.rampes.decor ?? d.rampes[d.principale] ?? ROUGE, habit: (soeurs[d.depuis] ?? soeurs[0]).habit, verrouillee: true })
+}
+
+/** Les apparences d'un modèle de vaisseau, les verrouillées au bout (un modèle sans les siennes n'a que son origine). */
 export function peauxDe(modele: string): Peau[] {
   return PEAUX[modele] ?? [origine('coque', ROUGE)]
 }

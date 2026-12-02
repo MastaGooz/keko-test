@@ -281,8 +281,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (`&peau=ID` : l'apparence du vaisseau piloté, d'emblée — ce qui se teste doit pouvoir s'ouvrir d'un lien)
     if (!peauxChoisies.has(modele) && parametres.has('peau') && modele === flotte.actif) peauxChoisies.set(modele, parametres.get('peau') ?? '')
     if (!peauxChoisies.has(modele)) peauxChoisies.set(modele, chargerLivree('peau-' + modele))
-    return peauDe(modele, peauxChoisies.get(modele) ?? '')
+    const pe = peauDe(modele, peauxChoisies.get(modele) ?? '')
+    return peauVerrouillee(pe) ? peauxDe(modele)[0] : pe
   }
+  /**
+   * UNE APPARENCE VERROUILLÉE (Keko, 02/12 — voir `Peau.verrouillee`) : au vortex, comme un vaisseau ou une arme ; `&tous`
+   * les ouvre toutes, `&peau=ID` ouvre celle-là.
+   */
+  const peauVerrouillee = (pe: Peau): boolean => VORTEX_ && pe.verrouillee === true && !parametres.has('tous') && parametres.get('peau') !== pe.id
   const peauCourante = (): Peau => peauDuModele(flotte.actif)
   function choisirLaPeau(id: string): void {
     peauxChoisies.set(flotte.actif, id)
@@ -1276,7 +1282,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     choixDuSecond = false
     if (COOP) {
       ajouterUnPilote(CONF, m, 40, 0)
-      const ps = peauxDe(flotte.actif)
+      const ps = peauxDe(flotte.actif).filter((x) => !peauVerrouillee(x))
       const i = ps.findIndex((x) => x.id === peauCourante().id)
       const w = m.equipage!.pilotes[1].vaisseau
       autres = [{ id: 'local', pseudo: '2', ecran: ecranNeuf(w, CONF), peau: ps[(i + 1) % ps.length]?.id ?? '', modele: flotte.actif, arme: armeDuVortex(), aFaire: 0, reserve: 0, choix: null, manche: null, k: 1 }]
@@ -7905,10 +7911,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const u0 = sortie((t - couleursA) / 0.18)
     const LISTE = peauxDe(flotte.actif)
     const cran = monteeA(hangar, 'coque').cran
-    const cw = Math.min(56, Math.floor((W - 24 - (LISTE.length - 1) * 4) / LISTE.length))
-    const ch = Math.min(52, Math.max(34, H - 112))
-    const hp = 22 + ch + 14 + 21
-    const w = LISTE.length * cw + (LISTE.length - 1) * 4 + 12
+    // (… SIX, DONT TROIS À DÉBLOQUER — Keko, 02/12 : en rangées de trois ; sous les cartes, le message qui le dit)
+    const cols = Math.min(3, LISTE.length)
+    const rangs = Math.ceil(LISTE.length / cols)
+    const aDebloquer = LISTE.some(peauVerrouillee)
+    const message = 'Ces apparences sont à débloquer.'
+    const hm = aDebloquer ? 2 * INTERLIGNE + 4 : 0
+    const cw = Math.min(56, Math.floor((W - 24 - (cols - 1) * 4) / cols))
+    const ch = Math.min(rangs > 1 ? 44 : 52, Math.max(28, Math.floor((H - 112 - hm - (rangs - 1) * 14) / rangs)))
+    const hp = 22 + rangs * (ch + 14) + (aDebloquer ? hm + 4 : 0) + 21
+    const w = Math.max(cols * cw + (cols - 1) * 4 + 12, aDebloquer ? Math.min(W - 8, largeurDe(message, TEXTE) + 34) : 0)
     const x = Math.round((W - w) / 2)
     const y = Math.max(HAUT_BARRE + 3, Math.round((H - hp) / 2)) + Math.round((1 - u0) * 10)
     p.rect(0, 0, W, H, NUIT, 0.72 * u0)
@@ -7917,20 +7929,38 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     zoneGlissante = null
     plaque(p, x, y, w, hp, 'encre')
     motEnRelief(p, 'Apparence', W / 2, y + 7, true)
+    const x0 = Math.round(W / 2 - (cols * cw + (cols - 1) * 4) / 2)
     LISTE.forEach((pe, i) => {
-      const cx = x + 6 + i * (cw + 4)
-      const cy = y + 22
+      const cx = x0 + (i % cols) * (cw + 4)
+      const cy = y + 22 + Math.floor(i / cols) * (ch + 14)
       const choisie = pe.id === peauCourante().id
+      const ferme = peauVerrouillee(pe)
       const e = etatDuBouton(cx, cy, cw, ch + 12)
       p.rect(cx - 1, cy - 1 + e.dy, cw + 2, ch + 2, choisie ? PEPITE[3] : MATIERES.encre.contour)
       plaque(p, cx, cy + e.dy, cw, ch, 'creux')
-      peindreDansUneCase(p, formesDuChassis(cran, pe.habit(cran)), cx + cw / 2, cy + ch / 2 + e.dy, cw - 6, ch - 6, { rampes: rampesDeLaPeau(pe) })
-      ecrire(p, pe.nom, cx + cw / 2, cy + ch + 3 + e.dy, choisie ? N.hex('#fff3cf') : COQUE[4], { align: 'center', police: choisie ? GRAS : TEXTE })
+      // (VERROUILLÉE : la silhouette noire du châssis, comme un vaisseau verrouillé, un cadenas d'or, « ??? »)
+      const ombre = N.hex('#05060a')
+      const peintre = ferme ? { rect: (rx: number, ry: number, rw: number, rh: number): void => p.rect(rx, ry, rw, rh, ombre), glow: (): void => {} } : p
+      peindreDansUneCase(peintre as unknown as Peintre, formesDuChassis(cran, pe.habit(cran)), cx + cw / 2, cy + ch / 2 + e.dy, cw - 6, ch - 6, { rampes: rampesDeLaPeau(pe) })
+      if (ferme) dessinerUnCadenas(p, cx + cw - 12, cy + 3 + e.dy)
+      ecrire(p, ferme ? '???' : pe.nom, cx + cw / 2, cy + ch + 3 + e.dy, choisie ? N.hex('#fff3cf') : ferme ? COQUE[3] : COQUE[4], { align: 'center', police: choisie ? GRAS : TEXTE })
       // (plus d'étoile dans le coin de la choisie — Keko, 17/11 : « le rectangle de sélection est toujours le vaisseau choisi »)
-      if (!choisie) zone(cx - 2, cy - 2, cw + 4, ch + 16, () => choisirLaPeau(pe.id), 'equipe')
+      if (!choisie && !ferme) zone(cx - 2, cy - 2, cw + 4, ch + 16, () => choisirLaPeau(pe.id), 'equipe')
     })
+    const yBas = y + 22 + rangs * (ch + 14)
+    if (aDebloquer) {
+      // (le petit message, au cadenas qui luit, comme celui d'un vaisseau verrouillé — voir `dessinerLEncartVerrouille`)
+      const xm = x + 6
+      const wm = w - 12
+      plaque(p, xm, yBas, wm, hm, 'creux', { bord: PEPITE[2] })
+      p.glow(xm + 9, yBas + hm / 2 + 1, 9, PEPITE[2], 0.22 + 0.12 * Math.sin(t * 3))
+      dessinerUnCadenas(p, xm + 5, Math.round(yBas + hm / 2 - 5))
+      const lignes = replier(message, wm - 22)
+      const ly = yBas + Math.round((hm - lignes.length * INTERLIGNE) / 2) + 1
+      lignes.forEach((li, k) => ecrire(p, li, xm + 18, ly + k * INTERLIGNE, PEPITE[3]))
+    }
     const bf = largeurDe('Fermer', GRAS) + 22
-    bouton(p, Math.round(W / 2 - bf / 2), y + 22 + ch + 14 + 2, bf, 15, 'Fermer', true, () => (couleursOuvertes = false), 'retour', 'acier')
+    bouton(p, Math.round(W / 2 - bf / 2), yBas + (aDebloquer ? hm + 4 : 0) + 2, bf, 15, 'Fermer', true, () => (couleursOuvertes = false), 'retour', 'acier')
     zone(x, y, w, hp, () => {}, null)
     zone(0, 0, W, H, () => (couleursOuvertes = false), 'retour')
   }
