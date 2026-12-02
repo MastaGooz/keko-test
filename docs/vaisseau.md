@@ -11725,3 +11725,7 @@ Keko a joué une partie jusqu'au boss. Ce qui change :
 ### Le rayonneur paraît en dernier (02/12)
 
 Keko : « le rayonneur est clairement l'ennemi le plus dangereux, mets-le en dernier dans l'ordre d'apparition ». L'ordre par niveau : cracheur 10, éventreur 20, cuirassier 30, cracheur lourd 40, bombardier 50 (était 60), rayonneur 60 (était 50).
+
+### La vague d'astéroïdes ne blesse plus un grand (02/12)
+
+Keko : « le mini-boss s'est encore fait éclater d'un coup, je crois qu'il a pris une vague d'astéroïdes ». C'était bien elle : une roche de vague qui croise un grand lui ôtait `averse.choc` × (rayon/10)² × sa vitesse relative — 10 800 pour une roche de 30, quand le colosse en a 19 440. Désormais un grand (mini-boss, boss) brise la roche sans rien perdre. La cause de l'explosion d'un coup rapportée plus tôt était sans doute la même.

@@ -4640,8 +4640,8 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       }
       e.corps = { ...e.corps, x: q.x, y: q.y, vx: a.dx * A.vitesse, vy: a.dy * A.vitesse, cap: Math.atan2(a.dy, a.dx) }
       const elle = e
-      // (CE QU'ELLE CROISE : une roche qui dérive — la plus grosse brise l'autre ; un insecte — il meurt ; un grand — il
-      // encaisse, elle se brise)
+      // (CE QU'ELLE CROISE : une roche qui dérive — la plus grosse brise l'autre ; un insecte — il meurt ; un grand — elle
+      // se brise sur lui)
       const briser = (): void => {
         r.brisee = true
         if (m.verrou === elle.id) m.verrou = null
@@ -4666,7 +4666,9 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
           else encaisse()
           if (ro.rayon >= r.rayon - A.egales) briser()
         } else if (o.grand === true) {
-          encaisse()
+          // (… SANS DÉGÂTS — Keko, 02/12 : « le mini-boss s'est encore fait éclater d'un coup, je crois qu'il a pris une vague
+          // d'astéroïdes ; il faudrait empêcher ça » : MESURÉ, une roche de 30 lui ôtait 10 800, deux suffisaient au colosse ;
+          // un grand — mini-boss, boss — brise la roche et n'y perd rien)
           briser()
         } else {
           o.pv = Math.min(o.pv, 0)
