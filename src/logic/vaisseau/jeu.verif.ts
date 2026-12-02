@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid } from './jeu.ts'
+import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -7387,6 +7387,40 @@ for (const vortex of [true, false]) {
   }
   const restent = ids.filter((id) => w.ennemis.some((e) => e.id === id)).length
   verifier(`le Léviathan au bord de l'arène : ${restent}/${ids.length} segments restent en 40 s, sa tête au plus à ${Math.round(plusLoin)} dans la tempête`, restent === ids.length && plusLoin < 40)
+}
+
+// LES SUPER CRISTAUX (Keko, 02/12 — voir `invasion.superCristal`) : le Léviathan en lâche cinq à la mort de son dernier
+// segment, et pas avant ; un mini-boss deux ; une géante un, qu'elle porte serti ; un insecte, une roche courante, aucun
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 84)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  w.intouchableJusque = Infinity
+  const ids = faireNaitreLeSerpent(cfg, w, [])
+  for (let i = 0; i < 60 * 8; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const supers = () => w.pepites.filter((p) => p.super === true).length
+  let avant = 0
+  for (let k = ids.length - 1; k >= 0; k--) {
+    if (k === 0) avant = supers()
+    const e = w.ennemis.find((o) => o.id === ids[k])
+    if (e !== undefined) e.pv = 0
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  }
+  const apres = supers()
+  const S = cfg.invasion.superCristal
+  const valeur = w.pepites.find((p) => p.super === true)?.valeur
+  const faux = (o: Partial<Ennemi>) => o as Ennemi
+  const roche = (rayon: number) => faux({ asteroide: { rayon, pvMax: 1, graine: 1, angle0: 0, vitesseAngulaire: 0 } as never })
+  const mini = superCristauxDe(cfg, faux({ grand: true }))
+  const geante = superCristauxDe(cfg, roche(cfg.derive.tailles.geante))
+  const courante = superCristauxDe(cfg, roche(cfg.derive.tailles.geante - 1))
+  const insecte = superCristauxDe(cfg, faux({}))
+  const sertis = gemmesSerties(cfg, cfg.derive.tailles.geante, 30)
+  verifier(`les super cristaux : le Léviathan ${avant} avant son dernier segment, ${apres} à sa mort (valeur ${valeur}) ; un mini-boss ${mini}, une géante ${geante} (sertis ${sertis.join(',')}), une roche courante ${courante}, un insecte ${insecte}`,
+    avant === 0 && apres === S.boss && valeur === S.valeur && mini === S.miniBoss && geante === S.geante && courante === 0 && insecte === 0 && sertis[0] === S.valeur && sertis.filter((v) => v === S.valeur).length === S.geante)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

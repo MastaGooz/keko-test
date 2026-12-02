@@ -11587,3 +11587,21 @@ particules qui montent, juste l'aspect du cristal ».
 - Rendu une fois par pose (32 par tour, six formes par taille, `POSES_DES_CRISTAUX`), puis posé pixel par pixel.
 - Puis DEUX FOIS PLUS VITE (Keko, 02/12 : « essaie 2 fois plus vite ») : un tour en 3 à 6 s au lieu de 6 à 12. Sans coût :
   les poses sont en cache, la vitesse ne choisit que laquelle on pose.
+
+### Les super cristaux violets, et les cristaux sertis facettés (02/12)
+
+Keko : « ajouter un autre type de cristaux violets, des super cristaux, lâchés par le boss, les mini-boss et les astéroïdes
+énormes (on voit des pépites vertes et violettes sur eux) ; et donner aux astéroïdes le style de texture des nouveaux
+cristaux sur leurs pépites incrustées, sans changer la manière dont elles sont incrustées ».
+
+- `invasion.superCristal` : 25 d'expérience chacun (« beaucoup d'XP », choisi parmi trois — une monnaie à part écartée) ;
+  le Léviathan en lâche 5 à la mort de son DERNIER segment (les autres ne lâchent toujours rien), un mini-boss 2, une
+  géante (`derive.tailles.geante`, 36 de rayon et plus ; pas une roche d'or) 1 — « 5 / 2 / 1 », choisi parmi deux —, EN
+  PLUS de leurs cristaux verts (`superCristauxDe`, `Pepite.super`).
+- Libre : le cristal facetté des verts, en violet (`TEINTES_SUPER`), plus gros (rayon 6), toujours cassé et fêlé, un halo
+  plus fort. `&vitrine` en pose un.
+- Une géante le porte SERTI, le plus gros de ses éclats, violet (`gemmesSerties` : ses super cristaux, puis ses gemmes).
+- LES ÉCLATS SERTIS SONT FACETTÉS (`tonDeLEclat`) : la place et la forme des éclats ne changent pas ; chaque éclat est une
+  pointe vue de dessus, cinq ou six pans autour et une table au cœur des gros, chaque pan sa pente vers la lampe, aux huit
+  tons de la rampe des cristaux libres ; une arête prend un ton de plus, BLANCHE sur le pan face à la lampe (le pan entier
+  en blanc faisait une tache, essayé et retiré) ; la lumière de la roche à sa place l'assombrit toujours.

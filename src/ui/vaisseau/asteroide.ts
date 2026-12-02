@@ -44,6 +44,8 @@ export const TEINTES_MINERAI: Record<Minerai, number[]> = {
   or: N.fit(['#3a2a06', '#b8860b', '#ffd23a', '#fff6c0', '#ffffff'], 5),
   cristal: N.fit(['#063a30', '#10a080', '#3ff0c8', '#b8fff0', '#ffffff'], 5),
 }
+/** LES SUPER CRISTAUX, VIOLETS (Keko, 02/12 — voir `invasion.superCristal`) : libres, et sertis dans une géante. */
+export const TEINTES_SUPER = N.fit(['#2a0a50', '#7a28c8', '#b866ff', '#ecd0ff', '#ffffff'], 5)
 /** La lumière du monde : d'en haut à gauche, un peu de face (le z). Les astéroïdes ET le vaisseau la prennent. */
 export const LUMIERE = { x: -0.55, y: -0.72, z: 0.42 }
 
@@ -426,9 +428,11 @@ function poseDuCristal(T: number[], R: number, forme: number, casse: boolean, po
   POSES_DES_CRISTAUX.set(cle, o)
   return o
 }
-export function dessinerPepiteDuVortex(p: PeintreRoche, pe: Pepite, t: number, T: number[]): void {
+export function dessinerPepiteDuVortex(p: PeintreRoche, pe: Pepite, t: number, T0: number[]): void {
   const v = pe.valeur ?? 1
-  const R = rayonDePepite(v)
+  // (UN SUPER CRISTAL : violet, plus gros, toujours cassé et fêlé — voir `TEINTES_SUPER`)
+  const T = pe.super === true ? TEINTES_SUPER : T0
+  const R = pe.super === true ? 6 : rayonDePepite(v)
   const flotte = Math.round(Math.sin(t * 2.6 + tire(pe.graine, 70) * 6.28))
   const x = Math.round(pe.x)
   const y = Math.round(pe.y) + flotte
@@ -436,9 +440,9 @@ export function dessinerPepiteDuVortex(p: PeintreRoche, pe: Pepite, t: number, T
   // (il tourne sur lui-même, chacun à son allure et dans son sens — deux fois plus vite, Keko 02/12 : un tour en 3 à 6 s)
   const tour = tire(pe.graine, 60) + (t * (0.16 + 0.16 * tire(pe.graine, 61)) * (tire(pe.graine, 62) < 0.5 ? -1 : 1))
   const pose = ((Math.floor(tour * POSES_DU_CRISTAL) % POSES_DU_CRISTAL) + POSES_DU_CRISTAL) % POSES_DU_CRISTAL
-  const casse = v >= 3
+  const casse = v >= 3 || pe.super === true
   const o = poseDuCristal(T, R, Math.floor(tire(pe.graine, 67) * FORMES_DU_CRISTAL), casse, pose)
-  p.glow(x, y, 4 + R * 2, T[2], 0.2 + 0.15 * bat)
+  p.glow(x, y, 4 + R * 2, T[2], (pe.super === true ? 0.35 : 0.2) + 0.15 * bat)
   for (let i = 0; i < o.c.length; i++) p.dot(x + o.px[i * 2], y + o.px[i * 2 + 1], o.c[i])
   // (LA FÊLURE : une lueur qui y monte, deux fois par cycle, à contretemps d'un cristal à l'autre)
   if (o.felure.length > 0) {
@@ -609,7 +613,7 @@ export function dessinerAimant(p: PeintreRoche, x0: number, y0: number, t: numbe
  * Sans gemmes : une roche nue (la tempête).
  */
 /** Un éclat de pépite dans la roche, en coordonnées propres : son centre, son rayon, sa graine, s'il est au bord. */
-type Eclat = { x: number; y: number; r: number; g: number; bord: boolean }
+type Eclat = { x: number; y: number; r: number; g: number; bord: boolean; /** un super cristal, violet */ sup: boolean }
 /**
  * CE QUI NE DÉPEND PAS DE L'ANGLE, CALCULÉ UNE FOIS PAR ROCHE (les FPS, 21/11 : redessinée pixel par pixel à chaque image
  * pour tourner en continu, une géante coûtait la moitié de l'image — 59 images par seconde, mesuré) : sur une grille de
@@ -695,10 +699,11 @@ function champsDe(a: Asteroide, gemmes: number[]): Champs {
   const eclats: Eclat[] = []
   let place = 0.3 * Math.PI * R * R
   const echelle = Math.max(1, Math.min(1.75, 0.65 + R / 30))
-  const tailles = [...gemmes].sort((u, v) => v - u).map((val) => (val >= 10 ? 3.2 : val >= 3 ? 2.3 : 1.5) * echelle)
+  // (UN SUPER CRISTAL, le plus gros, violet — voir `TEINTES_SUPER`)
+  const tailles = [...gemmes].sort((u, v) => v - u).map((val) => ({ r: (val >= 25 ? 4 : val >= 10 ? 3.2 : val >= 3 ? 2.3 : 1.5) * echelle, sup: val >= 25 }))
   const poussiere = R < 12 ? 0 : Math.round((R * R) / 75)
-  for (let k = 0; k < poussiere; k++) tailles.push(1.1 + 0.6 * tire(a.graine, 94, k))
-  for (const [i, r] of tailles.entries()) {
+  for (let k = 0; k < poussiere; k++) tailles.push({ r: 1.1 + 0.6 * tire(a.graine, 94, k), sup: false })
+  for (const [i, { r, sup }] of tailles.entries()) {
     if (Math.PI * r * r > place) continue
     const auBord = tire(a.graine, 92, i) < 0.34
     for (let essai = 0; essai < 24; essai++) {
@@ -709,7 +714,7 @@ function champsDe(a: Asteroide, gemmes: number[]): Champs {
       const x = Math.cos(th) * d
       const y = Math.sin(th) * d
       if (eclats.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + r + (r < 2 ? 1 : 1.5))) continue
-      eclats.push({ x, y, r, g: hacheDe(a.graine, i), bord: auBord })
+      eclats.push({ x, y, r, g: hacheDe(a.graine, i), bord: auBord, sup })
       place -= Math.PI * r * r
       break
     }
@@ -834,10 +839,14 @@ export function dessinerRocheDuVortex(p: PeintreRoche, a: Asteroide, t: number, 
       }
       if (sorte === 3) {
         // l'éclat de pépite : ses quatre tons selon la lumière de la roche à sa place, plus son propre volume
+        // (… FACETTÉ COMME LES CRISTAUX LIBRES — Keko, 02/12 : « donner aux astéroïdes le style de texture des nouveaux
+        // cristaux sur leurs pépites incrustées, sans changer la manière dont elles sont incrustées » : l'éclat est une
+        // pointe vue de dessus, en pans — cinq ou six autour, une table au cœur des gros —, chaque pan sa pente vers la
+        // lampe, aux huit tons de la rampe des cristaux libres (`rampeDuCristal`) ; une arête entre deux pans prend un ton
+        // de plus, blanche sur le pan face à la lampe ; la lumière de la roche à sa place l'assombrit)
         const ec = eclats[ch.eclat[k] - 1]
-        const ke = (ch.ex[k] * lxp + ch.ey[k] * lyp) / ll
-        if (ke > 0.55 && e > 0.25 && ec.r >= 2) p.dot(px, py, 0xffffffff)
-        else p.dot(px, py, T[Math.max(0, Math.min(3, Math.floor(e * 2.6 + ke * 1.1 + 0.6)))])
+        const C8 = rampeDuCristal(ec.sup ? TEINTES_SUPER : T)
+        p.dot(px, py, tonDeLEclat(ec, ch.ex[k], ch.ey[k], lxp / ll, lyp / ll, e, C8))
         continue
       }
       // son creux : le pixel juste après un éclat en s'éloignant de la lampe est dans l'ombre, le pixel juste avant est
@@ -862,9 +871,42 @@ export function dessinerRocheDuVortex(p: PeintreRoche, a: Asteroide, t: number, 
       const gy = Math.floor(cy + 0.5 + ox * sinA + oy * cosA)
       const L = Math.round((ec.r >= 3.5 ? 3 : 2) * k)
       p.dot(gx, gy, 0xffffffff)
-      for (let d = 1; d <= L; d++) for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.dot(gx + ax * d, gy + ay * d, d === L ? T[3] : 0xffffffff, 1 - d / (L + 1))
+      for (let d = 1; d <= L; d++) for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.dot(gx + ax * d, gy + ay * d, d === L ? (ec.sup ? TEINTES_SUPER : T)[3] : 0xffffffff, 1 - d / (L + 1))
       p.glow(gx, gy, 3 + ec.r, 0xffffffff, 0.35 * k)
     }
+}
+/**
+ * LE TON D'UN PIXEL D'UN ÉCLAT SERTI (voir `dessinerRocheDuVortex`) : (`ex`, `ey`) sa place dans l'éclat rapportée à son
+ * rayon, (`lx`, `ly`) la lampe dans le repère de la roche, `e` la lumière de la roche à sa place, `C` la rampe en huit.
+ */
+function tonDeLEclat(ec: Eclat, ex: number, ey: number, lx: number, ly: number, e: number, C: number[]): number {
+  const n = ec.r >= 2 ? 5 + Math.floor(tire(ec.g, 3) * 2) : 4
+  const a0 = tire(ec.g, 4) * Math.PI * 2
+  const d = Math.hypot(ex, ey)
+  let nx: number
+  let ny: number
+  let nz: number
+  let arete = false
+  if (ec.r >= 2.6 && d < 0.34) {
+    // (la table : presque à plat, un rien penchée)
+    ;(nx = 0.15 * Math.cos(a0)), (ny = 0.15 * Math.sin(a0)), (nz = 0.99)
+    arete = d > 0.34 - 1 / ec.r
+  } else {
+    const u = (((Math.atan2(ey, ex) - a0) / (Math.PI * 2)) % 1 + 1) % 1
+    const f = Math.floor(u * n)
+    const am = a0 + ((f + 0.5) / n) * Math.PI * 2 + (tire(ec.g, 5, f) - 0.5) * 0.5
+    const pente = 0.55 + 0.3 * tire(ec.g, 6, f)
+    ;(nx = Math.cos(am) * pente), (ny = Math.sin(am) * pente), (nz = Math.sqrt(1 - pente * pente))
+    // (près de la frontière de deux pans, à moins d'un pixel)
+    const bord = Math.min(u * n - f, f + 1 - u * n) * ((Math.PI * 2) / n) * d * ec.r
+    arete = bord < 0.55 && d > 0.2
+  }
+  const lam = nx * lx * 0.9 + ny * ly * 0.9 + nz * 0.45
+  const s = 0.15 + 0.7 * Math.max(0, lam) + 0.35 * (e - 0.5)
+  // (le reflet blanc : sur l'arête du pan face à la lampe seulement — tout le pan en blanc, c'était une tache)
+  if (arete && lam > 0.7 && e > 0.25 && ec.r >= 2) return 0xffffffff
+  const i = Math.max(1, Math.min(6, Math.round(1 + s * 5.6))) + (arete ? 1 : 0)
+  return C[Math.min(7, i)]
 }
 /** Une graine dérivée (pour la forme de chaque éclat). */
 const hacheDe = (g: number, i: number): number => Math.floor(tire(g, 93, i) * 0x7fffffff)

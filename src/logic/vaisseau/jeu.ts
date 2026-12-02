@@ -604,6 +604,13 @@ export const VAISSEAU = {
      * roche qui dérive, selon sa taille — et ce qu'elle rend, on le voit serti dans sa pierre.
      */
     gemmes: [10, 3, 1],
+    /**
+     * LES SUPER CRISTAUX (Keko, 02/12 : « un autre type de cristaux violets, des super cristaux, lâchés par le boss, les
+     * mini-boss et les astéroïdes énormes — on voit des pépites vertes et violettes sur eux ») : de l'expérience, beaucoup
+     * (`valeur`, « beaucoup d'XP », choisi parmi trois) ; le Léviathan en lâche `boss` à sa mort, un mini-boss `miniBoss`,
+     * une géante `geante` (voir `derive.tailles.geante`), EN PLUS de leurs cristaux verts. Une géante les porte sertis.
+     */
+    superCristal: { valeur: 25, boss: 5, miniBoss: 2, geante: 1 },
     // (LE RENDEMENT MONTE AVEC LA TAILLE — Keko, 21/11 : « pas terrible que le moucheron ait un rendement plus haut que
     // les autres ennemis ; plus l'ennemi est gros, plus son rendement devrait être important, sans écart énorme ; et les
     // astéroïdes plus rentables que les ennemis par PV » — « monter les gros », choisi parmi deux : en pépites pour 100
@@ -2043,7 +2050,7 @@ export type EvenementDeLaPartie =
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
-export type Pepite = { id: number; x: number; y: number; vx: number; vy: number; graine: number; minerai: Minerai; /** Sa valeur (au vortex, en points d'expérience) : 1, 3 ou 10 — une petite, une moyenne, une grosse ; 1 si absente. */ valeur?: number; /** EMPORTÉ PAR L'ANNEAU D'UNE BOULE MAGNÉTIQUE (son id — voir `Arme.sphere.magnetisme`) : il se referme avec lui, et compte au centre. */ emportee?: number; /** L'AIMANT (voir `invasion.aimant`) : pris, il attire toutes les pépites. */ aimant?: boolean; /** UNE PLAQUE (voir `recuperation`) : prise, elle restaure une plaque cassée ; personne n'en manque, elle attend. */ plaque?: boolean; /** UN SOIN (voir `invasion.soin`) : pris, il rend du blindage ; personne n'est blessé, il attend. */ soin?: boolean; /** L'instant où l'aimant du JOUEUR l'a prise : elle ne le lâche plus (voir plus bas, « une pépite aimantée »). */ aimanteeA?: number; /** À plusieurs : le pilote qui l'aimante (voir `avancerLEquipage`). */ par?: number }
+export type Pepite = { id: number; x: number; y: number; vx: number; vy: number; graine: number; minerai: Minerai; /** Sa valeur (au vortex, en points d'expérience) : 1, 3 ou 10 — une petite, une moyenne, une grosse ; 1 si absente. */ valeur?: number; /** EMPORTÉ PAR L'ANNEAU D'UNE BOULE MAGNÉTIQUE (son id — voir `Arme.sphere.magnetisme`) : il se referme avec lui, et compte au centre. */ emportee?: number; /** L'AIMANT (voir `invasion.aimant`) : pris, il attire toutes les pépites. */ aimant?: boolean; /** UNE PLAQUE (voir `recuperation`) : prise, elle restaure une plaque cassée ; personne n'en manque, elle attend. */ plaque?: boolean; /** UN SOIN (voir `invasion.soin`) : pris, il rend du blindage ; personne n'est blessé, il attend. */ soin?: boolean; /** UN SUPER CRISTAL, violet (voir `invasion.superCristal`) : sa `valeur` est la sienne. */ super?: boolean; /** L'instant où l'aimant du JOUEUR l'a prise : elle ne le lâche plus (voir plus bas, « une pépite aimantée »). */ aimanteeA?: number; /** À plusieurs : le pilote qui l'aimante (voir `avancerLEquipage`). */ par?: number }
 /** Un choc contre un astéroïde : où, et avec quelle vitesse normale (pour l'étincelle et la vibration). */
 export type Choc = { x: number; y: number; force: number; asteroide: number; /** Le vaisseau a TRAVERSÉ la roche, trop légère pour lui : la part de sa vitesse qu'il y a laissée (roche ÷ vaisseau). */ perce?: number }
 /** Un trait tiré par l'ennemi. */
@@ -3030,6 +3037,14 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   // (UN SEGMENT DU LÉVIATHAN : il explose, et NE LÂCHE PAS DE CRISTAUX — Keko, 29/11)
   else if (e.segment !== undefined) {
     ev.push({ type: 'segmentDetruit', id: e.id, x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e), tete: e.segment.rang === 0, cap: e.corps.cap })
+    // (… SAUF LE DERNIER : le Léviathan abattu lâche ses super cristaux — voir `invasion.superCristal`)
+    const se = m.serpent
+    if (!sansButin && se !== undefined && se.ids.every((id) => id === e.id || !m.ennemis.some((o) => o.id === id && o.pv > 0)))
+      for (let i = 0; i < c.invasion.superCristal.boss; i++) {
+        const an = (i / c.invasion.superCristal.boss) * Math.PI * 2 + tire(e.id, 39, i)
+        const vit = 30 + 40 * tire(e.id, 40, i)
+        m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit, vy: Math.sin(an) * vit, graine: hache(e.id, 50 + i), minerai: 'fer', super: true, valeur: c.invasion.superCristal.valeur })
+      }
     return
   } else ev.push({ type: 'ennemiDetruit', id: e.id, x: e.corps.x, y: e.corps.y, vx: e.corps.vx, vy: e.corps.vy, brule: (e.bruleA ?? -1) > m.t, gele: (e.bruleA ?? -1) <= m.t && (e.geleA ?? -1) > m.t, ...(e.sorte !== undefined ? { sorte: e.sorte } : {}), rayon: rayonDe(c, e) })
   // il rend sa cargaison, minerai par minerai, plus tant de pépites de fer
@@ -3042,6 +3057,8 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   // (AU VORTEX, LE BUTIN EN GEMMES — voir `invasion.gemmes` ; et l'aimant, rarement — voir `invasion.aimant`)
   const valeurs: number[] = []
   if (c.invasion.active) for (const v of gemmesDuButin(c, total)) (rendues.push('fer'), valeurs.push(v))
+  // (UN MINI-BOSS, UNE GÉANTE : leurs super cristaux, en plus — voir `invasion.superCristal`)
+  if (c.invasion.active) for (let i = 0; i < superCristauxDe(c, e); i++) (rendues.push('fer'), valeurs.push(-3))
   else for (let i = 0; i < total; i++) rendues.push('fer')
   const aimant = c.invasion.active && ro === undefined && tire(e.id, 35) < c.invasion.aimant
   if (aimant) (rendues.push('fer'), valeurs.push(0))
@@ -3062,8 +3079,19 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
       ev.push({ type: 'ramasse', x: e.corps.x, y: e.corps.y, par: 'joueur', minerai: rendues[i] })
       continue
     }
-    m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 ? { plaque: true, valeur: 0 } : val === -2 ? { soin: true, valeur: 0 } : { valeur: val }) })
+    m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 ? { plaque: true, valeur: 0 } : val === -2 ? { soin: true, valeur: 0 } : val === -3 ? { super: true, valeur: c.invasion.superCristal.valeur } : { valeur: val }) })
   }
+}
+/** LES SUPER CRISTAUX D'UN ENNEMI ABATTU (voir `invasion.superCristal`) : un mini-boss, une géante ; le Léviathan, à part. */
+export function superCristauxDe(c: ConfigVaisseau, e: Ennemi): number {
+  const S = c.invasion.superCristal
+  if (e.asteroide !== undefined) return e.asteroide.or !== true && e.asteroide.rayon >= c.derive.tailles.geante ? S.geante : 0
+  return e.grand === true && e.boss !== true ? S.miniBoss : 0
+}
+/** CE QU'UNE ROCHE PORTE SERTI (voir `dessinerRocheDuVortex`) : ses super cristaux d'abord — une géante —, puis ses gemmes. */
+export function gemmesSerties(c: ConfigVaisseau, rayon: number, butin: number): number[] {
+  const S = c.invasion.superCristal
+  return [...Array<number>(rayon >= c.derive.tailles.geante ? S.geante : 0).fill(S.valeur), ...gemmesDuButin(c, butin)]
 }
 
 /** Le tableau d'un pilote (voir `Monde.tableau`). */

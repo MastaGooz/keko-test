@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { vieDUnNid, ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, gemmesDuButin, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { gemmesSerties, vieDUnNid, ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -528,10 +528,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // de son aimant — pour les juger d'un lien ; l'aimant est au nord, la plaque et le soin juste après, la couronne
     // s'ouvre de la petite à la grosse)
     if (parametres.has('vitrine') && CONF.invasion.active)
-      [1, 3, 10, 1, 3, 10, 1, 3, 10, 0, -1, -2].forEach((val, i) => {
-        const a = -Math.PI / 2 + (i / 12) * Math.PI * 2
+      // (… et un super cristal, violet — voir `invasion.superCristal`)
+      [1, 3, 10, 1, 3, 10, 1, 3, 10, 0, -1, -2, -3].forEach((val, i) => {
+        const a = -Math.PI / 2 + (i / 13) * Math.PI * 2
         const d = 62 + (i % 3) * 10
-        monde.pepites.push({ id: 1e6 + i, x: monde.vaisseau.x + Math.cos(a) * d, y: monde.vaisseau.y + Math.sin(a) * d, vx: 0, vy: 0, graine: 77 + i, minerai: 'fer', ...(val === 0 ? { valeur: 0, aimant: true } : val === -1 ? { valeur: 0, plaque: true } : val === -2 ? { valeur: 0, soin: true } : { valeur: val }) })
+        monde.pepites.push({ id: 1e6 + i, x: monde.vaisseau.x + Math.cos(a) * d, y: monde.vaisseau.y + Math.sin(a) * d, vx: 0, vy: 0, graine: 77 + i, minerai: 'fer', ...(val === 0 ? { valeur: 0, aimant: true } : val === -1 ? { valeur: 0, plaque: true } : val === -2 ? { valeur: 0, soin: true } : val === -3 ? { valeur: CONF.invasion.superCristal.valeur, super: true } : { valeur: val }) })
       })
     // (`&bestiaire` : un ennemi de chaque sorte — le petit, puis les autres —, immobiles (voir la config) en ligne au-dessus du vaisseau, de
     // profil vers la droite ; avec `&paix`, rien ne les abat : pour juger leurs dessins d'un lien)
@@ -20135,7 +20136,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // d'image est négative, celles de la tempête vont de 0 à `roches` × `POSES_DES_ROCHES`)
     const poser = (n: number, id: number, r: { x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; butin?: number }): void => {
       if (!dedans(r.x, r.y, r.rayon + 4)) return
-      poserUneRoche(p, n, id, r, Math.round(r.x + ox), Math.round(r.y + oy), r.butin === undefined ? [] : gemmesDuButin(CONF, r.butin))
+      poserUneRoche(p, n, id, r, Math.round(r.x + ox), Math.round(r.y + oy), r.butin === undefined ? [] : gemmesSerties(CONF, r.rayon, r.butin))
     }
     for (let k = 0; k < A.roches; k++) poser(k, 90000 + k, rocheDeLaTempete(CONF, k, m.t))
     for (const r of m.rochesPrises) poser(-1, r.id, r)
@@ -20198,7 +20199,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // REDESSINÉE À CHAQUE IMAGE, QUI TOURNE EN CONTINU — Keko : « la rotation des astéroïdes est saccadée ; il
           // faudrait une rotation beaucoup plus fluide ; il n'y a pas beaucoup d'astéroïdes dans la zone de jeu » : une
           // image par pose, quarante-huit poses par tour, tournait par crans de 7,5°)
-          dessinerRocheDuVortex(p, { id: e.id, x: 0, y: 0, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0, vitesseAngulaire: ro.vitesseAngulaire, minerai: 'fer', richesse: 0.2 }, t, Math.round(sx + tremble * (alea(e.id, Math.floor(t * 30), 3) - 0.5) * 2), Math.round(sy), gemmesDuButin(CONF, butinDeLaRoche(CONF, ro.pvMax)), ro.or === true ? TEINTES_MINERAI.or : XP)
+          dessinerRocheDuVortex(p, { id: e.id, x: 0, y: 0, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0, vitesseAngulaire: ro.vitesseAngulaire, minerai: 'fer', richesse: 0.2 }, t, Math.round(sx + tremble * (alea(e.id, Math.floor(t * 30), 3) - 0.5) * 2), Math.round(sy), gemmesSerties(CONF, ro.rayon, butinDeLaRoche(CONF, ro.pvMax)), ro.or === true ? TEINTES_MINERAI.or : XP)
           // (UNE ROCHE D'OR : ses filons d'or luisent — Keko, 01/12)
           if (ro.or === true) p.glow(sx, sy, ro.rayon * 1.3, TEINTES_MINERAI.or[2], 0.18 + 0.06 * Math.sin(t * 2 + e.id))
           // (SA BARRE EN GRIS CLAIR, PAS EN ROUGE, ET AUCUNE BARRE NE CLIGNOTE — Keko, 21/11 : « ne fais pas clignoter en
