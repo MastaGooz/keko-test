@@ -11701,3 +11701,7 @@ mini-boss pour qu'on les distingue bien ; on en fait l'événement de milieu de 
   la spéciale due (`Talent.tientLieu` : `ajouterLeBonus` lui inscrit une spéciale sans effet, `legendaire-N`, que
   `mutationsPrises` compte).
 - Le soin vert des Xénoïdes l'était déjà (`vieVerte`, `SOIN_VERT`) : vérifié en capture avec le Kraken.
+
+### L'icône du mini-boss : l'ancienne tête du boss (02/12)
+
+Keko : « utiliser l'ancienne icône qu'on utilisait pour le boss, pour le mini-boss, je la trouve trop petite ». `TETE_DU_MINI_BOSS` reprend la tête de mort 7 × 7 d'avant (`TETE_DE_MORT`), sur la barre comme sur le marqueur de bord ; le boss garde sa grande à cornes et aux yeux rouges, 9 × 9.

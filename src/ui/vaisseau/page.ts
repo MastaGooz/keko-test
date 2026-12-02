@@ -17160,10 +17160,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const symboleDe = (sorte: SorteDEvenement): string[] => (sorte === 'zone' ? SYMBOLE_PURGE : sorte === 'defense' ? SYMBOLE_DEFENSE : sorte === 'portails' ? SYMBOLE_PORTAILS : sorte === 'nids' ? SYMBOLE_NIDS : sorte === 'or' ? SYMBOLE_OR : sorte === 'capsules' ? SYMBOLE_CAPSULES : sorte === 'miniBoss' ? TETE_DU_MINI_BOSS : SYMBOLE_COUVEUSE)
   /**
    * LES DEUX TÊTES DE MORT (Keko, 02/12 : « retravailler l'icône du boss et du mini-boss pour qu'on les distingue bien ») :
-   * LE BOSS, la grande — deux cornes, des orbites rouges ; LE MINI-BOSS, une petite tête nue, cinq sur cinq.
+   * LE BOSS, la grande — deux cornes, des orbites rouges ; LE MINI-BOSS, l'ancienne tête nue du boss, sept sur sept.
    */
   const TETE_DU_BOSS = ['#.......#', '#.......#', '##.###.##', '.#######.', '##rr#rr##', '##rr#rr##', '.###o###.', '..#####..', '..#.#.#..']
-  const TETE_DU_MINI_BOSS = ['.###.', '#####', '#o#o#', '.###.', '.#.#.']
+  // (… L'ANCIENNE TÊTE DU BOSS, SEPT SUR SEPT — Keko, 02/12 : la petite de cinq « trop petite »)
+  const TETE_DU_MINI_BOSS = ['.#####.', '#######', '#oo#oo#', '#oo#oo#', '###o###', '.#####.', '.#.#.#.']
   const PANNEAU_DES_AVERSES = parametres.has('panneau')
   const PANNEAU = ['....r....', '...rrr...', '...rwr...', '..rrwrr..', '..rrwrr..', '.rrrrrrr.', '.rrrwrrr.', 'rrrrrrrrr']
   /**
