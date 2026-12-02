@@ -11741,3 +11741,7 @@ Keko : « si on empêchait les vagues d'astéroïdes de se produire pendant les 
 ### Les objets à ramasser par-dessus le sol (02/12)
 
 Keko : « les flaques d'acide de dissolution couvrent les pickups (surblindage etc), corrige ça et vérifie que d'autres effets au sol ne le fassent pas aussi ». Les cristaux, plaques, soins et l'aimant se peignaient avec les gerbes (`dessinerLesGerbes`), juste après les roches, donc SOUS toutes les couches du sol : givre, sol électrique, novas, flaques de napalm, météores au sol, flaques d'acide, amorces des larves, télégraphes (colosse, vagues, spectre), l'événement au sol, les âmes, les ondes rouges, les mines, les dés et les coupes, les tourelles, les balises, et le sol du second vaisseau. Ils ont maintenant leur propre passe, `dessinerLesObjetsARamasser`, juste sous les ennemis : plus aucun effet au sol ne les couvre. Braises, morceaux et étincelles restent avec les gerbes.
+
+### La défense plus facile, les œufs plus près (02/12)
+
+Keko : « l'événement de défense du satellite est plus difficile que les autres… et les œufs spawnent trop loin de la couveuse parfois. Niveau progression on est pas mal. » Le dispositif a 180 de vie au lieu de 120. Au dernier rang, ses assaillants arrivent toutes les 1,2 s au lieu de 0,9 s, et 30 % sont des cornus au lieu de 45 % ; le premier rang ne change pas (1,5 s, 15 %). Les œufs de la couveuse étaient semés à 170–560 d'elle, tirés vers le loin (racine carrée) ; ils sont maintenant à 120–340. *Chiffres de moi.*

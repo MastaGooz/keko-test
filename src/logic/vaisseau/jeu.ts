@@ -779,7 +779,9 @@ export const VAISSEAU = {
       // `cornusFin` ; les portails, `dureeFin` de charge ; la couveuse, `oeufsParRang` ; les nids, `vieParRang` ; l'or,
       // `objectifParRang` et `rochesParRang` ; les capsules, `objectifParRang`, `nombreParRang`, `distanceParRang`.
       // *Chiffres de moi.*)
-      defense: { pv: 120, rayon: 26, solide: 22, distance: 150, cadence: 1.5, cadenceFin: 0.9, naissance: 250, cornus: 0.15, cornusFin: 0.45, duree: TEMPS_DES_EVENEMENTS, chasse: 120, lache: 240 },
+      // (… PLUS FACILE QUE LES AUTRES — Keko, 02/12 : « l'événement de défense du satellite est plus difficile que les
+      // autres » : sa vie 120 → 180, ses assaillants au dernier rang toutes les 0,9 → 1,2 s, 45 → 30 % de cornus)
+      defense: { pv: 180, rayon: 26, solide: 22, distance: 150, cadence: 1.5, cadenceFin: 1.2, naissance: 250, cornus: 0.15, cornusFin: 0.3, duree: TEMPS_DES_EVENEMENTS, chasse: 120, lache: 240 },
       // (… UNE ZONE DEUX FOIS PLUS GRANDE, DIX SECONDES À TOUS LES RANGS — Keko, 02/12 : « leur zone d'activation est trop
       // petite, ça pousse le joueur à rester dans cette petite zone ; garder le même temps pour activer un portail, peu importe
       // le niveau, c'est plus lisible ; 10 secondes ; au moins doubler la zone » : 42 → 90 de rayon, 6 à 10 s → 10 s)
@@ -792,7 +794,9 @@ export const VAISSEAU = {
       nids: { nombre: 4, parJoueur: 1, vieParRang: 1, distanceMin: 180, distanceMax: 460, temps: TEMPS_DES_EVENEMENTS },
       or: { roches: 6, rochesParJoueur: 2, rochesParRang: 1, parRoche: 5, objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 16, rayonMax: 21, distanceMin: 120, distanceMax: 420, prise: 9, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
       capsules: { nombre: 12, parJoueur: 3, nombreParRang: 3, objectif: 8, objectifParJoueur: 2, objectifParRang: 2, distanceMin: 140, distanceMax: 560, distanceParRang: 60, prise: 9, temps: TEMPS_DES_EVENEMENTS },
-      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 170, semeMax: 560, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
+      // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
+      // à 120–340)
+      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
