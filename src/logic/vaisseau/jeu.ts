@@ -585,7 +585,7 @@ export const VAISSEAU = {
      * (`vie`), dans tous les cas (« quand il arrive à sa portée maximale, il doit exploser ») — en `eclat.n` éclats en couronne (la couronne tournée d'une moitié de pas d'un tir à l'autre). Touchée de plein fouet,
      * elle fait `degats` ; chaque éclat, `eclat.degats`. *Chiffres de moi.*
      */
-    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, niveau: 60, plein: 60, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
+    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, niveau: 50, plein: 50, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
     /**
      * LE RAYONNEUR, UN TIREUR À RAYON (Keko, 29/11 : « un nouveau type d'ennemi, pas un mini-boss : un ennemi qui tire un
      * rayon ; un télégraphe, une bande rouge ; une fois chargé, il tire un rayon instantané dans la bande ») : il approche
@@ -605,7 +605,9 @@ export const VAISSEAU = {
     // (… PLUS GRAND, PLUS DUR — Keko, 29/11 : « augmenter sa taille pour qu'il corresponde à peu près à l'envergure du
     // mortier ; forcément, un peu ses PV aussi » : MESURÉ, son envergure 26 contre 39 au mortier — taille 2 → 3 (39) ;
     // vie 5 → 8, 300 → 480 au vortex)
-    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 50, plein: 50, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.1, verrou: 0.3, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    // (… LE DERNIER À PARAÎTRE — Keko, 02/12 : « clairement l'ennemi le plus dangereux, mets-le en dernier dans l'ordre
+    // d'apparition » : niveau 50 → 60, le bombardier 60 → 50)
+    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 60, plein: 60, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.1, verrou: 0.3, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 40, plein: 40, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis

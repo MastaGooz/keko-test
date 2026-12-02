@@ -11721,3 +11721,7 @@ Keko a joué une partie jusqu'au boss. Ce qui change :
 - **Le dispositif** : le percuter ne coûte plus rien, on rebondit ; une roche (vague ou dérive) qui l'atteint s'y brise sans butin.
 - **L'expérience** : au-delà du niveau 40, chaque niveau demande en plus 0,06 × (niveau − 40)² (`invasion.xpCourbe`) — mesuré, l'expérience du niveau 130 mène au 110 ; identique jusqu'au 40.
 - **Les cristaux roses des anneaux** : non reproduits — la règle ne fait rien tomber d'un anneau (vérifié en simulation : quinze anneaux abattus, zéro cristal), seule la tête lâche ses super cristaux. Question posée à Keko.
+
+### Le rayonneur paraît en dernier (02/12)
+
+Keko : « le rayonneur est clairement l'ennemi le plus dangereux, mets-le en dernier dans l'ordre d'apparition ». L'ordre par niveau : cracheur 10, éventreur 20, cuirassier 30, cracheur lourd 40, bombardier 50 (était 60), rayonneur 60 (était 50).
