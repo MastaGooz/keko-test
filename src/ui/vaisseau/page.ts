@@ -1334,7 +1334,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   // (LES TROIS ARMES DU KRAKEN OUVERTES LE TEMPS DE LEURS CARTES SPÉCIALES — Keko, 27/11 : « débloque-moi les 3 armes du Kraken
   // temporairement » ; à retirer de `ARMES_OUVERTES_A_L_ESSAI` une fois ses cartes faites)
-  const ARMES_OUVERTES_A_L_ESSAI = ['arme-nuee', 'arme-rejetons']
+  // (… ET CELLES DU CHASSEUR — Keko, 02/12 : « tu peux unlock les armes de base du chasseur pour test ? »)
+  const ARMES_OUVERTES_A_L_ESSAI = ['arme-nuee', 'arme-rejetons', 'arme-mitrailleuse', 'arme-minimissiles']
   /** Les armes ouvertes par le panneau de debug, le temps de la session (voir `dessinerLeDebug`). */
   const ouvertesEnDebug = new Set<string>()
   const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)

@@ -11745,3 +11745,7 @@ Keko : « les flaques d'acide de dissolution couvrent les pickups (surblindage e
 ### La défense plus facile, les œufs plus près (02/12)
 
 Keko : « l'événement de défense du satellite est plus difficile que les autres… et les œufs spawnent trop loin de la couveuse parfois. Niveau progression on est pas mal. » Le dispositif a 180 de vie au lieu de 120. Au dernier rang, ses assaillants arrivent toutes les 1,2 s au lieu de 0,9 s, et 30 % sont des cornus au lieu de 45 % ; le premier rang ne change pas (1,5 s, 15 %). Les œufs de la couveuse étaient semés à 170–560 d'elle, tirés vers le loin (racine carrée) ; ils sont maintenant à 120–340. *Chiffres de moi.*
+
+### Les armes du Chasseur ouvertes à l'essai (02/12)
+
+Keko : « tu peux unlock les armes de base du chasseur pour test ? » La mitrailleuse et les missiles rejoignent le canon laser : ajoutés à `ARMES_OUVERTES_A_L_ESSAI`, comme la nuée et les rejetons du Kraken. À retirer une fois testées.
