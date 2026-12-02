@@ -11625,3 +11625,7 @@ violettes, plus solides, difficiles à détruire, et toujours plus rapides que l
 - LA PIERRE : une obsidienne violacée (`PIERRE_VIOLETTE`), passée au peintre des roches (`dessinerRocheDuVortex`,
   `pierre`) ; une roche prise par la tempête la garde (`RochePrise.violette`).
 - `&violette` : rien que des roches violettes, dès le départ (avec `&roche`, tout de suite). *Les chiffres sont de moi.*
+- PUIS LUMINEUX (Keko, 02/12 : « les pépites des astéroïdes violets un peu glowy et lumineuses ; je les trouve un peu
+  sombres, on perd le côté trésor qu'il faut poursuivre ») : un super cristal serti est plus clair d'au moins trois tons,
+  l'ombre de la roche ne l'éteint presque plus, son reflet blanc vient plus tôt (`tonDeLEclat`) ; et chacun porte un
+  HALO violet qui respire à son rythme (dans `dessinerRocheDuVortex`, en vol seulement).

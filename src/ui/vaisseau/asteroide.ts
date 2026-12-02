@@ -861,6 +861,17 @@ export function dessinerRocheDuVortex(p: PeintreRoche, a: Asteroide, t: number, 
       if (ch.bord[k] === 1) e += ch.nx[k] * lxp + ch.ny[k] * lyp > 0.15 ? 0.3 : -0.25
       p.dot(px, py, C[e > 0.95 ? 5 : e > 0.7 ? 4 : e > 0.4 ? 3 : e > 0.1 ? 2 : 1])
     }
+  // LES SUPER CRISTAUX LUISENT (Keko, 02/12 — voir `tonDeLEclat`) : un halo violet sur chacun, qui respire à son rythme
+  // (rien dans une image gardée, comme le scintillement)
+  if (t > 0)
+    for (const ec of eclats) {
+      if (!ec.sup) continue
+      const gx = Math.floor(cx + 0.5 + ec.x * cosA - ec.y * sinA)
+      const gy = Math.floor(cy + 0.5 + ec.x * sinA + ec.y * cosA)
+      const bat = 0.5 + 0.5 * Math.sin(t * 3 + tire(ec.g, 7) * 6.28)
+      p.glow(gx, gy, 3 + ec.r * 2.4, TEINTES_SUPER[2], 0.3 + 0.2 * bat)
+      p.glow(gx, gy, 1 + ec.r, TEINTES_SUPER[3], 0.15 + 0.15 * bat)
+    }
   // LES GRANDS ÉCLATS SCINTILLENT : de temps en temps, une petite étoile s'ouvre sur l'un d'eux, à contretemps des
   // autres (rien dans une image gardée : `t` y est nul et la roche ne scintille pas — celles de la tempête sont nues)
   if (t > 0)
@@ -906,10 +917,14 @@ function tonDeLEclat(ec: Eclat, ex: number, ey: number, lx: number, ly: number, 
     arete = bord < 0.55 && d > 0.2
   }
   const lam = nx * lx * 0.9 + ny * ly * 0.9 + nz * 0.45
-  const s = 0.15 + 0.7 * Math.max(0, lam) + 0.35 * (e - 0.5)
+  // (UN SUPER CRISTAL LUIT DE LUI-MÊME — Keko, 02/12 : « un peu glowy et lumineuses ; je les trouve un peu sombres, on perd
+  // le côté trésor qu'il faut poursuivre » : plus clair d'au moins trois tons, l'ombre de la roche ne l'éteint presque plus,
+  // son reflet blanc vient plus tôt)
+  const vif = ec.sup
+  const s = vif ? 0.45 + 0.6 * Math.max(0, lam) + 0.1 * (e - 0.5) : 0.15 + 0.7 * Math.max(0, lam) + 0.35 * (e - 0.5)
   // (le reflet blanc : sur l'arête du pan face à la lampe seulement — tout le pan en blanc, c'était une tache)
-  if (arete && lam > 0.7 && e > 0.25 && ec.r >= 2) return 0xffffffff
-  const i = Math.max(1, Math.min(6, Math.round(1 + s * 5.6))) + (arete ? 1 : 0)
+  if (arete && lam > (vif ? 0.5 : 0.7) && (vif || e > 0.25) && ec.r >= 2) return 0xffffffff
+  const i = Math.max(vif ? 3 : 1, Math.min(6, Math.round(1 + s * 5.6))) + (arete ? 1 : 0)
   return C[Math.min(7, i)]
 }
 /** Une graine dérivée (pour la forme de chaque éclat). */
