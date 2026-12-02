@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties } from './jeu.ts'
+import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -7429,7 +7429,7 @@ for (const vortex of [true, false]) {
   const lachesV = w3.pepites.filter((p) => p.super === true).length
   const vertsV = w3.pepites.filter((p) => p.super !== true && (p.valeur ?? 0) > 0).length
   verifier(`les super cristaux : le Léviathan ${avant} avant son dernier segment, ${apres} à sa mort (valeur ${valeur}) ; un mini-boss ${mini} ; une roche violette ${petiteV} à ${grosseV} (sertis ${sertisV.join(',')}), abattue ${lachesV} violets et ${vertsV} verts ; une géante ${geante} (sertis ${sertisG.join(',')}), un insecte ${insecte}`,
-    avant === 0 && apres === S.boss && valeur === S.valeur && mini === S.miniBoss && petiteV === Vp.cristauxMin && grosseV === V.cristauxMax && sertisV.length === V.cristauxMax && sertisV.every((v) => v === S.valeur) && lachesV === V.cristauxMax && vertsV === 0 && geante === 0 && !sertisG.includes(S.valeur) && insecte === 0)
+    avant === 0 && apres === S.boss && valeur === S.valeur && mini === S.miniBoss && petiteV === cristauxDeLaViolette(cfg, Vp.rayonMin) && grosseV === cristauxDeLaViolette(cfg, V.rayonMax) && sertisV.length === grosseV && sertisV.every((v) => v === S.valeur) && lachesV === grosseV && vertsV === 0 && geante === 0 && !sertisG.includes(S.valeur) && insecte === 0)
 }
 
 // LES ROCHES VIOLETTES EN VOL (Keko, 02/12 — voir `derive.violette`) : la petite plus rapide que toute roche courante et
@@ -7437,7 +7437,7 @@ for (const vortex of [true, false]) {
 {
   const base = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } } } as ConfigVaisseau
   const D = base.derive
-  const cfg = { ...base, derive: { ...D, active: true, premier: 0, tousMin: 0.05, tousMax: 0.05, max: 400, violette: { ...D.violette, apres: 0, part: 1 } } } as ConfigVaisseau
+  const cfg = { ...base, derive: { ...D, active: true, premier: 0, tousMin: 0.05, tousMax: 0.05, max: 400, violette: { ...D.violette, part: 1, petite: { ...D.violette.petite, apres: 0 }, grosse: { ...D.violette.grosse, apres: 0 } } } } as ConfigVaisseau
   const w = nouveauMonde(cfg, 86)
   w.invasion.prochainA = 1e9
   w.prochainColosseA = 1e9
@@ -7456,6 +7456,36 @@ for (const vortex of [true, false]) {
   const vMin = [...nees.values()].sort((u, v) => u - v)[Math.floor(nees.size / 2)]
   verifier(`les roches violettes en vol : ${petites.length} petites, ${grosses.length} grosses ; à leur naissance, ${Math.round(vMin)} en médiane (une courante ${D.vitesseMax} au plus) ; ×${solidite(petites[0]).toFixed(1)} et ×${solidite(grosses[0]).toFixed(1)} la vie d'une verte de leur taille`,
     petites.length > grosses.length && grosses.length > 0 && vMin > D.vitesseMax && Math.abs(solidite(petites[0]) - P.solidite) < 0.01 && Math.abs(solidite(grosses[0]) - D.violette.grosse.solidite) < 0.01)
+}
+
+// LES ROCHES VIOLETTES, UN OBJET DE FIN DE PARTIE (Keko, 02/12 — voir `derive.violette`) : au moins deux fois la vie d'une
+// verte de leur taille ; plus rentables par point de vie qu'une verte, LA GROSSE PLUS QUE LA PETITE, à toutes les tailles ;
+// aucune avant 10 minutes, aucune grosse avant 15
+{
+  const cfg = VAISSEAU as ConfigVaisseau
+  const D = cfg.derive
+  const [P, G] = [D.violette.petite, D.violette.grosse]
+  // (l'expérience par point de vie, rapportée à celle d'une verte)
+  const parPv = (V: typeof P, r: number) => (cristauxDeLaViolette(cfg, r) * cfg.invasion.superCristal.valeur) / (D.pvA10 * (r / 10) ** D.exposant * V.solidite) / D.pepitesParPv
+  const rp = [P.rayonMin, (P.rayonMin + P.rayonMax) / 2, P.rayonMax].map((r) => parPv(P, r))
+  const rg = [G.rayonMin, (G.rayonMin + G.rayonMax) / 2, G.rayonMax].map((r) => parPv(G, r))
+  // (le calendrier : des roches serrées, une sur deux violette, mesurées à 9, 14 et 16 minutes)
+  const base = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } } } as ConfigVaisseau
+  const vues = (t0: number) => {
+    const c2 = { ...base, derive: { ...base.derive, active: true, premier: 0, tousMin: 0.05, tousMax: 0.05, max: 400, violette: { ...D.violette, part: 0.5 } } } as ConfigVaisseau
+    const w = nouveauMonde(c2, 87)
+    w.t = t0
+    w.invasion.prochainA = 1e9
+    w.prochainColosseA = 1e9
+    w.prochaineAverseA = 1e9
+    for (let i = 0; i < 60 * 3; i++) avancerLeMonde(c2, w, 1 / 60, { x: 0, y: 0 })
+    const vs = w.ennemis.filter((e) => e.asteroide?.violette === true)
+    return [vs.filter((e) => e.asteroide!.rayon <= P.rayonMax).length, vs.filter((e) => e.asteroide!.rayon > P.rayonMax).length]
+  }
+  const [a9, a14, a16] = [vues(9 * 60), vues(14 * 60), vues(16 * 60)]
+  const f = (xs: number[]) => xs.map((x) => '×' + x.toFixed(2)).join(' ')
+  verifier(`les roches violettes, en fin de partie : ×${P.solidite} et ×${G.solidite} la vie d'une verte ; par point de vie, la petite ${f(rp)}, la grosse ${f(rg)} ; petites / grosses à 9 min ${a9.join(' / ')}, à 14 min ${a14.join(' / ')}, à 16 min ${a16.join(' / ')}`,
+    P.solidite >= 2 && G.solidite >= 2 && Math.min(...rp) > 1 && Math.min(...rg) > Math.max(...rp) && a9[0] + a9[1] === 0 && a14[0] > 0 && a14[1] === 0 && a16[1] > 0)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

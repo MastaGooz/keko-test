@@ -703,7 +703,10 @@ function champsDe(a: Asteroide, gemmes: number[]): Champs {
   const echelle = Math.max(1, Math.min(1.75, 0.65 + R / 30))
   // (UN SUPER CRISTAL, le plus gros, violet — voir `TEINTES_SUPER`)
   // (… À LA TAILLE DE LA ROCHE : plusieurs tiennent sur une petite roche violette ; sa poussière est violette aussi)
-  const tailles = [...gemmes].sort((u, v) => v - u).map((val) => ({ r: (val >= 25 ? Math.min(4, 1.6 + R * 0.12) : val >= 10 ? 3.2 : val >= 3 ? 2.3 : 1.5) * echelle, sup: val >= 25 }))
+  // (… ET TOUS TIENNENT : nombreux sur une grosse violette, ils rapetissent pour se partager sa face)
+  const nSup = gemmes.filter((v) => v >= 25).length
+  const rSup = Math.min(Math.min(4, 1.6 + R * 0.12) * echelle, Math.sqrt((0.15 * R * R) / Math.max(1, nSup)))
+  const tailles = [...gemmes].sort((u, v) => v - u).map((val) => ({ r: val >= 25 ? rSup : (val >= 10 ? 3.2 : val >= 3 ? 2.3 : 1.5) * echelle, sup: val >= 25 }))
   const toutViolet = gemmes.length > 0 && gemmes.every((v) => v >= 25)
   const poussiere = R < 12 ? 0 : Math.round((R * R) / 75)
   for (let k = 0; k < poussiere; k++) tailles.push({ r: 1.1 + 0.6 * tire(a.graine, 94, k), sup: toutViolet })

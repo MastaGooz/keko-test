@@ -1106,7 +1106,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // toutes les quatre, `&roche=0` les éteint)
       // (L'ARÈNE ET SA TEMPÊTE, au vortex — voir `arene`)
       if (VORTEX) conf = { ...conf, arene: { ...conf.arene, active: true } }
-      if (VORTEX) conf = { ...conf, derive: { ...conf.derive, active: parametres.get('roche') !== '0', ...(parametres.has('roche') && parametres.get('roche') !== '0' ? { premier: 2, tousMin: 4, tousMax: 4 } : {}), ...(parametres.has('geante') ? { tailles: { ...conf.derive.tailles, apres: 0, partDebut: 1, partFin: 1 } } : {}) /* (`&geante` : rien que des géantes) */, ...(parametres.has('violette') ? { violette: { ...conf.derive.violette, apres: 0, part: 1 } } : {}) /* (`&violette` : rien que des roches violettes) */ } }
+      if (VORTEX) conf = { ...conf, derive: { ...conf.derive, active: parametres.get('roche') !== '0', ...(parametres.has('roche') && parametres.get('roche') !== '0' ? { premier: 2, tousMin: 4, tousMax: 4 } : {}), ...(parametres.has('geante') ? { tailles: { ...conf.derive.tailles, apres: 0, partDebut: 1, partFin: 1 } } : {}) /* (`&geante` : rien que des géantes) */, ...(parametres.has('violette') ? { violette: { ...conf.derive.violette, part: 1, petite: { ...conf.derive.violette.petite, apres: 0 }, grosse: { ...conf.derive.violette.grosse, apres: 0 } } } : {}) /* (`&violette` : rien que des roches violettes) */ } }
       // (`&paix` : le vaisseau sans aucune arme — pour juger un ennemi sans l'abattre : la larve explosive, son télégraphe)
       // (… sauf une fois une arme choisie au panneau de debug — Keko, 30/11 : « j'arrive pas à tirer » : `&paix` retirait
       // aussi l'arme qu'il venait de monter ; voir `paixLevee`)

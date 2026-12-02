@@ -892,10 +892,15 @@ export const VAISSEAU = {
      * LA GROSSE (`grosse`, une sur `1 / partGrosse`), plus riche, bien plus solide, et toujours plus rapide qu'une roche
      * courante (`vitesseMax`). Chacune : son rayon, ses cristaux (de `cristauxMin` à `cristauxMax` selon le rayon), sa
      * vitesse, et `solidite` fois la vie d'une verte de sa taille. *Les chiffres sont de moi.*
+     * UN OBJET DE FIN DE PARTIE (Keko, 02/12 : « que la rentabilité s'inverse : les petits moins rentables que les gros,
+     * plus rares, plus difficiles à détruire ; des PV au moins deux fois ceux des vertes ; pas de violets avant 10 minutes,
+     * les petits à 10, les gros à 15 ; un petit boost d'XP ») : chacune naît après SES `apres` secondes, et SES CRISTAUX SE
+     * COMPTENT PAR SA VIE — `rentabilite` fois l'expérience qu'une verte rend par point de vie (`pepitesParPv`), en super
+     * cristaux, un au moins (`cristauxDeLaViolette`) : la petite ×1,3 environ, la grosse ×2.
      */
-    violette: { apres: 300, part: 0.04, partGrosse: 0.3,
-      petite: { rayonMin: 9, rayonMax: 14, cristauxMin: 2, cristauxMax: 3, vitesseMin: 70, vitesseMax: 95, solidite: 1.5 },
-      grosse: { rayonMin: 22, rayonMax: 30, cristauxMin: 4, cristauxMax: 6, vitesseMin: 50, vitesseMax: 65, solidite: 2.5 } } },
+    violette: { part: 0.04, partGrosse: 0.3,
+      petite: { apres: 600, rayonMin: 11, rayonMax: 15, rentabilite: 1.5, vitesseMin: 70, vitesseMax: 95, solidite: 2 },
+      grosse: { apres: 900, rayonMin: 22, rayonMax: 30, rentabilite: 2, vitesseMin: 50, vitesseMax: 65, solidite: 2.5 } } },
     // (LES ROCHES NE FONT PLUS TOMBER DE PLAQUES — Keko, 23/11 : ce sont les insectes, voir `invasion.plaque` ; elles en
     // donnaient de 1 % pour la plus petite à 5 % pour la plus grosse)
   ennemi: { apparait: 10, revient: 5, distance: 320, pv: 36, poussee: 120, vitesseMax: 85, rotation: 5, rayon: 4, cherche: 260, rode: 450, voit: 130, accourt: 420, tient: 80, fuit: 10, lache: 260, cadence: 1.8, vitesseTir: 130, dispersion: 0.16, vieTir: 2, butinRendu: 3,
@@ -3099,11 +3104,12 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
     m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 ? { plaque: true, valeur: 0 } : val === -2 ? { soin: true, valeur: 0 } : val === -3 ? { super: true, valeur: c.invasion.superCristal.valeur } : { valeur: val }) })
   }
 }
-/** LES SUPER CRISTAUX D'UNE ROCHE VIOLETTE (voir `derive.violette`) : la petite ou la grosse, selon son rayon ; d'autant plus qu'elle est grosse. */
+/** LES SUPER CRISTAUX D'UNE ROCHE VIOLETTE (voir `derive.violette`) : la petite ou la grosse, selon son rayon ; par sa vie, `rentabilite` fois ce qu'une verte rend par point de vie. */
 export function cristauxDeLaViolette(c: ConfigVaisseau, rayon: number): number {
-  const V = rayon <= c.derive.violette.petite.rayonMax ? c.derive.violette.petite : c.derive.violette.grosse
-  const u = Math.min(1, Math.max(0, (rayon - V.rayonMin) / Math.max(1, V.rayonMax - V.rayonMin)))
-  return Math.round(V.cristauxMin + (V.cristauxMax - V.cristauxMin) * u)
+  const D = c.derive
+  const V = rayon <= D.violette.petite.rayonMax ? D.violette.petite : D.violette.grosse
+  const pv = D.pvA10 * (rayon / 10) ** D.exposant * V.solidite
+  return Math.max(1, Math.round((pv * D.pepitesParPv * V.rentabilite) / c.invasion.superCristal.valeur))
 }
 /** LES SUPER CRISTAUX D'UN ENNEMI ABATTU (voir `invasion.superCristal`) : un mini-boss, une roche violette ; le Léviathan, à part. */
 export function superCristauxDe(c: ConfigVaisseau, e: Ennemi): number {
@@ -3397,8 +3403,9 @@ function menerLesDerives(c: ConfigVaisseau, m: Monde): void {
   const geante = tire(m.graine, id, 49) < partGeante
   // (… OU, RAREMENT, UNE VIOLETTE — voir `derive.violette`)
   // (la petite, rapide et un peu plus solide ; ou la grosse, plus riche, bien plus solide, plus rapide qu'une courante)
-  const violette = !geante && m.t >= D.violette.apres && tire(m.graine, id, 50) < D.violette.part
-  const V = tire(m.graine, id, 51) < D.violette.partGrosse ? D.violette.grosse : D.violette.petite
+  // (la petite après ses 10 minutes, la grosse après ses 15)
+  const violette = !geante && m.t >= D.violette.petite.apres && tire(m.graine, id, 50) < D.violette.part
+  const V = m.t >= D.violette.grosse.apres && tire(m.graine, id, 51) < D.violette.partGrosse ? D.violette.grosse : D.violette.petite
   const rayon = geante ? Tl.geante + (D.rayonMax - Tl.geante) * tire(m.graine, id, 46) : violette ? V.rayonMin + (V.rayonMax - V.rayonMin) * tire(m.graine, id, 46) : D.rayonMin + (Tl.courante - D.rayonMin) * tire(m.graine, id, 46) ** kT
   const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant * (violette ? V.solidite : 1))
   const vv = violette ? V.vitesseMin + (V.vitesseMax - V.vitesseMin) * tire(m.graine, id, 52) : vit

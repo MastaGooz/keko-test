@@ -11629,3 +11629,17 @@ violettes, plus solides, difficiles à détruire, et toujours plus rapides que l
   sombres, on perd le côté trésor qu'il faut poursuivre ») : un super cristal serti est plus clair d'au moins trois tons,
   l'ombre de la roche ne l'éteint presque plus, son reflet blanc vient plus tôt (`tonDeLEclat`) ; et chacun porte un
   HALO violet qui respire à son rythme (dans `dessinerRocheDuVortex`, en vol seulement).
+
+### Les roches violettes, un objet de fin de partie (02/12)
+
+Keko : « il faudrait que la rentabilité s'inverse : les petits moins rentables que les gros, plus rares, plus difficiles
+à détruire ; des PV au moins deux fois ceux des astéroïdes verts ; pas de cristaux violets avant 10 minutes, les petits à
+10, les gros à 15 ; des objets late game qui apportent un petit boost d'XP ».
+
+- Avant : la petite rendait ×3 à ×5 l'expérience d'une verte par point de vie, la grosse ×0,8 à ×1.
+- `derive.violette` : chaque sorte son `apres` (la petite 600 s, la grosse 900 s : avant, une violette tirée est petite).
+- LA PETITE : rayon 11 à 15, ×2 la vie d'une verte. LA GROSSE : rayon 22 à 30, ×2,5.
+- SES CRISTAUX SE COMPTENT PAR SA VIE (`cristauxDeLaViolette`) : `rentabilite` fois l'expérience qu'une verte rend par
+  point de vie, en super cristaux de 25, un au moins — la petite 1,5 (×1,2 à ×1,8 après l'arrondi : 1 ou 2 cristaux), la
+  grosse 2 (8 à 15 cristaux, 200 à 375 d'expérience).
+- Sertis, ils rapetissent pour tous tenir sur la pierre (`rSup` dans `champsDe`). *Les chiffres sont de moi.*
