@@ -490,7 +490,7 @@ export const VAISSEAU = {
     // parfois le bout est visible, c'est très moche ; qu'elle dépasse du vortex un peu plus loin » : MESURÉ, elle ne passait
     // que de 260 la limite de l'arène — la tempête et 40 —, quand un joueur près du bord, dézoomé, voit jusqu'à 310 ; elle
     // passe maintenant de `horsDeVue` la tempête, et de 1 200 le vaisseau sans arène)
-    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, grosses: { part: 0.2, min: 20, max: 30 }, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 130, pres: 70, degats: 3, choc: 1200, egales: 1, horsDeVue: 500, /** (LE MINI-BOSS L'ESQUIVE — voir `fuiteDeLAverse` : sa vitesse fois tant, et ce qu'il garde d'écart au bord de la bande. *De moi.*) */ esquive: 2, ecart: 8 },
+    averse: { premiere: 70, tousMin: 50, tousMax: 80, telegraphe: 1.8, nMin: 4, nMax: 5, rayonMin: 7, rayonMax: 15, grosses: { part: 0.2, min: 20, max: 30 }, vitesse: 320, etalement: 0.6, decaleMin: 20, decale: 130, pres: 70, degats: 3, choc: 1200, egales: 1, horsDeVue: 500, apresCalme: 15, /** (LE MINI-BOSS L'ESQUIVE — voir `fuiteDeLAverse` : sa vitesse fois tant, et ce qu'il garde d'écart au bord de la bande. *De moi.*) */ esquive: 2, ecart: 8 },
     // (… TROIS FOIS PLUS DE VIE POUR LES DEUX MINI-BOSS — Keko, 02/12 : « je les ai vraiment tués très très vite ; il faut
     // rajouter beaucoup de points de vie aux mini-boss » : le colosse 60 → 180, le spectre 50 → 150)
     // (… ENCORE TROIS FOIS — Keko, 02/12 : « encore un peu trop faible ; il a explosé d'un coup » : 180 → 540, 150 → 450)
@@ -4614,6 +4614,11 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   m.averses ??= []
   m.prochaineAverseA ??= A.premiere
   const v = m.vaisseau
+  // (PAS DE VAGUE PENDANT UN ÉVÉNEMENT NI CONTRE UN GRAND — Keko, 02/12 : « empêcher les vagues d'astéroïdes de se produire
+  // pendant les combats de mini-boss, boss, ou pendant les événements, ce serait plus simple » : tant qu'un événement est en
+  // cours — mini-boss et boss compris — ou qu'un grand vit, aucune n'est annoncée ; la suivante vient `apresCalme` secondes
+  // au plus tôt après)
+  if (m.progression?.enCours != null || m.ennemis.some((e) => e.grand === true && e.asteroide === undefined)) m.prochaineAverseA = Math.max(m.prochaineAverseA, m.t + A.apresCalme)
   if (enVol && m.t >= m.prochaineAverseA) {
     const id = m.prochainId++
     m.prochaineAverseA = m.t + A.tousMin + (A.tousMax - A.tousMin) * tire(m.graine, id, 81)

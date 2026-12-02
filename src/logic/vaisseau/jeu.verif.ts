@@ -7168,6 +7168,26 @@ for (const vortex of [true, false]) {
   verifier(`les tempêtes d'astéroïdes : annoncée à ${annoncee.toFixed(2)} s, lancée ${(lancee - annoncee).toFixed(2)} s plus tard (${A.telegraphe}), aucune roche pendant l'annonce (${pendantLeTelegraphe}) ; le vaisseau immobile sur sa droite perd ${Math.round(perdu)} (${A.degats} morsures : touché, il est intouchable une seconde, les suivantes passent)`, annoncee > 0.9 && annoncee < 1.1 && Math.abs(lancee - annoncee - A.telegraphe) < 0.05 && pendantLeTelegraphe === 0 && Math.abs(perdu - A.degats * cfg.invasion.morsure) < 1e-6)
 }
 
+// PAS DE VAGUE PENDANT UN ÉVÉNEMENT (Keko, 02/12 — voir `averse.apresCalme`) : l'événement en cours, aucune n'est annoncée ;
+// fini, la suivante vient `apresCalme` secondes plus tard
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false }, averse: { ...VAISSEAU.invasion.averse, premiere: 0.1, tousMin: 0.5, tousMax: 0.5 } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 45)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.progression = { ...(w.progression ?? {}), enCours: { sorte: 'zone', rang: 0, x: 0, y: 0, rayon: 160, tues: 0, objectif: 40, debut: 0, fin: 1e9 } } as unknown as Monde['progression']
+  for (let k = 0; k < 60 * 5; k++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const pendant = (w.averses ?? []).length
+  w.progression!.enCours = null
+  const fin = w.t
+  let premiere = -1
+  for (let k = 0; k < 60 * 20 && premiere < 0; k++) {
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    if ((w.averses ?? []).length > 0) premiere = w.t - fin
+  }
+  verifier(`pas de vague pendant un événement (${pendant}) ; fini, la suivante ${premiere.toFixed(1)} s après (${cfg.invasion.averse.apresCalme})`, pendant === 0 && Math.abs(premiere - cfg.invasion.averse.apresCalme) < 0.2)
+}
+
 // LES ROCHES D'UNE TEMPÊTE HEURTENT CE QU'ELLES CROISENT (Keko, 29/11 — voir `invasion.averse`) : une roche qui dérive
 // plus petite éclate, une plus grosse la brise, à grosseur égale toutes deux ; un insecte meurt ; un grand encaisse et la
 // brise ; sans chiffres

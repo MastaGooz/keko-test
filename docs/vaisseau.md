@@ -11733,3 +11733,7 @@ Keko : « le mini-boss s'est encore fait éclater d'un coup, je crois qu'il a pr
 ### … puis : le mini-boss esquive la vague, les nids ne la sentent pas (02/12)
 
 Keko, aussitôt : « faut pas empêcher les mini-boss de subir des dégâts des astéroïdes ; il faudrait leur donner la capacité de les éviter en se déplaçant ; en priorité, il doit toujours essayer de sortir d'une zone d'astéroïdes ; et les zones d'astéroïdes ne doivent pas toucher les structures ennemies de la quête ». Les dégâts aux grands reviennent. Un mini-boss dans la bande d'une vague — du télégraphe au passage de sa dernière roche — en sort par le bord le plus proche, deux fois plus vite que sa marche, avant toute attaque (`fuiteDeLAverse`, `averse.esquive`, `averse.ecart`). Une roche de vague passe sur un nid sans rien lui faire.
+
+### Pas de vague pendant un événement ni contre un grand (02/12)
+
+Keko : « si on empêchait les vagues d'astéroïdes de se produire pendant les combats de mini-boss, boss ou pendant les événements, ce serait plus simple ». Tant qu'un événement est en cours (mini-boss et boss compris) ou qu'un grand vit, aucune vague n'est annoncée ; la suivante vient au plus tôt 15 s après (`averse.apresCalme`, de moi). L'esquive du mini-boss et le passage sur les nids restent, pour une vague annoncée juste avant.
