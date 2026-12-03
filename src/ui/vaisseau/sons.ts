@@ -34,7 +34,9 @@ const SONS_LUMINA: Partial<Record<Son, { fichiers: string[]; gain: number }>> = 
 // (… TROIS DEMI-TONS PLUS GRAVE — Keko, 03/12 : « un petit peu plus grave » : rendues à −3 par Lumina (`pitchShift`, la
 // même durée, le raccord propre) ; leur niveau en a bougé — MESURÉ, la croisière 0,063, le plein régime 0,089 : `croisiereA`
 // et `pleineA` les ramènent à 0,072, l'équilibre d'avant)
-const PROPULSION_LUMINA = { croisiere: 'interceptor-turbofan-dry-thrust-cruise-loop-grave.wav', pleine: 'interceptor-turbofan-augmented-exhaust-roar-loop-grave.wav', niveau: 0.05, croisiereA: 1.14, pleineA: 0.81 }
+// (… PUIS UN DEMI-TON ET DEMI SEULEMENT — Keko, 03/12 : « un peu trop grave » : à −1,5 ; Lumina normalise chaque rendu,
+// les niveaux mesurés restent les mêmes)
+const PROPULSION_LUMINA = { croisiere: 'interceptor-turbofan-dry-thrust-cruise-loop-mi.wav', pleine: 'interceptor-turbofan-augmented-exhaust-roar-loop-mi.wav', niveau: 0.05, croisiereA: 1.14, pleineA: 0.81 }
 let bouclesLumina: { croisiere: AudioBuffer; pleine: AudioBuffer } | null = null
 /** Les tampons Lumina décodés, et la dernière variante jouée de chacun. */
 const tamponsLumina = new Map<Son, AudioBuffer[]>()
