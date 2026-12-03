@@ -70,8 +70,9 @@ const ARMES_LUMINA = { jet: 'lance-flammes-loop.wav', feu: 'feu-de-broussailles-
 // (… LE RAYON TROIS DEMI-TONS PLUS AIGU — Keko, 03/12 : « un petit peu grave, du coup on ne l'entend pas très bien » : rendu
 // à +3 par Lumina, MESURÉ à 0,0316 de RMS — son niveau 0,174 → 0,40, le même volume ; ET LA NUÉE UN PEU PLUS FORTE — « on ne
 // l'entend pas beaucoup » : ×1,4, environ 3 dB)
-// (… PUIS TOUS LES DEUX PLUS FORTS — Keko, 03/12 : « augmenter le son de la nuée et de la balise laser » : ×1,6, environ 4 dB)
-const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 0.64, lame: 0.21, nueeMord: 0.3, nueeRepos: 0.118 }
+// (… PUIS TOUS LES DEUX PLUS FORTS — Keko, 03/12 : « augmenter le son de la nuée et de la balise laser » : ×1,6, environ 4 dB ;
+// puis « encore plus, le volume » : encore ×1,6 — ×2,56 en tout, environ 8 dB au-dessus du niveau de leurs voix d'avant)
+const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 1.02, lame: 0.21, nueeMord: 0.48, nueeRepos: 0.19 }
 let armesLumina: Record<keyof typeof ARMES_LUMINA, AudioBuffer> | null = null
 /** Une boucle Lumina qui tourne, branchée sur `vers` (départ décalé de `depart` secondes). */
 function boucleLumina(ctx: AudioContext, b: AudioBuffer, vers: AudioNode, depart = 0): void {
