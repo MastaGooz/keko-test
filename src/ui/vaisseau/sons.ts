@@ -24,6 +24,15 @@ const LUMINA = new URLSearchParams(location.search).get('sons') === 'lumina'
 const SONS_LUMINA: Partial<Record<Son, { fichiers: string[]; gain: number }>> = {
   railgun: { fichiers: ['ion-blaster-shot-01.wav', 'ion-blaster-shot-02.wav', 'ion-blaster-shot-03.wav'], gain: 3.2 },
 }
+/**
+ * … ET LES SONS CONTINUS (Keko, 03/12 : « commencer par les sons continus ; la propulsion du chasseur ») : LA PROPULSION
+ * DE L'EMPIRE (le genre « souffle » : le Chasseur, la Salamandre, l'Ingénieur) devient deux boucles de réacteur de
+ * chasseur — Lumina n'a pas de propulseur spatial : la CROISIÈRE (« dry thrust cruise ») et le PLEIN RÉGIME
+ * (« augmented exhaust roar ») —, fondues à puissance égale selon la poussée, sous le passe-bas qui s'ouvre avec elle ;
+ * `niveau` les met à la discrétion du souffle (MESURÉ : les boucles à 0,072 de RMS, le souffle à pleine poussée à 0,0036).
+ */
+const PROPULSION_LUMINA = { croisiere: 'interceptor-turbofan-dry-thrust-cruise-loop-01.wav', pleine: 'interceptor-turbofan-augmented-exhaust-roar-loop-01.wav', niveau: 0.05 }
+let bouclesLumina: { croisiere: AudioBuffer; pleine: AudioBuffer } | null = null
 /** Les tampons Lumina décodés, et la dernière variante jouée de chacun. */
 const tamponsLumina = new Map<Son, AudioBuffer[]>()
 const derniereLumina = new Map<Son, number>()
@@ -34,6 +43,10 @@ function chargerLumina(): void {
       .then((bs) => tamponsLumina.set(son, bs))
       .catch(() => undefined)
   }
+  const charger = (f: string): Promise<AudioBuffer> => fetch(`${import.meta.env.BASE_URL}lumina/${f}?v=${encodeURIComponent(__BUILD_TIME__)}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))).then((a) => ZZFX.audioContext.decodeAudioData(a))
+  Promise.all([charger(PROPULSION_LUMINA.croisiere), charger(PROPULSION_LUMINA.pleine)])
+    .then(([croisiere, pleine]) => (bouclesLumina = { croisiere, pleine }))
+    .catch(() => undefined)
 }
 /** Le gain des sons composés (ZzFX joue les siens à 0,3) : leurs crêtes sont réglées pour lui, son par son. */
 const VOLUME = 0.5
@@ -276,7 +289,7 @@ export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0, varia
  * filtré bas, qui s'ouvre et monte avec la poussée), LA FOREUSE, un bourdon (voir `voixDeForage`). Elles naissent au premier réglage après le réveil du contexte ; le volume
  * glisse (`setTargetAtTime`) pour ne jamais claquer. Et LA CHARGE de l'extraction (voir `voixDeCharge`), et LE LANCE-FLAMMES (voir `voixDeFlamme`).
  */
-type Voix = { gain: GainNode; filtre?: BiquadFilterNode; notes?: OscillatorNode[]; lfo?: OscillatorNode }
+type Voix = { gain: GainNode; filtre?: BiquadFilterNode; notes?: OscillatorNode[]; lfo?: OscillatorNode; /** LA PROPULSION LUMINA : ses deux couches, la croisière et le plein régime (voir `PROPULSION_LUMINA`). */ couches?: [GainNode, GainNode] }
 /**
  * LA VOIX DU PROPULSEUR, SELON LE VAISSEAU (Keko, 16/11 : « au Léviathan et à la Vouivre, un son plus biologique et gazeux
  * en déplacement ; le Néant, un son plus science-fiction, vibrant, très grave, un peu dimensionnel ») : le SOUFFLE de
@@ -735,6 +748,26 @@ function voixDesEtheres(ctx: AudioContext): Voix {
   return { gain, filtre, notes, lfo }
 }
 
+/** LA PROPULSION LUMINA (voir `PROPULSION_LUMINA`) : ses deux boucles, chacune son gain, dans un passe-bas commun. */
+function voixDePropulsionLumina(ctx: AudioContext, b: { croisiere: AudioBuffer; pleine: AudioBuffer }): Voix {
+  const filtre = ctx.createBiquadFilter()
+  filtre.type = 'lowpass'
+  filtre.frequency.value = 1200
+  const gain = ctx.createGain()
+  gain.gain.value = 0
+  filtre.connect(gain).connect(ctx.destination)
+  const couche = (tampon: AudioBuffer, depart: number): GainNode => {
+    const s = ctx.createBufferSource()
+    s.buffer = tampon
+    s.loop = true
+    const g = ctx.createGain()
+    g.gain.value = 0
+    s.connect(g).connect(filtre)
+    s.start(0, depart % tampon.duration)
+    return g
+  }
+  return { gain, filtre, couches: [couche(b.croisiere, 0), couche(b.pleine, 1.3)] }
+}
 function voixDePropulsion(ctx: AudioContext): Voix {
   // une seconde de bruit blanc, en boucle
   const b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
@@ -852,6 +885,11 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
     // (le genre du vaisseau : sa voix, née au besoin ; les autres se taisent — `&sons=arcade` garde le souffle)
     const g = ARCADE ? 'souffle' : genre
     if (!propulsions.has(g) && poussee > 0.02) propulsions.set(g, g === 'bete' ? voixDeBete(ctx) : g === 'nage' ? voixDeLaNage(ctx) : g === 'neant' ? voixDuNeant(ctx) : g === 'ethere' ? voixDesEtheres(ctx) : voixDePropulsion(ctx))
+    // (`&sons=lumina` : les boucles chargées, la voix de l'Empire devient la leur — l'ancienne se tait)
+    if (g === 'souffle' && LUMINA && bouclesLumina !== null && propulsions.get('souffle')?.couches === undefined) {
+      propulsions.get('souffle')?.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05)
+      propulsions.set('souffle', voixDePropulsionLumina(ctx, bouclesLumina))
+    }
     for (const [autre, vx] of propulsions) if (autre !== g) vx.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05)
     propulsion = propulsions.get(g) ?? null
     if (forage === null && creuse) forage = voixDeForage(ctx)
@@ -917,6 +955,14 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
         propulsion.filtre!.frequency.setTargetAtTime(500 + 900 * poussee, t, 0.1)
         propulsion.lfo?.frequency.setTargetAtTime(3 + 4 * poussee, t, 0.15)
         for (const o of propulsion.notes ?? []) o.frequency.setTargetAtTime(BASE_ETHERE * ((o as OscillatorNode & { rapport?: number }).rapport ?? 1) * 2 ** ((5 * poussee) / 12), t, 0.12)
+      } else if (propulsion.couches !== undefined) {
+        // (LA PROPULSION LUMINA : la croisière cède au plein régime à mesure qu'on pousse, à puissance égale ; le passe-bas
+        // s'ouvre ; le tout à la discrétion du souffle)
+        const p = Math.max(0, Math.min(1, poussee))
+        propulsion.couches[0].gain.setTargetAtTime(Math.cos((p * Math.PI) / 2), t, 0.1)
+        propulsion.couches[1].gain.setTargetAtTime(Math.sin((p * Math.PI) / 2), t, 0.1)
+        propulsion.gain.gain.setTargetAtTime(PROPULSION_LUMINA.niveau * poussee, t, 0.06)
+        propulsion.filtre!.frequency.setTargetAtTime(1200 + 6000 * p, t, 0.1)
       } else {
         propulsion.gain.gain.setTargetAtTime(ZZFX.volume * 0.1 * poussee, t, 0.05) // (0,55 puis 0,35 puis 0,15 : trop fort — Keko : « un son quasi permanent, il doit être discret »)
         propulsion.filtre!.frequency.setTargetAtTime(250 + 650 * poussee, t, 0.08)
