@@ -826,8 +826,8 @@ export const VAISSEAU = {
        * dans un sens ou dans l'autre, la passe. *Chiffres de moi.*
        */
       // (… BIEN PLUS ESPACÉES — Keko, 03/12 : « espacer grandement les étapes, vraiment beaucoup plus » : 125 → 320, la
-      // première 90 → 160 ; et reliées par des courbes, voir `courbeDuCircuit`)
-      anneaux: { nombre: 10, premier: 160, ecart: 320, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
+      // première 90 → 160 ; et reliées par des courbes, voir `courbeDuCircuit` ; puis 320 → 640 — Keko, 03/12 : « double la distance »)
+      anneaux: { nombre: 10, premier: 160, ecart: 640, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
       couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
