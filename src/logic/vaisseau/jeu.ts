@@ -332,7 +332,7 @@ export const VAISSEAU = {
     // (`vitesse` : celle de la zone que le manche déplace pendant le compte — la moitié de la pointe d'un vaisseau ; de moi)
     // (`aimante` : au retour, l'aimant reprend après ce temps — Keko, 29/11 : « raccourcir un peu le temps où le magnétisme
     // se redéclenche quand on respawn ; il tarde un peu » : d'abord toute l'invincibilité, 2 s ; 1 s)
-    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 55, aimante: 1 },
+    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 55, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
     /**
      * LES VIES (Keko, 22/11 : « on a 5 vies au départ d'une partie, et à chaque fois qu'on est ressuscité, on consomme une
      * vie ; quand toutes les vies ont été épuisées, c'est game over ») : COMMUNES À L'ÉQUIPAGE (Keko) — chaque retour, de
@@ -792,11 +792,11 @@ export const VAISSEAU = {
       // à récolter, plus qu'il n'en faut ; LES CAPSULES DE SAUVETAGE, l'événement neutre — semées sur toute la carte, à
       // récupérer en passant dessus. *Chiffres de moi.*)
       nids: { nombre: 4, parJoueur: 1, vieParRang: 1, distanceMin: 180, distanceMax: 460, temps: TEMPS_DES_EVENEMENTS },
-      or: { roches: 6, rochesParJoueur: 2, rochesParRang: 1, parRoche: 5, objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 16, rayonMax: 21, distanceMin: 120, distanceMax: 420, prise: 9, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
-      capsules: { nombre: 12, parJoueur: 3, nombreParRang: 3, objectif: 8, objectifParJoueur: 2, objectifParRang: 2, distanceMin: 140, distanceMax: 560, distanceParRang: 60, prise: 9, temps: TEMPS_DES_EVENEMENTS },
+      or: { roches: 6, rochesParJoueur: 2, rochesParRang: 1, parRoche: 5, objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 16, rayonMax: 21, distanceMin: 120, distanceMax: 420, /** (19, au lieu de 9 — Keko, 03/12 : pris d'un peu plus loin, voir `forage.margeDesObjets`) */ prise: 19, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
+      capsules: { nombre: 12, parJoueur: 3, nombreParRang: 3, objectif: 8, objectifParJoueur: 2, objectifParRang: 2, distanceMin: 140, distanceMax: 560, distanceParRang: 60, /** (19, au lieu de 9 — Keko, 03/12) */ prise: 19, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
-      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, prise: 20, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
+      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
@@ -836,7 +836,7 @@ export const VAISSEAU = {
    * une roche a `durete × rayon²` points ; éclatée, elle laisse des pépites (tant par unité de rayon) qui viennent
    * au vaisseau le plus proche à portée d'aimant, et comptent une fois à bord.
    */
-  forage: { portee: 64, debit: 28, durete: 0.6, pepitesParRayon: 0.45, aimant: 44, vitessePepite: 160, ramassage: 5, /** UN SOIN, UNE PLAQUE, UN AIMANT — qui ne s'aimantent pas — se prennent à tant AU-DELÀ DE LA COQUE (Keko, 23/11 : « parfois je le touche, mais si je suis pas exactement dessus, je le ramasse pas » : 9, au lieu de 3) (16 — Keko, 24/11 : « parfois je les frôle et ça ne les ramasse pas » ; dessinés plus grands, ~17 pixels, ils touchaient la coque à 9 : la moitié d'un objet, plus 8 de tolérance). */ margeDesObjets: 16, /** Une pépite aimantée par le joueur : de combien sa vitesse monte chaque seconde (voir « une pépite aimantée »). */ accelerationAimantee: 400 },
+  forage: { portee: 64, debit: 28, durete: 0.6, pepitesParRayon: 0.45, aimant: 44, vitessePepite: 160, ramassage: 5, /** UN SOIN, UNE PLAQUE, UN AIMANT — qui ne s'aimantent pas — se prennent à tant AU-DELÀ DE LA COQUE (Keko, 23/11 : « parfois je le touche, mais si je suis pas exactement dessus, je le ramasse pas » : 9, au lieu de 3) (16 — Keko, 24/11 : « parfois je les frôle et ça ne les ramasse pas » ; dessinés plus grands, ~17 pixels, ils touchaient la coque à 9 : la moitié d'un objet, plus 8 de tolérance). */ /** (26 — Keko, 03/12 : « il faut vraiment passer pile poil au-dessus, c'est chiant » : d'un peu plus loin, sans aimant) */ margeDesObjets: 26, /** Une pépite aimantée par le joueur : de combien sa vitesse monte chaque seconde (voir « une pépite aimantée »). */ accelerationAimantee: 400 },
   /**
    * LA BOMBE, la première CAPACITÉ ACTIVE (Keko, 12/11 : « une action un peu puissante, soumise à un nombre de charges
    * par vol ») — une capacité d'ESSAI, pour juger le geste : tant de charges par vol ; lancée, elle file à tant d'unités

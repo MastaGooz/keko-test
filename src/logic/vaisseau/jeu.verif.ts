@@ -6677,16 +6677,18 @@ for (const vortex of [true, false]) {
   verifier(`un soin ramassé à 50 % : ${Math.round(apres * 100)} % ; à 95 % : ${Math.round(plafond * 100)} % (le plein) ; plein, il reste là (${reste})`, Math.abs(apres - 0.75) < 1e-9 && plafond === 1 && reste === 1)
   // (L'AIMANT NE L'ATTIRE PAS — Keko, 22/11 : « je veux pas que les soins soient attirés par l'aimant, ni le surblindage » :
   // à portée d'aimant mais pas dessus, blessé, il ne bouge pas ; une plaque non plus)
+  // (… hors de leur prise, mais dans l'aimant — Keko, 03/12 : leur prise s'est élargie, voir `forage.margeDesObjets`)
+  const loin = cfg.rayon + cfg.forage.margeDesObjets + 4
   const a = nouveauMonde(cfg, 7)
   a.coque = cfg.coque * 0.5
   a.plaques = [false, true, true]
-  a.pepites.push({ id: 904, x: 25, y: 0, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 0, soin: true })
-  a.pepites.push({ id: 905, x: -25, y: 0, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 0, plaque: true })
+  a.pepites.push({ id: 904, x: loin, y: 0, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 0, soin: true })
+  a.pepites.push({ id: 905, x: -loin, y: 0, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 0, plaque: true })
   // (… ni l'aimant lui-même — Keko, 22/11 : « je veux pas que l'aimant soit lui-même aimanté non plus »)
-  a.pepites.push({ id: 906, x: 0, y: 25, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 0, aimant: true })
+  a.pepites.push({ id: 906, x: 0, y: loin, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 0, aimant: true })
   for (let i = 0; i < 60 * 3; i++) avancerLeMonde(cfg, a, 1 / 60, { x: 0, y: 0 })
-  const immobiles = a.pepites.filter((p) => (p.soin === true && p.x === 25) || (p.plaque === true && p.x === -25) || (p.aimant === true && p.y === 25)).length
-  verifier(`à 25 (portée d'aimant ${cfg.forage.aimant}), le soin, la plaque et l'aimant ne viennent pas : ${immobiles} / 3 immobiles, blindage ${Math.round((a.coque / cfg.coque) * 100)} %`, immobiles === 3 && a.coque === cfg.coque * 0.5 && a.plaques[0] === false)
+  const immobiles = a.pepites.filter((p) => (p.soin === true && p.x === loin) || (p.plaque === true && p.x === -loin) || (p.aimant === true && p.y === loin)).length
+  verifier(`à ${loin} (portée d'aimant ${cfg.forage.aimant}), le soin, la plaque et l'aimant ne viennent pas : ${immobiles} / 3 immobiles, blindage ${Math.round((a.coque / cfg.coque) * 100)} %`, loin < cfg.forage.aimant && immobiles === 3 && a.coque === cfg.coque * 0.5 && a.plaques[0] === false)
   // (… MAIS ILS SE PRENNENT SANS ÊTRE PILE DESSUS — Keko, 23/11 : « parfois je le touche, mais si je suis pas exactement
   // dessus, je le ramasse pas » : à la coque plus 8, il le prend ; à la coque plus 10, non)
   // (… ET FRÔLÉS — Keko, 24/11 : « parfois je les frôle et ça ne les ramasse pas » : à la coque plus 15, pris ; plus 18, non)
@@ -6697,7 +6699,9 @@ for (const vortex of [true, false]) {
     avancerLeMonde(cfg, b, 1 / 60, { x: 0, y: 0 })
     return !b.pepites.some((p) => p.soin === true)
   }
-  verifier(`un soin à la coque + 15 est pris (${prisA(15)}), à la coque + 18 non (${!prisA(18)})`, prisA(15) && !prisA(18))
+  // (… D'UN PEU PLUS LOIN — Keko, 03/12 : « il faut vraiment passer pile poil au-dessus » : la coque plus `margeDesObjets`, 26)
+  const mo = cfg.forage.margeDesObjets
+  verifier(`un soin à la coque + ${mo - 1} est pris (${prisA(mo - 1)}), à la coque + ${mo + 2} non (${!prisA(mo + 2)})`, mo >= 26 && prisA(mo - 1) && !prisA(mo + 2))
   // (à deux : le second blessé, le premier plein et posé dessus — il le laisse ; le second passe dessus, il le prend)
   const q = nouveauMonde(cfg, 6)
   ajouterUnPilote(cfg, q, 40, 0)

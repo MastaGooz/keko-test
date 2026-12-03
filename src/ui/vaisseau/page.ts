@@ -2711,6 +2711,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (CONF.bouclier.points > avant.bouclier.points) m.bouclier = Math.min(CONF.bouclier.points, m.bouclier + CONF.bouclier.points - avant.bouclier.points)
     // (une plaque gagnée paraît debout)
     for (let k = avant.plaques; k < CONF.plaques; k++) m.plaques.push(true)
+    // (LA BULLE D'OR DU RETOUR, UNE SECONDE — voir `invasion.retour.apresUneCarte`)
+    if (CONF.invasion.active) {
+      m.renaitJusque = Math.max(m.renaitJusque, m.t + CONF.invasion.retour.apresUneCarte)
+      m.intouchableJusque = Math.max(m.intouchableJusque, m.renaitJusque)
+    }
   }
   /**
    * LES TROIS CARTES D'UN CHOIX : de l'arme et de la race du pilote — le second, sur une autre graine (pas les mêmes que
