@@ -11800,3 +11800,17 @@ Avant : six roches (plus une par rang) de 16 à 21 de rayon, 1 280 à 2 200 poin
 - elles dérivent de 6 à 14 et rebondissent sur le bord de l'arène, sans jamais partir.
 
 Chiffres de moi. Le lien d'essai : `?vortex&evenement=or&quetes=900` (`&quetes=900` rend la durée normale de la partie, que `&evenement` réduisait à 20 s).
+
+### La courbe d'expérience revue en entier ; les super cristaux à la tête seule (03/12)
+
+Keko, après une partie finie au niveau 120 : « tendre vers le niveau 100 » ; « la puissance s'emballe avant le niveau 40, déjà au 30 on en a un peu trop » ; « revoir toute la courbe, un genre d'exponentielle inversée ». Les cartes spéciales restent tous les 10 niveaux (« on touche d'abord à l'XP, sinon on aura du mal à évaluer ») ; pas plus de vie aux ennemis — de nouveaux ennemis plus tard.
+
+Avant : le niveau n demandait 5 + 3 (n − 1), plus 0,06 (n − 40)² au-delà du 40. Maintenant (`xpCourbe`) : 5 + 2,8 (n − 1)^1,2, une seule courbe sans palier. Les trois premiers niveaux restent à 5, 8, 11. MESURÉ, la même expérience que l'ancienne courbe mène :
+
+| ancien niveau | 10 | 20 | 30 | 40 | 60 | 80 | 100 | 120 |
+|---|---|---|---|---|---|---|---|---|
+| nouveau | 9 | 17 | 24 | 31 | 45 | 61 | 80 | 100 |
+
+Une saturation (la demande qui monte vite puis plafonne) a été calculée et écartée : l'ancien 30 menait au 14, mais les vingt derniers niveaux tombaient d'un coup en fin de partie (l'ancien 80 au 46, le 120 au 100). *Calculé sur la courbe, pas rejoué : la vitesse à laquelle l'expérience arrive n'est pas mesurée.*
+
+LES SUPER CRISTAUX DU LÉVIATHAN, À LA TÊTE SEULE (Keko : « chaque segment détruit lâche un paquet de cristaux violets ») : la règle lisait « le dernier segment vivant » sur la vie des autres ; elle lit maintenant le rang (`segment.rang === 0`). Le défaut n'a pas été reproduit hors du jeu (tous les segments sous zéro dans la même image : aucun cristal). S'il en tombe encore en cours de combat, ce sont des roches violettes brisées près de lui. Le lien d'essai : `?vortex&direct&serpent&puissance=300`.

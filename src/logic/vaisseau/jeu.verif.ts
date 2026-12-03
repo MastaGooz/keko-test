@@ -371,6 +371,17 @@ verifier('une fraction de bouclier prend sa part du coup, la coque le reste', zb
   let niveaux = 0
   for (let i = 0; i < 60; i++) niveaux += compter(avancerLeMonde(cfg, xp, 1 / 60, { x: 0, y: 0 }).evenements, 'niveau')
   verifier('l’expérience : la barre pleine fait un niveau, le surplus reste ; la soute ne reçoit rien', niveaux === 1 && xp.invasion.niveau === 2 && xp.invasion.xp === 1 && xp.minerai === 0 && xpDuNiveau(cfg, 2) > xpDuNiveau(cfg, 1))
+  // (LA COURBE REVUE — Keko, 03/12 : voir `xpCourbe`) : l'expérience de sa partie finie au niveau 120 (31 711, l'ancienne
+  // courbe) mène autour du 100 ; celle de l'ancien 30, sous le 26 ; les premiers niveaux aussi rapides
+  {
+    const niveauAvec = (pts: number): number => {
+      let n = 1
+      while (pts >= xpDuNiveau(cfg, n)) (pts -= xpDuNiveau(cfg, n), n++)
+      return n
+    }
+    const [a30, a120] = [niveauAvec(1363), niveauAvec(31711)]
+    verifier(`la courbe d'expérience : l'ancien niveau 30 mène au ${a30}, l'ancien 120 au ${a120} ; les trois premiers niveaux ${[1, 2, 3].map((n) => xpDuNiveau(cfg, n)).join(', ')}`, a30 <= 26 && a120 >= 97 && a120 <= 103 && xpDuNiveau(cfg, 1) === 5 && xpDuNiveau(cfg, 3) <= 12)
+  }
   // LA VIE DU PORTAIL : chaque insecte passé lui enlève un pour cent ; à zéro, la partie est finie et plus rien n'avance
   const fragile = { ...cfg, invasion: { ...cfg.invasion, viePortail: 2 } }
   const f = nouveauMonde(fragile, 7)

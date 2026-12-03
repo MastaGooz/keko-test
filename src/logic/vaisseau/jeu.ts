@@ -308,16 +308,18 @@ export const VAISSEAU = {
     /**
      * (Keko, 14/11, la suite.) LA MORT N'EST PAS LA FIN : abattu, le joueur revient AU PORTAIL après `penalite` secondes
      * (le monde continue sans lui). LES PÉPITES que les insectes lâchent NE VONT PAS EN SOUTE : chacune vaut un point
-     * d'expérience ; `xpBase` points pour le niveau 2, `xpPas` de plus à chaque niveau ; un niveau gagné s'annonce
+     * d'expérience ; `xpBase` points pour le niveau 2, plus ce que demande `xpCourbe` ; un niveau gagné s'annonce
      * (`niveau`) — la page met alors le jeu en pause pour le choix d'un talent.
      */
-    penalite: 10, xpBase: 5, xpPas: 3,
+    penalite: 10, xpBase: 5,
     /**
-     * … PLUS DURS EN HAUT (Keko, 02/12 : « j'ai tué le boss vers le niveau 130, un peu trop élevé ; ne pas changer le rythme
-     * au début, on prend des bons niveaux ; mais les niveaux élevés vont un peu trop vite ») : au-delà du niveau `des`,
-     * chaque niveau demande en plus `facteur` fois le carré des niveaux passés depuis. *Chiffres de moi.*
+     * LA COURBE REVUE EN ENTIER (Keko, 03/12 : « j'ai fini le boss niveau 120, il faudrait tendre vers 100 » ; « la
+     * puissance s'emballe avant le niveau 40, déjà au 30 on en a un peu trop » ; « revoir toute la courbe, un genre
+     * d'exponentielle inversée ») : le niveau n demande `xpBase` + `facteur` × (n − 1)^`exposant` — les premiers niveaux
+     * aussi rapides qu'avant (5, 8, 11…), puis chacun plus cher, sans palier. D'abord 5 + 3 par niveau, plus un carré
+     * au-delà du 40 (02/12). *Chiffres de moi.*
      */
-    xpCourbe: { des: 40, facteur: 0.06 }, /** (MESURÉ : l'expérience qui menait au niveau 130 mène au 110 ; rien ne change jusqu'au 40, +10 % de 40 à 80) */ /** Ce que vaut l'expérience d'une pépite, en part (les cartes « Expérience » le grandissent). */ gainXp: 1,
+    xpCourbe: { facteur: 2.8, exposant: 1.2 }, /** (MESURÉ : l'expérience qui menait au niveau 120 mène au 100 ; au 30, au 24 ; au 60, au 45) */ /** Ce que vaut l'expérience d'une pépite, en part (les cartes « Expérience » le grandissent). */ gainXp: 1,
     /**
      * LE RETOUR, SANS PORTAIL (Keko, 21/11 : « on ne devrait pas faire respawn le vaisseau au milieu de la map, mais là où
      * il est mort ; mort dans le vortex, en dehors de la zone, au coin de la zone le plus proche ; on garde le compteur et
@@ -3115,9 +3117,10 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   // (UN SEGMENT DU LÉVIATHAN : il explose, et NE LÂCHE PAS DE CRISTAUX — Keko, 29/11)
   else if (e.segment !== undefined) {
     ev.push({ type: 'segmentDetruit', id: e.id, x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e), tete: e.segment.rang === 0, cap: e.corps.cap })
-    // (… SAUF LE DERNIER : le Léviathan abattu lâche ses super cristaux — voir `invasion.superCristal`)
-    const se = m.serpent
-    if (!sansButin && se !== undefined && se.ids.every((id) => id === e.id || !m.ennemis.some((o) => o.id === id && o.pv > 0)))
+    // (… SAUF LA TÊTE, la dernière à tomber : le Léviathan abattu lâche ses super cristaux — voir `invasion.superCristal` ;
+    // SEULE LA TÊTE, quoi qu'il arrive — Keko, 03/12 : « chaque segment détruit lâche un paquet de cristaux violets » ;
+    // d'abord « le dernier segment vivant », lu sur la vie des autres)
+    if (!sansButin && e.segment.rang === 0)
       for (let i = 0; i < c.invasion.superCristal.boss; i++) {
         const an = (i / c.invasion.superCristal.boss) * Math.PI * 2 + tire(e.id, 39, i)
         const vit = 30 + 40 * tire(e.id, 40, i)
@@ -9772,7 +9775,7 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     ev.push({ type: 'niveau', niveau: m.invasion.niveau })
   }
 }
-export const xpDuNiveau = (c: ConfigVaisseau, n: number): number => c.invasion.xpBase + (Math.max(1, n) - 1) * c.invasion.xpPas + Math.round(c.invasion.xpCourbe.facteur * Math.max(0, n - c.invasion.xpCourbe.des) ** 2)
+export const xpDuNiveau = (c: ConfigVaisseau, n: number): number => c.invasion.xpBase + Math.round(c.invasion.xpCourbe.facteur * (Math.max(1, n) - 1) ** c.invasion.xpCourbe.exposant)
 
 /**
  * L'INVASION CONTINUE SANS LE JOUEUR ABATTU : les vagues naissent, les insectes marchent et traversent le portail ; sa
