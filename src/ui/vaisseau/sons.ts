@@ -39,12 +39,14 @@ const SONS_LUMINA: Partial<Record<Son, { fichiers: string[]; gain: number }>> = 
 const PROPULSION_LUMINA = { croisiere: 'interceptor-turbofan-dry-thrust-cruise-loop-mi.wav', pleine: 'interceptor-turbofan-augmented-exhaust-roar-loop-mi.wav', niveau: 0.05, croisiereA: 1.14, /** (0,81 pour l'équilibre, puis 0,65, environ 2 dB de moins — Keko, 03/12 : « baisser un petit peu le volume à pleine puissance ») */ pleineA: 0.65 }
 let bouclesLumina: { croisiere: AudioBuffer; pleine: AudioBuffer } | null = null
 /**
- * … ET LE SOUFFLE D'UNE TEMPÊTE D'ASTÉROÏDES (Keko, 03/12 : « la tempête d'astéroïdes maintenant, le souffle ») : Lumina n'a
- * ni météore ni éboulement en boucle ; son VENT DE TEMPÊTE CÔTIÈRE (« Coastal Gale ») file en continu. Même conduite que
- * le souffle — plus fort de près, placé —, mais un passe-bas qui s'ouvre au lieu du passe-bande. MESURÉ : la boucle à
- * 0,0245 de RMS, le souffle d'avant à 0,0218 au contact, son gain compris — `niveau` 0,89 × la proximité², comme lui.
+ * … ET LE SOUFFLE D'UNE TEMPÊTE D'ASTÉROÏDES (Keko, 03/12 : « la tempête d'astéroïdes maintenant, le souffle ») : d'abord
+ * le vent de tempête côtière de Lumina — « une petite saccade, c'est pas vraiment un whoosh » : ses rafales (MESURÉ, 14 dB
+ * d'écart, des sauts de 5 dB en 50 ms) ; puis NOTRE RECETTE, rendue par le moteur de Lumina (`scripts/lumina/tempete-souffle.ts`) :
+ * un grondement sourd et un souffle dont la couleur tourne entre quatre bandes larges, sans rafale (3,6 dB d'écart, 2,3 dB
+ * au plus en 50 ms). Même conduite que le souffle d'avant — plus fort de près, placé —, sous un passe-bas qui s'ouvre au
+ * lieu du passe-bande. MESURÉ : la boucle à 0,089 de RMS, le souffle d'avant à 0,0218 au contact, gain compris — `niveau` 0,245.
  */
-const TEMPETE_LUMINA = { fichier: 'coastal-gale-loop-01.wav', niveau: 0.89 }
+const TEMPETE_LUMINA = { fichier: 'tempete-souffle-loop.wav', niveau: 0.245 }
 let bouclesDeTempete: AudioBuffer | null = null
 /** Les tampons Lumina décodés, et la dernière variante jouée de chacun. */
 const tamponsLumina = new Map<Son, AudioBuffer[]>()
