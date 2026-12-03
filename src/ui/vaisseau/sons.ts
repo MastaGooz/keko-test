@@ -55,6 +55,46 @@ let bouclesLumina: { croisiere: AudioBuffer; pleine: AudioBuffer } | null = null
 // au-delà pour une tempête de grosses roches)
 const TEMPETE_LUMINA = { souffle: 'tempete-souffle-loop.wav', grondement: 'tempete-grondement-loop.wav', niveauSouffle: 0.212, niveauGrondement: 0.123, grondementMax: 1.25 }
 let bouclesDeTempete: { souffle: AudioBuffer; grondement: AudioBuffer } | null = null
+/**
+ * … ET LES QUATRE ARMES CONTINUES (Keko, 03/12 : « le lance-flammes, le rayon, le laser concentré et le bourdonnement de la
+ * nuée ») — chacune MESURÉE contre la voix d'avant (simulée hors du navigateur, mêmes filtres) et mise à son niveau :
+ * - LE LANCE-FLAMMES : notre recette du jet (`scripts/lumina/lance-flammes.ts` : un grondement continu qui flambe) et, dessus,
+ *   le feu de broussailles de Lumina pour ses crépitements (un feu seul fait des à-coups de 10 à 12 dB) — 0,0153 de RMS ;
+ * - LE RAYON DE LA BALISE : le « câble en surcharge » de Lumina, un grésillement continu (l'arc électrique, lui, crépite
+ *   par à-coups de 12 dB : Keko avait refusé « plein de petites percussions ») — 0,0127 ;
+ * - LE LASER CONCENTRÉ : le bourdonnement de « lame d'énergie » de Lumina, régulier (4,2 dB d'écart) — 0,0106 ;
+ * - LA NUÉE : les abeilles en vol de Lumina — 0,0030 quand elle mord, 0,0012 au repos, plus avec sa taille ; son passe-bas
+ *   s'ouvre quand elle mord.
+ */
+const ARMES_LUMINA = { jet: 'lance-flammes-loop.wav', feu: 'feu-de-broussailles-loop.wav', rayon: 'cable-surcharge-loop.wav', lame: 'lame-d-energie-loop.wav', nuee: 'abeilles-loop.wav' }
+const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 0.174, lame: 0.21, nueeMord: 0.132, nueeRepos: 0.053 }
+let armesLumina: Record<keyof typeof ARMES_LUMINA, AudioBuffer> | null = null
+/** Une boucle Lumina qui tourne, branchée sur `vers` (départ décalé de `depart` secondes). */
+function boucleLumina(ctx: AudioContext, b: AudioBuffer, vers: AudioNode, depart = 0): void {
+  const s = ctx.createBufferSource()
+  s.buffer = b
+  s.loop = true
+  s.connect(vers)
+  s.start(0, depart % b.duration)
+}
+/** Une voix Lumina : une ou deux boucles (leurs gains fixes), un passe-bas, placée si `place`. */
+function voixLumina(ctx: AudioContext, boucles: [AudioBuffer, number][], coupe: number, place: boolean): Voix & { pan: StereoPannerNode } {
+  const filtre = ctx.createBiquadFilter()
+  filtre.type = 'lowpass'
+  filtre.frequency.value = coupe
+  const pan = ctx.createStereoPanner()
+  const gain = ctx.createGain()
+  gain.gain.value = 0
+  filtre.connect(pan).connect(gain).connect(ctx.destination)
+  if (!place) pan.pan.value = 0
+  boucles.forEach(([b, niveau], k) => {
+    const g = ctx.createGain()
+    g.gain.value = niveau
+    g.connect(filtre)
+    boucleLumina(ctx, b, g, k * 1.7)
+  })
+  return { gain, filtre, pan, lumina: true }
+}
 /** Les tampons Lumina décodés, et la dernière variante jouée de chacun. */
 const tamponsLumina = new Map<Son, AudioBuffer[]>()
 const derniereLumina = new Map<Son, number>()
@@ -66,6 +106,10 @@ function chargerLumina(): void {
       .catch(() => undefined)
   }
   const charger = (f: string): Promise<AudioBuffer> => fetch(`${import.meta.env.BASE_URL}lumina/${f}?v=${encodeURIComponent(__BUILD_TIME__)}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))).then((a) => ZZFX.audioContext.decodeAudioData(a))
+  const noms = Object.keys(ARMES_LUMINA) as (keyof typeof ARMES_LUMINA)[]
+  Promise.all(noms.map((k) => charger(ARMES_LUMINA[k])))
+    .then((bs) => (armesLumina = Object.fromEntries(noms.map((k, i) => [k, bs[i]])) as Record<keyof typeof ARMES_LUMINA, AudioBuffer>))
+    .catch(() => undefined)
   Promise.all([charger(TEMPETE_LUMINA.souffle), charger(TEMPETE_LUMINA.grondement)])
     .then(([souffle, grondement]) => (bouclesDeTempete = { souffle, grondement }))
     .catch(() => undefined)
@@ -943,10 +987,25 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
     propulsion = propulsions.get(g) ?? null
     if (forage === null && creuse) forage = voixDeForage(ctx)
     if (charge === null && compte > 0) charge = voixDeCharge(ctx)
-    if (flamme === null && crache) flamme = voixDeFlamme(ctx)
-    if (bourdon === null && nuee !== null) bourdon = voixDeLaNuee(ctx)
-    if (laser === null && brule !== null) laser = voixDuLaser(ctx)
-    if (laserVert === null && concentre !== null) laserVert = voixDuLaser(ctx, 147, 1400)
+    // (`&sons=lumina` : les quatre armes continues de Lumina, dès leurs boucles chargées — une voix d'avant déjà née se tait
+    // et leur cède la place ; voir `ARMES_LUMINA`)
+    const A = LUMINA ? armesLumina : null
+    const ceder = <V extends Voix>(vx: V | null): V | null => {
+      if (vx !== null && A !== null && vx.lumina !== true) {
+        vx.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05)
+        return null
+      }
+      return vx
+    }
+    flamme = ceder(flamme)
+    bourdon = ceder(bourdon)
+    laser = ceder(laser)
+    laserVert = ceder(laserVert)
+    const N_ = NIVEAUX_DES_ARMES
+    if (flamme === null && crache) flamme = A !== null ? voixLumina(ctx, [[A.jet, N_.jet], [A.feu, N_.feu]], 12000, false) : voixDeFlamme(ctx)
+    if (bourdon === null && nuee !== null) bourdon = A !== null ? voixLumina(ctx, [[A.nuee, 1]], 3500, false) : voixDeLaNuee(ctx)
+    if (laser === null && brule !== null) laser = A !== null ? voixLumina(ctx, [[A.rayon, N_.rayon]], 12000, true) : voixDuLaser(ctx)
+    if (laserVert === null && concentre !== null) laserVert = A !== null ? voixLumina(ctx, [[A.lame, N_.lame]], 12000, true) : voixDuLaser(ctx, 147, 1400)
     if (souffle === null && averse !== null) souffle = LUMINA && bouclesDeTempete !== null ? voixDuSouffleLumina(ctx, bouclesDeTempete) : voixDuSouffle(ctx)
     // (`&sons=lumina` : la boucle arrivée après la première roche, le souffle d'avant lui cède la place)
     else if (souffle !== null && souffle.lumina !== true && LUMINA && bouclesDeTempete !== null) {
@@ -960,7 +1019,7 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
       const loin = d >= PORTEE ? 0 : (1 - d / PORTEE) ** 2
       // (0,14 d'abord — Keko, 23/11 : « augmente un peu le volume, je le trouve trop discret » : 0,22, environ 4 dB de plus ;
       // puis « encore plus fort » : 0,35, encore 4 dB)
-      const fort = brule === null ? 0 : ZZFX.volume * 0.35 * brule.fort * loin
+      const fort = brule === null ? 0 : (laser.lumina === true ? 1 : ZZFX.volume * 0.35) * brule.fort * loin
       laser.gain.gain.setTargetAtTime(fort, t, fort > 0 ? 0.03 : 0.1)
       if (brule !== null) laser.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, brule.dx / 160)), t, 0.05)
     }
@@ -968,7 +1027,7 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
     if (laserVert !== null) {
       const d = concentre === null ? PORTEE : Math.hypot(concentre.dx, concentre.dy)
       const loin = d >= PORTEE ? 0 : (1 - d / PORTEE) ** 2
-      const fort = concentre === null ? 0 : ZZFX.volume * 0.3 * loin
+      const fort = concentre === null ? 0 : (laserVert.lumina === true ? 1 : ZZFX.volume * 0.3) * loin
       laserVert.gain.gain.setTargetAtTime(fort, t, fort > 0 ? 0.02 : 0.06)
       if (concentre !== null) laserVert.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, concentre.dx / 160)), t, 0.05)
     }
@@ -988,13 +1047,18 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
       if (averse !== null) souffle.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, averse.dx / 160)), t, 0.05)
     }
     // (la nuée : à peine au repos, un peu plus quand elle mord, et avec sa taille ; elle se tait sans nuée)
-    if (bourdon !== null) {
+    if (bourdon !== null && bourdon.lumina === true) {
+      // (la nuée de Lumina : ses abeilles, plus fortes et plus claires quand elle mord)
+      const fort = nuee === null ? 0 : (nuee.mord ? NIVEAUX_DES_ARMES.nueeMord : NIVEAUX_DES_ARMES.nueeRepos) * (1 + 0.4 * nuee.taille)
+      bourdon.gain.gain.setTargetAtTime(fort, t, nuee?.mord === true ? 0.08 : 0.25)
+      bourdon.filtre!.frequency.setTargetAtTime(nuee?.mord === true ? 9000 : 3500, t, 0.15)
+    } else if (bourdon !== null) {
       const fort = nuee === null ? 0 : (nuee.mord ? 0.09 : 0.035) * (1 + 0.4 * nuee.taille)
       bourdon.gain.gain.setTargetAtTime(ZZFX.volume * fort, t, nuee?.mord === true ? 0.08 : 0.25)
       bourdon.filtre!.frequency.setTargetAtTime(nuee?.mord === true ? 1300 : 850, t, 0.15)
       for (const o of bourdon.notes ?? []) o.frequency.setTargetAtTime(AILES_DE_LA_NUEE[0] * ((o as OscillatorNode & { rapport?: number }).rapport ?? 1) * (nuee?.mord === true ? 1.12 : 1), t, 0.2)
     }
-    if (flamme !== null) flamme.gain.gain.setTargetAtTime(crache ? ZZFX.volume * 0.38 : 0, t, crache ? 0.03 : 0.07) // (0,5 d'abord — Keko, 15/11 : « un tout petit peu moins fort »)
+    if (flamme !== null) flamme.gain.gain.setTargetAtTime(crache ? (flamme.lumina === true ? 1 : ZZFX.volume * 0.38) : 0, t, crache ? 0.03 : 0.07) // (0,5 d'abord — Keko, 15/11 : « un tout petit peu moins fort »)
     if (propulsion !== null) {
       if (g === 'bete') {
         // (le jet de gaz, discret : il souffle plus fort et plus clair avec la poussée — plus de bulles en vol, Keko, 20/11)
