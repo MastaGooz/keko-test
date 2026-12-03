@@ -3599,7 +3599,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (pris === null) bouton(p, bx, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'ARMES', true, () => ((arsenal = arsenal !== null ? null : { arme: null }), (defilArsenal = 0)), arsenal !== null ? 'retour' : 'clic')
     zoneDeLArsenal = null
     if (arsenal !== null) {
-      dessinerLArsenal(p, y0 + 44, dessous ? y0 + hautTotal + 2 : H - 16)
+      dessinerLArsenal(p, y0 + (dessous ? 44 : 39), dessous ? y0 + hautTotal + 2 : H - 16)
       // (UNE TAPE AILLEURS désélectionne l'arme — Keko, 03/12)
       zone(0, 0, W, H, () => ((arsenal = { arme: null }), (defilArsenal = 0)), null)
       return
@@ -3735,18 +3735,32 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     // L'ARME REGARDÉE : son nom, le cumul de ses bonus, ses spéciales — une ligne chacun, qui défilent sous les icônes
-    const lw = Math.min(150, W - 24)
+    // (EN DEUX COLONNES QUAND L'ÉCRAN EST LARGE — Keko, 03/12 : couché, plutôt qu'un défilement ; la première moitié de la
+    // liste à gauche, le reste à droite : les stats d'un côté, les spéciales de l'autre quand elles sont autant)
+    const COL = 140
+    const deux = W >= 2 * COL + 30
+    const lw = deux ? 2 * COL + 14 : Math.min(150, W - 24)
     const lx = Math.round(W / 2 - lw / 2)
-    const lignes: { h: number; dessiner: (ly: number) => void }[] = [{ h: 14, dessiner: (ly) => ecrire(p, armeDeLaCarte(choisie.arme).nom, W / 2, ly, OR, { align: 'center', police: GRAS }) }]
+    // (… et un peu plus serrées : six rangées logent sous les icônes)
+    const lignes: { h: number; dessiner: (ly: number) => void }[] = [{ h: deux ? 12 : 14, dessiner: (ly) => ecrire(p, armeDeLaCarte(choisie.arme).nom, W / 2, ly, OR, { align: 'center', police: GRAS }) }]
     if (choisie.stats.length === 0 && choisie.speciales.length === 0) lignes.push({ h: 10, dessiner: (ly) => ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' }) })
+    const articles: ((x: number, w: number, ly: number) => void)[] = []
     for (const st of choisie.stats) {
-      lignes.push({ h: 10, dessiner: (ly) => {
-        ecrire(p, STATS_DES_CARTES[st.stat].nom, lx, ly, COQUE[5])
-        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, lx + lw, ly, COQUE[6], { align: 'right', police: GRAS })
-      } })
+      articles.push((x, w, ly) => {
+        ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5])
+        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right', police: GRAS })
+      })
     }
     // (LES CARTES SPÉCIALES, DANS LA MÊME LISTE, à gauche comme une stat, sans en-tête — Keko, 03/12 — leur nom prismatique)
-    choisie.speciales.forEach((nom, k) => lignes.push({ h: 10, dessiner: (ly) => ecrire(p, nom, lx, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72)) }))
+    choisie.speciales.forEach((nom, k) => articles.push((x, _w, ly) => ecrire(p, nom, x, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72))))
+    const rangs = deux ? Math.ceil(articles.length / 2) : articles.length
+    for (let r = 0; r < rangs; r++) {
+      lignes.push({ h: deux ? 9 : 10, dessiner: (ly) => {
+        if (!deux) return articles[r](lx, lw, ly)
+        articles[r](lx, COL, ly)
+        articles[r + rangs]?.(lx + COL + 14, COL, ly)
+      } })
+    }
     // (PLUS HAUTE QUE LA PLACE, ELLE DÉFILE au doigt et à la molette ; une ligne coupée ne se dessine pas ; une barre à droite)
     const total = lignes.reduce((s, l) => s + l.h, 0)
     const vue = Math.max(10, bas - haut)

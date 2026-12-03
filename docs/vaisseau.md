@@ -11855,3 +11855,7 @@ Keko : « ne présélectionne pas une arme ; place le message "Sélectionner une
 - Une tape hors des icônes, du bouton et de la fiche désélectionne.
 - LA FICHE DÉFILE au doigt (au pixel) et à la molette quand elle dépasse sa place (`defilArsenal`, `zoneDeLArsenal`, la glisse `arsenal`), une barre à droite ; une ligne coupée ne se dessine pas. Les icônes restent fixes.
 - `&tousbonus` : tout ce qui peut se prendre sur les armes portées (leurs six variations, une légendaire de chaque stat à elles, une de chaque stat de toutes les armes). Mesuré avec quatre armes (laser, railgun, mortier, bobine) : la fiche la plus longue fait 13 lignes. DEBOUT, ELLE LOGE (la place va jusqu'au bouton, une vingtaine de lignes) ; COUCHÉ, ELLE NE LOGE PAS (six lignes visibles) et défile.
+
+### La fiche de l'arsenal en deux colonnes, couché (03/12)
+
+Keko : « tu peux pas mettre les statistiques sur deux colonnes en mode paysage plutôt qu'un défilement ? ». Quand l'écran est assez large (deux colonnes de 140 et leur marge), la liste se coupe en deux : sa première moitié à gauche, le reste à droite — les stats d'un côté, les spéciales de l'autre quand elles sont autant. Les rangées y sont un peu plus serrées (9 au lieu de 10, le nom 12 au lieu de 14) et les icônes montent de 5 pixels : la fiche la plus longue de `&tousbonus` (le Mortier, six stats et six spéciales) loge en entier, sans défilement. Le défilement reste écrit, au cas où une fiche dépasserait encore.
