@@ -5658,6 +5658,9 @@ function soufflerLesInsectes(c: ConfigVaisseau, m: Monde, x: number, y: number, 
   const auxRoches = c.invasion.larve.morsure * c.derive.tirEnnemi
   for (const o of [...m.ennemis]) {
     if (o === sauf || Math.hypot(o.corps.x - x, o.corps.y - y) > ex.rayon + (o.asteroide !== undefined ? o.asteroide.rayon : rayonDe(c, o))) continue
+    // (SOUS UN BOUCLIER — un gardien, un segment protégé du Léviathan —, l'explosion ne l'entame pas, même si elle abat le
+    // gardien au même instant : il était protégé quand elle a soufflé — Keko, 03/12)
+    if (o.invincible === true) continue
     if (o.asteroide !== undefined) o.horsArmeA = m.t
     o.pv -= o.asteroide !== undefined ? auxRoches : degats
     ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
@@ -9834,6 +9837,10 @@ export function protegerParLesGardiens(c: ConfigVaisseau, m: Monde): void {
   for (const e of m.ennemis)
     if (e.protegePar !== undefined) {
       gardes.set(e.id, e.pvGarde ?? e.pv)
+      // (… CE QU'IL A PRIS SOUS LE BOUCLIER LUI EST RENDU AVANT QU'IL TOMBE — Keko, 03/12 : « un kamikaze explose dans la zone
+      // du gardien : le gardien est tué, et les ennemis subissent aussi les dégâts, alors qu'au moment de l'explosion ils
+      // étaient encore invincibles » : le gardien mort dans la même image, ils perdaient leur bouclier avec ces dégâts)
+      e.pv = Math.max(e.pv, e.pvGarde ?? e.pv)
       e.protegePar = undefined
       e.pvGarde = undefined
       e.invincible = undefined

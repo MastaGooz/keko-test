@@ -6396,9 +6396,12 @@ for (const vortex of [true, false]) {
     pres.pv = 40
     protegerParLesGardiens(cg, wg)
     const revenue = pres.pv
+    // (une explosion l'entame ET abat les gardiens à la même image : ce qu'il a pris sous le bouclier lui revient)
+    pres.pv = 30
     wg.ennemis = wg.ennemis.filter((e) => e.id !== 1 && e.id !== 4)
     protegerParLesGardiens(cg, wg)
-    verifier(`le gardien : l'allié à 30 protégé (entamé à 40, sa vie revient à ${revenue}) ; à ${G.rayon + 80}, non (${loin.invincible === true}) ; un autre gardien, non (${autre.invincible === true}) ; les gardiens abattus, il ne l'est plus (${pres.invincible === true})`, g.invincible !== true && revenue === 100 && loin.invincible !== true && autre.invincible !== true && pres.invincible !== true && pres.protegePar === undefined)
+    const apres = pres.pv
+    verifier(`le gardien : l'allié à 30 protégé (entamé à 40, sa vie revient à ${revenue}) ; à ${G.rayon + 80}, non (${loin.invincible === true}) ; un autre gardien, non (${autre.invincible === true}) ; les gardiens abattus avec lui entamé à 30, il ne l'est plus (${pres.invincible === true}) et sa vie revient à ${apres}`, g.invincible !== true && revenue === 100 && apres === 100 && loin.invincible !== true && autre.invincible !== true && pres.invincible !== true && pres.protegePar === undefined)
   }
   // LA COURSE (Keko, 03/12) : dix portes ; traverser une autre que la prochaine ne compte pas, passer à côté non plus ;
   // les dix dans l'ordre, c'est gagné
