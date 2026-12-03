@@ -11909,3 +11909,5 @@ Keko : « on pourrait remplacer tous les sons par des sons faits par ce skill »
 Keko : « pas mal du tout ; un petit peu plus grave ». Les deux boucles sont rendues à nouveau par Lumina, trois demi-tons plus bas (`pitchShift: -3`, dans le fichier : l'appareil de Keko ne pilote pas la vitesse de lecture), la même durée, le raccord MESURÉ propre (un saut de 0,002 au bouclage, sous le saut moyen d'un échantillon à l'autre). Leur niveau en a bougé (la croisière 0,063, le plein régime 0,089) : chaque couche est ramenée à 0,072, l'équilibre d'avant.
 
 Keko : « un peu trop grave là ». À mi-chemin : −1,5 demi-ton. Lumina normalise chaque rendu (la même RMS mesurée qu'à −3), les corrections de niveau des couches restent ; le raccord du plein régime saute de 0,013, de l'ordre d'un pas ordinaire (0,010 en moyenne, 0,06 au plus).
+
+Keko : « c'est vraiment nickel ; baisse juste un petit peu le volume quand il est à pleine puissance ». La couche du plein régime passe de 0,81 à 0,65 (environ 2 dB de moins) ; la croisière ne bouge pas : à faible poussée, rien ne change.
