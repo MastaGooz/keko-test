@@ -11332,7 +11332,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // pas passer chaque sphère en rouge lors de l'attaque ; chaque segment peut tirer, et là oui il vire au rouge »)
       viseeDuDessin = -1
       const at = m.ennemis.find((e) => e.sorte === 'serpent' && e.segment?.rang === 0)?.attaque
-      if (segmentDuDessin?.rang === 0 && at !== undefined && at.phase === 'prepare') viseeDuDessin = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
+      // (… LE BOULET : c'est la QUEUE qui rougit, le temps que la boule grossit sur elle — voir `serpent.attaques.boulet`)
+      const queue = m.serpent?.ids.filter((id) => m.ennemis.some((e) => e.id === id)).at(-1)
+      if (at?.sorte === 'boulet') {
+        if (idDuDessin === queue && at.phase === 'prepare') viseeDuDessin = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
+        else if (idDuDessin === queue) {
+          const ap = m.t - (m.ennemis.find((e) => e.id === idDuDessin)?.crachatA ?? -9)
+          if (ap < 0.3) viseeDuDessin = 1 - ap / 0.3
+        }
+      } else if (segmentDuDessin?.rang === 0 && at !== undefined && at.phase === 'prepare') viseeDuDessin = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
       else if (segmentDuDessin !== null && at?.sorte === 'salve' && m.serpent !== undefined) {
         const SA = CONF.invasion.serpent.attaques.salve
         const vivants = m.serpent.ids.filter((id) => m.ennemis.some((e) => e.id === id))
@@ -20612,6 +20620,27 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   function dessinerLesTirs(p: Peintre): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
+    // (LE BOULET DU LÉVIATHAN QUI SE CHARGE — voir `serpent.attaques.boulet` : sur sa queue, la boule grossit de rien à sa
+    // taille, bat de plus en plus vite, aspire des grains rouges ; c'est son télégraphe)
+    const tete = m.serpent === undefined ? undefined : m.ennemis.find((e) => e.id === m.serpent!.ids[0])
+    const at = tete?.attaque
+    if (at?.sorte === 'boulet' && at.phase === 'prepare') {
+      const queue = m.ennemis.find((e) => e.id === m.serpent!.ids.filter((id) => m.ennemis.some((o) => o.id === id)).at(-1))
+      if (queue !== undefined) {
+        const k = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
+        const r = CONF.invasion.serpent.attaques.boulet.gros * (0.15 + 0.85 * k) + 0.6 * k * Math.sin(m.t * (10 + 30 * k))
+        const { x, y } = queue.corps
+        p.glow(x, y, r * 3, TOILE[4], 0.3 + 0.4 * k)
+        for (let q = 0; q < 8; q++) {
+          const a = q * 0.785 + m.t * 3
+          const d = r + 6 + 14 * ((1 - ((m.t * 2 + q * 0.37) % 1)) ** 2)
+          p.dot(x + Math.cos(a) * d, y + Math.sin(a) * d, q % 2 === 0 ? TOILE[5] : TOILE[4], k)
+        }
+        p.circle(x, y, r + 1, TOILE[1], 0.9)
+        p.circle(x, y, r, TOILE[4], 0.9)
+        p.circle(x, y, r * 0.4, TOILE[6], 0.9)
+      }
+    }
     for (const tr of m.tirs) {
       const l = Math.hypot(tr.vx, tr.vy) || 1
       const ux = tr.vx / l
@@ -24380,6 +24409,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // petite onde, et un petit bruit de tir énergétique » : une onde rouge qui s'ouvre, un éclair, trois étincelles
           // vers l'avant)
           jouer('tirDuLeviathan', depuisLeBoss(ev.x))
+          // (LE BOULET part : le tonnerre du mortier, une grande lueur, une secousse — voir `serpent.attaques.boulet`)
+          if (ev.gros === true) {
+            jouer('impactObus', { dx: ev.x - v.x, dy: ev.y - v.y })
+            flashs.push({ x: ev.x, y: ev.y, t0: t, r: 30, c: [N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4], ROUGE_PLASMA[3]] })
+            secouer(1.2)
+          }
           ondesDeTir.push({ x: ev.x, y: ev.y, t0: t })
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 7, c: [N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4], ROUGE_PLASMA[3]] })
           for (let i = 0; i < 3; i++) etincelles.ajouter('etincelle', ev.x, ev.y, ev.dx * R.range(60, 120) + R.range(-25, 25), ev.dy * R.range(60, 120) + R.range(-25, 25), R.range(0.12, 0.25), i === 0 ? N.WHITE : ROUGE_PLASMA[4], 1, 2)

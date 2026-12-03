@@ -7447,6 +7447,26 @@ for (const vortex of [true, false]) {
   verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true}) ; ${charges} charges d'affilée (3), puis la salve (${salves > 0})`, charges === 3 && salves > 0 && dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
 }
 
+// LE BOULET DU LÉVIATHAN (Keko, 03/12 — voir `serpent.attaques.boulet`) : sa quatrième attaque, après le souffle ; une
+// seule boule, très grosse, tirée de sa queue
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 86)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const ids = faireNaitreLeSerpent(cfg, w, [])
+  let boulets = 0
+  let deLaQueue = true
+  let rayon = 0
+  for (let k = 0; k < 60 * 45 && boulets === 0; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements)
+      if (ev.type === 'serpentTire' && ev.gros === true) (boulets++, (deLaQueue &&= ev.id === ids[ids.length - 1]), (rayon = Math.max(0, ...w.tirs.map((t) => t.gros ?? 0))))
+  }
+  verifier(`le boulet du Léviathan : tiré (${boulets}), de sa queue (${deLaQueue}), une boule de ${rayon} de rayon (${cfg.invasion.serpent.attaques.boulet.gros})`, boulets === 1 && deLaQueue && rayon === cfg.invasion.serpent.attaques.boulet.gros)
+}
+
 // LE LÉVIATHAN AU BORD DE L'ARÈNE (Keko, 29/11 : « si le boss charge dans le vortex, ça peut le faire buger ? ») : le vaisseau
 // collé au bord, il charge vers lui ; sa charge s'arrête au bord, la tempête ne le tue pas
 {
