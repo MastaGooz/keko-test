@@ -38,6 +38,14 @@ const SONS_LUMINA: Partial<Record<Son, { fichiers: string[]; gain: number }>> = 
 // les niveaux mesurés restent les mêmes)
 const PROPULSION_LUMINA = { croisiere: 'interceptor-turbofan-dry-thrust-cruise-loop-mi.wav', pleine: 'interceptor-turbofan-augmented-exhaust-roar-loop-mi.wav', niveau: 0.05, croisiereA: 1.14, /** (0,81 pour l'équilibre, puis 0,65, environ 2 dB de moins — Keko, 03/12 : « baisser un petit peu le volume à pleine puissance ») */ pleineA: 0.65 }
 let bouclesLumina: { croisiere: AudioBuffer; pleine: AudioBuffer } | null = null
+/**
+ * … ET LE SOUFFLE D'UNE TEMPÊTE D'ASTÉROÏDES (Keko, 03/12 : « la tempête d'astéroïdes maintenant, le souffle ») : Lumina n'a
+ * ni météore ni éboulement en boucle ; son VENT DE TEMPÊTE CÔTIÈRE (« Coastal Gale ») file en continu. Même conduite que
+ * le souffle — plus fort de près, placé —, mais un passe-bas qui s'ouvre au lieu du passe-bande. MESURÉ : la boucle à
+ * 0,0245 de RMS, le souffle d'avant à 0,0218 au contact, son gain compris — `niveau` 0,89 × la proximité², comme lui.
+ */
+const TEMPETE_LUMINA = { fichier: 'coastal-gale-loop-01.wav', niveau: 0.89 }
+let bouclesDeTempete: AudioBuffer | null = null
 /** Les tampons Lumina décodés, et la dernière variante jouée de chacun. */
 const tamponsLumina = new Map<Son, AudioBuffer[]>()
 const derniereLumina = new Map<Son, number>()
@@ -49,6 +57,9 @@ function chargerLumina(): void {
       .catch(() => undefined)
   }
   const charger = (f: string): Promise<AudioBuffer> => fetch(`${import.meta.env.BASE_URL}lumina/${f}?v=${encodeURIComponent(__BUILD_TIME__)}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))).then((a) => ZZFX.audioContext.decodeAudioData(a))
+  charger(TEMPETE_LUMINA.fichier)
+    .then((b) => (bouclesDeTempete = b))
+    .catch(() => undefined)
   Promise.all([charger(PROPULSION_LUMINA.croisiere), charger(PROPULSION_LUMINA.pleine)])
     .then(([croisiere, pleine]) => (bouclesLumina = { croisiere, pleine }))
     .catch(() => undefined)
@@ -294,7 +305,7 @@ export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0, varia
  * filtré bas, qui s'ouvre et monte avec la poussée), LA FOREUSE, un bourdon (voir `voixDeForage`). Elles naissent au premier réglage après le réveil du contexte ; le volume
  * glisse (`setTargetAtTime`) pour ne jamais claquer. Et LA CHARGE de l'extraction (voir `voixDeCharge`), et LE LANCE-FLAMMES (voir `voixDeFlamme`).
  */
-type Voix = { gain: GainNode; filtre?: BiquadFilterNode; notes?: OscillatorNode[]; lfo?: OscillatorNode; /** LA PROPULSION LUMINA : ses deux couches, la croisière et le plein régime (voir `PROPULSION_LUMINA`). */ couches?: [GainNode, GainNode] }
+type Voix = { gain: GainNode; filtre?: BiquadFilterNode; notes?: OscillatorNode[]; lfo?: OscillatorNode; /** Une voix faite d'une boucle Lumina (voir `LUMINA`). */ lumina?: boolean; /** LA PROPULSION LUMINA : ses deux couches, la croisière et le plein régime (voir `PROPULSION_LUMINA`). */ couches?: [GainNode, GainNode] }
 /**
  * LA VOIX DU PROPULSEUR, SELON LE VAISSEAU (Keko, 16/11 : « au Léviathan et à la Vouivre, un son plus biologique et gazeux
  * en déplacement ; le Néant, un son plus science-fiction, vibrant, très grave, un peu dimensionnel ») : le SOUFFLE de
@@ -320,6 +331,21 @@ const PORTEE_DU_SOUFFLE = 380
  * et plus aigu qu'elle est près, placé à gauche ou à droite d'où elle est ; il se tait sans roche. (D'abord un souffle
  * ponctuel à son passage.)
  */
+/** LE SOUFFLE LUMINA (voir `TEMPETE_LUMINA`) : la boucle de vent, un passe-bas, placée. */
+function voixDuSouffleLumina(ctx: AudioContext, b: AudioBuffer): Voix & { pan: StereoPannerNode } {
+  const s = ctx.createBufferSource()
+  s.buffer = b
+  s.loop = true
+  const filtre = ctx.createBiquadFilter()
+  filtre.type = 'lowpass'
+  filtre.frequency.value = 700
+  const pan = ctx.createStereoPanner()
+  const gain = ctx.createGain()
+  gain.gain.value = 0
+  s.connect(filtre).connect(pan).connect(gain).connect(ctx.destination)
+  s.start()
+  return { gain, filtre, pan, lumina: true }
+}
 function voixDuSouffle(ctx: AudioContext): Voix & { pan: StereoPannerNode } {
   const n = ctx.sampleRate
   const b = ctx.createBuffer(1, n, n)
@@ -903,7 +929,12 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
     if (bourdon === null && nuee !== null) bourdon = voixDeLaNuee(ctx)
     if (laser === null && brule !== null) laser = voixDuLaser(ctx)
     if (laserVert === null && concentre !== null) laserVert = voixDuLaser(ctx, 147, 1400)
-    if (souffle === null && averse !== null) souffle = voixDuSouffle(ctx)
+    if (souffle === null && averse !== null) souffle = LUMINA && bouclesDeTempete !== null ? voixDuSouffleLumina(ctx, bouclesDeTempete) : voixDuSouffle(ctx)
+    // (`&sons=lumina` : la boucle arrivée après la première roche, le souffle d'avant lui cède la place)
+    else if (souffle !== null && souffle.lumina !== true && LUMINA && bouclesDeTempete !== null) {
+      souffle.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05)
+      souffle = voixDuSouffleLumina(ctx, bouclesDeTempete)
+    }
     const t = ctx.currentTime
     // (le rayon de la balise laser : tant qu'il brûle, éloigné et placé comme un son ponctuel ; il se tait sans lui)
     if (laser !== null) {
@@ -927,8 +958,13 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
     if (souffle !== null) {
       const d = averse === null ? PORTEE_DU_SOUFFLE : Math.hypot(averse.dx, averse.dy)
       const pres = d >= PORTEE_DU_SOUFFLE ? 0 : 1 - d / PORTEE_DU_SOUFFLE
-      souffle.gain.gain.setTargetAtTime(ZZFX.volume * 0.32 * pres * pres, t, 0.05)
-      souffle.filtre!.frequency.setTargetAtTime(450 + 1800 * pres, t, 0.06)
+      if (souffle.lumina === true) {
+        souffle.gain.gain.setTargetAtTime(TEMPETE_LUMINA.niveau * pres * pres, t, 0.05)
+        souffle.filtre!.frequency.setTargetAtTime(700 + 6000 * pres, t, 0.06)
+      } else {
+        souffle.gain.gain.setTargetAtTime(ZZFX.volume * 0.32 * pres * pres, t, 0.05)
+        souffle.filtre!.frequency.setTargetAtTime(450 + 1800 * pres, t, 0.06)
+      }
       if (averse !== null) souffle.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, averse.dx / 160)), t, 0.05)
     }
     // (la nuée : à peine au repos, un peu plus quand elle mord, et avec sa taille ; elle se tait sans nuée)
