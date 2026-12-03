@@ -825,7 +825,9 @@ export const VAISSEAU = {
        * travers, large de `largeur` au premier rang, `largeurFin` au dernier. Seule la prochaine compte : la traverser,
        * dans un sens ou dans l'autre, la passe. *Chiffres de moi.*
        */
-      anneaux: { nombre: 10, premier: 90, ecart: 125, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
+      // (… BIEN PLUS ESPACÉES — Keko, 03/12 : « espacer grandement les étapes, vraiment beaucoup plus » : 125 → 320, la
+      // première 90 → 160 ; et reliées par des courbes, voir `courbeDuCircuit`)
+      anneaux: { nombre: 10, premier: 160, ecart: 320, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
       couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
@@ -5048,6 +5050,23 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
   }
   ev.push({ type: 'evenementCommence', sorte: pr.enCours.sorte, rang, x: pr.enCours.x, y: pr.enCours.y })
 }
+/**
+ * LE CIRCUIT DE LA COURSE ENTRE DEUX PORTES (voir `progression.anneaux`) : une courbe d'Hermite qui part de `g0` dans son
+ * cap et arrive en `g1` dans le sien, en `u` de 0 à 1 — le tracé qu'on dessine, en pointillés, d'une porte à la suivante.
+ */
+export function courbeDuCircuit(g0: PorteDeCourse, g1: PorteDeCourse, u: number): Vecteur {
+  const d = Math.hypot(g1.x - g0.x, g1.y - g0.y)
+  const u2 = u * u
+  const u3 = u2 * u
+  const h00 = 2 * u3 - 3 * u2 + 1
+  const h10 = u3 - 2 * u2 + u
+  const h01 = -2 * u3 + 3 * u2
+  const h11 = u3 - u2
+  return {
+    x: h00 * g0.x + h10 * Math.cos(g0.a) * d + h01 * g1.x + h11 * Math.cos(g1.a) * d,
+    y: h00 * g0.y + h10 * Math.sin(g0.a) * d + h01 * g1.y + h11 * Math.sin(g1.a) * d,
+  }
+}
 /** OÙ EN EST LA PARTIE À L'ÉVÉNEMENT DE RANG `rang` : 0 au premier, 1 au dernier (voir `progression.etapes`). */
 export function auRang(c: ConfigVaisseau, rang: number): number {
   const P = c.invasion.progression
@@ -5198,6 +5217,15 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
       ;(x = o.x), (y = o.y)
       portes.push({ x, y, a: cap })
     }
+    // (… CHAQUE PORTE EN TRAVERS DU CIRCUIT, pas de la ligne droite qui y mène — Keko, 03/12 : « les relier par des courbes,
+    // comme un vrai circuit » : son cap est la tangente de la courbe qui passe par elle, de la porte d'avant à celle d'après —
+    // voir `courbeDuCircuit`)
+    const caps = portes.map((g, k) => {
+      const av = k === 0 ? { x: v.x, y: v.y } : portes[k - 1]
+      const ap = portes[k + 1] ?? g
+      return Math.atan2(ap.y - av.y, ap.x - av.x)
+    })
+    portes.forEach((g, k) => (g.a = caps[k]))
     return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps }
   }
   // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)

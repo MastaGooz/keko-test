@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { gemmesSerties, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -17642,15 +17642,31 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (et !== 'cache' && !sortant) {
         const a = estomper
         a(p, voile, () => {
-          const g0 = en.portes[en.passees]
-          const g1 = en.portes[en.passees + 1]
-          if (g0 !== undefined && g1 !== undefined) {
-            const [x0, y0] = ecran(g0.x, g0.y)
-            const [x1, y1] = ecran(g1.x, g1.y)
-            const L = Math.hypot(x1 - x0, y1 - y0)
-            const pas = 6
-            const glisse = (m.t * 18) % pas
-            for (let l = glisse + 10; l < L - 10; l += pas) p.px(Math.round(x0 + ((x1 - x0) * l) / L), Math.round(y0 + ((y1 - y0) * l) / L), OR_DES_OBJECTIFS[2])
+          // (LE CIRCUIT — Keko, 03/12 : « relier par des courbes, comme un vrai circuit » : de porte en porte, la courbe de
+          // `courbeDuCircuit` en pointillés ; d'or et qui défile de la prochaine à la suivante, d'acier éteint au-delà)
+          for (let k = en.passees; k < en.portes.length - 1; k++) {
+            const g0 = en.portes[k]
+            const g1 = en.portes[k + 1]
+            const vive = k === en.passees
+            const pas = vive ? 6 : 9
+            const glisse = vive ? (m.t * 18) % pas : 0
+            const n = Math.ceil(Math.hypot(g1.x - g0.x, g1.y - g0.y) * 1.3)
+            const pts: [number, number][] = []
+            for (let i = 0; i <= n; i++) {
+              const q = courbeDuCircuit(g0, g1, i / n)
+              pts.push(ecran(q.x, q.y))
+            }
+            let l = 0
+            let prochain = glisse + 12
+            for (let i = 1; i < pts.length; i++) {
+              l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
+              if (l < prochain) continue
+              prochain += pas
+              const [qx, qy] = pts[i]
+              if (qx < -2 || qx > W + 2 || qy < -2 || qy > H + 2) continue
+              if (Math.hypot(qx - pts[pts.length - 1][0], qy - pts[pts.length - 1][1]) < 12) continue
+              p.rect(Math.round(qx), Math.round(qy), 1, 1, vive ? OR_DES_OBJECTIFS[2] : ACIER_DES_PORTES[2], vive ? 1 : 0.5)
+            }
           }
           for (let k = en.portes.length - 1; k >= en.passees; k--) {
             const g = en.portes[k]
