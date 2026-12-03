@@ -6324,17 +6324,19 @@ for (const vortex of [true, false]) {
     const co = avec('or')
     const wo = lancer(co, 46)
     const eo = wo.progression!.enCours!
-    const O = co.invasion.progression.or
     const roches = eo.sorte === 'or' ? eo.roches.map((r) => r.id) : []
     const dOr = wo.ennemis.filter((e) => roches.includes(e.id) && e.asteroide?.or === true).length
+    const semeesALaPose = roches.length
     // (une roche brisée : elle n'est plus là, ses pépites tombent)
-    const r0 = eo.sorte === 'or' ? eo.roches[0] : { id: -1, x: 0, y: 0 }
+    const r0 = eo.sorte === 'or' ? eo.roches[0] : { id: -1, x: 0, y: 0, rayon: 0, or: 0 }
     wo.ennemis = wo.ennemis.filter((e) => e.id !== r0.id)
     wo.vaisseau = { ...wo.vaisseau, x: r0.x + 300, y: r0.y, vx: 0, vy: 0 }
     avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 })
     const semees = eo.sorte === 'or' ? eo.objets.length : 0
     // (… ET PAS DE CRISTAUX — Keko, 01/12 : une roche d'or abattue pour de bon n'en lâche aucun)
     const r1 = wo.ennemis.find((e) => e.asteroide?.or === true)!
+    const n0 = eo.sorte === 'or' ? r0.or : 0
+    const n1 = eo.sorte === 'or' ? eo.roches.find((r) => r.id === r1.id)!.or : 0
     const avantCristaux = wo.pepites.length
     r1.pv = -1
     avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 })
@@ -6353,7 +6355,7 @@ for (const vortex of [true, false]) {
       for (const e of avancerLeMonde(co, wo, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'objetRamasse') ramassees++
     }
     verifier(`une roche d'or abattue ne lâche aucun cristal (${cristaux})`, cristaux === 0)
-    verifier(`l'or : ${dOr} roches d'or (${O.roches}) ; une brisée sème ${semees} pépites (${O.parRoche}) ; deux roches brisées, le vaisseau à 60, aucune ne vient (${restees} au sol) ; passé dessus, ${ramassees} ramassées, compte ${eo.sorte === 'or' ? eo.ramasses : -1} / ${eo.sorte === 'or' ? eo.objectif : -1}`, dOr === O.roches && semees === O.parRoche && restees === 2 * O.parRoche && ramassees === 2 * O.parRoche && eo.sorte === 'or' && eo.ramasses === 2 * O.parRoche)
+    verifier(`l'or : ${dOr} roches d'or ; une brisée sème ${semees} pépites (${n0}, à son aire, rayon ${Math.round(r0.rayon)}) ; deux roches brisées, le vaisseau à 60, aucune ne vient (${restees} au sol) ; passé dessus, ${ramassees} ramassées, compte ${eo.sorte === 'or' ? eo.ramasses : -1} / ${eo.sorte === 'or' ? eo.objectif : -1}`, dOr === semeesALaPose && dOr > 0 && semees === n0 && restees === n0 + n1 && ramassees === n0 + n1 && eo.sorte === 'or' && eo.ramasses === n0 + n1)
   }
   // LES CAPSULES (Keko, 01/12) : plus qu'il n'en faut ; ramassées une à une, assez, c'est gagné
   {
@@ -6384,9 +6386,9 @@ for (const vortex of [true, false]) {
     const [k0, k3] = [au('capsules', 0), au('capsules', der)]
     const n3 = au('nids', der)
     const vie3 = n3.sorte === 'nids' ? w.ennemis.find((e) => e.id === n3.ids[0])!.pv : 0
-    const lu = (e: typeof c0) => (e.sorte === 'couveuse' ? `${e.objectif} œufs` : e.sorte === 'or' ? `${e.objectif} or sur ${e.roches.length * cr.invasion.progression.or.parRoche}` : e.sorte === 'capsules' ? `${e.objectif} sur ${e.objets.length}` : '')
+    const lu = (e: typeof c0) => (e.sorte === 'couveuse' ? `${e.objectif} œufs` : e.sorte === 'or' ? `${e.objectif} or sur ${e.roches.reduce((n, r) => n + r.or, 0)} (${e.roches.length} roches, rayon moyen ${Math.round(e.roches.reduce((n, r) => n + r.rayon, 0) / e.roches.length)})` : e.sorte === 'capsules' ? `${e.objectif} sur ${e.objets.length}` : '')
     verifier(`du rang 1 au rang 4 : la couveuse ${lu(c0)} → ${lu(c3)} ; l'or ${lu(o0)} → ${lu(o3)} ; les capsules ${lu(k0)} → ${lu(k3)} ; un nid ×${(vie3 / vieDUnNid(cr, 0)).toFixed(0)} de vie`,
-      c0.sorte === 'couveuse' && c3.sorte === 'couveuse' && c0.objectif === 5 && c3.objectif === 8 && o0.sorte === 'or' && o3.sorte === 'or' && o0.objectif === 20 && o3.objectif === 35 && o3.roches.length * cr.invasion.progression.or.parRoche > o3.objectif && k0.sorte === 'capsules' && k3.sorte === 'capsules' && k3.objectif === 14 && k3.objets.length > k3.objectif && Math.abs(vie3 / vieDUnNid(cr, 0) - 4) < 1e-9)
+      c0.sorte === 'couveuse' && c3.sorte === 'couveuse' && c0.objectif === 5 && c3.objectif === 8 && o0.sorte === 'or' && o3.sorte === 'or' && o0.objectif === 20 && o3.objectif === 35 && o3.roches.reduce((n, r) => n + r.or, 0) > o3.objectif && o0.roches.reduce((n, r) => n + r.or, 0) > o0.objectif && o3.roches.reduce((n, r) => n + r.rayon, 0) / o3.roches.length > o0.roches.reduce((n, r) => n + r.rayon, 0) / o0.roches.length && k0.sorte === 'capsules' && k3.sorte === 'capsules' && k3.objectif === 14 && k3.objets.length > k3.objectif && Math.abs(vie3 / vieDUnNid(cr, 0) - 4) < 1e-9)
   }
   // LE TIRAGE (Keko, 01/12) : quatre sortes parmi les sept, sans doublon, dans un ordre qui change d'une partie à l'autre ;
   // la première imposée reste en tête

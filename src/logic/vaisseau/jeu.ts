@@ -792,7 +792,20 @@ export const VAISSEAU = {
       // à récolter, plus qu'il n'en faut ; LES CAPSULES DE SAUVETAGE, l'événement neutre — semées sur toute la carte, à
       // récupérer en passant dessus. *Chiffres de moi.*)
       nids: { nombre: 4, parJoueur: 1, vieParRang: 1, distanceMin: 180, distanceMax: 460, temps: TEMPS_DES_EVENEMENTS },
-      or: { roches: 6, rochesParJoueur: 2, rochesParRang: 1, parRoche: 5, objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 16, rayonMax: 21, distanceMin: 120, distanceMax: 420, /** (19, au lieu de 9 — Keko, 03/12 : pris d'un peu plus loin, voir `forage.margeDesObjets`) */ prise: 19, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
+      /**
+       * (… DES ROCHES QUI BOUGENT, DE TOUTES TAILLES, À LA MESURE DE L'OBJECTIF — Keko, 03/12 : « trop dur : les astéroïdes
+       * sont trop difficiles à détruire ; et immobiles — je voudrais qu'ils bougent un petit peu, sinon c'est le même
+       * objectif que les structures ennemies, en plus il faut ramasser ; toujours de taille variée, plus de petits que de
+       * gros ; en late game on demande plus de pépites, mais avec des astéroïdes globalement plus gros ») :
+       * - leur RAYON, de `rayonMin` à `rayonMax` au premier rang, jusqu'à `rayonMinFin` à `rayonMaxFin` au dernier ; tiré en
+       *   u^`petites` — plus de petites que de grosses ;
+       * - leur OR À LEUR AIRE, rayon² / `parAire` (une de 8 : 2 ; de 18 : 8 ; de 28 : 20) ;
+       * - LEUR NOMBRE, ce qu'il faut pour que l'or semé fasse `marge` fois l'objectif ;
+       * - leur VIE, `solidite` fois celle d'une roche de leur taille (une de 8 : 160 ; de 18 : 810) ;
+       * - elles DÉRIVENT, de `vitesseMin` à `vitesseMax`, et rebondissent sur le bord de l'arène sans jamais partir.
+       * *Les chiffres sont de moi.*
+       */
+      or: { objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 8, rayonMax: 18, rayonMinFin: 12, rayonMaxFin: 28, petites: 2, parAire: 40, marge: 1.6, solidite: 0.5, vitesseMin: 6, vitesseMax: 14, distanceMin: 120, distanceMax: 420, /** (19, au lieu de 9 — Keko, 03/12 : pris d'un peu plus loin, voir `forage.margeDesObjets`) */ prise: 19, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
       capsules: { nombre: 12, parJoueur: 3, nombreParRang: 3, objectif: 8, objectifParJoueur: 2, objectifParRang: 2, distanceMin: 140, distanceMax: 560, distanceParRang: 60, /** (19, au lieu de 9 — Keko, 03/12) */ prise: 19, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
@@ -2104,7 +2117,7 @@ export type EvenementDeLaPartie =
   | { sorte: 'portails'; rang: number; x: number; y: number; rayon: number; portails: { x: number; y: number; charge: number; actif: boolean }[]; debut: number; fin: number }
   | { sorte: 'couveuse'; rang: number; x: number; y: number; oeufs: Oeuf[]; absorbes: number; objectif: number; debut: number; fin: number }
   | { sorte: 'nids'; rang: number; x: number; y: number; ids: number[]; detruits: number; debut: number; fin: number }
-  | { sorte: 'or'; rang: number; x: number; y: number; roches: { id: number; x: number; y: number }[]; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
+  | { sorte: 'or'; rang: number; x: number; y: number; roches: { id: number; x: number; y: number; /** Son rayon, et l'or qu'elle sème en éclatant (voir `progression.or`). */ rayon: number; or: number }[]; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   | { sorte: 'capsules'; rang: number; x: number; y: number; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   | { sorte: 'boss'; rang: number; x: number; y: number; ids: number[]; debut: number }
   /** LE MINI-BOSS, l'événement du milieu de la partie (voir `progression.miniBoss`) : abattu, c'est réussi. */
@@ -3505,6 +3518,20 @@ function deriver(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number): void {
   // plus de visée, de coups, de pépites, d'évitement par les insectes — et rejoint `rochesPrises`, son verrou levé
   const A = c.arene
   const ro = e.asteroide!
+  // (UNE ROCHE D'OR DÉRIVE SANS JAMAIS PARTIR — voir `progression.or` : près du bord de l'arène, elle rebondit vers le centre)
+  if (ro.or === true) {
+    let { vx, vy } = b
+    const x = b.x + vx * dt
+    const y = b.y + vy * dt
+    const d = Math.hypot(x, y) || 1
+    if (A.active && d > A.rayon - ro.rayon - 30 && x * vx + y * vy > 0) {
+      const vn = (vx * x + vy * y) / d
+      vx -= (2 * vn * x) / d
+      vy -= (2 * vn * y) / d
+    }
+    e.corps = { ...b, x, y, vx, vy }
+    return
+  }
   if (A.active && Math.hypot(b.x, b.y) > A.rayon) {
     // (… et, comme elles, elle cesse de tourner sur elle-même : figée à l'angle où elle est prise)
     m.rochesPrises.push({ id: e.id, x: b.x, y: b.y, rayon: ro.rayon, graine: ro.graine, angle0: ro.angle0 + ro.vitesseAngulaire * m.t, vitesseAngulaire: 0, butin: butinDeLaRoche(c, ro.pvMax), ...(ro.violette === true ? { violette: true } : {}) })
@@ -4899,9 +4926,9 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
             return true
           }
           if (!m.rochesPrises.some((q) => q.id === r.id)) {
-            ev.push({ type: 'rocheDOrEclatee', x: r.x, y: r.y, rayon: O.rayonMax })
-            for (let k = 0; k < O.parRoche; k++) {
-              const a = (k / O.parRoche) * Math.PI * 2 + tire(m.graine, r.id, 60, k) * 1.2
+            ev.push({ type: 'rocheDOrEclatee', x: r.x, y: r.y, rayon: r.rayon })
+            for (let k = 0; k < r.or; k++) {
+              const a = (k / r.or) * Math.PI * 2 + tire(m.graine, r.id, 60, k) * 1.2
               const vit = O.jet * (0.6 + 0.4 * tire(m.graine, r.id, 61, k))
               en.objets.push({ id: m.prochainId++, x: r.x, y: r.y, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit })
             }
@@ -5008,6 +5035,8 @@ export function poserLEvenement(c: ConfigVaisseau, m: Monde, sorte: Exclude<Sort
   return ev
 }
 /** LE RANG D'UN ÉVÉNEMENT SANS LE MINI-BOSS (voir `progression.miniBoss`) : celui qui fait sa difficulté. */
+/** L'OR QU'UNE ROCHE D'OR SÈME (voir `progression.or`) : à son aire, une pépite au moins. */
+export const orDUneRoche = (c: ConfigVaisseau, rayon: number): number => Math.max(1, Math.round((rayon * rayon) / c.invasion.progression.or.parAire))
 export const rangSansLeMiniBoss = (c: ConfigVaisseau, rang: number): number => rang - (c.invasion.progression.miniBoss.rang >= 0 && c.invasion.progression.miniBoss.rang < rang ? 1 : 0)
 function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement, 'miniBoss'>, rang: number, place: (d: number) => Vecteur): EvenementDeLaPartie {
   const P = c.invasion.progression
@@ -5062,17 +5091,29 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     return { sorte, rang, x: o.x, y: o.y, ids, detruits: 0, debut: m.t, fin: m.t + N_.temps }
   }
   if (sorte === 'or') {
-    // (LES ROCHES D'OR : immobiles — elles ne dérivent pas —, veinées d'or ; leur vie, celle d'une roche de leur taille)
+    // (LES ROCHES D'OR : veinées d'or, qui dérivent lentement ; de toutes tailles, plus grosses plus tard — voir `progression.or`)
     const O = P.or
     const D = c.derive
-    const roches = semer(O.roches + O.rochesParJoueur * (joueurs - 1) + O.rochesParRang * rang, 970, O.distanceMin, O.distanceMax).map((o) => {
+    const objectif = O.objectif + O.objectifParJoueur * (joueurs - 1) + O.objectifParRang * rang
+    const k_ = auRang(c, rang)
+    const rMin = O.rayonMin + (O.rayonMinFin - O.rayonMin) * k_
+    const rMax = O.rayonMax + (O.rayonMaxFin - O.rayonMax) * k_
+    const rayons: number[] = []
+    for (let total = 0, k = 0; total < objectif * O.marge && k < 60; k++) {
+      const r = rMin + (rMax - rMin) * tire(m.graine, 975 + rang, 5, k) ** O.petites
+      rayons.push(r)
+      total += orDUneRoche(c, r)
+    }
+    const roches = semer(rayons.length, 970, O.distanceMin, O.distanceMax).map((o, k) => {
       const id = m.prochainId++
-      const rayon = O.rayonMin + (O.rayonMax - O.rayonMin) * tire(m.graine, id, 46)
-      const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant)
-      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, vx: 0, vy: 0, cap: 0 }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 0.6, pvMax: pv, or: true } })
-      return { id, x: o.x, y: o.y }
+      const rayon = rayons[k]
+      const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant * O.solidite)
+      const cap = tire(m.graine, id, 49) * Math.PI * 2
+      const vit = O.vitesseMin + (O.vitesseMax - O.vitesseMin) * tire(m.graine, id, 50)
+      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, vx: Math.cos(cap) * vit, vy: Math.sin(cap) * vit, cap: 0 }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 0.6, pvMax: pv, or: true } })
+      return { id, x: o.x, y: o.y, rayon, or: orDUneRoche(c, rayon) }
     })
-    return { sorte, rang, x: roches[0].x, y: roches[0].y, roches, objets: [], ramasses: 0, objectif: O.objectif + O.objectifParJoueur * (joueurs - 1) + O.objectifParRang * rang, debut: m.t, fin: m.t + O.temps }
+    return { sorte, rang, x: roches[0].x, y: roches[0].y, roches, objets: [], ramasses: 0, objectif, debut: m.t, fin: m.t + O.temps }
   }
   if (sorte === 'capsules') {
     // (LES CAPSULES DE SAUVETAGE : semées sur toute la carte autour du vaisseau)
