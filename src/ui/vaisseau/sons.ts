@@ -31,7 +31,10 @@ const SONS_LUMINA: Partial<Record<Son, { fichiers: string[]; gain: number }>> = 
  * (« augmented exhaust roar ») —, fondues à puissance égale selon la poussée, sous le passe-bas qui s'ouvre avec elle ;
  * `niveau` les met à la discrétion du souffle (MESURÉ : les boucles à 0,072 de RMS, le souffle à pleine poussée à 0,0036).
  */
-const PROPULSION_LUMINA = { croisiere: 'interceptor-turbofan-dry-thrust-cruise-loop-01.wav', pleine: 'interceptor-turbofan-augmented-exhaust-roar-loop-01.wav', niveau: 0.05 }
+// (… TROIS DEMI-TONS PLUS GRAVE — Keko, 03/12 : « un petit peu plus grave » : rendues à −3 par Lumina (`pitchShift`, la
+// même durée, le raccord propre) ; leur niveau en a bougé — MESURÉ, la croisière 0,063, le plein régime 0,089 : `croisiereA`
+// et `pleineA` les ramènent à 0,072, l'équilibre d'avant)
+const PROPULSION_LUMINA = { croisiere: 'interceptor-turbofan-dry-thrust-cruise-loop-grave.wav', pleine: 'interceptor-turbofan-augmented-exhaust-roar-loop-grave.wav', niveau: 0.05, croisiereA: 1.14, pleineA: 0.81 }
 let bouclesLumina: { croisiere: AudioBuffer; pleine: AudioBuffer } | null = null
 /** Les tampons Lumina décodés, et la dernière variante jouée de chacun. */
 const tamponsLumina = new Map<Son, AudioBuffer[]>()
@@ -959,8 +962,8 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
         // (LA PROPULSION LUMINA : la croisière cède au plein régime à mesure qu'on pousse, à puissance égale ; le passe-bas
         // s'ouvre ; le tout à la discrétion du souffle)
         const p = Math.max(0, Math.min(1, poussee))
-        propulsion.couches[0].gain.setTargetAtTime(Math.cos((p * Math.PI) / 2), t, 0.1)
-        propulsion.couches[1].gain.setTargetAtTime(Math.sin((p * Math.PI) / 2), t, 0.1)
+        propulsion.couches[0].gain.setTargetAtTime(PROPULSION_LUMINA.croisiereA * Math.cos((p * Math.PI) / 2), t, 0.1)
+        propulsion.couches[1].gain.setTargetAtTime(PROPULSION_LUMINA.pleineA * Math.sin((p * Math.PI) / 2), t, 0.1)
         propulsion.gain.gain.setTargetAtTime(PROPULSION_LUMINA.niveau * poussee, t, 0.06)
         propulsion.filtre!.frequency.setTargetAtTime(1200 + 6000 * p, t, 0.1)
       } else {
