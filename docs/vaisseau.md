@@ -11859,3 +11859,5 @@ Keko : « ne présélectionne pas une arme ; place le message "Sélectionner une
 ### La fiche de l'arsenal en deux colonnes, couché (03/12)
 
 Keko : « tu peux pas mettre les statistiques sur deux colonnes en mode paysage plutôt qu'un défilement ? ». Quand l'écran est assez large (deux colonnes de 140 et leur marge), la liste se coupe en deux : sa première moitié à gauche, le reste à droite — les stats d'un côté, les spéciales de l'autre quand elles sont autant. Les rangées y sont un peu plus serrées (9 au lieu de 10, le nom 12 au lieu de 14) et les icônes montent de 5 pixels : la fiche la plus longue de `&tousbonus` (le Mortier, six stats et six spéciales) loge en entier, sans défilement. Le défilement reste écrit, au cas où une fiche dépasserait encore.
+
+Keko : « les chiffres des bonus sont trop gros, mets-les de la même taille que le texte » : la valeur de chaque stat est dans la police du texte, plus en gras (sa couleur, plus claire, reste).

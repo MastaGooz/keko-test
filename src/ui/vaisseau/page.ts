@@ -3748,7 +3748,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const st of choisie.stats) {
       articles.push((x, w, ly) => {
         ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5])
-        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right', police: GRAS })
+        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right' }) // (la taille du texte — Keko, 03/12 : en gras, « trop gros »)
       })
     }
     // (LES CARTES SPÉCIALES, DANS LA MÊME LISTE, à gauche comme une stat, sans en-tête — Keko, 03/12 — leur nom prismatique)
