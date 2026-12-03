@@ -17351,16 +17351,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * LE SOUFFLE D'UNE TEMPÊTE (Keko, 29/11 : « un son woosh continu ») : où est, par rapport au vaisseau, la roche d'une
    * tempête la plus proche — le son continu la suit (voir `voixDuSouffle` dans `sons.ts`) ; `null` sans roche.
    */
-  function rocheQuiSouffle(): { dx: number; dy: number } | null {
-    let mieux: { dx: number; dy: number } | null = null
+  // (… ET LA MASSE DE LA TEMPÊTE — Keko, 03/12 : « plus grave quand il y a beaucoup d'astéroïdes ou des gros, plus léger
+  // quand c'est des petits ou peu nombreux » : chaque roche à portée du souffle pèse sa taille au carré (rapportée à 15) et sa
+  // proximité ; la masse, de 0 à 1, sature doucement — une petite roche de près, 0,16 ; une tempête de moyennes, 0,65 ; des
+  // grosses, près de 1. *Chiffres de moi.*)
+  function rocheQuiSouffle(): { dx: number; dy: number; masse: number } | null {
+    let mieux: { dx: number; dy: number; masse: number } | null = null
     let dmin = Infinity
+    let poids = 0
     for (const e of m.ennemis) {
       if (e.averse === undefined) continue
       const dx = e.corps.x - v.x
       const dy = e.corps.y - v.y
       const d = Math.hypot(dx, dy)
-      if (d < dmin) (dmin = d), (mieux = { dx, dy })
+      if (d < 380) poids += ((e.asteroide?.rayon ?? 10) / 15) ** 2 * (1 - d / 380)
+      if (d < dmin) (dmin = d), (mieux = { dx, dy, masse: 0 })
     }
+    if (mieux !== null) mieux.masse = 1 - Math.exp(-poids / 2.5)
     return mieux
   }
   /** Une petite icône au pixel, d'après son motif (un caractère par pixel, `.` vide) et ses couleurs ; `e` fois plus grande. Centrée en (x, y). */

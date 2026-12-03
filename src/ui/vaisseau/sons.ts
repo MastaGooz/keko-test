@@ -46,8 +46,15 @@ let bouclesLumina: { croisiere: AudioBuffer; pleine: AudioBuffer } | null = null
  * au plus en 50 ms). Même conduite que le souffle d'avant — plus fort de près, placé —, sous un passe-bas qui s'ouvre au
  * lieu du passe-bande. MESURÉ : la boucle à 0,089 de RMS, le souffle d'avant à 0,0218 au contact, gain compris — `niveau` 0,245.
  */
-const TEMPETE_LUMINA = { fichier: 'tempete-souffle-loop.wav', niveau: 0.245 }
-let bouclesDeTempete: AudioBuffer | null = null
+// (… EN DEUX COUCHES — Keko, 03/12 : « trop dans les graves sur la fin, surtout quand il y a peu d'astéroïdes ; plus grave
+// quand il y en a beaucoup ou des gros, plus léger quand ce sont des petits ou peu nombreux » : LE SOUFFLE suit la roche la
+// plus proche ; LE GRONDEMENT suit LA MASSE de la tempête (le nombre et la taille de ses roches, voir `rocheQuiSouffle`) ; le
+// passe-bas ne se ferme plus qu'à 1 500 Hz — fermé à 700, la roche qui s'éloignait ne laissait que le grondement. MESURÉ :
+// avant normalisation, le grondement à 0,188 de RMS, le souffle à 0,325 (0,376 ensemble) ; normalisés chacun à 0,089 —
+// `souffle` 0,212 et `grondement` 0,123 rendent le mélange d'avant, la masse pleine ; `grondementMax` le laisse monter un peu
+// au-delà pour une tempête de grosses roches)
+const TEMPETE_LUMINA = { souffle: 'tempete-souffle-loop.wav', grondement: 'tempete-grondement-loop.wav', niveauSouffle: 0.212, niveauGrondement: 0.123, grondementMax: 1.25 }
+let bouclesDeTempete: { souffle: AudioBuffer; grondement: AudioBuffer } | null = null
 /** Les tampons Lumina décodés, et la dernière variante jouée de chacun. */
 const tamponsLumina = new Map<Son, AudioBuffer[]>()
 const derniereLumina = new Map<Son, number>()
@@ -59,8 +66,8 @@ function chargerLumina(): void {
       .catch(() => undefined)
   }
   const charger = (f: string): Promise<AudioBuffer> => fetch(`${import.meta.env.BASE_URL}lumina/${f}?v=${encodeURIComponent(__BUILD_TIME__)}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))).then((a) => ZZFX.audioContext.decodeAudioData(a))
-  charger(TEMPETE_LUMINA.fichier)
-    .then((b) => (bouclesDeTempete = b))
+  Promise.all([charger(TEMPETE_LUMINA.souffle), charger(TEMPETE_LUMINA.grondement)])
+    .then(([souffle, grondement]) => (bouclesDeTempete = { souffle, grondement }))
     .catch(() => undefined)
   Promise.all([charger(PROPULSION_LUMINA.croisiere), charger(PROPULSION_LUMINA.pleine)])
     .then(([croisiere, pleine]) => (bouclesLumina = { croisiere, pleine }))
@@ -333,20 +340,29 @@ const PORTEE_DU_SOUFFLE = 380
  * et plus aigu qu'elle est près, placé à gauche ou à droite d'où elle est ; il se tait sans roche. (D'abord un souffle
  * ponctuel à son passage.)
  */
-/** LE SOUFFLE LUMINA (voir `TEMPETE_LUMINA`) : la boucle de vent, un passe-bas, placée. */
-function voixDuSouffleLumina(ctx: AudioContext, b: AudioBuffer): Voix & { pan: StereoPannerNode } {
-  const s = ctx.createBufferSource()
-  s.buffer = b
-  s.loop = true
-  const filtre = ctx.createBiquadFilter()
-  filtre.type = 'lowpass'
-  filtre.frequency.value = 700
+/** LE SOUFFLE LUMINA (voir `TEMPETE_LUMINA`) : ses deux couches — le souffle sous un passe-bas, le grondement à part —, placées ensemble. */
+function voixDuSouffleLumina(ctx: AudioContext, b: { souffle: AudioBuffer; grondement: AudioBuffer }): Voix & { pan: StereoPannerNode } {
   const pan = ctx.createStereoPanner()
   const gain = ctx.createGain()
-  gain.gain.value = 0
-  s.connect(filtre).connect(pan).connect(gain).connect(ctx.destination)
-  s.start()
-  return { gain, filtre, pan, lumina: true }
+  gain.gain.value = 1
+  pan.connect(gain).connect(ctx.destination)
+  const filtre = ctx.createBiquadFilter()
+  filtre.type = 'lowpass'
+  filtre.frequency.value = 1500
+  const boucle = (tampon: AudioBuffer, depart: number): AudioBufferSourceNode => {
+    const s = ctx.createBufferSource()
+    s.buffer = tampon
+    s.loop = true
+    s.start(0, depart)
+    return s
+  }
+  const gs = ctx.createGain()
+  gs.gain.value = 0
+  boucle(b.souffle, 0).connect(filtre).connect(gs).connect(pan)
+  const gg = ctx.createGain()
+  gg.gain.value = 0
+  boucle(b.grondement, 2.1).connect(gg).connect(pan)
+  return { gain, filtre, pan, lumina: true, couches: [gs, gg] }
 }
 function voixDuSouffle(ctx: AudioContext): Voix & { pan: StereoPannerNode } {
   const n = ctx.sampleRate
@@ -911,7 +927,7 @@ function voixDeCharge(ctx: AudioContext): NonNullable<typeof charge> {
  * Règle les sons continus, à chaque image : la poussée du vaisseau (0 à 1), si la foreuse creuse, où en est le compte
  * de l'extraction (`compte`, de 0 à 1) et s'il monte (à quai) ou redescend (hors du parvis).
  */
-export function regler(poussee: number, creuse: boolean, compte: number, monte: boolean, crache = false, genre: GenreDePropulsion = 'souffle', nuee: { taille: number; mord: boolean } | null = null, brule: { fort: number; dx: number; dy: number } | null = null, concentre: { dx: number; dy: number } | null = null, averse: { dx: number; dy: number } | null = null): void {
+export function regler(poussee: number, creuse: boolean, compte: number, monte: boolean, crache = false, genre: GenreDePropulsion = 'souffle', nuee: { taille: number; mord: boolean } | null = null, brule: { fort: number; dx: number; dy: number } | null = null, concentre: { dx: number; dy: number } | null = null, averse: { dx: number; dy: number; masse?: number } | null = null): void {
   try {
     const ctx = ZZFX.audioContext
     if (ctx.state !== 'running') return
@@ -960,9 +976,11 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
     if (souffle !== null) {
       const d = averse === null ? PORTEE_DU_SOUFFLE : Math.hypot(averse.dx, averse.dy)
       const pres = d >= PORTEE_DU_SOUFFLE ? 0 : 1 - d / PORTEE_DU_SOUFFLE
-      if (souffle.lumina === true) {
-        souffle.gain.gain.setTargetAtTime(TEMPETE_LUMINA.niveau * pres * pres, t, 0.05)
-        souffle.filtre!.frequency.setTargetAtTime(700 + 6000 * pres, t, 0.06)
+      if (souffle.lumina === true && souffle.couches !== undefined) {
+        const masse = averse?.masse ?? 0
+        souffle.couches[0].gain.setTargetAtTime(TEMPETE_LUMINA.niveauSouffle * pres * pres, t, 0.05)
+        souffle.couches[1].gain.setTargetAtTime(TEMPETE_LUMINA.niveauGrondement * TEMPETE_LUMINA.grondementMax * masse * pres, t, 0.15)
+        souffle.filtre!.frequency.setTargetAtTime(1500 + 5200 * pres, t, 0.06)
       } else {
         souffle.gain.gain.setTargetAtTime(ZZFX.volume * 0.32 * pres * pres, t, 0.05)
         souffle.filtre!.frequency.setTargetAtTime(450 + 1800 * pres, t, 0.06)
