@@ -17644,10 +17644,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         a(p, voile, () => {
           // (LE CIRCUIT — Keko, 03/12 : « relier par des courbes, comme un vrai circuit » : de porte en porte, la courbe de
           // `courbeDuCircuit` ; … EN FLÈCHES QUI DISENT LE SENS, et D'OR SUR LE CHEMIN ACTUEL — Keko, 03/12 : « depuis le
-          // dernier passage vers le prochain, pas pour le suivant » : de la dernière porte passée — ou du départ — à la
+          // dernier passage vers le prochain, pas pour le suivant » : de la dernière porte passée à la
           // prochaine, des flèches d'or qui défilent ; d'acier éteint au-delà)
-          for (let k = en.passees - 1; k < en.portes.length - 1; k++) {
-            const g0 = k < 0 ? en.depart : en.portes[k]
+          // (… RIEN DU VAISSEAU À LA PREMIÈRE PORTE — Keko, 03/12 : « commence le chemin à partir du premier point » : le
+          // chemin d'or ne paraît qu'une porte passée)
+          for (let k = Math.max(0, en.passees - 1); k < en.portes.length - 1; k++) {
+            const g0 = en.portes[k]
             const g1 = en.portes[k + 1]
             const vive = k === en.passees - 1
             const pas = vive ? 12 : 16
