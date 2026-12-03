@@ -771,7 +771,7 @@ export const VAISSEAU = {
      * rang `miniBoss.rang` n'est pas tirée, c'est lui — le colosse ou le spectre, au hasard de la graine ; abattu, c'est
      * réussi (une carte spéciale) ; il n'a pas de temps. Les mini-boss ne naissent plus au niveau (`colosse.seulEnEvenement`).
      */
-    progression: { active: true as boolean, duree: 900, etapes: [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6] as number[] /* (… À PAS ÉGAUX — Keko, 02/12 : « l'écart entre les événements le même qu'entre les événements et le mini-boss ; cinq étapes réparties de manière uniforme » : un sixième de barre entre chacune, et jusqu'au boss) */, miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
+    progression: { active: true as boolean, duree: 900, etapes: [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6] as number[] /* (… À PAS ÉGAUX — Keko, 02/12 : « l'écart entre les événements le même qu'entre les événements et le mini-boss ; cinq étapes réparties de manière uniforme » : un sixième de barre entre chacune, et jusqu'au boss) */, miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules', 'anneaux'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
       // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
       // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
       // → 12 abattus (+6 → +4 par rang), 45 → 60 s ; le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 %
@@ -817,6 +817,15 @@ export const VAISSEAU = {
        */
       or: { objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 8, rayonMax: 18, rayonMinFin: 12, rayonMaxFin: 28, petites: 2, parAire: 40, marge: 1.6, solidite: 0.5, vitesseMin: 6, vitesseMax: 14, distanceMin: 120, distanceMax: 420, /** (19, au lieu de 9 — Keko, 03/12 : pris d'un peu plus loin, voir `forage.margeDesObjets`) */ prise: 19, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
       capsules: { nombre: 12, parJoueur: 3, nombreParRang: 3, objectif: 8, objectifParJoueur: 2, objectifParRang: 2, distanceMin: 140, distanceMax: 560, distanceParRang: 60, /** (19, au lieu de 9 — Keko, 03/12) */ prise: 19, temps: TEMPS_DES_EVENEMENTS },
+      /**
+       * LA COURSE (Keko, 03/12 : « passer dans des anneaux dans un ordre précis, comme une course spatiale — des segments,
+       * vu que c'est vu de haut ; on doit en passer 10, avec un indicateur qui indique le prochain ») : `nombre` portes en
+       * file, la première à `premier` du vaisseau, chacune à `ecart` de la précédente, le cap de la course tourné au plus de
+       * `virage` d'une porte à l'autre (et ramené vers le centre près du bord de l'arène) ; chaque porte est un segment en
+       * travers, large de `largeur` au premier rang, `largeurFin` au dernier. Seule la prochaine compte : la traverser,
+       * dans un sens ou dans l'autre, la passe. *Chiffres de moi.*
+       */
+      anneaux: { nombre: 10, premier: 90, ecart: 125, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
       couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
@@ -2115,7 +2124,9 @@ export const totalDe = (c: Cargaison): number => c.fer + c.or + c.cristal
 /** UNE TEMPÊTE D'ASTÉROÏDES (voir `invasion.averse`) : sa droite — son départ (`x0`, `y0`), sa direction, sa longueur —, l'heure de son télégraphe, et ses roches. */
 export type Averse = { id: number; x0: number; y0: number; dx: number; dy: number; longueur: number; /** La demi-largeur de sa bande : jusqu'au bord de sa roche la plus écartée. */ demi: number; nee: number; lancee?: boolean; roches: { rayon: number; retard: number; decale: number; graine: number; touche: boolean; /** Brisée sur une roche plus grosse, ou sur un grand — ou détruite par le joueur. */ brisee?: boolean; /** L'ennemi qui la porte, une fois partie. */ ennemi?: number }[] }
 /** LES SORTES D'ÉVÉNEMENT (voir `invasion.progression.ordre`). */
-export type SorteDEvenement = 'zone' | 'defense' | 'portails' | 'couveuse' | 'nids' | 'or' | 'capsules' | 'miniBoss'
+export type SorteDEvenement = 'zone' | 'defense' | 'portails' | 'couveuse' | 'nids' | 'or' | 'capsules' | 'anneaux' | 'miniBoss'
+/** UNE PORTE DE LA COURSE (voir `invasion.progression.anneaux`) : son milieu, et le cap de la course qui la traverse (la porte est en travers). */
+export type PorteDeCourse = { x: number; y: number; a: number }
 /** UN OBJET À RAMASSER D'UN ÉVÉNEMENT — une pépite d'or, une capsule (voir `invasion.progression.or`, `.capsules`) : où il est, son élan. */
 export type ObjetARamasser = { id: number; x: number; y: number; vx: number; vy: number }
 /** UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : où il est, son élan, sa taille, son poids ; `lie` : le pilote qui le traîne ; `absorbe` : rendu à la couveuse. */
@@ -2129,6 +2140,8 @@ export type EvenementDeLaPartie =
   | { sorte: 'nids'; rang: number; x: number; y: number; ids: number[]; detruits: number; debut: number; fin: number }
   | { sorte: 'or'; rang: number; x: number; y: number; roches: { id: number; x: number; y: number; /** Son rayon, et l'or qu'elle sème en éclatant (voir `progression.or`). */ rayon: number; or: number }[]; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   | { sorte: 'capsules'; rang: number; x: number; y: number; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
+  /** LA COURSE : ses portes dans l'ordre, leur largeur, combien sont passées ; `x`, `y` : la prochaine. */
+  | { sorte: 'anneaux'; rang: number; x: number; y: number; portes: PorteDeCourse[]; largeur: number; passees: number; debut: number; fin: number }
   | { sorte: 'boss'; rang: number; x: number; y: number; ids: number[]; debut: number }
   /** LE MINI-BOSS, l'événement du milieu de la partie (voir `progression.miniBoss`) : abattu, c'est réussi. */
   | { sorte: 'miniBoss'; rang: number; x: number; y: number; ids: number[]; debut: number }
@@ -2655,6 +2668,8 @@ export type Evenement =
   | { type: 'ameAspiree'; x: number; y: number; vers: { x: number; y: number } }
   /** UN OBJET D'UN ÉVÉNEMENT EST RAMASSÉ — une pépite d'or, une capsule (voir `invasion.progression.or`, `.capsules`). */
   | { type: 'objetRamasse'; sorte: 'or' | 'capsules'; x: number; y: number }
+  /** UNE PORTE DE LA COURSE EST FRANCHIE (voir `invasion.progression.anneaux`) : la combientième, et si c'était la dernière. */
+  | { type: 'porteFranchie'; x: number; y: number; a: number; k: number; derniere: boolean }
   /** UNE ROCHE D'OR ÉCLATE et sème ses pépites (voir `invasion.progression.or`). */
   | { type: 'rocheDOrEclatee'; x: number; y: number; rayon: number }
   /** UN PORTAIL VECTRAN S'ACTIVE (voir `invasion.progression.portails`). */
@@ -4968,6 +4983,29 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         if (en.sorte === 'or') for (const e of m.ennemis) if (en.roches.some((r) => r.id === e.id)) e.parti = true
         finir(false)
       }
+    } else if (en.sorte === 'anneaux') {
+      // (LA COURSE : un vaisseau en vol qui traverse la prochaine porte — son trajet de cette image coupe le segment — la passe)
+      const g = en.portes[en.passees]
+      const nx = Math.cos(g.a)
+      const ny = Math.sin(g.a)
+      for (const x of vaisseauxEnVol(m)) {
+        const x1 = x.v.x - g.x
+        const y1 = x.v.y - g.y
+        const x0 = x1 - x.v.vx * dt
+        const y0 = y1 - x.v.vy * dt
+        const s0 = x0 * nx + y0 * ny
+        const s1 = x1 * nx + y1 * ny
+        if (s0 === s1 || Math.sign(s0) === Math.sign(s1)) continue
+        const f = s0 / (s0 - s1)
+        const lat = (x0 + (x1 - x0) * f) * -ny + (y0 + (y1 - y0) * f) * nx
+        if (Math.abs(lat) > en.largeur / 2) continue
+        en.passees += 1
+        ev.push({ type: 'porteFranchie', x: g.x, y: g.y, a: g.a, k: en.passees, derniere: en.passees >= en.portes.length })
+        break
+      }
+      if (en.passees < en.portes.length) (en.x = en.portes[en.passees].x), (en.y = en.portes[en.passees].y)
+      if (en.passees >= en.portes.length) finir(true)
+      else if (m.t >= en.fin) finir(false)
     } else if (!en.ids.some((id) => m.ennemis.some((e) => e.id === id))) finir(true)
     return
   }
@@ -5131,6 +5169,36 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     const K = P.capsules
     const objets = semer(K.nombre + K.parJoueur * (joueurs - 1) + K.nombreParRang * rang, 980, K.distanceMin, K.distanceMax + K.distanceParRang * rang).map((o) => ({ id: m.prochainId++, x: o.x, y: o.y, vx: 0, vy: 0 }))
     return { sorte, rang, x: objets[0].x, y: objets[0].y, objets, ramasses: 0, objectif: K.objectif + K.objectifParJoueur * (joueurs - 1) + K.objectifParRang * rang, debut: m.t, fin: m.t + K.temps }
+  }
+  if (sorte === 'anneaux') {
+    // (LA COURSE : une file de portes qui part du vaisseau ; le cap tourne un peu à chaque porte, et revient vers le centre
+    // quand la file s'approche du bord de l'arène)
+    const A = P.anneaux
+    const lim = c.arene.active ? c.arene.rayon - 80 : Infinity
+    let cap = tire(m.graine, 985 + rang, 1) * Math.PI * 2
+    let x = v.x
+    let y = v.y
+    const portes: PorteDeCourse[] = []
+    for (let k = 0; k < A.nombre; k++) {
+      if (k > 0) cap += (tire(m.graine, 985 + rang, 2, k) - 0.5) * 2 * A.virage
+      const d = k === 0 ? A.premier : A.ecart
+      let nx = x + Math.cos(cap) * d
+      let ny = y + Math.sin(cap) * d
+      // (trop près du bord : le cap se tourne vers le centre, de moitié)
+      if (Math.hypot(nx, ny) > lim * 0.75) {
+        const versLeCentre = Math.atan2(-y, -x)
+        let dc = versLeCentre - cap
+        dc = Math.atan2(Math.sin(dc), Math.cos(dc))
+        cap += dc * 0.6
+        nx = x + Math.cos(cap) * d
+        ny = y + Math.sin(cap) * d
+      }
+      const o = dansLArene_(nx, ny)
+      cap = Math.atan2(o.y - y, o.x - x)
+      ;(x = o.x), (y = o.y)
+      portes.push({ x, y, a: cap })
+    }
+    return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps }
   }
   // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)
   const C = P.couveuse

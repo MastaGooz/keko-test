@@ -6383,6 +6383,32 @@ for (const vortex of [true, false]) {
     }
     verifier(`les capsules : ${n} semées (${K.nombre}) pour ${K.objectif} à récupérer ; ramassées une à une, réussi (${gagne})`, n === K.nombre && n > K.objectif && gagne)
   }
+  // LA COURSE (Keko, 03/12) : dix portes ; traverser une autre que la prochaine ne compte pas, passer à côté non plus ;
+  // les dix dans l'ordre, c'est gagné
+  {
+    const ca = avec('anneaux')
+    const wa = lancer(ca, 49)
+    const ea = wa.progression!.enCours!
+    const portes = ea.sorte === 'anneaux' ? ea.portes : []
+    const larg = ea.sorte === 'anneaux' ? ea.largeur : 0
+    const vit = 120
+    // (traverser la porte g, décalée de `lat` sur sa largeur : un peu avant elle, lancé à travers, trois images)
+    const traverser = (g: { x: number; y: number; a: number }, lat: number) => {
+      const tx = -Math.sin(g.a)
+      const ty = Math.cos(g.a)
+      wa.vaisseau = { ...wa.vaisseau, x: g.x + tx * lat - Math.cos(g.a) * 3, y: g.y + ty * lat - Math.sin(g.a) * 3, vx: Math.cos(g.a) * vit, vy: Math.sin(g.a) * vit }
+      return [0, 1, 2].flatMap(() => avancerLeMonde(ca, wa, 1 / 60, { x: 0, y: 0 }).evenements)
+    }
+    const passees = () => (wa.progression!.enCours?.sorte === 'anneaux' ? (wa.progression!.enCours as { passees: number }).passees : -1)
+    traverser(portes[1], 0)
+    const horsOrdre = passees()
+    traverser(portes[0], larg / 2 + 6)
+    const aCote = passees()
+    let gagne = false
+    for (const g of portes) for (const e of traverser(g, 0)) if (e.type === 'evenementReussi' && e.sorte === 'anneaux') gagne = true
+    const ecarts = portes.slice(1).map((g, k) => Math.hypot(g.x - portes[k].x, g.y - portes[k].y))
+    verifier(`la course : ${portes.length} portes larges de ${larg}, de ${Math.round(Math.min(...ecarts))} à ${Math.round(Math.max(...ecarts))} l'une de l'autre ; hors d'ordre ${horsOrdre}, à côté ${aCote} ; les dix dans l'ordre, réussi (${gagne})`, portes.length === 10 && horsOrdre === 0 && aCote === 0 && gagne)
+  }
   // PLUS DUR À CHAQUE RANG (Keko, 01/12 : « équilibrer les objectifs en fonction de leur moment d'apparition ») : du premier
   // au quatrième, la couveuse, l'or, les capsules demandent plus, et en sèment plus ; les nids ont plus de vie
   {

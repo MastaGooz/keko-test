@@ -1132,7 +1132,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (`&evenement=balise|station|portails|couveuse` : la partie commence par cet événement, à 4 s — Keko, 30/11 ; les
       // suivants dans l'ordre, la barre en 20 s ; `&quetes=N` la règle encore)
       if (parametres.has('evenement')) {
-        const noms: Record<string, SorteDEvenement> = { balise: 'zone', zone: 'zone', station: 'defense', defense: 'defense', portails: 'portails', couveuse: 'couveuse', nids: 'nids', or: 'or', capsules: 'capsules' }
+        const noms: Record<string, SorteDEvenement> = { balise: 'zone', zone: 'zone', station: 'defense', defense: 'defense', portails: 'portails', couveuse: 'couveuse', nids: 'nids', or: 'or', capsules: 'capsules', anneaux: 'anneaux', course: 'anneaux' }
         const premier = noms[parametres.get('evenement') ?? ''] ?? 'zone'
         const o = conf.invasion.progression.ordre
         const k = Math.max(0, o.indexOf(premier))
@@ -1142,7 +1142,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // arrivée et leur départ)
       if (parametres.has('pres')) {
         const pg = conf.invasion.progression
-        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, zone: { ...pg.zone, distance: 70, duree: 12 }, defense: { ...pg.defense, distance: 70, duree: 12 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110, temps: 12 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120, temps: 12 }, nids: { ...pg.nids, distanceMin: 60, distanceMax: 110, temps: 12 }, or: { ...pg.or, distanceMin: 50, distanceMax: 120, temps: 12 }, capsules: { ...pg.capsules, distanceMin: 40, distanceMax: 140, temps: 12 } } } }
+        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, zone: { ...pg.zone, distance: 70, duree: 12 }, defense: { ...pg.defense, distance: 70, duree: 12 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110, temps: 12 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120, temps: 12 }, nids: { ...pg.nids, distanceMin: 60, distanceMax: 110, temps: 12 }, or: { ...pg.or, distanceMin: 50, distanceMax: 120, temps: 12 }, capsules: { ...pg.capsules, distanceMin: 40, distanceMax: 140, temps: 12 }, anneaux: { ...pg.anneaux, premier: 50, temps: 30 } } } }
       }
       if (parametres.has('bestiaire')) conf = { ...conf, ennemi: { ...conf.ennemi, poussee: 0, vitesseMax: 0 }, invasion: { ...conf.invasion, colosse: { ...conf.invasion.colosse, premier: 1e9, attaques: { ...conf.invasion.colosse.attaques, premiere: 1e9 } }, cuirassier: { ...conf.invasion.cuirassier, attaques: { ...conf.invasion.cuirassier.attaques, premiere: 1e9 } }, spectre: { ...conf.invasion.spectre, attaques: { ...conf.invasion.spectre.attaques, premiere: 1e9 } } } }
       // (`&festin=P` : la nuée part nourrie à P de son maximum — pour voir son nuage grand sans mordre longtemps)
@@ -1923,7 +1923,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
                 ? ['DETRUISEZ LES NIDS', 'NIDS DETRUITS', `${en.detruits}/${en.ids.length}`]
                 : en.sorte === 'or'
                   ? ["RECOLTEZ L'OR", 'OR RECOLTE', `${en.ramasses}/${en.objectif}`]
-                  : ['RECUPEREZ LES CAPSULES', 'CAPSULES', `${en.ramasses}/${en.objectif}`]
+                  : en.sorte === 'anneaux'
+                    ? ["PASSEZ LES PORTES DANS L'ORDRE", 'PORTES', `${en.passees}/${en.portes.length}`]
+                    : ['RECUPEREZ LES CAPSULES', 'CAPSULES', `${en.ramasses}/${en.objectif}`]
     const pale = N.hex('#b89cd8')
     const y0 = hautDesTextes()
     // (… ET LE TEMPS QUI RESTE, EN BLANC, À DROITE DE L'OBJECTIF — Keko, 01/12 : « on n'a pas d'indication sur le timer
@@ -17385,7 +17387,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const SYMBOLE_NIDS = ['#..#..#', '.#.#.#.', '.#####.', '#ooooo#', '#oo#oo#', '#ooooo#', '.#####.']
   const SYMBOLE_OR = ['..###..', '.#ooo#.', '#ooooo#', '#o#ooo#', '#ooooo#', '.#ooo#.', '..###..']
   const SYMBOLE_CAPSULES = ['...#...', '..#o#..', '.#ooo#.', '.#o#o#.', '.#ooo#.', '.#ooo#.', '..###..']
-  const symboleDe = (sorte: SorteDEvenement): string[] => (sorte === 'zone' ? SYMBOLE_PURGE : sorte === 'defense' ? SYMBOLE_DEFENSE : sorte === 'portails' ? SYMBOLE_PORTAILS : sorte === 'nids' ? SYMBOLE_NIDS : sorte === 'or' ? SYMBOLE_OR : sorte === 'capsules' ? SYMBOLE_CAPSULES : sorte === 'miniBoss' ? TETE_DU_MINI_BOSS : SYMBOLE_COUVEUSE)
+  // (la course, 03/12 : deux bornes et le rayon entre elles, une flèche qui le traverse)
+  const SYMBOLE_ANNEAUX = ['#.....#', '#o...o#', '#..#..#', '#ooooo#', '#..#..#', '#o...o#', '#.....#']
+  const symboleDe = (sorte: SorteDEvenement): string[] => (sorte === 'zone' ? SYMBOLE_PURGE : sorte === 'defense' ? SYMBOLE_DEFENSE : sorte === 'portails' ? SYMBOLE_PORTAILS : sorte === 'nids' ? SYMBOLE_NIDS : sorte === 'or' ? SYMBOLE_OR : sorte === 'capsules' ? SYMBOLE_CAPSULES : sorte === 'anneaux' ? SYMBOLE_ANNEAUX : sorte === 'miniBoss' ? TETE_DU_MINI_BOSS : SYMBOLE_COUVEUSE)
   /**
    * LES DEUX TÊTES DE MORT (Keko, 02/12 : « retravailler l'icône du boss et du mini-boss pour qu'on les distingue bien ») :
    * LE BOSS, la grande — deux cornes, des orbites rouges ; LE MINI-BOSS, l'ancienne tête nue du boss, sept sur sept.
@@ -17558,6 +17562,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (en.sorte === 'nids') return m.ennemis.filter((e) => en.ids.includes(e.id)).map((e) => ({ x: e.corps.x, y: e.corps.y }))
     if (en.sorte === 'or') return en.roches.map((r) => ({ x: r.x, y: r.y }))
     if (en.sorte === 'capsules') return en.objets.map((o) => ({ x: o.x, y: o.y }))
+    if (en.sorte === 'anneaux') return en.portes.slice(en.passees).map((g) => ({ x: g.x, y: g.y }))
     return [{ x: en.x, y: en.y }]
   }
   /** L'événement à dessiner : celui en cours, sinon celui qui s'en va (et s'il s'en va). */
@@ -17628,9 +17633,33 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const [ox, oy] = ecran(o.x, o.y)
           if (ox < -20 || ox > W + 20 || oy < -20 || oy > H + 20) continue
           const dessiner = (q: Peintre): void => (en.sorte === 'or' ? dessinerUnePepiteDOr(q, ox, oy, o.id) : dessinerUneCapsule(q, ox, oy, o.id))
-          if (et.blanc > 0) transformer(p, ox, oy, 12, (dx, dy, s_) => ((s_.x = dx), (s_.y = dy), (s_.blanc = et.blanc), true), dessiner)
+          if (et.blanc > 0) transformer(p, ox, oy, en.sorte === 'or' ? 12 : 15, (dx, dy, s_) => ((s_.x = dx), (s_.y = dy), (s_.blanc = et.blanc), true), dessiner)
           else dessiner(p)
         }
+    } else if (en.sorte === 'anneaux') {
+      // (LA COURSE — voir `dessinerUnePorte` : les portes de la plus lointaine à la prochaine, qui passe par-dessus ; les
+      // passées ne sont plus là ; un pointillé relie la prochaine à la suivante)
+      if (et !== 'cache' && !sortant) {
+        const a = estomper
+        a(p, voile, () => {
+          const g0 = en.portes[en.passees]
+          const g1 = en.portes[en.passees + 1]
+          if (g0 !== undefined && g1 !== undefined) {
+            const [x0, y0] = ecran(g0.x, g0.y)
+            const [x1, y1] = ecran(g1.x, g1.y)
+            const L = Math.hypot(x1 - x0, y1 - y0)
+            const pas = 6
+            const glisse = (m.t * 18) % pas
+            for (let l = glisse + 10; l < L - 10; l += pas) p.px(Math.round(x0 + ((x1 - x0) * l) / L), Math.round(y0 + ((y1 - y0) * l) / L), OR_DES_OBJECTIFS[2])
+          }
+          for (let k = en.portes.length - 1; k >= en.passees; k--) {
+            const g = en.portes[k]
+            const [gx, gy] = ecran(g.x, g.y)
+            if (gx < -60 || gx > W + 60 || gy < -60 || gy > H + 60) continue
+            dessinerUnePorte(p, gx, gy, g.a, en.largeur / 2, k === en.passees ? 'prochaine' : k === en.passees + 1 ? 'suivante' : 'loin', k + 1)
+          }
+        })
+      }
     } else {
       const [sx, sy] = ecran(en.x, en.y)
       peindreEnTransition(p, sx, sy, Math.round(56 * TAILLE_DE_LA_COUVEUSE), et, (q) => dessinerLaCouveuse(q, sx, sy, en.absorbes / en.objectif))
@@ -17687,6 +17716,70 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (u < 0.12) N.sparkle(p, x + 1, y - 2, 4 * Math.sin((u / 0.12) * Math.PI), N.WHITE, 1, 0.8)
   }
   /**
+   * UNE PORTE DE LA COURSE (Keko, 03/12 : « des anneaux, ou des segments, vu que c'est vu de haut ; en jaune celui qu'il
+   * faut prendre, les autres d'une couleur moins mise en avant ») : deux bornes rondes, de part et d'autre du passage, et
+   * entre elles un rayon d'énergie. LA PROCHAINE EST EN OR : son rayon frémit, ses bornes battent sous une lueur, des
+   * chevrons défilent à travers elle dans le sens de la course, et son numéro est au-dessus. Les autres sont d'un acier
+   * bleuté, éteintes, leur rayon en tirets ; la suivante un peu plus visible que les lointaines.
+   */
+  const ACIER_DES_PORTES = ['#141a2c', '#2e3a58', '#5a6c94', '#8ea2cc'].map((c) => N.hex(c))
+  function dessinerUnePorte(p: Peintre, x: number, y: number, a: number, demi: number, rang: 'prochaine' | 'suivante' | 'loin', numero: number): void {
+    const O = OR_DES_OBJECTIFS
+    const S = ACIER_DES_PORTES
+    const nx = Math.cos(a)
+    const ny = Math.sin(a)
+    const tx = -ny
+    const ty = nx
+    const ax = x + tx * demi
+    const ay = y + ty * demi
+    const bx = x - tx * demi
+    const by = y - ty * demi
+    const vive = rang === 'prochaine'
+    const al = vive ? 1 : rang === 'suivante' ? 0.75 : 0.45
+    if (vive) {
+      // (le rayon : un trait d'or qui frémit, son cœur clair, une lueur le long)
+      for (let k = 0; k <= 6; k++) p.glow(ax + (bx - ax) * (k / 6), ay + (by - ay) * (k / 6), 7, O[3], 0.12)
+      p.line(ax, ay, bx, by, O[3], 1)
+      const L = demi * 2
+      for (let l = 0; l <= L; l++) if (Math.sin((l / L) * 22 - m.t * 9) > 0.3) p.px(Math.round(ax + (bx - ax) * (l / L)), Math.round(ay + (by - ay) * (l / L)), O[4])
+      p.line(ax + nx, ay + ny, bx + nx, by + ny, O[2], 0.8)
+      p.line(ax - nx, ay - ny, bx - nx, by - ny, O[2], 0.8)
+      // (les chevrons : trois, qui traversent la porte dans le sens de la course et s'effacent)
+      for (let k = 0; k < 3; k++) {
+        const u = ((m.t * 0.9 + k / 3) % 1)
+        const d = -16 + 32 * u
+        const cx = x + nx * d
+        const cy = y + ny * d
+        const w = 5
+        const al2 = Math.sin(u * Math.PI) * 0.8
+        p.line(cx - nx * 3 + tx * w, cy - ny * 3 + ty * w, cx, cy, O[3], al2)
+        p.line(cx - nx * 3 - tx * w, cy - ny * 3 - ty * w, cx, cy, O[3], al2)
+      }
+    } else {
+      // (le rayon éteint : en tirets)
+      const L = demi * 2
+      for (let l = 3; l < L - 3; l += 4) {
+        const u = l / L
+        p.rect(Math.round(ax + (bx - ax) * u), Math.round(ay + (by - ay) * u), 1, 1, S[2], al)
+        p.rect(Math.round(ax + (bx - ax) * (u + 1.5 / L)), Math.round(ay + (by - ay) * (u + 1.5 / L)), 1, 1, S[2], al)
+      }
+    }
+    // (les deux bornes : un disque cerné d'encre, éclairé en haut à gauche, un point de lumière au centre)
+    const bat = 0.5 + 0.5 * Math.sin(m.t * 5)
+    for (const [px_, py_] of [[ax, ay], [bx, by]]) {
+      if (vive) p.glow(px_, py_, 9, O[3], 0.35 + 0.25 * bat)
+      p.disc(px_, py_, 4, () => S[0], al)
+      p.disc(px_, py_, 3, (qx, qy) => (vive ? (qx - px_ + qy - py_ < -1 ? O[4] : qx - px_ + qy - py_ < 1.5 ? O[3] : O[2]) : (qx - px_ + qy - py_ < -1 ? S[3] : qx - px_ + qy - py_ < 1.5 ? S[2] : S[1])), al)
+      p.rect(Math.round(px_), Math.round(py_), 1, 1, vive ? N.WHITE : S[3], al)
+    }
+    // (son numéro, au-dessus de la prochaine)
+    if (vive) {
+      const s = String(numero)
+      const hy = Math.min(ay, by) - 14
+      motEnRelief(p, s, x, hy, true, GRAS)
+    }
+  }
+  /**
    * UNE CAPSULE DE SAUVETAGE (Keko, 01/12 — l'événement neutre) : une cosse blanche ovale, couchée selon sa graine, sa
    * moitié avant vitrée de cyan, une bande grise, un liseré d'encre ; son FEU DE DÉTRESSE au bout, qui bat en or ; elle
    * dérive en tournant lentement ; un petit halo de sa balise qui s'ouvre de temps en temps.
@@ -17695,12 +17788,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const a = graine * 1.3 + m.t * 0.25
     const ux = Math.cos(a)
     const uy = Math.sin(a)
-    const L = 6
-    const l = 3.4
+    // (… UN PEU PLUS GROSSE — Keko, 03/12 : 6 × 3,4 → 8 × 4,6)
+    const L = 8
+    const l = 4.6
     const coque = [N.hex('#2a2e3a'), N.hex('#7a8296'), N.hex('#c4cad8'), N.hex('#f2f4f8')]
     const verre = [N.hex('#0e3a4a'), N.hex('#3cc8e8'), N.hex('#c8f4ff')]
-    for (let dy = -9; dy <= 9; dy++)
-      for (let dx = -9; dx <= 9; dx++) {
+    for (let dy = -11; dy <= 11; dy++)
+      for (let dx = -11; dx <= 11; dx++) {
         const u = (dx * ux + dy * uy) / L
         const w = (-dx * uy + dy * ux) / l
         const d = u * u + w * w
@@ -18374,6 +18468,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (en.sorte === 'portails') return { arrive: false, e: 0, blanc: 0, voile: 1, sorte: en.sorte }
       // (LES NIDS, L'OR, LES CAPSULES : ce qui reste au sol se téléporte d'un éclat ; les nids et les roches qui restent
       // quittent le monde avec l'événement)
+      if (en.sorte === 'anneaux') {
+        // (LA COURSE : les portes qui restent s'éteignent d'un éclat)
+        for (const g of en.portes.slice(en.passees)) eclairerUnEvenement(g.x, g.y, 8, false)
+        evenementSortant = null
+        return 'fini'
+      }
       if (en.sorte === 'nids' || en.sorte === 'or' || en.sorte === 'capsules') {
         // (sans colonne de lumière blanche — Keko, 01/12 : ni au ramassage, ni pour celles qui restent)
         if (en.sorte !== 'nids') for (const o of en.objets) eclairerUnEvenement(o.x, o.y, 8, false)
@@ -23908,7 +24008,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (ev.sorte !== 'boss') evenementEntreA = t
           if (ev.sorte !== 'boss' && m.progression?.enCours != null)
             for (const l of lieuxDeLEvenement(m.progression.enCours)) effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: l.x - camera.x + W / 2, y: l.y - camera.y + centreY(), rayon: 14, seed: 4 }), x: l.x, y: l.y })
-          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : ev.sorte === 'nids' ? 'Détruisez les nids' : ev.sorte === 'or' ? 'Récoltez l’or' : ev.sorte === 'capsules' ? 'Récupérez les capsules' : 'Abattez-le', false, true)
+          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : ev.sorte === 'nids' ? 'Détruisez les nids' : ev.sorte === 'or' ? 'Récoltez l’or' : ev.sorte === 'capsules' ? 'Récupérez les capsules' : ev.sorte === 'anneaux' ? 'Passez les portes dans l’ordre' : 'Abattez-le', false, true)
           jouer('designe')
           break
         case 'evenementReussi':
@@ -25146,6 +25246,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             etincelles.ajouter('braise', ev.x0 + (ev.x1 - ev.x0) * u, ev.y0 + (ev.y1 - ev.y0) * u, R.range(-8, 8), R.range(-14, -4), R.range(0.3, 0.6), 0, 1, 1.5)
           }
           break
+        case 'porteFranchie': {
+          // (UNE PORTE DE LA COURSE FRANCHIE : son rayon éclate en étincelles d'or le long du segment, une onde, le son de la
+          // capsule — voir `dessinerUnePorte`)
+          jouer('capsule', { dx: ev.x - v.x, dy: ev.y - v.y })
+          eclairerUnEvenement(ev.x, ev.y, 10, false)
+          const en_ = m.progression?.enCours
+          const demi = en_?.sorte === 'anneaux' ? en_.largeur / 2 : 20
+          for (let k = 0; k < 14; k++) {
+            const u = k / 13 - 0.5
+            const px_ = ev.x - Math.sin(ev.a) * demi * 2 * u
+            const py_ = ev.y + Math.cos(ev.a) * demi * 2 * u
+            etincelles.ajouter('etincelle', px_, py_, Math.cos(ev.a) * 40 + R.range(-10, 10), Math.sin(ev.a) * 40 + R.range(-10, 10), R.range(0.25, 0.5), [N.WHITE, OR_DES_OBJECTIFS[4], OR_DES_OBJECTIFS[3]][k % 3], 1, 1)
+          }
+          break
+        }
         case 'objetRamasse':
           // (UNE PÉPITE D'OR, UNE CAPSULE RAMASSÉE — Keko, 01/12 : un éclat, son son ; la capsule se téléporte)
           if (ev.sorte === 'or') {

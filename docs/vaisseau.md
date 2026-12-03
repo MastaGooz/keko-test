@@ -11861,3 +11861,15 @@ Keko : « ne présélectionne pas une arme ; place le message "Sélectionner une
 Keko : « tu peux pas mettre les statistiques sur deux colonnes en mode paysage plutôt qu'un défilement ? ». Quand l'écran est assez large (deux colonnes de 140 et leur marge), la liste se coupe en deux : sa première moitié à gauche, le reste à droite — les stats d'un côté, les spéciales de l'autre quand elles sont autant. Les rangées y sont un peu plus serrées (9 au lieu de 10, le nom 12 au lieu de 14) et les icônes montent de 5 pixels : la fiche la plus longue de `&tousbonus` (le Mortier, six stats et six spéciales) loge en entier, sans défilement. Le défilement reste écrit, au cas où une fiche dépasserait encore.
 
 Keko : « les chiffres des bonus sont trop gros, mets-les de la même taille que le texte » : la valeur de chaque stat est dans la police du texte, plus en gras (sa couleur, plus claire, reste).
+
+### Les capsules plus grosses, et un huitième événement : la course (03/12)
+
+Keko : « grossir un petit peu les capsules à ramasser » : la cosse passe de 6 × 3,4 à 8 × 4,6 (`dessinerUneCapsule`).
+
+Keko : « une nouvelle quête où il faut passer dans des anneaux dans un ordre précis — des segments, vu que c'est vu de haut, comme une course spatiale ; on doit en passer 10, avec un indicateur qui indique le prochain ; en jaune celui qu'il faut prendre, les autres d'une couleur moins mise en avant ». L'événement `anneaux` (`invasion.progression.anneaux`, `&evenement=anneaux` ou `&evenement=course`) :
+- DIX PORTES EN FILE, qui partent du vaisseau : la première à 90, chacune à 125 de la précédente, le cap tourné au plus de 0,9 rad d'une porte à l'autre, et ramené vers le centre près du bord de l'arène. Chaque porte est un segment en travers de la course, large de 48 au premier rang, 34 au dernier. 120 s, comme les autres. *Chiffres de moi.*
+- SEULE LA PROCHAINE COMPTE : le trajet d'une image d'un vaisseau en vol qui coupe son segment, dans un sens ou dans l'autre, la passe (`porteFranchie`) ; les dix, c'est réussi. À plusieurs, n'importe quel pilote.
+- LE DESSIN (`dessinerUnePorte`) : deux bornes rondes et un rayon entre elles. La prochaine EN OR — le rayon frémit sous une lueur, les bornes battent, trois chevrons la traversent dans le sens de la course, son numéro au-dessus — ; les autres d'un acier bleuté, éteintes, en tirets, la suivante plus visible que les lointaines ; les passées disparaissent ; un pointillé d'or qui défile relie la prochaine à la suivante.
+- L'INDICATEUR : la flèche d'or au bord de l'écran, avec le symbole de la course (deux bornes et leur rayon), vise la prochaine porte ; « PASSEZ LES PORTES DANS L'ORDRE », « PORTES n/10 ».
+- Franchie : des étincelles d'or le long du segment, poussées dans le sens de la course, l'onde et le son de la capsule.
+- Elle entre au tirage : huit sortes, quatre par partie.
