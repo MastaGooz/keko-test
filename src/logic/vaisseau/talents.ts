@@ -626,7 +626,7 @@ export const MUTATIONS: Mutation[] = [
   // verrouille une cible, les missiles de base sont tirés en silo : même effet, mais ça permet de passer au-dessus des
   // défenses et de sniper » : plus de missile en plus ; les mêmes missiles, au même rythme, aux mêmes dégâts, montent et
   // retombent à la verticale sur l'ennemi verrouillé, jusqu'à 200 — voir `Arme.parLeHaut`)
-  variation('missile-silo', 'minimissile', 'Silo', 'Sur l’ennemi verrouillé, les missiles tombent du ciel à la verticale, de plus loin.', changerA('minimissile', (a) => ({ ...a, parLeHaut: { portee: 200, montee: 0.45, chute: 0.75 } }))),
+  variation('missile-silo', 'minimissile', 'Silo', 'Les missiles tombent du ciel sur l’ennemi verrouillé, de plus loin.', changerA('minimissile', (a) => ({ ...a, parLeHaut: { portee: 200, montee: 0.45, chute: 0.75 } }))),
   // LE RAILGUN
   // (L'EXÉCUTION, SA CARTE SUR COUP CRITIQUE, À LA PLACE D'INCENDIAIRE — Keko, 23/11 : « on ne fait pas incendiaire : un seul
   // élément par arme » ; « les coups critiques tuent instantanément les ennemis faibles » — voir `Arme.execute`)

@@ -11761,3 +11761,5 @@ Keko : la foudre du ciel est « parfois floue, comme une colonne de lumière flo
 ### Le texte du Silo raccourci (03/12)
 
 Keko : « la description de silo dépasse de la carte ». Elle faisait 117 caractères, la plus longue des autres 94 : « Sur l’ennemi verrouillé, les missiles tombent du ciel à la verticale, de plus loin. » (82).
+
+Puis (Keko : « ça ne loge pas encore ») : mesuré avec la police et la largeur de la carte (`replier(mu.dit, CW - 10)`, cinq lignes au plus), il en prenait six. Désormais : « Les missiles tombent du ciel sur l’ennemi verrouillé, de plus loin. », cinq lignes. Mesurées de même, d'autres dépassent encore : Gatling, Traçante, Carambolage, Mines (sept lignes), Bout portant et le Railgun (six).
