@@ -11885,3 +11885,12 @@ Keko : « éloigne encore les passages, double la distance » : 320 → 640 entr
 ### Les portails se vident plus lentement (03/12)
 
 Keko : « diminuer la vitesse à laquelle les portails se désactivent, ils perdent beaucoup trop vite ». Hors du cercle, un portail met maintenant 20 s à se vider de plein à rien, au lieu de 6 (`portails.vidange`) ; il se charge toujours en 10 s. Sortir 3 s ne coûte plus qu'un sixième de sa charge, au lieu de la moitié.
+
+### Le gardien, le dernier ennemi à paraître (03/12)
+
+Keko : « un nouvel ennemi qui arrive encore en dernier par rapport aux autres, et qui donne un bouclier, dans le style du bouclier du boss, à tous ses alliés autour de lui ». `invasion.gardien`, `&gardiens=P` (cette part dès le départ), `&bestiaire=gardien,…` :
+- IL PARAÎT EN DERNIER : à partir du niveau 75 (le rayonneur, jusqu'ici le dernier, au 60), 2 % du flot ; deux au plus à la fois par joueur.
+- IL SE TIENT EN RETRAIT, à 120 du vaisseau, derrière les siens ; il mord à peine (1) ; 12 fois la vie d'un petit, 20 de butin.
+- SON BOUCLIER : tout allié à 80 de lui (ses 8 plus proches ; pas un grand, une roche, un nid ni un autre gardien) est INVINCIBLE COMME UN SEGMENT PROTÉGÉ DU LÉVIATHAN (`Ennemi.invincible`) : les armes ne le voient pas et leurs tirs le traversent ; ce qui l'entame quand même (un état, s'il est verrouillé) lui revient (`pvGarde`). Refait à chaque image (`protegerParLesGardiens`) : sorti de la portée, ou le gardien abattu, il redevient vulnérable. Il faut abattre le gardien d'abord — les armes le visent, lui.
+- LE DESSIN : un drone de la trame, un bastion trapu et arrondi comme un écu, ses rivets, une grosse sphère au cœur sous une lueur rouge qui bat (`TRAQUEURS.gardien`). Sous lui, sa portée : un voile rouge qui bat et un cercle en tirets qui tourne ; un lien rouge vers chaque allié couvert, une étincelle qui court du gardien vers lui (`dessinerLesGardiens`). Sur l'allié, LE BOUCLIER ROUGE DU LÉVIATHAN (`bouclierAutour`), qui se brise avec son son quand il tombe.
+- *Tous les chiffres sont de moi.*

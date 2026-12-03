@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette } from './jeu.ts'
+import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -6382,6 +6382,23 @@ for (const vortex of [true, false]) {
       for (const e of avancerLeMonde(ck, wk, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'evenementReussi' && e.sorte === 'capsules') gagne = true
     }
     verifier(`les capsules : ${n} semées (${K.nombre}) pour ${K.objectif} à récupérer ; ramassées une à une, réussi (${gagne})`, n === K.nombre && n > K.objectif && gagne)
+  }
+  // LE GARDIEN (Keko, 03/12) : ses alliés proches sous son bouclier, invincibles, leur vie revient ; le lointain et un autre
+  // gardien non ; le gardien abattu, plus de bouclier
+  {
+    const cg = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false } } as ConfigVaisseau
+    const wg = nouveauMonde(cg, 51)
+    const G = cg.invasion.gardien
+    const ins = (id: number, x: number, sorte?: SorteDInsecte): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y: 0, cap: 0 }, pv: 100, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }) })
+    wg.ennemis = [ins(1, 0, 'gardien'), ins(2, 30), ins(3, G.rayon + 80), ins(4, -30, 'gardien')]
+    protegerParLesGardiens(cg, wg)
+    const [g, pres, loin, autre] = wg.ennemis
+    pres.pv = 40
+    protegerParLesGardiens(cg, wg)
+    const revenue = pres.pv
+    wg.ennemis = wg.ennemis.filter((e) => e.id !== 1 && e.id !== 4)
+    protegerParLesGardiens(cg, wg)
+    verifier(`le gardien : l'allié à 30 protégé (entamé à 40, sa vie revient à ${revenue}) ; à ${G.rayon + 80}, non (${loin.invincible === true}) ; un autre gardien, non (${autre.invincible === true}) ; les gardiens abattus, il ne l'est plus (${pres.invincible === true})`, g.invincible !== true && revenue === 100 && loin.invincible !== true && autre.invincible !== true && pres.invincible !== true && pres.protegePar === undefined)
   }
   // LA COURSE (Keko, 03/12) : dix portes ; traverser une autre que la prochaine ne compte pas, passer à côté non plus ;
   // les dix dans l'ordre, c'est gagné

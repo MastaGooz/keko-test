@@ -618,6 +618,15 @@ export const VAISSEAU = {
     // sniper rend le rayon très difficile à éviter » : la visée 1,1 → 1,35 s, et la bande figée avant le tir 0,3 → 0,45 s —
     // le temps de sortir de la bande ; elle vise toujours où sera le vaisseau)
     rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 60, plein: 60, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.35, verrou: 0.45, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    /**
+     * LE GARDIEN, LE DERNIER À PARAÎTRE (Keko, 03/12 : « un nouvel ennemi qui arrive en dernier par rapport aux autres, et qui
+     * donne un bouclier, dans le style du bouclier du boss, à tous ses alliés autour de lui ») : un drone qui ne mord presque
+     * pas et se tient en retrait, à `garde` du vaisseau, derrière les siens ; tout allié à `rayon` de lui — pas un grand, ni
+     * une roche, ni un autre gardien —, ses `protege` plus proches au plus, est sous son bouclier : INVINCIBLE comme un
+     * segment protégé du Léviathan (les armes ne le voient pas, ses tirs le traversent ; sa vie revient). Il faut l'abattre
+     * d'abord. `max` gardiens à la fois par joueur. *Chiffres de moi.*
+     */
+    gardien: { vie: 12, taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, niveau: 75, plein: 75, part: 0.02, rayon: 80, protege: 8, garde: 120, max: 2 },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 40, plein: 40, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
@@ -679,7 +688,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, serpent: 20, eventreur: 9, nid: 12, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, serpent: 20, eventreur: 9, nid: 12, gardien: 15, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -2176,6 +2185,9 @@ export type Ennemi = {
   segment?: { rang: number; taille: number; pvMax: number; /** Né du trou noir : la plus grande taille qu'il a eue (voir `croissanceDuSegment`). */ croissance?: number }
   /** INVINCIBLE : ses points de vie reviennent, il ne meurt pas, les armes ne le visent pas d'elles-mêmes (le Léviathan, sauf sa queue). */
   invincible?: boolean
+  /** SOUS LE BOUCLIER D'UN GARDIEN (voir `invasion.gardien`) : lequel ; et la vie qu'il avait en y entrant (elle lui revient). */
+  protegePar?: number
+  pvGarde?: number
   /** Quand ce segment du Léviathan a craché, à la salve (il rougit avant et pâlit après, au dessin). */
   crachatA?: number
   /** UN ASSAILLANT DE LA DÉFENSE : il va au relais, pas au vaisseau (voir `invasion.progression.defense`). */
@@ -3265,8 +3277,8 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
 export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.segment?.taille ?? (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille))
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur' | 'nid'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'serpent', 'eventreur', 'nid']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur' | 'nid' | 'gardien'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'serpent', 'eventreur', 'nid', 'gardien']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
 export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : e.sorte === 'rayonneur' ? c.invasion.rayonneur.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */
@@ -3833,6 +3845,8 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   // (LES SPÉCIAUX, `speciauxMax` au plus à la fois par joueur)
   const special = (s?: SorteDInsecte): boolean => s === 'cuirassier' || s === 'rayonneur' || s === 'mortier'
   if (special(sorte) && m.ennemis.filter((x) => special(x.sorte)).length >= c.invasion.speciauxMax * (m.equipage?.pilotes.length ?? 1)) sorte = undefined
+  // (LES GARDIENS, `gardien.max` au plus à la fois par joueur)
+  if (sorte === 'gardien' && m.ennemis.filter((x) => x.sorte === 'gardien').length >= c.invasion.gardien.max * (m.equipage?.pilotes.length ?? 1)) sorte = undefined
   // (une sorte imposée : le colosse, à son heure — voir `menerLesColosses`)
   if (force !== undefined) sorte = force
   const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }) }
@@ -4377,6 +4391,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     // (LE COLOSSE tient sa place à sa garde, entre deux attaques — voir `invasion.colosse.attaques`)
     if (e.sorte === 'colosse' && dj < I.colosse.attaques.garde) direction = { x: direction.x * 0.1, y: direction.y * 0.1 }
     if (e.sorte === 'spectre' && dj < I.spectre.attaques.garde) direction = { x: -direction.x * 0.3, y: -direction.y * 0.3 }
+    // (LE GARDIEN se tient en retrait, derrière les siens — voir `invasion.gardien`)
+    if (e.sorte === 'gardien') direction = dj < I.gardien.garde ? { x: -direction.x * 0.5, y: -direction.y * 0.5 } : dj < I.gardien.garde + 40 ? { x: direction.x * 0.1, y: direction.y * 0.1 } : direction
     // (la larve explosive ne mord pas : elle explose — voir plus haut)
     if (enVol && !fige && e.sorte !== 'larve' && dj <= c.rayon + rayonDe(c, e) + 2 && m.t >= (e.mordA ?? 0)) {
       e.mordA = m.t + I.cadenceMorsure
@@ -9806,6 +9822,36 @@ function menerLesDrones(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   })
 }
 
+/**
+ * LES BOUCLIERS DES GARDIENS (voir `invasion.gardien`), refaits à chaque image : chaque gardien couvre ses alliés à sa
+ * portée, les plus proches d'abord ; couvert, un allié est invincible (`Ennemi.invincible`, comme un segment protégé du
+ * Léviathan) et retrouve la vie qu'il avait en y entrant — ce qui l'a entamé entre-temps (un état, le verrouillé) ne
+ * compte pas. Sorti de portée, ou son gardien abattu, il redevient vulnérable.
+ */
+export function protegerParLesGardiens(c: ConfigVaisseau, m: Monde): void {
+  const G = c.invasion.gardien
+  const gardes = new Map<number, number>()
+  for (const e of m.ennemis)
+    if (e.protegePar !== undefined) {
+      gardes.set(e.id, e.pvGarde ?? e.pv)
+      e.protegePar = undefined
+      e.pvGarde = undefined
+      e.invincible = undefined
+    }
+  for (const g of m.ennemis) {
+    if (g.sorte !== 'gardien' || g.parti === true) continue
+    const proches = m.ennemis
+      .filter((e) => e !== g && e.sorte !== 'gardien' && e.sorte !== 'nid' && e.asteroide === undefined && e.segment === undefined && e.grand !== true && e.parti !== true && e.invincible !== true && Math.hypot(e.corps.x - g.corps.x, e.corps.y - g.corps.y) <= G.rayon + rayonDe(c, e))
+      .sort((a, b) => Math.hypot(a.corps.x - g.corps.x, a.corps.y - g.corps.y) - Math.hypot(b.corps.x - g.corps.x, b.corps.y - g.corps.y))
+      .slice(0, G.protege)
+    for (const e of proches) {
+      e.invincible = true
+      e.protegePar = g.id
+      e.pvGarde = gardes.get(e.id) ?? e.pv
+      e.pv = Math.max(e.pv, e.pvGarde)
+    }
+  }
+}
 /** Verrouille l'ennemi `id` — ou le déverrouille, s'il l'était déjà. Un id qui n'est pas un ennemi ne change rien. */
 export function verrouiller(m: Monde, id: number): void {
   if (m.verrou === id) m.verrou = null
@@ -10166,6 +10212,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // parties invulnérables du boss, ça induit en erreur » : les armes ne les voient pas, leurs tirs les traversent ; ils
   // reviennent au monde après elles)
   // (… SAUF LE VERROUILLÉ — Keko, 01/12 : son bouclier prend les coups, sans dégâts — sa vie revient, voir `abattreLEnnemi`)
+  protegerParLesGardiens(c, m)
   const intangibles = m.ennemis.filter((e) => e.invincible === true && e.id !== m.verrou)
   if (intangibles.length > 0) m.ennemis = m.ennemis.filter((e) => e.invincible !== true || e.id === m.verrou)
   m.crache = false
