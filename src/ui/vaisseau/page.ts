@@ -3574,8 +3574,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.rect(xb, y0 + 31, lb, 2, COQUE[1])
     p.rect(xb, y0 + 31, Math.round(lb * (reste / DUREE_DU_CHOIX)), 2, reste < 5 ? ROUGE[4] : PEPITE[2])
     ecrire(p, String(Math.ceil(reste)), xb + lb + 4, y0 + 28, reste < 5 ? ROUGE[5] : COQUE[5], { police: GRAS })
-    // (LE BOUTON DE L'ARSENAL, en haut à droite : « Armes » ouvre l'arsenal, « Cartes » y revient — voir `arsenal`)
-    if (pris === null) bouton(p, W - 50, 4, 46, 15, arsenal !== null ? 'CARTES' : 'ARMES', true, () => (arsenal = arsenal !== null ? null : { arme: null }), arsenal !== null ? 'retour' : 'clic')
+    // (LE BOUTON DE L'ARSENAL, contre les cartes — Keko, 03/12 : « trop éloigné » en haut de l'écran : centré sous elles
+    // quand il y tient (debout), sinon sur la ligne du titre, au bord droit des cartes (couché) ; « Armes » ouvre
+    // l'arsenal, « Retour » y revient — voir `arsenal`)
+    const largeurDesCartes = enLigne ? 3 * CARTE_DE_TALENT.w + 2 * CARTE_DE_TALENT.ecart : 2 * CARTE_DE_TALENT.w + CARTE_DE_TALENT.ecart
+    const dessous = y0 + hautTotal + 6 + 15 <= H - 12
+    const bx = dessous ? Math.round(W / 2 - 25) : Math.round(W / 2 + largeurDesCartes / 2) - 50
+    if (pris === null) bouton(p, bx, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'ARMES', true, () => (arsenal = arsenal !== null ? null : { arme: null }), arsenal !== null ? 'retour' : 'clic')
     if (arsenal !== null) {
       dessinerLArsenal(p, y0 + 44)
       zone(0, 0, W, H, () => {}, null)
@@ -3660,28 +3665,51 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     bilans.forEach((bi, i) => {
       const x = x0 + i * (T + GAP)
       const vue = bi === choisie
-      // (la case : un cerne, un cadre d'acier — d'or pour l'arme regardée —, un creux sombre, l'icône en double)
-      p.rect(x - 1, y - 1, T + 2, T + 2, ENCRE)
-      p.rect(x, y, T, T, vue ? OR : COQUE[3])
-      p.rect(x + 2, y + 2, T - 4, T - 4, NUIT)
-      if (vue) p.glow(x + T / 2, y + T / 2, T * 0.8, OR, 0.18)
+      // (LA CASE, une plaque d'acier biseautée — clair en haut à gauche, sombre en bas à droite — autour d'un creux sombre ;
+      // l'arme regardée se soulève d'un pixel, son creux s'éclaire d'une lueur d'or, quatre coins d'or l'encadrent et une
+      // pointe sous elle désigne sa fiche ; les autres sont en retrait, leur icône voilée — Keko, 03/12 : le cadre d'or
+      // épais était « moche »)
+      const yv = vue ? y - 1 : y
+      p.rect(x - 1, yv - 1, T + 2, T + 2, ENCRE)
+      p.rect(x, yv, T, T, COQUE[2])
+      p.rect(x, yv, T - 1, 1, COQUE[4])
+      p.rect(x, yv, 1, T - 1, COQUE[4])
+      p.rect(x + 1, yv + T - 1, T - 1, 1, COQUE[1])
+      p.rect(x + T - 1, yv + 1, 1, T - 1, COQUE[1])
+      p.rect(x + 2, yv + 2, T - 4, T - 4, ENCRE)
+      p.rect(x + 3, yv + 3, T - 6, T - 6, NUIT)
+      if (vue) {
+        p.glow(x + T / 2, yv + T / 2, T * 0.55, OR, 0.22 + 0.06 * Math.sin(tReel * 4))
+        for (const [cx, cy, sx, sy] of [[x - 2, yv - 2, 1, 1], [x + T + 1, yv - 2, -1, 1], [x - 2, yv + T + 1, 1, -1], [x + T + 1, yv + T + 1, -1, -1]]) {
+          p.rect(sx > 0 ? cx : cx - 4, cy, 5, 1, OR)
+          p.rect(cx, sy > 0 ? cy : cy - 4, 1, 5, OR)
+        }
+        const px0 = x + T / 2
+        p.rect(px0 - 2, yv + T + 3, 5, 1, OR)
+        p.rect(px0 - 1, yv + T + 4, 3, 1, OR)
+        p.rect(px0, yv + T + 5, 1, 1, OR)
+      }
       for (const [px, py, c] of pixelsDeLIcone(armeDeLaCarte(bi.arme).icone)) {
         let nc = couleursDesIcones.get(c)
         if (nc === undefined) couleursDesIcones.set(c, (nc = N.hex(c)))
-        p.rect(x + 3 + px * 2, y + 3 + py * 2, 2, 2, nc)
+        p.rect(x + 3 + px * 2, yv + 3 + py * 2, 2, 2, nc, vue ? 1 : 0.6)
       }
-      // (SON NOMBRE DE CARTES PROPRES, en bas à droite — rien tant qu'il n'en a pas)
+      // (SON NOMBRE DE CARTES PROPRES, en bas à droite — rien tant qu'il n'en a pas : un chiffre d'or en relief, la police
+      // des titres, sur une pastille sombre qui déborde du coin — Keko, 03/12 : pas « le vieux 1 tout froid et plat »)
       if (bi.cartes > 0) {
         const s = String(bi.cartes)
-        const w = textWidth(s, 'mini') + 4
-        p.rect(x + T - w, y + T - 8, w + 1, 9, ENCRE)
-        p.rect(x + T - w + 1, y + T - 7, w - 1, 7, vue ? OR : COQUE[5])
-        p.text(s, x + T - w + 3, y + T - 6, ENCRE, { font: 'mini' })
+        const w = Math.max(11, textWidth(s, GRAS) + 6)
+        const bx = x + T - w + 3
+        const by = yv + T - 8
+        p.rect(bx, by, w, 12, ENCRE)
+        p.rect(bx + 1, by + 1, w - 2, 10, COQUE[1])
+        p.rect(bx + 1, by + 1, w - 2, 1, COQUE[3])
+        motEnRelief(p, s, bx + w / 2, by + 3, true, GRAS)
       }
       zone(x, y, T, T, () => (arsenal = { arme: bi.arme }))
     })
     // L'ARME REGARDÉE : son nom, le cumul de ses bonus, ses spéciales
-    let ly = y + T + 10
+    let ly = y + T + 11
     ecrire(p, armeDeLaCarte(choisie.arme).nom, W / 2, ly, OR, { align: 'center', police: GRAS })
     ly += 14
     const lw = Math.min(150, W - 24)
@@ -3692,15 +3720,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, lx + lw, ly, COQUE[6], { align: 'right', police: GRAS })
       ly += 10
     }
-    if (choisie.speciales.length > 0) {
-      ly += 5
-      ecrire(p, 'Cartes spéciales', W / 2, ly, COQUE[4], { align: 'center' })
-      ly += 11
-      choisie.speciales.forEach((nom, k) => {
-        ecrire(p, nom, W / 2, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72), { align: 'center' })
-        ly += 10
-      })
-    }
+    // (LES CARTES SPÉCIALES, DANS LA MÊME LISTE, à gauche comme une stat, sans en-tête — Keko, 03/12 — leur nom prismatique)
+    choisie.speciales.forEach((nom, k) => {
+      ecrire(p, nom, lx, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72))
+      ly += 10
+    })
   }
   /**
    * L'INTERFACE DE L'INVASION : UNE RANGÉE EN HAUT DE L'ÉCRAN, de gauche à droite (Keko, 14/11 : « commence par une

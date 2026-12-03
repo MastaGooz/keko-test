@@ -11837,3 +11837,12 @@ Keko : « dans l'écran de sélection des cartes, un petit bouton : on ferme l'�
 - Les armes portées en icônes (34 pixels, l'icône des cartes en double), l'arme regardée cadrée d'or (la première sans tape). En bas à droite, sur une pastille, le nombre de CARTES PROPRES : ses cartes de stat et ses variations ; ni celles de toutes les armes, ni la carte qui a donné l'arme (`bilanDesArmes` dans `talents.ts` ; `Bonus.n` compte les cartes d'une même somme).
 - Dessous : le nom de l'arme, puis une ligne par stat, le CUMUL de ses cartes et de celles de toutes les armes qui la touchent (« Critique +11 % ») ; puis « Cartes spéciales » et leurs noms.
 - Les cartes d'élément (Gel profond…) et les cartes de faction (blindage…) n'y sont pas : elles ne sont à aucune arme.
+
+### L'arsenal retouché (03/12)
+
+Keko : « ne marque pas Cartes sur le bouton, mais Retour ; place le bouton plus près de l'interface des cartes ; les cartes spéciales, juste dans la liste, comme une caractéristique comme une autre, à gauche ; pour le chiffre sur l'icône, une police texturée un peu plus sympa ; le contour jaune épais, c'est moche ».
+
+- Le bouton dit « ARMES » puis « RETOUR ». Il est centré sous les cartes quand il y tient (debout), sinon sur la ligne du titre au bord droit des cartes (couché) ; il ne bouge pas entre les deux écrans.
+- Les cartes spéciales sont des lignes de la liste, à gauche sous les stats, leur nom prismatique ; plus d'en-tête « Cartes spéciales ».
+- Le chiffre : la police grasse en relief d'or, sur une pastille sombre qui déborde du coin.
+- La case : une plaque d'acier biseautée autour d'un creux sombre. L'arme regardée se soulève d'un pixel, une lueur d'or bat dans son creux, quatre coins d'or l'encadrent et une petite pointe sous elle désigne sa fiche ; les autres ont leur icône voilée.
