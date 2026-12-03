@@ -11814,3 +11814,7 @@ Avant : le niveau n demandait 5 + 3 (n − 1), plus 0,06 (n − 40)² au-delà d
 Une saturation (la demande qui monte vite puis plafonne) a été calculée et écartée : l'ancien 30 menait au 14, mais les vingt derniers niveaux tombaient d'un coup en fin de partie (l'ancien 80 au 46, le 120 au 100). *Calculé sur la courbe, pas rejoué : la vitesse à laquelle l'expérience arrive n'est pas mesurée.*
 
 LES SUPER CRISTAUX DU LÉVIATHAN, À LA TÊTE SEULE (Keko : « chaque segment détruit lâche un paquet de cristaux violets ») : la règle lisait « le dernier segment vivant » sur la vie des autres ; elle lit maintenant le rang (`segment.rang === 0`). Le défaut n'a pas été reproduit hors du jeu (tous les segments sous zéro dans la même image : aucun cristal). S'il en tombe encore en cours de combat, ce sont des roches violettes brisées près de lui. Le lien d'essai : `?vortex&direct&serpent&puissance=300`.
+
+### Le rayonneur : un télégraphe un peu plus long (03/12)
+
+Keko : « l'ennemi le plus menaçant du jeu dès qu'il apparaît ; son côté sniper rend le rayon très difficile à éviter ; un télégraphe légèrement plus long ». La visée passe de 1,1 à 1,35 s, et la bande figée avant le tir (le seul moment où l'on peut en sortir, puisqu'elle vise où sera le vaisseau) de 0,3 à 0,45 s. Ses dégâts, sa portée et sa cadence ne changent pas. *Chiffres de moi* ; la visée à 1,8 s avait été jugée « trop lente, quasiment impossible de se faire toucher » le 29/11.
