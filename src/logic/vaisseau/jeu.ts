@@ -795,7 +795,7 @@ export const VAISSEAU = {
       // (… UNE ZONE DEUX FOIS PLUS GRANDE, DIX SECONDES À TOUS LES RANGS — Keko, 02/12 : « leur zone d'activation est trop
       // petite, ça pousse le joueur à rester dans cette petite zone ; garder le même temps pour activer un portail, peu importe
       // le niveau, c'est plus lisible ; 10 secondes ; au moins doubler la zone » : 42 → 90 de rayon, 6 à 10 s → 10 s)
-      portails: { nombre: 3, parJoueur: 1, /** (100, au lieu de 90 — Keko, 03/12 : « on élargit un petit peu la zone des portails et leur taille aussi » ; leur taille, `TAILLE_DU_PORTAIL` dans `page.ts`) */ rayon: 100, duree: 10, dureeFin: 10, vidange: 6, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
+      portails: { nombre: 3, parJoueur: 1, /** (100, au lieu de 90 — Keko, 03/12 : « on élargit un petit peu la zone des portails et leur taille aussi » ; leur taille, `TAILLE_DU_PORTAIL` dans `page.ts`) */ rayon: 100, duree: 10, dureeFin: 10, /** (20 s de plein à vide, au lieu de 6 — Keko, 03/12 : « ils perdent beaucoup trop vite ») */ vidange: 20, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
       // (LES TROIS NOUVEAUX — Keko, 01/12 : LES NIDS DU VIDE, l'événement des ennemis — des structures passives semées tout
       // autour, à détruire, `nombre` plus `parJoueur` ; L'OR, celui du minerai — des roches veinées d'or, qui lâchent en
       // éclatant `parRoche` pépites d'or, à ramasser une à une en passant dessus (l'aimant ne les prend pas), `objectif`

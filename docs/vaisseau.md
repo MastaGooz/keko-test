@@ -11881,3 +11881,7 @@ Keko : « affiche le trajet en jaune pour le chemin actuel — depuis le dernier
 Keko : « ne mets pas de chemin entre le vaisseau et le premier point de passage ; commence le chemin à partir du premier point ». Plus de flèches du départ à la première porte : le circuit se dessine à partir d'elle, et le chemin d'or ne paraît qu'une porte passée (de la dernière passée à la prochaine). `depart` reste dans l'événement, plus rien ne le dessine.
 
 Keko : « éloigne encore les passages, double la distance » : 320 → 640 entre deux portes. Mesuré sur six graines et trois départs : un circuit d'environ 6 100 de long, qui reste dans l'arène mais en fait le tour une à deux fois et SE RECROISE souvent. Le temps reste 120 s (à 90 de vitesse, 68 s de ligne droite) : à rejuger s'il manque.
+
+### Les portails se vident plus lentement (03/12)
+
+Keko : « diminuer la vitesse à laquelle les portails se désactivent, ils perdent beaucoup trop vite ». Hors du cercle, un portail met maintenant 20 s à se vider de plein à rien, au lieu de 6 (`portails.vidange`) ; il se charge toujours en 10 s. Sortir 3 s ne coûte plus qu'un sixième de sa charge, au lieu de la moitié.
