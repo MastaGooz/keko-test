@@ -11772,3 +11772,14 @@ Keko : « il faut vraiment passer pile poil au-dessus, c'est chiant » — pour 
 
 - **Le ramassage** : plaque, soin, aimant à 26 au-delà de la coque (16 avant, `forage.margeDesObjets`) ; l'or et les capsules à 19 (9, `prise`) ; les œufs de la couveuse à 30 (20). Les cristaux gardent leur aimant. La coque qui prend les coups ne bouge pas. Chiffres de moi.
 - **La bulle d'or** : chaque carte prise (niveau ou événement) donne le bouclier d'or du retour pendant 1 s (`invasion.retour.apresUneCarte`) : invincible, on traverse les insectes ; la bulle se dissout en clignotant sur la dernière demi-seconde.
+
+### Des objectifs plus faciles à tenir : zones plus grandes, flot plus calme (03/12)
+
+Keko : « il y a tellement d'ennemis que l'accomplissement des objectifs devient virtuellement impossible » — la couveuse « littéralement couverte d'ennemis ». Une zone sûre autour de l'objectif a été écartée (on y camperait), une onde de choc à chaque progrès aussi : « on élargit la zone de la couveuse et sa taille ; un petit peu la zone des portails et leur taille ; on réduit légèrement le flot d'ennemis durant les objectifs ».
+
+- **La couveuse** : sa zone de 44 à 62, son dessin ×1,4 du même rapport (`TAILLE_DE_LA_COUVEUSE`).
+- **Les portails** : leur zone de 90 à 100, leur dessin de 1,3 à 1,45 (`TAILLE_DU_PORTAIL`).
+- **Le flot** : ×0,75 tant qu'un événement est en cours, hors mini-boss et boss qui ont déjà leur calme (`continu.pendantLesGrands.evenement`, `calmeDesGrands`) — le rythme et le plafond des vivants.
+- **Les vagues d'astéroïdes** : déjà coupées pendant les événements depuis le 02/12 (`averse.apresCalme`).
+
+Chiffres de moi.

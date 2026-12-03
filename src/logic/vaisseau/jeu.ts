@@ -729,7 +729,7 @@ export const VAISSEAU = {
     // maximum d'aujourd'hui, étalé entre 1 et 100 » : `vivantsMin` au niveau 1, `vivantsMax` au niveau `vivantsNiveau`, en
     // ligne droite ; chaque joueur de plus, `vivantsParJoueur` de plus — voir `vivantsMaxDe`. D'abord 120, fixe, quel que
     // soit l'équipage)
-    continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMin: 40, vivantsMax: 120, vivantsNiveau: 100, vivantsParJoueur: 0.4, /** (PENDANT UN GRAND, MOINS DE MONDE — Keko, 30/11 : « quand un mini-boss spawn, on diminue le nombre de monstres à côté pour centrer l'attention sur lui, on ralentit le rythme de spawn ; et durant le boss, pareil — sinon, impossible avec l'écran saturé » : le rythme du flot ET son plafond, multipliés par `miniBoss` tant qu'un mini-boss vit, par `boss` tant que le boss vit ou naît — voir `calmeDesGrands`) */ pendantLesGrands: { miniBoss: 0.5, boss: 0.35 }, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
+    continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMin: 40, vivantsMax: 120, vivantsNiveau: 100, vivantsParJoueur: 0.4, /** (PENDANT UN GRAND, MOINS DE MONDE — Keko, 30/11 : « quand un mini-boss spawn, on diminue le nombre de monstres à côté pour centrer l'attention sur lui, on ralentit le rythme de spawn ; et durant le boss, pareil — sinon, impossible avec l'écran saturé » : le rythme du flot ET son plafond, multipliés par `miniBoss` tant qu'un mini-boss vit, par `boss` tant que le boss vit ou naît — voir `calmeDesGrands`) */ pendantLesGrands: { miniBoss: 0.5, boss: 0.35, /** (PENDANT UN OBJECTIF, UN PEU MOINS — Keko, 03/12 : « tellement d'ennemis que l'accomplissement des objectifs devient virtuellement impossible » ; « on réduit légèrement le flot d'ennemis durant les objectifs » : tant qu'un événement est en cours, hors mini-boss et boss. *De moi.*) */ evenement: 0.75 }, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
     eviteRoche: 24,
     /** LES TIREURS — cracheurs, lourds, mortiers — JAMAIS PLUS DE TANT À LA FOIS (Keko, 29/11 : ils restent à distance et s'accumulent ; au-delà, un petit naît à leur place). */
     tireursMax: 5,
@@ -785,7 +785,7 @@ export const VAISSEAU = {
       // (… UNE ZONE DEUX FOIS PLUS GRANDE, DIX SECONDES À TOUS LES RANGS — Keko, 02/12 : « leur zone d'activation est trop
       // petite, ça pousse le joueur à rester dans cette petite zone ; garder le même temps pour activer un portail, peu importe
       // le niveau, c'est plus lisible ; 10 secondes ; au moins doubler la zone » : 42 → 90 de rayon, 6 à 10 s → 10 s)
-      portails: { nombre: 3, parJoueur: 1, rayon: 90, duree: 10, dureeFin: 10, vidange: 6, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
+      portails: { nombre: 3, parJoueur: 1, /** (100, au lieu de 90 — Keko, 03/12 : « on élargit un petit peu la zone des portails et leur taille aussi » ; leur taille, `TAILLE_DU_PORTAIL` dans `page.ts`) */ rayon: 100, duree: 10, dureeFin: 10, vidange: 6, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
       // (LES TROIS NOUVEAUX — Keko, 01/12 : LES NIDS DU VIDE, l'événement des ennemis — des structures passives semées tout
       // autour, à détruire, `nombre` plus `parJoueur` ; L'OR, celui du minerai — des roches veinées d'or, qui lâchent en
       // éclatant `parRoche` pépites d'or, à ramasser une à une en passant dessus (l'aimant ne les prend pas), `objectif`
@@ -796,7 +796,7 @@ export const VAISSEAU = {
       capsules: { nombre: 12, parJoueur: 3, nombreParRang: 3, objectif: 8, objectifParJoueur: 2, objectifParRang: 2, distanceMin: 140, distanceMax: 560, distanceParRang: 60, /** (19, au lieu de 9 — Keko, 03/12) */ prise: 19, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
-      couveuse: { distance: 260, rayon: 44, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
+      couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
     /**
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
@@ -4015,6 +4015,8 @@ export function calmeDesGrands(c: ConfigVaisseau, m: Monde): number {
   const G = c.invasion.continu.pendantLesGrands
   if (m.serpent !== undefined || m.trouNoir !== undefined) return G.boss
   if (m.ennemis.some((e) => e.sorte === 'colosse' || e.sorte === 'spectre')) return G.miniBoss
+  const en = m.progression?.enCours
+  if (en != null && en.sorte !== 'boss' && en.sorte !== 'miniBoss') return G.evenement
   return 1
 }
 function menerLInvasion(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
