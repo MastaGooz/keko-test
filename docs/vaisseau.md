@@ -11800,16 +11800,3 @@ Avant : six roches (plus une par rang) de 16 à 21 de rayon, 1 280 à 2 200 poin
 - elles dérivent de 6 à 14 et rebondissent sur le bord de l'arène, sans jamais partir.
 
 Chiffres de moi. Le lien d'essai : `?vortex&evenement=or&quetes=900` (`&quetes=900` rend la durée normale de la partie, que `&evenement` réduisait à 20 s).
-
-### L'or : des roches qui bougent, de toutes tailles, à la mesure de l'objectif (03/12)
-
-Keko, tombé sur l'or en premier : « trop dur ; les astéroïdes sont trop difficiles à détruire » ; « immobiles : je voudrais qu'ils bougent un petit peu, sinon c'est le même objectif que les structures ennemies, en plus il faut ramasser » ; « toujours de taille variée, plus de petits que de gros ; en late game, plus de pépites demandées, mais des astéroïdes globalement plus gros ».
-
-Avant : six roches (plus une par rang) de 16 à 21 de rayon, 1 280 à 2 200 points de vie — 16 à 27 s chacune pour une arme de départ (~80 par seconde) —, cinq pépites chacune, immobiles. Maintenant (`progression.or`, `orDUneRoche`) :
-- leur rayon de 8 à 18 au premier événement, jusqu'à 12 à 28 au dernier, tiré en u² : plus de petites ;
-- leur or à leur aire (rayon² / 40 : une de 8, 2 ; de 18, 8 ; de 28, 20) ;
-- autant de roches qu'il faut pour semer 1,6 fois l'objectif : mesuré, au premier rang 20 or sur 37, 11 roches de 11 de rayon moyen ; au dernier 35 sur 63, 8 roches de 17 ;
-- leur vie à moitié de celle d'une roche de leur taille (une de 8 : 160 ; de 18 : 810) ;
-- elles dérivent de 6 à 14 et rebondissent sur le bord de l'arène, sans jamais partir.
-
-Chiffres de moi. Le lien d'essai : `?vortex&evenement=or&quetes=900` (`&quetes=900` rend la durée normale de la partie, que `&evenement` réduisait à 20 s).
