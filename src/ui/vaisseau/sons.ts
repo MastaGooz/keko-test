@@ -188,6 +188,10 @@ const PORTEE = 320
  * secondes, sur l'horloge audio (pour tomber sur une image qui n'est pas encore là). `variante` : celle-là, pas la suivante
  * (un son à paliers — voir `laserCoherent`).
  */
+/** Combien de ces sons peuvent sonner ensemble (voir `jouer`) ; un son absent n'a pas de limite. *Chiffre de moi.* */
+const VOIX_MAX: Partial<Record<Son, number>> = { ramasse: 4 }
+/** La fin de chaque voix en cours de ces sons, sur l'horloge audio. */
+const enCours: Partial<Record<Son, number[]>> = {}
 export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0, variante?: number): void {
   try {
     // LE SON DU GESTE QUI RÉVEILLE (Keko : « je clique sur l'écran d'accueil, puis sur Décoller, et je n'ai aucun son
@@ -210,8 +214,14 @@ export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0, varia
       pan = Math.max(-1, Math.min(1, ou.dx / 160))
     }
     const ctx = ZZFX.audioContext
+    // (PAS PLUS DE `VOIX_MAX` À LA FOIS — Keko, 03/12 : « quand je prends un aimant, l'accumulation du son de ramassage
+    // des cristaux va trop fort » : au-delà, le son se tait)
+    const max = VOIX_MAX[son]
+    const fins = max === undefined ? undefined : (enCours[son] ??= []).filter((f) => f > ctx.currentTime)
+    if (fins !== undefined && fins.length >= (max ?? Infinity)) return
     const source = ctx.createBufferSource()
     source.buffer = tampon(son, variante ?? varianteSuivante(son, ctx.currentTime))
+    if (fins !== undefined) enCours[son] = [...fins, ctx.currentTime + dans + source.buffer.duration]
     const gain = ctx.createGain()
     gain.gain.value = (ancienDe(son) === undefined ? VOLUME : ZZFX.volume) * volume
     source.connect(new StereoPannerNode(ctx, { pan })).connect(gain).connect(ctx.destination)

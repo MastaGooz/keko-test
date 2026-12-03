@@ -11818,3 +11818,9 @@ LES SUPER CRISTAUX DU LÉVIATHAN, À LA TÊTE SEULE (Keko : « chaque segment d�
 ### Le rayonneur : un télégraphe un peu plus long (03/12)
 
 Keko : « l'ennemi le plus menaçant du jeu dès qu'il apparaît ; son côté sniper rend le rayon très difficile à éviter ; un télégraphe légèrement plus long ». La visée passe de 1,1 à 1,35 s, et la bande figée avant le tir (le seul moment où l'on peut en sortir, puisqu'elle vise où sera le vaisseau) de 0,3 à 0,45 s. Ses dégâts, sa portée et sa cadence ne changent pas. *Chiffres de moi* ; la visée à 1,8 s avait été jugée « trop lente, quasiment impossible de se faire toucher » le 29/11.
+
+### Le son du ramassage plafonné ; la barre de vie du boss (03/12)
+
+Keko : « quand je prends un aimant, l'accumulation du son de ramassage des cristaux va trop fort ; limiter le nombre de sons simultanés ». Le son `ramasse` ne sonne plus que quatre fois à la fois (`VOIX_MAX` dans `sons.ts`, la fin de chaque voix gardée sur l'horloge audio) ; au-delà, il se tait. *Chiffre de moi.*
+
+Keko : « la partie blanche de la barre de vie du boss, plutôt jaunâtre ; la barre plus rouge ; la part de dégâts en cours ne doit pas rester trop longtemps, ça peut être toute la vie du boss si je le tape en permanence ». La traîne attendait 0,4 s après le DERNIER coup avant de fondre : sous un tir continu, elle ne fondait jamais. Elle attend maintenant 0,4 s après le premier coup qu'elle montre, puis fond (60 % de la barre par seconde) même si les coups continuent. La traîne passe en jaune pâle (`#f0d060`), la vie en rouge franc (`#f03838` / `#c01e26`, d'abord le rouge rosé de `ROUGE`). Toutes les barres des grands : colosse, spectre, Léviathan.

@@ -1943,9 +1943,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const e = serpent ? { ...e0, id: m.serpent!.ids[0], pv: m.ennemis.filter((x) => x.sorte === 'serpent').reduce((s, x) => s + (x.invincible === true ? x.segment!.pvMax : x.pv), 0) } : e0
     const pvMax = serpent ? CONF.ennemi.pv * (S_.vieTete + S_.vie * S_.anneaux) : CONF.ennemi.pv * CONF.invasion[e.sorte!].vie
     if (grandVu === null || grandVu.id !== e.id) grandVu = { id: e.id, pv: e.pv, depuis: t, traine: e.pv }
-    // (la traîne : la vie perdue reste blanche 0,4 s, puis fond)
-    if (e.pv < grandVu.pv) grandVu.depuis = Math.max(grandVu.depuis, t - 0.0001)
-    if (e.pv < grandVu.pv) grandVu = { ...grandVu, pv: e.pv, depuis: t }
+    // (la traîne : la vie perdue reste 0,4 s, puis fond)
+    // (… COMPTÉE DEPUIS LE PREMIER COUP, PAS LE DERNIER — Keko, 03/12 : « la part de dégâts en cours ne doit pas rester trop
+    // longtemps : ça peut être toute la vie du boss si je le tape en permanence » : chaque coup relançait l'attente, la
+    // traîne ne fondait jamais ; elle ne repart que rattrapée, et montre au plus ~0,4 s de dégâts)
+    if (e.pv < grandVu.pv) grandVu = { ...grandVu, pv: e.pv, depuis: grandVu.traine <= grandVu.pv ? t : grandVu.depuis }
     if (t - grandVu.depuis > 0.4) grandVu.traine = Math.max(e.pv, grandVu.traine - pvMax * 0.6 * (1 / 60))
     // (DISCRÈTE, ET LE PLUS HAUT POSSIBLE — Keko, 28/11 : « le nom est trop gros, la barre de vie trop épaisse, la barre de
     // stagger devrait être presque la plus fine possible ; l'interface du boss est trop bas, il faudrait la mettre le plus
@@ -1973,10 +1975,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.rect(x, y, bw, 2, N.hex('#2a0c14'))
     const traine = Math.round(bw * Math.max(0, Math.min(1, grandVu.traine / pvMax)))
     const plein = Math.round(bw * Math.max(0, Math.min(1, e.pv / pvMax)))
-    if (traine > plein) p.rect(x + plein, y, traine - plein, 2, N.WHITE)
+    // (… LA TRAÎNE JAUNÂTRE, LA VIE PLUS ROUGE — Keko, 03/12 : d'abord blanche, et un rouge rosé, `ROUGE[5]` et `ROUGE[4]`)
+    if (traine > plein) p.rect(x + plein, y, traine - plein, 2, N.hex('#f0d060'))
     if (plein > 0) {
-      p.rect(x, y, plein, 1, ROUGE[5])
-      p.rect(x, y + 1, plein, 1, ROUGE[4])
+      p.rect(x, y, plein, 1, N.hex('#f03838'))
+      p.rect(x, y + 1, plein, 1, N.hex('#c01e26'))
     }
     // (le stagger : un seul pixel, sur le cerne du dessous ; étourdi, il bat en blanc et se vide)
     const st = CONF.invasion.colosse.stagger
