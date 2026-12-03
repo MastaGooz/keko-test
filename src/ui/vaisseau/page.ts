@@ -50,7 +50,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
+import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, armesPortees, statsDeLArme, STATS_GLOBALES, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
 import { depuisTexte, ordreVuDu, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -1237,6 +1237,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       CONF = avecLesBonus(confSansTalents, bonusDuVol)
     }
+    // (`&tousbonus` : TOUT CE QUI PEUT SE PRENDRE sur les armes portées — leurs variations, une carte légendaire de chaque
+    // stat à elles, une de chaque stat de toutes les armes — pour voir si la fiche de l'arsenal loge ; Keko, 03/12)
+    if (parametres.has('tousbonus')) {
+      if (confSansTalents === null) confSansTalents = CONF
+      for (const a of armesPortees(CONF.armes)) {
+        for (const mu of MUTATIONS) if (mu.arme === a.id && mu.sorte === 'variation') bonusDuVol = ajouterLeBonus(bonusDuVol, carteSpeciale(mu))
+      }
+      CONF = avecLesBonus(confSansTalents, bonusDuVol)
+      const armes = armesPortees(CONF.armes)
+      for (const a of armes) for (const s of statsDeLArme(a)) if (!ETATS.has(s)) bonusDuVol = ajouterLeBonus(bonusDuVol, carte({ sorte: 'arme', arme: a.id }, s, 'legendaire'))
+      for (const s of STATS_GLOBALES) if (armes.some((a) => statsDeLArme(a).includes(s))) bonusDuVol = ajouterLeBonus(bonusDuVol, carte({ sorte: 'armes' }, s, 'legendaire'))
+      CONF = avecLesBonus(confSansTalents, bonusDuVol)
+    }
     m = monterLeMonde()
     // (ce que le hangar a semé ne suit pas le vaisseau dans l'espace : les fumées et les étincelles du décollage, les
     // nombres qui montent — Keko, 13/11 : deux points de fumée du décollage restaient à l'écran à l'arrivée en vol)
@@ -1728,6 +1741,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * (la première sans tape) ; `null`, les cartes. Le compte du choix court pendant ce temps.
    */
   let arsenal: { arme: string | null } | null = null
+  /** LA LISTE DE L'ARSENAL DÉFILE quand elle ne loge pas (Keko, 03/12) : de combien de pixels ; et la zone qui se fait glisser. */
+  let defilArsenal = 0
+  let zoneDeLArsenal: { x: number; y: number; w: number; h: number } | null = null
   /** (`&choix` : le choix d'essai est-il déjà ouvert) */
   let choixDEssaiOuvert = false
   /** L'horloge de l'interface : elle ne s'arrête jamais, même quand le monde est figé (voir `image`). */
@@ -3562,7 +3578,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const reste = Math.max(0, talentFinA - tReel)
     // (à l'équipage, à qui est le choix)
     // (à l'écran partagé, à qui est le choix ; à distance, chacun le sien chez lui)
-    const consigne = arsenal !== null ? 'Touchez une arme pour voir ses bonus' : COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez un talent${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : 'Maintenez un talent pour le choisir'
+    const consigne = arsenal !== null ? '' : COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez un talent${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : 'Maintenez un talent pour le choisir'
     ecrire(p, consigne, W / 2, y0 + 16, COQUE[5], { align: 'center' })
     // le temps qui reste : une barre qui se vide, et les secondes
     const lb = Math.min(140, W - 60)
@@ -3580,10 +3596,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const largeurDesCartes = enLigne ? 3 * CARTE_DE_TALENT.w + 2 * CARTE_DE_TALENT.ecart : 2 * CARTE_DE_TALENT.w + CARTE_DE_TALENT.ecart
     const dessous = y0 + hautTotal + 6 + 15 <= H - 12
     const bx = dessous ? Math.round(W / 2 - 25) : Math.round(W / 2 + largeurDesCartes / 2) - 50
-    if (pris === null) bouton(p, bx, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'ARMES', true, () => (arsenal = arsenal !== null ? null : { arme: null }), arsenal !== null ? 'retour' : 'clic')
+    if (pris === null) bouton(p, bx, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'ARMES', true, () => ((arsenal = arsenal !== null ? null : { arme: null }), (defilArsenal = 0)), arsenal !== null ? 'retour' : 'clic')
+    zoneDeLArsenal = null
     if (arsenal !== null) {
-      dessinerLArsenal(p, y0 + 44)
-      zone(0, 0, W, H, () => {}, null)
+      dessinerLArsenal(p, y0 + 44, dessous ? y0 + hautTotal + 2 : H - 16)
+      // (UNE TAPE AILLEURS désélectionne l'arme — Keko, 03/12)
+      zone(0, 0, W, H, () => ((arsenal = { arme: null }), (defilArsenal = 0)), null)
       return
     }
     const { w: CW, h: CH, ecart: GAP } = CARTE_DE_TALENT
@@ -3647,9 +3665,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * L'ARSENAL (voir `arsenal`) : les armes portées en icônes, chacune son nombre de cartes propres en bas à droite (ses
    * cartes de stat et ses variations ; pas celles de toutes les armes) ; sous elles, l'arme regardée — son nom, le cumul
    * de ses bonus par stat (les siens et ceux de toutes les armes qui la touchent), le nom de ses cartes spéciales. Celui
-   * qui choisit : le second à l'écran partagé.
+   * qui choisit : le second à l'écran partagé. AUCUNE ARME N'EST PRÉSÉLECTIONNÉE (Keko, 03/12) : à la place des bonus,
+   * « Sélectionner une arme pour voir ses bonus » ; une tape ailleurs désélectionne. La liste s'arrête à `bas` et défile
+   * au doigt au-delà (`defilArsenal`).
    */
-  function dessinerLArsenal(p: Peintre, y: number): void {
+  function dessinerLArsenal(p: Peintre, y: number, bas: number): void {
     const autre = choixDuSecond ? (autres[0] ?? null) : null
     const bilans = bilanDesArmes(autre !== null ? autre.ecran.CONF.armes : CONF.armes, autre !== null ? autre.ecran.bonus : bonusDuVol)
     if (bilans.length === 0) {
@@ -3658,7 +3678,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     const ENCRE = MATIERES.encre.contour
     const OR = N.hex('#ffd24a')
-    const choisie = bilans.find((x) => x.arme === arsenal?.arme) ?? bilans[0]
+    const choisie = bilans.find((x) => x.arme === arsenal?.arme) ?? null
     const T = 34
     const GAP = 6
     const x0 = Math.round(W / 2 - (bilans.length * T + (bilans.length - 1) * GAP) / 2)
@@ -3692,7 +3712,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (const [px, py, c] of pixelsDeLIcone(armeDeLaCarte(bi.arme).icone)) {
         let nc = couleursDesIcones.get(c)
         if (nc === undefined) couleursDesIcones.set(c, (nc = N.hex(c)))
-        p.rect(x + 3 + px * 2, yv + 3 + py * 2, 2, 2, nc, vue ? 1 : 0.6)
+        p.rect(x + 3 + px * 2, yv + 3 + py * 2, 2, 2, nc, choisie === null || vue ? 1 : 0.6)
       }
       // (SON NOMBRE DE CARTES PROPRES, en bas à droite — rien tant qu'il n'en a pas : un chiffre d'or en relief, la police
       // des titres, sur une pastille sombre qui déborde du coin — Keko, 03/12 : pas « le vieux 1 tout froid et plat »)
@@ -3706,25 +3726,45 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.rect(bx + 1, by + 1, w - 2, 1, COQUE[3])
         motEnRelief(p, s, bx + w / 2, by + 3, true, GRAS)
       }
-      zone(x, y, T, T, () => (arsenal = { arme: bi.arme }))
+      zone(x, y, T, T, () => ((arsenal = { arme: bi.arme }), (defilArsenal = 0)))
     })
-    // L'ARME REGARDÉE : son nom, le cumul de ses bonus, ses spéciales
-    let ly = y + T + 11
-    ecrire(p, armeDeLaCarte(choisie.arme).nom, W / 2, ly, OR, { align: 'center', police: GRAS })
-    ly += 14
+    const haut = y + T + 11
+    if (choisie === null) {
+      ecrire(p, 'Sélectionner une arme', W / 2, haut, COQUE[5], { align: 'center' })
+      ecrire(p, 'pour voir ses bonus', W / 2, haut + 10, COQUE[5], { align: 'center' })
+      return
+    }
+    // L'ARME REGARDÉE : son nom, le cumul de ses bonus, ses spéciales — une ligne chacun, qui défilent sous les icônes
     const lw = Math.min(150, W - 24)
     const lx = Math.round(W / 2 - lw / 2)
-    if (choisie.stats.length === 0 && choisie.speciales.length === 0) ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' })
+    const lignes: { h: number; dessiner: (ly: number) => void }[] = [{ h: 14, dessiner: (ly) => ecrire(p, armeDeLaCarte(choisie.arme).nom, W / 2, ly, OR, { align: 'center', police: GRAS }) }]
+    if (choisie.stats.length === 0 && choisie.speciales.length === 0) lignes.push({ h: 10, dessiner: (ly) => ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' }) })
     for (const st of choisie.stats) {
-      ecrire(p, STATS_DES_CARTES[st.stat].nom, lx, ly, COQUE[5])
-      ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, lx + lw, ly, COQUE[6], { align: 'right', police: GRAS })
-      ly += 10
+      lignes.push({ h: 10, dessiner: (ly) => {
+        ecrire(p, STATS_DES_CARTES[st.stat].nom, lx, ly, COQUE[5])
+        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, lx + lw, ly, COQUE[6], { align: 'right', police: GRAS })
+      } })
     }
     // (LES CARTES SPÉCIALES, DANS LA MÊME LISTE, à gauche comme une stat, sans en-tête — Keko, 03/12 — leur nom prismatique)
-    choisie.speciales.forEach((nom, k) => {
-      ecrire(p, nom, lx, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72))
-      ly += 10
-    })
+    choisie.speciales.forEach((nom, k) => lignes.push({ h: 10, dessiner: (ly) => ecrire(p, nom, lx, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72)) }))
+    // (PLUS HAUTE QUE LA PLACE, ELLE DÉFILE au doigt et à la molette ; une ligne coupée ne se dessine pas ; une barre à droite)
+    const total = lignes.reduce((s, l) => s + l.h, 0)
+    const vue = Math.max(10, bas - haut)
+    const maxD = Math.max(0, total - vue)
+    defilArsenal = Math.max(0, Math.min(maxD, defilArsenal))
+    let ly = haut - Math.round(defilArsenal)
+    for (const l of lignes) {
+      if (ly >= haut && ly + 8 <= bas) l.dessiner(ly)
+      ly += l.h
+    }
+    if (maxD > 0) {
+      zoneDeLArsenal = { x: 0, y: haut - 2, w: W, h: vue + 2 }
+      const hc = Math.max(8, Math.round((vue * vue) / total))
+      p.rect(lx + lw + 6, haut, 2, vue, MATIERES.creux.contour)
+      p.rect(lx + lw + 6, haut + Math.round(((vue - hc) * defilArsenal) / maxD), 2, hc, COQUE[3])
+    }
+    // (une tape sur la fiche ne désélectionne pas)
+    zone(0, haut - 2, W, Math.min(total, vue) + 2, () => {}, null)
   }
   /**
    * L'INTERFACE DE L'INVASION : UNE RANGÉE EN HAUT DE L'ÉCRAN, de gauche à droite (Keko, 14/11 : « commence par une
@@ -4564,7 +4604,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** LE DÉFILEMENT de la liste (Keko : « énormément de pièces, un moyen de se déplacer dans une longue liste ») : en rangées, par catégorie ; on la fait glisser au doigt, quatre rangées visibles. */
   const defil: Record<Sorte, number> = { propulseur: 0, coque: 0, outil: 0, arme: 0 }
   /** Un glisser en cours sur la liste : d'où il part, le défilement d'alors, s'il a bougé (sinon c'est une tape). */
-  let glisse: { x: number; y: number; defil0: number; bouge: boolean; sorte: 'liste' | 'vaisseaux' | 'onglets' | 'arbre' | 'curseur' | 'ordres' | 'inventaire' | 'cases' | 'missions' | 'soute'; curseur?: Curseur } | null = null
+  let glisse: { x: number; y: number; defil0: number; bouge: boolean; sorte: 'liste' | 'vaisseaux' | 'onglets' | 'arbre' | 'curseur' | 'ordres' | 'inventaire' | 'cases' | 'missions' | 'soute' | 'arsenal'; curseur?: Curseur } | null = null
   /** UN CURSEUR qu'on fait glisser de côté (le panneau de vente) : sa zone, et ce qu'il règle, de 0 à 1 ; refaits à chaque image comme les zones. */
   type Curseur = { x: number; y: number; w: number; h: number; regler: (u: number) => void }
   let curseurs: Curseur[] = []
@@ -9743,6 +9783,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         racine.setPointerCapture(ev.pointerId)
         return
       }
+      // (la fiche de l'arsenal, quand elle dépasse : pareil, au pixel)
+      const za = arsenal !== null ? zoneDeLArsenal : null
+      if (za !== null && q.x >= za.x && q.x < za.x + za.w && q.y >= za.y && q.y < za.y + za.h) {
+        glisse = { x: q.x, y: q.y, defil0: defilArsenal, bouge: false, sorte: 'arsenal' }
+        racine.setPointerCapture(ev.pointerId)
+        return
+      }
       // (la liste de la soute, quand elle dépasse : elle se fait glisser, la tape se décide au relâchement)
       const zs = souteOuverte ? zoneDeLaSoute : null
       if (zs !== null && q.x >= zs.x && q.x < zs.x + zs.w && q.y >= zs.y && q.y < zs.y + zs.h) {
@@ -9881,6 +9928,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (glisse.sorte === 'cases') defilCases = glisse.defil0 - (q.y - glisse.y) / PAS_DES_CASES
       else if (glisse.sorte === 'missions') defilMissions = glisse.defil0 - (q.y - glisse.y) / PAS_DES_MISSIONS
       else if (glisse.sorte === 'soute') defilSoute = glisse.defil0 - (q.y - glisse.y) / 25
+      else if (glisse.sorte === 'arsenal') defilArsenal = glisse.defil0 - (q.y - glisse.y)
       else if (glisse.sorte === 'inventaire') defilInventaire = glisse.defil0 - (q.y - glisse.y) / PAS_DE_L_INVENTAIRE
       else if (glisse.sorte === 'ordres') defilOrdres = glisse.defil0 - (q.y - glisse.y) / RANG_ORDRE
       else if (glisse.sorte === 'arbre') defilDeLArbre[branche] = glisse.defil0 - (q.y - glisse.y) // (l'arbre suit le doigt, au pixel)
@@ -10030,9 +10078,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // fait défiler au pixel ; sur la liste des pièces, d'une rangée par cran
   racine.addEventListener('wheel', (ev) => {
     if (!ecranVisible()) {
-      // (en vol : la molette fait défiler la soute ouverte)
+      // (en vol : la molette fait défiler la soute ouverte — ou la fiche de l'arsenal)
       const zs = souteOuverte ? zoneDeLaSoute : null
       const qs = enTampon(ev.clientX, ev.clientY)
+      const za = arsenal !== null ? zoneDeLArsenal : null
+      if (za !== null && qs.x >= za.x && qs.x < za.x + za.w && qs.y >= za.y && qs.y < za.y + za.h) {
+        ev.preventDefault()
+        defilArsenal += ev.deltaMode === 1 ? ev.deltaY * 10 : ev.deltaY / 4
+        return
+      }
       if (zs !== null && qs.x >= zs.x && qs.x < zs.x + zs.w && qs.y >= zs.y && qs.y < zs.y + zs.h) {
         ev.preventDefault()
         defilSoute = Math.round(defilSoute) + Math.sign(ev.deltaY)

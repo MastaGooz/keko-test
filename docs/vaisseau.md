@@ -11846,3 +11846,12 @@ Keko : « ne marque pas Cartes sur le bouton, mais Retour ; place le bouton plus
 - Les cartes spéciales sont des lignes de la liste, à gauche sous les stats, leur nom prismatique ; plus d'en-tête « Cartes spéciales ».
 - Le chiffre : la police grasse en relief d'or, sur une pastille sombre qui déborde du coin.
 - La case : une plaque d'acier biseautée autour d'un creux sombre. L'arme regardée se soulève d'un pixel, une lueur d'or bat dans son creux, quatre coins d'or l'encadrent et une petite pointe sous elle désigne sa fiche ; les autres ont leur icône voilée.
+
+### L'arsenal sans arme présélectionnée, et sa fiche qui défile (03/12)
+
+Keko : « ne présélectionne pas une arme ; place le message "Sélectionner une arme pour voir ses bonus" à la place où seraient les bonus ; quand il clique nulle part, on désélectionne ; fais-moi un test avec tous les bonus qui existent pour voir si ça loge en hauteur ; si ça ne loge pas, permets de scroller ».
+
+- À l'ouverture, aucune arme n'est choisie : sous les icônes (toutes pleinement visibles), « Sélectionner une arme / pour voir ses bonus », sur deux lignes (une seule débordait de 180). La consigne sous le titre est retirée en arsenal.
+- Une tape hors des icônes, du bouton et de la fiche désélectionne.
+- LA FICHE DÉFILE au doigt (au pixel) et à la molette quand elle dépasse sa place (`defilArsenal`, `zoneDeLArsenal`, la glisse `arsenal`), une barre à droite ; une ligne coupée ne se dessine pas. Les icônes restent fixes.
+- `&tousbonus` : tout ce qui peut se prendre sur les armes portées (leurs six variations, une légendaire de chaque stat à elles, une de chaque stat de toutes les armes). Mesuré avec quatre armes (laser, railgun, mortier, bobine) : la fiche la plus longue fait 13 lignes. DEBOUT, ELLE LOGE (la place va jusqu'au bouton, une vingtaine de lignes) ; COUCHÉ, ELLE NE LOGE PAS (six lignes visibles) et défile.
