@@ -11783,3 +11783,7 @@ Keko : « il y a tellement d'ennemis que l'accomplissement des objectifs devient
 - **Les vagues d'astéroïdes** : déjà coupées pendant les événements depuis le 02/12 (`averse.apresCalme`).
 
 Chiffres de moi.
+
+### Pas de grosse roche au début (03/12)
+
+Keko : « tout en début de partie, un énorme astéroïde flottant a été détruit et j'ai pris 8 niveaux d'affilée ; les gros ne devraient apparaître que plus tard ». Les géantes attendaient déjà 8 minutes, mais une roche COURANTE allait jusqu'à 32 de rayon dès le départ : 5 120 points, 85 d'expérience, quand les huit premiers niveaux en coûtent 124. Leur plus grande taille monte maintenant de 16 (21 d'expérience) au départ à 32 en 7 minutes (`derive.tailles.couranteDebut`, la même `montee` que la part des petites). Chiffres de moi.

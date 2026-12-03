@@ -917,7 +917,11 @@ export const VAISSEAU = {
      * du rayon (1,5 avant), le butin suivant : la plus grosse, 46 de rayon (34 avant), 10 580 points et 176 d'expérience
      * (3 135 et 52 pour celle de 34 avant). *Les chiffres sont de moi.*
      */
-    tailles: { courante: 32, geante: 36, kDebut: 2.6, k: 1.3, montee: 420, apres: 480, partDebut: 0.03, partFin: 0.1 },
+    // (… ET LES GROSSES COURANTES, PEU À PEU — Keko, 03/12 : « tout en début de partie, un énorme astéroïde flottant a été
+    // détruit et j'ai pris 8 niveaux d'affilée ; les gros ne devraient apparaître que plus tard » : une courante de 32 rend
+    // 85 d'expérience, huit niveaux au départ ; leur plus grande taille monte de `couranteDebut` (16, 21 d'expérience) à
+    // `courante` en `montee` secondes)
+    tailles: { courante: 32, couranteDebut: 16, geante: 36, kDebut: 2.6, k: 1.3, montee: 420, apres: 480, partDebut: 0.03, partFin: 0.1 },
     /**
      * LA ROCHE VIOLETTE (Keko, 02/12 — voir `invasion.superCristal`) : une pierre d'obsidienne violacée, sertie UNIQUEMENT
      * de super cristaux, qu'elle lâche tous, sans cristal vert. Rare : aucune avant `apres` secondes, puis une roche sur
@@ -3446,7 +3450,7 @@ function menerLesDerives(c: ConfigVaisseau, m: Monde): void {
   // (la petite après ses 10 minutes, la grosse après ses 15)
   const violette = !geante && m.t >= D.violette.petite.apres && tire(m.graine, id, 50) < D.violette.part
   const V = m.t >= D.violette.grosse.apres && tire(m.graine, id, 51) < D.violette.partGrosse ? D.violette.grosse : D.violette.petite
-  const rayon = geante ? Tl.geante + (D.rayonMax - Tl.geante) * tire(m.graine, id, 46) : violette ? V.rayonMin + (V.rayonMax - V.rayonMin) * tire(m.graine, id, 46) : D.rayonMin + (Tl.courante - D.rayonMin) * tire(m.graine, id, 46) ** kT
+  const rayon = geante ? Tl.geante + (D.rayonMax - Tl.geante) * tire(m.graine, id, 46) : violette ? V.rayonMin + (V.rayonMax - V.rayonMin) * tire(m.graine, id, 46) : D.rayonMin + (Tl.couranteDebut + (Tl.courante - Tl.couranteDebut) * Math.min(1, m.t / Tl.montee) - D.rayonMin) * tire(m.graine, id, 46) ** kT
   const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant * (violette ? V.solidite : 1))
   const vv = violette ? V.vitesseMin + (V.vitesseMax - V.vitesseMin) * tire(m.graine, id, 52) : vit
   m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, vx: Math.cos(cap) * vv, vy: Math.sin(cap) * vv, cap }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 1.2, pvMax: pv, ...(violette ? { violette: true } : {}) } })
