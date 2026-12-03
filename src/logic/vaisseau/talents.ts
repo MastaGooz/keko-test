@@ -136,11 +136,11 @@ export type Talent = {
   tientLieu?: boolean
 }
 /** LES BONUS DU VOL : par cible et par stat, la somme des bonus pris (en part) ; les cartes spéciales prises, dans l'ordre. */
-export type Bonus = { id: string; cible: Cible; stat: StatDArme | StatDeFaction | 'mutation'; somme: number }[]
+export type Bonus = { id: string; cible: Cible; stat: StatDArme | StatDeFaction | 'mutation'; somme: number; /** Combien de cartes font cette somme (une sans le nombre ; voir `bilanDesArmes`). */ n?: number }[]
 /** Les bonus, une carte de plus : sa somme grossit de son bonus. */
 export function ajouterLeBonus(b: Bonus, ta: Talent): Bonus {
   const deja = b.find((x) => x.id === ta.id)
-  const avec: Bonus = deja === undefined ? [...b, { id: ta.id, cible: ta.cible, stat: ta.stat, somme: ta.bonus }] : b.map((x) => (x === deja ? { ...x, somme: x.somme + ta.bonus } : x))
+  const avec: Bonus = deja === undefined ? [...b, { id: ta.id, cible: ta.cible, stat: ta.stat, somme: ta.bonus }] : b.map((x) => (x === deja ? { ...x, somme: x.somme + ta.bonus, n: (x.n ?? 1) + 1 } : x))
   // (une légendaire prise à la place d'une spéciale la compte — une spéciale sans effet, voir `mutationsPrises`)
   return ta.tientLieu === true ? [...avec, { id: `mutation:${LEGENDAIRE_A_LA_PLACE}${avec.filter((x) => x.id.startsWith(`mutation:${LEGENDAIRE_A_LA_PLACE}`)).length}`, cible: ta.cible, stat: 'mutation', somme: 0 }] : avec
 }
@@ -941,6 +941,25 @@ export const VARIATIONS_EN_RESERVE: Mutation[] = [
 export const carteSpeciale = (mu: Mutation): Talent => ({ id: `mutation:${mu.id}`, cible: mu.sorte === 'element' ? { sorte: 'armes' } : { sorte: 'arme', arme: mu.arme }, stat: 'mutation', rarete: 'speciale', bonus: 0, mutation: mu.id })
 /** Les spéciales déjà prises, d'après les bonus du vol. */
 export const mutationsPrises = (b: Bonus): string[] => b.filter((x) => x.stat === 'mutation').map((x) => x.id.slice('mutation:'.length))
+/**
+ * LE BILAN D'UNE ARME PORTÉE (Keko, 03/12 : « pendant les 30 secondes de sélection de la carte, consulter les armes que
+ * j'ai ») : combien de CARTES PROPRES elle a prises — ses cartes de stat et ses variations, jamais celles de toutes les
+ * armes ni la carte qui l'a donnée —, le CUMUL de ses bonus par stat — les siens et ceux de toutes les armes qui la
+ * touchent —, et le nom de ses variations.
+ */
+export type BilanDArme = { arme: string; cartes: number; stats: { stat: StatDArme; somme: number }[]; speciales: string[] }
+export function bilanDesArmes(armes: Arme[], b: Bonus): BilanDArme[] {
+  return armesPortees(armes).map((a) => {
+    const siennes = b.filter((x) => x.cible.sorte === 'arme' && x.cible.arme === a.id)
+    const variations = siennes.flatMap((x) => (x.stat !== 'mutation' ? [] : MUTATIONS.filter((mu) => `mutation:${mu.id}` === x.id && mu.sorte === 'variation')))
+    const aLui = new Set(statsDeLArme(a))
+    const stats = STATS_GLOBALES.map((stat) => ({
+      stat,
+      somme: siennes.filter((x) => x.stat === stat).reduce((s, x) => s + x.somme, 0) + (aLui.has(stat) ? b.filter((x) => x.cible.sorte === 'armes' && x.stat === stat).reduce((s, x) => s + x.somme, 0) : 0),
+    })).filter((x) => x.somme > 0)
+    return { arme: a.id, cartes: siennes.filter((x) => x.stat !== 'mutation').reduce((s, x) => s + (x.n ?? 1), 0) + variations.length, stats, speciales: variations.map((mu) => mu.nom) }
+  })
+}
 /** Les noms des armes portées, une fois chacun, l'arme principale d'abord. */
 export const armesPortees = (armes: Arme[]): Arme[] => armes.filter((a, i) => armes.findIndex((b) => b.id === a.id) === i)
 

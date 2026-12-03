@@ -50,7 +50,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
+import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
 import { depuisTexte, ordreVuDu, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -1720,6 +1720,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Le choix de talent en cours est celui du second (à l'écran partagé). */
   let choixDuSecond = false
   let talentFinA = 0
+  /**
+   * L'ARSENAL, OUVERT À LA PLACE DES CARTES (Keko, 03/12 : « un petit bouton dans l'écran de sélection des cartes ; on ferme
+   * l'écran des cartes et on ouvre un écran qui affiche les armes que le joueur possède, en icônes ; une tape sur une
+   * icône : le nom de l'arme et le cumul de tous les boosts des cartes ; pour les cartes spéciales, juste leur nom ; puis
+   * revenir aux cartes ; sur chaque icône, en bas à droite, le nombre de cartes propres à cette arme ») : l'arme regardée
+   * (la première sans tape) ; `null`, les cartes. Le compte du choix court pendant ce temps.
+   */
+  let arsenal: { arme: string | null } | null = null
   /** (`&choix` : le choix d'essai est-il déjà ouvert) */
   let choixDEssaiOuvert = false
   /** L'horloge de l'interface : elle ne s'arrête jamais, même quand le monde est figé (voir `image`). */
@@ -3489,7 +3497,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   function dessinerLeChoixDeTalent(p: Peintre): void {
     const ch = choixDeTalent
-    if (ch === null) return
+    if (ch === null) {
+      arsenal = null
+      return
+    }
     const u0 = sortie((tReel - talentA) / 0.2)
     p.rect(0, 0, W, H, NUIT, 0.72 * u0)
     zones = []
@@ -3546,11 +3557,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const enLigne = W >= 3 * CARTE_DE_TALENT.w + 2 * CARTE_DE_TALENT.ecart + 8
     const hautTotal = 40 + (enLigne ? CARTE_DE_TALENT.h : 2 * CARTE_DE_TALENT.h + CARTE_DE_TALENT.ecart)
     const y0 = Math.max(4, Math.round((H - hautTotal) / 2)) + Math.round((1 - u0) * 8)
-    motEnRelief(p, `Niveau ${m.invasion.niveau}`, W / 2, y0, true, TITRE)
+    if (pris !== null) arsenal = null
+    motEnRelief(p, arsenal !== null ? 'Vos armes' : `Niveau ${m.invasion.niveau}`, W / 2, y0, true, TITRE)
     const reste = Math.max(0, talentFinA - tReel)
     // (à l'équipage, à qui est le choix)
     // (à l'écran partagé, à qui est le choix ; à distance, chacun le sien chez lui)
-    const consigne = COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez un talent${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : 'Maintenez un talent pour le choisir'
+    const consigne = arsenal !== null ? 'Touchez une arme pour voir ses bonus' : COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez un talent${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : 'Maintenez un talent pour le choisir'
     ecrire(p, consigne, W / 2, y0 + 16, COQUE[5], { align: 'center' })
     // le temps qui reste : une barre qui se vide, et les secondes
     const lb = Math.min(140, W - 60)
@@ -3562,6 +3574,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.rect(xb, y0 + 31, lb, 2, COQUE[1])
     p.rect(xb, y0 + 31, Math.round(lb * (reste / DUREE_DU_CHOIX)), 2, reste < 5 ? ROUGE[4] : PEPITE[2])
     ecrire(p, String(Math.ceil(reste)), xb + lb + 4, y0 + 28, reste < 5 ? ROUGE[5] : COQUE[5], { police: GRAS })
+    // (LE BOUTON DE L'ARSENAL, en haut à droite : « Armes » ouvre l'arsenal, « Cartes » y revient — voir `arsenal`)
+    if (pris === null) bouton(p, W - 50, 4, 46, 15, arsenal !== null ? 'CARTES' : 'ARMES', true, () => (arsenal = arsenal !== null ? null : { arme: null }), arsenal !== null ? 'retour' : 'clic')
+    if (arsenal !== null) {
+      dessinerLArsenal(p, y0 + 44)
+      zone(0, 0, W, H, () => {}, null)
+      return
+    }
     const { w: CW, h: CH, ecart: GAP } = CARTE_DE_TALENT
     cartes.forEach((ta, i) => {
       const age = tReel - talentA - 0.08 * i
@@ -3618,6 +3637,70 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     })
     // (rien d'autre ne répond pendant le choix)
     zone(0, 0, W, H, () => {}, null)
+  }
+  /**
+   * L'ARSENAL (voir `arsenal`) : les armes portées en icônes, chacune son nombre de cartes propres en bas à droite (ses
+   * cartes de stat et ses variations ; pas celles de toutes les armes) ; sous elles, l'arme regardée — son nom, le cumul
+   * de ses bonus par stat (les siens et ceux de toutes les armes qui la touchent), le nom de ses cartes spéciales. Celui
+   * qui choisit : le second à l'écran partagé.
+   */
+  function dessinerLArsenal(p: Peintre, y: number): void {
+    const autre = choixDuSecond ? (autres[0] ?? null) : null
+    const bilans = bilanDesArmes(autre !== null ? autre.ecran.CONF.armes : CONF.armes, autre !== null ? autre.ecran.bonus : bonusDuVol)
+    if (bilans.length === 0) {
+      ecrire(p, 'Aucune arme', W / 2, y, COQUE[5], { align: 'center' })
+      return
+    }
+    const ENCRE = MATIERES.encre.contour
+    const OR = N.hex('#ffd24a')
+    const choisie = bilans.find((x) => x.arme === arsenal?.arme) ?? bilans[0]
+    const T = 34
+    const GAP = 6
+    const x0 = Math.round(W / 2 - (bilans.length * T + (bilans.length - 1) * GAP) / 2)
+    bilans.forEach((bi, i) => {
+      const x = x0 + i * (T + GAP)
+      const vue = bi === choisie
+      // (la case : un cerne, un cadre d'acier — d'or pour l'arme regardée —, un creux sombre, l'icône en double)
+      p.rect(x - 1, y - 1, T + 2, T + 2, ENCRE)
+      p.rect(x, y, T, T, vue ? OR : COQUE[3])
+      p.rect(x + 2, y + 2, T - 4, T - 4, NUIT)
+      if (vue) p.glow(x + T / 2, y + T / 2, T * 0.8, OR, 0.18)
+      for (const [px, py, c] of pixelsDeLIcone(armeDeLaCarte(bi.arme).icone)) {
+        let nc = couleursDesIcones.get(c)
+        if (nc === undefined) couleursDesIcones.set(c, (nc = N.hex(c)))
+        p.rect(x + 3 + px * 2, y + 3 + py * 2, 2, 2, nc)
+      }
+      // (SON NOMBRE DE CARTES PROPRES, en bas à droite — rien tant qu'il n'en a pas)
+      if (bi.cartes > 0) {
+        const s = String(bi.cartes)
+        const w = textWidth(s, 'mini') + 4
+        p.rect(x + T - w, y + T - 8, w + 1, 9, ENCRE)
+        p.rect(x + T - w + 1, y + T - 7, w - 1, 7, vue ? OR : COQUE[5])
+        p.text(s, x + T - w + 3, y + T - 6, ENCRE, { font: 'mini' })
+      }
+      zone(x, y, T, T, () => (arsenal = { arme: bi.arme }))
+    })
+    // L'ARME REGARDÉE : son nom, le cumul de ses bonus, ses spéciales
+    let ly = y + T + 10
+    ecrire(p, armeDeLaCarte(choisie.arme).nom, W / 2, ly, OR, { align: 'center', police: GRAS })
+    ly += 14
+    const lw = Math.min(150, W - 24)
+    const lx = Math.round(W / 2 - lw / 2)
+    if (choisie.stats.length === 0 && choisie.speciales.length === 0) ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' })
+    for (const st of choisie.stats) {
+      ecrire(p, STATS_DES_CARTES[st.stat].nom, lx, ly, COQUE[5])
+      ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, lx + lw, ly, COQUE[6], { align: 'right', police: GRAS })
+      ly += 10
+    }
+    if (choisie.speciales.length > 0) {
+      ly += 5
+      ecrire(p, 'Cartes spéciales', W / 2, ly, COQUE[4], { align: 'center' })
+      ly += 11
+      choisie.speciales.forEach((nom, k) => {
+        ecrire(p, nom, W / 2, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72), { align: 'center' })
+        ly += 10
+      })
+    }
   }
   /**
    * L'INTERFACE DE L'INVASION : UNE RANGÉE EN HAUT DE L'ÉCRAN, de gauche à droite (Keko, 14/11 : « commence par une

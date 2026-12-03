@@ -1,7 +1,7 @@
 /**
  * Vérifications des talents du jeu du vortex, sans navigateur.
  */
-import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, armeDeFaction, ARMES_DE_FACTION, type Mutation, NIVEAU_SPECIAL, carteSpeciale, MUTATIONS, mutationsPrises, ajouterLeBonus, apresUnChoix, armeAmelioree, avecLesBonus, carte, factionAmelioree, type Bonus, ouvrirLeChoix, proposer, RARETES, rareteTiree, reserveApresLeDelai, STATS_DE_FACTION, statsDeLArme, ARMES_EN_RESERVE, VARIATIONS_EN_RESERVE } from './talents.ts'
+import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, armeDeFaction, ARMES_DE_FACTION, type Mutation, NIVEAU_SPECIAL, carteSpeciale, MUTATIONS, mutationsPrises, ajouterLeBonus, apresUnChoix, armeAmelioree, avecLesBonus, carte, factionAmelioree, type Bonus, ouvrirLeChoix, proposer, RARETES, rareteTiree, reserveApresLeDelai, STATS_DE_FACTION, statsDeLArme, ARMES_EN_RESERVE, VARIATIONS_EN_RESERVE, bilanDesArmes } from './talents.ts'
 import { VAISSEAU as C, type Arme, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
@@ -451,6 +451,20 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   b = ajouterLeBonus(b, c[0])
   b = ajouterLeBonus(b, c[0])
   verifier(`plus de spéciales pour l'arme : ${c.map((ta) => `${ta.rarete} ${ta.stat}`).join(', ')} ; prises deux fois, ${mutationsPrises(b).length} spéciales comptées`, c.length === 3 && toutes && new Set(c.map((ta) => ta.stat)).size === 3 && mutationsPrises(b).length === 2)
+}
+
+// LE BILAN DES ARMES (Keko, 03/12 — voir `bilanDesArmes`) : deux cartes de critique sur l'arme et une de dégâts, une
+// variation : quatre cartes propres ; la carte de critique de toutes les armes s'ajoute au cumul, pas au compte ; une autre
+// arme n'a que le cumul de toutes les armes
+{
+  const [a0, a1] = [armeDeFaction('railgun')!.armes()[0], armeDeFaction('obusier')!.armes()[0]]
+  const v = MUTATIONS.find((mu) => mu.sorte === 'variation' && mu.arme === a0.id)!
+  let b: Bonus = []
+  for (const ta of [carte({ sorte: 'arme', arme: a0.id }, 'critique', 'rare'), carte({ sorte: 'arme', arme: a0.id }, 'critique', 'commune'), carte({ sorte: 'arme', arme: a0.id }, 'degats', 'rare'), carteSpeciale(v), carte({ sorte: 'armes' }, 'critique', 'rare'), carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'rare')]) b = ajouterLeBonus(b, ta)
+  const [x0, x1] = bilanDesArmes([a0, a1], b)
+  const crit = (x: typeof x0) => x.stats.find((s) => s.stat === 'critique')?.somme ?? 0
+  const attendu = b.filter((x) => x.stat === 'critique').reduce((s, x) => s + x.somme, 0)
+  verifier(`le bilan des armes : ${a0.id} ${x0.cartes} cartes (4), critique +${Math.round(crit(x0) * 1000) / 10} %, spéciales ${x0.speciales.join(', ')} ; ${a1.id} ${x1.cartes} carte, critique +${Math.round(crit(x1) * 1000) / 10} %`, x0.cartes === 4 && Math.abs(crit(x0) - attendu) < 1e-9 && x0.speciales.length === 1 && x0.speciales[0] === v.nom && x1.cartes === 0 && crit(x1) > 0 && crit(x1) < crit(x0) && x1.speciales.length === 0)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

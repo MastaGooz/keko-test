@@ -11828,3 +11828,12 @@ Keko : « la partie blanche de la barre de vie du boss, plutôt jaunâtre ; la b
 ### Le boulet, la quatrième attaque du Léviathan (03/12)
 
 Keko : « une attaque lancée uniquement par son dernier segment, une seule boule tirée, mais très grosse ; ce serait cool qu'il ait quatre attaques ». Le tour devient charge (trois d'affilée), salve dorsale, souffle, BOULET (`serpent.attaques.boulet`). Pendant 1,4 s, une boule rouge grossit sur sa QUEUE (le dernier segment en vie ; la tête quand elle reste seule), de rien jusqu'à sa taille : elle bat de plus en plus vite et aspire des grains rouges, et la queue rougit (c'est le télégraphe ; la tête, elle, ne rougit pas). Puis elle part droit sur le vaisseau : 24 de rayon (la salve : 9), lente (120, les vaisseaux vont de 70 à 105), 5 morsures (la charge et le souffle : 4), 6 s de vie. Au départ : le tonnerre de l'obus, une grande lueur et une secousse. Le dessin est celui du crachat, à sa taille. *Chiffres de moi*, et pas encore vu à l'écran.
+
+### L'arsenal, consultable pendant le choix des cartes (03/12)
+
+Keko : « dans l'écran de sélection des cartes, un petit bouton : on ferme l'écran des cartes et on ouvre un écran qui affiche les armes que le joueur possède, sous forme d'icônes ; une tape sur une icône : le nom de l'arme et le cumul de tous les boosts via les cartes ; pour les cartes spéciales, juste leur nom ; puis revenir aux cartes, pendant les 30 secondes ; sur chaque icône, en bas à droite, le nombre de cartes propres à cette arme — pas les cartes communes à toutes les armes ».
+
+- Le bouton « ARMES », en haut à droite de l'écran des cartes, ouvre l'arsenal (`arsenal` dans `page.ts`) ; le même bouton, devenu « CARTES », y revient. Le compte des 30 secondes continue, les trois cartes restent les mêmes ; au bout du compte, l'arsenal se ferme avec le choix.
+- Les armes portées en icônes (34 pixels, l'icône des cartes en double), l'arme regardée cadrée d'or (la première sans tape). En bas à droite, sur une pastille, le nombre de CARTES PROPRES : ses cartes de stat et ses variations ; ni celles de toutes les armes, ni la carte qui a donné l'arme (`bilanDesArmes` dans `talents.ts` ; `Bonus.n` compte les cartes d'une même somme).
+- Dessous : le nom de l'arme, puis une ligne par stat, le CUMUL de ses cartes et de celles de toutes les armes qui la touchent (« Critique +11 % ») ; puis « Cartes spéciales » et leurs noms.
+- Les cartes d'élément (Gel profond…) et les cartes de faction (blindage…) n'y sont pas : elles ne sont à aucune arme.
