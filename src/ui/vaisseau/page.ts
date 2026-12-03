@@ -17638,34 +17638,46 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
     } else if (en.sorte === 'anneaux') {
       // (LA COURSE — voir `dessinerUnePorte` : les portes de la plus lointaine à la prochaine, qui passe par-dessus ; les
-      // passées ne sont plus là ; un pointillé relie la prochaine à la suivante)
+      // passées ne sont plus là ; des flèches suivent le circuit)
       if (et !== 'cache' && !sortant) {
         const a = estomper
         a(p, voile, () => {
           // (LE CIRCUIT — Keko, 03/12 : « relier par des courbes, comme un vrai circuit » : de porte en porte, la courbe de
-          // `courbeDuCircuit` en pointillés ; d'or et qui défile de la prochaine à la suivante, d'acier éteint au-delà)
-          for (let k = en.passees; k < en.portes.length - 1; k++) {
-            const g0 = en.portes[k]
+          // `courbeDuCircuit` ; … EN FLÈCHES QUI DISENT LE SENS, et D'OR SUR LE CHEMIN ACTUEL — Keko, 03/12 : « depuis le
+          // dernier passage vers le prochain, pas pour le suivant » : de la dernière porte passée — ou du départ — à la
+          // prochaine, des flèches d'or qui défilent ; d'acier éteint au-delà)
+          for (let k = en.passees - 1; k < en.portes.length - 1; k++) {
+            const g0 = k < 0 ? en.depart : en.portes[k]
             const g1 = en.portes[k + 1]
-            const vive = k === en.passees
-            const pas = vive ? 6 : 9
-            const glisse = vive ? (m.t * 18) % pas : 0
+            const vive = k === en.passees - 1
+            const pas = vive ? 12 : 16
+            const glisse = vive ? (m.t * 20) % pas : 0
             const n = Math.ceil(Math.hypot(g1.x - g0.x, g1.y - g0.y) * 1.3)
             const pts: [number, number][] = []
             for (let i = 0; i <= n; i++) {
               const q = courbeDuCircuit(g0, g1, i / n)
               pts.push(ecran(q.x, q.y))
             }
+            const [fx, fy] = pts[pts.length - 1]
+            const [dx0, dy0] = pts[0]
             let l = 0
-            let prochain = glisse + 12
+            let prochain = glisse + 14
             for (let i = 1; i < pts.length; i++) {
               l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
               if (l < prochain) continue
               prochain += pas
               const [qx, qy] = pts[i]
-              if (qx < -2 || qx > W + 2 || qy < -2 || qy > H + 2) continue
-              if (Math.hypot(qx - pts[pts.length - 1][0], qy - pts[pts.length - 1][1]) < 12) continue
-              p.rect(Math.round(qx), Math.round(qy), 1, 1, vive ? OR_DES_OBJECTIFS[2] : ACIER_DES_PORTES[2], vive ? 1 : 0.5)
+              if (qx < -4 || qx > W + 4 || qy < -4 || qy > H + 4) continue
+              if (Math.hypot(qx - fx, qy - fy) < 14 || Math.hypot(qx - dx0, qy - dy0) < 10) continue
+              // (une flèche : une pointe dans le sens de la course, deux ailes)
+              const j = Math.max(0, i - 2)
+              const dd = Math.hypot(qx - pts[j][0], qy - pts[j][1]) || 1
+              const ux = (qx - pts[j][0]) / dd
+              const uy = (qy - pts[j][1]) / dd
+              const c = vive ? OR_DES_OBJECTIFS[3] : ACIER_DES_PORTES[2]
+              const al = vive ? 1 : 0.5
+              p.line(qx + ux * 3, qy + uy * 3, qx - ux * 2 - uy * 3.5, qy - uy * 2 + ux * 3.5, c, al)
+              p.line(qx + ux * 3, qy + uy * 3, qx - ux * 2 + uy * 3.5, qy - uy * 2 - ux * 3.5, c, al)
             }
           }
           for (let k = en.portes.length - 1; k >= en.passees; k--) {

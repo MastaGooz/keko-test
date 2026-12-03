@@ -2143,7 +2143,7 @@ export type EvenementDeLaPartie =
   | { sorte: 'or'; rang: number; x: number; y: number; roches: { id: number; x: number; y: number; /** Son rayon, et l'or qu'elle sème en éclatant (voir `progression.or`). */ rayon: number; or: number }[]; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   | { sorte: 'capsules'; rang: number; x: number; y: number; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   /** LA COURSE : ses portes dans l'ordre, leur largeur, combien sont passées ; `x`, `y` : la prochaine. */
-  | { sorte: 'anneaux'; rang: number; x: number; y: number; portes: PorteDeCourse[]; largeur: number; passees: number; debut: number; fin: number }
+  | { sorte: 'anneaux'; rang: number; x: number; y: number; portes: PorteDeCourse[]; /** D'où part la course : le vaisseau à sa naissance, tourné vers la première porte. */ depart: PorteDeCourse; largeur: number; passees: number; debut: number; fin: number }
   | { sorte: 'boss'; rang: number; x: number; y: number; ids: number[]; debut: number }
   /** LE MINI-BOSS, l'événement du milieu de la partie (voir `progression.miniBoss`) : abattu, c'est réussi. */
   | { sorte: 'miniBoss'; rang: number; x: number; y: number; ids: number[]; debut: number }
@@ -5226,7 +5226,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
       return Math.atan2(ap.y - av.y, ap.x - av.x)
     })
     portes.forEach((g, k) => (g.a = caps[k]))
-    return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps }
+    return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, depart: { x: v.x, y: v.y, a: Math.atan2(portes[0].y - v.y, portes[0].x - v.x) }, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps }
   }
   // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)
   const C = P.couveuse
