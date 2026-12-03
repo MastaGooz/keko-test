@@ -67,7 +67,10 @@ let bouclesDeTempete: { souffle: AudioBuffer; grondement: AudioBuffer } | null =
  *   s'ouvre quand elle mord.
  */
 const ARMES_LUMINA = { jet: 'lance-flammes-loop.wav', feu: 'feu-de-broussailles-loop.wav', rayon: 'cable-surcharge-loop.wav', lame: 'lame-d-energie-loop.wav', nuee: 'abeilles-loop.wav' }
-const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 0.174, lame: 0.21, nueeMord: 0.132, nueeRepos: 0.053 }
+// (… LE RAYON TROIS DEMI-TONS PLUS AIGU — Keko, 03/12 : « un petit peu grave, du coup on ne l'entend pas très bien » : rendu
+// à +3 par Lumina, MESURÉ à 0,0316 de RMS — son niveau 0,174 → 0,40, le même volume ; ET LA NUÉE UN PEU PLUS FORTE — « on ne
+// l'entend pas beaucoup » : ×1,4, environ 3 dB)
+const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 0.4, lame: 0.21, nueeMord: 0.185, nueeRepos: 0.074 }
 let armesLumina: Record<keyof typeof ARMES_LUMINA, AudioBuffer> | null = null
 /** Une boucle Lumina qui tourne, branchée sur `vers` (départ décalé de `depart` secondes). */
 function boucleLumina(ctx: AudioContext, b: AudioBuffer, vers: AudioNode, depart = 0): void {

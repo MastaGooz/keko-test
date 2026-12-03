@@ -1145,8 +1145,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, zone: { ...pg.zone, distance: 70, duree: 12 }, defense: { ...pg.defense, distance: 70, duree: 12 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110, temps: 12 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120, temps: 12 }, nids: { ...pg.nids, distanceMin: 60, distanceMax: 110, temps: 12 }, or: { ...pg.or, distanceMin: 50, distanceMax: 120, temps: 12 }, capsules: { ...pg.capsules, distanceMin: 40, distanceMax: 140, temps: 12 }, anneaux: { ...pg.anneaux, premier: 50, temps: 30 } } } }
       }
       if (parametres.has('bestiaire')) conf = { ...conf, ennemi: { ...conf.ennemi, poussee: 0, vitesseMax: 0 }, invasion: { ...conf.invasion, colosse: { ...conf.invasion.colosse, premier: 1e9, attaques: { ...conf.invasion.colosse.attaques, premiere: 1e9 } }, cuirassier: { ...conf.invasion.cuirassier, attaques: { ...conf.invasion.cuirassier.attaques, premiere: 1e9 } }, spectre: { ...conf.invasion.spectre, attaques: { ...conf.invasion.spectre.attaques, premiere: 1e9 } } } }
-      // (`&festin=P` : la nuée part nourrie à P de son maximum — pour voir son nuage grand sans mordre longtemps)
-      if (parametres.has('festin')) conf = { ...conf, armes: conf.armes.map((a) => (a.nuee?.festin === undefined ? a : { ...a, nuee: { ...a.nuee, festin: { ...a.nuee.festin, depart: a.nuee.festin.max * Math.max(0, Math.min(1, Number(parametres.get('festin')) || 0)) } } })) }
+      // (`&festin=P` : la nuée part nourrie à P de son maximum — pour voir son nuage grand sans mordre longtemps ; `&festin=max`
+      // l'y GARDE, elle ne fond plus — Keko, 03/12 : « tester la nuée en mode maximum », pour l'entendre)
+      if (parametres.has('festin')) {
+        const garde = parametres.get('festin') === 'max'
+        const part = garde ? 1 : Math.max(0, Math.min(1, Number(parametres.get('festin')) || 0))
+        conf = { ...conf, armes: conf.armes.map((a) => (a.nuee?.festin === undefined ? a : { ...a, nuee: { ...a.nuee, festin: { ...a.nuee.festin, depart: a.nuee.festin.max * part, ...(garde ? { fonte: 1e9 } : {}) } } })) }
+      }
       // (`&puissance=N` : les dégâts des armes du vaisseau fois N — 20 sans nombre —, pour juger un boss sans y passer la partie)
       if (parametres.has('puissance')) conf = { ...conf, armes: conf.armes.map((a) => ({ ...a, degats: a.degats * (Number(parametres.get('puissance')) || 20) })) }
       // (LA VIE DU VAISSEAU, FOIS `ECHELLE_DE_LA_VIE` — en dernier : tous les points posés plus haut, `&bouclier=N` compris)

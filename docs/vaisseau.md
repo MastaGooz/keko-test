@@ -11924,3 +11924,5 @@ Keko : « on essaie le lance-flammes de la Salamandre, le rayon, le laser concen
 - LE LASER CONCENTRÉ : LA « LAME D'ÉNERGIE », le bourdonnement de sabre de Lumina, le plus régulier (4,2 dB, 2,3 au plus) — 0,0106.
 - LA NUÉE : LES ABEILLES EN VOL de Lumina (7,1 dB, 4,1 au plus) — 0,0030 quand elle mord, 0,0012 au repos, plus avec sa taille ; son passe-bas s'ouvre de 3 500 à 9 000 Hz quand elle mord.
 - Les deux lasers restent placés et éloignés comme avant. Une voix d'avant déjà née cède la place dès que les boucles sont chargées. Pour l'essai : 3,6 Mo de WAV de plus.
+
+Keko : « le rayon de la balise un petit peu plus aigu, je le trouve un peu grave, on ne l'entend pas très bien ; la nuée un tout petit peu plus fort ; tester la nuée en mode maximum ». Le câble en surcharge rendu à nouveau par Lumina, trois demi-tons plus haut (MESURÉ 0,0316 de RMS : son niveau passe à 0,40, le même volume qu'avant) ; la nuée ×1,4 (environ 3 dB), au repos comme quand elle mord — et toujours jusqu'à 1,4 fois plus avec sa taille. `&festin=max` : la nuée part à sa taille maximale et y reste (elle ne fond plus sans rien à mordre).
