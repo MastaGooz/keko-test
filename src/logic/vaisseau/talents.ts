@@ -475,7 +475,7 @@ export const ARMES_DE_FACTION: ArmeDeFaction[] = [
   // bobine foudroie moins souvent, plus fort)
   // (UNE BALLE, PLUS UN TRAIT — Keko, 22/11 : « un projectile très rapide qui laisse une traînée, juste visuelle, et qui perd
   // en dégâts à chaque cible traversée » ; un quart à chaque insecte — voir `Arme.balle`)
-  { id: 'railgun', nom: 'Railgun', dit: 'Une balle très rapide qui transperce les ennemis, un peu moins forte à chacun.', race: 'humains', icone: 'imp-railgun', armes: () => [nouvelle({ id: 'railgun', cadence: 3, degats: 160, portee: 190, vitesse: 900, vie: 190 / 900, perforant: true, balle: { part: 0.75, calibre: 2 } })] },
+  { id: 'railgun', nom: 'Railgun', dit: 'Une balle très rapide qui transperce, un peu moins forte à chaque ennemi.', race: 'humains', icone: 'imp-railgun', armes: () => [nouvelle({ id: 'railgun', cadence: 3, degats: 160, portee: 190, vitesse: 900, vie: 190 / 900, perforant: true, balle: { part: 0.75, calibre: 2 } })] },
   // (TIRÉ EN CLOCHE — Keko, 23/11 : « pour le distinguer un peu des missiles » : il passe au-dessus des insectes et
   // explose en retombant, là où sera sa cible — voir `Arme.cloche`)
   // (NOMMÉ « MORTIER », plus « Obusier » — Keko, 30/11 : « on devrait pas renommer obusier mortier ? » : un mortier tire en
@@ -549,7 +549,7 @@ export const MUTATIONS: Mutation[] = [
   // réduit un peu les dégâts de chaque balle ; un nouveau bruit, comme deux canons Gatling sur les ailes qui feraient
   // presque des hit scans » : trois fois et un tiers plus vite (0,3 de la cadence), 0,36 des dégâts — un cinquième de
   // dégâts par seconde en plus —, cinq fois et un tiers plus rapide (1 600 au lieu de 300), la même portée — voir `Arme.gatling`)
-  variation('mitraille-gatling', 'mitraille', 'Gatling', 'Des canons rotatifs : un tir bien plus rapide, presque instantané, chaque balle plus légère.', changerA('mitraille', (a) => ({ ...a, gatling: true, cadence: a.cadence * 0.3, degats: fois(a, 0.36), vie: (a.vie * a.vitesse) / 1600, vitesse: 1600 }))),
+  variation('mitraille-gatling', 'mitraille', 'Gatling', 'Des canons rotatifs : un tir bien plus rapide, des balles plus légères.', changerA('mitraille', (a) => ({ ...a, gatling: true, cadence: a.cadence * 0.3, degats: fois(a, 0.36), vie: (a.vie * a.vitesse) / 1600, vitesse: 1600 }))),
   // (LA REVUE DE LA MITRAILLEUSE — Keko, 26/11 : Canons jumelés et Perforantes validées ; « le drone, la tourelle, on le met
   // de côté pour l'instant », la Percussion aussi — « les balles transperçantes permettent déjà de faire l'équivalent de
   // dégâts sur des groupes » : dans `VARIATIONS_EN_RESERVE` ; la variation sur coup critique est à venir)
@@ -568,7 +568,7 @@ export const MUTATIONS: Mutation[] = [
   // (LE BOUT PORTANT, À LA PLACE DES CANONS JUMELÉS — Keko, 30/11 : « canon jumelé est pas terrible, visuellement on ne voit
   // pas vraiment de changement » ; « on augmente les dégâts jusqu'à +100 % en fonction de la distance à la cible : +100 %
   // quasiment au corps à corps, 0 % à la distance maximum » — voir `Arme.boutPortant`)
-  variation('mitraille-bout-portant', 'mitraille', 'Bout portant', 'Plus l’ennemi est proche, plus les balles font de dégâts, jusqu’au double au contact.', changerA('mitraille', (a) => ({ ...a, boutPortant: { max: 1 } }))),
+  variation('mitraille-bout-portant', 'mitraille', 'Bout portant', 'Plus l’ennemi est proche, plus les balles font mal, jusqu’au double au contact.', changerA('mitraille', (a) => ({ ...a, boutPortant: { max: 1 } }))),
   // (« RIPOSTE », SA VARIATION SUR COUP CRITIQUE — Keko, 26/11 : « à chaque fois que la mitraillette fait un coup critique sur
   // un ennemi, elle lance 3 autres projectiles très rapides sur le même ennemi, s'il a survécu » ; « les 3 nouveaux
   // projectiles ne déclenchent pas eux-mêmes des projectiles rapides » ; la moitié des dégâts chacune, 750 de vitesse — deux
@@ -583,7 +583,7 @@ export const MUTATIONS: Mutation[] = [
   // (… UNE TRAÇANTE PAR AILE — Keko, 30/11 : « tous les X temps, les deux prochaines balles tirées par chaque aile sont des
   // traçantes ; on peut réduire un petit peu la puissance pour équilibrer » : les deux derniers tirs de chaque huit, une
   // aile puis l'autre, trois fois plus forts — sur huit tirs, 6 + 2 × 3 = 12, ce que faisaient 7 + 5)
-  variation('mitraille-tracante', 'mitraille', 'Traçante', 'Toutes les 8 balles, une grosse balle lumineuse à chaque aile, trois fois plus forte.', changerA('mitraille', (a) => ({ ...a, tracante: { tous: 8, facteur: 3 } }))),
+  variation('mitraille-tracante', 'mitraille', 'Traçante', 'Toutes les 8 balles, une grosse balle lumineuse trois fois plus forte.', changerA('mitraille', (a) => ({ ...a, tracante: { tous: 8, facteur: 3 } }))),
   // (… NOMMÉE « ACHARNEMENT », plus « Riposte » — Keko, 30/11 : « ça laisse entendre qu'on riposte à des dégâts subis »)
   // (L'ACHARNEMENT, RETIRÉ — Keko, 30/11 : « avec les tirs rapides de la Gatling, on ne voit même pas qu'il y a trois mini-
   // tirs » : voir `VARIATIONS_EN_RESERVE`)
@@ -592,7 +592,7 @@ export const MUTATIONS: Mutation[] = [
   // d'origine » ; « quand c'est la Gatling qui ricoche, on recopie bien le trait » : sur 80 — « Zone / portée » l'allonge —,
   // huit rebonds au plus d'affilée ; le nom, de moi — « Ricochet » est au laser, « Rebonds » aux roquettes : CARAMBOLAGE ;
   // voir `Arme.rebond`)
-  variation('mitraille-rebond', 'mitraille', 'Carambolage', 'Un coup critique ricoche sur un autre ennemi ; s’il est encore critique, il ricoche à nouveau.', changerA('mitraille', (a) => ({ ...a, rebond: { portee: 80, max: 8 } }))),
+  variation('mitraille-rebond', 'mitraille', 'Carambolage', 'Un coup critique ricoche sur un autre ennemi, et encore s’il est critique.', changerA('mitraille', (a) => ({ ...a, rebond: { portee: 80, max: 8 } }))),
   // LES MISSILES (revus le 26/11 : Salve, Dispersion, Lance-missiles et Satellites retirées — Keko : « pas fan »)
   // (THERMITE, SON SEUL ÉLÉMENT — Keko, 26/11 : « on va garder l'élément de feu uniquement » : Azote liquide retirée)
   variation('missile-incendiaire', 'minimissile', 'Thermite', 'Les missiles enflamment ce qu’ils touchent.', changerA('minimissile', V.incendiaire)),
@@ -704,7 +704,7 @@ export const MUTATIONS: Mutation[] = [
   // c'est absurde ; changer cette carte » ; il a choisi la mine parmi quatre idées : au bout de sa minuterie, la grenade
   // s'arme et RESTE 4 s — « Cadence / durée » l'allonge —, ses dégâts ×1,5 ; elle explose dès qu'un ennemi entre dans
   // sa zone, ou au bout de ses 4 s — voir `Arme.amorce`)
-  variation('grenades-mines', 'grenades', 'Mines', 'Les grenades deviennent des mines, plus puissantes, qui explosent quand un ennemi approche.', changerA('grenades', (a) => ({ ...a, amorce: { duree: 4, bonus: 1.5 } }))),
+  variation('grenades-mines', 'grenades', 'Mines', 'Les grenades se posent en mines plus fortes, qu’un ennemi fait sauter.', changerA('grenades', (a) => ({ ...a, amorce: { duree: 4, bonus: 1.5 } }))),
   // (« GRENADES GIVRÉES », SON ÉLÉMENT, À LA PLACE DE « CRYOGÉNIQUES » — Keko, 24/11 : la grenade à retardement ne touche rien
   // en vol, elle givre toute sa zone en explosant, et ses éclats aussi ; Incendiaires RETIRÉE — un seul élément par arme ;
   // le lance-grenades n'a que cinq variations en attendant)
