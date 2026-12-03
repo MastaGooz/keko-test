@@ -13,6 +13,28 @@ export { ECLOSION_DE_L_ARRIVEE }
 
 /** `&sons=arcade` : les sons d'avant, ceux de ZzFX, et l'ancienne voix de la foreuse. */
 const ARCADE = new URLSearchParams(location.search).get('sons') === 'arcade'
+/**
+ * `&sons=lumina` : L'ESSAI DE LUMINA SFX (Keko, 03/12 : « fais le test uniquement pour le son du railgun ») — des sons
+ * rendus par le skill Lumina SFX (LuminaBench, code MIT, sons sous sa licence de jeu ouverte : voir
+ * `public/lumina/LICENSE.txt`), servis depuis `public/lumina/`, à la place des sons composés. Trois variantes par son,
+ * tirées au hasard sans redire la même deux fois de suite ; `gain` les met au niveau des nôtres (MESURÉ : l'Ion Blaster
+ * Shot culmine à 0,16, notre railgun à 0,55).
+ */
+const LUMINA = new URLSearchParams(location.search).get('sons') === 'lumina'
+const SONS_LUMINA: Partial<Record<Son, { fichiers: string[]; gain: number }>> = {
+  railgun: { fichiers: ['ion-blaster-shot-01.wav', 'ion-blaster-shot-02.wav', 'ion-blaster-shot-03.wav'], gain: 3.2 },
+}
+/** Les tampons Lumina décodés, et la dernière variante jouée de chacun. */
+const tamponsLumina = new Map<Son, AudioBuffer[]>()
+const derniereLumina = new Map<Son, number>()
+/** Charge les sons Lumina (décodés au rythme du contexte) ; un son qui manque reste le nôtre. */
+function chargerLumina(): void {
+  for (const [son, l] of Object.entries(SONS_LUMINA) as [Son, { fichiers: string[] }][]) {
+    Promise.all(l.fichiers.map((f) => fetch(`${import.meta.env.BASE_URL}lumina/${f}?v=${encodeURIComponent(__BUILD_TIME__)}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))).then((a) => ZZFX.audioContext.decodeAudioData(a))))
+      .then((bs) => tamponsLumina.set(son, bs))
+      .catch(() => undefined)
+  }
+}
 /** Le gain des sons composés (ZzFX joue les siens à 0,3) : leurs crêtes sont réglées pour lui, son par son. */
 const VOLUME = 0.5
 
@@ -148,6 +170,13 @@ if (!ARCADE) {
   }
 }
 let prepares = false
+if (LUMINA) {
+  try {
+    chargerLumina()
+  } catch {
+    // nos sons restent
+  }
+}
 
 /** Réveille le contexte audio : à appeler dans un geste (le navigateur n'en joue pas avant). */
 export function reveiller(): void {
@@ -220,10 +249,20 @@ export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0, varia
     const fins = max === undefined ? undefined : (enCours[son] ??= []).filter((f) => f > ctx.currentTime)
     if (fins !== undefined && fins.length >= (max ?? Infinity)) return
     const source = ctx.createBufferSource()
-    source.buffer = tampon(son, variante ?? varianteSuivante(son, ctx.currentTime))
+    // (UN SON LUMINA, s'il est chargé — voir `LUMINA` : une variante au hasard, jamais la même deux fois de suite)
+    const lu = tamponsLumina.get(son)
+    let gainLumina = 1
+    if (lu !== undefined && lu.length > 0) {
+      const avant = derniereLumina.get(son) ?? -1
+      let k = Math.floor(Math.random() * lu.length)
+      if (lu.length > 1 && k === avant) k = (k + 1) % lu.length
+      derniereLumina.set(son, k)
+      source.buffer = lu[k]
+      gainLumina = SONS_LUMINA[son]?.gain ?? 1
+    } else source.buffer = tampon(son, variante ?? varianteSuivante(son, ctx.currentTime))
     if (fins !== undefined) enCours[son] = [...fins, ctx.currentTime + dans + source.buffer.duration]
     const gain = ctx.createGain()
-    gain.gain.value = (ancienDe(son) === undefined ? VOLUME : ZZFX.volume) * volume
+    gain.gain.value = (ancienDe(son) === undefined ? VOLUME : ZZFX.volume) * volume * gainLumina
     source.connect(new StereoPannerNode(ctx, { pan })).connect(gain).connect(ctx.destination)
     source.start(ctx.currentTime + dans)
   } catch {
