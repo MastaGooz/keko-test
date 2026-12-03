@@ -11757,3 +11757,7 @@ Keko : la foudre du ciel est « parfois floue, comme une colonne de lumière flo
 - **La foudre** : une lueur était posée tout le long du chenal, EN PLUS de celle de `stroke`, et plusieurs foudres proches s'additionnaient en pilier. Cette lueur est retirée, celle de `stroke` passe de 0,6 à 0,25, et trois foudres du ciel au plus à la fois (`FOUDRES_DU_CIEL_MAX`, la plus ancienne cède).
 - **Le flash blanc** : il durait déjà deux images, mais il repartait à chaque coup. Au vortex, il ne repart qu'après 0,12 s de couleur (`REPOS_DU_FLASH`, `blanchirLEnnemi`).
 - **Le rayon concentré** : chaque tir remplace le rayon d'avant et relançait son allumage de 0,04 s, si bien qu'à forte cadence il restait presque transparent ; une cible tuée dans l'image ne laissait aucun rayon. L'allumage court maintenant tant que l'arme tire sans trou (`rayonAllumeA`), et chaque tir laisse un écho de 0,08 s de la bouche à la cible (`rayonVers` sur l'événement `obus`, `echosDuRayon`).
+
+### Le texte du Silo raccourci (03/12)
+
+Keko : « la description de silo dépasse de la carte ». Elle faisait 117 caractères, la plus longue des autres 94 : « Sur l’ennemi verrouillé, les missiles tombent du ciel à la verticale, de plus loin. » (82).
