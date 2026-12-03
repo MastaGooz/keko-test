@@ -11926,3 +11926,5 @@ Keko : « on essaie le lance-flammes de la Salamandre, le rayon, le laser concen
 - Les deux lasers restent placés et éloignés comme avant. Une voix d'avant déjà née cède la place dès que les boucles sont chargées. Pour l'essai : 3,6 Mo de WAV de plus.
 
 Keko : « le rayon de la balise un petit peu plus aigu, je le trouve un peu grave, on ne l'entend pas très bien ; la nuée un tout petit peu plus fort ; tester la nuée en mode maximum ». Le câble en surcharge rendu à nouveau par Lumina, trois demi-tons plus haut (MESURÉ 0,0316 de RMS : son niveau passe à 0,40, le même volume qu'avant) ; la nuée ×1,4 (environ 3 dB), au repos comme quand elle mord — et toujours jusqu'à 1,4 fois plus avec sa taille. `&festin=max` : la nuée part à sa taille maximale et y reste (elle ne fond plus sans rien à mordre).
+
+Keko : « augmenter le son de la nuée et de la balise laser ». Les deux ×1,6 (environ 4 dB) : le rayon 0,40 → 0,64 ; la nuée 0,185 → 0,30 quand elle mord, 0,074 → 0,118 au repos.
