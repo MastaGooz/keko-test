@@ -39,14 +39,16 @@ export const rareteDe = (id: Rarete): (typeof RARETES)[number] => RARETES.find((
  * Brigade ? » — chaque point de chance y retire 1,2 % aux communes et le rend aux autres raretés ; « ça donnerait quoi une
  * carte avec ce système ? » ; « le texte de la carte un peu vague ») : PAR POINT, −1 % aux communes (leurs 55 % tomberaient
  * à zéro vers 46 points avec 1,2), +0,3 % aux peu communes, +0,3 % aux rares, +0,25 % aux épiques, +0,15 % aux légendaires ;
- * PLAFONNÉ À 50 POINTS (5 / 40 / 28 / 18,5 / 8,5 %). D'abord, le 30/11, une chance de monter d'un cran tirée comme un
+ * PLUS DE PLAFOND (Keko, 04/12 : « ça me choque pas qu'un joueur qui investisse dans la technologie arrive à un point où les
+ * communes ne peuvent plus apparaître ») : à 50 points, 5 / 40 / 28 / 18,5 / 8,5 % ; au-delà de 55, les communes sont à zéro
+ * et ce qu'elles perdent encore se prend aux peu communes (le cumul négatif les mange), puis aux rares : à 90 points,
+ * 0 / 17 / 40 / 28,5 / 14,5 %. D'abord plafonnée à 50. D'abord, le 30/11, une chance de monter d'un cran tirée comme un
  * critique : trop timide en haut (3,4 % de légendaires à 50 points).
  */
 export const CHANCE_PAR_POINT: Record<Rarete, number> = { commune: -0.01, peuCommune: 0.003, rare: 0.003, epique: 0.0025, legendaire: 0.0015, speciale: 0 }
-export const CHANCE_MAX = 50
 /** La rareté d'un tirage `u` de [0, 1[ : les chances cumulées — déplacées par `technologie` (en part : 0,1 = 10 points). */
 export function rareteTiree(u: number, technologie = 0): Rarete {
-  const points = Math.max(0, Math.min(CHANCE_MAX, technologie * 100))
+  const points = Math.max(0, technologie * 100)
   let cumul = 0
   for (const r of RARETES) {
     cumul += r.chance + CHANCE_PAR_POINT[r.id] * points

@@ -11997,3 +11997,9 @@ Keko : « la carte de dégâts critiques, étant conditionnelle, ne devrait-elle
 Keko : « il faut vraiment empêcher que les cartes globales et celles spécifiques à une arme soient multiplicatives entre elles. On additionne le bonus global et le bonus spécifique, et ensuite on l'applique. »
 - Avant, `avecLesBonus` appliquait les cartes de l'arme, puis celles de toutes les armes par-dessus : +50 % et +20 % faisaient ×1,8. Maintenant la somme se fait par arme et par stat (`sommes`), appliquée une fois à la fin : +70 %. Toutes les stats en pour cent (dégâts, cadence / durée, zone / portée, états) ; le critique et les dégâts critiques étaient déjà des points additionnés. Vérifié dans `talents.verif.ts`.
 - Restent dégressifs, voulus : les chances tirées point par point (critique, déphasage, électrocution), le givre au-delà de 75 %, la technologie plafonnée à 50 points.
+
+### La technologie sans plafond (04/12)
+
+Keko : « s'il n'y a pas de commune, c'est pas grave ; ça me choque pas qu'un joueur qui investisse dans la technologie arrive à un point où les communes ne peuvent plus apparaître » — « retire le plafond ».
+- `rareteTiree` n'a plus `CHANCE_MAX` (50 points). Le total reste à 100 % (−1 % aux communes, +1 % aux autres par point) ; au-delà de 55 points, le cumul négatif des communes mange les peu communes (−0,7 % par point), puis les rares : à 90 points, 0 / 17 / 40 / 28,5 / 14,5 % ; à 150, 0 / 0 / 33 / 43,5 / 23,5 %.
+- SIMULÉ avant de trancher (2 000 parties, le vrai `proposer`, la Technologie prise dès qu'elle paraît, les spéciales prises, un choix par niveau) : au niveau 100, 84 points en moyenne avec une arme (10 % sous 54, 10 % au-dessus de 114), 66 avec quatre ; les légendaires des choix ordinaires des niveaux 91 à 100 passent de 8,3 % à 13,2 % (une arme), de 7,8 % à 10,4 % (quatre). Jusqu'au niveau 60 environ, rien ne change.

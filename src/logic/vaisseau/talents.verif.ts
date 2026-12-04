@@ -74,7 +74,8 @@ verifier(`portée +12 % → rayon ${n2.napalm!.rayon.toFixed(2)} (14), portée $
 
 // LA TECHNOLOGIE (Keko, 30/11 — voir `rareteTiree`) : à toutes les factions ; en points comme le critique (une légendaire,
 // +10) ; elle déplace les chances, à la Spell Brigade — par point, −1 % aux communes, +0,3 / +0,3 / +0,25 / +0,15 aux autres,
-// plafonnée à 50 points : à 10, 45 / 28 / 16 / 8,5 / 2,5 % ; à 50 et au-delà, 5 / 40 / 28 / 18,5 / 8,5 %
+// SANS PLAFOND (Keko, 04/12) : à 10, 45 / 28 / 16 / 8,5 / 2,5 % ; à 50, 5 / 40 / 28 / 18,5 / 8,5 % ; au-delà de 55 les communes
+// sont à zéro et ce qu'elles perdent encore est pris aux suivantes : à 90, 0 / 17 / 40 / 28,5 / 14,5 ; à 150, 0 / 0 / 33 / 43,5 / 23,5
 {
   const part = (techno: number): Record<string, number> => {
     const n: Record<string, number> = {}
@@ -87,10 +88,11 @@ verifier(`portée +12 % → rayon ${n2.napalm!.rayon.toFixed(2)} (14), portée $
   const p10 = part(0.1)
   const p50 = part(0.5)
   const p90 = part(0.9)
+  const p150 = part(1.5)
   const vu = (p: Record<string, number>): string => ['commune', 'peuCommune', 'rare', 'epique', 'legendaire'].map((k) => (p[k] ?? 0).toFixed(1)).join(' / ')
   const proche = (p: Record<string, number>, attendu: number[]): boolean => ['commune', 'peuCommune', 'rare', 'epique', 'legendaire'].every((k, j) => Math.abs((p[k] ?? 0) - attendu[j]) < 0.05)
   const carte10 = carte({ sorte: 'faction', race: 'humains' }, 'technologie', 'legendaire')
-  verifier(`la Technologie : à toutes les factions (${Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie'))}) ; une légendaire +${Math.round(carte10.bonus * 100)} points (10) ; à 10 points ${vu(p10)} (45 / 28 / 16 / 8.5 / 2.5) ; à 50, ${vu(p50)} (5 / 40 / 28 / 18.5 / 8.5) ; à 90, plafonnée, ${vu(p90)}`, Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie')) && Math.abs(carte10.bonus - 0.1) < 1e-9 && proche(p10, [45, 28, 16, 8.5, 2.5]) && proche(p50, [5, 40, 28, 18.5, 8.5]) && proche(p90, [5, 40, 28, 18.5, 8.5]))
+  verifier(`la Technologie : à toutes les factions (${Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie'))}) ; une légendaire +${Math.round(carte10.bonus * 100)} points (10) ; à 10 points ${vu(p10)} (45 / 28 / 16 / 8.5 / 2.5) ; à 50, ${vu(p50)} (5 / 40 / 28 / 18.5 / 8.5) ; à 90, ${vu(p90)} (0 / 17 / 40 / 28.5 / 14.5) ; à 150, ${vu(p150)} (0 / 0 / 33 / 43.5 / 23.5)`, Object.values(STATS_DE_FACTION).every((l) => l.includes('technologie')) && Math.abs(carte10.bonus - 0.1) < 1e-9 && proche(p10, [45, 28, 16, 8.5, 2.5]) && proche(p50, [5, 40, 28, 18.5, 8.5]) && proche(p90, [0, 17, 40, 28.5, 14.5]) && proche(p150, [0, 0, 33, 43.5, 23.5]))
 }
 
 // JAMAIS TROIS CARTES DU MÊME POOL (Keko, 30/11 — voir `proposer`) : sur 3 000 choix ordinaires, chacun a au moins une carte
