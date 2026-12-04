@@ -61,7 +61,9 @@ export function vuDu(m: Monde, k: number): void {
 export const vuDuSecond = (m: Monde): void => vuDu(m, 1)
 
 /** LE PILOTE `k` QUITTE L'ÉQUIPAGE (un invité parti) : ceux d'après remontent d'une place ; seul, le premier garde le monde. */
-export function retirerUnPilote(m: Monde, k: number): void {
+// (`garder` : SA PLACE EST GARDÉE, il reviendra peut-être — voir `remettreUnPilote` : ses ennemis l'attendent en errant, `pour` à
+// −1, au lieu de chasser le plus proche)
+export function retirerUnPilote(m: Monde, k: number, garder = false): void {
   const eq = m.equipage
   if (eq === undefined || k <= 0 || k >= eq.pilotes.length) return
   prendreLaMain(m, 0)
@@ -72,8 +74,10 @@ export function retirerUnPilote(m: Monde, k: number): void {
   }
   // (ses ennemis n'ont plus de joueur : ils chassent le plus proche — voir `Ennemi.pour`)
   for (const x of [...m.ennemis, ...m.larvesMortes]) {
-    if (x.pour === k) delete x.pour
-    else if (x.pour !== undefined && x.pour > k) x.pour -= 1
+    if (x.pour === k) {
+      if (garder) x.pour = -1
+      else delete x.pour
+    } else if (x.pour !== undefined && x.pour > k) x.pour -= 1
   }
   if (eq.pilotes.length <= 1) retirerLesPilotes(m)
 }
@@ -84,7 +88,7 @@ export function retirerLesPilotes(m: Monde): void {
   prendreLaMain(m, 0)
   delete m.equipage
   for (const p of m.pepites) delete p.par
-  for (const x of [...m.ennemis, ...m.larvesMortes]) delete x.pour
+  for (const x of [...m.ennemis, ...m.larvesMortes]) if (x.pour !== -1) delete x.pour
 }
 
 /**

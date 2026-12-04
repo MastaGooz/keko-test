@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { remettreUnPilote, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -6124,6 +6124,33 @@ for (const vortex of [true, false]) {
   }
   const [seul, deux] = [charge(false), charge(true)]
   verifier(`les portails à deux : ${seul.n} portails ; un seul dedans, ${Math.round(seul.en10 * 100)} % en 10 s, ${Math.round(seul.en20 * 100)} % en 20 s ; les deux dedans, ${Math.round(deux.en10 * 100)} % en 10 s`, seul.n === 3 && Math.abs(seul.en10 - 0.5) < 0.02 && seul.en20 > 0.98 && deux.en10 > 0.98)
+}
+
+// LA PLACE GARDÉE (Keko, 04/12 : « revenir s'il est déconnecté durant la run » — voir `remettreUnPilote`) : à trois, le second
+// part en gardant sa place — ses ennemis errent (`pour` −1), la vie des ennemis compte toujours trois joueurs — ; il revient :
+// son vaisseau là où il était, sa coque comme elle était, ses ennemis à lui de nouveau
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, armes: [] }
+  const w = nouveauMonde(cfg, 45)
+  ajouterUnPilote(cfg, w, 300, 0)
+  ajouterUnPilote(cfg, w, -300, 0)
+  const sien: Ennemi = { id: 9700, corps: { ...nouveauVaisseau(), x: 320, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, pour: 1 }
+  w.ennemis.push(sien)
+  const p1 = etatDuPilote(w, 1)
+  p1.coque = 77
+  const avant = { x: p1.vaisseau.x, y: p1.vaisseau.y }
+  const vie3 = vieAPlusieurs(cfg, w)
+  retirerUnPilote(w, 1, true)
+  w.absents = 1
+  const vieAbsent = vieAPlusieurs(cfg, w)
+  const erre = sien.pour === -1
+  for (let i = 0; i < 30; i++) avancerLEquipage([cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+  w.absents = 0
+  const k = remettreUnPilote(w, p1)
+  sien.pour = sien.pour === -1 ? k : sien.pour
+  const revenu = etatDuPilote(w, k)
+  verifier(`la place gardée : parti, ses ennemis errent (${erre}), la vie des ennemis ×${vieAbsent.toFixed(1)} (×${vie3.toFixed(1)} à trois) ; revenu à la place ${k}, là où il était (${Math.round(revenu.vaisseau.x)}), sa coque ${revenu.coque}, son ennemi à lui (${sien.pour === k})`,
+    erre && Math.abs(vieAbsent - vie3) < 1e-9 && k === 2 && Math.abs(revenu.vaisseau.x - avant.x) < 1e-6 && revenu.coque === 77 && sien.pour === k && w.equipage!.pilotes.length === 3)
 }
 
 // L'ÉQUIPAGE (Keko, 22/11 : « Tente l'étape 1 » — deux vaisseaux dans le même monde) : le monde avance une fois par pas,

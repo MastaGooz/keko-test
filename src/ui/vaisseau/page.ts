@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { remettreUnPilote, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -1736,8 +1736,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let liaison: Liaison | null = null
   let etatDuSalon: EtatDeLaLiaison = 'ouverture'
   /** Chez l'hôte, LES INVITÉS DU SALON : leur pseudo, s'ils sont prêts, le vaisseau qu'ils ont choisi. */
-  type Membre = { id: string; pseudo: string; pret: boolean; vaisseau: { modele: string; arme: string; peau: string; conf: ConfigVaisseau } | null }
+  type Membre = { id: string; pseudo: string; pret: boolean; vaisseau: { modele: string; arme: string; peau: string; conf: ConfigVaisseau } | null; /** SA CLÉ : la même à chaque reconnexion de son appareil (voir `cleDuSalon`). */ cle?: string }
   const membres = new Map<string, Membre>()
+  /**
+   * (l'hôte) LES PLACES GARDÉES (Keko, 04/12 : « permettre à un joueur qui rejoint ma partie d'y revenir s'il est déconnecté
+   * durant la run ») : un invité qui décroche en vol garde sa place `DUREE_DE_LA_PLACE` secondes, par sa clé — son pilote
+   * tel qu'il était, ce que l'écran gardait de lui (sa configuration, ses cartes, son apparence), les ennemis qui étaient à
+   * lui (ils l'attendent en errant) ; revenu par le lien, il la reprend ; passé le temps, elle est libérée.
+   */
+  type PlaceGardee = { pilote: Pilote; autre: Autre; ennemis: number[]; depuis: number }
+  const placesGardees = new Map<string, PlaceGardee>()
+  const DUREE_DE_LA_PLACE = 120
   /** Le pseudo de cet appareil ; s'il est prêt à décoller. */
   let pseudo = ''
   let pretIci = false
@@ -2918,8 +2927,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         depart: (id) => {
           const mb = membres.get(id)
           membres.delete(id)
-          laisserPartir(id)
-          if (mb !== undefined) annoncer('Salon', `${mb.pseudo} est parti`, true)
+          // (EN VOL, SA PLACE EST GARDÉE — voir `placesGardees`)
+          if (mb?.cle !== undefined && enJeu && autres.some((a) => a.id === id)) {
+            garderLaPlace(id, mb.cle)
+            annoncer('Salon', `${mb.pseudo} s’est déconnecté`, true)
+          } else {
+            laisserPartir(id)
+            if (mb !== undefined) annoncer('Salon', `${mb.pseudo} est parti`, true)
+          }
           diffuserLeSalon()
           verifierLeDepart()
         },
@@ -2927,18 +2942,74 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       (parametres.get('salon') ?? '').toUpperCase(),
     )
   }
+  /**
+   * (l'invité) SA CLÉ DANS CE SALON : tirée une fois, gardée sur l'appareil — fermer la page et rouvrir le lien la retrouve ;
+   * l'hôte reconnaît ainsi celui qui revient (voir `placesGardees`). Sans stockage, une par page.
+   */
+  let cleDeSecours = ''
+  function cleDuSalon(): string {
+    const nom = `nova-cle-${REJOINDRE}`
+    try {
+      const deja = localStorage.getItem(nom)
+      if (deja !== null && deja !== '') return deja
+      const neuve = Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join('')
+      localStorage.setItem(nom, neuve)
+      return neuve
+    } catch {
+      if (cleDeSecours === '') cleDeSecours = Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join('')
+      return cleDeSecours
+    }
+  }
+  /**
+   * (l'invité) LA RECONNEXION (Keko, 04/12 : « permettre à un joueur qui rejoint ma partie d'y revenir s'il est déconnecté
+   * durant la run ») : l'hôte perdu en vol, la partie se fige, « Reconnexion… », et un nouvel essai toutes les
+   * `ENTRE_DEUX_ESSAIS` secondes, `DUREE_DE_LA_PLACE` au plus — le temps que l'hôte lui garde sa place ; revenu, il la reprend.
+   */
+  let reconnexionDepuis: number | null = null
+  let prochainEssaiA = 0
+  const ENTRE_DEUX_ESSAIS = 3
+  function perdreLHoteEnVol(): void {
+    if (reconnexionDepuis === null) {
+      reconnexionDepuis = tReel
+      annoncer(`Salon ${REJOINDRE}`, 'Connexion perdue', true)
+    }
+    const l = liaison
+    liaison = null
+    l?.fermer()
+    prochainEssaiA = tReel + ENTRE_DEUX_ESSAIS
+  }
+  function poursuivreLaReconnexion(): void {
+    if (reconnexionDepuis === null) return
+    if (tReel - reconnexionDepuis > DUREE_DE_LA_PLACE) {
+      reconnexionDepuis = null
+      annoncer(`Salon ${REJOINDRE}`, 'L’hôte est introuvable', true)
+      quitterLeSalonDistant()
+      return
+    }
+    if (liaison === null && tReel >= prochainEssaiA) rejoindreIci()
+  }
   /** (l'invité) IL REJOINT LE SALON du lien. */
   function rejoindreIci(): void {
     if (!estInvite || liaison !== null) return
-    liaison = rejoindreLeSalon(REJOINDRE, {
+    let celleCi: Liaison | null = null
+    liaison = celleCi = rejoindreLeSalon(REJOINDRE, {
       message: recevoirDeLHote,
       vite: (d) => void recevoirUnEtat(d),
       etat: (e) => {
         // (le salon déjà quitté — l'hôte l'a fermé : la liaison qui tombe ensuite ne dit plus rien)
         if (!estInvite) return
+        // (… ni une liaison remplacée par un nouvel essai — voir `perdreLHoteEnVol`)
+        if (celleCi !== null && liaison !== celleCi) return
         etatDuSalon = e
+        // (EN VOL, L'HÔTE PERDU : on se reconnecte au lieu de repartir seul — voir `reconnexionDepuis`)
+        if (enJeu && (e === 'perdu' || (reconnexionDepuis !== null && (e === 'erreur' || e === 'introuvable')))) {
+          perdreLHoteEnVol()
+          return
+        }
         if (e === 'connecte') {
-          liaison?.envoyer({ bonjour: { pseudo } })
+          if (reconnexionDepuis !== null) annoncer(`Salon ${REJOINDRE}`, 'Reconnecté')
+          reconnexionDepuis = null
+          liaison?.envoyer({ bonjour: { pseudo, cle: cleDuSalon() } })
           // (`&direct` : prêt d'emblée, pour les essais)
           if (pretIci || parametres.has('direct')) direPret(true)
         }
@@ -3028,6 +3099,50 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (choixDeTalent?.aFaire === 0 && !autres.some((a) => a.choix !== null)) choixDeTalent = null
     envoyerLesPilotes()
   }
+  /** (l'hôte) UN INVITÉ DÉCROCHE EN VOL : son pilote sort du monde, sa place est gardée (voir `placesGardees`). */
+  function garderLaPlace(id: string, cle: string): void {
+    const j = autres.findIndex((a) => a.id === id)
+    if (j < 0 || m.equipage === undefined) return
+    prendreLaMain(m, 0)
+    const k = j + 1
+    const pilote = m.equipage.pilotes[k]
+    const a = autres[j]
+    // (un choix de talent en cours part en réserve : il le fera au niveau suivant)
+    const reserve = a.reserve + (a.choix?.aFaire ?? 0)
+    const ennemis = m.ennemis.filter((e) => e.pour === k).map((e) => e.id)
+    retirerUnPilote(m, k, true)
+    autres.splice(j, 1)
+    autres.forEach((x, i) => (x.k = i + 1))
+    m.absents = (m.absents ?? 0) + 1
+    placesGardees.set(cle, { pilote, autre: { ...a, choix: null, reserve, manche: null }, ennemis, depuis: tReel })
+    if (choixDeTalent?.aFaire === 0 && !autres.some((x) => x.choix !== null)) choixDeTalent = null
+    envoyerLesPilotes()
+  }
+  /** (l'hôte) IL REVIENT : il reprend sa place gardée — son pilote, ses cartes, ses ennemis — et la partie, tout de suite. */
+  function rendreLaPlace(id: string, mb: Membre, cle: string): boolean {
+    const pl = placesGardees.get(cle)
+    if (pl === undefined || !enJeu) return false
+    placesGardees.delete(cle)
+    m.absents = Math.max(0, (m.absents ?? 0) - 1)
+    prendreLaMain(m, 0)
+    const k = remettreUnPilote(m, pl.pilote)
+    for (const e of m.ennemis) if (pl.ennemis.includes(e.id) && (e.pour === -1 || e.pour === undefined)) e.pour = k
+    autres.push({ ...pl.autre, id, k })
+    mb.vaisseau = { modele: pl.autre.modele, arme: pl.autre.arme, peau: pl.autre.peau, conf: pl.autre.ecran.CONF }
+    liaison?.envoyer({ depart: true }, id)
+    envoyerLesPilotes()
+    return true
+  }
+  /** (l'hôte) LES PLACES GARDÉES TROP LONGTEMPS sont libérées : ses ennemis chassent le plus proche. */
+  function libererLesPlaces(): void {
+    for (const [cle, pl] of placesGardees) {
+      if (tReel - pl.depuis < DUREE_DE_LA_PLACE) continue
+      placesGardees.delete(cle)
+      m.absents = Math.max(0, (m.absents ?? 0) - 1)
+      for (const e of m.ennemis) if (pl.ennemis.includes(e.id) && e.pour === -1) delete e.pour
+      annoncer('Salon', `${pl.autre.pseudo} est parti`, true)
+    }
+  }
   /** (l'hôte) L'ÉQUIPAGE, à chaque invité : qui pilote quoi (pseudo, vaisseau, arme, apparence, configuration), et sa place. */
   function envoyerLesPilotes(): void {
     if (!estHote || liaison === null) return
@@ -3037,10 +3152,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function recevoirDeLInvite(msg: unknown, de: string): void {
     const mb = membres.get(de)
     if (mb === undefined) return
-    const o = msg as { bonjour?: { pseudo: string }; pret?: boolean; vaisseau?: { modele: string; arme: string; peau: string; conf: string }; talent?: Talent; quitte?: boolean }
+    const o = msg as { bonjour?: { pseudo: string; cle?: string }; pret?: boolean; vaisseau?: { modele: string; arme: string; peau: string; conf: string }; talent?: Talent; quitte?: boolean }
     if (o.bonjour !== undefined) {
       mb.pseudo = pseudoPropre(o.bonjour.pseudo) || 'Invité'
-      annoncer('Salon', `${mb.pseudo} a rejoint`)
+      if (typeof o.bonjour.cle === 'string' && o.bonjour.cle.length <= 40) mb.cle = o.bonjour.cle
+      // (REVENU AVANT QUE SON ANCIENNE LIAISON SOIT TOMBÉE — elle met jusqu'à huit secondes à se taire : sa place passe tout de
+      // suite à la nouvelle)
+      if (mb.cle !== undefined && enJeu)
+        for (const [autreId, autre] of membres)
+          if (autreId !== de && autre.cle === mb.cle && autres.some((a) => a.id === autreId)) {
+            membres.delete(autreId)
+            garderLaPlace(autreId, mb.cle)
+          }
+      // (UNE PLACE GARDÉE POUR LUI : il la reprend — voir `placesGardees`)
+      if (mb.cle !== undefined && rendreLaPlace(de, mb, mb.cle)) annoncer('Salon', `${mb.pseudo} est revenu`)
+      else annoncer('Salon', `${mb.pseudo} a rejoint`)
       diffuserLeSalon()
     }
     if (o.pret !== undefined) {
@@ -3217,6 +3343,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     if (estHote) {
       liaison?.envoyer({ retour: true })
+      placesGardees.clear()
       autres = []
       for (const mb of membres.values()) mb.pret = false
       pretIci = false
@@ -26032,7 +26159,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (COOP) passerAuSecond()
     }
     if (enJeu && (souteOuverte || choixDeTalent !== null || pauseOuverte)) regler(0, false, 0, false)
-    if (enJeu && !souteOuverte && choixDeTalent === null && (estInvite ? distant.recu && distant.enVol && !distant.fige : !pauseOuverte)) {
+    if (enJeu && !souteOuverte && choixDeTalent === null && (estInvite ? distant.recu && distant.enVol && !distant.fige && reconnexionDepuis === null : !pauseOuverte)) {
       // (AU PLUS TROIS PAS PAR IMAGE — Keko, 04/12, le banc à quatre vaisseaux sur téléphone : une image lente en appelait
       // jusqu'à quinze pour rattraper le temps, chacun pour tous les pilotes, et la suivante était plus lente encore ; sous la
       // charge, le jeu ralentit un peu au lieu de geler)
@@ -26400,6 +26527,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // (À DISTANCE : l'hôte envoie l'état du monde ; l'invité, son manche et son vaisseau, trente fois par seconde)
     if (estHote && enJeu) envoyerUnEtat()
+    if (estHote && enJeu && placesGardees.size > 0) libererLesPlaces()
+    // (l'invité qui a perdu l'hôte en vol : un nouvel essai — voir `reconnexionDepuis`)
+    if (estInvite) poursuivreLaReconnexion()
     // (LE BANC À PLUSIEURS : l'état que l'hôte enverrait, mesuré toutes les deux secondes — voir `EQUIPAGE_DE_BANC`)
     if (EQUIPAGE_DE_BANC > 1 && enJeu && tReel - mesureReseauA >= 2) {
       mesureReseauA = tReel
@@ -26706,6 +26836,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     zones = []
     dessinerLeScore(p)
     if (VORTEX) dessinerLInvasion(p)
+    // (l'invité qui se reconnecte : la partie figée, et pourquoi)
+    if (reconnexionDepuis !== null) {
+      const reste = Math.max(0, Math.ceil(DUREE_DE_LA_PLACE - (tReel - reconnexionDepuis)))
+      ecrire(p, 'Reconnexion...', W / 2, H / 2 - 10, OR_DES_OBJECTIFS[4], { align: 'center', police: GRAS, contour: MATIERES.encre.contour })
+      ecrire(p, `${reste} s`, W / 2, H / 2 + 6, COQUE[5], { align: 'center', contour: MATIERES.encre.contour })
+    }
     if (VORTEX) dessinerLaProgression(p)
     dessinerLeSalon(p)
     dessinerLesAllies(p)

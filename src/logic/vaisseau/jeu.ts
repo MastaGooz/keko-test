@@ -2536,6 +2536,8 @@ export type Monde = {
   vrilles: { id: number; arme: number; x: number; y: number; nee: number; libreA: number; cible: number | null; saisieA: number; signaleA: number }[]
   /** L'ÉQUIPAGE, à plusieurs (voir `avancerLEquipage`) ; absent, on vole seul. */
   equipage?: Equipage
+  /** LES JOUEURS PARTIS UN MOMENT (déconnectés, leur place gardée — voir `remettreUnPilote`) : ils comptent encore dans la partie (`joueursDe`). */
+  absents?: number
 }
 
 /** Un rejeton du Kraken (voir `Arme.rejeton`) : son arme, où, sa vitesse, quand il est né, sa proie, son prochain coup. */
@@ -10142,7 +10144,8 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
 }
 export const xpDuNiveau = (c: ConfigVaisseau, n: number): number => c.invasion.xpBase + Math.round(c.invasion.xpCourbe.facteur * ((1 + c.invasion.xpCourbe.taux) ** (Math.max(1, n) - 1) - 1))
 /** COMBIEN DE JOUEURS DANS LA PARTIE (l'équipage, abattus compris ; seul, 1) — voir `invasion.multijoueur`. */
-export const joueursDe = (m: Monde): number => m.equipage?.pilotes.length ?? 1
+// (… ET CEUX QUI SONT PARTIS UN MOMENT, leur place gardée — Keko, 04/12 : la vie des ennemis reste celle de l'équipe entière)
+export const joueursDe = (m: Monde): number => (m.equipage?.pilotes.length ?? 1) + (m.absents ?? 0)
 /** LA VIE DES ENNEMIS À PLUSIEURS, en facteur — les grands comme les autres (voir `invasion.multijoueur`) : 1 seul ; ×N, plus la synergie. */
 export const vieAPlusieurs = (c: ConfigVaisseau, m: Monde): number => {
   const n = joueursDe(m)
@@ -11382,6 +11385,16 @@ export function etatDuPilote(m: Monde, k: number): Pilote {
 }
 
 /** Un pilote de plus, de la configuration `c`, son vaisseau posé à (dx, dy) du premier. */
+/**
+ * UN PILOTE REVIENT À SA PLACE GARDÉE (Keko, 04/12 : « permettre à un joueur qui rejoint ma partie d'y revenir s'il est
+ * déconnecté durant la run ») : son pilote tel qu'il était à son départ — vaisseau, coque, plaques, instants — reprend une
+ * place, la dernière de l'équipage ; rend sa place.
+ */
+export function remettreUnPilote(m: Monde, p: Pilote): number {
+  if (m.equipage === undefined) m.equipage = { pilotes: [sortirLePilote(m)], actif: 0 }
+  m.equipage.pilotes.push(p)
+  return m.equipage.pilotes.length - 1
+}
 export function ajouterUnPilote(c: ConfigVaisseau, m: Monde, dx: number, dy: number): void {
   if (m.equipage === undefined) m.equipage = { pilotes: [sortirLePilote(m)], actif: 0 }
   const neuf = nouveauMonde(c, m.graine)

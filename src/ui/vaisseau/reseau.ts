@@ -24,6 +24,37 @@ const BATTEMENT = 2000
 const SILENCE = 8000
 const SIGNE = { '@vie': 1 }
 const estUnSigne = (d: unknown): boolean => typeof d === 'object' && d !== null && '@vie' in d
+/**
+ * LES GROS MESSAGES EN MORCEAUX (Keko, 04/12, l'essai de la reconnexion à deux navigateurs : « Message too big for JSON
+ * channel ») : PeerJS refuse sur le canal fiable tout message de plus de 16 300 octets, et ferme la liaison — l'équipage
+ * (la configuration entière de chaque vaisseau) et la configuration d'un invité prêt les dépassent maintenant ; l'invité
+ * perdait l'hôte aussitôt rejoint. Au-delà de `MORCEAU` caractères, le message part en morceaux, dans l'ordre (le canal
+ * fiable le garde) ; l'autre côté les recolle (`recoller`).
+ */
+const MORCEAU = 6000
+let morceauxEnvoyes = 0
+function envoyerEnMorceaux(c: DataConnection, m: unknown): void {
+  const s = JSON.stringify(m)
+  if (s.length <= MORCEAU) {
+    void c.send(m)
+    return
+  }
+  const id = ++morceauxEnvoyes
+  const n = Math.ceil(s.length / MORCEAU)
+  for (let i = 0; i < n; i++) void c.send({ '@morceau': id, i, n, d: s.slice(i * MORCEAU, (i + 1) * MORCEAU) })
+}
+/** Un message reçu : tel quel, ou le message entier quand son dernier morceau arrive (rien avant). */
+type Morceaux = Map<number, string[]>
+function recoller(d: unknown, enCours: Morceaux): { complet: boolean; m: unknown } {
+  if (typeof d !== 'object' || d === null || !('@morceau' in d)) return { complet: true, m: d }
+  const o = d as { '@morceau': number; i: number; n: number; d: string }
+  const l = enCours.get(o['@morceau']) ?? []
+  l[o.i] = o.d
+  enCours.set(o['@morceau'], l)
+  if (l.filter((x) => x !== undefined).length < o.n) return { complet: false, m: null }
+  enCours.delete(o['@morceau'])
+  return { complet: true, m: JSON.parse(l.join('')) }
+}
 
 export type EtatDeLaLiaison = 'ouverture' | 'attente' | 'connecte' | 'perdu' | 'introuvable' | 'plein' | 'erreur'
 export type Rappels = {
@@ -148,11 +179,13 @@ export function ouvrirLeSalon(r: Rappels, voulu = ''): Liaison {
       dernier = i.suivi
       suivre(c, i.suivi)
       c.on('open', () => verifier(id))
+      const enCours: Morceaux = new Map()
       c.on('data', (d) => {
         i.vu = performance.now()
         if (estUnSigne(d)) return
-        if (c.label === 'ctrl') r.message(d, id)
-        else r.vite(d as string | ArrayBuffer, id)
+        if (c.label !== 'ctrl') return r.vite(d as string | ArrayBuffer, id)
+        const { complet, m } = recoller(d, enCours)
+        if (complet) r.message(m, id)
       })
       c.on('close', () => perdre(id))
       c.on('error', () => perdre(id))
@@ -164,7 +197,7 @@ export function ouvrirLeSalon(r: Rappels, voulu = ''): Liaison {
     code: () => code,
     etat: () => etat,
     envoyer: (m, dest) => {
-      for (const i of a(dest)) if (i.ctrl?.open === true) void i.ctrl.send(m)
+      for (const i of a(dest)) if (i.ctrl?.open === true) envoyerEnMorceaux(i.ctrl, m)
     },
     envoyerVite: (d, dest) => {
       for (const i of a(dest)) if (i.vite?.open === true) void i.vite.send(d)
@@ -222,20 +255,24 @@ export function rejoindreLeSalon(code: string, r: Rappels): Liaison {
       c.on('error', () => ctrl === c1 && etat === 'connecte' && poser('perdu'))
 
     }
+    const enCours: Morceaux = new Map()
     c1.on('data', (d) => {
       vu = performance.now()
       if (typeof d === 'object' && d !== null && '@plein' in d) {
         poser('plein')
         return
       }
-      if (!estUnSigne(d)) r.message(d, 'hote')
+      if (estUnSigne(d)) return
+      const { complet, m } = recoller(d, enCours)
+      if (complet) r.message(m, 'hote')
     })
     c2.on('data', (d) => {
       vu = performance.now()
       r.vite(d as string | ArrayBuffer, 'hote')
     })
     setTimeout(() => {
-      if (ctrl !== c1 || etat === 'connecte' || etat === 'introuvable' || etat === 'plein') return
+      // (… ni sur une liaison fermée entre-temps : un pair détruit ne se connecte plus — il levait une erreur)
+      if (peer.destroyed || ctrl !== c1 || etat === 'connecte' || etat === 'introuvable' || etat === 'plein') return
       if (essais < 3) essayer()
       else poser('erreur')
     }, 15000)
@@ -246,7 +283,7 @@ export function rejoindreLeSalon(code: string, r: Rappels): Liaison {
     code: () => code,
     etat: () => etat,
     envoyer: (m) => {
-      if (ctrl?.open === true) void ctrl.send(m)
+      if (ctrl?.open === true) envoyerEnMorceaux(ctrl, m)
     },
     envoyerVite: (d) => {
       if (vite?.open === true) void vite.send(d)
