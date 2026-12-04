@@ -50,7 +50,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, armesPortees, statsDeLArme, STATS_GLOBALES, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
+import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
 import { depuisTexte, ordreVuDu, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -3581,7 +3581,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const hautTotal = 40 + (enLigne ? CARTE_DE_TALENT.h : 2 * CARTE_DE_TALENT.h + CARTE_DE_TALENT.ecart)
     const y0 = Math.max(4, Math.round((H - hautTotal) / 2)) + Math.round((1 - u0) * 8)
     if (pris !== null) arsenal = null
-    motEnRelief(p, arsenal !== null ? 'Vos armes' : `Niveau ${m.invasion.niveau}`, W / 2, y0, true, TITRE)
+    // (« STATS » PLUTÔT QU'« ARMES » — Keko, 04/12 : le bouton et le titre ; l'écran montre aussi les stats du vaisseau)
+    motEnRelief(p, arsenal !== null ? 'Vos stats' : `Niveau ${m.invasion.niveau}`, W / 2, y0, true, TITRE)
     const reste = Math.max(0, talentFinA - tReel)
     // (à l'équipage, à qui est le choix)
     // (à l'écran partagé, à qui est le choix ; à distance, chacun le sien chez lui)
@@ -3603,7 +3604,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const largeurDesCartes = enLigne ? 3 * CARTE_DE_TALENT.w + 2 * CARTE_DE_TALENT.ecart : 2 * CARTE_DE_TALENT.w + CARTE_DE_TALENT.ecart
     const dessous = y0 + hautTotal + 6 + 15 <= H - 12
     const bx = dessous ? Math.round(W / 2 - 25) : Math.round(W / 2 + largeurDesCartes / 2) - 50
-    if (pris === null) bouton(p, bx, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'ARMES', true, () => ((arsenal = arsenal !== null ? null : { arme: null }), (defilArsenal = 0)), arsenal !== null ? 'retour' : 'clic')
+    if (pris === null) bouton(p, bx, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'STATS', true, () => ((arsenal = arsenal !== null ? null : { arme: null }), (defilArsenal = 0)), arsenal !== null ? 'retour' : 'clic')
     zoneDeLArsenal = null
     if (arsenal !== null) {
       dessinerLArsenal(p, y0 + (dessous ? 44 : 39), dessous ? y0 + hautTotal + 2 : H - 16)
@@ -3672,17 +3673,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * L'ARSENAL (voir `arsenal`) : les armes portées en icônes, chacune son nombre de cartes propres en bas à droite (ses
    * cartes de stat et ses variations ; pas celles de toutes les armes) ; sous elles, l'arme regardée — son nom, le cumul
    * de ses bonus par stat (les siens et ceux de toutes les armes qui la touchent), le nom de ses cartes spéciales. Celui
-   * qui choisit : le second à l'écran partagé. AUCUNE ARME N'EST PRÉSÉLECTIONNÉE (Keko, 03/12) : à la place des bonus,
-   * « Sélectionner une arme pour voir ses bonus » ; une tape ailleurs désélectionne. La liste s'arrête à `bas` et défile
+   * qui choisit : le second à l'écran partagé. AUCUNE ARME N'EST PRÉSÉLECTIONNÉE (Keko, 03/12) : à la place de ses bonus,
+   * LES STATS DU VAISSEAU (Keko, 04/12 ; d'abord « Sélectionner une arme pour voir ses bonus ») ; une tape ailleurs désélectionne. La liste s'arrête à `bas` et défile
    * au doigt au-delà (`defilArsenal`).
    */
   function dessinerLArsenal(p: Peintre, y: number, bas: number): void {
     const autre = choixDuSecond ? (autres[0] ?? null) : null
-    const bilans = bilanDesArmes(autre !== null ? autre.ecran.CONF.armes : CONF.armes, autre !== null ? autre.ecran.bonus : bonusDuVol)
-    if (bilans.length === 0) {
-      ecrire(p, 'Aucune arme', W / 2, y, COQUE[5], { align: 'center' })
-      return
-    }
+    const bonus = autre !== null ? autre.ecran.bonus : bonusDuVol
+    const bilans = bilanDesArmes(autre !== null ? autre.ecran.CONF.armes : CONF.armes, bonus)
     const ENCRE = MATIERES.encre.contour
     const OR = N.hex('#ffd24a')
     const choisie = bilans.find((x) => x.arme === arsenal?.arme) ?? null
@@ -3735,12 +3733,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       zone(x, y, T, T, () => ((arsenal = { arme: bi.arme }), (defilArsenal = 0)))
     })
-    const haut = y + T + 11
-    if (choisie === null) {
-      ecrire(p, 'Sélectionner une arme', W / 2, haut, COQUE[5], { align: 'center' })
-      ecrire(p, 'pour voir ses bonus', W / 2, haut + 10, COQUE[5], { align: 'center' })
-      return
-    }
+    const haut = bilans.length === 0 ? y : y + T + 11
     // L'ARME REGARDÉE : son nom, le cumul de ses bonus, ses spéciales — une ligne chacun, qui défilent sous les icônes
     // (EN DEUX COLONNES QUAND L'ÉCRAN EST LARGE — Keko, 03/12 : couché, plutôt qu'un défilement ; la première moitié de la
     // liste à gauche, le reste à droite : les stats d'un côté, les spéciales de l'autre quand elles sont autant)
@@ -3749,17 +3742,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const lw = deux ? 2 * COL + 14 : Math.min(150, W - 24)
     const lx = Math.round(W / 2 - lw / 2)
     // (… et un peu plus serrées : six rangées logent sous les icônes)
-    const lignes: { h: number; dessiner: (ly: number) => void }[] = [{ h: deux ? 12 : 14, dessiner: (ly) => ecrire(p, armeDeLaCarte(choisie.arme).nom, W / 2, ly, OR, { align: 'center', police: GRAS }) }]
-    if (choisie.stats.length === 0 && choisie.speciales.length === 0) lignes.push({ h: 10, dessiner: (ly) => ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' }) })
+    // (AUCUNE ARME REGARDÉE : LES STATS DU VAISSEAU — Keko, 04/12 : « on affiche les statistiques qui ne concernent pas les
+    // armes » : chaque stat de sa faction et le cumul de ses cartes, en sombre tant qu'elle n'en a pas — voir `bilanDeLaFaction`)
+    const modele = modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif)
+    const titre = choisie === null ? modele.nom : armeDeLaCarte(choisie.arme).nom
+    const lignes: { h: number; dessiner: (ly: number) => void }[] = [{ h: deux ? 12 : 14, dessiner: (ly) => ecrire(p, titre, W / 2, ly, OR, { align: 'center', police: GRAS }) }]
+    if (choisie !== null && choisie.stats.length === 0 && choisie.speciales.length === 0) lignes.push({ h: 10, dessiner: (ly) => ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' }) })
     const articles: ((x: number, w: number, ly: number) => void)[] = []
-    for (const st of choisie.stats) {
+    if (choisie === null)
+      for (const st of bilanDeLaFaction(modele.race, bonus)) {
+        const c = st.somme > 0 ? COQUE[5] : COQUE[3]
+        articles.push((x, w, ly) => {
+          ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, c)
+          ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, st.somme > 0 ? COQUE[6] : COQUE[3], { align: 'right' })
+        })
+      }
+    for (const st of choisie?.stats ?? []) {
       articles.push((x, w, ly) => {
         ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5])
         ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right' }) // (la taille du texte — Keko, 03/12 : en gras, « trop gros »)
       })
     }
     // (LES CARTES SPÉCIALES, DANS LA MÊME LISTE, à gauche comme une stat, sans en-tête — Keko, 03/12 — leur nom prismatique)
-    choisie.speciales.forEach((nom, k) => articles.push((x, _w, ly) => ecrire(p, nom, x, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72))))
+    ;(choisie?.speciales ?? []).forEach((nom, k) => articles.push((x, _w, ly) => ecrire(p, nom, x, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72))))
     const rangs = deux ? Math.ceil(articles.length / 2) : articles.length
     for (let r = 0; r < rangs; r++) {
       lignes.push({ h: deux ? 9 : 10, dessiner: (ly) => {
@@ -18690,34 +18695,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   /** LA TAILLE DE LA COUVEUSE (Keko, 03/12 : « on élargit la zone de la couveuse et sa taille ») : du rapport de sa zone, 62 / 44. */
   const TAILLE_DE_LA_COUVEUSE = 1.4
-  function dessinerLaCouveuse(p: Peintre, sx: number, sy: number, part: number): void {
-    const K = TAILLE_DE_LA_COUVEUSE
+  /** Le bord du corps de la couveuse, à l'angle `a`, pour un souffle donné. */
+  const bordDeLaCouveuse = (a: number, souffle: number): number => (24 + 2.2 * Math.sin(a * 5 + 0.7) + 1.6 * Math.sin(a * 3 - 1.1)) * souffle * TAILLE_DE_LA_COUVEUSE
+  /** Le corps de la couveuse gardé en image, par centième de souffle (voir `dessinerLaCouveuse`). */
+  const corpsDeLaCouveuse = new Map<number, ImageGardee>()
+  function peindreLeCorpsDeLaCouveuse(p: Peintre, sx: number, sy: number, souffle: number): void {
     const C = CHAIR_DE_LA_COUVEUSE
-    const B = BILE_DE_LA_COUVEUSE
-    const OS = OS_DE_LA_COUVEUSE
-    // (… ELLE AVALE UN ŒUF — Keko, 01/12, voir `dessinerLesOeufsAvales` : la gueule béante d'un coup, puis qui se referme plus
-    // serrée qu'avant et revient ; le corps qui enfle en une vague juste après ; la bile qui luit)
-    const kg = t - couveuseGorgeeA
-    const gueule = kg < 0 || kg > 0.8 ? 0 : kg < 0.1 ? 5 * (kg / 0.1) : 5 - 8 * Math.sin(Math.min(1, (kg - 0.1) / 0.5) * Math.PI) * (1 - (kg - 0.1) / 0.7)
-    const vague = kg < 0.08 || kg > 0.8 ? 0 : Math.sin(((kg - 0.08) / 0.72) * Math.PI)
-    const souffle = 1 + 0.05 * Math.sin(m.t * 2.2) + 0.12 * vague
-    const bat = 0.5 + 0.5 * Math.sin(m.t * 2.2)
-    // (les vrilles, sous elle : huit, qui ondulent, plus épaisses à leur racine)
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2 + 0.2
-      let px_ = sx + Math.cos(a) * 20 * K
-      let py_ = sy + Math.sin(a) * 20 * K
-      for (let q = 1; q <= 8; q++) {
-        const aa = a + Math.sin(m.t * 1.6 + k + q * 0.6) * 0.2
-        const nx = px_ + Math.cos(aa) * 3.2 * K
-        const ny = py_ + Math.sin(aa) * 3.2 * K
-        p.line(px_, py_, nx, ny, q < 4 ? C[2] : C[1])
-        if (q < 3) p.line(px_ + 1, py_, nx + 1, ny, C[1])
-        ;(px_ = nx), (py_ = ny)
-      }
-    }
-    // (le corps : une masse bosselée, cernée, ombrée vers le bas, À LA CHAIR MARBRÉE — des taches sombres, des pores)
-    const bord = (a: number): number => (24 + 2.2 * Math.sin(a * 5 + 0.7) + 1.6 * Math.sin(a * 3 - 1.1)) * souffle * K
+    const bord = (a: number): number => bordDeLaCouveuse(a, souffle)
     const pts = Array.from({ length: 36 }, (_, k) => {
       const a = (k / 36) * Math.PI * 2
       return [sx + Math.cos(a) * bord(a), sy + Math.sin(a) * bord(a)]
@@ -18736,6 +18720,44 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (tache > 0.3) return C[2]
       return d > 0.55 ? (l > 0.1 ? C[3] : C[2]) : C[2]
     })
+  }
+  function dessinerLaCouveuse(p: Peintre, sx: number, sy: number, part: number): void {
+    const K = TAILLE_DE_LA_COUVEUSE
+    const C = CHAIR_DE_LA_COUVEUSE
+    const B = BILE_DE_LA_COUVEUSE
+    const OS = OS_DE_LA_COUVEUSE
+    // (… ELLE AVALE UN ŒUF — Keko, 01/12, voir `dessinerLesOeufsAvales` : la gueule béante d'un coup, puis qui se referme plus
+    // serrée qu'avant et revient ; le corps qui enfle en une vague juste après ; la bile qui luit)
+    const kg = t - couveuseGorgeeA
+    const gueule = kg < 0 || kg > 0.8 ? 0 : kg < 0.1 ? 5 * (kg / 0.1) : 5 - 8 * Math.sin(Math.min(1, (kg - 0.1) / 0.5) * Math.PI) * (1 - (kg - 0.1) / 0.7)
+    const vague = kg < 0.08 || kg > 0.8 ? 0 : Math.sin(((kg - 0.08) / 0.72) * Math.PI)
+    // (… LE SOUFFLE AU CENTIÈME : le corps est gardé en image par cran — voir `corpsDeLaCouveuse`)
+    const souffle = Math.round((1 + 0.05 * Math.sin(m.t * 2.2) + 0.12 * vague) * 100) / 100
+    const bat = 0.5 + 0.5 * Math.sin(m.t * 2.2)
+    // (les vrilles, sous elle : huit, qui ondulent, plus épaisses à leur racine)
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + 0.2
+      let px_ = sx + Math.cos(a) * 20 * K
+      let py_ = sy + Math.sin(a) * 20 * K
+      for (let q = 1; q <= 8; q++) {
+        const aa = a + Math.sin(m.t * 1.6 + k + q * 0.6) * 0.2
+        const nx = px_ + Math.cos(aa) * 3.2 * K
+        const ny = py_ + Math.sin(aa) * 3.2 * K
+        p.line(px_, py_, nx, ny, q < 4 ? C[2] : C[1])
+        if (q < 3) p.line(px_ + 1, py_, nx + 1, ny, C[1])
+        ;(px_ = nx), (py_ = ny)
+      }
+    }
+    // (le corps : une masse bosselée, cernée, ombrée vers le bas, À LA CHAIR MARBRÉE — des taches sombres, des pores)
+    // (… GARDÉ EN IMAGE, UNE PAR CENTIÈME DE SOUFFLE — Keko, 04/12 : « quand je suis près de la couveuse, je perds en FPS » :
+    // MESURÉ, la couveuse prenait 20 % de l'image, ses deux polygones remplis pixel par pixel, six sinus par pixel)
+    const bord = (a: number): number => bordDeLaCouveuse(a, souffle)
+    let corps = corpsDeLaCouveuse.get(souffle)
+    if (corps === undefined) {
+      corps = imageDe(2 * Math.ceil((24 + 2.2 + 1.6) * souffle * K * 1.06 + 3),(q, c) => peindreLeCorpsDeLaCouveuse(q, c, c, souffle))
+      corpsDeLaCouveuse.set(souffle, corps)
+    }
+    poserLImage(p, corps, sx, sy)
     // (les veines de bile : de la gueule vers le bord, en zigzag, qui battent)
     for (let k = 0; k < 7; k++) {
       const a0 = (k / 7) * Math.PI * 2 + 0.3

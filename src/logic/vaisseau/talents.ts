@@ -960,6 +960,14 @@ export function bilanDesArmes(armes: Arme[], b: Bonus): BilanDArme[] {
     return { arme: a.id, cartes: siennes.filter((x) => x.stat !== 'mutation').reduce((s, x) => s + (x.n ?? 1), 0) + variations.length, stats, speciales: variations.map((mu) => mu.nom) }
   })
 }
+/**
+ * LE BILAN DU VAISSEAU (Keko, 04/12 : « quand aucune arme n'est sélectionnée, on affiche les statistiques qui ne
+ * concernent pas les armes — les points de vie, la récupération pour l'Empire, l'expérience, la technologie ») : chaque
+ * stat de la faction, dans l'ordre de son pool, le cumul de ses cartes (0 sans carte).
+ */
+export function bilanDeLaFaction(race: Race, b: Bonus): { stat: StatDeFaction; somme: number }[] {
+  return STATS_DE_FACTION[race].map((stat) => ({ stat, somme: b.filter((x) => x.cible.sorte === 'faction' && x.stat === stat).reduce((s, x) => s + x.somme, 0) }))
+}
 /** Les noms des armes portées, une fois chacun, l'arme principale d'abord. */
 export const armesPortees = (armes: Arme[]): Arme[] => armes.filter((a, i) => armes.findIndex((b) => b.id === a.id) === i)
 

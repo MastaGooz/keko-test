@@ -11974,3 +11974,12 @@ Keko : « 2 rayonneurs max par joueur à la fois (différent des autres tireurs)
 - LES SPÉCIAUX — rayonneur, cuirassier, gardien, larve : 5 par joueur tous ensemble (`speciauxMax` ; d'abord cuirassier, rayonneur, bombardier). Le bombardier n'en est plus.
 - LA LARVE garde en plus son plafond à elle, 3 à la fois cadavres compris, quel que soit l'équipage.
 - (… LA LARVE, 3 PAR JOUEUR — Keko : « 3 par joueur pour les kamikazes, oui » : son plafond à elle, cadavres compris, multiplié par l'équipage comme les autres.)
+
+### Les FPS de la couveuse, l'écran « Stats » (04/12)
+
+Keko : « quand il y a l'événement de la couveuse, j'ai l'impression que quand je suis près de la couveuse, je perds en FPS. »
+- MESURÉ au profileur (CDP, Chrome sans tête, `&evenement=couveuse&pres&mesure&paix`, 6 s) : `dessinerLaCouveuse` prenait 20 % de l'image, ses deux polygones du corps remplis pixel par pixel, six sinus par pixel. Le CORPS EST GARDÉ EN IMAGE, une par centième de souffle (`corpsDeLaCouveuse`, `peindreLeCorpsDeLaCouveuse`, `bordDeLaCouveuse`) : 1 % après ; la 90e image la plus lente passe de 13,9 à 7,0 ms. Le reste (vrilles, veines, plaques, pustules, gueule) reste dessiné à chaque image, il bouge.
+
+Keko : « quand on est dans la sélection des cartes et qu'on veut regarder les armes, remplacer le mot arme par stat ; quand on l'ouvre et qu'aucune arme n'est sélectionnée, afficher les statistiques qui ne concernent pas les armes — les points de vie, la récupération pour l'Empire, l'expérience, la technologie. »
+- Le bouton dit « STATS », le titre « Vos stats ».
+- SANS ARME REGARDÉE : le nom du vaisseau, puis chaque stat de sa faction dans l'ordre de son pool, et le cumul de ses cartes (`bilanDeLaFaction`, `talents.ts`), en sombre à « +0 % » tant qu'elle n'en a pas. Une tape sur une arme montre ses bonus comme avant ; une tape ailleurs revient aux stats du vaisseau.
