@@ -1956,7 +1956,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
                 : en.sorte === 'or'
                   ? ["RECOLTEZ L'OR", 'OR RECOLTE', `${en.ramasses}/${en.objectif}`]
                   : en.sorte === 'anneaux'
-                    ? ["PASSEZ LES PORTES DANS L'ORDRE", 'PORTES', `${en.passees}/${en.portes.length}`]
+                    ? ["PASSEZ LES PORTES DANS L'ORDRE", 'PORTES', `${en.circuits.reduce((s, ci) => s + ci.passees, 0)}/${en.circuits.reduce((s, ci) => s + ci.portes.length, 0)}`]
                     : ['RECUPEREZ LES CAPSULES', 'CAPSULES', `${en.ramasses}/${en.objectif}`]
     const pale = N.hex('#b89cd8')
     const y0 = hautDesTextes()
@@ -17754,7 +17754,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (en.sorte === 'nids') return m.ennemis.filter((e) => en.ids.includes(e.id)).map((e) => ({ x: e.corps.x, y: e.corps.y }))
     if (en.sorte === 'or') return en.roches.map((r) => ({ x: r.x, y: r.y }))
     if (en.sorte === 'capsules') return en.objets.map((o) => ({ x: o.x, y: o.y }))
-    if (en.sorte === 'anneaux') return en.portes.slice(en.passees).map((g) => ({ x: g.x, y: g.y }))
+    if (en.sorte === 'anneaux') return en.circuits.flatMap((ci) => ci.portes.slice(ci.passees).map((g) => ({ x: g.x, y: g.y })))
     return [{ x: en.x, y: en.y }]
   }
   /** L'événement à dessiner : celui en cours, sinon celui qui s'en va (et s'il s'en va). */
@@ -17840,45 +17840,48 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // prochaine, des flèches d'or qui défilent ; d'acier éteint au-delà)
           // (… RIEN DU VAISSEAU À LA PREMIÈRE PORTE — Keko, 03/12 : « commence le chemin à partir du premier point » : le
           // chemin d'or ne paraît qu'une porte passée)
-          for (let k = Math.max(0, en.passees - 1); k < en.portes.length - 1; k++) {
-            const g0 = en.portes[k]
-            const g1 = en.portes[k + 1]
-            const vive = k === en.passees - 1
-            const pas = vive ? 12 : 16
-            const glisse = vive ? (m.t * 20) % pas : 0
-            const n = Math.ceil(Math.hypot(g1.x - g0.x, g1.y - g0.y) * 1.3)
-            const pts: [number, number][] = []
-            for (let i = 0; i <= n; i++) {
-              const q = courbeDuCircuit(g0, g1, i / n)
-              pts.push(ecran(q.x, q.y))
+          // (… CHAQUE CIRCUIT, UN PAR JOUEUR — Keko, 04/12, voir `invasion.progression.anneaux`)
+          for (const ci of en.circuits) {
+            for (let k = Math.max(0, ci.passees - 1); k < ci.portes.length - 1; k++) {
+              const g0 = ci.portes[k]
+              const g1 = ci.portes[k + 1]
+              const vive = k === ci.passees - 1
+              const pas = vive ? 12 : 16
+              const glisse = vive ? (m.t * 20) % pas : 0
+              const n = Math.ceil(Math.hypot(g1.x - g0.x, g1.y - g0.y) * 1.3)
+              const pts: [number, number][] = []
+              for (let i = 0; i <= n; i++) {
+                const q = courbeDuCircuit(g0, g1, i / n)
+                pts.push(ecran(q.x, q.y))
+              }
+              const [fx, fy] = pts[pts.length - 1]
+              const [dx0, dy0] = pts[0]
+              let l = 0
+              let prochain = glisse + 14
+              for (let i = 1; i < pts.length; i++) {
+                l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
+                if (l < prochain) continue
+                prochain += pas
+                const [qx, qy] = pts[i]
+                if (qx < -4 || qx > W + 4 || qy < -4 || qy > H + 4) continue
+                if (Math.hypot(qx - fx, qy - fy) < 14 || Math.hypot(qx - dx0, qy - dy0) < 10) continue
+                // (une flèche : une pointe dans le sens de la course, deux ailes)
+                const j = Math.max(0, i - 2)
+                const dd = Math.hypot(qx - pts[j][0], qy - pts[j][1]) || 1
+                const ux = (qx - pts[j][0]) / dd
+                const uy = (qy - pts[j][1]) / dd
+                const c = vive ? OR_DES_OBJECTIFS[3] : ACIER_DES_PORTES[2]
+                const al = vive ? 1 : 0.5
+                p.line(qx + ux * 3, qy + uy * 3, qx - ux * 2 - uy * 3.5, qy - uy * 2 + ux * 3.5, c, al)
+                p.line(qx + ux * 3, qy + uy * 3, qx - ux * 2 + uy * 3.5, qy - uy * 2 - ux * 3.5, c, al)
+              }
             }
-            const [fx, fy] = pts[pts.length - 1]
-            const [dx0, dy0] = pts[0]
-            let l = 0
-            let prochain = glisse + 14
-            for (let i = 1; i < pts.length; i++) {
-              l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
-              if (l < prochain) continue
-              prochain += pas
-              const [qx, qy] = pts[i]
-              if (qx < -4 || qx > W + 4 || qy < -4 || qy > H + 4) continue
-              if (Math.hypot(qx - fx, qy - fy) < 14 || Math.hypot(qx - dx0, qy - dy0) < 10) continue
-              // (une flèche : une pointe dans le sens de la course, deux ailes)
-              const j = Math.max(0, i - 2)
-              const dd = Math.hypot(qx - pts[j][0], qy - pts[j][1]) || 1
-              const ux = (qx - pts[j][0]) / dd
-              const uy = (qy - pts[j][1]) / dd
-              const c = vive ? OR_DES_OBJECTIFS[3] : ACIER_DES_PORTES[2]
-              const al = vive ? 1 : 0.5
-              p.line(qx + ux * 3, qy + uy * 3, qx - ux * 2 - uy * 3.5, qy - uy * 2 + ux * 3.5, c, al)
-              p.line(qx + ux * 3, qy + uy * 3, qx - ux * 2 + uy * 3.5, qy - uy * 2 - ux * 3.5, c, al)
+            for (let k = ci.portes.length - 1; k >= ci.passees; k--) {
+              const g = ci.portes[k]
+              const [gx, gy] = ecran(g.x, g.y)
+              if (gx < -60 || gx > W + 60 || gy < -60 || gy > H + 60) continue
+              dessinerUnePorte(p, gx, gy, g.a, en.largeur / 2, k === ci.passees ? 'prochaine' : k === ci.passees + 1 ? 'suivante' : 'loin', k + 1)
             }
-          }
-          for (let k = en.portes.length - 1; k >= en.passees; k--) {
-            const g = en.portes[k]
-            const [gx, gy] = ecran(g.x, g.y)
-            if (gx < -60 || gx > W + 60 || gy < -60 || gy > H + 60) continue
-            dessinerUnePorte(p, gx, gy, g.a, en.largeur / 2, k === en.passees ? 'prochaine' : k === en.passees + 1 ? 'suivante' : 'loin', k + 1)
           }
         })
       }
@@ -18748,7 +18751,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // quittent le monde avec l'événement)
       if (en.sorte === 'anneaux') {
         // (LA COURSE : les portes qui restent s'éteignent d'un éclat)
-        for (const g of en.portes.slice(en.passees)) eclairerUnEvenement(g.x, g.y, 8, false)
+        for (const ci of en.circuits) for (const g of ci.portes.slice(ci.passees)) eclairerUnEvenement(g.x, g.y, 8, false)
         evenementSortant = null
         return 'fini'
       }

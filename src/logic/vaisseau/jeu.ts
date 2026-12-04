@@ -2184,6 +2184,8 @@ export type Averse = { id: number; x0: number; y0: number; dx: number; dy: numbe
 export type SorteDEvenement = 'zone' | 'defense' | 'portails' | 'couveuse' | 'nids' | 'or' | 'capsules' | 'anneaux' | 'miniBoss'
 /** UNE PORTE DE LA COURSE (voir `invasion.progression.anneaux`) : son milieu, et le cap de la course qui la traverse (la porte est en travers). */
 export type PorteDeCourse = { x: number; y: number; a: number }
+/** UN CIRCUIT DE LA COURSE : ses portes, d'où il part (tourné vers la première), combien sont passées. */
+export type CircuitDeCourse = { portes: PorteDeCourse[]; depart: PorteDeCourse; passees: number }
 /** UN OBJET À RAMASSER D'UN ÉVÉNEMENT — une pépite d'or, une capsule (voir `invasion.progression.or`, `.capsules`) : où il est, son élan. */
 export type ObjetARamasser = { id: number; x: number; y: number; vx: number; vy: number }
 /** UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : où il est, son élan, sa taille, son poids ; `lie` : le pilote qui le traîne ; `absorbe` : rendu à la couveuse. */
@@ -2198,7 +2200,7 @@ export type EvenementDeLaPartie =
   | { sorte: 'or'; rang: number; x: number; y: number; roches: { id: number; x: number; y: number; /** Son rayon, et l'or qu'elle sème en éclatant (voir `progression.or`). */ rayon: number; or: number }[]; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   | { sorte: 'capsules'; rang: number; x: number; y: number; objets: ObjetARamasser[]; ramasses: number; objectif: number; debut: number; fin: number }
   /** LA COURSE : ses portes dans l'ordre, leur largeur, combien sont passées ; `x`, `y` : la prochaine. */
-  | { sorte: 'anneaux'; rang: number; x: number; y: number; portes: PorteDeCourse[]; /** D'où part la course : le vaisseau à sa naissance, tourné vers la première porte. */ depart: PorteDeCourse; largeur: number; passees: number; debut: number; fin: number }
+  | { sorte: 'anneaux'; rang: number; x: number; y: number; /** Un circuit par joueur (voir `invasion.progression.anneaux`). */ circuits: CircuitDeCourse[]; largeur: number; debut: number; fin: number }
   | { sorte: 'boss'; rang: number; x: number; y: number; ids: number[]; debut: number }
   /** LE MINI-BOSS, l'événement du milieu de la partie (voir `progression.miniBoss`) : abattu, c'est réussi. */
   | { sorte: 'miniBoss'; rang: number; x: number; y: number; ids: number[]; debut: number }
@@ -2742,7 +2744,7 @@ export type Evenement =
   /** UN OBJET D'UN ÉVÉNEMENT EST RAMASSÉ — une pépite d'or, une capsule (voir `invasion.progression.or`, `.capsules`). */
   | { type: 'objetRamasse'; sorte: 'or' | 'capsules'; x: number; y: number }
   /** UNE PORTE DE LA COURSE EST FRANCHIE (voir `invasion.progression.anneaux`) : la combientième, et si c'était la dernière. */
-  | { type: 'porteFranchie'; x: number; y: number; a: number; k: number; derniere: boolean }
+  | { type: 'porteFranchie'; x: number; y: number; a: number; k: number; derniere: boolean; /** Le circuit (voir `CircuitDeCourse`). */ circuit?: number }
   /** UNE ROCHE D'OR ÉCLATE et sème ses pépites (voir `invasion.progression.or`). */
   | { type: 'rocheDOrEclatee'; x: number; y: number; rayon: number }
   /** UN PORTAIL VECTRAN S'ACTIVE (voir `invasion.progression.portails`). */
@@ -5133,27 +5135,33 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         finir(false)
       }
     } else if (en.sorte === 'anneaux') {
-      // (LA COURSE : un vaisseau en vol qui traverse la prochaine porte — son trajet de cette image coupe le segment — la passe)
-      const g = en.portes[en.passees]
-      const nx = Math.cos(g.a)
-      const ny = Math.sin(g.a)
-      for (const x of vaisseauxEnVol(m)) {
-        const x1 = x.v.x - g.x
-        const y1 = x.v.y - g.y
-        const x0 = x1 - x.v.vx * dt
-        const y0 = y1 - x.v.vy * dt
-        const s0 = x0 * nx + y0 * ny
-        const s1 = x1 * nx + y1 * ny
-        if (s0 === s1 || Math.sign(s0) === Math.sign(s1)) continue
-        const f = s0 / (s0 - s1)
-        const lat = (x0 + (x1 - x0) * f) * -ny + (y0 + (y1 - y0) * f) * nx
-        if (Math.abs(lat) > en.largeur / 2) continue
-        en.passees += 1
-        ev.push({ type: 'porteFranchie', x: g.x, y: g.y, a: g.a, k: en.passees, derniere: en.passees >= en.portes.length })
-        break
-      }
-      if (en.passees < en.portes.length) (en.x = en.portes[en.passees].x), (en.y = en.portes[en.passees].y)
-      if (en.passees >= en.portes.length) finir(true)
+      // (LA COURSE : un vaisseau en vol qui traverse la prochaine porte — son trajet de cette image coupe le segment — la passe ;
+      // à chaque circuit sa prochaine porte — voir `invasion.progression.anneaux`)
+      en.circuits.forEach((ci, j) => {
+        if (ci.passees >= ci.portes.length) return
+        const g = ci.portes[ci.passees]
+        const nx = Math.cos(g.a)
+        const ny = Math.sin(g.a)
+        for (const x of vaisseauxEnVol(m)) {
+          const x1 = x.v.x - g.x
+          const y1 = x.v.y - g.y
+          const x0 = x1 - x.v.vx * dt
+          const y0 = y1 - x.v.vy * dt
+          const s0 = x0 * nx + y0 * ny
+          const s1 = x1 * nx + y1 * ny
+          if (s0 === s1 || Math.sign(s0) === Math.sign(s1)) continue
+          const f = s0 / (s0 - s1)
+          const lat = (x0 + (x1 - x0) * f) * -ny + (y0 + (y1 - y0) * f) * nx
+          if (Math.abs(lat) > en.largeur / 2) continue
+          ci.passees += 1
+          ev.push({ type: 'porteFranchie', x: g.x, y: g.y, a: g.a, k: ci.passees, derniere: ci.passees >= ci.portes.length, circuit: j })
+          break
+        }
+      })
+      // (son lieu : la prochaine porte du premier circuit pas fini)
+      const reste = en.circuits.find((ci) => ci.passees < ci.portes.length)
+      if (reste !== undefined) (en.x = reste.portes[reste.passees].x), (en.y = reste.portes[reste.passees].y)
+      if (reste === undefined) finir(true)
       else if (m.t >= en.fin) finir(false)
     } else if (!en.ids.some((id) => m.ennemis.some((e) => e.id === id))) finir(true)
     return
@@ -5372,46 +5380,53 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
   if (sorte === 'anneaux') {
     // (LA COURSE : une file de portes qui part du vaisseau ; le cap tourne un peu à chaque porte, et revient vers le centre
     // quand la file s'approche du bord de l'arène)
+    // (… UN CIRCUIT PAR JOUEUR, EN PARALLÈLE — Keko, 04/12 : « on ne rajoute pas d'étapes au circuit, ça devient irréalisable,
+    // et être plusieurs ne permet pas d'accélérer ; on crée un nouveau circuit par joueur, qui peuvent être faits en parallèle,
+    // avec le même nombre d'étapes que le circuit en solo » : `joueurs` circuits de `nombre` portes, dans le temps du solo ;
+    // n'importe quel vaisseau passe la prochaine porte de n'importe quel circuit ; tous finis, c'est gagné. Le premier circuit
+    // est celui du solo, les autres partent de leur point à eux)
     const A = P.anneaux
     const lim = c.arene.active ? c.arene.rayon - 80 : Infinity
-    let cap = tire(m.graine, 985 + rang, 1) * Math.PI * 2
-    // (… DEPUIS UN POINT DE LA CARTE, pas du vaisseau — voir `progression.surLaCarte` ; le départ loin du bord)
-    const depart = surCarte ? pointLibre(R * 0.4, 985) : { x: v.x, y: v.y }
-    let x = depart.x
-    let y = depart.y
-    const portes: PorteDeCourse[] = []
-    // (… DES PORTES EN PROPORTION DES JOUEURS, ET LE TEMPS AVEC — Keko, 04/12 : « pour la course, on rajoute des étapes
-    // proportionnellement au nombre de joueurs » : `nombre` fois les joueurs ; le temps suit, sinon la course n'est plus faisable)
-    const nombreDePortes = A.nombre * joueurs
-    for (let k = 0; k < nombreDePortes; k++) {
-      if (k > 0) cap += (tire(m.graine, 985 + rang, 2, k) - 0.5) * 2 * A.virage
-      const d = k === 0 ? A.premier : A.ecart
-      let nx = x + Math.cos(cap) * d
-      let ny = y + Math.sin(cap) * d
-      // (trop près du bord : le cap se tourne vers le centre, de moitié)
-      if (Math.hypot(nx, ny) > lim * 0.75) {
-        const versLeCentre = Math.atan2(-y, -x)
-        let dc = versLeCentre - cap
-        dc = Math.atan2(Math.sin(dc), Math.cos(dc))
-        cap += dc * 0.6
-        nx = x + Math.cos(cap) * d
-        ny = y + Math.sin(cap) * d
+    const circuit = (j: number): CircuitDeCourse => {
+      const cle = 985 + 1000 * j
+      let cap = tire(m.graine, cle + rang, 1) * Math.PI * 2
+      // (… DEPUIS UN POINT DE LA CARTE, pas du vaisseau — voir `progression.surLaCarte` ; le départ loin du bord)
+      const depart = surCarte ? pointLibre(R * 0.4, cle) : { x: v.x, y: v.y }
+      let x = depart.x
+      let y = depart.y
+      const portes: PorteDeCourse[] = []
+      for (let k = 0; k < A.nombre; k++) {
+        if (k > 0) cap += (tire(m.graine, cle + rang, 2, k) - 0.5) * 2 * A.virage
+        const d = k === 0 ? A.premier : A.ecart
+        let nx = x + Math.cos(cap) * d
+        let ny = y + Math.sin(cap) * d
+        // (trop près du bord : le cap se tourne vers le centre, de moitié)
+        if (Math.hypot(nx, ny) > lim * 0.75) {
+          const versLeCentre = Math.atan2(-y, -x)
+          let dc = versLeCentre - cap
+          dc = Math.atan2(Math.sin(dc), Math.cos(dc))
+          cap += dc * 0.6
+          nx = x + Math.cos(cap) * d
+          ny = y + Math.sin(cap) * d
+        }
+        const o = dansLArene_(nx, ny)
+        cap = Math.atan2(o.y - y, o.x - x)
+        ;(x = o.x), (y = o.y)
+        portes.push({ x, y, a: cap })
       }
-      const o = dansLArene_(nx, ny)
-      cap = Math.atan2(o.y - y, o.x - x)
-      ;(x = o.x), (y = o.y)
-      portes.push({ x, y, a: cap })
+      // (… CHAQUE PORTE EN TRAVERS DU CIRCUIT, pas de la ligne droite qui y mène — Keko, 03/12 : « les relier par des courbes,
+      // comme un vrai circuit » : son cap est la tangente de la courbe qui passe par elle, de la porte d'avant à celle d'après —
+      // voir `courbeDuCircuit`)
+      const caps = portes.map((g, k) => {
+        const av = k === 0 ? depart : portes[k - 1]
+        const ap = portes[k + 1] ?? g
+        return Math.atan2(ap.y - av.y, ap.x - av.x)
+      })
+      portes.forEach((g, k) => (g.a = caps[k]))
+      return { portes, depart: { x: depart.x, y: depart.y, a: Math.atan2(portes[0].y - depart.y, portes[0].x - depart.x) }, passees: 0 }
     }
-    // (… CHAQUE PORTE EN TRAVERS DU CIRCUIT, pas de la ligne droite qui y mène — Keko, 03/12 : « les relier par des courbes,
-    // comme un vrai circuit » : son cap est la tangente de la courbe qui passe par elle, de la porte d'avant à celle d'après —
-    // voir `courbeDuCircuit`)
-    const caps = portes.map((g, k) => {
-      const av = k === 0 ? depart : portes[k - 1]
-      const ap = portes[k + 1] ?? g
-      return Math.atan2(ap.y - av.y, ap.x - av.x)
-    })
-    portes.forEach((g, k) => (g.a = caps[k]))
-    return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, depart: { x: depart.x, y: depart.y, a: Math.atan2(portes[0].y - depart.y, portes[0].x - depart.x) }, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps * joueurs }
+    const circuits = Array.from({ length: joueurs }, (_, j) => circuit(j))
+    return { sorte, rang, x: circuits[0].portes[0].x, y: circuits[0].portes[0].y, circuits, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), debut: m.t, fin: m.t + A.temps }
   }
   // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)
   const C = P.couveuse
