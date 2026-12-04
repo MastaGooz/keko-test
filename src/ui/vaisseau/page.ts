@@ -1138,11 +1138,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const k = Math.max(0, o.indexOf(premier))
         conf = { ...conf, invasion: { ...conf.invasion, progression: { ...conf.invasion.progression, ordre: [...o.slice(k), ...o.slice(0, k)], premierImpose: true, duree: parametres.has('quetes') ? conf.invasion.progression.duree : 20 } } }
       }
-      // (`&pres` : les événements naissent tout près du vaisseau, à l'écran, et ne durent que 12 s — pour regarder leur
+      // (`&pres` : les événements naissent tout près du vaisseau, à l'écran — pas sur toute la carte, voir `surLaCarte` —, et ne durent que 12 s — pour regarder leur
       // arrivée et leur départ)
       if (parametres.has('pres')) {
         const pg = conf.invasion.progression
-        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, zone: { ...pg.zone, distance: 70, duree: 12 }, defense: { ...pg.defense, distance: 70, duree: 12 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110, temps: 12 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120, temps: 12 }, nids: { ...pg.nids, distanceMin: 60, distanceMax: 110, temps: 12 }, or: { ...pg.or, distanceMin: 50, distanceMax: 120, temps: 12 }, capsules: { ...pg.capsules, distanceMin: 40, distanceMax: 140, temps: 12 }, anneaux: { ...pg.anneaux, premier: 50, temps: 30 } } } }
+        conf = { ...conf, invasion: { ...conf.invasion, progression: { ...pg, surLaCarte: false, zone: { ...pg.zone, distance: 70, duree: 12 }, defense: { ...pg.defense, distance: 70, duree: 12 }, portails: { ...pg.portails, distanceMin: 60, distanceMax: 110, temps: 12 }, couveuse: { ...pg.couveuse, distance: 70, semeMin: 60, semeMax: 120, temps: 12 }, nids: { ...pg.nids, distanceMin: 60, distanceMax: 110, temps: 12 }, or: { ...pg.or, distanceMin: 50, distanceMax: 120, temps: 12 }, capsules: { ...pg.capsules, distanceMin: 40, distanceMax: 140, temps: 12 }, anneaux: { ...pg.anneaux, premier: 50, temps: 30 } } } }
       }
       if (parametres.has('bestiaire')) conf = { ...conf, ennemi: { ...conf.ennemi, poussee: 0, vitesseMax: 0 }, invasion: { ...conf.invasion, colosse: { ...conf.invasion.colosse, premier: 1e9, attaques: { ...conf.invasion.colosse.attaques, premiere: 1e9 } }, cuirassier: { ...conf.invasion.cuirassier, attaques: { ...conf.invasion.cuirassier.attaques, premiere: 1e9 } }, spectre: { ...conf.invasion.spectre, attaques: { ...conf.invasion.spectre.attaques, premiere: 1e9 } } } }
       // (`&festin=P` : la nuée part nourrie à P de son maximum — pour voir son nuage grand sans mordre longtemps ; `&festin=max`

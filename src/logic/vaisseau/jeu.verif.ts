@@ -6445,7 +6445,46 @@ for (const vortex of [true, false]) {
     const vie3 = n3.sorte === 'nids' ? w.ennemis.find((e) => e.id === n3.ids[0])!.pv : 0
     const lu = (e: typeof c0) => (e.sorte === 'couveuse' ? `${e.objectif} œufs` : e.sorte === 'or' ? `${e.objectif} or sur ${e.roches.reduce((n, r) => n + r.or, 0)} (${e.roches.length} roches, rayon moyen ${Math.round(e.roches.reduce((n, r) => n + r.rayon, 0) / e.roches.length)})` : e.sorte === 'capsules' ? `${e.objectif} sur ${e.objets.length}` : '')
     verifier(`du rang 1 au rang 4 : la couveuse ${lu(c0)} → ${lu(c3)} ; l'or ${lu(o0)} → ${lu(o3)} ; les capsules ${lu(k0)} → ${lu(k3)} ; un nid ×${(vie3 / vieDUnNid(cr, 0)).toFixed(0)} de vie`,
-      c0.sorte === 'couveuse' && c3.sorte === 'couveuse' && c0.objectif === 5 && c3.objectif === 8 && o0.sorte === 'or' && o3.sorte === 'or' && o0.objectif === 20 && o3.objectif === 35 && o3.roches.reduce((n, r) => n + r.or, 0) > o3.objectif && o0.roches.reduce((n, r) => n + r.or, 0) > o0.objectif && o3.roches.reduce((n, r) => n + r.rayon, 0) / o3.roches.length > o0.roches.reduce((n, r) => n + r.rayon, 0) / o0.roches.length && k0.sorte === 'capsules' && k3.sorte === 'capsules' && k3.objectif === 14 && k3.objets.length > k3.objectif && Math.abs(vie3 / vieDUnNid(cr, 0) - 4) < 1e-9)
+      c0.sorte === 'couveuse' && c3.sorte === 'couveuse' && c0.objectif === 5 && c3.objectif === 8 && o0.sorte === 'or' && o3.sorte === 'or' && o0.objectif === 20 && o3.objectif === 35 && o3.roches.reduce((n, r) => n + r.or, 0) > o3.objectif && o0.roches.reduce((n, r) => n + r.or, 0) > o0.objectif && o3.roches.reduce((n, r) => n + r.rayon, 0) / o3.roches.length > o0.roches.reduce((n, r) => n + r.rayon, 0) / o0.roches.length && k0.sorte === 'capsules' && k3.sorte === 'capsules' && k3.objectif === 29 && k3.objets.length > k3.objectif && Math.abs(vie3 / vieDUnNid(cr, 0) - 4) < 1e-9)
+  }
+  // SUR TOUTE LA CARTE (Keko, 04/12 — voir `progression.surLaCarte`) : l'arène ouverte, sur 40 graines et aux quatre rangs,
+  // aucune zone d'événement ne touche la tempête (à `margeDuBord` près), le vaisseau ailleurs ne change rien, et les
+  // capsules couvrent l'arène : autant dans le disque intérieur que dans l'anneau extérieur de même aire
+  {
+    const sorties: string[] = []
+    let dedans = 0
+    let dehors = 0
+    let pareil = true
+    const P = VAISSEAU.invasion.progression
+    for (const sorte of ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules', 'anneaux'] as const) {
+      const ca = { ...avec(sorte), arene: { ...VAISSEAU.arene, active: true } } as ConfigVaisseau
+      const lim = ca.arene.rayon
+      for (let g = 0; g < 40; g++)
+        for (let rang = 0; rang < 4; rang++) {
+          const w = nouveauMonde(ca, 300 + g)
+          const e = poserLEvenement(ca, w, sorte, rang, () => ({ x: 0, y: 0 }))
+          const w2 = nouveauMonde(ca, 300 + g)
+          w2.vaisseau = { ...w2.vaisseau, x: 500, y: -300 }
+          const e2 = poserLEvenement(ca, w2, sorte, rang, () => ({ x: 500, y: -300 }))
+          if (e.x !== e2.x || e.y !== e2.y) pareil = false
+          // (ce qui doit rester hors de la tempête : le cercle de l'événement, ou chacun de ses objets avec sa taille)
+          const cercles: { x: number; y: number; r: number }[] =
+            e.sorte === 'zone' ? [{ x: e.x, y: e.y, r: e.rayon }]
+            : e.sorte === 'defense' ? [{ x: e.x, y: e.y, r: P.defense.rayon }]
+            : e.sorte === 'portails' ? e.portails.map((o) => ({ x: o.x, y: o.y, r: e.rayon }))
+            : e.sorte === 'couveuse' ? [{ x: e.x, y: e.y, r: P.couveuse.rayon }, ...e.oeufs.map((o) => ({ x: o.x, y: o.y, r: o.taille }))]
+            : e.sorte === 'nids' ? e.ids.map((id) => w.ennemis.find((x) => x.id === id)!.corps).map((o) => ({ x: o.x, y: o.y, r: 20 }))
+            : e.sorte === 'or' ? e.roches.map((o) => ({ x: o.x, y: o.y, r: o.rayon }))
+            : e.sorte === 'capsules' ? e.objets.map((o) => ({ x: o.x, y: o.y, r: 8 }))
+            : e.sorte === 'anneaux' ? e.portes.map((o) => ({ x: o.x, y: o.y, r: e.largeur / 2 }))
+            : []
+          const pire = Math.max(...cercles.map((q) => Math.hypot(q.x, q.y) + q.r))
+          if (pire > lim) sorties.push(`${sorte} ${Math.round(pire)}`)
+          if (e.sorte === 'capsules') for (const o of e.objets) Math.hypot(o.x, o.y) < (lim - P.margeDuBord - 20) / Math.SQRT2 ? dedans++ : dehors++
+        }
+    }
+    const part = dedans / (dedans + dehors)
+    verifier(`les événements sur toute la carte : aucun ne touche la tempête (${sorties.length === 0 ? 'aucun' : sorties.slice(0, 4).join(', ')}) ; le vaisseau ailleurs, la même place (${pareil}) ; les capsules ${Math.round(part * 100)} % dans la moitié intérieure de l'aire (50)`, sorties.length === 0 && pareil && Math.abs(part - 0.5) < 0.05)
   }
   // LE TIRAGE (Keko, 01/12) : quatre sortes parmi les sept, sans doublon, dans un ordre qui change d'une partie à l'autre ;
   // la première imposée reste en tête

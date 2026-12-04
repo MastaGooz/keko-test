@@ -787,7 +787,7 @@ export const VAISSEAU = {
      * rang `miniBoss.rang` n'est pas tirée, c'est lui — le colosse ou le spectre, au hasard de la graine ; abattu, c'est
      * réussi (une carte spéciale) ; il n'a pas de temps. Les mini-boss ne naissent plus au niveau (`colosse.seulEnEvenement`).
      */
-    progression: { active: true as boolean, duree: 900, etapes: [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6] as number[] /* (… À PAS ÉGAUX — Keko, 02/12 : « l'écart entre les événements le même qu'entre les événements et le mini-boss ; cinq étapes réparties de manière uniforme » : un sixième de barre entre chacune, et jusqu'au boss) */, miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules', 'anneaux'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
+    progression: { active: true as boolean, /** (LES ÉVÉNEMENTS SUR TOUTE LA CARTE — Keko, 04/12 : « les faire spawn dans la map, indépendamment de la position du joueur ; ne jamais les faire spawn en superposition avec le contour du vortex ; on essaie d'occuper tout l'espace » : chacun tiré dans l'arène, sa zone à `margeDuBord` au moins de la tempête ; ce qu'il sème, réparti sur toute l'arène — voir `poserAuRang` ; faux, autour du vaisseau à leurs distances, comme avant — `&pres`) */ surLaCarte: true as boolean, margeDuBord: 40, duree: 900, etapes: [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6] as number[] /* (… À PAS ÉGAUX — Keko, 02/12 : « l'écart entre les événements le même qu'entre les événements et le mini-boss ; cinq étapes réparties de manière uniforme » : un sixième de barre entre chacune, et jusqu'au boss) */, miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules', 'anneaux'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
       // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
       // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
       // → 12 abattus (+6 → +4 par rang), 45 → 60 s ; le relais 24 → 40 morsures, un assaillant toutes les 0,8 → 1,5 s, 30 → 15 %
@@ -832,7 +832,11 @@ export const VAISSEAU = {
        * *Les chiffres sont de moi.*
        */
       or: { objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 8, rayonMax: 18, rayonMinFin: 12, rayonMaxFin: 28, petites: 2, parAire: 40, marge: 1.6, solidite: 0.5, vitesseMin: 6, vitesseMax: 14, distanceMin: 120, distanceMax: 420, /** (19, au lieu de 9 — Keko, 03/12 : pris d'un peu plus loin, voir `forage.margeDesObjets`) */ prise: 19, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
-      capsules: { nombre: 12, parJoueur: 3, nombreParRang: 3, objectif: 8, objectifParJoueur: 2, objectifParRang: 2, distanceMin: 140, distanceMax: 560, distanceParRang: 60, /** (19, au lieu de 9 — Keko, 03/12) */ prise: 19, temps: TEMPS_DES_EVENEMENTS },
+      // (… BIEN PLUS NOMBREUSES, SUR TOUTE LA CARTE — Keko, 04/12 : « beaucoup trop facile ; augmenter le nombre de capsules
+      // qu'on a à ramasser, et les disperser de manière homogène dans la map » : 12 → 30 semées, 8 → 20 à ramasser, +4 et +3
+      // par rang. ESTIMÉ (le plus court en allant à la plus proche, sur une arène de 1 000) : 20 sur 30, 55 s de trajet pur à
+      // 100 de vitesse ; 29 sur 42 au dernier rang, 66 s — 12 sur la carte en demandaient déjà 35. *Chiffres de moi.*)
+      capsules: { nombre: 30, parJoueur: 8, nombreParRang: 4, objectif: 20, objectifParJoueur: 5, objectifParRang: 3, distanceMin: 140, distanceMax: 560, distanceParRang: 60, /** (19, au lieu de 9 — Keko, 03/12) */ prise: 19, temps: TEMPS_DES_EVENEMENTS },
       /**
        * LA COURSE (Keko, 03/12 : « passer dans des anneaux dans un ordre précis, comme une course spatiale — des segments,
        * vu que c'est vu de haut ; on doit en passer 10, avec un indicateur qui indique le prochain ») : `nombre` portes en
@@ -5147,14 +5151,35 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     const rr = Math.hypot(x, y)
     return rr > lim ? { x: (x / rr) * lim, y: (y / rr) * lim } : { x, y }
   }
+  // SUR TOUTE LA CARTE (voir `progression.surLaCarte`) : un point de l'arène tiré uniformément, à `emprise` (la zone de
+  // l'événement, ce qu'il sème autour) plus `margeDuBord` au moins de la tempête ; ou `n` points RÉPARTIS sur toute l'arène —
+  // en tournesol, chacun bougé un peu dans son anneau : homogènes, sans trou ni paquet
+  const surCarte = P.surLaCarte && c.arene.active
+  const R = c.arene.rayon - P.margeDuBord
+  const pointLibre = (emprise: number, cle: number): Vecteur => {
+    const rr = Math.max(0, R - emprise) * Math.sqrt(tire(m.graine, cle + rang, 41))
+    const a = tire(m.graine, cle + rang, 42) * Math.PI * 2
+    return { x: Math.cos(a) * rr, y: Math.sin(a) * rr }
+  }
+  const repartir = (n: number, emprise: number, cle: number): Vecteur[] => {
+    const Rm = Math.max(0, R - emprise)
+    const a0 = tire(m.graine, cle + rang, 43) * Math.PI * 2
+    const dore = Math.PI * (3 - Math.sqrt(5))
+    return Array.from({ length: n }, (_, k) => {
+      const rr = Rm * Math.sqrt((k + 0.2 + 0.6 * tire(m.graine, cle + rang, 44, k)) / n)
+      const a = a0 + k * dore + (tire(m.graine, cle + rang, 45, k) - 0.5) * 0.5
+      return { x: Math.cos(a) * rr, y: Math.sin(a) * rr }
+    })
+  }
   if (sorte === 'zone') {
     const Z = P.zone
-    const o = place(Z.distance)
+    const o = surCarte ? pointLibre(Z.rayon, 990) : place(Z.distance)
     return { sorte, rang, x: o.x, y: o.y, rayon: Z.rayon, tues: 0, objectif: Z.tues + Z.tuesEnPlus * rang, debut: m.t, fin: m.t + Z.duree }
   }
   if (sorte === 'defense') {
     const D = P.defense
-    const o = place(D.distance)
+    // (son emprise : le dispositif, et la distance où l'on chasse ses assaillants)
+    const o = surCarte ? pointLibre(D.rayon + D.chasse, 995) : place(D.distance)
     return { sorte, rang, x: o.x, y: o.y, pv: D.pv, pvMax: D.pv, debut: m.t, fin: m.t + D.duree, prochainA: m.t }
   }
   const v = m.vaisseau
@@ -5163,15 +5188,19 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     const PT = P.portails
     const n = PT.nombre + PT.parJoueur * (joueurs - 1)
     const a0 = tire(m.graine, 910 + rang, 1) * Math.PI * 2
-    const portails = Array.from({ length: n }, (_, k) => {
-      const a = a0 + (k / n) * Math.PI * 2 + (tire(m.graine, 910 + rang, 2, k) - 0.5) * (Math.PI / n)
-      const d = PT.distanceMin + (PT.distanceMax - PT.distanceMin) * tire(m.graine, 910 + rang, 3, k)
-      return { ...dansLArene_(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d), charge: 0, actif: false }
-    })
+    const portails = surCarte
+      ? repartir(n, PT.rayon, 910).map((o) => ({ ...o, charge: 0, actif: false }))
+      : Array.from({ length: n }, (_, k) => {
+          const a = a0 + (k / n) * Math.PI * 2 + (tire(m.graine, 910 + rang, 2, k) - 0.5) * (Math.PI / n)
+          const d = PT.distanceMin + (PT.distanceMax - PT.distanceMin) * tire(m.graine, 910 + rang, 3, k)
+          return { ...dansLArene_(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d), charge: 0, actif: false }
+        })
     return { sorte, rang, x: portails[0].x, y: portails[0].y, rayon: PT.rayon, portails, debut: m.t, fin: m.t + PT.temps }
   }
-  // (semés tout autour du vaisseau : `n` points, chacun à sa distance, de `dMin` à `dMax`, les angles répartis)
-  const semer = (n: number, cle: number, dMin: number, dMax: number): Vecteur[] => {
+  // (semés tout autour du vaisseau : `n` points, chacun à sa distance, de `dMin` à `dMax`, les angles répartis — sur la
+  // carte, répartis sur toute l'arène, chacun à `emprise` de plus de la tempête)
+  const semer = (n: number, cle: number, dMin: number, dMax: number, emprise = 20): Vecteur[] => {
+    if (surCarte) return repartir(n, emprise, cle)
     const a0 = tire(m.graine, cle + rang, 1) * Math.PI * 2
     return Array.from({ length: n }, (_, k) => {
       const a = a0 + (k / n) * Math.PI * 2 + (tire(m.graine, cle + rang, 2, k) - 0.5) * (Math.PI / n)
@@ -5182,7 +5211,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
   if (sorte === 'nids') {
     // (LES NIDS DU VIDE : des insectes « nid », immobiles, semés tout autour — voir `invasion.nid`)
     const N_ = P.nids
-    const ids = semer(N_.nombre + N_.parJoueur * (joueurs - 1), 960, N_.distanceMin, N_.distanceMax).map((o, k) => {
+    const ids = semer(N_.nombre + N_.parJoueur * (joueurs - 1), 960, N_.distanceMin, N_.distanceMax, 30).map((o, k) => {
       // (leur vie grandit avec le rang — voir `vieDUnNid`)
       const id = m.prochainId++
       m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, cap: tire(m.graine, id, 4) * Math.PI * 2 }, pv: vieDUnNid(c, rang), fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), sorte: 'nid', mordA: 1e9 + k })
@@ -5205,7 +5234,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
       rayons.push(r)
       total += orDUneRoche(c, r)
     }
-    const roches = semer(rayons.length, 970, O.distanceMin, O.distanceMax).map((o, k) => {
+    const roches = semer(rayons.length, 970, O.distanceMin, O.distanceMax, O.rayonMaxFin + 10).map((o, k) => {
       const id = m.prochainId++
       const rayon = rayons[k]
       const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant * O.solidite)
@@ -5228,8 +5257,10 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     const A = P.anneaux
     const lim = c.arene.active ? c.arene.rayon - 80 : Infinity
     let cap = tire(m.graine, 985 + rang, 1) * Math.PI * 2
-    let x = v.x
-    let y = v.y
+    // (… DEPUIS UN POINT DE LA CARTE, pas du vaisseau — voir `progression.surLaCarte` ; le départ loin du bord)
+    const depart = surCarte ? pointLibre(R * 0.4, 985) : { x: v.x, y: v.y }
+    let x = depart.x
+    let y = depart.y
     const portes: PorteDeCourse[] = []
     for (let k = 0; k < A.nombre; k++) {
       if (k > 0) cap += (tire(m.graine, 985 + rang, 2, k) - 0.5) * 2 * A.virage
@@ -5254,16 +5285,17 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     // comme un vrai circuit » : son cap est la tangente de la courbe qui passe par elle, de la porte d'avant à celle d'après —
     // voir `courbeDuCircuit`)
     const caps = portes.map((g, k) => {
-      const av = k === 0 ? { x: v.x, y: v.y } : portes[k - 1]
+      const av = k === 0 ? depart : portes[k - 1]
       const ap = portes[k + 1] ?? g
       return Math.atan2(ap.y - av.y, ap.x - av.x)
     })
     portes.forEach((g, k) => (g.a = caps[k]))
-    return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, depart: { x: v.x, y: v.y, a: Math.atan2(portes[0].y - v.y, portes[0].x - v.x) }, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps }
+    return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, depart: { x: depart.x, y: depart.y, a: Math.atan2(portes[0].y - depart.y, portes[0].x - depart.x) }, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps }
   }
   // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)
   const C = P.couveuse
-  const o = place(C.distance)
+  // (son emprise : ses œufs semés jusqu'à `semeMax`)
+  const o = surCarte ? pointLibre(C.semeMax + 30, 920) : place(C.distance)
   const objectif = C.oeufs + C.oeufsParJoueur * (joueurs - 1) + C.oeufsParRang * rang
   const oeufs: Oeuf[] = Array.from({ length: objectif + C.enPlus }, (_, k) => {
     const a = tire(m.graine, 920 + rang, 1, k) * Math.PI * 2
