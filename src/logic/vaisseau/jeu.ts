@@ -390,7 +390,17 @@ export const VAISSEAU = {
      * pas, ne mord pas, n'attaque pas ; elle ne naît jamais du flot (`part` nulle), seulement d'un événement. Toutes les
      * armes la touchent comme un insecte. *Chiffres de moi.*
      */
-    nid: { vie: 20, taille: 2.6, vitesse: 0, morsure: 0, butin: 15, niveau: 1e9, plein: 1e9, part: 0 },
+    /**
+     * LES TOURELLES (le code dit encore « nid ») — Keko, 04/12 : « varier la taille des nids, certains plus gros et plus de
+     * points de vie, d'autres moins gros ; qu'ils puissent tirer des projectiles sur le joueur, une grosse boule de la taille
+     * des mortiers, qui ne se sépare pas en petites boules, un peu plus rapide ; on va en faire des petites tourelles » :
+     * - LEUR TAILLE, de `tailleMin` à `tailleMax` fois `taille`, réparties d'une tourelle à l'autre ; LEUR VIE, au carré de
+     *   leur taille (voir `vieDUnNid`) ;
+     * - LEUR TIR : le vaisseau à `portee`, elles pivotent vers lui, chargent `charge` secondes — leur gueule rougit —, et
+     *   crachent UNE GROSSE BOULE (`gros`, le rayon de la bombe du mortier), à `vitesse` (le mortier, 70), qui n'éclate pas ;
+     *   une toutes les `cadence` secondes, la première `premier` secondes après leur arrivée. *Chiffres de moi.*
+     */
+    nid: { vie: 20, taille: 2.6, vitesse: 0, morsure: 0, butin: 15, niveau: 1e9, plein: 1e9, part: 0, tailleMin: 0.75, tailleMax: 1.45, tir: { portee: 180, cadence: 3.5, charge: 0.9, vitesse: 95, vie: 2.6, degats: 3, gros: 7, premier: 1.5 } },
     /**
      * LA LARVE EXPLOSIVE (Keko, 28/11 : « un genre de larve volante qui s'approche du joueur et, une fois assez proche,
      * explose dans un genre d'explosion biologique. Elle n'explose pas dès que le joueur est à portée de l'explosion : elle
@@ -831,7 +841,9 @@ export const VAISSEAU = {
        * - elles DÉRIVENT, de `vitesseMin` à `vitesseMax`, et rebondissent sur le bord de l'arène sans jamais partir.
        * *Les chiffres sont de moi.*
        */
-      or: { objectif: 20, objectifParJoueur: 6, objectifParRang: 5, rayonMin: 8, rayonMax: 18, rayonMinFin: 12, rayonMaxFin: 28, petites: 2, parAire: 40, marge: 1.6, solidite: 0.5, vitesseMin: 6, vitesseMax: 14, distanceMin: 120, distanceMax: 420, /** (19, au lieu de 9 — Keko, 03/12 : pris d'un peu plus loin, voir `forage.margeDesObjets`) */ prise: 19, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
+      // (… DEUX FOIS PLUS D'OR — Keko, 04/12 : « trop facile ; il faudrait plus d'or à récolter » : 20 → 40, +5 → +10 par rang,
+      // +6 → +12 par joueur ; les roches suivent, assez pour `marge` fois l'objectif)
+      or: { objectif: 40, objectifParJoueur: 12, objectifParRang: 10, rayonMin: 8, rayonMax: 18, rayonMinFin: 12, rayonMaxFin: 28, petites: 2, parAire: 40, marge: 1.6, solidite: 0.5, vitesseMin: 6, vitesseMax: 14, distanceMin: 120, distanceMax: 420, /** (19, au lieu de 9 — Keko, 03/12 : pris d'un peu plus loin, voir `forage.margeDesObjets`) */ prise: 19, jet: 50, frein: 3, temps: TEMPS_DES_EVENEMENTS },
       // (… BIEN PLUS NOMBREUSES, SUR TOUTE LA CARTE — Keko, 04/12 : « beaucoup trop facile ; augmenter le nombre de capsules
       // qu'on a à ramasser, et les disperser de manière homogène dans la map » : 12 → 30 semées, 8 → 20 à ramasser, +4 et +3
       // par rang. ESTIMÉ (le plus court en allant à la plus proche, sur une arène de 1 000) : 20 sur 30, 55 s de trajet pur à
@@ -2267,6 +2279,8 @@ export type Ennemi = {
   repousseA?: number
   /** SA SORTE, s'il n'est pas un petit : le cornu, le cuirassier (voir `invasion.cornu`, `invasion.cuirassier`). */
   sorte?: SorteDInsecte
+  /** SA TAILLE, rapportée à celle de sa sorte (une tourelle — voir `invasion.nid.tailleMin`) ; 1 sans elle. */
+  echelle?: number
   /** UN GRAND : un mini-boss, un boss (aucun encore) — une vrille le saisit sans l'immobiliser. */
   grand?: boolean
   /** Un grand qui est UN BOSS (sinon, un mini-boss) — voir `invasion.recompense`. */
@@ -3289,7 +3303,7 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
  * LE RAYON D'UN ENNEMI, pour qu'on le touche : celui des insectes (`ennemi.rayon`), ou celui de la roche qui dérive —
  * toute sa surface se touche, pas seulement son cœur (Keko, 20/11 : des roches plus grosses, jusqu'à 34).
  */
-export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.segment?.taille ?? (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille))
+export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.segment?.taille ?? (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)) * (e.echelle ?? 1)
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
 export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur' | 'nid' | 'gardien'
@@ -4186,6 +4200,40 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   // (UN NID DU VIDE : il ne bouge pas, ne mord pas, n'est jamais ramené devant le vaisseau — voir `invasion.nid`)
   if (e.sorte === 'nid') {
     e.corps = { ...e.corps, vx: 0, vy: 0 }
+    // (… UNE TOURELLE, QUI TIRE — Keko, 04/12, voir `invasion.nid.tir` : elle pivote vers le vaisseau à portée, charge, et
+    // crache une grosse boule qui n'éclate pas ; figée, sa charge attend ; sous givre, elle charge plus lentement)
+    const T = I.nid.tir
+    const cible = cibleDeLInsecte(m, e.corps)
+    if (cible === null) {
+      e.viseA = undefined
+      return []
+    }
+    const v = cible.v
+    const b = e.corps
+    const dj = Math.hypot(v.x - b.x, v.y - b.y) || 1
+    if ((e.figeA ?? -1) > m.t) {
+      if (e.viseA !== undefined) e.viseA += dt
+      return []
+    }
+    if (e.viseA !== undefined) e.viseA += dt * (1 - givreDesAttaques(m, e))
+    if (dj <= T.portee || e.viseA !== undefined) {
+      const ec = ecartDAngle(b.cap, Math.atan2(v.y - b.y, v.x - b.x))
+      e.corps = { ...b, cap: b.cap + Math.sign(ec) * Math.min(Math.abs(ec), PIVOT_DES_TIREURS * dt) }
+    }
+    if (e.viseA !== undefined && m.t >= e.viseA) {
+      e.viseA = undefined
+      e.tirA = m.t + T.cadence
+      // (de sa gueule, au bout de son canon ; vers le vaisseau)
+      const r0 = rayonDe(c, e) * 1.15
+      const x0 = b.x + Math.cos(e.corps.cap) * r0
+      const y0 = b.y + Math.sin(e.corps.cap) * r0
+      const a0 = Math.atan2(v.y - y0, v.x - x0)
+      m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(a0) * T.vitesse, vy: Math.sin(a0) * T.vitesse, vie: T.vie, degats: I.morsure * T.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: T.gros })
+      ev.push({ type: 'cracheurCrache', id: e.id, x: x0, y: y0 })
+    } else if (e.viseA === undefined && dj <= T.portee && m.t >= e.tirA) {
+      e.viseA = m.t + T.charge
+      ev.push({ type: 'cracheurVise', id: e.id, x: b.x, y: b.y })
+    }
     return []
   }
   const b = e.corps
@@ -5111,7 +5159,7 @@ export function auRang(c: ConfigVaisseau, rang: number): number {
   return n <= 1 ? 0 : Math.min(1, Math.max(0, rang / (n - 1)))
 }
 /** LA VIE D'UN NID DE L'ÉVÉNEMENT DE RANG `rang` (voir `invasion.progression.nids.vieParRang`). */
-export const vieDUnNid = (c: ConfigVaisseau, rang: number): number => c.ennemi.pv * c.invasion.nid.vie * (1 + c.invasion.progression.nids.vieParRang * rang)
+export const vieDUnNid = (c: ConfigVaisseau, rang: number, echelle = 1): number => c.ennemi.pv * c.invasion.nid.vie * (1 + c.invasion.progression.nids.vieParRang * rang) * echelle * echelle
 /**
  * LES SORTES D'ÉVÉNEMENT DE LA PARTIE (voir `progression.melange`) : autant que d'étapes, tirées parmi `ordre` sans
  * remise et dans un ordre au hasard — de la graine du monde, à la première heure de la partie ; `premierImpose`, la
@@ -5211,10 +5259,15 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
   if (sorte === 'nids') {
     // (LES NIDS DU VIDE : des insectes « nid », immobiles, semés tout autour — voir `invasion.nid`)
     const N_ = P.nids
-    const ids = semer(N_.nombre + N_.parJoueur * (joueurs - 1), 960, N_.distanceMin, N_.distanceMax, 30).map((o, k) => {
-      // (leur vie grandit avec le rang — voir `vieDUnNid`)
+    const NI = c.invasion.nid
+    const n = N_.nombre + N_.parJoueur * (joueurs - 1)
+    // (LEURS TAILLES, RÉPARTIES de la plus petite à la plus grosse, puis mêlées aux places — voir `invasion.nid.tailleMin`)
+    const rangs = Array.from({ length: n }, (_, k) => k).sort((a, b) => tire(m.graine, 965 + rang, a) - tire(m.graine, 965 + rang, b))
+    const ids = semer(n, 960, N_.distanceMin, N_.distanceMax, 30 * NI.tailleMax).map((o, k) => {
+      // (leur vie grandit avec le rang, et avec leur taille — voir `vieDUnNid`)
       const id = m.prochainId++
-      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, cap: tire(m.graine, id, 4) * Math.PI * 2 }, pv: vieDUnNid(c, rang), fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), sorte: 'nid', mordA: 1e9 + k })
+      const echelle = NI.tailleMin + (NI.tailleMax - NI.tailleMin) * (n <= 1 ? 0.5 : (rangs[k] + 0.25 + 0.5 * tire(m.graine, id, 6)) / n)
+      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, cap: tire(m.graine, id, 4) * Math.PI * 2 }, pv: vieDUnNid(c, rang, echelle), fait: 'marche', roche: null, forage: null, tirA: m.t + NI.tir.premier + tire(m.graine, id, 7) * NI.tir.cadence, butin: 0, cargaison: cargaisonVide(), sorte: 'nid', mordA: 1e9 + k, echelle })
       return id
     })
     const o = m.ennemis.find((e) => e.id === ids[0])!.corps

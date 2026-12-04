@@ -1928,7 +1928,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             : en.sorte === 'couveuse'
               ? ['AMENEZ LES OEUFS A LA COUVEUSE', 'OEUFS AMENES', `${en.absorbes}/${en.objectif}`]
               : en.sorte === 'nids'
-                ? ['DETRUISEZ LES NIDS', 'NIDS DETRUITS', `${en.detruits}/${en.ids.length}`]
+                ? ['DETRUISEZ LES TOURELLES', 'TOURELLES DETRUITES', `${en.detruits}/${en.ids.length}`]
                 : en.sorte === 'or'
                   ? ["RECOLTEZ L'OR", 'OR RECOLTE', `${en.ramasses}/${en.objectif}`]
                   : en.sorte === 'anneaux'
@@ -11183,7 +11183,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   function dessinerUnInsecte(p: Peintre, x: number, y: number, cap: number, phase: number, blanchi: boolean, aggro: boolean, deforme?: { axe: number; long: number; large: number; part: number }, sorte?: SorteDInsecte, ronge = false, gele = false): void {
     // (UN NID DU VIDE : sa structure à lui — voir `dessinerUnNid`)
-    if (sorte === 'nid') return dessinerUnNid(p, x, y, phase, blanchi, ronge, gele)
+    if (sorte === 'nid') return dessinerUneTourelle(p, x, y, cap, phase, blanchi, ronge, gele)
     // (UN SEGMENT DU LÉVIATHAN : sa taille à lui, sa forme selon son rang — la tête, ou un anneau — voir `segmentDuDessin`)
     const taille = segmentDuDessin !== null ? segmentDuDessin.taille : sorte === undefined ? 1 : CONF.invasion[sorte].taille
     const marche = t * (aggro ? 22 : 13) + phase
@@ -17999,11 +17999,67 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * membrane fendue, comme le cœur des raies ; deux yeux rouges qui s'allument tour à tour. Elle respire lentement.
    * Touchée, elle blanchit un instant (comme un insecte).
    */
-  function dessinerUnNid(p: Peintre, x: number, y: number, phase: number, blanchi: boolean, ronge: boolean, gele: boolean): void {
+  /**
+   * UNE TOURELLE DU VIDE (Keko, 04/12 : « on va en faire des petites tourelles » — voir `invasion.nid`) : le nid d'avant,
+   * l'excroissance de manteau ancrée par ses racines, couronnée d'os, À SA TAILLE (`rayonDe`, elles varient), porte
+   * maintenant UN CANON D'OS qui pivote vers le vaisseau, sous un moyeu de manteau ; sa GUEULE ROUGIT pendant la charge —
+   * le télégraphe, rouge comme tous ceux des ennemis —, le canon RECULE au tir et la gueule flashe.
+   */
+  function dessinerUneTourelle(p: Peintre, x: number, y: number, cap: number, phase: number, blanchi: boolean, ronge: boolean, gele: boolean): void {
+    const e = m.ennemis.find((o) => o.id === idDuDessin)
+    const T = CONF.invasion.nid.tir
+    const visee = e?.viseA === undefined ? 0 : Math.max(0, Math.min(1, 1 - (e.viseA - m.t) / T.charge))
+    const depuisTir = e === undefined || e.viseA !== undefined ? 9 : m.t - (e.tirA - T.cadence)
+    const recul = Math.max(0, 1 - depuisTir / 0.25)
+    const R0 = (e === undefined ? CONF.ennemi.rayon * CONF.invasion.nid.taille : rayonDe(CONF, e)) * 0.82
+    // (le nid d'avant, à sa taille)
+    dessinerUnNid(p, x, y, phase, blanchi, ronge, gele, R0)
+    const M = MANTEAU_DES_RAIES
+    const O = OS_DES_RAIES
+    const teinte = (c: number): number => (blanchi ? N.WHITE : gele ? meler(c, BLEU_DU_GIVRE, 0.45) : ronge ? meler(c, N.hex('#7cc81c'), 0.3) : c)
+    // (LE CANON D'OS, de son moyeu à sa gueule, tourné vers le vaisseau ; il recule au tir)
+    const ux = Math.cos(cap)
+    const uy = Math.sin(cap)
+    const nx = -uy
+    const ny = ux
+    const L = R0 * (1.35 - 0.3 * recul)
+    const w = Math.max(1.6, R0 * 0.22)
+    const fut = [[x + nx * w, y + ny * w], [x + ux * L + nx * w * 0.8, y + uy * L + ny * w * 0.8], [x + ux * L - nx * w * 0.8, y + uy * L - ny * w * 0.8], [x - nx * w, y - ny * w]]
+    p.poly(fut.map(([px_, py_]) => [x + (px_ - x) * 1.12, y + (py_ - y) * 1.12]), teinte(M[0]))
+    // (son flanc du côté de la lampe clair, l'autre sombre)
+    const clair = nx * LUMIERE.x + ny * LUMIERE.y > 0 ? 1 : -1
+    p.poly(fut, (px_, py_) => teinte(((px_ - x) * nx + (py_ - y) * ny) * clair > w * 0.35 ? O[3] : ((px_ - x) * nx + (py_ - y) * ny) * clair > -w * 0.3 ? O[2] : O[1]))
+    // (deux bagues d'os sombres en travers)
+    for (const u of [0.55, 0.85]) p.line(x + ux * L * u + nx * w * 0.9, y + uy * L * u + ny * w * 0.9, x + ux * L * u - nx * w * 0.9, y + uy * L * u - ny * w * 0.9, teinte(O[0]))
+    // (LA GUEULE : sombre au repos ; pendant la charge, elle rougit et luit de plus en plus ; au tir, un éclair)
+    const gx = x + ux * L
+    const gy = y + uy * L
+    p.circle(gx, gy, w * 1.05, teinte(M[0]))
+    p.circle(gx, gy, w * 0.75, teinte(N.hex('#5a0a18')))
+    if (!blanchi && visee > 0) {
+      p.circle(gx, gy, w * 0.75 * (0.4 + 0.6 * visee), N.hex(visee > 0.7 ? '#ff6a5a' : '#c41e34'))
+      p.glow(gx, gy, w * (2 + 3 * visee), N.hex('#ff3a4a'), 0.25 + 0.6 * visee)
+    }
+    if (!blanchi && depuisTir < 0.12) p.glow(gx, gy, w * 4, N.hex('#ffb0a0'), 0.9 * (1 - depuisTir / 0.12))
+    // (LE MOYEU : un dôme de manteau cerclé d'os, sur la poche de bile — elle bat plus vite en chargeant)
+    const rh = R0 * 0.48
+    p.circle(x, y, rh + 1.2, teinte(O[0]))
+    p.circle(x, y, rh, teinte(O[2]))
+    p.circle(x, y, rh - 1, teinte(M[3]))
+    p.circle(x - rh * 0.25, y - rh * 0.3, rh * 0.45, teinte(M[5]))
+    const bat = 0.5 + 0.5 * Math.sin(t * (3.2 + 10 * visee) + phase)
+    const rp = rh * (0.42 + 0.1 * bat + 0.15 * visee)
+    p.circle(x, y, rp, teinte(N.hex('#c41e34')))
+    p.circle(x - rp * 0.25, y - rp * 0.3, rp * 0.4, teinte(N.hex('#ff6a5a')))
+    if (!blanchi) p.glow(x, y, rp * 3, N.hex('#ff3a4a'), 0.2 + 0.2 * bat + 0.3 * visee)
+  }
+  function dessinerUnNid(p: Peintre, x: number, y: number, phase: number, blanchi: boolean, ronge: boolean, gele: boolean, taille?: number): void {
     const M = MANTEAU_DES_RAIES
     const O = OS_DES_RAIES
     // (À SA VRAIE TAILLE : le corps dans son rayon de coups, les épines un peu au-delà — `rayonDe`)
-    const R0 = CONF.ennemi.rayon * CONF.invasion.nid.taille * 0.82
+    const R0 = taille ?? CONF.ennemi.rayon * CONF.invasion.nid.taille * 0.82
+    // (les racines et les épines suivent sa taille — celle d'une tourelle varie)
+    const s = R0 / (CONF.ennemi.rayon * CONF.invasion.nid.taille * 0.82)
     const souffle = 1 + 0.06 * Math.sin(t * 1.6 + phase)
     const bat = 0.5 + 0.5 * Math.sin(t * 3.2 + phase)
     const teinte = (c: number): number => (blanchi ? N.WHITE : gele ? meler(c, BLEU_DU_GIVRE, 0.45) : ronge ? meler(c, N.hex('#7cc81c'), 0.3) : c)
@@ -18014,8 +18070,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       let py_ = y + Math.sin(a) * R0 * 0.7
       for (let q = 1; q <= 6; q++) {
         const aa = a + Math.sin(t * 1.3 + k + q * 0.7) * 0.25
-        const nx = px_ + Math.cos(aa) * 2.6
-        const ny = py_ + Math.sin(aa) * 2.6
+        const nx = px_ + Math.cos(aa) * 2.6 * s
+        const ny = py_ + Math.sin(aa) * 2.6 * s
         p.line(px_, py_, nx, ny, teinte(q < 3 ? M[3] : M[2]))
         if (q < 3) p.line(px_ + 1, py_, nx + 1, ny, teinte(M[1]))
         ;(px_ = nx), (py_ = ny)
@@ -18042,7 +18098,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2 + 0.3 + phase
       const r1 = bord(a) * 0.78
-      const L = k % 2 === 0 ? 6 : 4
+      const L = (k % 2 === 0 ? 6 : 4) * s
       const bx = x + Math.cos(a) * r1
       const by = y + Math.sin(a) * r1
       const ex = bx + Math.cos(a + 0.25) * L
@@ -20872,7 +20928,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (UN NID : sa vie dessous, comme une roche — en cramoisi, c'est un ennemi)
         if (e.sorte === 'nid') {
           const enN = m.progression?.enCours
-          const pvMax = vieDUnNid(CONF, enN?.sorte === 'nids' ? rangSansLeMiniBoss(CONF, enN.rang) : 0)
+          const pvMax = vieDUnNid(CONF, enN?.sorte === 'nids' ? rangSansLeMiniBoss(CONF, enN.rang) : 0, e.echelle ?? 1)
           if (e.pv < pvMax) dessinerUneJauge(p, sx, sy + rayonDe(CONF, e) + 5, Math.round(rayonDe(CONF, e) * 1.6), e.pv / pvMax, ROUGE[5], ROUGE[3], false)
         }
         echelleDuDessin = 1
@@ -24238,7 +24294,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (ev.sorte !== 'boss') evenementEntreA = t
           if (ev.sorte !== 'boss' && m.progression?.enCours != null)
             for (const l of lieuxDeLEvenement(m.progression.enCours)) effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: l.x - camera.x + W / 2, y: l.y - camera.y + centreY(), rayon: 14, seed: 4 }), x: l.x, y: l.y })
-          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : ev.sorte === 'nids' ? 'Détruisez les nids' : ev.sorte === 'or' ? 'Récoltez l’or' : ev.sorte === 'capsules' ? 'Récupérez les capsules' : ev.sorte === 'anneaux' ? 'Passez les portes dans l’ordre' : 'Abattez-le', false, true)
+          annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : ev.sorte === 'nids' ? 'Détruisez les tourelles' : ev.sorte === 'or' ? 'Récoltez l’or' : ev.sorte === 'capsules' ? 'Récupérez les capsules' : ev.sorte === 'anneaux' ? 'Passez les portes dans l’ordre' : 'Abattez-le', false, true)
           jouer('designe')
           break
         case 'evenementReussi':
@@ -24929,7 +24985,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (IL CRACHE : le son du crachat, une petite giclée rouge à la gueule)
           jouer('crachat', { dx: ev.x - v.x, dy: ev.y - v.y })
           // (le mortier tonne : une lueur à la bouche, une petite secousse)
-          if (m.ennemis.find((e) => e.id === ev.id)?.sorte === 'mortier') (flashs.push({ x: ev.x, y: ev.y, t0: t, r: 9 }), secouer(0.8))
+          // (… et la tourelle aussi, sans secousse — voir `invasion.nid.tir`)
+          const sorteQuiCrache = m.ennemis.find((e) => e.id === ev.id)?.sorte
+          if (sorteQuiCrache === 'mortier') (flashs.push({ x: ev.x, y: ev.y, t0: t, r: 9 }), secouer(0.8))
+          else if (sorteQuiCrache === 'nid') flashs.push({ x: ev.x, y: ev.y, t0: t, r: 7 })
           for (let i = 0; i < 4; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(20, 50), Math.sin(a) * R.range(20, 50), R.range(0.1, 0.2), TOILE[4 + (i % 2)], 1, 1)

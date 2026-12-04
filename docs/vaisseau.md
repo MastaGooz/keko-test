@@ -12021,3 +12021,10 @@ Keko : « je suis tombé sur le ramassage des capsules en premier événement, b
 ### L'aimant de base au vortex, 44 → 40 (04/12)
 
 Keko : « on peut diminuer très légèrement l'aimant de base du joueur. » La distance où les cristaux viennent au vaisseau, `forage.aimant`, passe de 44 à 40 (−10 %) au vortex seul ; les cartes « Aimant » la grandissent en pour cent comme avant ; le Nova Drifter garde ses 44.
+
+### Les nids deviennent des tourelles, deux fois plus d'or (04/12)
+
+Keko : « j'ai eu la destruction des nids en dernier événement ; j'ai détruit 2 nids et ça m'a validé la quête, comme si autre chose avait pu détruire les nids. Varier la taille des nids, certains plus gros et plus de points de vie, d'autres moins gros ; qu'ils puissent tirer sur le joueur une grosse boule de la taille des mortiers, qui ne se sépare pas, un peu plus rapide ; on va en faire des petites tourelles. Et l'or aussi, trop facile : il faudrait plus d'or à récolter. »
+- MESURÉ : sans arme, en 120 s, aucun nid ne meurt (trois graines, le flot ouvert) — ce sont les armes du joueur, qui tirent seules, avec leur zone, leurs ricochets, leurs flaques, qui en ont abattu deux au passage (ils naissaient alors à 180 – 460 de lui).
+- LES TOURELLES (`invasion.nid`, le code dit encore « nid ») : leur TAILLE de 0,75 à 1,45 fois, réparties d'une tourelle à l'autre (`Ennemi.echelle`, que `rayonDe` lit), leur VIE au carré de leur taille (`vieDUnNid`) ; LEUR TIR : à 180, elles pivotent, chargent 0,9 s — leur gueule rougit —, crachent une grosse boule (rayon 7, celui de la bombe du mortier) à 95 (le mortier, 70), qui n'éclate pas, toutes les 3,5 s. Dessinées en tourelles (`dessinerUneTourelle`) : le nid à leur taille, un canon d'os qui pivote et recule au tir, un moyeu cerclé d'os sur la poche de bile. « Détruisez les tourelles ».
+- L'OR : 20 → 40 à récolter, +10 par rang (5), +12 par joueur (6).
