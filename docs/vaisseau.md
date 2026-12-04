@@ -11930,3 +11930,5 @@ Keko : « le rayon de la balise un petit peu plus aigu, je le trouve un peu grav
 Keko : « augmenter le son de la nuée et de la balise laser ». Les deux ×1,6 (environ 4 dB) : le rayon 0,40 → 0,64 ; la nuée 0,185 → 0,30 quand elle mord, 0,074 → 0,118 au repos.
 
 Keko : « augmente encore plus le son des deux — le volume ». Encore ×1,6 : le rayon 1,02, la nuée 0,48 quand elle mord, 0,19 au repos — environ 8 dB au-dessus du niveau de leurs voix d'avant.
+
+Keko : « le son de la balise laser un peu mou, ça manque un peu de crépitement ». Sous le câble en surcharge, l'ARC ÉLECTRIQUE de Lumina, rendu trois demi-tons plus haut comme lui (3,4 s ; ses claquements montent à 0,92) : à moins de la moitié du grésillement en RMS (0,0145 contre 0,032), ses crêtes passent un peu au-dessus et le fond reste le câble. C'était l'arc que j'avais écarté seul, pour ses à-coups ; en couche, ce sont ses crépitements.
