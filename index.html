@@ -10,7 +10,16 @@
     <!-- Installee sur l'ecran d'accueil, la page s'ouvre SANS barre du tout.
          C'est la seule facon de recuperer cette hauteur : une page web dans
          un onglet ne peut pas masquer la chrome du navigateur. -->
-    <link rel="manifest" href="./manifest.webmanifest" />
+    <!-- LE MANIFESTE EST ECRIT PAR LA PAGE, PAS POSE PUIS REMPLACE (05/12) : sur iPhone, l'icone du `?vortex` installee
+         ouvrait la collection (« Paper craft ») — WebKit avait lu le manifeste de la racine avant que le script le change.
+         Chaque jeu a le sien, et aucun autre n'existe jamais dans la page. -->
+    <script>
+      (function () {
+        var p = new URLSearchParams(location.search)
+        var f = p.has('vortex') ? 'manifest-vortex' : p.has('vaisseau') ? 'manifest-vaisseau' : 'manifest'
+        document.write('<link rel="manifest" href="./' + f + '.webmanifest?v=__DATE_DU_BUILD__" />')
+      })()
+    </script>
     <link rel="icon" type="image/svg+xml" href="./icone-emoji.svg" />
     <!-- iOS ignore le SVG ici : un PNG plein (il arrondit lui-même). -->
     <link rel="apple-touch-icon" href="./icone-emoji-180.png" />
@@ -32,10 +41,7 @@
     <script>
       // (… et `?vortex`, le jeu bati sur le meme moteur : la meme icone, en attendant la sienne — Keko, 15/11)
       if (new URLSearchParams(location.search).has('vaisseau') || new URLSearchParams(location.search).has('vortex')) {
-        var m = document.querySelector('link[rel="manifest"]')
-        var v = m.getAttribute('href').split('?')[1]
-        m.setAttribute('href', './manifest-vaisseau.webmanifest' + (v ? '?' + v : ''))
-        var q = v ? '?' + v : ''
+        var q = '?v=__DATE_DU_BUILD__'
         var i = document.querySelector('link[rel="icon"]')
         i.setAttribute('type', 'image/png')
         i.setAttribute('href', './nova-192.png' + q)

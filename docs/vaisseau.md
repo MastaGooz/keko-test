@@ -12140,3 +12140,7 @@ Keko : « les nouveaux types de monstres apparaissent tous les 10 niveaux, c'est
 ### Le Chasseur seul, pour l'essai entre amis (04/12)
 
 Keko : « tous les vaisseaux à part le chasseur verrouillés ; ses armes verrouillées à l'exception du laser, de la mitraillette et du missile ; on donne le chasseur disponible avec ses 3 armes et rien d'autre ; et juste les 3 premières couleurs ; c'est pour tester avec un pote. » `VAISSEAUX_DU_DEPART` : le Chasseur seul (d'abord le Kraken, la Sentinelle et le Prisme aussi) ; `ARMES_OUVERTES_A_L_ESSAI` : sa mitrailleuse et ses missiles, le laser étant sa première arme (les trois du Kraken retirées). Ses apparences étaient déjà trois, les trois autres verrouillées. `&tous` ouvre toujours tout. Vu en capture : le hangar, la liste des vaisseaux (un seul, onze « ??? »), celle des armes (les trois).
+
+### Le vortex a son manifeste (05/12)
+
+Keko, installé sur iPhone depuis `?vortex` : « ça ouvre Paper craft ». La page posait le manifeste de la racine (`start_url` « . ») puis un script le remplaçait par celui du vaisseau : WebKit avait déjà lu le premier. **Le manifeste est maintenant ÉCRIT par un script de la tête** (`document.write`), un seul par page : `manifest-vortex.webmanifest` (id et `start_url` `./?vortex`), `manifest-vaisseau.webmanifest`, ou celui de la collection. La date du build y passe par `__DATE_DU_BUILD__`, que `manifesteVersionne` remplace. Vérifié en page servie : chaque route n'a que le sien. *Une app déjà installée garde son ancien manifeste : il faut la supprimer et la réinstaller.*

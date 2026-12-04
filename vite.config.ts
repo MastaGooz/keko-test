@@ -44,10 +44,8 @@ function manifesteVersionne() {
   return {
     name: 'manifeste-versionne',
     transformIndexHtml(html: string) {
-      return html.replace(
-        'href="./manifest.webmanifest"',
-        `href="./manifest.webmanifest?v=${encodeURIComponent(buildTime)}"`,
-      )
+      // les manifestes et les icones du vaisseau, ecrits par le script de la tete
+      return html.split('__DATE_DU_BUILD__').join(encodeURIComponent(buildTime))
     },
   }
 }
