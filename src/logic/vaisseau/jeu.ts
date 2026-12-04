@@ -377,7 +377,7 @@ export const VAISSEAU = {
     // 2 morsures au lieu de 3 ; et les tireurs tirent moins vite — le cracheur toutes les 3 s (2,4), le lourd 3,8 (3,2),
     // le mortier 6 (5))
     // (… AU NIVEAU 40, APRÈS LE CRACHEUR LOURD — Keko, 04/12 : « le cracheur lourd devrait apparaître avant le cuirassier » : ils échangent leurs paliers)
-    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, niveau: 40, plein: 40, part: 0.04,
+    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, niveau: 40, plein: 40, part: 0.04, /** (3 au plus à la fois par joueur — Keko, 04/12) */ max: 3,
       attaques: { premiere: 2, pause: 6.5, vue: 150, garde: 0, repos: 0.6, charge: { prepare: 1.2, verrou: 0.3, longueur: 100, depasse: 50, longueurMax: 190, vitesse: 260, degats: 2, enchaine: 1, prepareSuite: 0.6, /** (SON COULOIR, PLUS LARGE QUE LUI — Keko, 30/11 : « la bande un peu étroite par rapport à la largeur de leur scie » : ×1,5 son rayon, au dessin comme au coup) */ couloir: 1.5 }, salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
     /**
      * L'ÉVENTREUR, L'INTERMÉDIAIRE (Keko, 28/11 : « un ennemi intermédiaire entre le plus gros et celui d'avant, pour les
@@ -623,7 +623,7 @@ export const VAISSEAU = {
     // (… UN TÉLÉGRAPHE UN PEU PLUS LONG — Keko, 03/12 : « l'ennemi le plus menaçant du jeu dès qu'il apparaît ; son côté
     // sniper rend le rayon très difficile à éviter » : la visée 1,1 → 1,35 s, et la bande figée avant le tir 0,3 → 0,45 s —
     // le temps de sortir de la bande ; elle vise toujours où sera le vaisseau)
-    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 60, plein: 60, part: 0.03, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.35, verrou: 0.45, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, niveau: 60, plein: 60, part: 0.03, /** (2 au plus à la fois par joueur, à part des autres tireurs — Keko, 04/12) */ max: 2, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.35, verrou: 0.45, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
     /**
      * LE GARDIEN, LE DERNIER À PARAÎTRE (Keko, 03/12 : « un nouvel ennemi qui arrive en dernier par rapport aux autres, et qui
      * donne un bouclier, dans le style du bouclier du boss, à tous ses alliés autour de lui ») : un drone qui ne mord presque
@@ -757,7 +757,7 @@ export const VAISSEAU = {
     // soit l'équipage)
     continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMin: 40, vivantsMax: 120, vivantsNiveau: 100, vivantsParJoueur: 0.4, /** (PENDANT UN GRAND, MOINS DE MONDE — Keko, 30/11 : « quand un mini-boss spawn, on diminue le nombre de monstres à côté pour centrer l'attention sur lui, on ralentit le rythme de spawn ; et durant le boss, pareil — sinon, impossible avec l'écran saturé » : le rythme du flot ET son plafond, multipliés par `miniBoss` tant qu'un mini-boss vit, par `boss` tant que le boss vit ou naît — voir `calmeDesGrands`) */ pendantLesGrands: { miniBoss: 0.5, boss: 0.35, /** (PENDANT UN OBJECTIF, UN PEU MOINS — Keko, 03/12 : « tellement d'ennemis que l'accomplissement des objectifs devient virtuellement impossible » ; « on réduit légèrement le flot d'ennemis durant les objectifs » : tant qu'un événement est en cours, hors mini-boss et boss. *De moi.*) */ evenement: 0.75 }, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
     eviteRoche: 24,
-    /** LES TIREURS — cracheurs, lourds, mortiers — JAMAIS PLUS DE TANT À LA FOIS (Keko, 29/11 : ils restent à distance et s'accumulent ; au-delà, un petit naît à leur place). */
+    /** LES TIREURS — cracheurs, lourds, bombardiers — JAMAIS PLUS DE TANT À LA FOIS PAR JOUEUR (Keko, 29/11 : ils restent à distance et s'accumulent ; au-delà, un petit naît à leur place ; par joueur, et le rayonneur à part — Keko, 04/12). */
     tireursMax: 5,
     /**
      * LA PROGRESSION DE LA PARTIE (Keko, 29/11 : « une barre de continuité dans la partie, une métrique qui considère le temps
@@ -848,6 +848,7 @@ export const VAISSEAU = {
       // à 120–340)
       couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
     /**
+     * (… LE RAYONNEUR, LE CUIRASSIER, LE GARDIEN ET LA LARVE — Keko, 04/12 ; d'abord le cuirassier, le rayonneur et le bombardier)
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
      * je ne parle pas des tireurs simples ; cinq ou six à la fois au plus par joueur ») : au-delà, un petit naît à leur place.
@@ -3846,14 +3847,19 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   }
   // (LES LARVES EXPLOSIVES, TROIS AU PLUS À LA FOIS, cadavres compris — voir `invasion.larve.max`)
   if (sorte === 'larve' && m.ennemis.filter((x) => x.sorte === 'larve').length + m.larvesMortes.length >= c.invasion.larve.max) sorte = undefined
-  // (LES TIREURS, `tireursMax` au plus à la fois)
-  const tireur = (s?: SorteDInsecte): boolean => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier' || s === 'rayonneur'
-  if (tireur(sorte) && m.ennemis.filter((x) => tireur(x.sorte)).length >= c.invasion.tireursMax) sorte = undefined
-  // (LES SPÉCIAUX, `speciauxMax` au plus à la fois par joueur)
-  const special = (s?: SorteDInsecte): boolean => s === 'cuirassier' || s === 'rayonneur' || s === 'mortier'
-  if (special(sorte) && m.ennemis.filter((x) => special(x.sorte)).length >= c.invasion.speciauxMax * (m.equipage?.pilotes.length ?? 1)) sorte = undefined
-  // (LES GARDIENS, `gardien.max` au plus à la fois par joueur)
-  if (sorte === 'gardien' && m.ennemis.filter((x) => x.sorte === 'gardien').length >= c.invasion.gardien.max * (m.equipage?.pilotes.length ?? 1)) sorte = undefined
+  // (LES PLAFONDS SONT PAR JOUEUR — Keko, 04/12 : « 2 rayonneurs max par joueur à la fois, différent des autres tireurs ; les
+  // autres tireurs, 5 max par joueur tout compris ; les cuirassiers 3 ; gardien 2 ; et une limite d'ennemis spéciaux parmi
+  // rayonneur, cuirassier, gardien, kamikaze : pas plus de 5 par joueur » ; d'abord les tireurs 5 en tout, rayonneur compris)
+  const joueurs = m.equipage?.pilotes.length ?? 1
+  const combien = (f: (s?: SorteDInsecte) => boolean): number => m.ennemis.filter((x) => f(x.sorte)).length
+  // (LES TIREURS — cracheurs, lourds, bombardiers —, `tireursMax` au plus à la fois par joueur ; le rayonneur à part)
+  const tireur = (s?: SorteDInsecte): boolean => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier'
+  if (tireur(sorte) && combien(tireur) >= c.invasion.tireursMax * joueurs) sorte = undefined
+  // (LES RAYONNEURS, LES CUIRASSIERS, LES GARDIENS, chacun son `max` au plus à la fois par joueur)
+  for (const s of ['rayonneur', 'cuirassier', 'gardien'] as const) if (sorte === s && combien((x) => x === s) >= c.invasion[s].max * joueurs) sorte = undefined
+  // (LES SPÉCIAUX — rayonneurs, cuirassiers, gardiens, larves —, `speciauxMax` au plus à la fois par joueur, tous ensemble)
+  const special = (s?: SorteDInsecte): boolean => s === 'cuirassier' || s === 'rayonneur' || s === 'gardien' || s === 'larve'
+  if (special(sorte) && combien(special) >= c.invasion.speciauxMax * joueurs) sorte = undefined
   // (une sorte imposée : le colosse, à son heure — voir `menerLesColosses`)
   if (force !== undefined) sorte = force
   const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }) }

@@ -11964,3 +11964,12 @@ Keko : « le cracheur lourd devrait apparaître avant le cuirassier ». Ils éch
 ### Le gardien au niveau 70 (04/12)
 
 Keko : « le gardien devrait apparaître au niveau 70 » (d'abord 75). Toujours 2 % du flot, deux au plus par joueur.
+
+### Les plafonds d'ennemis, par joueur (04/12)
+
+Keko : « 2 rayonneurs max par joueur à la fois (différent des autres tireurs). Les autres tireurs, 5 max par joueur à la fois tout compris. Les cuirassiers 3 par joueur. Gardien 2 par joueur. Ensuite une limite d'ennemis spéciaux parmi rayonneur, cuirassier, gardien, kamikaze : pas plus de 5 par joueur à la fois. » Au-delà d'un plafond, un petit naît à la place (`faireNaitreUnInsecte`) :
+- LES TIREURS — cracheur, cracheur lourd, bombardier : 5 par joueur (`tireursMax` ; d'abord 5 en tout, rayonneur compris).
+- LE RAYONNEUR : 2 par joueur (`rayonneur.max`), à part des tireurs.
+- LE CUIRASSIER : 3 par joueur (`cuirassier.max`). LE GARDIEN : 2 par joueur (inchangé).
+- LES SPÉCIAUX — rayonneur, cuirassier, gardien, larve : 5 par joueur tous ensemble (`speciauxMax` ; d'abord cuirassier, rayonneur, bombardier). Le bombardier n'en est plus.
+- LA LARVE garde en plus son plafond à elle, 3 à la fois cadavres compris, quel que soit l'équipage.
