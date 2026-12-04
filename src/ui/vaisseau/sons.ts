@@ -66,7 +66,7 @@ let bouclesDeTempete: { souffle: AudioBuffer; grondement: AudioBuffer } | null =
  * - LA NUÉE : les abeilles en vol de Lumina — 0,0030 quand elle mord, 0,0012 au repos, plus avec sa taille ; son passe-bas
  *   s'ouvre quand elle mord.
  */
-const ARMES_LUMINA = { jet: 'lance-flammes-loop.wav', feu: 'feu-de-broussailles-loop.wav', rayon: 'cable-surcharge-loop.wav', arc: 'arc-electrique-loop.wav', lame: 'lame-d-energie-loop.wav', nuee: 'abeilles-loop.wav' }
+const ARMES_LUMINA = { jet: 'lance-flammes-loop.wav', feu: 'feu-de-broussailles-loop.wav', rayon: 'cable-surcharge-loop.wav', arc: 'arc-electrique-loop.wav', vrombit: 'rayon-vrombissement-loop.wav', lame: 'lame-d-energie-loop.wav', nuee: 'abeilles-loop.wav' }
 // (… LE RAYON TROIS DEMI-TONS PLUS AIGU — Keko, 03/12 : « un petit peu grave, du coup on ne l'entend pas très bien » : rendu
 // à +3 par Lumina, MESURÉ à 0,0316 de RMS — son niveau 0,174 → 0,40, le même volume ; ET LA NUÉE UN PEU PLUS FORTE — « on ne
 // l'entend pas beaucoup » : ×1,4, environ 3 dB)
@@ -75,7 +75,10 @@ const ARMES_LUMINA = { jet: 'lance-flammes-loop.wav', feu: 'feu-de-broussailles-
 // (… ET LE RAYON CRÉPITE — Keko, 03/12 : « un peu mou, ça manque un peu de crépitement » : sous le grésillement, l'ARC
 // ÉLECTRIQUE de Lumina, trois demi-tons plus haut lui aussi — ses claquements montent à 0,92 — à `arc`, moins de la moitié du
 // grésillement en RMS (0,0145 contre 0,032) : ses crêtes passent un peu au-dessus, le fond reste le câble)
-const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 1.02, arc: 0.185, lame: 0.21, nueeMord: 0.48, nueeRepos: 0.19 }
+// (… ET IL VROMBIT — Keko, 03/12 : « un léger vrombissement du laser en plus » : notre recette
+// `scripts/lumina/rayon-vrombissement.ts`, un bourdon grave à la quinte qui bat 6 fois par seconde, à `vrombit`, environ un
+// tiers du grésillement en RMS — 0,011 contre 0,032)
+const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 1.02, arc: 0.185, vrombit: 0.125, lame: 0.21, nueeMord: 0.48, nueeRepos: 0.19 }
 let armesLumina: Record<keyof typeof ARMES_LUMINA, AudioBuffer> | null = null
 /** Une boucle Lumina qui tourne, branchée sur `vers` (départ décalé de `depart` secondes). */
 function boucleLumina(ctx: AudioContext, b: AudioBuffer, vers: AudioNode, depart = 0): void {
@@ -1012,7 +1015,7 @@ export function regler(poussee: number, creuse: boolean, compte: number, monte: 
     const N_ = NIVEAUX_DES_ARMES
     if (flamme === null && crache) flamme = A !== null ? voixLumina(ctx, [[A.jet, N_.jet], [A.feu, N_.feu]], 12000, false) : voixDeFlamme(ctx)
     if (bourdon === null && nuee !== null) bourdon = A !== null ? voixLumina(ctx, [[A.nuee, 1]], 3500, false) : voixDeLaNuee(ctx)
-    if (laser === null && brule !== null) laser = A !== null ? voixLumina(ctx, [[A.rayon, N_.rayon], [A.arc, N_.arc]], 14000, true) : voixDuLaser(ctx)
+    if (laser === null && brule !== null) laser = A !== null ? voixLumina(ctx, [[A.rayon, N_.rayon], [A.arc, N_.arc], [A.vrombit, N_.vrombit]], 14000, true) : voixDuLaser(ctx)
     if (laserVert === null && concentre !== null) laserVert = A !== null ? voixLumina(ctx, [[A.lame, N_.lame]], 12000, true) : voixDuLaser(ctx, 147, 1400)
     if (souffle === null && averse !== null) souffle = LUMINA && bouclesDeTempete !== null ? voixDuSouffleLumina(ctx, bouclesDeTempete) : voixDuSouffle(ctx)
     // (`&sons=lumina` : la boucle arrivée après la première roche, le souffle d'avant lui cède la place)

@@ -11932,3 +11932,5 @@ Keko : « augmenter le son de la nuée et de la balise laser ». Les deux ×1,6 
 Keko : « augmente encore plus le son des deux — le volume ». Encore ×1,6 : le rayon 1,02, la nuée 0,48 quand elle mord, 0,19 au repos — environ 8 dB au-dessus du niveau de leurs voix d'avant.
 
 Keko : « le son de la balise laser un peu mou, ça manque un peu de crépitement ». Sous le câble en surcharge, l'ARC ÉLECTRIQUE de Lumina, rendu trois demi-tons plus haut comme lui (3,4 s ; ses claquements montent à 0,92) : à moins de la moitié du grésillement en RMS (0,0145 contre 0,032), ses crêtes passent un peu au-dessus et le fond reste le câble. C'était l'arc que j'avais écarté seul, pour ses à-coups ; en couche, ce sont ses crépitements.
+
+Keko : « un léger vrombissement du laser en plus de ce qu'on a déjà ». Une troisième couche au rayon de la balise, notre troisième recette (`scripts/lumina/rayon-vrombissement.ts`) : deux voix à la quinte (110 et 165 Hz) en dents de scie adoucies, une octave à peine désaccordée qui bat, sous un passe-bas à 900 Hz, qui VROMBIT 6 fois par seconde (±25 %) ; à environ un tiers du grésillement en RMS (0,011 contre 0,032).
