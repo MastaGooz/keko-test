@@ -654,9 +654,9 @@ ajuster après.
 **Ce que Keko doit juger doit être présentable** — « tester avec un truc un
 minimum visuellement agréable aide beaucoup ». Pas de dépendance, pas
 d'asset qui ne vienne pas de Keko ; ses images (WebP avec perte, 1024 × 1463
-pour une illustration) et ses sons sont servis depuis `public/`. *Trois
+pour une illustration) et ses sons sont servis depuis `public/`. *Quatre
 exceptions, décidées par Keko : `pixelfx` (08/11, du code MIT, pas un
-asset), `zzfx` (10/11, MIT, les premiers sons du `?vaisseau`, gardés derrière `&sons=arcade`), et `peerjs` (22/11, MIT, le jeu à distance du `?vortex`, avec le serveur public de PeerJS).*
+asset), `zzfx` (10/11, MIT, les premiers sons du `?vaisseau`, gardés derrière `&sons=arcade`), et `peerjs` (22/11, MIT, le jeu à distance du `?vortex`, avec le serveur public de PeerJS), et **LUMINA SFX** (04/12, code MIT, sons sous sa licence et CC0 : `public/lumina/`, nos recettes dans `scripts/lumina/`) — **TOUT SON NOUVEAU SE FAIT AVEC LUMINA** (Keko : « tous les nouveaux sons qu'on crée à partir de maintenant ») ; les sons existants restent tels quels, l'essai derrière `&sons=lumina`, à reprendre plus tard.*
 
 **On mesure, on ne devine pas** : une sonde dans la page, une capture, un
 balayage hors navigateur contre les mêmes modules. Un chiffre écrit dans une
