@@ -20971,7 +20971,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (ro.or === true) p.glow(sx, sy, ro.rayon * 1.3, TEINTES_MINERAI.or[2], 0.18 + 0.06 * Math.sin(t * 2 + e.id))
           // (SA BARRE EN GRIS CLAIR, PAS EN ROUGE, ET AUCUNE BARRE NE CLIGNOTE — Keko, 21/11 : « ne fais pas clignoter en
           // blanc les barres de vie ; la barre des astéroïdes en gris clair pour bien les distinguer des ennemis »)
-          if (e.pv < ro.pvMax) dessinerUneJauge(p, sx, sy + ro.rayon + 4, Math.round(ro.rayon * 1.6), e.pv / ro.pvMax, GRIS_DE_ROCHE[0], GRIS_DE_ROCHE[1], false)
+          // (… sur sa vie de départ, solidité comprise — voir `asteroide.solidite`)
+          const vieDeLaRoche = ro.pvMax * (ro.solidite ?? 1)
+          if (e.pv < vieDeLaRoche) dessinerUneJauge(p, sx, sy + ro.rayon + 4, Math.round(ro.rayon * 1.6), e.pv / vieDeLaRoche, GRIS_DE_ROCHE[0], GRIS_DE_ROCHE[1], false)
           continue
         }
         // (UN SEGMENT DU LÉVIATHAN HORS DE L'ÉCRAN ne se dessine pas — Keko, 30/11, les FPS : il fait six cents de long, et

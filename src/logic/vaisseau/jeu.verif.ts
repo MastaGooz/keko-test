@@ -6067,7 +6067,7 @@ for (const vortex of [true, false]) {
 {
   const P = VAISSEAU.invasion.progression
   const cfg = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, armes: [] } as ConfigVaisseau
-  const poser = (joueurs: number, sorte: 'nids' | 'anneaux') => {
+  const poser = (joueurs: number, sorte: 'nids' | 'anneaux' | 'couveuse' | 'capsules' | 'or') => {
     const w = nouveauMonde(cfg, 43)
     for (let k = 1; k < joueurs; k++) ajouterUnPilote(cfg, w, 100 * k, 0)
     return { w, e: poserLEvenement(cfg, w, sorte, 0, () => ({ x: 0, y: 0 })) }
@@ -6081,6 +6081,20 @@ for (const vortex of [true, false]) {
   const portes = (o: ReturnType<typeof poser>): number => (o.e.sorte === 'anneaux' ? o.e.portes.length : 0)
   const duree = (o: ReturnType<typeof poser>): number => (o.e.sorte === 'anneaux' ? o.e.fin - o.e.debut : 0)
   verifier(`à plusieurs, les événements : une tourelle ×${(vieDe(n2) / vieDe(n1)).toFixed(2)} de vie à deux ; la course ${portes(c1)} portes en ${duree(c1)} s seul, ${portes(c2)} en ${duree(c2)} s à deux`, Math.abs(vieDe(n2) / vieDe(n1) - 2.2) < 1e-9 && portes(c1) === P.anneaux.nombre && portes(c2) === 2 * P.anneaux.nombre && duree(c2) === 2 * duree(c1))
+  // (… LES ŒUFS, LES CAPSULES, L'OR — Keko, 04/12 : trois œufs de plus par joueur, 15 % plus gros ; les capsules fois les joueurs ;
+  // l'or, des roches 2,2 fois plus solides, le même or)
+  const [o1, o2, k1, k2, r1, r2] = [poser(1, 'couveuse'), poser(2, 'couveuse'), poser(1, 'capsules'), poser(2, 'capsules'), poser(1, 'or'), poser(2, 'or')]
+  const oeufs = (o: ReturnType<typeof poser>) => (o.e.sorte === 'couveuse' ? o.e.oeufs : [])
+  // (le premier œuf : le même tirage, seul ou à deux)
+  const tailleMoy = (o: ReturnType<typeof poser>): number => oeufs(o)[0]?.taille ?? 0
+  const caps = (o: ReturnType<typeof poser>) => (o.e.sorte === 'capsules' ? { n: o.e.objets.length, obj: o.e.objectif } : { n: 0, obj: 0 })
+  const roche = (o: ReturnType<typeof poser>) => {
+    const e = o.e
+    const r = e.sorte === 'or' ? o.w.ennemis.find((x) => x.id === e.roches[0].id)! : undefined
+    return { pv: r?.pv ?? 0, max: r?.asteroide?.pvMax ?? 0, or: e.sorte === 'or' ? e.roches[0].or : 0 }
+  }
+  verifier(`à plusieurs, la couveuse ${oeufs(o1).length} → ${oeufs(o2).length} œufs, le premier ${tailleMoy(o1).toFixed(2)} → ${tailleMoy(o2).toFixed(2)} de taille ; les capsules ${caps(k1).obj}/${caps(k1).n} → ${caps(k2).obj}/${caps(k2).n} ; une roche d'or ${roche(r1).pv} → ${roche(r2).pv} de vie, son or ${roche(r1).or} → ${roche(r2).or}`,
+    oeufs(o2).length === oeufs(o1).length + 3 && Math.abs(tailleMoy(o2) / tailleMoy(o1) - 1.15) < 1e-9 && caps(k2).n === 2 * caps(k1).n && caps(k2).obj === 2 * caps(k1).obj && Math.abs(roche(r2).pv / roche(r2).max - 2.2) < 1e-9 && roche(r1).pv === roche(r1).max && roche(r2).or === roche(r1).or)
 }
 
 // L'ÉQUIPAGE (Keko, 22/11 : « Tente l'étape 1 » — deux vaisseaux dans le même monde) : le monde avance une fois par pas,

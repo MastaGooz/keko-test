@@ -870,7 +870,7 @@ export const VAISSEAU = {
       // qu'on a à ramasser, et les disperser de manière homogène dans la map » : 12 → 30 semées, 8 → 20 à ramasser, +4 et +3
       // par rang. ESTIMÉ (le plus court en allant à la plus proche, sur une arène de 1 000) : 20 sur 30, 55 s de trajet pur à
       // 100 de vitesse ; 29 sur 42 au dernier rang, 66 s — 12 sur la carte en demandaient déjà 35. *Chiffres de moi.*)
-      capsules: { nombre: 30, parJoueur: 8, nombreParRang: 4, objectif: 20, objectifParJoueur: 5, objectifParRang: 3, distanceMin: 140, distanceMax: 560, distanceParRang: 60, /** (19, au lieu de 9 — Keko, 03/12) */ prise: 19, temps: TEMPS_DES_EVENEMENTS },
+      capsules: { nombre: 30, nombreParRang: 4, objectif: 20, objectifParRang: 3, distanceMin: 140, distanceMax: 560, distanceParRang: 60, /** (19, au lieu de 9 — Keko, 03/12) */ prise: 19, temps: TEMPS_DES_EVENEMENTS },
       /**
        * LA COURSE (Keko, 03/12 : « passer dans des anneaux dans un ordre précis, comme une course spatiale — des segments,
        * vu que c'est vu de haut ; on doit en passer 10, avec un indicateur qui indique le prochain ») : `nombre` portes en
@@ -884,7 +884,7 @@ export const VAISSEAU = {
       anneaux: { nombre: 10, premier: 160, ecart: 640, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
-      couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, oeufsParJoueur: 2, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
+      couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, /** (3 au lieu de 2 — Keko, 04/12 : « 2 œufs de plus par joueur, ça me paraît compliqué ; peut-être 3 ; et augmenter la taille des œufs, en gardant une variation » — voir `tailleParJoueur`) */ oeufsParJoueur: 3, /** (… LEURS TAILLES, +15 % PAR JOUEUR EN PLUS, la variation gardée — plus lourds à traîner. *De moi.*) */ tailleParJoueur: 0.15, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
     /**
      * (… LE RAYONNEUR, LE CUIRASSIER, LE GARDIEN ET LA LARVE — Keko, 04/12 ; d'abord le cuirassier, le rayonneur et le bombardier)
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
@@ -2324,7 +2324,7 @@ export type Ennemi = {
   /** Son dernier choc contre une roche qui dérive (voir `sansPortail`). */
   heurteA?: number
   /** UN ASTÉROÏDE QUI DÉRIVE (voir `derive`) : sa taille, son dessin (graine, angle, rotation), ses points au départ. */
-  asteroide?: { rayon: number; graine: number; angle0: number; vitesseAngulaire: number; pvMax: number; /** Une roche d'or d'un événement (voir `invasion.progression.or`) : elle ne dérive pas, ses filons sont d'or. */ or?: boolean; /** UNE ROCHE VIOLETTE (voir `derive.violette`) : rien que des super cristaux. */ violette?: boolean }
+  asteroide?: { rayon: number; graine: number; angle0: number; vitesseAngulaire: number; pvMax: number; /** SA SOLIDITÉ À PLUSIEURS (voir `vieAPlusieurs`) : sa vie de départ, `pvMax` fois elle ; son butin reste celui de `pvMax`. */ solidite?: number; /** Une roche d'or d'un événement (voir `invasion.progression.or`) : elle ne dérive pas, ses filons sont d'or. */ or?: boolean; /** UNE ROCHE VIOLETTE (voir `derive.violette`) : rien que des super cristaux. */ violette?: boolean }
   butin: number
   cargaison: Cargaison
 }
@@ -3564,8 +3564,11 @@ function menerLesDerives(c: ConfigVaisseau, m: Monde): void {
   const V = m.t >= D.violette.grosse.apres && tire(m.graine, id, 51) < D.violette.partGrosse ? D.violette.grosse : D.violette.petite
   const rayon = geante ? Tl.geante + (D.rayonMax - Tl.geante) * tire(m.graine, id, 46) : violette ? V.rayonMin + (V.rayonMax - V.rayonMin) * tire(m.graine, id, 46) : D.rayonMin + (Tl.couranteDebut + (Tl.courante - Tl.couranteDebut) * Math.min(1, m.t / Tl.montee) - D.rayonMin) * tire(m.graine, id, 46) ** kT
   const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant * (violette ? V.solidite : 1))
+  // (… PLUS SOLIDE À PLUSIEURS, LE MÊME BUTIN — Keko, 04/12 : « augmenter la résistance des roches qui contiennent des cristaux
+  // verts et violets, comme pour les ennemis ; en multi, elles seront plus faciles à casser » — voir `asteroide.solidite`)
+  const solidite = vieAPlusieurs(c, m)
   const vv = violette ? V.vitesseMin + (V.vitesseMax - V.vitesseMin) * tire(m.graine, id, 52) : vit
-  m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, vx: Math.cos(cap) * vv, vy: Math.sin(cap) * vv, cap }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 1.2, pvMax: pv, ...(violette ? { violette: true } : {}) } })
+  m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, vx: Math.cos(cap) * vv, vy: Math.sin(cap) * vv, cap }, pv: pv * solidite, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 1.2, pvMax: pv, solidite, ...(violette ? { violette: true } : {}) } })
 }
 
 /**
@@ -4873,7 +4876,8 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       }
       if (e === undefined) {
         const pv = Math.round(c.derive.pvA10 * (r.rayon / 10) ** c.derive.exposant)
-        e = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x: q.x, y: q.y }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon: r.rayon, graine: r.graine, angle0: r.graine, vitesseAngulaire: 5, pvMax: pv }, averse: { id: a.id, k } }
+        // (… plus solide à plusieurs, le même butin — voir `asteroide.solidite`)
+        e = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x: q.x, y: q.y }, pv: pv * vieAPlusieurs(c, m), fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon: r.rayon, graine: r.graine, angle0: r.graine, vitesseAngulaire: 5, pvMax: pv, solidite: vieAPlusieurs(c, m) }, averse: { id: a.id, k } }
         r.ennemi = e.id
         m.ennemis.push(e)
       }
@@ -5061,7 +5065,9 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         if (po.actif) continue
         // (… ET SE VIDE QUAND ON EN SORT — Keko, 01/12 : « si on s'éloigne du portail, le cercle se vide, comme s'il fallait
         // rester dedans ; quand on en sort, on perd la progression au fur et à mesure » : en `vidange` secondes de vide à plein)
-        if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / (PT.duree + (PT.dureeFin - PT.duree) * auRang(c, rangSansLeMiniBoss(c, en.rang))))
+        // (… PLUS LONGS À CHARGER À PLUSIEURS — Keko, 04/12 : « si un joueur peut en faire 3, deux joueurs peuvent en faire 6 ; un
+        // de plus par joueur, et la durée qu'il faut pour les activer en proportion du nombre de joueurs »)
+        if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / ((PT.duree + (PT.dureeFin - PT.duree) * auRang(c, rangSansLeMiniBoss(c, en.rang))) * joueursDe(m)))
         else po.charge = Math.max(0, po.charge - dt / PT.vidange)
         if (po.charge >= 1) (po.actif = true), ev.push({ type: 'portailActive', x: po.x, y: po.y })
       }
@@ -5343,10 +5349,11 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     const roches = semer(rayons.length, 970, O.distanceMin, O.distanceMax, O.rayonMaxFin + 10).map((o, k) => {
       const id = m.prochainId++
       const rayon = rayons[k]
+      // (… plus solide à plusieurs, le même or — voir `asteroide.solidite` ; Keko, 04/12 : « jouer sur la résistance des roches »)
       const pv = Math.round(D.pvA10 * (rayon / 10) ** D.exposant * O.solidite)
       const cap = tire(m.graine, id, 49) * Math.PI * 2
       const vit = O.vitesseMin + (O.vitesseMax - O.vitesseMin) * tire(m.graine, id, 50)
-      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, vx: Math.cos(cap) * vit, vy: Math.sin(cap) * vit, cap: 0 }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 0.6, pvMax: pv, or: true } })
+      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, vx: Math.cos(cap) * vit, vy: Math.sin(cap) * vit, cap: 0 }, pv: pv * vieAPlusieurs(c, m), fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon, graine: hache(m.graine, id), angle0: tire(m.graine, id, 47) * Math.PI * 2, vitesseAngulaire: (tire(m.graine, id, 48) - 0.5) * 0.6, pvMax: pv, solidite: vieAPlusieurs(c, m), or: true } })
       return { id, x: o.x, y: o.y, rayon, or: orDUneRoche(c, rayon) }
     })
     return { sorte, rang, x: roches[0].x, y: roches[0].y, roches, objets: [], ramasses: 0, objectif, debut: m.t, fin: m.t + O.temps }
@@ -5354,8 +5361,10 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
   if (sorte === 'capsules') {
     // (LES CAPSULES DE SAUVETAGE : semées sur toute la carte autour du vaisseau)
     const K = P.capsules
-    const objets = semer(K.nombre + K.parJoueur * (joueurs - 1) + K.nombreParRang * rang, 980, K.distanceMin, K.distanceMax + K.distanceParRang * rang).map((o) => ({ id: m.prochainId++, x: o.x, y: o.y, vx: 0, vy: 0 }))
-    return { sorte, rang, x: objets[0].x, y: objets[0].y, objets, ramasses: 0, objectif: K.objectif + K.objectifParJoueur * (joueurs - 1) + K.objectifParRang * rang, debut: m.t, fin: m.t + K.temps }
+    // (… EN PROPORTION DES JOUEURS — Keko, 04/12 : « vraiment augmenter le nombre de capsules proportionnellement au nombre de
+    // joueurs ; si c'est 20 à un joueur, c'est 40 à deux » : semées et à ramasser, fois les joueurs ; `parJoueur` retiré)
+    const objets = semer((K.nombre + K.nombreParRang * rang) * joueurs, 980, K.distanceMin, K.distanceMax + K.distanceParRang * rang).map((o) => ({ id: m.prochainId++, x: o.x, y: o.y, vx: 0, vy: 0 }))
+    return { sorte, rang, x: objets[0].x, y: objets[0].y, objets, ramasses: 0, objectif: (K.objectif + K.objectifParRang * rang) * joueurs, debut: m.t, fin: m.t + K.temps }
   }
   if (sorte === 'anneaux') {
     // (LA COURSE : une file de portes qui part du vaisseau ; le cap tourne un peu à chaque porte, et revient vers le centre
@@ -5409,7 +5418,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
   const oeufs: Oeuf[] = Array.from({ length: objectif + C.enPlus }, (_, k) => {
     const a = tire(m.graine, 920 + rang, 1, k) * Math.PI * 2
     const d = C.semeMin + (C.semeMax - C.semeMin) * Math.sqrt(tire(m.graine, 920 + rang, 2, k))
-    const taille = C.tailleMin + (C.tailleMax - C.tailleMin) * tire(m.graine, 920 + rang, 3, k)
+    const taille = (C.tailleMin + (C.tailleMax - C.tailleMin) * tire(m.graine, 920 + rang, 3, k)) * (1 + C.tailleParJoueur * (joueurs - 1))
     return { id: m.prochainId++, ...dansLArene_(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d), vx: 0, vy: 0, taille, poids: (taille / 7) ** 2 }
   })
   return { sorte, rang, x: o.x, y: o.y, oeufs, absorbes: 0, objectif, debut: m.t, fin: m.t + C.temps }

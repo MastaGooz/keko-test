@@ -12090,3 +12090,10 @@ Keko : « on avait tout faux sur augmenter le nombre d'ennemis ; on fait marche 
 
 Keko : « fermer le télégraphe des rayonneurs, car au bout il est ouvert ; chaque télégraphe est encadré par la ligne rouge, mais il manque la petite barre au fond. » Un trait en travers à son bout, aux couleurs de ses bords ; figée, doublé comme eux.
 - (… ET LES ÉVÉNEMENTS — Keko : « la défense du satellite, booster la vie des monstres ; les tourelles, leur vie ; la course, des étapes proportionnellement au nombre de joueurs » : les assaillants du satellite et les tourelles ont `vieAPlusieurs` fois leur vie (une tourelle de plus par joueur reste), la barre des tourelles suit ; la course, `nombre` fois les joueurs portes (10, 20, 30, 40), et son temps autant de fois (120 s, 240…). Vérifié à deux. L'étourdissement des grands ne bouge pas — Keko : « on a multiplié les PV des monstres par plus que le nombre de joueurs, ça devrait s'équilibrer ».)
+- (… LES ÉVÉNEMENTS, REVUS UN À UN — Keko : la purge, la défense, les tourelles, la course « c'est bon » ;
+  - LES PORTAILS : un de plus par joueur, et le temps pour en charger un FOIS LES JOUEURS (« si un joueur peut en faire 3, deux peuvent en faire 6 ») ;
+  - LA COUVEUSE : trois œufs de plus par joueur (deux), et les œufs 15 % plus gros par joueur en plus, la variation gardée (`tailleParJoueur`, de moi) — plus lourds à traîner ;
+  - L'OR : toujours 12 de plus par joueur, mais LES ROCHES D'OR `vieAPlusieurs` fois plus solides, le même or (« jouer uniquement sur la résistance des roches ») ;
+  - LES ROCHES QUI DÉRIVENT — cristaux verts et violets — ET CELLES DES TEMPÊTES aussi (« en multi, elles seront plus faciles à casser ») : `asteroide.solidite`, leur vie de départ `pvMax` fois elle, leur butin toujours celui de `pvMax`, leur barre sur la vie de départ ;
+  - LES CAPSULES, FOIS LES JOUEURS, semées et à ramasser (« si c'est 20 à un joueur, c'est 40 à deux ») — `parJoueur` et `objectifParJoueur` retirés.
+  Vérifié à deux : 5 → 8 œufs, le premier 15 % plus gros ; 20/30 → 40/60 capsules ; une roche d'or 2,2 fois sa vie, le même or.)
