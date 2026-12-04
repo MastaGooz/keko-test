@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, formeDuGivre, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -13506,6 +13506,27 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /** La grille du sol électrique (voir `dessinerLeSolElectrique`), gardée d'une image à l'autre. */
   let grilleDuSol = { fond: new Float32Array(0), vif: new Float32Array(0) }
+  /** UN SINUS EN TABLE (4 096 pas par tour, interpolé) : pour les veines des flaques, calculées pixel par pixel. */
+  const TABLE_DU_SINUS = Float32Array.from({ length: 4097 }, (_, k) => Math.sin((k / 4096) * Math.PI * 2))
+  const sinVite = (a: number): number => {
+    let u = (a / (Math.PI * 2)) * 4096
+    u -= Math.floor(u / 4096) * 4096
+    const k = u | 0
+    return TABLE_DU_SINUS[k] + (TABLE_DU_SINUS[k + 1] - TABLE_DU_SINUS[k]) * (u - k)
+  }
+  /** UNE ARC-TANGENTE APPROCHÉE (à 1e-5 radian près), pour le bord des flaques. */
+  const atanVite = (y: number, x: number): number => {
+    const ax = Math.abs(x)
+    const ay = Math.abs(y)
+    const mx = Math.max(ax, ay)
+    if (mx === 0) return 0
+    const a = Math.min(ax, ay) / mx
+    const s = a * a
+    let r = ((-0.0464964749 * s + 0.15931422) * s - 0.327622764) * s * a + a
+    if (ay > ax) r = Math.PI / 2 - r
+    if (x < 0) r = Math.PI - r
+    return y < 0 ? -r : r
+  }
   function dessinerLeGivre(p: Peintre): void {
     if (m.givres.length === 0) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
@@ -13524,29 +13545,131 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // (… UNE FLAQUE DE LA DISSOLUTION A SON BORD IRRÉGULIER — Keko, 01/12 — : la même forme que la règle, `formeDuGivre` ;
     // peinte dans le disque de son plus grand rayon, transparente hors de son bord)
-    const MAX_DE_FORME = 1.3
-    const dansLaForme = (g: (typeof m.givres)[number], r: number, d: number, ang: number): boolean => g.irreguliere !== true || d * r * MAX_DE_FORME <= r * formeDuGivre(g, ang)
-    const disque = (g: (typeof m.givres)[number], r: number): number => (g.irreguliere === true ? r * MAX_DE_FORME : r)
+    // (PEINT EN UNE PASSE, CHAQUE PIXEL UNE FOIS — Keko, 04/12 : « énormément de surface couverte de poison en permanence,
+    // une baisse de performance assez importante » : mesuré, 77 % de l'image à dix images par seconde. Chaque flaque
+    // peignait deux disques, son bord puis son dedans, et chaque pixel de chaque disque calculait le bord irrégulier —
+    // des centaines de flaques qui se recouvrent. Maintenant les flaques sont rangées dans des cases du monde ; chaque
+    // pixel de leur boîte ne regarde que celles de sa case, ne calcule le bord irrégulier que dans la couronne où il hésite
+    // (de 0,7 à 1,3 fois le rayon), et sa veine une fois. Même résultat : le dedans d'une flaque, sinon le bord d'une autre)
+    type Rond = { x: number; y: number; r: number; ri: number; irr: boolean; p1: number; p2: number; p3: number; table?: Float32Array }
+    const ronds: Rond[] = []
     for (const g of m.givres) {
       if (g.poison !== true) continue
       const r = rayonDuPoison(g)
-      if (r >= 1) p.circle(g.x, g.y, disque(g, r), GOUDRON[5], (d: number, ang: number) => (dansLaForme(g, r, d, ang) ? 1 : 0))
+      if (r < 1) continue
+      const irr = g.irreguliere === true
+      // (les phases du bord, celles de `formeDeLaFlaque`, tirées une fois par flaque et par image)
+      const [p1, p2, p3] = irr ? phasesDeLaFlaque(g.id) : [0, 0, 0]
+      ronds.push({ x: g.x, y: g.y, r, ri: r - 1 >= 0.6 ? r - 1 : -1, irr, p1, p2, p3 })
     }
-    for (const g of m.givres) {
-      if (g.poison !== true) continue
-      const r = rayonDuPoison(g) - 1
-      if (r < 0.6) continue
-      const R0 = disque(g, r)
-      p.circle(g.x, g.y, R0, (d, ang) => {
-        const x = g.x + Math.cos(ang) * d * R0
-        const y = g.y + Math.sin(ang) * d * R0
-        const veine = Math.abs(Math.sin(x * 0.33 + Math.sin(y * 0.21 + m.t * 0.8) * 2.2) + Math.sin(y * 0.29 - x * 0.13 - m.t * 0.6))
+    if (ronds.length > 0) {
+      const CASE = 16
+      const cases = new Map<number, Rond[]>()
+      let bx0 = Infinity
+      let by0 = Infinity
+      let bx1 = -Infinity
+      let by1 = -Infinity
+      for (const q of ronds) {
+        const R = q.irr ? q.r * FORME_MAX : q.r
+        bx0 = Math.min(bx0, q.x - R)
+        by0 = Math.min(by0, q.y - R)
+        bx1 = Math.max(bx1, q.x + R)
+        by1 = Math.max(by1, q.y + R)
+        for (let cy = Math.floor((q.y - R) / CASE); cy <= Math.floor((q.y + R) / CASE); cy++)
+          for (let cx = Math.floor((q.x - R) / CASE); cx <= Math.floor((q.x + R) / CASE); cx++) {
+            const cle = cy * 100003 + cx
+            const l = cases.get(cle)
+            if (l === undefined) cases.set(cle, [q])
+            else l.push(q)
+          }
+      }
+      // (le bord dans la direction du pixel : la règle de `formeDeLaFlaque`, mêmes phases)
+      // (… EN TABLE : 256 directions par flaque, et l'angle par une arc-tangente approchée — la couronne du bord, de 0,7 à
+      // 1,3 fois le rayon, couvre plus de la moitié d'une flaque : c'était le gros du calcul)
+      const forme = (q: Rond, dx: number, dy: number): number => {
+        let t = q.table
+        if (t === undefined) {
+          t = q.table = new Float32Array(257)
+          for (let k = 0; k <= 256; k++) {
+            const a = (k / 256) * Math.PI * 2
+            t[k] = 1 + 0.16 * Math.sin(3 * a + q.p1) + 0.09 * Math.sin(5 * a + q.p2) + 0.05 * Math.sin(7 * a + q.p3)
+          }
+        }
+        const u = ((atanVite(dy, dx) + Math.PI * 2) % (Math.PI * 2)) * (256 / (Math.PI * 2))
+        const k = u | 0
+        return t[k] + (t[k + 1] - t[k]) * (u - k)
+      }
+      // (le pixel est-il à moins de `rr` × la forme du centre : la couronne seule demande l'angle)
+      const dedans = (q: Rond, dx: number, dy: number, rr: number): boolean => {
+        const d2 = dx * dx + dy * dy
+        if (!q.irr) return d2 <= rr * rr
+        if (d2 > rr * rr * FORME_MAX * FORME_MAX) return false
+        if (d2 <= rr * rr * FORME_MIN * FORME_MIN) return true
+        const f = rr * forme(q, dx, dy)
+        return d2 <= f * f
+      }
+      const tA = m.t * 0.8
+      const tB = m.t * 0.6
+      // (la case et la ligne du pixel d'avant : le pixel voisin est presque toujours dans les mêmes)
+      let cleVue = NaN
+      let lVue: Rond[] | undefined
+      let yVu = NaN
+      let ondeY = 0
+      const couleurDeLaVeine = (x: number, y: number): number => {
+        const veine = Math.abs(sinVite(x * 0.33 + ondeY) + sinVite(y * 0.29 - x * 0.13 - tB))
         if (veine < 0.07) return GOUDRON[6]
         if (veine < 0.18) return GOUDRON[5]
         // (plus de reflet huileux violet — Keko, 17/11 : « c'est un peu bizarre, les taches violettes » : sur un ruban
         // si étroit, ce n'étaient plus des reflets, mais des taches)
         return veine < 0.45 ? GOUDRON[4] : GOUDRON[3]
-      }, (d: number, ang: number) => (dansLaForme(g, r, d, ang) ? 1 : 0))
+      }
+      // (les cases entièrement dans le dedans d'une flaque — ses quatre coins à moins de 0,7 fois son rayon intérieur ; un
+      // disque est convexe, la case y est entière)
+      const pleines = new Set<number>()
+      for (const [cle, l] of cases) {
+        const cy = Math.floor(cle / 100003 + 0.5)
+        const cx = cle - cy * 100003
+        const x0 = cx * CASE
+        const y0 = cy * CASE
+        if (l.some((q) => {
+          if (q.ri <= 0) return false
+          const R = q.irr ? q.ri * FORME_MIN : q.ri
+          return [[x0, y0], [x0 + CASE, y0], [x0, y0 + CASE], [x0 + CASE, y0 + CASE]].every(([a, b]) => (a - q.x) ** 2 + (b - q.y) ** 2 <= R * R)
+        })) pleines.add(cle)
+      }
+      p.shade(bx0, by0, bx1, by1, (x, y) => {
+        const cle = Math.floor(y / CASE) * 100003 + Math.floor(x / CASE)
+        if (cle !== cleVue) (cleVue = cle), (lVue = cases.get(cle))
+        const l = lVue
+        if (l === undefined) return
+        // (une case entière dans le dedans d'une flaque : la veine, sans chercher)
+        if (pleines.has(cle)) {
+          if (y !== yVu) (yVu = y), (ondeY = Math.sin(y * 0.21 + tA) * 2.2)
+          return couleurDeLaVeine(x, y)
+        }
+        // (d'abord, sans angle : au cœur d'une flaque — sous 0,7 fois son rayon intérieur —, c'est le dedans)
+        for (const q of l) {
+          if (q.ri <= 0) continue
+          const dx = x - q.x
+          const dy = y - q.y
+          const R = q.irr ? q.ri * FORME_MIN : q.ri
+          if (dx * dx + dy * dy <= R * R) {
+            if (y !== yVu) (yVu = y), (ondeY = Math.sin(y * 0.21 + tA) * 2.2)
+            return couleurDeLaVeine(x, y)
+          }
+        }
+        let bord = false
+        for (const q of l) {
+          const dx = x - q.x
+          const dy = y - q.y
+          if (q.ri > 0 && dedans(q, dx, dy, q.ri)) {
+            if (y !== yVu) (yVu = y), (ondeY = Math.sin(y * 0.21 + tA) * 2.2)
+            return couleurDeLaVeine(x, y)
+          }
+          if (!bord && dedans(q, dx, dy, q.r)) bord = true
+        }
+        return bord ? GOUDRON[5] : undefined
+      })
     }
     for (const g of m.givres) {
       if (g.poison !== true) continue

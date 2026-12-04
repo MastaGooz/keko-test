@@ -2513,11 +2513,14 @@ export type Givre = { id: number; arme: number; x: number; y: number; nee: numbe
  * est peinte.
  */
 export function formeDeLaFlaque(id: number, ang: number): number {
-  const p1 = tire(id, 61) * 6.283
-  const p2 = tire(id, 62) * 6.283
-  const p3 = tire(id, 63) * 6.283
+  const [p1, p2, p3] = phasesDeLaFlaque(id)
   return 1 + 0.16 * Math.sin(3 * ang + p1) + 0.09 * Math.sin(5 * ang + p2) + 0.05 * Math.sin(7 * ang + p3)
 }
+/** Les phases des trois ondes du bord d'une flaque (voir `formeDeLaFlaque`) — le dessin les tire une fois par flaque. */
+export const phasesDeLaFlaque = (id: number): [number, number, number] => [tire(id, 61) * 6.283, tire(id, 62) * 6.283, tire(id, 63) * 6.283]
+/** Les bornes de `formeDeLaFlaque` : 1 ∓ (0,16 + 0,09 + 0,05). */
+export const FORME_MIN = 0.7
+export const FORME_MAX = 1.3
 /** La forme d'une flaque de givre ou de poison dans la direction `ang` : 1, sauf une flaque irrégulière. */
 export const formeDuGivre = (g: Givre, ang: number): number => (g.irreguliere === true ? formeDeLaFlaque(g.id, ang) : 1)
 
@@ -6154,8 +6157,14 @@ function menerLeGivre(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]):
     // part : un insecte dans du givre et du poison prend les deux)
     let pire: Givre | undefined
     let venin: Givre | undefined
+    const marge = rayonDe(c, e) * 0.5
     for (const g of m.givres) {
-      if (Math.hypot(e.corps.x - g.x, e.corps.y - g.y) > g.rayon * formeDuGivre(g, Math.atan2(e.corps.y - g.y, e.corps.x - g.x)) + rayonDe(c, e) * 0.5) continue
+      // (le bord irrégulier n'est calculé que dans sa couronne, de 0,7 à 1,3 fois le rayon — voir `FORME_MIN`, `FORME_MAX` :
+      // des centaines de flaques de la Dissolution faisaient chaque insecte calculer chacune)
+      const dx = e.corps.x - g.x
+      const dy = e.corps.y - g.y
+      const d = Math.hypot(dx, dy)
+      if (g.irreguliere === true ? d > g.rayon * FORME_MAX + marge || (d > g.rayon * FORME_MIN + marge && d > g.rayon * formeDeLaFlaque(g.id, Math.atan2(dy, dx)) + marge) : d > g.rayon + marge) continue
       if (g.arme === -1 && e.asteroide !== undefined) continue
       if (g.poison === true) {
         if (venin === undefined || g.dps > venin.dps) venin = g
