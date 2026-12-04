@@ -12106,3 +12106,4 @@ Keko : « augmente le nombre de tourelles plutôt que leur vie ; pour la course,
 - LES TOURELLES, du premier au dernier événement : 4, 6, 8, 10 (`nombreParRang` 2), leur vie la même (`vieParRang` 0 ; d'abord ×1 à ×4). À PLUSIEURS, plus de tourelle en plus (`parJoueur` 0) : leur vie seule monte, comme les ennemis.
 - LA COURSE : une porte de plus par rang, 10 à 13 par circuit (`nombreParRang` 1), dans le même temps, en plus des portes qui se resserrent (48 → 34). *Les 2 et le 1 sont de moi.*
 - L'OR (une question) : une roche donne son aire en or (rayon² / 40 : 8 → 2, 18 → 8, 28 → 20) ; les roches semées font 1,6 fois l'objectif — plus tard, moins de roches, plus grosses et plus riches.
+- (… DEUX PORTES DE PLUS PAR RANG — Keko : « 10 au début, 16 à la fin, et un circuit pour chaque joueur » : 10, 12, 14, 16 par circuit ; dans 120 s, 16 portes à 640 l'une de l'autre demandent 85 de vitesse moyenne — à rejuger en jeu.)
