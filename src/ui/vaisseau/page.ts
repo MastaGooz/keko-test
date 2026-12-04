@@ -21028,7 +21028,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (UN NID : sa vie dessous, comme une roche — en cramoisi, c'est un ennemi)
         if (e.sorte === 'nid') {
           const enN = m.progression?.enCours
-          const pvMax = vieDUnNid(CONF, enN?.sorte === 'nids' ? rangSansLeMiniBoss(CONF, enN.rang) : 0, e.echelle ?? 1)
+          // (… fois les joueurs — voir `vieAPlusieurs`)
+          const pvMax = vieDUnNid(CONF, enN?.sorte === 'nids' ? rangSansLeMiniBoss(CONF, enN.rang) : 0, e.echelle ?? 1) * vieAPlusieurs(CONF, m)
           if (e.pv < pvMax) dessinerUneJauge(p, sx, sy + rayonDe(CONF, e) + 5, Math.round(rayonDe(CONF, e) * 1.6), e.pv / pvMax, ROUGE[5], ROUGE[3], false)
         }
         echelleDuDessin = 1

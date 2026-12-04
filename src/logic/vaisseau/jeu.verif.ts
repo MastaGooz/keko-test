@@ -6061,6 +6061,28 @@ for (const vortex of [true, false]) {
   verifier(`à plusieurs : le niveau 10 demande ${xpDuNiveau(cfg, 10)}, seul ou à deux ; le boss ${v1} de vie seul, ×${(v2 / v1).toFixed(2)} à deux, ×${(v4 / v1).toFixed(2)} à quatre`, Math.abs(v2 / v1 - 2.2) < 1e-9 && Math.abs(v4 / v1 - 5.2) < 1e-9)
 }
 
+// À PLUSIEURS, LES ÉVÉNEMENTS (Keko, 04/12 : « la défense du satellite, booster la vie des monstres ; les tourelles, leur vie ;
+// la course, des étapes en proportion des joueurs ») : à deux, une tourelle a 2,2 fois la vie qu'elle a seule, la course deux
+// fois plus de portes et deux fois plus de temps
+{
+  const P = VAISSEAU.invasion.progression
+  const cfg = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, armes: [] } as ConfigVaisseau
+  const poser = (joueurs: number, sorte: 'nids' | 'anneaux') => {
+    const w = nouveauMonde(cfg, 43)
+    for (let k = 1; k < joueurs; k++) ajouterUnPilote(cfg, w, 100 * k, 0)
+    return { w, e: poserLEvenement(cfg, w, sorte, 0, () => ({ x: 0, y: 0 })) }
+  }
+  const vieDe = (o: ReturnType<typeof poser>): number => {
+    const e = o.e
+    const t0 = e.sorte === 'nids' ? o.w.ennemis.find((x) => x.id === e.ids[0])! : undefined
+    return t0 === undefined ? 0 : t0.pv / (t0.echelle ?? 1) ** 2
+  }
+  const [n1, n2, c1, c2] = [poser(1, 'nids'), poser(2, 'nids'), poser(1, 'anneaux'), poser(2, 'anneaux')]
+  const portes = (o: ReturnType<typeof poser>): number => (o.e.sorte === 'anneaux' ? o.e.portes.length : 0)
+  const duree = (o: ReturnType<typeof poser>): number => (o.e.sorte === 'anneaux' ? o.e.fin - o.e.debut : 0)
+  verifier(`à plusieurs, les événements : une tourelle ×${(vieDe(n2) / vieDe(n1)).toFixed(2)} de vie à deux ; la course ${portes(c1)} portes en ${duree(c1)} s seul, ${portes(c2)} en ${duree(c2)} s à deux`, Math.abs(vieDe(n2) / vieDe(n1) - 2.2) < 1e-9 && portes(c1) === P.anneaux.nombre && portes(c2) === 2 * P.anneaux.nombre && duree(c2) === 2 * duree(c1))
+}
+
 // L'ÉQUIPAGE (Keko, 22/11 : « Tente l'étape 1 » — deux vaisseaux dans le même monde) : le monde avance une fois par pas,
 // l'insecte chasse et mord le plus proche, abattu l'un, l'autre est chassé, la pépite va au plus proche et l'expérience
 // est commune, la laisse les garde ensemble

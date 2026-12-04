@@ -5050,7 +5050,7 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         const x = en.x + Math.cos(a) * D.naissance
         const y = en.y + Math.sin(a) * D.naissance
         const cornu = tire(m.graine, id, 96) < D.cornus + (D.cornusFin - D.cornus) * u
-        m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, cap: a + Math.PI }, pv: c.ennemi.pv * (cornu ? c.invasion.cornu.vie : 1), fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), assaut: true, ...(cornu ? { sorte: 'cornu' as SorteDInsecte } : {}) })
+        m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, cap: a + Math.PI }, pv: c.ennemi.pv * (cornu ? c.invasion.cornu.vie : 1) * vieAPlusieurs(c, m), fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), assaut: true, ...(cornu ? { sorte: 'cornu' as SorteDInsecte } : {}) })
         ev.push({ type: 'ennemiApparait', id, x, y })
       }
     } else if (en.sorte === 'portails') {
@@ -5320,7 +5320,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
       // (leur vie grandit avec le rang, et avec leur taille — voir `vieDUnNid`)
       const id = m.prochainId++
       const echelle = NI.tailleMin + (NI.tailleMax - NI.tailleMin) * (n <= 1 ? 0.5 : (rangs[k] + 0.25 + 0.5 * tire(m.graine, id, 6)) / n)
-      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, cap: tire(m.graine, id, 4) * Math.PI * 2 }, pv: vieDUnNid(c, rang, echelle), fait: 'marche', roche: null, forage: null, tirA: m.t + NI.tir.premier + tire(m.graine, id, 7) * NI.tir.cadence, butin: 0, cargaison: cargaisonVide(), sorte: 'nid', mordA: 1e9 + k, echelle })
+      m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: o.x, y: o.y, cap: tire(m.graine, id, 4) * Math.PI * 2 }, pv: vieDUnNid(c, rang, echelle) * vieAPlusieurs(c, m), fait: 'marche', roche: null, forage: null, tirA: m.t + NI.tir.premier + tire(m.graine, id, 7) * NI.tir.cadence, butin: 0, cargaison: cargaisonVide(), sorte: 'nid', mordA: 1e9 + k, echelle })
       return id
     })
     const o = m.ennemis.find((e) => e.id === ids[0])!.corps
@@ -5368,7 +5368,10 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     let x = depart.x
     let y = depart.y
     const portes: PorteDeCourse[] = []
-    for (let k = 0; k < A.nombre; k++) {
+    // (… DES PORTES EN PROPORTION DES JOUEURS, ET LE TEMPS AVEC — Keko, 04/12 : « pour la course, on rajoute des étapes
+    // proportionnellement au nombre de joueurs » : `nombre` fois les joueurs ; le temps suit, sinon la course n'est plus faisable)
+    const nombreDePortes = A.nombre * joueurs
+    for (let k = 0; k < nombreDePortes; k++) {
       if (k > 0) cap += (tire(m.graine, 985 + rang, 2, k) - 0.5) * 2 * A.virage
       const d = k === 0 ? A.premier : A.ecart
       let nx = x + Math.cos(cap) * d
@@ -5396,7 +5399,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
       return Math.atan2(ap.y - av.y, ap.x - av.x)
     })
     portes.forEach((g, k) => (g.a = caps[k]))
-    return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, depart: { x: depart.x, y: depart.y, a: Math.atan2(portes[0].y - depart.y, portes[0].x - depart.x) }, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps }
+    return { sorte, rang, x: portes[0].x, y: portes[0].y, portes, depart: { x: depart.x, y: depart.y, a: Math.atan2(portes[0].y - depart.y, portes[0].x - depart.x) }, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), passees: 0, debut: m.t, fin: m.t + A.temps * joueurs }
   }
   // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)
   const C = P.couveuse
