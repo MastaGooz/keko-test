@@ -327,7 +327,16 @@ export const VAISSEAU = {
      * 60 au 44, le 100 au 57. Les ennemis qui arrivent au-delà du 20 sont passés aux niveaux qui tombent au même moment de
      * la partie — voir `cracheurLourd`, `cuirassier`, `mortier`, `rayonneur`, `gardien`, `continu.vivantsNiveau`.)
      */
-    xpCourbe: { facteur: 34, taux: 0.08 }, /** Ce que vaut l'expérience d'une pépite, en part (les cartes « Expérience » le grandissent). */ gainXp: 1,
+    xpCourbe: { facteur: 34, taux: 0.08 },
+    /**
+     * À PLUSIEURS (Keko, 04/12, après la répartition des ennemis — voir `Ennemi.pour` : « l'XP nécessaire multipliée par le
+     * nombre de joueurs ; et la vie des mini-boss et boss également multipliée par le nombre de joueurs, si ce n'est plus :
+     * deux joueurs font peut-être plus de dégâts que deux joueurs, par les synergies — la corrosion de l'un booste les
+     * dégâts de l'autre ») : L'EXPÉRIENCE D'UN NIVEAU fois le nombre de joueurs (`xpDuNiveau`) ; LA VIE DES GRANDS — mini-boss,
+     * boss — fois le nombre de joueurs, PLUS `synergie` par joueur en plus sur le tout (`vieDesGrands` : ×2,2 à deux, ×3,6 à
+     * trois, ×5,2 à quatre). *La synergie est de moi, à rejuger.*
+     */
+    multijoueur: { synergie: 0.1 }, /** Ce que vaut l'expérience d'une pépite, en part (les cartes « Expérience » le grandissent). */ gainXp: 1,
     /**
      * LE RETOUR, SANS PORTAIL (Keko, 21/11 : « on ne devrait pas faire respawn le vaisseau au milieu de la map, mais là où
      * il est mort ; mort dans le vortex, en dehors de la zone, au coin de la zone le plus proche ; on garde le compteur et
@@ -3905,7 +3914,8 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   if (force !== undefined) sorte = force
   const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }), ...(pour === undefined || force !== undefined ? {} : { pour }) }
   // (LE COLOSSE est un grand — voir `invasion.colosse`)
-  if (sorte === 'colosse' || sorte === 'spectre') e.grand = true
+  // (… SA VIE, FOIS LES JOUEURS — voir `vieDesGrands`)
+  if (sorte === 'colosse' || sorte === 'spectre') (e.grand = true), (e.pv *= vieDesGrands(c, m))
   m.ennemis.push(e)
   ev.push({ type: 'ennemiApparait', id: e.id, x, y })
 }
@@ -5507,7 +5517,8 @@ export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[
   const ids: number[] = []
   for (let k = 0; k <= n; k++) {
     const taille = tailleDuSegment(S, k)
-    const pv = c.ennemi.pv * (k === 0 ? S.vieTete : S.vie)
+    // (… fois les joueurs — voir `vieDesGrands`)
+    const pv = c.ennemi.pv * (k === 0 ? S.vieTete : S.vie) * vieDesGrands(c, m)
     const q = trace[Math.min(trace.length - 1, Math.round(placeDuSegment(S, k) / 3))]
     const id = m.prochainId++
     m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: q.x, y: q.y, cap }, pv, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), mordA: 0, sorte: 'serpent', grand: true, boss: true, segment: { rang: k, taille, pvMax: pv } })
@@ -10079,13 +10090,20 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     return
   }
   m.invasion.xp += (p.valeur ?? 1) * (c.invasion.gainXp ?? 1)
-  while (m.invasion.xp >= xpDuNiveau(c, m.invasion.niveau)) {
-    m.invasion.xp -= xpDuNiveau(c, m.invasion.niveau)
+  while (m.invasion.xp >= xpDuNiveau(c, m.invasion.niveau, joueursDe(m))) {
+    m.invasion.xp -= xpDuNiveau(c, m.invasion.niveau, joueursDe(m))
     m.invasion.niveau += 1
     ev.push({ type: 'niveau', niveau: m.invasion.niveau })
   }
 }
-export const xpDuNiveau = (c: ConfigVaisseau, n: number): number => c.invasion.xpBase + Math.round(c.invasion.xpCourbe.facteur * ((1 + c.invasion.xpCourbe.taux) ** (Math.max(1, n) - 1) - 1))
+export const xpDuNiveau = (c: ConfigVaisseau, n: number, joueurs = 1): number => (c.invasion.xpBase + Math.round(c.invasion.xpCourbe.facteur * ((1 + c.invasion.xpCourbe.taux) ** (Math.max(1, n) - 1) - 1))) * Math.max(1, joueurs)
+/** COMBIEN DE JOUEURS DANS LA PARTIE (l'équipage, abattus compris ; seul, 1) — voir `invasion.multijoueur`. */
+export const joueursDe = (m: Monde): number => m.equipage?.pilotes.length ?? 1
+/** LA VIE DES GRANDS À PLUSIEURS, en facteur (voir `invasion.multijoueur`) : 1 seul ; ×N, plus la synergie. */
+export const vieDesGrands = (c: ConfigVaisseau, m: Monde): number => {
+  const n = joueursDe(m)
+  return n * (1 + c.invasion.multijoueur.synergie * (n - 1))
+}
 
 /**
  * L'INVASION CONTINUE SANS LE JOUEUR ABATTU : les vagues naissent, les insectes marchent et traversent le portail ; sa

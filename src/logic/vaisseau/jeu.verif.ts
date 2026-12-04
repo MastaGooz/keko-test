@@ -6045,6 +6045,20 @@ for (const vortex of [true, false]) {
   verifier(`les ennemis répartis : ${a0.length} au premier, ${a1.length} au second (10 chacun), ${w.ennemis.length - a0.length - a1.length} sans joueur ; chacun près du sien (${fideles}) ; ${nes} nés en 8 s, deux flots`, a0.length === 10 && a1.length === 10 && fideles && w.ennemis.length === 20)
 }
 
+// À PLUSIEURS, L'EXPÉRIENCE D'UN NIVEAU ET LA VIE DES GRANDS (Keko, 04/12 — voir `invasion.multijoueur`) : à deux, un niveau
+// demande deux fois plus ; le Léviathan a 2,2 fois sa vie (×2, plus la synergie) ; à quatre, ×5,2
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, armes: [] }
+  const vieDuBoss = (joueurs: number): number => {
+    const w = nouveauMonde(cfg, 42)
+    for (let k = 1; k < joueurs; k++) ajouterUnPilote(cfg, w, 100 * k, 0)
+    const ids = faireNaitreLeSerpent(cfg, w, [])
+    return w.ennemis.filter((e) => ids.includes(e.id)).reduce((s, e) => s + e.segment!.pvMax, 0)
+  }
+  const [v1, v2, v4] = [vieDuBoss(1), vieDuBoss(2), vieDuBoss(4)]
+  verifier(`à plusieurs : le niveau 10 demande ${xpDuNiveau(cfg, 10)} seul, ${xpDuNiveau(cfg, 10, 2)} à deux ; le boss ${v1} de vie seul, ×${(v2 / v1).toFixed(2)} à deux, ×${(v4 / v1).toFixed(2)} à quatre`, xpDuNiveau(cfg, 10, 2) === 2 * xpDuNiveau(cfg, 10) && Math.abs(v2 / v1 - 2.2) < 1e-9 && Math.abs(v4 / v1 - 5.2) < 1e-9)
+}
+
 // L'ÉQUIPAGE (Keko, 22/11 : « Tente l'étape 1 » — deux vaisseaux dans le même monde) : le monde avance une fois par pas,
 // l'insecte chasse et mord le plus proche, abattu l'un, l'autre est chassé, la pépite va au plus proche et l'expérience
 // est commune, la laisse les garde ensemble

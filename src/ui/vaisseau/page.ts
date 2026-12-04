@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { joueursDe, vieDesGrands, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -1975,7 +1975,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const S_ = CONF.invasion.serpent
     const serpent = e0.sorte === 'serpent' && m.serpent !== undefined
     const e = serpent ? { ...e0, id: m.serpent!.ids[0], pv: m.ennemis.filter((x) => x.sorte === 'serpent').reduce((s, x) => s + (x.invincible === true ? x.segment!.pvMax : x.pv), 0) } : e0
-    const pvMax = serpent ? CONF.ennemi.pv * (S_.vieTete + S_.vie * S_.anneaux) : CONF.ennemi.pv * CONF.invasion[e.sorte!].vie
+    // (… fois les joueurs — voir `vieDesGrands`)
+    const pvMax = (serpent ? CONF.ennemi.pv * (S_.vieTete + S_.vie * S_.anneaux) : CONF.ennemi.pv * CONF.invasion[e.sorte!].vie) * vieDesGrands(CONF, m)
     if (grandVu === null || grandVu.id !== e.id) grandVu = { id: e.id, pv: e.pv, depuis: t, traine: e.pv }
     // (la traîne : la vie perdue reste 0,4 s, puis fond)
     // (… COMPTÉE DEPUIS LE PREMIER COUP, PAS LE DERNIER — Keko, 03/12 : « la part de dégâts en cours ne doit pas rester trop
@@ -2039,7 +2040,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLeMedaillon(p, x + wn + 3 - wm, y - 3, wm, 13, inv.niveau, 1)
     const bx = x + wn + 3
     const bw = large - wn - 3
-    const part = Math.max(0, Math.min(1, inv.xp / xpDuNiveau(CONF, inv.niveau)))
+    const part = Math.max(0, Math.min(1, inv.xp / xpDuNiveau(CONF, inv.niveau, joueursDe(m))))
     const allume = t - xpA < 0.15
     p.rect(bx - 1, y, bw + 2, 7, neuf ? N.WHITE : MATIERES.encre.contour)
     p.rect(bx, y + 1, bw, 5, N.hex('#2f3b58'))
@@ -2068,7 +2069,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const by = y - 2 + hm
     // (elle s'arrête AU MILIEU DE L'ÉCRAN — Keko, 14/11 : « qu'elle ne descende pas plus loin que la moitié »)
     const bh = Math.max(20, Math.round(H / 2) - by)
-    const part = Math.max(0, Math.min(1, inv.xp / xpDuNiveau(CONF, inv.niveau)))
+    const part = Math.max(0, Math.min(1, inv.xp / xpDuNiveau(CONF, inv.niveau, joueursDe(m))))
     const allume = t - xpA < 0.15
     p.rect(bx - 1, by - 1, lw + 2, bh + 2, neuf ? N.WHITE : MATIERES.encre.contour)
     p.rect(bx, by, lw, bh, N.hex('#2f3b58'))
