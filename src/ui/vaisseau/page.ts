@@ -227,7 +227,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * n'ont pas de missions. Un vaisseau verrouillé qu'on pilotait (ou qu'on demande par `&vaisseau=`) cède la place au
    * Chasseur. `&tous` les ouvre tous, pour les essayer.
    */
-  const VAISSEAUX_DU_DEPART: ReadonlySet<string> = new Set(['chasseur', 'kraken', 'sentinelle', 'prisme'])
+  // (… LE CHASSEUR SEUL — Keko, 04/12 : « tous les vaisseaux à part le chasseur verrouillés ; le chasseur disponible avec ses
+  // 3 armes et rien d'autre, et ses 3 premières couleurs ; c'est pour tester avec un pote » ; d'abord aussi le Kraken, la
+  // Sentinelle et le Prisme)
+  const VAISSEAUX_DU_DEPART: ReadonlySet<string> = new Set(['chasseur'])
   const verrouille = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !VAISSEAUX_DU_DEPART.has(id)
   if (verrouille(flotte.actif)) flotte = choisirLeVaisseau(flotte, 'chasseur')
   /** Les vaisseaux de la flotte qu'on peut voir : pas les verrouillés. */
@@ -1377,7 +1380,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (LES TROIS ARMES DU KRAKEN OUVERTES LE TEMPS DE LEURS CARTES SPÉCIALES — Keko, 27/11 : « débloque-moi les 3 armes du Kraken
   // temporairement » ; à retirer de `ARMES_OUVERTES_A_L_ESSAI` une fois ses cartes faites)
   // (… ET CELLES DU CHASSEUR — Keko, 02/12 : « tu peux unlock les armes de base du chasseur pour test ? »)
-  const ARMES_OUVERTES_A_L_ESSAI = ['arme-nuee', 'arme-rejetons', 'arme-mitrailleuse', 'arme-minimissiles']
+  // (… PLUS CELLES DU KRAKEN — Keko, 04/12 : le Chasseur seul, son laser, sa mitrailleuse, ses missiles)
+  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles']
   /** Les armes ouvertes par le panneau de debug, le temps de la session (voir `dessinerLeDebug`). */
   const ouvertesEnDebug = new Set<string>()
   const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)
