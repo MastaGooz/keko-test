@@ -3743,20 +3743,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const lx = Math.round(W / 2 - lw / 2)
     // (… et un peu plus serrées : six rangées logent sous les icônes)
     // (AUCUNE ARME REGARDÉE : LES STATS DU VAISSEAU — Keko, 04/12 : « on affiche les statistiques qui ne concernent pas les
-    // armes » : chaque stat de sa faction et le cumul de ses cartes, en sombre tant qu'elle n'en a pas — voir `bilanDeLaFaction`)
+    // armes » : chaque stat de sa faction et le cumul de ses cartes — voir `bilanDeLaFaction`)
     const modele = modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif)
     const titre = choisie === null ? modele.nom : armeDeLaCarte(choisie.arme).nom
     const lignes: { h: number; dessiner: (ly: number) => void }[] = [{ h: deux ? 12 : 14, dessiner: (ly) => ecrire(p, titre, W / 2, ly, OR, { align: 'center', police: GRAS }) }]
-    if (choisie !== null && choisie.stats.length === 0 && choisie.speciales.length === 0) lignes.push({ h: 10, dessiner: (ly) => ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' }) })
+    // (… SEULES LES STATS QUI ONT UNE CARTE — Keko, 04/12 : « affiche pas les stats à +0 »)
+    const deLaFaction = choisie === null ? bilanDeLaFaction(modele.race, bonus).filter((st) => st.somme > 0) : []
+    if (choisie === null ? deLaFaction.length === 0 : choisie.stats.length === 0 && choisie.speciales.length === 0) lignes.push({ h: 10, dessiner: (ly) => ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' }) })
     const articles: ((x: number, w: number, ly: number) => void)[] = []
-    if (choisie === null)
-      for (const st of bilanDeLaFaction(modele.race, bonus)) {
-        const c = st.somme > 0 ? COQUE[5] : COQUE[3]
-        articles.push((x, w, ly) => {
-          ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, c)
-          ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, st.somme > 0 ? COQUE[6] : COQUE[3], { align: 'right' })
-        })
-      }
+    for (const st of deLaFaction)
+      articles.push((x, w, ly) => {
+        ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5])
+        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right' })
+      })
     for (const st of choisie?.stats ?? []) {
       articles.push((x, w, ly) => {
         ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5])

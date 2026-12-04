@@ -11983,3 +11983,4 @@ Keko : « quand il y a l'événement de la couveuse, j'ai l'impression que quand
 Keko : « quand on est dans la sélection des cartes et qu'on veut regarder les armes, remplacer le mot arme par stat ; quand on l'ouvre et qu'aucune arme n'est sélectionnée, afficher les statistiques qui ne concernent pas les armes — les points de vie, la récupération pour l'Empire, l'expérience, la technologie. »
 - Le bouton dit « STATS », le titre « Vos stats ».
 - SANS ARME REGARDÉE : le nom du vaisseau, puis chaque stat de sa faction dans l'ordre de son pool, et le cumul de ses cartes (`bilanDeLaFaction`, `talents.ts`), en sombre à « +0 % » tant qu'elle n'en a pas. Une tape sur une arme montre ses bonus comme avant ; une tape ailleurs revient aux stats du vaisseau.
+- (… SANS LES STATS À +0 — Keko : « affiche pas les stats à +0 » : seules celles qui ont une carte ; aucune, « Aucune carte pour l'instant ».)
