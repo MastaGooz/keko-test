@@ -7482,8 +7482,35 @@ for (const vortex of [true, false]) {
   verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 17') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && vus.some((x) => x.startsWith('Rate portails')) && vus.some((x) => x.startsWith('Rate couveuse')) && vus.some((x) => x.startsWith('Reussi miniBoss')) && vus.findIndex((x) => x.startsWith('Commence miniBoss')) === 4 && ids.length === VAISSEAU.invasion.serpent.anneaux + 1 && ids.every((x) => x === 'serpent') && dues.some((ta) => ta.rarete === 'speciale'))
 }
 
+// L'ALLIÉ D'UN GARDIEN, VISÉ COMME LES AUTRES (Keko, 04/12 : « le joueur cible automatiquement le gardien, vu que les autres
+// sont protégés, et il ne sert littéralement à rien ») : l'allié protégé, plus près du vaisseau que son gardien, est visé et
+// touché — sans perdre de vie — ; le gardien, plus loin, n'est pas visé
+{
+  const canon = { id: 'canon', cadence: 0.1, degats: 50, portee: 400, vitesse: 1e4, vie: 1, dispersion: 0, guide: false, infaillible: true }
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [canon] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, ennemi: { ...VAISSEAU.ennemi, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 86)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  w.intouchableJusque = Infinity
+  const corps = (x: number) => ({ ...nouveauVaisseau(), x, y: 0 })
+  const allie: Ennemi = { id: 8800, corps: corps(90), pv: 600, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+  const gardien: Ennemi = { ...allie, id: 8801, corps: corps(150), sorte: 'gardien' }
+  w.ennemis.push(allie, gardien)
+  let surAllie = 0
+  let surGardien = 0
+  let protege = false
+  for (let i = 0; i < 60 * 2; i++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiTouche') e.id === allie.id ? surAllie++ : e.id === gardien.id ? surGardien++ : 0
+    protege ||= allie.invincible === true
+  }
+  verifier(`l'allié d'un gardien : protégé (${protege}), visé et touché ${surAllie} fois, sa vie intacte (${allie.pv}) ; le gardien, plus loin, touché ${surGardien} fois`, protege && surAllie > 5 && allie.pv === 600 && surGardien === 0 && w.ennemis.includes(allie))
+}
+
 // LES BOUCLIERS DU LÉVIATHAN (Keko, 01/12) : un segment protégé se verrouille ; verrouillé, les armes le visent et le
-// touchent, sans qu'il perde de vie ; sans verrou, elles ne le visent pas
+// touchent, sans qu'il perde de vie ; SANS VERROU AUSSI, le plus proche (Keko, 04/12 : « on rend les ennemis protégés
+// sélectionnables par le tir automatique, tout en montrant que ça ne leur fait rien »), jamais abattu
 {
   const canon = { id: 'canon', cadence: 0.1, degats: 50, portee: 400, vitesse: 1e4, vie: 1, dispersion: 0, guide: false, infaillible: true }
   const cfg = { ...VAISSEAU, coque: 1e12, armes: [canon] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
@@ -7506,7 +7533,7 @@ for (const vortex of [true, false]) {
     return { touches, protegee: tete.invincible === true, vie: tete.pv > 0, verrou: w.verrou === tete.id, enVie: w.ennemis.includes(tete) }
   }
   const [avec, sans] = [essai(true), essai(false)]
-  verifier(`les boucliers du Léviathan : la tête protégée (${avec.protegee}) se verrouille (${avec.verrou}) ; verrouillée, touchée ${avec.touches} fois, jamais abattue (${avec.enVie && avec.vie}) ; sans verrou, touchée ${sans.touches} fois`, avec.protegee && avec.verrou && avec.touches > 5 && avec.enVie && avec.vie && sans.touches === 0)
+  verifier(`les boucliers du Léviathan : la tête protégée (${avec.protegee}) se verrouille (${avec.verrou}) ; verrouillée, touchée ${avec.touches} fois, jamais abattue (${avec.enVie && avec.vie}) ; sans verrou, la plus proche, touchée ${sans.touches} fois, jamais abattue (${sans.enVie && sans.vie})`, avec.protegee && avec.verrou && avec.touches > 5 && avec.enVie && avec.vie && sans.protegee && sans.touches > 5 && sans.enVie && sans.vie)
 }
 
 // LE LÉVIATHAN (Keko, 29/11 — voir `invasion.serpent`) : il nage près du vaisseau, ses anneaux à la file ; seule sa queue

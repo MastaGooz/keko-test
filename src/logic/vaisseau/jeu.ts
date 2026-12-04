@@ -9791,7 +9791,8 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
 
 /** UNE CIBLE QU'UNE ARME PEUT CHOISIR : tout, sauf une roche masquée (voir `rochesMasquees`) — qu'elle blesse pourtant si elle passe dessus. */
 // (… UN SEGMENT PROTÉGÉ DU LÉVIATHAN, SEULEMENT VERROUILLÉ — Keko, 01/12 : voir `verrouiller`)
-const choisissable = (m: Monde, e: Ennemi): boolean => (m.masquees === undefined || !m.masquees.has(e.id)) && (e.invincible !== true || m.verrou === e.id)
+// (… ET UN PROTÉGÉ, comme les autres — Keko, 04/12 : voir `vieDesProteges`)
+const choisissable = (m: Monde, e: Ennemi): boolean => m.masquees === undefined || !m.masquees.has(e.id)
 
 /** LE RANG D'UNE PROIE pour les chasseurs (voir `orbite.chasse`) : boss, mini-boss, cuirassier, cornu, moucheron, roche. */
 export function rangDeChasse(e: Ennemi): number {
@@ -10336,8 +10337,17 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // reviennent au monde après elles)
   // (… SAUF LE VERROUILLÉ — Keko, 01/12 : son bouclier prend les coups, sans dégâts — sa vie revient, voir `abattreLEnnemi`)
   protegerParLesGardiens(c, m)
-  const intangibles = m.ennemis.filter((e) => e.invincible === true && e.id !== m.verrou)
-  if (intangibles.length > 0) m.ennemis = m.ennemis.filter((e) => e.invincible !== true || e.id === m.verrou)
+  // (… PUIS TOUS, VISÉS ET TOUCHÉS COMME LES AUTRES — Keko, 04/12 : « il faut absolument que les alliés protégés et les
+  // segments du boss protégés prennent des tirs automatiques, comme des ennemis normaux ; là, le joueur cible automatiquement
+  // le gardien, vu que les autres sont protégés, et il ne sert littéralement à rien ; sur le boss, je cible automatiquement
+  // le dernier segment, alors qu'il faudrait le verrouiller, ou être plus près de lui ; on rend les ennemis protégés
+  // sélectionnables par le tir automatique, tout en montrant que ça ne leur fait rien » : ils restent au monde, les armes les
+  // choisissent — le plus proche d'abord —, leur bouclier prend les coups, et LEUR VIE LEUR EST RENDUE après les armes.
+  // SEUL LE LÉVIATHAN QUI SORT DE SON TROU reste hors du monde, comme avant : il n'est pas encore là)
+  const sortDuTrou = (e: Ennemi): boolean => e.segment !== undefined && m.serpent?.naissance !== undefined
+  const intangibles = m.ennemis.filter((e) => e.invincible === true && e.id !== m.verrou && sortDuTrou(e))
+  if (intangibles.length > 0) m.ennemis = m.ennemis.filter((e) => !intangibles.includes(e))
+  const vieDesProteges = new Map(m.ennemis.filter((e) => e.invincible === true).map((e) => [e, e.pv] as const))
   m.crache = false
   menerLesDrones(c, m, dt, ev)
   menerLesTourelles(c, m, dt, ev)
@@ -11033,6 +11043,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLAuraGlaciale(c, m, ev)
   majorerParLAcide(c, m, avantLAcide, ev)
   delete m.masquees
+  for (const [e, pv] of vieDesProteges) if (e.invincible === true) e.pv = pv
   if (intangibles.length > 0) m.ennemis.push(...intangibles)
 
   // L'EXTRACTION, à la station la plus proche : à quai (après être sorti une fois d'un parvis), le compte monte ; hors

@@ -12036,3 +12036,10 @@ Keko : « le niveau 100 est un niveau maximum trop haut ; viser le niveau 50 ; l
 - LES ENNEMIS AU MÊME MOMENT DE LA PARTIE : le cracheur lourd 30 → 27, le cuirassier 40 → 34, le mortier 50 → 39, le rayonneur 60 → 44, le gardien 70 → 48 ; le plafond des vivants atteint au 57 (100). Ceux d'avant le 20 ne bougent pas.
 - NON TOUCHÉS, à rejuger : les cartes spéciales restent tous les 10 niveaux (cinq par partie au lieu de sept ou huit) ; les crédits de fin, qui comptent le niveau, baissent d'autant.
 - L'ÉCRAN « STATS » : Keko, « les chiffres sont inscrits en blanc ; quand dans le fond il y a des choses blanches, je ne peux pas lire ; un outline noir autour » — tous ses textes (titre, noms, chiffres, spéciales, « Aucune carte ») en contour d'encre.
+
+### Les protégés visés comme les autres — alliés des gardiens, segments du boss (04/12)
+
+Keko : « il faut absolument que les alliés protégés et les segments du boss protégés prennent des tirs automatiques, comme si c'étaient des ennemis normaux ; là, le joueur cible automatiquement le gardien, vu que les autres sont protégés, et il ne sert littéralement à rien ; sur le boss, je cible automatiquement le dernier segment, alors que je voudrais qu'il faille le verrouiller, ou être plus près de lui ; on rend les ennemis protégés sélectionnables par le tir automatique, tout en montrant que ça ne leur fait rien. »
+- Les protégés ne sortent plus du monde le temps des armes (`choisissable` ne les écarte plus) : les armes les choisissent comme les autres, le plus proche d'abord ; LEUR VIE LEUR EST RENDUE après les armes (`vieDesProteges`). SEUL LE LÉVIATHAN QUI SORT DE SON TROU reste hors du monde, comme avant — sinon le vaisseau posé sur le trou se heurtait à ses anneaux (vu à la vérification du trou noir).
+- À l'écran, un coup sur l'allié d'un gardien allume son bouclier comme sur un segment du boss : la marque hexagonale, les étincelles rouges, le son du bouclier ; pas de chiffre de dégâts.
+- VÉRIFIÉ : un allié protégé plus près que son gardien est touché 19 fois en 2 s, sa vie intacte, le gardien jamais ; la tête protégée du Léviathan, sans verrou, touchée 10 fois, jamais abattue.

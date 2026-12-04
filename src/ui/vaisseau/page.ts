@@ -24127,7 +24127,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'ennemiTouche': {
           // (UN COUP SUR UN SEGMENT PROTÉGÉ DU LÉVIATHAN : son bouclier s'allume autour de l'impact, rebond étouffé, étincelles
           // rouges — pas un son de chair, pas de blanc : il ne prend rien — Keko, 01/12)
-          if (VORTEX && m.ennemis.some((e) => e.id === ev.id && e.segment !== undefined && e.invincible === true)) {
+          // (… ET SUR UN ALLIÉ D'UN GARDIEN, le même — Keko, 04/12 : les protégés sont visés comme les autres, « en montrant que
+          // ça ne leur fait rien »)
+          if (VORTEX && m.ennemis.some((e) => e.id === ev.id && (e.segment !== undefined || e.protegePar !== undefined) && e.invincible === true)) {
             impactsDuBouclier.set(ev.id, { x: ev.x, y: ev.y, t0: t })
             if (t - bouclierSonneA > 0.08) {
               bouclierSonneA = t
