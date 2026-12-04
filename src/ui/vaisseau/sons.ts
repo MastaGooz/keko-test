@@ -77,8 +77,9 @@ const ARMES_LUMINA = { jet: 'lance-flammes-loop.wav', feu: 'feu-de-broussailles-
 // grésillement en RMS (0,0145 contre 0,032) : ses crêtes passent un peu au-dessus, le fond reste le câble)
 // (… ET IL VROMBIT — Keko, 03/12 : « un léger vrombissement du laser en plus » : notre recette
 // `scripts/lumina/rayon-vrombissement.ts`, un bourdon grave à la quinte qui bat 6 fois par seconde, à `vrombit`, environ un
-// tiers du grésillement en RMS — 0,011 contre 0,032)
-const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 1.02, arc: 0.185, vrombit: 0.125, lame: 0.21, nueeMord: 0.48, nueeRepos: 0.19 }
+// tiers du grésillement en RMS — 0,011 contre 0,032 ; puis « beaucoup plus fort, on ne l'entend pas comparé au crépitement » :
+// ×3, environ 10 dB, autant que le grésillement — 0,034)
+const NIVEAUX_DES_ARMES = { jet: 0.154, feu: 0.29, rayon: 1.02, arc: 0.185, vrombit: 0.38, lame: 0.21, nueeMord: 0.48, nueeRepos: 0.19 }
 let armesLumina: Record<keyof typeof ARMES_LUMINA, AudioBuffer> | null = null
 /** Une boucle Lumina qui tourne, branchée sur `vers` (départ décalé de `depart` secondes). */
 function boucleLumina(ctx: AudioContext, b: AudioBuffer, vers: AudioNode, depart = 0): void {
