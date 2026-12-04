@@ -10777,8 +10777,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * SIENS : `avecLAutre` les lui prête — le monde aussi, par `prendreLaMain` — le temps d'avancer, de célébrer et de
    * peindre ce qui est à lui, puis les rend au premier. (Le même prêt que l'aperçu des armes, au hangar.)
    */
-  type EcranDuPilote = { v: Vaisseau; CONF: ConfigVaisseau; sansTalents: ConfigVaisseau | null; bonus: Bonus; toucheA: number; arriveA: number; perduA: number; bouclierA: number; purgeA: number; capVu: number; devieDeLaFlamme: number; virageVu: number; flamme: number; plaques: number[]; coups: typeof coupsAuBouclier; poussee: typeof pousseeVue; ver: [number, number][]; queue: { x: number; y: number; cap: number } | null }
-  const lireLEcran = (): EcranDuPilote => ({ v, CONF, sansTalents: confSansTalents, bonus: bonusDuVol, toucheA, arriveA, perduA, bouclierA, purgeA, capVu, devieDeLaFlamme, virageVu, flamme, plaques: plaquesCasseesA.slice(), coups: coupsAuBouclier.slice(), poussee: { ...pousseeVue }, ver: tracesDuVer.vol.slice(), queue: queueDuVer })
+  type EcranDuPilote = { v: Vaisseau; CONF: ConfigVaisseau; sansTalents: ConfigVaisseau | null; bonus: Bonus; toucheA: number; arriveA: number; perduA: number; bouclierA: number; aimantA: number; purgeA: number; capVu: number; devieDeLaFlamme: number; virageVu: number; flamme: number; plaques: number[]; coups: typeof coupsAuBouclier; poussee: typeof pousseeVue; ver: [number, number][]; queue: { x: number; y: number; cap: number } | null }
+  const lireLEcran = (): EcranDuPilote => ({ v, CONF, sansTalents: confSansTalents, bonus: bonusDuVol, toucheA, arriveA, perduA, bouclierA, aimantA, purgeA, capVu, devieDeLaFlamme, virageVu, flamme, plaques: plaquesCasseesA.slice(), coups: coupsAuBouclier.slice(), poussee: { ...pousseeVue }, ver: tracesDuVer.vol.slice(), queue: queueDuVer })
   function poserLEcran(e: EcranDuPilote): void {
     v = e.v
     CONF = e.CONF
@@ -10788,6 +10788,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     arriveA = e.arriveA
     perduA = e.perduA
     bouclierA = e.bouclierA
+    aimantA = e.aimantA
     purgeA = e.purgeA
     capVu = e.capVu
     devieDeLaFlamme = e.devieDeLaFlamme
@@ -10800,7 +10801,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     queueDuVer = e.queue
   }
   /** L'écran d'un pilote qui arrive : son vaisseau, sa configuration, rien encore de touché ni de pris ; il se matérialise. */
-  const ecranNeuf = (w: Vaisseau, conf: ConfigVaisseau): EcranDuPilote => ({ ...lireLEcran(), v: w, CONF: conf, sansTalents: null, bonus: [], toucheA: -10, arriveA: t, perduA: -10, bouclierA: -10, purgeA: -10, plaques: [], coups: [], poussee: { avant: 0, retro: 0, cote: 0 }, ver: [], queue: null })
+  const ecranNeuf = (w: Vaisseau, conf: ConfigVaisseau): EcranDuPilote => ({ ...lireLEcran(), v: w, CONF: conf, sansTalents: null, bonus: [], toucheA: -10, arriveA: t, perduA: -10, bouclierA: -10, aimantA: -10, purgeA: -10, plaques: [], coups: [], poussee: { avant: 0, retro: 0, cote: 0 }, ver: [], queue: null })
   /** On peint, on avance ou on célèbre un autre (voir `avecLAutre`) : ce qui est à tous ne se repeint pas. */
   let dessinDuSecond = false
   function avecLAutre(j: number, f: () => void): void {
@@ -23200,6 +23201,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLesObjetsARamasser(p: Peintre): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     dessinerLesPepites(p)
+    chacunDesAutres(() => dessinerLAimantPris(p))
     p.place(0, 0)
   }
   function dessinerLesPepites(p: Peintre): void {
@@ -23219,7 +23221,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (UN SOIN — voir `invasion.soin` : la croix à la couleur de la barre de vie, l'or, ou le vert des Xénoïdes)
       else if (pe.soin === true) dessinerSoin(p, pe.x, pe.y, t, vieVerte() ? SOIN_VERT : SOIN_OR, pe.graine)
       else dessinerPepiteDuVortex(p, pe, t, XP)
-    // (L'AIMANT PRIS : deux anneaux de la teinte des pépites se referment sur le vaisseau, le temps qu'elles arrivent)
+    dessinerLAimantPris(p)
+  }
+  /**
+   * L'AIMANT PRIS : deux anneaux de la teinte des pépites se referment sur le vaisseau, le temps qu'elles arrivent.
+   * (… SUR CELUI QUI L'A PRIS — Keko, 04/12 : « quand un allié prend un aimant, l'animation s'affiche également sur moi ;
+   * c'est celui qui ramasse qui a la petite animation » : son instant est à chaque pilote — voir `EcranDuPilote` —, et les
+   * anneaux se peignent autour de chacun, par `avecLAutre`)
+   */
+  function dessinerLAimantPris(p: Peintre): void {
     const ua = (t - aimantA) / 0.9
     if (VORTEX && ua >= 0 && ua < 1)
       for (const k of [0, 0.35]) {
@@ -23842,9 +23852,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'aimant':
           aimantA = t
-          jouer('aspire')
-          secousse = Math.max(secousse, 0.4)
-          if (typeof navigator.vibrate === 'function') vibrer([20, 30, 20])
+          // (le son, la secousse et la vibration, à celui qui l'a pris seulement — voir `dessinerLAimantPris`)
+          if (!dessinDuSecond) {
+            jouer('aspire')
+            secousse = Math.max(secousse, 0.4)
+            if (typeof navigator.vibrate === 'function') vibrer([20, 30, 20])
+          }
           break
         case 'ramasse':
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 0, c: TEINTES_MINERAI[ev.minerai] })

@@ -12071,3 +12071,7 @@ Keko : « on va faire un test de performance pour 4 vaisseaux et la quantité co
   - LES VAISSEAUX EN VOL, une liste par pas pour tous les insectes (`volantsDuPas`) ; LE RAYON DES INSECTES, une fois dans l'écartement ;
   - LE DESSIN ALLÉGÉ (`dessinLeger`) : plus de 120 ennemis à l'écran — le plafond du solo —, ni queues de vertèbres ni lueur des capteurs au repos.
   Après, toujours ralenti quatre fois : 125 ms au même écran, 125 ms écartés (dont 42 % de simulation), le solo au maximum 49 ms. Les coques des poses jamais vues se peignent encore la première fois (64 poses par sorte).)
+
+### L'aimant pris, chez celui qui le prend (04/12)
+
+Keko : « quand un allié prend un aimant, l'animation de récolte de l'aimant s'est affichée également sur moi ; c'est celui qui ramasse qui a la petite animation. » L'instant de l'aimant pris (`aimantA`) était à l'écran, pas au pilote : il est maintenant dans `EcranDuPilote`, et les deux anneaux se peignent autour de chacun (`dessinerLAimantPris`, par `avecLAutre`). Le son, la secousse et la vibration, à celui qui l'a pris seulement.
