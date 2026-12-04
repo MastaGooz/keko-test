@@ -11940,3 +11940,12 @@ Keko : « fais le vrombissement beaucoup plus fort, on ne l'entend pas comparé 
 ### Les sons : Lumina pour tout son nouveau (04/12)
 
 Keko : « concernant les sons, on va les laisser tels quels maintenant ; on les modifiera plus tard. Par contre, tous les nouveaux sons qu'on crée à partir de maintenant, tu utilises notre nouveau système. » Les sons d'aujourd'hui ne bougent pas — ceux de `synthe.ts` par défaut, l'essai Lumina (le railgun, la propulsion de l'Empire, le souffle des tempêtes, le lance-flammes, la balise laser, la nuée) derrière `&sons=lumina`. TOUT SON NOUVEAU passe par Lumina SFX : un son du catalogue (`search.mjs`, `install-sfx.mjs`, `remix.mjs`) ou une recette à nous dans `scripts/lumina/`, rendue en WAV dans `public/lumina/`, mesurée (niveau, raccord, régularité) avant d'être posée. Restent à venir : la compression (FFmpeg, à demander) et le passage de Lumina par défaut.
+
+### Le flot jusqu'au niveau 10, revu par Keko (04/12)
+
+Keko : « le petit insecte passe à 100 PV et au début on ne met que lui. Le cornu passe à 250 PV et apparaît au niveau 3 pour 25 %. La larve explosive apparaît au niveau 5 avec 150 PV et fait 100 dégâts. Le cracheur passe à 200 PV et son crachat fait 50, mais sa part du flot passe à 15 %. »
+- LE PETIT : 60 → 100 PV (`INSECTE.pv`, 10 × `ECHELLE_DU_VORTEX`). Seul jusqu'au niveau 3.
+- LES AUTRES VIES SONT EN FOIS LA SIENNE : recalculées pour GARDER LEURS PV — moucheron 0,15, éventreur 4,8, cuirassier 9, cracheur lourd 3,6, bombardier 8,4, rayonneur 4,8, gardien 7,2, nid 12, colosse 324, spectre 270, Léviathan 48 l'anneau et 120 la tête. La chance de plaque suit la vie : `plaque` 1/250 → 1/150 (la même par point de vie ; le petit, plus solide, en lâche un peu plus, 0,67 %).
+- LE CORNU : 250 PV (×2,5), niveau 3, 25 %.
+- LA LARVE : 150 PV (×1,5), niveau 5, son explosion 100 (morsure 3 → 2) ; aux insectes elle fait toujours deux fois la vie d'un petit, 200 : la chaîne de larves tient.
+- LE CRACHEUR : 200 PV (×2), son crachat 50 (`degats` 2 → 1), 15 % du flot, toujours au niveau 10.

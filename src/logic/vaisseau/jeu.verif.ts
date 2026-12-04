@@ -5788,7 +5788,7 @@ for (const vortex of [true, false]) {
   w3.ennemis.push({ ...gros, id: 600, corps: { ...nouveauVaisseau(), x: 300, y: 300 }, pv: 1 })
   w3.ennemis[0].pv = -1
   for (let i = 0; i < 2; i++) avancerLeMonde({ ...cfg, armes: [{ id: 'canon', cadence: 0.01, degats: 10, portee: 1000, vitesse: 4000, vie: 1, dispersion: 0, guide: false, infaillible: true }] }, w3, 1 / 60, { x: 0, y: 0 })
-  verifier(`le cornu : ${part(0) * 100}% au niveau 0, ${Math.round(part(2) * 100)}% au 9, ${Math.round(part(5) * 100)}% au 21 ; ${cornu?.pv} points de vie (le petit 120), rayon ${rayonDe(cfg, cornu!)} (5), ${Math.round(vGros)} contre ${Math.round(vPetit)} de vitesse ; ${valeurDes(w3.pepites)} points de pépites (5,33 : 5 ou 6)`, part(0) === 0 && part(2) > 0.14 && part(2) < 0.27 && part(5) > 0.14 && part(5) < 0.27 && cornu?.pv === 480 && rayonDe(cfg, cornu!) === 7.5 && vGros < vPetit * 0.92 && valeurDes(w3.pepites) >= 5 && valeurDes(w3.pepites) <= 6)
+  verifier(`le cornu : ${part(0) * 100}% au niveau 0, ${Math.round(part(2) * 100)}% au 9, ${Math.round(part(5) * 100)}% au 21 ; ${cornu?.pv} points de vie (le petit 120), rayon ${rayonDe(cfg, cornu!)} (5), ${Math.round(vGros)} contre ${Math.round(vPetit)} de vitesse ; ${valeurDes(w3.pepites)} points de pépites (5,33 : 5 ou 6)`, part(0) === 0 && part(2) > 0.18 && part(2) < 0.33 && part(5) > 0.18 && part(5) < 0.33 && cornu?.pv === 300 && rayonDe(cfg, cornu!) === 7.5 && vGros < vPetit * 0.92 && valeurDes(w3.pepites) >= 5 && valeurDes(w3.pepites) <= 6)
 }
 
 // LE CUIRASSIER, L'INSECTE BLINDÉ (Keko, 21/11) : aucun avant trois minutes, puis une part qui monte jusqu'au vingt-
@@ -5806,7 +5806,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
   const vPetit = Math.hypot(petit.corps.vx, petit.corps.vy)
   const vBlinde = Math.hypot(blinde.corps.vx, blinde.corps.vy)
-  verifier(`le cuirassier : ${p(29) * 100} % au niveau 29, ${(p(30) * 100).toFixed(1)} % au 30 (son palier, d'un coup — Keko, 30/11 : une sorte tous les 10 niveaux), ${(p(37) * 100).toFixed(1)} % au 37 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(29) === 0 && p(30) === 0.04 && p(37) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
+  verifier(`le cuirassier : ${p(29) * 100} % au niveau 29, ${(p(30) * 100).toFixed(1)} % au 30 (son palier, d'un coup — Keko, 30/11 : une sorte tous les 10 niveaux), ${(p(37) * 100).toFixed(1)} % au 37 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(29) === 0 && p(30) === 0.04 && p(37) === 0.04 && g.vie === 9 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
 }
 
 // LE MOUCHERON, LE MENU FRETIN (Keko, 21/11) : un insecte sur trois dès le départ ; un quart de la vie, 0,6 fois la
@@ -5840,7 +5840,7 @@ for (const vortex of [true, false]) {
   w3.invasion.prochainA = 1e9
   for (let k = 0; k < 100; k++) w3.ennemis.push({ ...mini, id: 1000 + k, corps: { ...nouveauVaisseau(), x: 300 + (k % 10) * 20, y: 300 + Math.floor(k / 10) * 20 } })
   for (let i = 0; i < 60 * 2; i++) avancerLeMonde(cfg3, w3, 1 / 60, { x: 0, y: 0 })
-  verifier(`le moucheron : ${Math.round((100 * mouch) / nes)} % du flot, ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, mini)}, ${Math.round(vMini)} contre ${Math.round(vPetit)} de vitesse ; cent abattus, ${w3.pepites.length} pépites (${w3.ennemis.length} restés)`, /* (supprimé du flot — Keko, 28/11 : il ne naît plus) */ mouch === 0 && g.vie * 120 === 30 && Math.abs(rayonDe(cfg, mini) - 3) < 1e-9 && vMini > vPetit * 1.15 && w3.ennemis.length === 0 && w3.pepites.length > 14 && w3.pepites.length < 37)
+  verifier(`le moucheron : ${Math.round((100 * mouch) / nes)} % du flot, ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, mini)}, ${Math.round(vMini)} contre ${Math.round(vPetit)} de vitesse ; cent abattus, ${w3.pepites.length} pépites (${w3.ennemis.length} restés)`, /* (supprimé du flot — Keko, 28/11 : il ne naît plus) */ mouch === 0 && Math.round(g.vie * 120) === 18 && Math.abs(rayonDe(cfg, mini) - 3) < 1e-9 && vMini > vPetit * 1.15 && w3.ennemis.length === 0 && w3.pepites.length > 14 && w3.pepites.length < 37)
 }
 
 // LA TEMPÊTE FRAPPE LE BLINDAGE, DIRECTEMENT (Keko, 21/11 : « on ignore les boucliers bleus, les plaques ; on ne peut pas
