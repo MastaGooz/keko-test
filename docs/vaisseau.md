@@ -12075,3 +12075,13 @@ Keko : « on va faire un test de performance pour 4 vaisseaux et la quantité co
 ### L'aimant pris, chez celui qui le prend (04/12)
 
 Keko : « quand un allié prend un aimant, l'animation de récolte de l'aimant s'est affichée également sur moi ; c'est celui qui ramasse qui a la petite animation. » L'instant de l'aimant pris (`aimantA`) était à l'écran, pas au pilote : il est maintenant dans `EcranDuPilote`, et les deux anneaux se peignent autour de chacun (`dessinerLAimantPris`, par `avecLAutre`). Le son, la secousse et la vibration, à celui qui l'a pris seulement.
+
+### À plusieurs, le nombre d'ennemis du solo, leur vie fois les joueurs (04/12)
+
+Keko : « on avait tout faux sur augmenter le nombre d'ennemis ; on fait marche arrière ; on garde les optimisations ; à la place d'augmenter le nombre d'ennemis, on applique la même chose pour leur vie » — puis « mets en place tout ce que tu viens de me proposer ».
+- LE FLOT, LE PLAFOND DES VIVANTS ET LES PLAFONDS DE SORTES (larves, tireurs, rayonneurs, cuirassiers, gardiens, spéciaux) sont ceux du solo, POUR TOUTE L'ÉQUIPE (`menerLInvasion`, `faireNaitreUnInsecte`) ; ils restent RÉPARTIS : chaque naissance va au joueur en vol qui a le moins d'ennemis à lui (`Ennemi.pour`), qu'il chasse.
+- LA VIE DE TOUT ENNEMI, fois `vieAPlusieurs` (N × (1 + 0,1 × (N − 1)) : ×2,2, ×3,6, ×5,2), comme les grands ; leur barre suit. Chacun a N fois moins d'ennemis, N fois plus durs : la vie à abattre par joueur reste celle du solo.
+- L'EXPÉRIENCE D'UN NIVEAU REDEVIENT CELLE DU SOLO : autant d'ennemis, autant de cristaux.
+- Gardé : toutes les optimisations du dessin, de la simulation et du réseau, le banc `&equipage`.
+- À SURVEILLER : moins d'ennemis autour de soi, moins de morsures — on survit mieux à plusieurs ; les petits qu'un tir tuait seul ne meurent plus d'un tir.
+- VÉRIFIÉ : à deux, un plafond de 10 pour l'équipe, 5 chacun, 2,2 fois leur vie ; un niveau demande ce qu'il demande seul.

@@ -6029,9 +6029,9 @@ for (const vortex of [true, false]) {
   verifier(`une mine éclate sur un insecte : ${500 - apres} points, il est rongé (+${Math.round((e?.acide?.bonus ?? 0) * 100)} % de dégâts subis), et ne perd plus rien ensuite (${apres - (e?.pv ?? 0)} en une seconde)`, apres < 500 && (e?.acide?.bonus ?? 0) === 0.35 && (e?.pv ?? 0) === apres)
 }
 
-// LES ENNEMIS RÉPARTIS ENTRE LES JOUEURS (Keko, 04/12 : « la même expérience qu'en solo, mais en multi ; que chaque joueur
-// ait le même nombre de monstres de son côté » — voir `Ennemi.pour`) : deux vaisseaux loin l'un de l'autre, un plafond de
-// 10 : chacun en a 10 à lui, nés autour de lui, qui le chassent lui ; le flot double ; un ennemi d'un joueur, l'autre le frappe
+// LES ENNEMIS RÉPARTIS ENTRE LES JOUEURS (Keko, 04/12 — voir `Ennemi.pour`, `invasion.multijoueur`) : deux vaisseaux loin
+// l'un de l'autre, un plafond de 10 POUR L'ÉQUIPE, comme en solo : 5 chacun, nés autour de lui, qui le chassent lui ;
+// chacun 2,2 fois la vie d'un ennemi du solo
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, morsure: 0, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 3, max: 3, vivantsMin: 10, vivantsMax: 10 }, progression: { ...VAISSEAU.invasion.progression, active: false } }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, armes: [] }
   const w = nouveauMonde(cfg, 41)
@@ -6042,11 +6042,13 @@ for (const vortex of [true, false]) {
   const a0 = w.ennemis.filter((e) => e.pour === 0)
   const a1 = w.ennemis.filter((e) => e.pour === 1)
   const fideles = a0.every((e) => Math.hypot(e.corps.x - w.vaisseau.x, e.corps.y - w.vaisseau.y) < Math.hypot(e.corps.x - p1.x, e.corps.y - p1.y)) && a1.every((e) => Math.hypot(e.corps.x - p1.x, e.corps.y - p1.y) < Math.hypot(e.corps.x - w.vaisseau.x, e.corps.y - w.vaisseau.y))
-  verifier(`les ennemis répartis : ${a0.length} au premier, ${a1.length} au second (10 chacun), ${w.ennemis.length - a0.length - a1.length} sans joueur ; chacun près du sien (${fideles}) ; ${nes} nés en 8 s, deux flots`, a0.length === 10 && a1.length === 10 && fideles && w.ennemis.length === 20)
+  const vies = w.ennemis.every((e) => Math.abs(e.pv - cfg.ennemi.pv * (e.sorte === undefined ? 1 : cfg.invasion[e.sorte].vie) * 2.2) < 1e-6)
+  verifier(`les ennemis répartis : ${a0.length} au premier, ${a1.length} au second (5 chacun, 10 pour l'équipe), ${w.ennemis.length - a0.length - a1.length} sans joueur ; chacun près du sien (${fideles}) ; ${nes} nés en 8 s ; chacun 2,2 fois sa vie (${vies})`, a0.length === 5 && a1.length === 5 && fideles && w.ennemis.length === 10 && vies)
 }
 
-// À PLUSIEURS, L'EXPÉRIENCE D'UN NIVEAU ET LA VIE DES GRANDS (Keko, 04/12 — voir `invasion.multijoueur`) : à deux, un niveau
-// demande deux fois plus ; le Léviathan a 2,2 fois sa vie (×2, plus la synergie) ; à quatre, ×5,2
+// À PLUSIEURS, L'EXPÉRIENCE D'UN NIVEAU ET LA VIE DES GRANDS (Keko, 04/12 — voir `invasion.multijoueur`) : un niveau demande
+// ce qu'il demande seul (autant d'ennemis, autant de cristaux) ; le Léviathan a 2,2 fois sa vie (×2, plus la synergie) ; à
+// quatre, ×5,2
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, armes: [] }
   const vieDuBoss = (joueurs: number): number => {
@@ -6056,7 +6058,7 @@ for (const vortex of [true, false]) {
     return w.ennemis.filter((e) => ids.includes(e.id)).reduce((s, e) => s + e.segment!.pvMax, 0)
   }
   const [v1, v2, v4] = [vieDuBoss(1), vieDuBoss(2), vieDuBoss(4)]
-  verifier(`à plusieurs : le niveau 10 demande ${xpDuNiveau(cfg, 10)} seul, ${xpDuNiveau(cfg, 10, 2)} à deux ; le boss ${v1} de vie seul, ×${(v2 / v1).toFixed(2)} à deux, ×${(v4 / v1).toFixed(2)} à quatre`, xpDuNiveau(cfg, 10, 2) === 2 * xpDuNiveau(cfg, 10) && Math.abs(v2 / v1 - 2.2) < 1e-9 && Math.abs(v4 / v1 - 5.2) < 1e-9)
+  verifier(`à plusieurs : le niveau 10 demande ${xpDuNiveau(cfg, 10)}, seul ou à deux ; le boss ${v1} de vie seul, ×${(v2 / v1).toFixed(2)} à deux, ×${(v4 / v1).toFixed(2)} à quatre`, Math.abs(v2 / v1 - 2.2) < 1e-9 && Math.abs(v4 / v1 - 5.2) < 1e-9)
 }
 
 // L'ÉQUIPAGE (Keko, 22/11 : « Tente l'étape 1 » — deux vaisseaux dans le même monde) : le monde avance une fois par pas,
