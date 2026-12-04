@@ -5,7 +5,7 @@
  * (ou une configuration) en texte et retour — ses nombres arrondis, ses `Map` et ses `Set`, ses infinis —, le monde vu
  * depuis le second pilote, l'équipage défait. Le transport (PeerJS) est dans `ui/vaisseau/reseau.ts`.
  */
-import { prendreLaMain, type Monde } from './jeu.ts'
+import { prendreLaMain, type Ennemi, type Monde } from './jeu.ts'
 
 /** Les décimales gardées des nombres qui ne sont pas entiers (2 : le centième de pixel, de seconde). */
 const DECIMALES = 100
@@ -85,4 +85,37 @@ export function retirerLesPilotes(m: Monde): void {
   delete m.equipage
   for (const p of m.pepites) delete p.par
   for (const x of [...m.ennemis, ...m.larvesMortes]) delete x.pour
+}
+
+/**
+ * L'ÉTAT ENVOYÉ À UN INVITÉ, ALLÉGÉ (Keko, 04/12 : « déploie les 3 » — le banc à quatre vaisseaux : 82 Ko par message, dont
+ * 83 % d'ennemis, quinze fois par seconde à chaque invité) :
+ * - SEULEMENT CE QUI EST AUTOUR DE LUI (`autourDe`) : les ennemis à moins de `portee` de son vaisseau — bien au-delà de son
+ *   écran —, plus ceux qu'il doit toujours connaître où qu'ils soient : les grands, le boss, les tourelles et les roches
+ *   d'or des événements ;
+ * - CHAQUE ENNEMI SANS SES VALEURS PAR DÉFAUT (`allegerLEnnemi`) — cargaison vide, butin nul, ni roche ni forage, la chasse —,
+ *   que l'invité remet en le recevant (`restaurerLEnnemi`).
+ */
+export const PORTEE_DE_L_ETAT = 520
+const CARGAISON_VIDE = '{"fer":0,"or":0,"cristal":0}'
+export function autourDe(m: Monde, x: number, y: number, portee = PORTEE_DE_L_ETAT): Ennemi[] {
+  return m.ennemis.filter((e) => e.grand === true || e.segment !== undefined || e.sorte === 'nid' || e.asteroide?.or === true || Math.hypot(e.corps.x - x, e.corps.y - y) <= portee)
+}
+export function allegerLEnnemi(e: Ennemi): Record<string, unknown> {
+  const o: Record<string, unknown> = { ...e }
+  if (e.roche === null) delete o.roche
+  if (e.forage === null) delete o.forage
+  if (e.butin === 0) delete o.butin
+  if (e.tirA === 0) delete o.tirA
+  if (e.fait === 'aggro') delete o.fait
+  if (JSON.stringify(e.cargaison) === CARGAISON_VIDE) delete o.cargaison
+  const c: Record<string, unknown> = { ...e.corps }
+  if (e.corps.contact === null) delete c.contact
+  if (e.corps.poussee === 0) delete c.poussee
+  o.corps = c
+  return o
+}
+export function restaurerLEnnemi(o: Record<string, unknown>): Ennemi {
+  const c = o.corps as Record<string, unknown>
+  return { ...o, roche: o.roche ?? null, forage: o.forage ?? null, butin: o.butin ?? 0, tirA: o.tirA ?? 0, fait: o.fait ?? 'aggro', cargaison: o.cargaison ?? { fer: 0, or: 0, cristal: 0 }, corps: { ...c, contact: c.contact ?? null, poussee: c.poussee ?? 0 } } as unknown as Ennemi
 }

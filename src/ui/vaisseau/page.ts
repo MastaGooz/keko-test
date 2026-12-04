@@ -51,7 +51,7 @@ import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
 import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
-import { depuisTexte, ordreVuDu, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
+import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
 import { Grains } from '../pixelfx/fx/keko/_espace.js'
@@ -1323,6 +1323,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let j = 1; j < EQUIPAGE_DE_BANC; j++) {
         const an = (j / (EQUIPAGE_DE_BANC - 1)) * Math.PI * 2
         ajouterUnPilote(CONF, m, Math.round(600 * Math.cos(an) - v.x), Math.round(600 * Math.sin(an) - v.y))
+        // (intouchables : abattus, leur flot s'arrêterait et le banc ne mesurerait plus la charge de quatre)
+        m.equipage!.pilotes[j].intouchableJusque = Infinity
         autres.push({ id: `banc${j}`, pseudo: String(j + 1), ecran: ecranNeuf(m.equipage!.pilotes[j].vaisseau, CONF), peau: peauCourante().id, modele: flotte.actif, arme: armeDuVortex(), aFaire: 0, reserve: 0, choix: null, manche: null, k: j })
       }
     }
@@ -1743,6 +1745,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let envois = 0
   let envoyeA = -10
   let mesureReseauA = -10
+  /** Les états que l'hôte envoie par seconde (voir `envoyerUnEtat`). */
+  const ETATS_PAR_SECONDE = 10
   /**
    * LE CHOIX DE TALENT, À DISTANCE (Keko, 22/11 : « quand on level up, il faudrait que les deux joueurs choisissent leur
    * talent en même temps, étant donné que le compteur des 30 secondes s'applique à tout le monde ») : chacun le sien,
@@ -3073,17 +3077,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (a.manche !== null && o.n <= a.manche.n) return
     a.manche = { ...o, a: performance.now() }
   }
-  /** (l'hôte) L'ÉTAT DU MONDE, quinze fois par seconde, à tous : le monde, les événements et la direction de chacun, figé, les choix. */
+  /** (l'hôte) L'ÉTAT DU MONDE, dix fois par seconde, à chacun : le monde, les événements et la direction de chacun, figé, les choix. */
+  // (… DIX FOIS PAR SECONDE AU LIEU DE QUINZE, À CHACUN LE SIEN, ALLÉGÉ — Keko, 04/12 : « déploie les 3 », après le banc à quatre
+  // vaisseaux — 82 Ko par message, 530 Ko/s montants chez l'hôte : l'invité fait avancer le monde entre deux états ; chacun
+  // ne reçoit que les ennemis autour de lui, sans leurs valeurs par défaut — voir `autourDe`, `allegerLEnnemi`)
   function envoyerUnEtat(): void {
-    if (!estHote || autres.length === 0 || liaison?.etat() !== 'connecte' || tReel - envoyeA < 1 / 15) return
+    if (!estHote || autres.length === 0 || liaison?.etat() !== 'connecte' || tReel - envoyeA < 1 / ETATS_PAR_SECONDE) return
     envoyeA = tReel
     const ch = choixDeTalent
     const choisit = ch !== null || autres.some((a) => a.choix !== null)
     const choix: ChoixDistant | null = !choisit ? null : { reste: talentFinA - tReel, enCours: [{ k: 0, pseudo, aFaire: ch?.aFaire ?? 0, cartes: [], rang: 0 }, ...autres.map((a) => ({ k: a.k, pseudo: a.pseudo, aFaire: a.choix?.aFaire ?? 0, cartes: a.choix === null ? [] : cartesDuChoix(a.choix, a), rang: a.choix?.rang ?? 0 }))] }
     const dirs = [t - arriveA < ARRIVE_A ? { x: 0, y: 0 } : directionVoulue(), ...autres.map((a) => a.manche?.d ?? { x: 0, y: 0 })]
-    const etat = { n: ++envois, monde: m, ev: evenementsAEnvoyer, dirs, fige: pauseOuverte || souteOuverte || choisit, choix, enVol: enJeu }
+    const etat = { n: ++envois, ev: evenementsAEnvoyer, dirs, fige: pauseOuverte || souteOuverte || choisit, choix, enVol: enJeu }
     evenementsAEnvoyer = []
-    void compresser(versTexte(etat)).then((d) => liaison?.envoyerVite(d))
+    for (const a of autres) {
+      const sien = m.equipage?.pilotes[a.k]?.vaisseau ?? m.vaisseau
+      const monde = { ...m, ennemis: autourDe(m, sien.x, sien.y).map(allegerLEnnemi) }
+      void compresser(versTexte({ ...etat, monde })).then((d) => liaison?.envoyerVite(d, a.id))
+    }
   }
   function recevoirDeLHote(msg: unknown): void {
     const o = msg as { salon?: NonNullable<typeof salonDistant>; toi?: string | number; depart?: boolean; retour?: boolean; pilotes?: string; ferme?: boolean }
@@ -3146,6 +3157,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     distant.enVol = s.enVol
     distant.fige = s.fige
     const W2 = s.monde
+    // (ses ennemis, allégés par l'hôte : leurs valeurs par défaut remises — voir `restaurerLEnnemi`)
+    W2.ennemis = (W2.ennemis as unknown as Record<string, unknown>[]).map(restaurerLEnnemi)
     // (l'équipage de l'hôte et celui qu'on connaît doivent être les mêmes : sinon, on attend qu'il nous le dise)
     if (!enJeu || W2.equipage === undefined || maPlace <= 0 || W2.equipage.pilotes.length !== autres.length + 1) return
     const ordre = ordreVuDu(W2.equipage.pilotes.length, maPlace)
@@ -26243,11 +26256,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (EQUIPAGE_DE_BANC > 1 && enJeu && tReel - mesureReseauA >= 2) {
       mesureReseauA = tReel
       const t0 = performance.now()
-      const texte = versTexte({ n: 0, monde: m, ev: [], dirs: [], fige: false, choix: null, enVol: true })
+      // (le message du deuxième vaisseau, comme l'hôte l'enverrait — voir `envoyerUnEtat`)
+      const sien = m.equipage?.pilotes[1]?.vaisseau ?? m.vaisseau
+      const texte = versTexte({ n: 0, monde: { ...m, ennemis: autourDe(m, sien.x, sien.y).map(allegerLEnnemi) }, ev: [], dirs: [], fige: false, choix: null, enVol: true })
       const t1 = performance.now()
       void compresser(texte).then((d) => {
         const t2 = performance.now()
-        ;(window as unknown as { __reseau: unknown }).__reseau = { ennemis: m.ennemis.length, texte: texte.length, compresse: typeof d === 'string' ? d.length : d.byteLength, ecrire: t1 - t0, compresser: t2 - t1, decoder: 0 }
+        // (… et de quoi il est fait : la taille de chaque branche du monde, un ennemi en exemple)
+        const parts = Object.fromEntries(Object.entries(m).map(([k, x]): [string, number] => [k, versTexte(x).length]).sort((u, w) => w[1] - u[1]).slice(0, 12))
+        ;(window as unknown as { __reseau: unknown }).__reseau = { ennemis: m.ennemis.length, texte: texte.length, compresse: typeof d === 'string' ? d.length : d.byteLength, ecrire: t1 - t0, compresser: t2 - t1, decoder: 0, parts, exemple: versTexte(m.ennemis.find((e) => e.asteroide === undefined) ?? null) }
         void decompresser(d).then((s) => {
           const t3 = performance.now()
           depuisTexte(s)

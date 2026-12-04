@@ -4,7 +4,7 @@
 import { armeAmelioree, proposer } from './talents.ts'
 import { ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
-import { depuisTexte, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
+import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
 /** Les règles sont vérifiées SANS la zone calme de la base (le rival naît où que soit le joueur) et AVEC les extracteurs par case (éteints en jeu pour l'instant) ; la base et la station seule ont leurs propres vérifications, plus bas. */
 const C: ConfigVaisseau = { ...VAISSEAU, base: { ...VAISSEAU.base, calme: 0 }, station: { ...VAISSEAU.station, seule: false } }
@@ -6616,6 +6616,18 @@ for (const vortex of [true, false]) {
     avancerLEquipage([cfg, cfg], b, 1 / 60, [{ x: 1, y: 0 }, { x: 0, y: 1 }])
   }
   verifier('deux copies relues avancent pareil', versTexte(a) === versTexte(b))
+  // (L'ÉTAT ALLÉGÉ — Keko, 04/12, voir `allegerLEnnemi` : chaque ennemi, allégé puis restauré, revient tel quel ; l'état
+  // d'un invité ne garde que ce qui est autour de lui, et les grands où qu'ils soient)
+  const allege = versTexte(w.ennemis.map(allegerLEnnemi))
+  const restaures = depuisTexte<Record<string, unknown>[]>(allege).map(restaurerLEnnemi)
+  // (comparés clé par clé, dans l'ordre alphabétique : l'ordre des clés d'un objet restauré n'est pas celui de l'original)
+  const trie = (x: unknown): unknown => (Array.isArray(x) ? x.map(trie) : x !== null && typeof x === 'object' && !(x instanceof Map) && !(x instanceof Set) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, trie((x as Record<string, unknown>)[k])])) : x)
+  const loin = { ...w.ennemis[0], id: 99001, corps: { ...w.ennemis[0].corps, x: 5000, y: 0 } }
+  const grandLoin = { ...loin, id: 99002, grand: true }
+  w.ennemis.push(loin, grandLoin)
+  const autour = autourDe(w, w.vaisseau.x, w.vaisseau.y)
+  w.ennemis = w.ennemis.filter((e) => e !== loin && e !== grandLoin)
+  verifier(`l'état allégé : ${allege.length} caractères au lieu de ${versTexte(w.ennemis).length}, ${restaures.length} ennemis restaurés tels quels (${versTexte(trie(restaures)) === versTexte(trie(w.ennemis))}) ; autour du vaisseau, le lointain écarté (${!autour.includes(loin)}), le grand gardé (${autour.includes(grandLoin)})`, w.ennemis.length > 0 && versTexte(trie(restaures)) === versTexte(trie(w.ennemis)) && allege.length < versTexte(w.ennemis).length && !autour.includes(loin) && autour.includes(grandLoin))
   // (vu du second : il prend la place du premier, et l'hôte la sienne)
   const hote = { x: w.vaisseau.x, y: w.vaisseau.y }
   const invite = { ...etatDuPilote(w, 1).vaisseau }
