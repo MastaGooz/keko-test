@@ -13298,6 +13298,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /** Le rayon de l'explosion des missiles du Chasseur : l'étalon de la boule de feu (voir l'événement `explosionDeZone`). */
   const RAYON_DU_MISSILE = pieceDe('arme-minimissiles')?.arme?.zone?.rayon ?? 18
+  /** La cible au sol de la Triangulation (voir `dessinerLesTirs`) : retirée, gardée écrite. */
+  const MARQUE_DE_LA_TRIANGULATION = false
   /**
    * LA HAUTEUR D'UN OBUS EN CLOCHE (voir `Arme.cloche`), en pixels au-dessus de son ombre : nulle au départ et à
    * l'arrivée, au plus haut au milieu de sa course, d'autant plus haute que le VOL EST LONG (Keko, 23/11 : « une cloche
@@ -21546,7 +21548,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (… CONTINUE, ET SEULEMENT SUR UN VRAI GROUPE — Keko, 30/11 : « elle clignote bizarrement, au lieu d'être continue » ;
         // « qu'elle se dessine uniquement lorsque la triangulation vise un groupe large et qu'elle est effective » : plus de
         // clignotement — l'anneau se resserre et s'allume en continu jusqu'à l'impact — ; l'obus doit porter `triangule`)
-        if (o.triangule === true && o.vie0 !== undefined) {
+        // (… RETIRÉE — Keko, 04/12 : « pour le mortier, enlève les marqueurs au sol de la carte spéciale qui vise l'endroit avec le
+        // plus d'ennemis » ; la règle de la Triangulation reste, `MARQUE_DE_LA_TRIANGULATION` la rend)
+        if (MARQUE_DE_LA_TRIANGULATION && o.triangule === true && o.vie0 !== undefined) {
           const tx = o.x + o.vx * o.vie
           const ty = o.y + o.vy * o.vie
           const u = Math.min(1, Math.max(0, 1 - o.vie / o.vie0))

@@ -12117,3 +12117,7 @@ Keko : « avec des armes qui tirent des grosses zones d'effet — les explosions
   - LE VERGLAS DU FRIMAS, ligne par ligne, la rafale une fois par bloc de deux pixels sur deux, en table (`p.disc` la calculait deux fois par pixel) ;
   - LES VOILES RONDS D'UNE COULEUR (`voile`), au lieu de `p.disc` qui calculait un arc tangent et une racine par pixel : l'explosion de glace, les fumées des missiles, l'orbe de plasma, et les autres.
 - APRÈS : les missiles 63 ms, l'obusier et les grenades 118, la nova du Frimas ~110 à 125 (ses éclats de verre restent, quatre Frimas posent quatre fois leurs plaques), la Vouivre et la Salamandre inchangées. Le solo au maximum : 49.
+
+### La Triangulation sans sa cible au sol (04/12)
+
+Keko : « pour le mortier, enlève les marqueurs au sol de la carte spéciale qui vise l'endroit avec le plus d'ennemis. » La cible d'ambre là où l'obus retombera n'est plus dessinée (`MARQUE_DE_LA_TRIANGULATION`, faux) ; la règle — l'obus vise le plus gros groupe — reste.
