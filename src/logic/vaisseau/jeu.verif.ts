@@ -6097,6 +6097,34 @@ for (const vortex of [true, false]) {
     oeufs(o2).length === oeufs(o1).length + 3 && Math.abs(tailleMoy(o2) / tailleMoy(o1) - 1.15) < 1e-9 && caps(k2).n === 2 * caps(k1).n && caps(k2).obj === 2 * caps(k1).obj && Math.abs(roche(r2).pv / roche(r2).max - 2.2) < 1e-9 && roche(r1).pv === roche(r1).max && roche(r2).or === roche(r1).or)
 }
 
+// LES PORTAILS À DEUX (Keko, 04/12 : « le même nombre de portails ; le temps fois le nombre de joueurs ; la vitesse fois le nombre
+// de joueurs sur la zone ») : 3 portails ; un seul joueur dedans, un portail charge en 20 s ; les deux dedans, en 10 s
+{
+  const P = VAISSEAU.invasion.progression
+  const k = P.ordre.indexOf('portails')
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, morsure: 0, continu: { ...VAISSEAU.invasion.continu, actif: false }, progression: { ...P, duree: 5, melange: false, ordre: [...P.ordre.slice(k), ...P.ordre.slice(0, k)] } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const charge = (lesDeux: boolean): { n: number; en10: number; en20: number } => {
+    const w = nouveauMonde(cfg, 44)
+    w.invasion.prochainA = 1e9
+    ajouterUnPilote(cfg, w, 50, 0)
+    let en = w.progression?.enCours
+    for (let i = 0; i < 60 * 10 && en?.sorte !== 'portails'; i++) (avancerLEquipage([cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }]), (en = w.progression?.enCours))
+    if (en?.sorte !== 'portails') return { n: 0, en10: 0, en20: 0 }
+    const po = en.portails[0]
+    let en10 = 0
+    for (let i = 0; i < 60 * 20; i++) {
+      w.vaisseau = { ...w.vaisseau, x: po.x, y: po.y, vx: 0, vy: 0 }
+      const p1 = etatDuPilote(w, 1)
+      p1.vaisseau = { ...p1.vaisseau, x: lesDeux ? po.x + 5 : po.x + 5000, y: po.y, vx: 0, vy: 0 }
+      avancerLEquipage([cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }])
+      if (i === 60 * 10 - 1) en10 = po.charge
+    }
+    return { n: en.portails.length, en10, en20: po.charge }
+  }
+  const [seul, deux] = [charge(false), charge(true)]
+  verifier(`les portails à deux : ${seul.n} portails ; un seul dedans, ${Math.round(seul.en10 * 100)} % en 10 s, ${Math.round(seul.en20 * 100)} % en 20 s ; les deux dedans, ${Math.round(deux.en10 * 100)} % en 10 s`, seul.n === 3 && Math.abs(seul.en10 - 0.5) < 0.02 && seul.en20 > 0.98 && deux.en10 > 0.98)
+}
+
 // L'ÉQUIPAGE (Keko, 22/11 : « Tente l'étape 1 » — deux vaisseaux dans le même monde) : le monde avance une fois par pas,
 // l'insecte chasse et mord le plus proche, abattu l'un, l'autre est chassé, la pépite va au plus proche et l'expérience
 // est commune, la laisse les garde ensemble

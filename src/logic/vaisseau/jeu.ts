@@ -843,7 +843,7 @@ export const VAISSEAU = {
       // (… UNE ZONE DEUX FOIS PLUS GRANDE, DIX SECONDES À TOUS LES RANGS — Keko, 02/12 : « leur zone d'activation est trop
       // petite, ça pousse le joueur à rester dans cette petite zone ; garder le même temps pour activer un portail, peu importe
       // le niveau, c'est plus lisible ; 10 secondes ; au moins doubler la zone » : 42 → 90 de rayon, 6 à 10 s → 10 s)
-      portails: { nombre: 3, parJoueur: 1, /** (100, au lieu de 90 — Keko, 03/12 : « on élargit un petit peu la zone des portails et leur taille aussi » ; leur taille, `TAILLE_DU_PORTAIL` dans `page.ts`) */ rayon: 100, duree: 10, dureeFin: 10, /** (20 s de plein à vide, au lieu de 6 — Keko, 03/12 : « ils perdent beaucoup trop vite ») */ vidange: 20, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
+      portails: { nombre: 3, /** (0 : le même nombre à plusieurs — Keko, 04/12 ; d'abord 1 de plus par joueur) */ parJoueur: 0, /** (100, au lieu de 90 — Keko, 03/12 : « on élargit un petit peu la zone des portails et leur taille aussi » ; leur taille, `TAILLE_DU_PORTAIL` dans `page.ts`) */ rayon: 100, duree: 10, dureeFin: 10, /** (20 s de plein à vide, au lieu de 6 — Keko, 03/12 : « ils perdent beaucoup trop vite ») */ vidange: 20, distanceMin: 200, distanceMax: 480, temps: TEMPS_DES_EVENEMENTS },
       // (LES TROIS NOUVEAUX — Keko, 01/12 : LES NIDS DU VIDE, l'événement des ennemis — des structures passives semées tout
       // autour, à détruire, `nombre` plus `parJoueur` ; L'OR, celui du minerai — des roches veinées d'or, qui lâchent en
       // éclatant `parRoche` pépites d'or, à ramasser une à une en passant dessus (l'aimant ne les prend pas), `objectif`
@@ -5065,9 +5065,12 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
         if (po.actif) continue
         // (… ET SE VIDE QUAND ON EN SORT — Keko, 01/12 : « si on s'éloigne du portail, le cercle se vide, comme s'il fallait
         // rester dedans ; quand on en sort, on perd la progression au fur et à mesure » : en `vidange` secondes de vide à plein)
-        // (… PLUS LONGS À CHARGER À PLUSIEURS — Keko, 04/12 : « si un joueur peut en faire 3, deux joueurs peuvent en faire 6 ; un
-        // de plus par joueur, et la durée qu'il faut pour les activer en proportion du nombre de joueurs »)
-        if (vs.some((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon)) po.charge = Math.min(1, po.charge + dt / ((PT.duree + (PT.dureeFin - PT.duree) * auRang(c, rangSansLeMiniBoss(c, en.rang))) * joueursDe(m)))
+        // (… PLUS LONGS À CHARGER À PLUSIEURS, PLUS VITE À PLUSIEURS DEDANS — Keko, 04/12 : « on garde le même nombre de portails ;
+        // on multiplie le temps par le nombre de joueurs, et la vitesse de remplissage par le nombre de joueurs sur la zone :
+        // s'il faut 10 s en solo, à deux il faut 20 s ; les deux sur la zone, 10 s » ; d'abord un portail de plus par joueur,
+        // le temps fois les joueurs — impossible dans le temps de l'objectif)
+        const dedans = vs.filter((x) => Math.hypot(x.v.x - po.x, x.v.y - po.y) <= en.rayon).length
+        if (dedans > 0) po.charge = Math.min(1, po.charge + (dt * dedans) / ((PT.duree + (PT.dureeFin - PT.duree) * auRang(c, rangSansLeMiniBoss(c, en.rang))) * joueursDe(m)))
         else po.charge = Math.max(0, po.charge - dt / PT.vidange)
         if (po.charge >= 1) (po.actif = true), ev.push({ type: 'portailActive', x: po.x, y: po.y })
       }
