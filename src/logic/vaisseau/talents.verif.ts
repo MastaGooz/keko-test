@@ -16,6 +16,16 @@ const napalm = { ...canon, id: 'napalm', napalm: { rayon: 14, duree: 3, dps: 20,
 const drones = { ...canon, id: 'drones', orbite: { rayon: 30, vitesse: 2, phase: 0 } } as Arme
 const base: ConfigVaisseau = { ...C, armes: [canon], bouclier: { ...C.bouclier, points: 3 }, regeneration: 0.01, dephasage: { chance: 0.05, duree: 1.5 } }
 
+// LES CARTES D'UNE ARME ET DE TOUTES LES ARMES S'ADDITIONNENT (Keko, 04/12) : le canon (60, cadence 1,1, portée 120), deux
+// légendaires au canon (+50 %) et une légendaire « toutes les armes » (+12,5 %) : +62,5 %, pas ×1,5 × 1,125
+{
+  const leg = (cible: Parameters<typeof carte>[0], stat: Parameters<typeof carte>[1]) => carte(cible, stat, 'legendaire')
+  let b: Bonus = []
+  for (const stat of ['degats', 'cadence', 'portee'] as const) b = ajouterLeBonus(ajouterLeBonus(ajouterLeBonus(b, leg({ sorte: 'arme', arme: 'canon' }, stat)), leg({ sorte: 'arme', arme: 'canon' }, stat)), leg({ sorte: 'armes' }, stat))
+  const a = avecLesBonus(base, b).armes[0]
+  verifier(`les cartes du canon et de toutes les armes s'additionnent : dégâts ${a.degats} (98), cadence ${a.cadence.toFixed(3)} (${(1.1 / 1.625).toFixed(3)}), portée ${a.portee} (195)`, a.degats === 98 && Math.abs(a.cadence - 1.1 / 1.625) < 1e-9 && Math.abs(a.portee - 195) < 1e-9)
+}
+
 // LES RARETÉS : la somme des chances, le tirage
 // (les raretés TIRÉES : la spéciale a ses niveaux, jamais le hasard — voir `MUTATIONS`)
 const TIREES = RARETES.filter((r) => r.id !== 'speciale')

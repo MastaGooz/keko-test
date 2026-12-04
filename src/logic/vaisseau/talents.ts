@@ -168,11 +168,21 @@ export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
   // PAR-DESSUS — Keko, 26/11 : « s'assurer que Impulsion et Détonation prennent bien en compte les cartes Zone et portée » :
   // une « Zone et portée » prise avant l'Impulsion grandissait une arme qui n'avait pas encore de zone, et l'onde restait à 16
   for (const x of b) if (x.stat === 'mutation') c = MUTATIONS.find((mu) => `mutation:${mu.id}` === x.id)?.appliquer(c) ?? c
+  // (LES CARTES D'UNE ARME ET CELLES DE TOUTES LES ARMES S'ADDITIONNENT, PUIS S'APPLIQUENT UNE FOIS — Keko, 04/12 : « il faut
+  // vraiment empêcher qu'elles soient multiplicatives entre elles » : +50 % au laser et +20 % à toutes les armes font +70 %,
+  // plus ×1,5 × 1,2 = ×1,8 ; la somme par arme et par stat, appliquée à la fin)
+  const sommes = new Map<string, Map<StatDArme, number>>()
+  const ajouter = (arme: string, stat: StatDArme, k: number): void => {
+    const s = sommes.get(arme) ?? new Map<StatDArme, number>()
+    s.set(stat, (s.get(stat) ?? 0) + k)
+    sommes.set(arme, s)
+  }
   for (const x of b) {
     // (« toutes les armes » vient à la fin, ci-dessous : il vaut aussi pour une arme prise après lui)
     if (x.stat === 'mutation' || x.cible.sorte === 'armes') continue
     // (le critique d'une arme est à elle : la chance en points, les dégâts critiques en points du facteur — 150 % +12 % : 162 %)
-    c = x.cible.sorte === 'arme' ? { ...c, armes: c.armes.map((a) => (a.id === (x.cible as { arme: string }).arme ? armeAmelioree(a, x.stat as StatDArme, x.somme) : a)) } : factionAmelioree(c, x.stat as StatDeFaction, x.somme)
+    if (x.cible.sorte === 'arme') ajouter(x.cible.arme, x.stat as StatDArme, x.somme)
+    else c = factionAmelioree(c, x.stat as StatDeFaction, x.somme)
   }
   // TOUTES LES ARMES : chaque arme portée qui a cette stat — même prise après la carte
   c = { ...c, flaqueDeDissolution: facteursDeLaFlaque(c, b), explosionDeCombustion: facteursDeLaFlaque(c, b, (a) => statsDeLArme(a).includes('feu')).zone, auraGlaciale: facteursDeLaFlaque(c, b, (a) => statsDeLArme(a).includes('givre')).zone }
@@ -183,12 +193,17 @@ export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
     if (stat === 'critique') c = { ...c, passifs: { ...c.passifs, critique: c.passifs.critique + x.somme } }
     else if (stat === 'critiques') c = { ...c, passifs: { ...c.passifs, critiqueFacteur: c.passifs.critiqueFacteur + x.somme } }
     // (la brûlure unique du vortex grandit avec la carte « Brûlure » — voir `ConfigVaisseau.brulureDesEtats`)
-    else if (stat === 'feu' && c.brulureDesEtats > 0) c = { ...c, brulureDesEtats: c.brulureDesEtats * (1 + x.somme), renforts: { ...c.renforts, feu: c.renforts.feu + x.somme }, armes: c.armes.map((a) => (statsDeLArme(a).includes(stat) ? armeAmelioree(a, stat, x.somme) : a)) }
-    // (UNE CARTE D'ÉTAT GRANDIT TOUS LES EFFETS DE SON ÉLÉMENT — Keko, 24/11 — ceux de ses armes, et ceux de ses cartes
-    // spéciales : voir `ConfigVaisseau.renforts`)
-    else if (ETATS.has(stat)) c = { ...c, renforts: { ...c.renforts, [stat]: c.renforts[stat as keyof ConfigVaisseau['renforts']] + x.somme }, armes: c.armes.map((a) => (statsDeLArme(a).includes(stat) ? armeAmelioree(a, stat, x.somme) : a)) }
-    else c = { ...c, armes: c.armes.map((a) => (statsDeLArme(a).includes(stat) ? armeAmelioree(a, stat, x.somme) : a)) }
+    else {
+      if (stat === 'feu' && c.brulureDesEtats > 0) c = { ...c, brulureDesEtats: c.brulureDesEtats * (1 + x.somme) }
+      // (UNE CARTE D'ÉTAT GRANDIT TOUS LES EFFETS DE SON ÉLÉMENT — Keko, 24/11 — ceux de ses armes, et ceux de ses cartes
+      // spéciales : voir `ConfigVaisseau.renforts`)
+      if (ETATS.has(stat)) c = { ...c, renforts: { ...c.renforts, [stat]: c.renforts[stat as keyof ConfigVaisseau['renforts']] + x.somme } }
+      // (une fois par arme, même si deux places portent la même)
+      for (const id of new Set(c.armes.filter((a) => statsDeLArme(a).includes(stat)).map((a) => a.id))) ajouter(id, stat, x.somme)
+    }
   }
+  // LES SOMMES, appliquées une fois par arme et par stat
+  c = { ...c, armes: c.armes.map((a) => [...(sommes.get(a.id) ?? [])].reduce((r, [stat, k]) => armeAmelioree(r, stat, k), a)) }
   return c
 }
 

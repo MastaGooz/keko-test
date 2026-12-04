@@ -11991,3 +11991,9 @@ Keko : « la carte de dégâts critiques, étant conditionnelle, ne devrait-elle
 - CALCULÉ : une carte Dégâts vaut x/D ; une carte Dégâts critiques p·x/(1+p(f−1)) (p la chance, f le facteur, 150 %). À bonus égal, elle valait 1 % d'une carte Dégâts au départ (1 % de chance), 17 % à 19 % de chance, 29 % à 34 % ; jamais plus qu'elle, même à 100 %.
 - ELLE VAUT TROIS FOIS LE BONUS DE SA RARETÉ (`FOIS_DES_CRITIQUES`, `carte`) : +15 % en commune à +75 % en légendaire, la moitié pour « toutes les armes ». Elle vaut la carte Dégâts vers 35 % de chance. PROPOSÉE DÈS LE DÉBUT, sans seuil (Keko : « n'attends pas qu'on ait 10 % »).
 - LA DÉTONATION DU LASER fait 100 % des dégâts du critique (d'abord 200 %), puisque ce critique grandit trois fois plus vite (Keko).
+
+### Les cartes d'une arme et de toutes les armes s'additionnent (04/12)
+
+Keko : « il faut vraiment empêcher que les cartes globales et celles spécifiques à une arme soient multiplicatives entre elles. On additionne le bonus global et le bonus spécifique, et ensuite on l'applique. »
+- Avant, `avecLesBonus` appliquait les cartes de l'arme, puis celles de toutes les armes par-dessus : +50 % et +20 % faisaient ×1,8. Maintenant la somme se fait par arme et par stat (`sommes`), appliquée une fois à la fin : +70 %. Toutes les stats en pour cent (dégâts, cadence / durée, zone / portée, états) ; le critique et les dégâts critiques étaient déjà des points additionnés. Vérifié dans `talents.verif.ts`.
+- Restent dégressifs, voulus : les chances tirées point par point (critique, déphasage, électrocution), le givre au-delà de 75 %, la technologie plafonnée à 50 points.
