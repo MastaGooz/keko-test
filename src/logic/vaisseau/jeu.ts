@@ -849,7 +849,9 @@ export const VAISSEAU = {
       // éclatant `parRoche` pépites d'or, à ramasser une à une en passant dessus (l'aimant ne les prend pas), `objectif`
       // à récolter, plus qu'il n'en faut ; LES CAPSULES DE SAUVETAGE, l'événement neutre — semées sur toute la carte, à
       // récupérer en passant dessus. *Chiffres de moi.*)
-      nids: { nombre: 4, parJoueur: 1, vieParRang: 1, distanceMin: 180, distanceMax: 460, temps: TEMPS_DES_EVENEMENTS },
+      // (… PLUS NOMBREUSES PLUTÔT QUE PLUS DURES AU FIL DE LA PARTIE — Keko, 04/12 : « augmente le nombre de tourelles plutôt que
+      // leur vie » : `vieParRang` 1 → 0 (×1 à ×4 du premier au dernier), `nombreParRang` 2 (4, 6, 8, 10). *De moi, le 2.*)
+      nids: { nombre: 4, /** (0 : à plusieurs, leur vie seule monte, comme les ennemis — Keko, 04/12 : « l'augmentation de PV comme les ennemis suffit » ; d'abord une de plus par joueur) */ parJoueur: 0, nombreParRang: 2, vieParRang: 0, distanceMin: 180, distanceMax: 460, temps: TEMPS_DES_EVENEMENTS },
       /**
        * (… DES ROCHES QUI BOUGENT, DE TOUTES TAILLES, À LA MESURE DE L'OBJECTIF — Keko, 03/12 : « trop dur : les astéroïdes
        * sont trop difficiles à détruire ; et immobiles — je voudrais qu'ils bougent un petit peu, sinon c'est le même
@@ -881,7 +883,9 @@ export const VAISSEAU = {
        */
       // (… BIEN PLUS ESPACÉES — Keko, 03/12 : « espacer grandement les étapes, vraiment beaucoup plus » : 125 → 320, la
       // première 90 → 160 ; et reliées par des courbes, voir `courbeDuCircuit` ; puis 320 → 640 — Keko, 03/12 : « double la distance »)
-      anneaux: { nombre: 10, premier: 160, ecart: 640, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
+      // (… UNE PORTE DE PLUS PAR RANG — Keko, 04/12 : « rajoute des étapes, en plus de rendre les passages un peu plus étroits » :
+      // 10, 11, 12, 13 par circuit, dans le même temps ; 13 portes à 640, 69 de vitesse moyenne. *De moi, le 1.*)
+      anneaux: { nombre: 10, nombreParRang: 1, premier: 160, ecart: 640, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
       couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, /** (3 au lieu de 2 — Keko, 04/12 : « 2 œufs de plus par joueur, ça me paraît compliqué ; peut-être 3 ; et augmenter la taille des œufs, en gardant une variation » — voir `tailleParJoueur`) */ oeufsParJoueur: 3, /** (… LEURS TAILLES, +15 % PAR JOUEUR EN PLUS, la variation gardée — plus lourds à traîner. *De moi.*) */ tailleParJoueur: 0.15, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
@@ -5330,7 +5334,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
     // (LES NIDS DU VIDE : des insectes « nid », immobiles, semés tout autour — voir `invasion.nid`)
     const N_ = P.nids
     const NI = c.invasion.nid
-    const n = N_.nombre + N_.parJoueur * (joueurs - 1)
+    const n = N_.nombre + N_.parJoueur * (joueurs - 1) + N_.nombreParRang * rang
     // (LEURS TAILLES, RÉPARTIES de la plus petite à la plus grosse, puis mêlées aux places — voir `invasion.nid.tailleMin`)
     const rangs = Array.from({ length: n }, (_, k) => k).sort((a, b) => tire(m.graine, 965 + rang, a) - tire(m.graine, 965 + rang, b))
     const ids = semer(n, 960, N_.distanceMin, N_.distanceMax, 30 * NI.tailleMax).map((o, k) => {
@@ -5395,7 +5399,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
       let x = depart.x
       let y = depart.y
       const portes: PorteDeCourse[] = []
-      for (let k = 0; k < A.nombre; k++) {
+      for (let k = 0; k < A.nombre + A.nombreParRang * rang; k++) {
         if (k > 0) cap += (tire(m.graine, cle + rang, 2, k) - 0.5) * 2 * A.virage
         const d = k === 0 ? A.premier : A.ecart
         let nx = x + Math.cos(cap) * d
