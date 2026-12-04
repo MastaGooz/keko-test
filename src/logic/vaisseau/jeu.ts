@@ -771,9 +771,9 @@ export const VAISSEAU = {
     // (… LE PLAFOND MONTE AVEC LE NIVEAU, ET AVEC L'ÉQUIPAGE — Keko, 30/11 : « augmenter progressivement le nombre de mobs
     // maximum en même temps ; il dépend du nombre de joueurs — pas ×2 à deux, mais un peu plus ; le maximum au niveau 100, le
     // maximum d'aujourd'hui, étalé entre 1 et 100 » : `vivantsMin` au niveau 1, `vivantsMax` au niveau `vivantsNiveau`, en
-    // ligne droite ; chaque joueur de plus, `vivantsParJoueur` de plus — voir `vivantsMaxDe`. D'abord 120, fixe, quel que
+    // ligne droite ; chaque joueur de plus, `vivantsParJoueur` de plus — voir `vivantsMaxDe` (PUIS PAR JOUEUR, 04/12 : chacun ce plafond, de son côté — voir `Ennemi.pour`). D'abord 120, fixe, quel que
     // soit l'équipage)
-    continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMin: 40, vivantsMax: 120, /** (100 → 57 : la courbe exponentielle, au même moment — 04/12, voir `xpCourbe`) */ vivantsNiveau: 57, vivantsParJoueur: 0.4, /** (PENDANT UN GRAND, MOINS DE MONDE — Keko, 30/11 : « quand un mini-boss spawn, on diminue le nombre de monstres à côté pour centrer l'attention sur lui, on ralentit le rythme de spawn ; et durant le boss, pareil — sinon, impossible avec l'écran saturé » : le rythme du flot ET son plafond, multipliés par `miniBoss` tant qu'un mini-boss vit, par `boss` tant que le boss vit ou naît — voir `calmeDesGrands`) */ pendantLesGrands: { miniBoss: 0.5, boss: 0.35, /** (PENDANT UN OBJECTIF, UN PEU MOINS — Keko, 03/12 : « tellement d'ennemis que l'accomplissement des objectifs devient virtuellement impossible » ; « on réduit légèrement le flot d'ennemis durant les objectifs » : tant qu'un événement est en cours, hors mini-boss et boss. *De moi.*) */ evenement: 0.75 }, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
+    continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMin: 40, vivantsMax: 120, /** (100 → 57 : la courbe exponentielle, au même moment — 04/12, voir `xpCourbe`) */ vivantsNiveau: 57, /** (PENDANT UN GRAND, MOINS DE MONDE — Keko, 30/11 : « quand un mini-boss spawn, on diminue le nombre de monstres à côté pour centrer l'attention sur lui, on ralentit le rythme de spawn ; et durant le boss, pareil — sinon, impossible avec l'écran saturé » : le rythme du flot ET son plafond, multipliés par `miniBoss` tant qu'un mini-boss vit, par `boss` tant que le boss vit ou naît — voir `calmeDesGrands`) */ pendantLesGrands: { miniBoss: 0.5, boss: 0.35, /** (PENDANT UN OBJECTIF, UN PEU MOINS — Keko, 03/12 : « tellement d'ennemis que l'accomplissement des objectifs devient virtuellement impossible » ; « on réduit légèrement le flot d'ennemis durant les objectifs » : tant qu'un événement est en cours, hors mini-boss et boss. *De moi.*) */ evenement: 0.75 }, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
     eviteRoche: 24,
     /** LES TIREURS — cracheurs, lourds, bombardiers — JAMAIS PLUS DE TANT À LA FOIS PAR JOUEUR (Keko, 29/11 : ils restent à distance et s'accumulent ; au-delà, un petit naît à leur place ; par joueur, et le rayonneur à part — Keko, 04/12). */
     tireursMax: 5,
@@ -2287,6 +2287,14 @@ export type Ennemi = {
   repousseA?: number
   /** SA SORTE, s'il n'est pas un petit : le cornu, le cuirassier (voir `invasion.cornu`, `invasion.cuirassier`). */
   sorte?: SorteDInsecte
+  /**
+   * LE JOUEUR POUR QUI IL EST NÉ (à plusieurs — Keko, 04/12 : « je veux la même expérience qu'en solo, mais en multi ; que
+   * chaque joueur ait le même nombre de monstres de son côté ; bien répartir les monstres sur les joueurs ») : il le chasse,
+   * lui seul, et compte dans ses plafonds (voir `menerLInvasion`, `faireNaitreUnInsecte`) ; TOUS LES JOUEURS LE VOIENT ET LE
+   * FRAPPENT (« je ne veux pas dire que les ennemis d'un joueur sont invisibles pour l'autre »). Sans lui — seul, un grand,
+   * un objectif —, il chasse le plus proche.
+   */
+  pour?: number
   /** SA TAILLE, rapportée à celle de sa sorte (une tourelle — voir `invasion.nid.tailleMin`) ; 1 sans elle. */
   echelle?: number
   /** UN GRAND : un mini-boss, un boss (aucun encore) — une vrille le saisit sans l'immobiliser. */
@@ -2473,7 +2481,7 @@ export type Monde = {
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
-  larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number; /** Rongée à sa mort (voir `faiblesseDe`) : la part de ses dégâts qui reste. */ faible?: number }[]
+  larvesMortes: { id: number; x: number; y: number; cap: number; amorceA: number; /** Le joueur de la larve (voir `Ennemi.pour`). */ pour?: number; /** Rongée à sa mort (voir `faiblesseDe`) : la part de ses dégâts qui reste. */ faible?: number }[]
   /** LES TEMPÊTES D'ASTÉROÏDES en cours (voir `invasion.averse`, `rocheDeLAverse`). */
   averses?: Averse[]
   /** L'heure de la prochaine tempête d'astéroïdes. */
@@ -3141,7 +3149,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   }
   // (UNE LARVE EXPLOSIVE ABATTUE LAISSE SON CADAVRE, qui explosera — voir `invasion.larve`, `menerLesLarvesMortes`)
   if (e.sorte === 'larve' && !sansButin && c.invasion.active) {
-    m.larvesMortes.push({ id: e.id, x: e.corps.x, y: e.corps.y, cap: e.corps.cap, amorceA: e.amorceA ?? m.t, faible: faiblesseDe(c, m, e) })
+    m.larvesMortes.push({ id: e.id, x: e.corps.x, y: e.corps.y, cap: e.corps.cap, amorceA: e.amorceA ?? m.t, faible: faiblesseDe(c, m, e), ...(e.pour === undefined ? {} : { pour: e.pour }) })
     if (e.amorceA === undefined) ev.push({ type: 'larveAmorcee', id: e.id, x: e.corps.x, y: e.corps.y, rayon: c.invasion.larve.explosion.rayon, delai: c.invasion.larve.explosion.delai })
   }
   // (PONDU PAR LA NUÉE, il éclate en un petit nuage — voir `Arme.eclosion`)
@@ -3849,13 +3857,14 @@ export function partDe(c: ConfigVaisseau, sorte: SorteDInsecte, niveau: number):
   return C.part * Math.min(1, (niveau - C.niveau + 1) / Math.max(1, C.plein - C.niveau + 1))
 }
 
-function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], force?: SorteDInsecte): void {
+function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], force?: SorteDInsecte, pour?: number): void {
   // (dans UN DES CADRANS DE LA VAGUE, à tour de rôle ; pas sur ses bords : un dixième de marge de chaque côté — en flot
   // continu, tout autour)
   const cadrans = m.invasion.cadrans.length > 0 ? m.invasion.cadrans : [0]
   const q = cadrans[m.invasion.nes % cadrans.length]
   // (À PLUSIEURS, AUTOUR DE CHACUN À TOUR DE RÔLE — voir `pilotePourNaitre` : ils peuvent être loin l'un de l'autre)
-  const nait = m.equipage === undefined ? null : pilotePourNaitre(m, m.invasion.nes)
+  // (… OU AUTOUR DE CELUI POUR QUI IL NAÎT — voir `Ennemi.pour`)
+  const nait = m.equipage === undefined ? null : pour !== undefined ? (vaisseauxEnVol(m).find((x) => x.k === pour)?.v ?? pilotePourNaitre(m, m.invasion.nes)) : pilotePourNaitre(m, m.invasion.nes)
   m.invasion.nes += 1
   const a = c.invasion.continu.actif ? angleDeNaissance(c, m, m.prochainId, nait ?? m.vaisseau) : (q + 0.1 + 0.8 * tire(m.graine, m.prochainId, 3)) * (Math.PI / 2)
   m.graine = hache(m.graine, 7)
@@ -3876,23 +3885,25 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   }
   // (LES LARVES EXPLOSIVES, TROIS AU PLUS À LA FOIS PAR JOUEUR, cadavres compris — voir `invasion.larve.max` ; par joueur :
   // Keko, 04/12, « 3 par joueur pour les kamikazes » ; d'abord 3 en tout)
-  if (sorte === 'larve' && m.ennemis.filter((x) => x.sorte === 'larve').length + m.larvesMortes.length >= c.invasion.larve.max * (m.equipage?.pilotes.length ?? 1)) sorte = undefined
+  // (… CHACUN LES SIENS — Keko, 04/12 : à plusieurs, les plafonds se comptent parmi les ennemis du joueur pour qui il naît,
+  // voir `Ennemi.pour` ; seul, parmi tous)
+  const aLui = (x: { pour?: number }): boolean => pour === undefined || x.pour === pour
+  if (sorte === 'larve' && m.ennemis.filter((x) => x.sorte === 'larve' && aLui(x)).length + m.larvesMortes.filter(aLui).length >= c.invasion.larve.max) sorte = undefined
   // (LES PLAFONDS SONT PAR JOUEUR — Keko, 04/12 : « 2 rayonneurs max par joueur à la fois, différent des autres tireurs ; les
   // autres tireurs, 5 max par joueur tout compris ; les cuirassiers 3 ; gardien 2 ; et une limite d'ennemis spéciaux parmi
   // rayonneur, cuirassier, gardien, kamikaze : pas plus de 5 par joueur » ; d'abord les tireurs 5 en tout, rayonneur compris)
-  const joueurs = m.equipage?.pilotes.length ?? 1
-  const combien = (f: (s?: SorteDInsecte) => boolean): number => m.ennemis.filter((x) => f(x.sorte)).length
+  const combien = (f: (s?: SorteDInsecte) => boolean): number => m.ennemis.filter((x) => f(x.sorte) && aLui(x)).length
   // (LES TIREURS — cracheurs, lourds, bombardiers —, `tireursMax` au plus à la fois par joueur ; le rayonneur à part)
   const tireur = (s?: SorteDInsecte): boolean => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier'
-  if (tireur(sorte) && combien(tireur) >= c.invasion.tireursMax * joueurs) sorte = undefined
+  if (tireur(sorte) && combien(tireur) >= c.invasion.tireursMax) sorte = undefined
   // (LES RAYONNEURS, LES CUIRASSIERS, LES GARDIENS, chacun son `max` au plus à la fois par joueur)
-  for (const s of ['rayonneur', 'cuirassier', 'gardien'] as const) if (sorte === s && combien((x) => x === s) >= c.invasion[s].max * joueurs) sorte = undefined
+  for (const s of ['rayonneur', 'cuirassier', 'gardien'] as const) if (sorte === s && combien((x) => x === s) >= c.invasion[s].max) sorte = undefined
   // (LES SPÉCIAUX — rayonneurs, cuirassiers, gardiens, larves —, `speciauxMax` au plus à la fois par joueur, tous ensemble)
   const special = (s?: SorteDInsecte): boolean => s === 'cuirassier' || s === 'rayonneur' || s === 'gardien' || s === 'larve'
-  if (special(sorte) && combien(special) >= c.invasion.speciauxMax * joueurs) sorte = undefined
+  if (special(sorte) && combien(special) >= c.invasion.speciauxMax) sorte = undefined
   // (une sorte imposée : le colosse, à son heure — voir `menerLesColosses`)
   if (force !== undefined) sorte = force
-  const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }) }
+  const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }), ...(pour === undefined || force !== undefined ? {} : { pour }) }
   // (LE COLOSSE est un grand — voir `invasion.colosse`)
   if (sorte === 'colosse' || sorte === 'spectre') e.grand = true
   m.ennemis.push(e)
@@ -4123,8 +4134,9 @@ export function cadenceDeLaVague(c: ConfigVaisseau, vague: number): number {
 export function vivantsMaxDe(c: ConfigVaisseau, m: Monde): number {
   const fl = c.invasion.continu
   const k = Math.max(0, Math.min(1, (m.invasion.niveau - 1) / Math.max(1, fl.vivantsNiveau - 1)))
-  const joueurs = m.equipage?.pilotes.length ?? 1
-  return Math.round((fl.vivantsMin + (fl.vivantsMax - fl.vivantsMin) * k) * (1 + fl.vivantsParJoueur * (joueurs - 1)) * calmeDesGrands(c, m))
+  // (PAR JOUEUR — Keko, 04/12 : chacun le plafond du solo, de son côté — voir `Ennemi.pour` ; d'abord +40 % pour tous par
+  // joueur en plus)
+  return Math.round((fl.vivantsMin + (fl.vivantsMax - fl.vivantsMin) * k) * calmeDesGrands(c, m))
 }
 /** LE FLOT S'APAISE PENDANT UN GRAND (voir `continu.pendantLesGrands`) : 1 sans grand ; moins pendant un mini-boss ; encore moins pendant le boss. */
 export function calmeDesGrands(c: ConfigVaisseau, m: Monde): number {
@@ -4141,8 +4153,22 @@ function menerLInvasion(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   // LE FLOT CONTINU (voir `continu`) : un insecte, puis le suivant au rythme du moment
   const fl = c.invasion.continu
   if (fl.actif) {
-    inv.prochainA = m.t + 1 / (Math.min(fl.max, fl.debut + (fl.montee * m.t) / 60) * calmeDesGrands(c, m))
-    if (m.ennemis.filter((e) => e.asteroide === undefined).length < vivantsMaxDe(c, m)) faireNaitreUnInsecte(c, m, ev)
+    // (À PLUSIEURS, CHAQUE JOUEUR EN VOL SON FLOT, AU RYTHME DU SOLO, ET SON PLAFOND — Keko, 04/12, voir `Ennemi.pour` : le
+    // rythme est multiplié par le nombre de joueurs en vol, chaque naissance va à tour de rôle à l'un d'eux — le suivant
+    // qui a de la place sous son plafond)
+    const volants = m.equipage === undefined ? [] : vaisseauxEnVol(m)
+    inv.prochainA = m.t + 1 / (Math.min(fl.max, fl.debut + (fl.montee * m.t) / 60) * calmeDesGrands(c, m) * Math.max(1, volants.length))
+    const plafond = vivantsMaxDe(c, m)
+    if (m.equipage === undefined) {
+      if (m.ennemis.filter((e) => e.asteroide === undefined).length < plafond) faireNaitreUnInsecte(c, m, ev)
+      return
+    }
+    for (let q = 0; q < volants.length; q++) {
+      const k = volants[(inv.nes + q) % volants.length].k
+      if (m.ennemis.filter((e) => e.asteroide === undefined && e.pour === k).length >= plafond) continue
+      faireNaitreUnInsecte(c, m, ev, undefined, k)
+      break
+    }
     return
   }
   if (inv.aNaitre === 0) {
@@ -4247,7 +4273,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   const b = e.corps
   // (À PLUSIEURS, IL CHASSE LE VAISSEAU EN VOL LE PLUS PROCHE DE LUI — voir `avancerLEquipage` ; Keko, 21/11 : « à plusieurs
   // joueurs, ils iraient vers les autres » ; seul, le vaisseau du joueur, s'il vole)
-  const cible = cibleDeLInsecte(m, b)
+  const cible = cibleDeLInsecte(m, b, e.pour)
   const v = cible?.v ?? m.vaisseau
   const enVol = cible !== null
   const abattu = m.equipage === undefined ? m.phase === 'perdu' : !enVol
@@ -11351,9 +11377,11 @@ function centreDeLEquipage(m: Monde): Vecteur {
 }
 
 /** Le vaisseau en vol le plus proche de ce point, ou null : personne ne vole. */
-function cibleDeLInsecte(m: Monde, b: Vecteur): { k: number; v: Vaisseau } | null {
+function cibleDeLInsecte(m: Monde, b: Vecteur, pour?: number): { k: number; v: Vaisseau } | null {
   // (seul, sans rien chercher : à chaque insecte, à chaque pas)
   if (m.equipage === undefined) return m.phase === 'vol' ? { k: 0, v: m.vaisseau } : null
+  // (CELUI POUR QUI IL EST NÉ, lui seul — voir `Ennemi.pour` ; abattu, l'insecte erre, comme en solo, sans aller sur un autre)
+  if (pour !== undefined && pour < m.equipage.pilotes.length) return vaisseauxEnVol(m).find((x) => x.k === pour) ?? null
   let meilleur: { k: number; v: Vaisseau } | null = null
   let dm = Infinity
   for (const x of vaisseauxEnVol(m)) {

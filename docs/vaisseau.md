@@ -12043,3 +12043,13 @@ Keko : « il faut absolument que les alliés protégés et les segments du boss 
 - Les protégés ne sortent plus du monde le temps des armes (`choisissable` ne les écarte plus) : les armes les choisissent comme les autres, le plus proche d'abord ; LEUR VIE LEUR EST RENDUE après les armes (`vieDesProteges`). SEUL LE LÉVIATHAN QUI SORT DE SON TROU reste hors du monde, comme avant — sinon le vaisseau posé sur le trou se heurtait à ses anneaux (vu à la vérification du trou noir).
 - À l'écran, un coup sur l'allié d'un gardien allume son bouclier comme sur un segment du boss : la marque hexagonale, les étincelles rouges, le son du bouclier ; pas de chiffre de dégâts.
 - VÉRIFIÉ : un allié protégé plus près que son gardien est touché 19 fois en 2 s, sa vie intacte, le gardien jamais ; la tête protégée du Léviathan, sans verrou, touchée 10 fois, jamais abattue.
+
+### À plusieurs, les ennemis répartis entre les joueurs (04/12)
+
+Keko : « ce que je veux, c'est que l'expérience qu'on a en solo — le nombre maximum d'ennemis à l'écran, mais aussi le nombre maximum de certains ennemis, comme les kamikazes — soit la même en multi ; je ne veux pas qu'un joueur se retrouve avec deux fois plus de monstres sur lui parce qu'il y a deux joueurs ; il faut que chaque joueur ait le même nombre de monstres de son côté ; bien répartir les monstres sur les joueurs » ; puis « je ne veux pas dire que les ennemis d'un joueur sont invisibles pour l'autre ».
+- CHAQUE ENNEMI NAÎT POUR UN JOUEUR (`Ennemi.pour`) : autour de lui, hors de la vue de tous ; il ne chasse que lui — abattu, l'ennemi erre comme en solo, sans aller sur un autre. TOUS LES JOUEURS LE VOIENT ET LE FRAPPENT.
+- CHACUN SON FLOT : le rythme des naissances est multiplié par le nombre de joueurs en vol ; chaque naissance va, à tour de rôle, au joueur suivant qui a de la place.
+- CHACUN SES PLAFONDS, CEUX DU SOLO : les ennemis en vie (`vivantsMaxDe`, d'abord +40 % pour tous par joueur, `vivantsParJoueur` retiré), les larves et leurs cadavres (3), les tireurs (5), les rayonneurs (2), les cuirassiers (3), les gardiens (2), les spéciaux (5) — comptés parmi les siens.
+- Sans joueur — les grands, les tourelles, les objectifs —, l'ennemi chasse le plus proche. Un joueur qui quitte le salon : ses ennemis n'ont plus de joueur.
+- VÉRIFIÉ (`jeu.verif.ts`) : deux vaisseaux à 1 400, un plafond de 10 : 10 ennemis chacun, chacun plus près du sien, 20 nés en 8 s.
+- À REJUGER : l'expérience est commune — deux flots, deux fois plus de cristaux, le niveau commun monte deux fois plus vite ; les mini-boss, le boss et les événements ne bougent pas.

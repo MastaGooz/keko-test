@@ -54,6 +54,8 @@ export function vuDu(m: Monde, k: number): void {
   eq.pilotes = ordre.map((i) => eq.pilotes[i])
   eq.actif = 0
   for (const p of m.pepites) if (p.par !== undefined) p.par = ordre.indexOf(p.par)
+  // (… ET LES ENNEMIS CHASSENT TOUJOURS LE MÊME JOUEUR — voir `Ennemi.pour`)
+  for (const x of [...m.ennemis, ...m.larvesMortes]) if (x.pour !== undefined) x.pour = ordre.indexOf(x.pour)
 }
 /** Le monde vu du second pilote (voir `vuDu`). */
 export const vuDuSecond = (m: Monde): void => vuDu(m, 1)
@@ -68,6 +70,11 @@ export function retirerUnPilote(m: Monde, k: number): void {
     if (p.par === k) delete p.par
     else if (p.par !== undefined && p.par > k) p.par -= 1
   }
+  // (ses ennemis n'ont plus de joueur : ils chassent le plus proche — voir `Ennemi.pour`)
+  for (const x of [...m.ennemis, ...m.larvesMortes]) {
+    if (x.pour === k) delete x.pour
+    else if (x.pour !== undefined && x.pour > k) x.pour -= 1
+  }
   if (eq.pilotes.length <= 1) retirerLesPilotes(m)
 }
 
@@ -77,4 +84,5 @@ export function retirerLesPilotes(m: Monde): void {
   prendreLaMain(m, 0)
   delete m.equipage
   for (const p of m.pepites) delete p.par
+  for (const x of [...m.ennemis, ...m.larvesMortes]) delete x.pour
 }

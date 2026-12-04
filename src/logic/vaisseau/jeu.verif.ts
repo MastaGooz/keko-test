@@ -6029,6 +6029,22 @@ for (const vortex of [true, false]) {
   verifier(`une mine éclate sur un insecte : ${500 - apres} points, il est rongé (+${Math.round((e?.acide?.bonus ?? 0) * 100)} % de dégâts subis), et ne perd plus rien ensuite (${apres - (e?.pv ?? 0)} en une seconde)`, apres < 500 && (e?.acide?.bonus ?? 0) === 0.35 && (e?.pv ?? 0) === apres)
 }
 
+// LES ENNEMIS RÉPARTIS ENTRE LES JOUEURS (Keko, 04/12 : « la même expérience qu'en solo, mais en multi ; que chaque joueur
+// ait le même nombre de monstres de son côté » — voir `Ennemi.pour`) : deux vaisseaux loin l'un de l'autre, un plafond de
+// 10 : chacun en a 10 à lui, nés autour de lui, qui le chassent lui ; le flot double ; un ennemi d'un joueur, l'autre le frappe
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, morsure: 0, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 3, max: 3, vivantsMin: 10, vivantsMax: 10 }, progression: { ...VAISSEAU.invasion.progression, active: false } }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, armes: [] }
+  const w = nouveauMonde(cfg, 41)
+  ajouterUnPilote(cfg, w, 1400, 0)
+  let nes = 0
+  for (let i = 0; i < 60 * 8; i++) for (const evs of avancerLEquipage([cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }]).evenements) for (const e of evs) if (e.type === 'ennemiApparait') nes++
+  const p1 = etatDuPilote(w, 1).vaisseau
+  const a0 = w.ennemis.filter((e) => e.pour === 0)
+  const a1 = w.ennemis.filter((e) => e.pour === 1)
+  const fideles = a0.every((e) => Math.hypot(e.corps.x - w.vaisseau.x, e.corps.y - w.vaisseau.y) < Math.hypot(e.corps.x - p1.x, e.corps.y - p1.y)) && a1.every((e) => Math.hypot(e.corps.x - p1.x, e.corps.y - p1.y) < Math.hypot(e.corps.x - w.vaisseau.x, e.corps.y - w.vaisseau.y))
+  verifier(`les ennemis répartis : ${a0.length} au premier, ${a1.length} au second (10 chacun), ${w.ennemis.length - a0.length - a1.length} sans joueur ; chacun près du sien (${fideles}) ; ${nes} nés en 8 s, deux flots`, a0.length === 10 && a1.length === 10 && fideles && w.ennemis.length === 20)
+}
+
 // L'ÉQUIPAGE (Keko, 22/11 : « Tente l'étape 1 » — deux vaisseaux dans le même monde) : le monde avance une fois par pas,
 // l'insecte chasse et mord le plus proche, abattu l'un, l'autre est chassé, la pépite va au plus proche et l'expérience
 // est commune, la laisse les garde ensemble
@@ -6224,7 +6240,7 @@ for (const vortex of [true, false]) {
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
   verifier(`les paliers : ${paliers.join(' ; ')} ; jamais plus d'une sorte par niveau (${Math.max(...parNiveau.slice(1))}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
-    Math.max(...parNiveau.slice(1)) <= 1 && [10, 20, 27, 34, 39, 44, 48].every((n) => nouvelles(n).length === 1) && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 168 && quatuor === 264 && miniBoss === 60 && boss === 42)
+    Math.max(...parNiveau.slice(1)) <= 1 && [10, 20, 27, 34, 39, 44, 48].every((n) => nouvelles(n).length === 1) && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
