@@ -11960,3 +11960,7 @@ Keko : « au niveau des points de vie des monstres, tu peux rollback et les reme
 ### Le cracheur lourd avant le cuirassier (04/12)
 
 Keko : « le cracheur lourd devrait apparaître avant le cuirassier ». Ils échangent leurs paliers : LE CRACHEUR LOURD AU NIVEAU 30 (3 %), LE CUIRASSIER AU 40 (4 %). L'ordre du flot : petit (1), cornu (3), larve (5), cracheur (10), éventreur (20), cracheur lourd (30), cuirassier (40), bombardier (50), rayonneur (60), gardien (75).
+
+### Le gardien au niveau 70 (04/12)
+
+Keko : « le gardien devrait apparaître au niveau 70 » (d'abord 75). Toujours 2 % du flot, deux au plus par joueur.

@@ -632,7 +632,8 @@ export const VAISSEAU = {
      * segment protégé du Léviathan (les armes ne le voient pas, ses tirs le traversent ; sa vie revient). Il faut l'abattre
      * d'abord. `max` gardiens à la fois par joueur. *Chiffres de moi.*
      */
-    gardien: { vie: 12, taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, niveau: 75, plein: 75, part: 0.02, rayon: 80, protege: 8, garde: 120, max: 2 },
+    // (… AU NIVEAU 70 — Keko, 04/12 : « le gardien devrait apparaître au niveau 70 » ; d'abord 75)
+    gardien: { vie: 12, taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, niveau: 70, plein: 70, part: 0.02, rayon: 80, protege: 8, garde: 120, max: 2 },
     cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 30, plein: 30, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
