@@ -3749,24 +3749,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // armes » : chaque stat de sa faction et le cumul de ses cartes — voir `bilanDeLaFaction`)
     const modele = modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif)
     const titre = choisie === null ? modele.nom : armeDeLaCarte(choisie.arme).nom
-    const lignes: { h: number; dessiner: (ly: number) => void }[] = [{ h: deux ? 12 : 14, dessiner: (ly) => ecrire(p, titre, W / 2, ly, OR, { align: 'center', police: GRAS }) }]
+    // (TOUT EN CONTOUR D'ENCRE — Keko, 04/12 : « les chiffres sont inscrits en blanc, et quand dans le fond il y a des
+    // choses blanches, je ne peux pas lire ; un outline noir autour » : le titre, les noms, les chiffres, les spéciales)
+    const lignes: { h: number; dessiner: (ly: number) => void }[] = [{ h: deux ? 12 : 14, dessiner: (ly) => ecrire(p, titre, W / 2, ly, OR, { align: 'center', police: GRAS, contour: ENCRE }) }]
     // (… SEULES LES STATS QUI ONT UNE CARTE — Keko, 04/12 : « affiche pas les stats à +0 »)
     const deLaFaction = choisie === null ? bilanDeLaFaction(modele.race, bonus).filter((st) => st.somme > 0) : []
-    if (choisie === null ? deLaFaction.length === 0 : choisie.stats.length === 0 && choisie.speciales.length === 0) lignes.push({ h: 10, dessiner: (ly) => ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center' }) })
+    if (choisie === null ? deLaFaction.length === 0 : choisie.stats.length === 0 && choisie.speciales.length === 0) lignes.push({ h: 10, dessiner: (ly) => ecrire(p, 'Aucune carte pour l’instant', W / 2, ly, COQUE[4], { align: 'center', contour: ENCRE }) })
     const articles: ((x: number, w: number, ly: number) => void)[] = []
     for (const st of deLaFaction)
       articles.push((x, w, ly) => {
-        ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5])
-        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right' })
+        ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5], { contour: ENCRE })
+        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right', contour: ENCRE })
       })
     for (const st of choisie?.stats ?? []) {
       articles.push((x, w, ly) => {
-        ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5])
-        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right' }) // (la taille du texte — Keko, 03/12 : en gras, « trop gros »)
+        ecrire(p, STATS_DES_CARTES[st.stat].nom, x, ly, COQUE[5], { contour: ENCRE })
+        ecrire(p, `+${String(Math.round(st.somme * 1000) / 10).replace('.', ',')} %`, x + w, ly, COQUE[6], { align: 'right', contour: ENCRE }) // (la taille du texte — Keko, 03/12 : en gras, « trop gros »)
       })
     }
     // (LES CARTES SPÉCIALES, DANS LA MÊME LISTE, à gauche comme une stat, sans en-tête — Keko, 03/12 — leur nom prismatique)
-    ;(choisie?.speciales ?? []).forEach((nom, k) => articles.push((x, _w, ly) => ecrire(p, nom, x, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72))))
+    ;(choisie?.speciales ?? []).forEach((nom, k) => articles.push((x, _w, ly) => ecrire(p, nom, x, ly, hsl((tReel * 50 + k * 60) % 360, 0.9, 0.72), { contour: ENCRE })))
     const rangs = deux ? Math.ceil(articles.length / 2) : articles.length
     for (let r = 0; r < rangs; r++) {
       lignes.push({ h: deux ? 9 : 10, dessiner: (ly) => {

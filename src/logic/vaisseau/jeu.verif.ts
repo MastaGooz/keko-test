@@ -371,16 +371,16 @@ verifier('une fraction de bouclier prend sa part du coup, la coque le reste', zb
   let niveaux = 0
   for (let i = 0; i < 60; i++) niveaux += compter(avancerLeMonde(cfg, xp, 1 / 60, { x: 0, y: 0 }).evenements, 'niveau')
   verifier('l’expérience : la barre pleine fait un niveau, le surplus reste ; la soute ne reçoit rien', niveaux === 1 && xp.invasion.niveau === 2 && xp.invasion.xp === 1 && xp.minerai === 0 && xpDuNiveau(cfg, 2) > xpDuNiveau(cfg, 1))
-  // (LA COURBE REVUE — Keko, 03/12 : voir `xpCourbe`) : l'expérience de sa partie finie au niveau 120 (31 711, l'ancienne
-  // courbe) mène autour du 100 ; celle de l'ancien 30, sous le 26 ; les premiers niveaux aussi rapides
+  // (LA COURBE EXPONENTIELLE — Keko, 04/12 : voir `xpCourbe`) : l'expérience de sa partie au boss battu niveau 75 (16 607,
+  // la courbe du 03/12) mène au 49 ; celle du niveau 20 (874), toujours au 20 ; les premiers niveaux aussi rapides
   {
     const niveauAvec = (pts: number): number => {
       let n = 1
       while (pts >= xpDuNiveau(cfg, n)) (pts -= xpDuNiveau(cfg, n), n++)
       return n
     }
-    const [a30, a120] = [niveauAvec(1363), niveauAvec(31711)]
-    verifier(`la courbe d'expérience : l'ancien niveau 30 mène au ${a30}, l'ancien 120 au ${a120} ; les trois premiers niveaux ${[1, 2, 3].map((n) => xpDuNiveau(cfg, n)).join(', ')}`, a30 <= 26 && a120 >= 97 && a120 <= 103 && xpDuNiveau(cfg, 1) === 5 && xpDuNiveau(cfg, 3) <= 12)
+    const [a20, a75] = [niveauAvec(874), niveauAvec(16607)]
+    verifier(`la courbe d'expérience : l'ancien niveau 20 mène au ${a20}, l'ancien 75 au ${a75} ; les trois premiers niveaux ${[1, 2, 3].map((n) => xpDuNiveau(cfg, n)).join(', ')}`, a20 === 20 && a75 >= 48 && a75 <= 51 && xpDuNiveau(cfg, 1) === 5 && xpDuNiveau(cfg, 3) <= 12)
   }
   // LA VIE DU PORTAIL : chaque insecte passé lui enlève un pour cent ; à zéro, la partie est finie et plus rien n'avance
   const fragile = { ...cfg, invasion: { ...cfg.invasion, viePortail: 2 } }
@@ -5806,7 +5806,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
   const vPetit = Math.hypot(petit.corps.vx, petit.corps.vy)
   const vBlinde = Math.hypot(blinde.corps.vx, blinde.corps.vy)
-  verifier(`le cuirassier : ${p(39) * 100} % au niveau 39, ${(p(40) * 100).toFixed(1)} % au 40 (son palier, d'un coup — Keko, 30/11 : une sorte tous les 10 niveaux), ${(p(47) * 100).toFixed(1)} % au 47 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(39) === 0 && p(40) === 0.04 && p(47) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
+  verifier(`le cuirassier : ${p(33) * 100} % au niveau 33, ${(p(34) * 100).toFixed(1)} % au 34 (son palier, d'un coup — Keko, 30/11 ; le 40 de la courbe d'avant, 04/12), ${(p(47) * 100).toFixed(1)} % au 47 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(33) === 0 && p(34) === 0.04 && p(47) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
 }
 
 // LE MOUCHERON, LE MENU FRETIN (Keko, 21/11) : un insecte sur trois dès le départ ; un quart de la vie, 0,6 fois la
@@ -6206,7 +6206,8 @@ for (const vortex of [true, false]) {
 {
   const cfg = { ...VAISSEAU, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
   const nouvelles = (n: number): string[] => SORTES_D_INSECTES.filter((so) => partDe(cfg, so, n) > 0 && partDe(cfg, so, n - 1) === 0)
-  const paliers = [1, 10, 20, 30, 40, 50, 60].map((n) => `${n} : ${nouvelles(n).join(', ') || '—'}`)
+  // (… LES PALIERS DE LA COURBE EXPONENTIELLE — 04/12, voir `xpCourbe` : 27, 34, 39, 44, 48 ; le plafond au 57)
+  const paliers = [1, 10, 20, 27, 34, 39, 44, 48].map((n) => `${n} : ${nouvelles(n).join(', ') || '—'}`)
   const parNiveau = Array.from({ length: 70 }, (_, n) => nouvelles(n + 1).length)
   const w = nouveauMonde(cfg, 87)
   const plafond = (niveau: number, joueurs: number): number => {
@@ -6223,7 +6224,7 @@ for (const vortex of [true, false]) {
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
   verifier(`les paliers : ${paliers.join(' ; ')} ; jamais plus d'une sorte par niveau (${Math.max(...parNiveau.slice(1))}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
-    Math.max(...parNiveau.slice(1)) <= 1 && nouvelles(10).length === 1 && nouvelles(60).length === 1 && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 70 && p50 < 90 && duo === 168 && quatuor === 264 && miniBoss === 60 && boss === 42)
+    Math.max(...parNiveau.slice(1)) <= 1 && [10, 20, 27, 34, 39, 44, 48].every((n) => nouvelles(n).length === 1) && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 168 && quatuor === 264 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
