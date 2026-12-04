@@ -3845,8 +3845,9 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
     }
     u -= pa
   }
-  // (LES LARVES EXPLOSIVES, TROIS AU PLUS À LA FOIS, cadavres compris — voir `invasion.larve.max`)
-  if (sorte === 'larve' && m.ennemis.filter((x) => x.sorte === 'larve').length + m.larvesMortes.length >= c.invasion.larve.max) sorte = undefined
+  // (LES LARVES EXPLOSIVES, TROIS AU PLUS À LA FOIS PAR JOUEUR, cadavres compris — voir `invasion.larve.max` ; par joueur :
+  // Keko, 04/12, « 3 par joueur pour les kamikazes » ; d'abord 3 en tout)
+  if (sorte === 'larve' && m.ennemis.filter((x) => x.sorte === 'larve').length + m.larvesMortes.length >= c.invasion.larve.max * (m.equipage?.pilotes.length ?? 1)) sorte = undefined
   // (LES PLAFONDS SONT PAR JOUEUR — Keko, 04/12 : « 2 rayonneurs max par joueur à la fois, différent des autres tireurs ; les
   // autres tireurs, 5 max par joueur tout compris ; les cuirassiers 3 ; gardien 2 ; et une limite d'ennemis spéciaux parmi
   // rayonneur, cuirassier, gardien, kamikaze : pas plus de 5 par joueur » ; d'abord les tireurs 5 en tout, rayonneur compris)

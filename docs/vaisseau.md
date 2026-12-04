@@ -11973,3 +11973,4 @@ Keko : « 2 rayonneurs max par joueur à la fois (différent des autres tireurs)
 - LE CUIRASSIER : 3 par joueur (`cuirassier.max`). LE GARDIEN : 2 par joueur (inchangé).
 - LES SPÉCIAUX — rayonneur, cuirassier, gardien, larve : 5 par joueur tous ensemble (`speciauxMax` ; d'abord cuirassier, rayonneur, bombardier). Le bombardier n'en est plus.
 - LA LARVE garde en plus son plafond à elle, 3 à la fois cadavres compris, quel que soit l'équipage.
+- (… LA LARVE, 3 PAR JOUEUR — Keko : « 3 par joueur pour les kamikazes, oui » : son plafond à elle, cadavres compris, multiplié par l'équipage comme les autres.)
