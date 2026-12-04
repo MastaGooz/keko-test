@@ -376,7 +376,8 @@ export const VAISSEAU = {
     // (… ADOUCIE — Keko, 29/11, « très difficile » : une toutes les 6,5 s au lieu de 4,5, télégraphiée 1,2 s au lieu de 1,
     // 2 morsures au lieu de 3 ; et les tireurs tirent moins vite — le cracheur toutes les 3 s (2,4), le lourd 3,8 (3,2),
     // le mortier 6 (5))
-    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, niveau: 30, plein: 30, part: 0.04,
+    // (… AU NIVEAU 40, APRÈS LE CRACHEUR LOURD — Keko, 04/12 : « le cracheur lourd devrait apparaître avant le cuirassier » : ils échangent leurs paliers)
+    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, niveau: 40, plein: 40, part: 0.04,
       attaques: { premiere: 2, pause: 6.5, vue: 150, garde: 0, repos: 0.6, charge: { prepare: 1.2, verrou: 0.3, longueur: 100, depasse: 50, longueurMax: 190, vitesse: 260, degats: 2, enchaine: 1, prepareSuite: 0.6, /** (SON COULOIR, PLUS LARGE QUE LUI — Keko, 30/11 : « la bande un peu étroite par rapport à la largeur de leur scie » : ×1,5 son rayon, au dessin comme au coup) */ couloir: 1.5 }, salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
     /**
      * L'ÉVENTREUR, L'INTERMÉDIAIRE (Keko, 28/11 : « un ennemi intermédiaire entre le plus gros et celui d'avant, pour les
@@ -632,7 +633,7 @@ export const VAISSEAU = {
      * d'abord. `max` gardiens à la fois par joueur. *Chiffres de moi.*
      */
     gardien: { vie: 12, taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, niveau: 75, plein: 75, part: 0.02, rayon: 80, protege: 8, garde: 120, max: 2 },
-    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 40, plein: 40, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
+    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, niveau: 30, plein: 30, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
      * lootent des ensembles un peu plus variés » — « 1 / 3 / 10 », « chaque ennemi a son butin propre ») : leurs valeurs

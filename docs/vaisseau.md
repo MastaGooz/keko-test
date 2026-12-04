@@ -11956,3 +11956,7 @@ Keko : « au niveau des points de vie des monstres, tu peux rollback et les reme
 - REVENUS : le petit 60 PV (`INSECTE.pv`, 6 × 10), les coefficients de toutes les sortes, la chance de plaque (1/250). Le cornu 240, la larve 120, le cracheur 90.
 - L'EXPLOSION DE LA LARVE : 150 au vaisseau (morsure 3), comme avant ; 200 AUX AUTRES ENNEMIS (`auxInsectes` 10/3 de la vie du petit — c'était 2, 120) : la chaîne de larves tient.
 - GARDÉS : le petit seul au début, le cornu au niveau 3 pour 25 %, la larve au niveau 5, le crachat du cracheur à 50 et sa part à 15 %.
+
+### Le cracheur lourd avant le cuirassier (04/12)
+
+Keko : « le cracheur lourd devrait apparaître avant le cuirassier ». Ils échangent leurs paliers : LE CRACHEUR LOURD AU NIVEAU 30 (3 %), LE CUIRASSIER AU 40 (4 %). L'ordre du flot : petit (1), cornu (3), larve (5), cracheur (10), éventreur (20), cracheur lourd (30), cuirassier (40), bombardier (50), rayonneur (60), gardien (75).

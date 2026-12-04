@@ -5806,7 +5806,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
   const vPetit = Math.hypot(petit.corps.vx, petit.corps.vy)
   const vBlinde = Math.hypot(blinde.corps.vx, blinde.corps.vy)
-  verifier(`le cuirassier : ${p(29) * 100} % au niveau 29, ${(p(30) * 100).toFixed(1)} % au 30 (son palier, d'un coup — Keko, 30/11 : une sorte tous les 10 niveaux), ${(p(37) * 100).toFixed(1)} % au 37 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(29) === 0 && p(30) === 0.04 && p(37) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
+  verifier(`le cuirassier : ${p(39) * 100} % au niveau 39, ${(p(40) * 100).toFixed(1)} % au 40 (son palier, d'un coup — Keko, 30/11 : une sorte tous les 10 niveaux), ${(p(47) * 100).toFixed(1)} % au 47 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(39) === 0 && p(40) === 0.04 && p(47) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
 }
 
 // LE MOUCHERON, LE MENU FRETIN (Keko, 21/11) : un insecte sur trois dès le départ ; un quart de la vie, 0,6 fois la
