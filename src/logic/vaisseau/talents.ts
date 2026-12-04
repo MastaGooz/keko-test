@@ -392,12 +392,21 @@ export function factionAmelioree(c: ConfigVaisseau, stat: StatDeFaction, k: numb
   }
 }
 
+/**
+ * LA CARTE « DÉGÂTS CRITIQUES » VAUT TROIS FOIS LE BONUS DE SA RARETÉ (Keko, 04/12 : « la carte de dégâts critiques, étant
+ * conditionnelle, ne devrait-elle pas donner un bonus supérieur aux dégâts normaux ? ») : elle ne joue que sur les critiques
+ * — à 1 % de chance, elle valait 1 % d'une carte Dégâts, à 34 % moins d'un tiers ; triplée, elle la vaut vers 35 % de
+ * chance. Proposée dès le début, sans seuil de chance (Keko).
+ */
+export const FOIS_DES_CRITIQUES = 3
 /** Une carte : sa cible, sa stat, sa rareté. */
 export function carte(cible: Cible, stat: StatDArme | StatDeFaction, rarete: Rarete): Talent {
   // (une chance, des points à l'échelle ; le reste, le bonus de la rareté)
   // (toutes les armes : la moitié)
   // (un état : le bonus entier — voir `ETATS`)
-  const bonus = cible.sorte === 'armes' ? (stat === 'critique' ? POINTS_DE_CHANCE[rarete] : rareteDe(rarete).bonus) * (ETATS.has(stat as StatDArme) ? 1 : PART_GLOBALE) : EN_POINTS.has(stat) ? POINTS_DE_CHANCE[rarete] : rareteDe(rarete).bonus
+  // (les dégâts critiques : trois fois — voir `FOIS_DES_CRITIQUES`)
+  const fois = stat === 'critiques' ? FOIS_DES_CRITIQUES : 1
+  const bonus = fois * (cible.sorte === 'armes' ? (stat === 'critique' ? POINTS_DE_CHANCE[rarete] : rareteDe(rarete).bonus) * (ETATS.has(stat as StatDArme) ? 1 : PART_GLOBALE) : EN_POINTS.has(stat) ? POINTS_DE_CHANCE[rarete] : rareteDe(rarete).bonus)
   return { id: `${cible.sorte === 'arme' ? `arme-${cible.arme}` : cible.sorte === 'armes' ? 'armes' : cible.race}:${stat}`, cible, stat, rarete, bonus }
 }
 
@@ -524,7 +533,8 @@ export const MUTATIONS: Mutation[] = [
   // (LA DÉTONATION, À LA PLACE DES DRONES — Keko, 23/11 : « pas fan du drone » ; « dans chaque variation d'armes, une qui se
   // déclenche en cas de coup critique : une explosion dans la zone, 200 % des dégâts du critique, qui peut elle aussi être
   // critique » : 24 de rayon, la carte « Portée » l'agrandit — voir `Arme.detonation`)
-  variation('laser-detonation', 'laser', 'Détonation', 'Les coups critiques libèrent une puissante explosion.', changerA('laser', (a) => ({ ...a, detonation: { rayon: 24, part: 2 } }))),
+  // (… 100 % DES DÉGÂTS DU CRITIQUE, plus 200 % — Keko, 04/12, quand la carte « Dégâts critiques » a triplé)
+  variation('laser-detonation', 'laser', 'Détonation', 'Les coups critiques libèrent une puissante explosion.', changerA('laser', (a) => ({ ...a, detonation: { rayon: 24, part: 1 } }))),
   // (LE TIR DOUBLE, À LA PLACE DE PERFORANT — Keko, 23/11 : « pas fan de la perforation » ; « une variation où, à chaque
   // fois qu'on tire, les deux canons des deux ailes tirent en même temps » — voir `Arme.jumele` ; le Balayage, essayé
   // avant, ajoutait une attaque à côté : retiré)

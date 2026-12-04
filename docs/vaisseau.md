@@ -11984,3 +11984,10 @@ Keko : « quand on est dans la sélection des cartes et qu'on veut regarder les 
 - Le bouton dit « STATS », le titre « Vos stats ».
 - SANS ARME REGARDÉE : le nom du vaisseau, puis chaque stat de sa faction dans l'ordre de son pool, et le cumul de ses cartes (`bilanDeLaFaction`, `talents.ts`), en sombre à « +0 % » tant qu'elle n'en a pas. Une tape sur une arme montre ses bonus comme avant ; une tape ailleurs revient aux stats du vaisseau.
 - (… SANS LES STATS À +0 — Keko : « affiche pas les stats à +0 » : seules celles qui ont une carte ; aucune, « Aucune carte pour l'instant ».)
+
+### La carte « Dégâts critiques » triplée, la Détonation à 100 % (04/12)
+
+Keko : « la carte de dégâts critiques, étant conditionnelle, ne devrait-elle pas forcément donner un bonus supérieur aux dégâts normaux ? »
+- CALCULÉ : une carte Dégâts vaut x/D ; une carte Dégâts critiques p·x/(1+p(f−1)) (p la chance, f le facteur, 150 %). À bonus égal, elle valait 1 % d'une carte Dégâts au départ (1 % de chance), 17 % à 19 % de chance, 29 % à 34 % ; jamais plus qu'elle, même à 100 %.
+- ELLE VAUT TROIS FOIS LE BONUS DE SA RARETÉ (`FOIS_DES_CRITIQUES`, `carte`) : +15 % en commune à +75 % en légendaire, la moitié pour « toutes les armes ». Elle vaut la carte Dégâts vers 35 % de chance. PROPOSÉE DÈS LE DÉBUT, sans seuil (Keko : « n'attends pas qu'on ait 10 % »).
+- LA DÉTONATION DU LASER fait 100 % des dégâts du critique (d'abord 200 %), puisque ce critique grandit trois fois plus vite (Keko).
