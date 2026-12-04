@@ -12085,3 +12085,7 @@ Keko : « on avait tout faux sur augmenter le nombre d'ennemis ; on fait marche 
 - Gardé : toutes les optimisations du dessin, de la simulation et du réseau, le banc `&equipage`.
 - À SURVEILLER : moins d'ennemis autour de soi, moins de morsures — on survit mieux à plusieurs ; les petits qu'un tir tuait seul ne meurent plus d'un tir.
 - VÉRIFIÉ : à deux, un plafond de 10 pour l'équipe, 5 chacun, 2,2 fois leur vie ; un niveau demande ce qu'il demande seul.
+
+### Le télégraphe du rayonneur, fermé au bout (04/12)
+
+Keko : « fermer le télégraphe des rayonneurs, car au bout il est ouvert ; chaque télégraphe est encadré par la ligne rouge, mais il manque la petite barre au fond. » Un trait en travers à son bout, aux couleurs de ses bords ; figée, doublé comme eux.

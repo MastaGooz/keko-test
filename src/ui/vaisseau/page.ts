@@ -19556,9 +19556,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const a = 0.5 + 0.5 * u
         p.line(...en(0, -demi), ...en(L, -demi), vif, a)
         p.line(...en(0, demi), ...en(L, demi), vif, a)
+        // (… FERMÉE AU BOUT — Keko, 04/12 : « au bout il est ouvert ; chaque télégraphe est encadré par la ligne rouge, mais il
+        // manque la petite barre au fond »)
+        p.line(...en(L, -demi), ...en(L, demi), vif, a)
         if (fige) {
           p.line(...en(0, -demi - 1), ...en(L, -demi - 1), vif, a * 0.6)
           p.line(...en(0, demi + 1), ...en(L, demi + 1), vif, a * 0.6)
+          p.line(...en(L + 1, -demi - 1), ...en(L + 1, demi + 1), vif, a * 0.6)
         }
       }
       const S = CONF.invasion[e.sorte!].taille * f.vue
