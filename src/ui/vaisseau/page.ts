@@ -1322,7 +1322,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LE BANC : les autres à 600 du centre, répartis en cercle — voir `EQUIPAGE_DE_BANC`)
       for (let j = 1; j < EQUIPAGE_DE_BANC; j++) {
         const an = (j / (EQUIPAGE_DE_BANC - 1)) * Math.PI * 2
-        ajouterUnPilote(CONF, m, Math.round(600 * Math.cos(an) - v.x), Math.round(600 * Math.sin(an) - v.y))
+        // (`&ecart=R` : à R du centre — 60, tous sur le même écran que soi ; 600 sans lui)
+        const ecart = parametres.has('ecart') ? Number(parametres.get('ecart')) || 0 : 600
+        ajouterUnPilote(CONF, m, Math.round(ecart * Math.cos(an) - v.x), Math.round(ecart * Math.sin(an) - v.y))
         // (intouchables : abattus, leur flot s'arrêterait et le banc ne mesurerait plus la charge de quatre)
         m.equipage!.pilotes[j].intouchableJusque = Infinity
         autres.push({ id: `banc${j}`, pseudo: String(j + 1), ecran: ecranNeuf(m.equipage!.pilotes[j].vaisseau, CONF), peau: peauCourante().id, modele: flotte.actif, arme: armeDuVortex(), aFaire: 0, reserve: 0, choix: null, manche: null, k: j })
@@ -1619,6 +1621,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   const CRANS_DE_NAISSANCE = [0.15, 0.25, 0.35, 0.45, 0.55, 0.7, 0.85, 1]
   let echelleDuDessin = 1
+  /** LE DESSIN ALLÉGÉ (voir `dessinerLesEnnemis`) : au-delà de `SEUIL_DU_DESSIN_LEGER` ennemis à l'écran. */
+  let dessinLeger = false
+  const SEUIL_DU_DESSIN_LEGER = 120
   const cranDeNaissance = (k: number): number => CRANS_DE_NAISSANCE.find((c) => c >= k - 0.05) ?? 1
   /** Ses coques à chaque cran de naissance, demandées avant qu'il grandisse (voir `coquesDemandees`). */
   function demanderLesCrans(): void {
@@ -11202,6 +11207,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * `rongee`) ; la gangue ronde est retirée, les flocons sont semés avec les autres particules (voir `floconsDeGivre`).
    */
   const imagesGelees = new WeakMap<ImageGardee, ImageGardee>()
+  /** UNE IMAGE GARDÉE EN BLANC (un ennemi touché, voir `dessinerUnTraqueur`) : chaque pixel peint, blanc. */
+  const imagesBlanchies = new WeakMap<ImageGardee, ImageGardee>()
+  function blanchie(im: ImageGardee): ImageGardee {
+    let r = imagesBlanchies.get(im)
+    if (r === undefined) imagesBlanchies.set(im, (r = { ...im, c: Uint32Array.from(im.c, (c) => (c >>> 24 === 0 ? c : N.WHITE)) }))
+    return r
+  }
   const BLEU_DU_GIVRE = N.hex('#8fd4ff')
   function gelee(im: ImageGardee): ImageGardee {
     let r = imagesGelees.get(im)
@@ -11614,7 +11626,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const sa = Math.sin(cap)
     const ecran = (u: number, w: number): [number, number] => [x + (u * ca - w * sa) * S, y + (u * sa + w * ca) * S]
     // SES QUEUES de vertèbres d'acier, dessous, qui ondulent
-    if (!blanchi) for (const [v0, n, l] of f.queues) peindreUneQueue(p, ecran, v0, n, l, temps, f, S)
+    if (!blanchi && !dessinLeger) for (const [v0, n, l] of f.queues) peindreUneQueue(p, ecran, v0, n, l, temps, f, S)
     // (LES SCIES, sous la coque : seul leur avant dépasse — Keko, 28/11 : « rentre un peu les lames à l'intérieur, que seuls
     // les deux tiers avant dépassent »)
     if (!blanchi && f.arme === 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
@@ -11625,7 +11637,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // l'étaient pour tourner sans cran) ; 240 poses, c'est un cran de 1,5° ; peintes pour de bon : blanchies, ou déformées)
     // (le Léviathan : 96 poses — il a seize segments, et sept tailles)
     const poses = sorte === 'serpent' ? 96 : S >= 3.5 ? 240 : 64
-    if (blanchi || deforme) peindreUneCoque(p, x, y, cap, f, S, blanchi)
+    // (… TOUCHÉ, SA COQUE GARDÉE, EN BLANC — Keko, 04/12, le banc à quatre vaisseaux : quatre armées qui tirent, des dizaines
+    // de coques blanchies à la fois, chacune repeinte pixel par pixel ; maintenant l'image gardée, chaque pixel en blanc —
+    // voir `blanchie`)
+    if (deforme) peindreUneCoque(p, x, y, cap, f, S, blanchi)
     else {
       const q = ((Math.round((cap / (Math.PI * 2)) * poses) % poses) + poses) % poses
       // (… par forme et par taille aussi : les anneaux du Léviathan ont chacun la leur)
@@ -11655,7 +11670,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       im ??= coqueGardee(cle, f, S, q, poses)
       const teinte = ronge ? rongee(im) : im
-      poserLImage(p, gele ? gelee(teinte) : teinte, x, y)
+      poserLImage(p, blanchi ? blanchie(im) : gele ? gelee(teinte) : teinte, x, y)
     }
     // SES ÉCAILLES d'armure, sur les flancs, par-dessus la coque
     if (f.ecailles) peindreLesEcailles(p, ecran, f.ecailles, cap, blanchi)
@@ -11675,7 +11690,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const [ex, ey] = ecran(u, sg * w)
         p.px(Math.round(ex), Math.round(ey), C[2])
         if (S >= 2.5) p.px(Math.round(ex + 1), Math.round(ey), C[1])
-        p.glow(ex, ey, 2.5 + S * 0.6, C[1], (attaque ? 0.55 : 0.3) + 0.1 * Math.sin(temps * 6))
+        if (!dessinLeger || attaque) p.glow(ex, ey, 2.5 + S * 0.6, C[1], (attaque ? 0.55 : 0.3) + 0.1 * Math.sin(temps * 6))
       }
   }
   /**
@@ -19315,10 +19330,30 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.glow(sx, sy, 8, B[3], 0.5 * (1 - u))
     }
   }
+  // (LE TAMPON N'EST PLUS VIDÉ EN ENTIER À CHAQUE BULLE — Keko, 04/12, le banc à quatre vaisseaux : MESURÉ, un écran entier
+  // vidé par ennemi protégé et par image, des dizaines à la fois ; seul le carré de la bulle, et sa marge, l'est après usage —
+  // le tampon neuf naît vide)
   function bouclierAutour(p: Peintre, cx: number, cy: number, rb: number, id: number, dessiner: (q: Peintre) => void): void {
+    try {
+      bouclierDansLeTampon(p, cx, cy, rb, id, dessiner)
+    } finally {
+      const o = tamponDuBouclier
+      if (o !== null) {
+        const M = rb + 24
+        const x0 = Math.max(0, Math.round(cx) - M)
+        const x1 = Math.min(o.w - 1, Math.round(cx) + M)
+        for (let y = Math.max(0, Math.round(cy) - M); y <= Math.min(o.h - 1, Math.round(cy) + M); y++) {
+          if (x1 < x0) break
+          o.color.fill(0, y * o.w + x0, y * o.w + x1 + 1)
+          o.light.fill(0, y * o.w + x0, y * o.w + x1 + 1)
+        }
+      }
+    }
+  }
+  function bouclierDansLeTampon(p: Peintre, cx: number, cy: number, rb: number, id: number, dessiner: (q: Peintre) => void): void {
     const f = (p as unknown as { frame: { w: number; h: number; color: Uint32Array; light: Uint32Array } }).frame
     if (tamponDuBouclier === null || tamponDuBouclier.w !== f.w || tamponDuBouclier.h !== f.h) tamponDuBouclier = N.createFrame(f.w, f.h)
-    const o = N.clearFrame(tamponDuBouclier)
+    const o = tamponDuBouclier
     const q = N.painterFor(o)
     q.place(0, 0)
     dessiner(q)
@@ -20848,7 +20883,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const gy = g.corps.y - camera.y + centreY()
       if (gx < -G.rayon - 10 || gx > W + G.rayon + 10 || gy < -G.rayon - 10 || gy > H + G.rayon + 10) continue
       const bat = 0.5 + 0.5 * Math.sin(t * 3 + g.id)
-      p.disc(gx, gy, G.rayon, () => B[2], 0.035 + 0.025 * bat)
+      // (… LIGNE PAR LIGNE — Keko, 04/12, le banc à quatre vaisseaux : `p.disc` calculait un angle et une racine par pixel,
+      // sur un disque de 80 ; le même voile)
+      const aVoile = 0.035 + 0.025 * bat
+      for (let yy = Math.ceil(gy - G.rayon); yy <= Math.floor(gy + G.rayon); yy++) {
+        if (yy < 0 || yy >= H) continue
+        const demi = Math.sqrt(Math.max(0, G.rayon * G.rayon - (yy - gy) * (yy - gy)))
+        for (let xx = Math.max(0, Math.ceil(gx - demi)); xx <= Math.min(W - 1, Math.floor(gx + demi)); xx++) p.blend(xx, yy, B[2], aVoile)
+      }
       const n = Math.round((G.rayon * Math.PI * 2) / 7)
       for (let k = 0; k < n; k++) {
         if (k % 2 === 1) continue
@@ -20885,6 +20927,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LE LÉVIATHAN DE LA QUEUE À LA TÊTE — Keko, 29/11 : « mettre les segments de l'avant par-dessus plutôt qu'en dessous » :
       // ses segments viennent après les autres ennemis, du dernier au premier)
       dessinerLesGardiens(p)
+      // (LE DESSIN ALLÉGÉ AU-DELÀ DU SOLO — Keko, 04/12, le banc à quatre vaisseaux sur téléphone : plus d'ennemis à l'écran
+      // que le plafond du solo, ils perdent ce qui coûte le plus et se voit le moins dans la masse — les queues de vertèbres,
+      // la lueur des capteurs au repos ; la coque, l'arme, les couleurs restent — voir `dessinLeger`)
+      let surEcran = 0
+      for (const e of m.ennemis) {
+        if (e.asteroide !== undefined) continue
+        const ex = e.corps.x - camera.x + W / 2
+        const ey = e.corps.y - camera.y + centreY()
+        if (ex > -20 && ex < W + 20 && ey > -20 && ey < H + 20) surEcran++
+      }
+      dessinLeger = surEcran > SEUIL_DU_DESSIN_LEGER
       const ordre = m.serpent === undefined ? m.ennemis : [...m.ennemis.filter((e) => e.segment === undefined), ...m.ennemis.filter((e) => e.segment !== undefined).sort((a, b) => b.segment!.rang - a.segment!.rang)]
       for (const e of ordre) {
         const b = e.corps
@@ -25888,7 +25941,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     if (enJeu && (souteOuverte || choixDeTalent !== null || pauseOuverte)) regler(0, false, 0, false)
     if (enJeu && !souteOuverte && choixDeTalent === null && (estInvite ? distant.recu && distant.enVol && !distant.fige : !pauseOuverte)) {
-      accumule += dt
+      // (AU PLUS TROIS PAS PAR IMAGE — Keko, 04/12, le banc à quatre vaisseaux sur téléphone : une image lente en appelait
+      // jusqu'à quinze pour rattraper le temps, chacun pour tous les pilotes, et la suivante était plus lente encore ; sous la
+      // charge, le jeu ralentit un peu au lieu de geler)
+      accumule = Math.min(accumule + dt, PAS * 3)
       const direction = t - arriveA < ARRIVE_A ? { x: 0, y: 0 } : directionVoulue() // (pas encore arrivé : il ne répond pas)
       // (le second : à distance, son manche reçu — l'hôte chez l'invité, l'invité chez l'hôte)
       const directions = autres.map((a, j) => (estInvite ? (distant.dirs[j + 1] ?? { x: 0, y: 0 }) : estHote || EQUIPAGE_DE_BANC > 1 ? (a.manche?.d ?? { x: 0, y: 0 }) : t - a.ecran.arriveA >= ARRIVE_A ? directionDuSecond() : { x: 0, y: 0 }))

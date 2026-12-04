@@ -4095,6 +4095,13 @@ function ecarterLesInsectes(c: ConfigVaisseau, m: Monde): void {
   // (… ET LE COLOSSE EN CHARGE : il ne s'écarte de personne, ce sont eux qui s'écartent — voir `invasion.colosse.attaques`)
   // (… ET LE LÉVIATHAN, toujours : il suit sa trace, ses anneaux se chevauchent — voir `invasion.serpent`)
   const tenu = (e: Ennemi): boolean => ((e.tenuA ?? -1) > m.t && e.grand !== true) || (e.attaque?.sorte === 'charge' && e.attaque.phase === 'agit') || e.segment !== undefined || e.sorte === 'nid'
+  // (le rayon de chacun, une fois — Keko, 04/12, le banc à quatre : des centaines d'insectes, chacun comparé à ses voisins)
+  const rayons = new Map<Ennemi, number>()
+  const rayonDeE = (e: Ennemi): number => {
+    let r = rayons.get(e)
+    if (r === undefined) rayons.set(e, (r = rayonDe(c, e)))
+    return r
+  }
   for (const e of m.ennemis) {
     if (e.asteroide !== undefined) continue
     const i0 = Math.floor(e.corps.x / cas)
@@ -4106,7 +4113,7 @@ function ecarterLesInsectes(c: ConfigVaisseau, m: Monde): void {
           let dx = o.corps.x - e.corps.x
           let dy = o.corps.y - e.corps.y
           let d = Math.hypot(dx, dy)
-          const min = rayonDe(c, e) + rayonDe(c, o) + c.invasion.ecart
+          const min = rayonDeE(e) + rayonDeE(o) + c.invasion.ecart
           if (d >= min) continue
           // (pile au même point : on les sépare selon leurs identités, toujours dans le même sens)
           if (d < 1e-6) {
@@ -10380,7 +10387,9 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // parties invulnérables du boss, ça induit en erreur » : les armes ne les voient pas, leurs tirs les traversent ; ils
   // reviennent au monde après elles)
   // (… SAUF LE VERROUILLÉ — Keko, 01/12 : son bouclier prend les coups, sans dégâts — sa vie revient, voir `abattreLEnnemi`)
-  protegerParLesGardiens(c, m)
+  // (UNE FOIS PAR PAS, pas une fois par pilote — Keko, 04/12, le banc à quatre vaisseaux : MESURÉ, 7 % de l'image sur un
+  // processeur de téléphone, refaite au tour de chacun ; le tour du premier la pose pour tous)
+  if (!seul) protegerParLesGardiens(c, m)
   // (… PUIS TOUS, VISÉS ET TOUCHÉS COMME LES AUTRES — Keko, 04/12 : « il faut absolument que les alliés protégés et les
   // segments du boss protégés prennent des tirs automatiques, comme des ennemis normaux ; là, le joueur cible automatiquement
   // le gardien, vu que les autres sont protégés, et il ne sert littéralement à rien ; sur le boss, je cible automatiquement
@@ -11395,14 +11404,20 @@ function centreDeLEquipage(m: Monde): Vecteur {
 }
 
 /** Le vaisseau en vol le plus proche de ce point, ou null : personne ne vole. */
+const volantsDuPas = new WeakMap<Monde, { t: number; actif: number; vaisseau: Vaisseau; liste: { k: number; v: Vaisseau }[] }>()
 function cibleDeLInsecte(m: Monde, b: Vecteur, pour?: number): { k: number; v: Vaisseau } | null {
   // (seul, sans rien chercher : à chaque insecte, à chaque pas)
   if (m.equipage === undefined) return m.phase === 'vol' ? { k: 0, v: m.vaisseau } : null
+  // (LES VAISSEAUX EN VOL, une fois par pas et par tour — Keko, 04/12, le banc à quatre vaisseaux : chaque insecte en refaisait
+  // la liste, des centaines de listes par pas)
+  const vus = volantsDuPas.get(m)
+  const volants = vus !== undefined && vus.t === m.t && vus.actif === m.equipage.actif && vus.vaisseau === m.vaisseau ? vus.liste : vaisseauxEnVol(m)
+  if (vus?.liste !== volants) volantsDuPas.set(m, { t: m.t, actif: m.equipage.actif, vaisseau: m.vaisseau, liste: volants })
   // (CELUI POUR QUI IL EST NÉ, lui seul — voir `Ennemi.pour` ; abattu, l'insecte erre, comme en solo, sans aller sur un autre)
-  if (pour !== undefined && pour < m.equipage.pilotes.length) return vaisseauxEnVol(m).find((x) => x.k === pour) ?? null
+  if (pour !== undefined && pour < m.equipage.pilotes.length) return volants.find((x) => x.k === pour) ?? null
   let meilleur: { k: number; v: Vaisseau } | null = null
   let dm = Infinity
-  for (const x of vaisseauxEnVol(m)) {
+  for (const x of volants) {
     const d = Math.hypot(x.v.x - b.x, x.v.y - b.y)
     if (d < dm) (dm = d), (meilleur = x)
   }
