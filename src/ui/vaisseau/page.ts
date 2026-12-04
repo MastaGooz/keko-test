@@ -1588,7 +1588,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // le même ; on fait perdre un peu de vie à ceux qu'on croise sans vraiment en détruire » ; des leviers proposés, « les
   // ennemis deux fois moins résistants » : la vie de base 120 → 60, et avec elle celle de toutes les sortes, le colosse
   // compris — un tir de laser abat un petit ; les roches ne changent pas)
-  const INSECTE = { pv: 10 * ECHELLE_DU_VORTEX /* (60 → 100 — Keko, 04/12 ; les autres sortes en fois lui, recalculées : voir `invasion.cornu`) */, poussee: 90, vitesseMax: 40, rotation: 6, rayon: 5, butinRendu: 1.2 /* (une pépite, et une de plus une fois sur cinq — voir `invasion.gemmes`) */, armes: [] as never[] }
+  const INSECTE = { pv: 6 * ECHELLE_DU_VORTEX, poussee: 90, vitesseMax: 40, rotation: 6, rayon: 5, butinRendu: 1.2 /* (une pépite, et une de plus une fois sur cinq — voir `invasion.gemmes`) */, armes: [] as never[] }
   let vortexFx: Instance | null = null
   /**
    * Le trou noir d'où sort le Léviathan (voir `invasion.serpent.trou`) ; sa taille : celle du dépôt ×2,8 — son ombre, 38 de

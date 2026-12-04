@@ -11949,3 +11949,10 @@ Keko : « le petit insecte passe à 100 PV et au début on ne met que lui. Le co
 - LE CORNU : 250 PV (×2,5), niveau 3, 25 %.
 - LA LARVE : 150 PV (×1,5), niveau 5, son explosion 100 (morsure 3 → 2) ; aux insectes elle fait toujours deux fois la vie d'un petit, 200 : la chaîne de larves tient.
 - LE CRACHEUR : 200 PV (×2), son crachat 50 (`degats` 2 → 1), 15 % du flot, toujours au niveau 10.
+
+### … les PV revenus comme avant (04/12)
+
+Keko : « au niveau des points de vie des monstres, tu peux rollback et les remettre comme avant. Fais pareil avec l'explosion du kamikaze. Et remets-lui les dégâts de 200 sur les autres ennemis. Par contre, garde tout le reste. »
+- REVENUS : le petit 60 PV (`INSECTE.pv`, 6 × 10), les coefficients de toutes les sortes, la chance de plaque (1/250). Le cornu 240, la larve 120, le cracheur 90.
+- L'EXPLOSION DE LA LARVE : 150 au vaisseau (morsure 3), comme avant ; 200 AUX AUTRES ENNEMIS (`auxInsectes` 10/3 de la vie du petit — c'était 2, 120) : la chaîne de larves tient.
+- GARDÉS : le petit seul au début, le cornu au niveau 3 pour 25 %, la larve au niveau 5, le crachat du cracheur à 50 et sa part à 15 %.
