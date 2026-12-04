@@ -12107,3 +12107,13 @@ Keko : « augmente le nombre de tourelles plutôt que leur vie ; pour la course,
 - LA COURSE : une porte de plus par rang, 10 à 13 par circuit (`nombreParRang` 1), dans le même temps, en plus des portes qui se resserrent (48 → 34). *Les 2 et le 1 sont de moi.*
 - L'OR (une question) : une roche donne son aire en or (rayon² / 40 : 8 → 2, 18 → 8, 28 → 20) ; les roches semées font 1,6 fois l'objectif — plus tard, moins de roches, plus grosses et plus riches.
 - (… DEUX PORTES DE PLUS PAR RANG — Keko : « 10 au début, 16 à la fin, et un circuit pour chaque joueur » : 10, 12, 14, 16 par circuit ; dans 120 s, 16 portes à 640 l'une de l'autre demandent 85 de vitesse moyenne — à rejuger en jeu.)
+
+### Les grosses zones d'effet à quatre vaisseaux (04/12)
+
+Keko : « avec des armes qui tirent des grosses zones d'effet — les explosions de missiles, le mortier, les obus, des grosses zones de glace ou de poison —, on ne va pas galérer au niveau des FPS ? Est-ce qu'on est sûr qu'on a bien opti tous les effets comme ça ? »
+- MESURÉ (le banc `&equipage=4&ecart=60&niveau=60&cartes=0&flot=4.5&mesure&tous&tousbonus`, le processeur ralenti quatre fois, l'image en médiane) : les missiles du Chasseur 76 ms, l'obusier et les grenades 201, la nova du Frimas 250, le poison de la Vouivre 56, le napalm de la Salamandre 76.
+- CORRIGÉ :
+  - LE FEU DU COMBAT A SON PLAFOND (`feuDesConsumes` : les explosions, les traînées des obus, les ondes, les consumés y versent tous) : 500 particules vivantes au plus, une fumée de 6 de rayon au plus — son dessin prenait 20 s sur 48 ; les consumés se partagent leurs flammes au-delà de 8 à la fois (`CONSUMES_PLEINS`) ;
+  - LE VERGLAS DU FRIMAS, ligne par ligne, la rafale une fois par bloc de deux pixels sur deux, en table (`p.disc` la calculait deux fois par pixel) ;
+  - LES VOILES RONDS D'UNE COULEUR (`voile`), au lieu de `p.disc` qui calculait un arc tangent et une racine par pixel : l'explosion de glace, les fumées des missiles, l'orbe de plasma, et les autres.
+- APRÈS : les missiles 63 ms, l'obusier et les grenades 118, la nova du Frimas ~110 à 125 (ses éclats de verre restent, quatre Frimas posent quatre fois leurs plaques), la Vouivre et la Salamandre inchangées. Le solo au maximum : 49.

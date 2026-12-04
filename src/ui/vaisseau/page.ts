@@ -7263,7 +7263,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.arc(cx, cy, R - 1, 1, Math.PI * 0.9, Math.PI * 1.65, clair)
     p.arc(cx, cy, R - 1, 1, -Math.PI * 0.1, Math.PI * 0.65, sombre)
     dessinerLEmblemeDeRace(p, race, cx, cy)
-    if (!aSoi) p.disc(cx, cy, R, N.hex('#12161f'), 0.55)
+    if (!aSoi) voile(p, cx, cy, R, N.hex('#12161f'), 0.55)
     if (avecNom) lignesDuNomDeRace(race).forEach((li, i) => ecrire(p, li, cx, y + 2 * R + 4 + i * 8, aSoi ? clair : COQUE[3], { align: 'center' }))
   }
   /**
@@ -11860,6 +11860,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * qui appelle une fonction par pixel, avec une racine et un arc tangent) : les mêmes pixels — ceux dont le centre est
    * dans le rond —, sans rien d'autre.
    */
+  /**
+   * UN VOILE ROND, D'UNE COULEUR ET D'UNE TRANSPARENCE (Keko, 04/12, les grosses zones d'effet à quatre vaisseaux) : les mêmes
+   * pixels que `p.disc`, ligne par ligne — `p.disc` calculait un arc tangent et une racine pour chaque pixel, même quand sa
+   * couleur et sa transparence ne dépendaient de rien.
+   */
+  function voile(p: Peintre, cx: number, cy: number, r: number, c: number, a: number): void {
+    if (a <= 0.004 || r <= 0) return
+    if (r < 0.5) return p.blend(cx, cy, c, a)
+    // (les pixels dont le centre est dans le rond)
+    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+      const dy = y + 0.5 - cy
+      if (dy * dy > r * r) continue
+      const demi = Math.sqrt(r * r - dy * dy)
+      for (let x = Math.ceil(cx - demi - 0.5); x <= Math.floor(cx + demi - 0.5); x++) p.blend(x, y, c, a)
+    }
+  }
   function rond(p: Peintre, cx: number, cy: number, r: number, c: number): void {
     if (r < 0.6) return p.dot(cx, cy, c)
     const r2 = r * r
@@ -12400,7 +12416,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const rs = f.sac.r * S * (1 + 0.05 * Math.sin(temps * 6))
       const lx = L.x
       const ly = L.y
-      p.disc(sx, sy, rs + 0.8, MANTEAU_DES_RAIES[0], 1)
+      voile(p, sx, sy, rs + 0.8, MANTEAU_DES_RAIES[0], 1)
       p.disc(sx, sy, rs, (d, ang) => {
         if (blanchi) return N.WHITE
         const face = Math.cos(ang) * lx + Math.sin(ang) * ly
@@ -12812,7 +12828,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const DUREE_DE_LA_CONSUMATION = 0.6
   type Consume = { x: number; y: number; vx: number; vy: number; t0: number; S: number; color: Uint32Array; champ: Float32Array; kMin: number; kMax: number; passe: Uint8Array; fini: boolean }
   let consumes: Consume[] = []
+  /** Les plafonds du feu du combat (voir `feuDesConsumes`). */
+  const PARTICULES_AU_PLUS = 500
+  const FUMEE_AU_PLUS = 6
   const feuDesConsumes = new N.Particles({ rng: new N.Rng(17), sparks: [RAMPE_DU_FEU[7], RAMPE_DU_FEU[6], RAMPE_DU_FEU[4], RAMPE_DU_FEU[2]] })
+  /**
+   * LE FEU, LES BRAISES ET LA FUMÉE DE TOUT LE COMBAT ONT UN PLAFOND (Keko, 04/12 : « les grosses zones d'effet — les
+   * explosions de missiles, le mortier, les obus —, on ne va pas galérer au niveau des FPS ? ») : MESURÉ, l'obusier et les
+   * grenades à quatre vaisseaux, le dessin de ces particules prenait 20 s sur 48 — les explosions, les traînées des obus, les
+   * ondes de poussière et les consumés y versent tous les leurs, et les fumées grossissent avec la zone. Au-delà de
+   * `PARTICULES_AU_PLUS` vivantes, plus aucune ne naît le temps qu'il en meure ; une fumée ne dépasse pas `FUMEE_AU_PLUS` de
+   * rayon (son dessin coûte son rayon au carré).
+   */
+  {
+    const naitre = feuDesConsumes.spawn.bind(feuDesConsumes)
+    const vivantes = feuDesConsumes as unknown as { count: number }
+    feuDesConsumes.spawn = (k, x, y, vx, vy, vie, c, taille, delai, drapeau) => {
+      if (vivantes.count >= PARTICULES_AU_PLUS) return
+      naitre(k, x, y, vx, vy, vie, c, k === N.P.SMOKE && taille !== undefined ? Math.min(taille, FUMEE_AU_PLUS) : taille, delai, drapeau)
+    }
+  }
   let feuDesConsumesA = -1
   const alea = (i: number, j: number, g: number): number => {
     const v = Math.sin(i * 12.9898 + j * 78.233 + g * 37.719) * 43758.5453
@@ -13152,7 +13187,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // en s'ouvrant, les éclats s'arrêtaient avant le bord ; un VOILE DE GIVRE qui remplit la zone, et son BORD qui tient au
       // rayon puis s'efface, avec le voile)
       const ouvre = 1 - (1 - Math.min(1, age / 0.18)) ** 3
-      p.disc(ox, oy, x.r * ouvre, GLACE[4], 0.2 * fond)
+      voile(p, ox, oy, x.r * ouvre, GLACE[4], 0.2 * fond)
       p.ring(ox, oy, x.r * ouvre, age < 0.25 ? 2 : 1, GLACE[6], 0.7 * fond)
       const ua = Math.min(1, age / 0.22)
       p.ring(ox, oy, 3 + (x.r - 3) * Math.sqrt(ua), 2, ua < 0.3 ? N.WHITE : GLACE[5], 0.9 * (1 - ua))
@@ -13277,6 +13312,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const haut = Math.min(70, 26 * vie0)
     return { h: Math.sin(Math.PI * u) * haut, dh: (Math.cos(Math.PI * u) * Math.PI * haut) / vie0 }
   }
+  /** Combien de consumés à la fois lancent toutes leurs particules (voir `dessinerLesConsumes`). */
+  const CONSUMES_PLEINS = 8
+
   function dessinerLesConsumes(p: Peintre): void {
     // (LES ONDES DE CHOC DE L'OBUSIER — voir `Arme.onde` — UN NUAGE DE POUSSIÈRE QUI SE RÉPAND (Keko, 24/11 : « pas rouge
     // orangé tant qu'on n'a pas l'effet incendiaire ; je la voyais plus comme un nuage de poussière qui se répand ; un peu
@@ -13350,6 +13388,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     feuDesConsumesA = t
     feuDesConsumes.update(dtf)
     consumes = consumes.filter((b) => !b.fini)
+    // (LES FLAMMES, LES BRAISES ET LA FUMÉE SE PARTAGENT ENTRE LES CONSUMÉS — Keko, 04/12, « les grosses zones d'effet, on ne va
+    // pas galérer au niveau des FPS ? » : MESURÉ, l'obusier et les grenades à quatre vaisseaux, un tiers de l'image dans leurs
+    // bouffées de fumée, des dizaines d'insectes brûlés à la fois, un pixel sur deux qui lançait sa particule ; jusqu'à
+    // `CONSUMES_PLEINS` à la fois rien ne change, au-delà chacun en lance d'autant moins)
+    const part = Math.min(1, CONSUMES_PLEINS / Math.max(1, consumes.length))
     const F = RAMPE_DU_FEU
     for (const b of consumes) {
       const age = t - b.t0
@@ -13385,7 +13428,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             b.passe[idx] = 1
             const wx = ox - b.S / 2 + i + 0.5
             const wy = oy - b.S / 2 + j + 0.5
-            const r = R.next()
+            const r = R.next() / part
             if (r < 0.3) feuDesConsumes.spawn(N.P.FIRE, wx, wy - 1, R.range(-8, 8), -R.range(25, 50), R.range(0.18, 0.4), 0, R.range(0.8, 1.6))
             else if (r < 0.4) feuDesConsumes.spawn(N.P.EMBER, wx, wy, R.range(-30, 30), -R.range(40, 100), R.range(0.4, 0.9), 0, R.next() < 0.25 ? 2 : 1)
             else if (r < 0.45) feuDesConsumes.spawn(N.P.SMOKE, wx, wy - 2, R.range(-5, 5), -R.range(14, 28), R.range(0.6, 1), FUMEE_DU_FEU, R.range(2.2, 3.6))
@@ -13747,19 +13790,40 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // cœur et ondulent — les veines du poison, enroulées en spirale —, leur fil clair, leur traîne pâle, et entre elles
       // la brume froide ; tout en transparence, plus léger au bord)
       const rot = m.t * 0.9
-      p.disc(g.x, g.y, g.rayon * 1.08, (d, ang) => {
-        const x = g.x + Math.cos(ang) * d * g.rayon
-        const y = g.y + Math.sin(ang) * d * g.rayon
-        const rafale = Math.abs(Math.sin(ang * 3 - rot + d * 6.5 + Math.sin(x * 0.21 + m.t * 1.3) * 0.9) + 0.6 * Math.sin(y * 0.17 - x * 0.09 - m.t * 0.8))
-        // (des bleus de glace : le blanc, en transparence sur le noir, sortait gris — vu à la capture)
-        return rafale < 0.14 ? GLACE[6] : rafale < 0.4 ? GLACE[5] : GLACE[3]
-      }, (d, ang) => {
-        const x = g.x + Math.cos(ang) * d * g.rayon
-        const y = g.y + Math.sin(ang) * d * g.rayon
-        const rafale = Math.abs(Math.sin(ang * 3 - rot + d * 6.5 + Math.sin(x * 0.21 + m.t * 1.3) * 0.9) + 0.6 * Math.sin(y * 0.17 - x * 0.09 - m.t * 0.8))
-        const bord = Math.max(0, 1 - Math.pow(d, 4))
-        return (rafale < 0.14 ? 0.34 : rafale < 0.4 ? 0.2 : 0.1 * (1 - d)) * bord * k * nait
-      })
+      // (… LIGNE PAR LIGNE, LA RAFALE UNE FOIS PAR PIXEL — Keko, 04/12, le banc à quatre Frimas : MESURÉ, les trois quarts de
+      // l'image ; `p.disc` calculait la rafale deux fois par pixel — sa couleur, puis son alpha —, avec un arc tangent et des
+      // sinus ; le même dessin, en table)
+      const R1 = g.rayon * 1.08
+      const t13 = m.t * 1.3
+      const t08 = m.t * 0.8
+      // (… LA RAFALE PAR BLOCS DE DEUX PIXELS SUR DEUX — elle varie lentement ; le bord et le fondu, au pixel)
+      for (let yy = Math.ceil(g.y - R1); yy <= Math.floor(g.y + R1); yy++) {
+        const dy = yy - g.y
+        const demi = Math.sqrt(Math.max(0, R1 * R1 - dy * dy))
+        const by = yy & ~1
+        let bxVu = NaN
+        let rafale = 0
+        for (let xx = Math.ceil(g.x - demi); xx <= Math.floor(g.x + demi); xx++) {
+          const dx = xx - g.x
+          const d = Math.sqrt(dx * dx + dy * dy) / R1
+          const bx = xx & ~1
+          if (bx !== bxVu) {
+            bxVu = bx
+            const cx_ = bx + 1 - g.x
+            const cy_ = by + 1 - g.y
+            const dc = Math.sqrt(cx_ * cx_ + cy_ * cy_) / R1
+            const ang = atanVite(cy_, cx_)
+            const x = g.x + (cx_ / R1) * g.rayon
+            const y = g.y + (cy_ / R1) * g.rayon
+            rafale = Math.abs(sinVite(ang * 3 - rot + dc * 6.5 + sinVite(x * 0.21 + t13) * 0.9) + 0.6 * sinVite(y * 0.17 - x * 0.09 - t08))
+          }
+          const d2 = d * d
+          const bord = Math.max(0, 1 - d2 * d2)
+          const a = (rafale < 0.14 ? 0.34 : rafale < 0.4 ? 0.2 : 0.1 * (1 - d)) * bord * k * nait
+          // (des bleus de glace : le blanc, en transparence sur le noir, sortait gris — vu à la capture)
+          if (a > 0.004) p.blend(xx, yy, rafale < 0.14 ? GLACE[6] : rafale < 0.4 ? GLACE[5] : GLACE[3], a)
+        }
+      }
       const eclats: object[] = []
       // (autant d'éclats que la plaque en demande : dix-huit sur 30 — Keko, 19/11 : la plaque a pris la taille de la nova)
       const nEclats = Math.round(g.rayon * 0.6)
@@ -14607,9 +14671,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const r = (1.2 + 0.9 * ((q.g * 7.31) % 1)) * (1 + 1.5 * sortie(u))
           const a = Math.min(1, age / 0.05) * (1 - u) ** 1.2
           const c = u < 0.3 ? N.WHITE : u < 0.65 ? N.hex('#e2dee8') : N.hex('#b8b4c4')
-          p.disc(x, y, r, c, 0.5 * a)
-          p.disc(x + r * 0.05, y + r * 0.06, r * 0.74, c, 0.75 * a)
-          if (u < 0.5) p.disc(x - r * 0.22, y - r * 0.3, r * 0.5, N.WHITE, 0.5 * a * (1 - 2 * u))
+          voile(p, x, y, r, c, 0.5 * a)
+          voile(p, x + r * 0.05, y + r * 0.06, r * 0.74, c, 0.75 * a)
+          if (u < 0.5) voile(p, x - r * 0.22, y - r * 0.3, r * 0.5, N.WHITE, 0.5 * a * (1 - 2 * u))
         }
         continue
       }
@@ -15619,7 +15683,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const uy = o.vy / l
       // (elle se forme en sortant des cornes : petite d'abord)
       const k = Math.min(1, ((o.vie0 ?? o.vie) - o.vie) / 0.12 + 0.35)
-      for (let j = 5; j >= 1; j--) p.disc(o.x - ux * j * 2.2, o.y - uy * j * 2.2, 2.6 * (1 - j / 6) * k, PLASMA_V[2], 0.5 * (1 - j / 6))
+      for (let j = 5; j >= 1; j--) voile(p, o.x - ux * j * 2.2, o.y - uy * j * 2.2, 2.6 * (1 - j / 6) * k, PLASMA_V[2], 0.5 * (1 - j / 6))
       p.glow(o.x, o.y, 13 * k, PLASMA_V[2], 0.55)
       const R = (4.6 + 0.5 * Math.sin(t * 18 + o.id)) * k
       p.disc(o.x, o.y, R, (d, ang) => {
@@ -17337,7 +17401,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (const [o, rr] of cloche) {
         const cx = r.x + hx * o
         const cy = r.y + hy * o
-        p.disc(cx, cy, rr + 0.8, ch[0], 1)
+        voile(p, cx, cy, rr + 0.8, ch[0], 1)
       }
       for (const [o, rr] of cloche) {
         const cx = r.x + hx * o
@@ -21488,7 +21552,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const u = Math.min(1, Math.max(0, 1 - o.vie / o.vie0))
           const rr = (o.zone?.rayon ?? 20) * (1.15 - 0.3 * u)
           const A = AMBRE_DES_CIBLES
-          p.disc(tx, ty, rr, A[1], 0.06 + 0.12 * u)
+          voile(p, tx, ty, rr, A[1], 0.06 + 0.12 * u)
           p.ring(tx, ty, rr, 1, A[2], 0.4 + 0.55 * u)
           for (let q = 0; q < 4; q++) {
             const an = (q * Math.PI) / 2 + Math.PI / 4
