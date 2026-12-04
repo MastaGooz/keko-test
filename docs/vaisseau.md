@@ -12017,3 +12017,7 @@ Keko : « je suis tombé sur le ramassage des capsules en premier événement, b
 - `progression.surLaCarte` (vrai) : chaque événement se pose dans l'arène, tiré uniformément, SA ZONE à `margeDuBord` (40) au moins de la tempête — la zone de la balise (son rayon), le dispositif (son rayon et sa distance de chasse), la couveuse (ses œufs jusqu'à `semeMax`) ; la course part d'un point de la carte ; ce qu'il sème — portails, nids, roches d'or, capsules — est RÉPARTI sur toute l'arène, en tournesol (homogène, sans trou ni paquet). Le vaisseau n'y est pour rien. `&pres` garde l'ancien placement, autour du vaisseau.
 - LES CAPSULES : 12 → 30 semées, 8 → 20 à ramasser, +4 et +3 par rang, +8 et +5 par joueur. ESTIMÉ (trajet le plus court en allant à la plus proche, vitesse 100) : 55 s de trajet pur au premier rang, 66 s au dernier, sur 120 s. *Chiffres de moi.*
 - VÉRIFIÉ (`jeu.verif.ts`, 40 graines, quatre rangs, toutes les sortes) : aucune zone ne touche la tempête ; le vaisseau ailleurs, la même place ; les capsules à 50 % dans la moitié intérieure de l'aire.
+
+### L'aimant de base au vortex, 44 → 40 (04/12)
+
+Keko : « on peut diminuer très légèrement l'aimant de base du joueur. » La distance où les cristaux viennent au vaisseau, `forage.aimant`, passe de 44 à 40 (−10 %) au vortex seul ; les cartes « Aimant » la grandissent en pour cent comme avant ; le Nova Drifter garde ses 44.

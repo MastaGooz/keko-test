@@ -1154,6 +1154,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       // (`&puissance=N` : les dégâts des armes du vaisseau fois N — 20 sans nombre —, pour juger un boss sans y passer la partie)
       if (parametres.has('puissance')) conf = { ...conf, armes: conf.armes.map((a) => ({ ...a, degats: a.degats * (Number(parametres.get('puissance')) || 20) })) }
+      // (L'AIMANT DE BASE AU VORTEX, 44 → 40 — Keko, 04/12 : « diminuer très légèrement l'aimant de base du joueur » ; les cartes
+      // « Aimant » le grandissent toujours en pour cent ; le Nova Drifter garde ses 44)
+      if (VORTEX) conf = { ...conf, forage: { ...conf.forage, aimant: 40 } }
       // (LA VIE DU VAISSEAU, FOIS `ECHELLE_DE_LA_VIE` — en dernier : tous les points posés plus haut, `&bouclier=N` compris)
       if (VORTEX) conf = vieMultipliee(conf, ECHELLE_DE_LA_VIE)
       // (`&mesure` : LA MESURE DES FPS (d'abord `&banc`, déjà pris par le panneau des réglages) — Keko, 29/11, les FPS du colosse : des morsures d'un milliardième, pour ne pas mourir (une
