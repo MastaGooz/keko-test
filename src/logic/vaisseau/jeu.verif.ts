@@ -5806,7 +5806,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
   const vPetit = Math.hypot(petit.corps.vx, petit.corps.vy)
   const vBlinde = Math.hypot(blinde.corps.vx, blinde.corps.vy)
-  verifier(`le cuirassier : ${p(33) * 100} % au niveau 33, ${(p(34) * 100).toFixed(1)} % au 34 (son palier, d'un coup — Keko, 30/11 ; le 40 de la courbe d'avant, 04/12), ${(p(47) * 100).toFixed(1)} % au 47 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(33) === 0 && p(34) === 0.04 && p(47) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
+  verifier(`le cuirassier : ${p(10.4) * 100} % à 10 min 24, ${(p(10.5) * 100).toFixed(1)} % à 10 min 30 (sa minute, d'un coup — Keko, 04/12 : à la minute, plus au niveau), ${(p(19) * 100).toFixed(1)} % à 19 min ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(10.4) === 0 && p(10.5) === 0.04 && p(19) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
 }
 
 // LE MOUCHERON, LE MENU FRETIN (Keko, 21/11) : un insecte sur trois dès le départ ; un quart de la vie, 0,6 fois la
@@ -6329,10 +6329,10 @@ for (const vortex of [true, false]) {
 // `partDe`, `vivantsMaxDe`, `calmeDesGrands`)
 {
   const cfg = { ...VAISSEAU, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
-  const nouvelles = (n: number): string[] => SORTES_D_INSECTES.filter((so) => partDe(cfg, so, n) > 0 && partDe(cfg, so, n - 1) === 0)
-  // (… LES PALIERS DE LA COURBE EXPONENTIELLE — 04/12, voir `xpCourbe` : 27, 34, 39, 44, 48 ; le plafond au 57)
-  const paliers = [1, 10, 20, 27, 34, 39, 44, 48].map((n) => `${n} : ${nouvelles(n).join(', ') || '—'}`)
-  const parNiveau = Array.from({ length: 70 }, (_, n) => nouvelles(n + 1).length)
+  // (… À LA MINUTE DE LA PARTIE, plus au niveau — Keko, 04/12 : « entre 0 et 20 minutes » ; une sorte de plus à chacune)
+  const nouvelles = (n: number): string[] => SORTES_D_INSECTES.filter((so) => partDe(cfg, so, n) > 0 && partDe(cfg, so, n - 0.5) === 0)
+  const paliers = [1, 2, 3.5, 5.5, 8, 10.5, 13, 16, 19].map((n) => `${n} min : ${nouvelles(n).join(', ') || '—'}`)
+  const parNiveau = Array.from({ length: 41 }, (_, n) => nouvelles((n + 1) / 2).length)
   const w = nouveauMonde(cfg, 87)
   const plafond = (niveau: number, joueurs: number): number => {
     w.invasion.niveau = niveau
@@ -6348,7 +6348,7 @@ for (const vortex of [true, false]) {
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
   verifier(`les paliers : ${paliers.join(' ; ')} ; jamais plus d'une sorte par niveau (${Math.max(...parNiveau.slice(1))}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
-    Math.max(...parNiveau.slice(1)) <= 1 && [10, 20, 27, 34, 39, 44, 48].every((n) => nouvelles(n).length === 1) && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
+    Math.max(...parNiveau.slice(1)) <= 1 && [1, 2, 3.5, 5.5, 8, 10.5, 13, 16, 19].every((n) => nouvelles(n).length === 1) && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
@@ -7114,7 +7114,7 @@ for (const vortex of [true, false]) {
   }
   {
     // (TROIS AU PLUS À LA FOIS : un flot fait tout de larves, pendant vingt secondes — jamais plus de trois, cadavres compris)
-    const cl = { ...cfg, invasion: { ...cfg.invasion, premiere: 0, continu: { ...cfg.invasion.continu, actif: true, debut: 4, max: 4 }, larve: { ...cfg.invasion.larve, niveau: 0, plein: 0, part: 1 }, moucheron: { ...cfg.invasion.moucheron, part: 0 } } }
+    const cl = { ...cfg, invasion: { ...cfg.invasion, premiere: 0, continu: { ...cfg.invasion.continu, actif: true, debut: 4, max: 4 }, larve: { ...cfg.invasion.larve, niveau: 0, plein: 0, minute: 0, part: 1 }, moucheron: { ...cfg.invasion.moucheron, part: 0 } } }
     const w = nouveauMonde(cl, 5)
     let plus = 0
     let autres = 0
@@ -7550,7 +7550,7 @@ for (const vortex of [true, false]) {
 {
   const flot = (parts: Partial<Record<SorteDInsecte, number>>): { max: Record<string, number>; petits: number } => {
     const inv: Record<string, unknown> = { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 4, max: 4 }, moucheron: { ...VAISSEAU.invasion.moucheron, part: 0 }, cornu: { ...VAISSEAU.invasion.cornu, part: 0 }, larve: { ...VAISSEAU.invasion.larve, part: 0 }, cracheur: { ...VAISSEAU.invasion.cracheur, part: 0 } }
-    for (const [s, p] of Object.entries(parts)) inv[s] = { ...(VAISSEAU.invasion as unknown as Record<string, object>)[s], niveau: 0, plein: 0, part: p }
+    for (const [s, p] of Object.entries(parts)) inv[s] = { ...(VAISSEAU.invasion as unknown as Record<string, object>)[s], niveau: 0, plein: 0, minute: 0, part: p }
     const cfg = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: inv, derive: { ...VAISSEAU.derive, active: false } } as unknown as ConfigVaisseau
     const w = nouveauMonde(cfg, 61)
     w.prochainColosseA = 1e9

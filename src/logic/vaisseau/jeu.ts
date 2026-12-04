@@ -378,14 +378,14 @@ export const VAISSEAU = {
      */
     // (LE PETIT SEUL AU DÉBUT — Keko, 04/12 : « le cornu apparaît au niveau 3 pour 25 % » ; ses PV, un temps 250, sont
     // revenus à 240 — Keko : « au niveau des points de vie des monstres, tu peux rollback et les remettre comme avant »)
-    cornu: { vie: 4, taille: 1.5, vitesse: 35 / 40, morsure: 1.5, butin: 16 / 3, niveau: 3, plein: 3, part: 0.25 },
+    cornu: { vie: 4, taille: 1.5, vitesse: 35 / 40, morsure: 1.5, butin: 16 / 3, niveau: 3, plein: 3, minute: 1, part: 0.25 },
     /**
      * LE MOUCHERON, LE MENU FRETIN (Keko, 21/11 : « des ennemis encore plus petits que les plus petits, vraiment des trash ;
      * en revanche un peu plus rapides » — un moucheron ; « ¼ de vie, ×0,6 de taille, vitesse 52 » ; « dès le début, en
      * nombre » ; choisis parmi trois) : `butin` peut être fractionnaire — une pépite une fois sur deux.
      */
     // (… SUPPRIMÉ DU FLOT — Keko, 28/11 : « supprime le plus petit » : il ne naît plus — part 0 ; `&moucherons=P` le rend)
-    moucheron: { vie: 0.25, taille: 0.6, vitesse: 52 / 40, morsure: 0.5, butin: 0.25, niveau: 0, plein: 0, part: 0 },
+    moucheron: { vie: 0.25, taille: 0.6, vitesse: 52 / 40, morsure: 0.5, butin: 0.25, niveau: 0, plein: 0, minute: 0, part: 0 },
     /**
      * LE CUIRASSIER, L'INSECTE BLINDÉ (Keko, 21/11 : « un troisième type d'ennemi blindé, plus gros et plus résistant encore
      * que le scarabée » — « un cuirassier à plaques », « ×10 de vie, ×2,2 de taille », « après trois minutes, rare » ;
@@ -399,14 +399,14 @@ export const VAISSEAU = {
     // 2 morsures au lieu de 3 ; et les tireurs tirent moins vite — le cracheur toutes les 3 s (2,4), le lourd 3,8 (3,2),
     // le mortier 6 (5))
     // (… AU NIVEAU 40, APRÈS LE CRACHEUR LOURD — Keko, 04/12 : « le cracheur lourd devrait apparaître avant le cuirassier » : ils échangent leurs paliers)
-    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, /** (niveau 40 → 34 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 34, plein: 34, part: 0.04, /** (3 au plus à la fois par joueur — Keko, 04/12) */ max: 3,
+    cuirassier: { vie: 15, taille: 2.2, vitesse: 28 / 40, morsure: 2.5, butin: 21, /** (niveau 40 → 34 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 34, plein: 34, minute: 10.5, part: 0.04, /** (3 au plus à la fois par joueur — Keko, 04/12) */ max: 3,
       attaques: { premiere: 2, pause: 6.5, vue: 150, garde: 0, repos: 0.6, charge: { prepare: 1.2, verrou: 0.3, longueur: 100, depasse: 50, longueurMax: 190, vitesse: 260, degats: 2, enchaine: 1, prepareSuite: 0.6, /** (SON COULOIR, PLUS LARGE QUE LUI — Keko, 30/11 : « la bande un peu étroite par rapport à la largeur de leur scie » : ×1,5 son rayon, au dessin comme au coup) */ couloir: 1.5 }, salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 } } },
     /**
      * L'ÉVENTREUR, L'INTERMÉDIAIRE (Keko, 28/11 : « un ennemi intermédiaire entre le plus gros et celui d'avant, pour les
      * ennemis de corps à corps ; on a une étape qui passe un peu vite à la taille du plus gros ») : entre le cornu et le
      * cuirassier — sa vie, sa taille, sa vitesse, sa morsure ; après deux minutes. *Chiffres de moi.*
      */
-    eventreur: { vie: 8, taille: 1.8, vitesse: 31 / 40, morsure: 2, butin: 11, niveau: 20, plein: 20, part: 0.08 },
+    eventreur: { vie: 8, taille: 1.8, vitesse: 31 / 40, morsure: 2, butin: 11, niveau: 20, plein: 20, minute: 5.5, part: 0.08 },
     /**
      * UN NID DU VIDE (Keko, 01/12 — voir `invasion.progression.nids`) : une structure des raies, PASSIVE — elle ne bouge
      * pas, ne mord pas, n'attaque pas ; elle ne naît jamais du flot (`part` nulle), seulement d'un événement. Toutes les
@@ -422,7 +422,7 @@ export const VAISSEAU = {
      *   crachent UNE GROSSE BOULE (`gros`, le rayon de la bombe du mortier), à `vitesse` (le mortier, 70), qui n'éclate pas ;
      *   une toutes les `cadence` secondes, la première `premier` secondes après leur arrivée. *Chiffres de moi.*
      */
-    nid: { vie: 20, taille: 2.6, vitesse: 0, morsure: 0, butin: 15, niveau: 1e9, plein: 1e9, part: 0, tailleMin: 0.75, tailleMax: 1.45, tir: { portee: 180, cadence: 3.5, charge: 0.9, vitesse: 95, vie: 2.6, degats: 3, gros: 7, premier: 1.5 } },
+    nid: { vie: 20, taille: 2.6, vitesse: 0, morsure: 0, butin: 15, niveau: 1e9, plein: 1e9, minute: 1e9, part: 0, tailleMin: 0.75, tailleMax: 1.45, tir: { portee: 180, cadence: 3.5, charge: 0.9, vitesse: 95, vie: 2.6, degats: 3, gros: 7, premier: 1.5 } },
     /**
      * LA LARVE EXPLOSIVE (Keko, 28/11 : « un genre de larve volante qui s'approche du joueur et, une fois assez proche,
      * explose dans un genre d'explosion biologique. Elle n'explose pas dès que le joueur est à portée de l'explosion : elle
@@ -456,7 +456,7 @@ export const VAISSEAU = {
     // d'un petit (120 : les petits et les larves en meurent))
     // (… AU NIVEAU 5 — Keko, 04/12 ; ses PV et son explosion essayés à 150 et 100, revenus à 120 et 150 ; et 200 AUX AUTRES
     // ENNEMIS — Keko : « remets-lui les dégâts de 200 sur les autres ennemis » : `auxInsectes` 2 → 10/3 du petit, qui a 60)
-    larve: { vie: 2, taille: 1.8, vitesse: 46 / 40, morsure: 3, butin: 2, niveau: 5, plein: 5, part: 0.05, max: 3, explosion: { declenche: 55, rayon: 84, delai: 0.9, auxInsectes: 10 / 3 } },
+    larve: { vie: 2, taille: 1.8, vitesse: 46 / 40, morsure: 3, butin: 2, niveau: 5, plein: 5, minute: 2, part: 0.05, max: 3, explosion: { declenche: 55, rayon: 84, delai: 0.9, auxInsectes: 10 / 3 } },
     /**
      * LE CRACHEUR, L'INSECTE QUI TIRE (Keko, 28/11 : « un ennemi qui tire un projectile, dans les tons du télégraphe, rouge,
      * mais un peu plus en avant, qu'on comprenne bien que c'est un projectile. L'ennemi s'approche ; quand il est à portée de
@@ -471,7 +471,7 @@ export const VAISSEAU = {
     // plus gros encore ; c'est un tireur, il est dangereux, il doit être plus visible » : 1,3 → 1,9, la taille à l'écran
     // qu'avait le lourd ; le lourd 2 → 2,7)
     // (… SON CRACHAT 50, 15 % DU FLOT — Keko, 04/12 : `degats` 2 → 1, part 0,07 → 0,15 ; ses PV, un temps 200, revenus à 90)
-    cracheur: { vie: 1.5, taille: 1.9, vitesse: 34 / 40, morsure: 1, butin: 4, niveau: 10, plein: 10, part: 0.15, tir: { portee: 95, garde: 60, cadence: 3, charge: 0.45, vitesse: 105, vie: 2.2, degats: 1, eventail: { n: 1, ecart: 0 } } },
+    cracheur: { vie: 1.5, taille: 1.9, vitesse: 34 / 40, morsure: 1, butin: 4, niveau: 10, plein: 10, minute: 3.5, part: 0.15, tir: { portee: 95, garde: 60, cadence: 3, charge: 0.45, vitesse: 105, vie: 2.2, degats: 1, eventail: { n: 1, ecart: 0 } } },
     /**
      * LE CRACHEUR LOURD (Keko, 28/11 : « un nouveau type d'ennemi qui tire 3 projectiles en éventail ; la version plus grosse
      * du tireur numéro 1 ») : les champs du cracheur ; `eventail` : `n` crachats à la fois, écartés de `ecart` radians l'un
@@ -534,7 +534,7 @@ export const VAISSEAU = {
     // (… TROIS FOIS PLUS DE VIE POUR LES DEUX MINI-BOSS — Keko, 02/12 : « je les ai vraiment tués très très vite ; il faut
     // rajouter beaucoup de points de vie aux mini-boss » : le colosse 60 → 180, le spectre 50 → 150)
     // (… ENCORE TROIS FOIS — Keko, 02/12 : « encore un peu trop faible ; il a explosé d'un coup » : 180 → 540, 150 → 450)
-    colosse: { vie: 540, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    colosse: { vie: 540, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, minute: 0, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -569,7 +569,7 @@ export const VAISSEAU = {
      */
     // (… BIEN PLUS SOLIDE — Keko, 02/12 : « je l'ai complètement anéanti ; il manque énormément de points de vie » : chaque
     // anneau 20 → 80, la tête 40 → 200 — quatre et cinq fois)
-    serpent: { vie: 80, taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, part: 0,
+    serpent: { vie: 80, taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, minute: 0, part: 0,
       anneaux: 15, vieTete: 200, /** (… PLUS ESPACÉS — Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches » : 40 → 54, ils se touchent sans se recouvrir — mesuré en capture, un anneau est dessiné 1,35 fois plus large que 40) */ ecart: 54, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
       /**
        * IL NAÎT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 : « pour le boss, c'est compliqué car il est vraiment gros ;
@@ -615,7 +615,7 @@ export const VAISSEAU = {
     // peu trop précis ; à peu près la même taille que le colosse » : il n'anticipe plus que la moitié du chemin du vaisseau
     // (`anticipe`) ; la bande se fige plus tôt — le rayon large 0,35 → 0,6 s avant, la rafale 0,25 → 0,4, ses suivants
     // 0,5 → 0,65 s ; taille 3,4 → 4, celle du colosse)
-    spectre: { vie: 450, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, part: 0,
+    spectre: { vie: 450, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, minute: 0, part: 0,
       attaques: { premiere: 2, pause: 1.6, repos: 0.6, garde: 120, loin: 230, anticipe: 0.5,
         large: { prepare: 1.4, verrou: 0.6, largeur: 40, longueur: 700, degats: 4 },
         rafale: { n: 3, prepare: 0.9, suite: 0.65, verrou: 0.4, largeur: 12, longueur: 700, degats: 3 },
@@ -630,7 +630,7 @@ export const VAISSEAU = {
      * (`vie`), dans tous les cas (« quand il arrive à sa portée maximale, il doit exploser ») — en `eclat.n` éclats en couronne (la couronne tournée d'une moitié de pas d'un tir à l'autre). Touchée de plein fouet,
      * elle fait `degats` ; chaque éclat, `eclat.degats`. *Chiffres de moi.*
      */
-    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, /** (niveau 50 → 39 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 39, plein: 39, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
+    mortier: { vie: 14, taille: 3.4, vitesse: 22 / 40, morsure: 2, butin: 25, /** (niveau 50 → 39 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 39, plein: 39, minute: 13, part: 0.02, tir: { portee: 150, garde: 100, cadence: 6, charge: 1.1, vitesse: 70, vie: 4, degats: 3, eventail: { n: 1, ecart: 0 }, gros: 7, eclat: { pres: 75, n: 10, vitesse: 85, vie: 1.4, degats: 1.5 } } },
     /**
      * LE RAYONNEUR, UN TIREUR À RAYON (Keko, 29/11 : « un nouveau type d'ennemi, pas un mini-boss : un ennemi qui tire un
      * rayon ; un télégraphe, une bande rouge ; une fois chargé, il tire un rayon instantané dans la bande ») : il approche
@@ -655,7 +655,7 @@ export const VAISSEAU = {
     // (… UN TÉLÉGRAPHE UN PEU PLUS LONG — Keko, 03/12 : « l'ennemi le plus menaçant du jeu dès qu'il apparaît ; son côté
     // sniper rend le rayon très difficile à éviter » : la visée 1,1 → 1,35 s, et la bande figée avant le tir 0,3 → 0,45 s —
     // le temps de sortir de la bande ; elle vise toujours où sera le vaisseau)
-    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, /** (niveau 60 → 44 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 44, plein: 44, part: 0.03, /** (2 au plus à la fois par joueur, à part des autres tireurs — Keko, 04/12) */ max: 2, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.35, verrou: 0.45, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    rayonneur: { vie: 8, taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, /** (niveau 60 → 44 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 44, plein: 44, minute: 16, part: 0.03, /** (2 au plus à la fois par joueur, à part des autres tireurs — Keko, 04/12) */ max: 2, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.35, verrou: 0.45, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
     /**
      * LE GARDIEN, LE DERNIER À PARAÎTRE (Keko, 03/12 : « un nouvel ennemi qui arrive en dernier par rapport aux autres, et qui
      * donne un bouclier, dans le style du bouclier du boss, à tous ses alliés autour de lui ») : un drone qui ne mord presque
@@ -665,8 +665,8 @@ export const VAISSEAU = {
      * d'abord. `max` gardiens à la fois par joueur. *Chiffres de moi.*
      */
     // (… AU NIVEAU 70 — Keko, 04/12 : « le gardien devrait apparaître au niveau 70 » ; d'abord 75)
-    gardien: { vie: 12, taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, /** (niveau 70 → 48 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 48, plein: 48, part: 0.02, rayon: 80, protege: 8, garde: 120, max: 2 },
-    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
+    gardien: { vie: 12, taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, /** (niveau 70 → 48 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 48, plein: 48, minute: 19, part: 0.02, rayon: 80, protege: 8, garde: 120, max: 2 },
+    cracheurLourd: { vie: 6, taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, minute: 8, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
      * lootent des ensembles un peu plus variés » — « 1 / 3 / 10 », « chaque ennemi a son butin propre ») : leurs valeurs
@@ -3877,10 +3877,15 @@ function angleDeNaissance(c: ConfigVaisseau, m: Monde, k: number, v: Vaisseau = 
 // (… UNE SEULE SORTE TOUS LES DIX NIVEAUX — Keko, 30/11 : « vers le niveau 20, un cap de difficulté trop important ; on
 // rajoute un seul type d'ennemi tous les 10 niveaux » : 1 : les petits, le kamikaze, celui à pinces ; 10 : la Vigie ; 20 :
 // le Foreur ; 30 : le Broyeur, et le premier mini-boss ; 40 : le Bastion ; 50 : le Rayonneur ; 60 : le Mortier)
-export function partDe(c: ConfigVaisseau, sorte: SorteDInsecte, niveau: number): number {
+/**
+ * LA PART D'UNE SORTE À CETTE MINUTE DE LA PARTIE (Keko, 04/12 : « que ça n'apparaisse pas en fonction du niveau, mais en
+ * fonction du minutage de la partie, entre 0 et 20 minutes ») : nulle avant sa `minute`, sa `part` dès elle ; le temps du
+ * monde, les pauses et les choix de cartes n'y comptent pas. D'abord à son `niveau` (resté écrit, plus lu) — tous les
+ * dix, puis aux niveaux de la courbe exponentielle. *Les minutes sont de moi : l'ordre d'avant, étalé de 1 à 19.*
+ */
+export function partDe(c: ConfigVaisseau, sorte: SorteDInsecte, minutes: number): number {
   const C = c.invasion[sorte]
-  if (niveau < C.niveau) return 0
-  return C.part * Math.min(1, (niveau - C.niveau + 1) / Math.max(1, C.plein - C.niveau + 1))
+  return minutes < C.minute ? 0 : C.part
 }
 
 function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], force?: SorteDInsecte, pour?: number): void {
@@ -3902,7 +3907,7 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   let u = tire(m.graine, m.prochainId, 71)
   let sorte: SorteDInsecte | undefined
   for (const s of SORTES_D_INSECTES) {
-    const pa = partDe(c, s, m.invasion.niveau)
+    const pa = partDe(c, s, m.t / 60)
     if (u < pa) {
       sorte = s
       break
