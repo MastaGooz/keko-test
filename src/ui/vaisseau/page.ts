@@ -1318,6 +1318,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const w = m.equipage!.pilotes[1].vaisseau
       autres = [{ id: 'local', pseudo: '2', ecran: ecranNeuf(w, CONF), peau: ps[(i + 1) % ps.length]?.id ?? '', modele: flotte.actif, arme: armeDuVortex(), aFaire: 0, reserve: 0, choix: null, manche: null, k: 1 }]
       effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: w.x - camera.x + W / 2, y: w.y - camera.y + centreY(), rayon: CONF.rayon, seed: 5 }), x: w.x, y: w.y })
+    } else if (EQUIPAGE_DE_BANC > 1) {
+      // (LE BANC : les autres à 600 du centre, répartis en cercle — voir `EQUIPAGE_DE_BANC`)
+      for (let j = 1; j < EQUIPAGE_DE_BANC; j++) {
+        const an = (j / (EQUIPAGE_DE_BANC - 1)) * Math.PI * 2
+        ajouterUnPilote(CONF, m, Math.round(600 * Math.cos(an) - v.x), Math.round(600 * Math.sin(an) - v.y))
+        autres.push({ id: `banc${j}`, pseudo: String(j + 1), ecran: ecranNeuf(m.equipage!.pilotes[j].vaisseau, CONF), peau: peauCourante().id, modele: flotte.actif, arme: armeDuVortex(), aFaire: 0, reserve: 0, choix: null, manche: null, k: j })
+      }
     }
     // (À DISTANCE : l'hôte prend ses invités prêts, et tous redeviennent « pas prêts » pour la prochaine fois ; l'invité
     // attend le premier état de l'hôte)
@@ -1688,6 +1695,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   const COOP = VORTEX && parametres.has('coop')
   /**
+   * `&equipage=N` (2 à 4) : LE BANC DE PERFORMANCE À PLUSIEURS (Keko, 04/12 : « un test de performance pour 4 vaisseaux et la
+   * quantité correspondante d'ennemis ») — N − 1 vaisseaux de plus, immobiles, répartis dans l'arène, chacun ses armes et
+   * ses ennemis (voir `Ennemi.pour`) ; toutes les deux secondes, l'état du monde que l'hôte enverrait est écrit et
+   * compressé, sa taille et son temps gardés dans `window.__reseau` (voir `envoyerUnEtat`).
+   */
+  const EQUIPAGE_DE_BANC = VORTEX && !COOP ? Math.max(1, Math.min(4, Math.floor(Number(parametres.get('equipage')) || 1))) : 1
+  /**
    * LES AUTRES PILOTES DE L'ÉQUIPAGE, tels que l'écran les connaît : `autres[j]` est le pilote `j + 1` du monde d'ici (le
    * premier, c'est soi). Leur pseudo, ce que l'écran garde d'eux (`ecran`, voir `avecLAutre`), leur vaisseau, leur arme,
    * leur apparence ; leurs choix de talent (`aFaire`, `reserve` à l'écran partagé ; `choix`, à distance, chez l'hôte) ;
@@ -1728,6 +1742,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let evenementsAEnvoyer: Evenement[][] = []
   let envois = 0
   let envoyeA = -10
+  let mesureReseauA = -10
   /**
    * LE CHOIX DE TALENT, À DISTANCE (Keko, 22/11 : « quand on level up, il faudrait que les deux joueurs choisissent leur
    * talent en même temps, étant donné que le compteur des 30 secondes s'applique à tout le monde ») : chacun le sien,
@@ -20920,6 +20935,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (e.segment === undefined && !protege) boucliersVus.delete(e.id)
           else boucliersVus.set(e.id, protege)
         }
+        // (… NI AUCUN ENNEMI HORS DE L'ÉCRAN — Keko, 04/12, le banc à quatre vaisseaux : les ennemis des autres, loin, se
+        // peignaient tous, à chaque image — 27 % de l'image à quatre ; seul le Léviathan était écarté. Après la tenue de son
+        // bouclier, pour qu'un bouclier brisé au loin ne se brise pas une seconde fois en revenant à l'écran)
+        {
+          const marge = rayonDe(CONF, e) * 2 + 30
+          if (sx < -marge || sx > W + marge || sy < -marge || sy > H + marge) {
+            echelleDuDessin = 1
+            segmentDuDessin = null
+            continue
+          }
+        }
         if ((e.segment !== undefined || e.protegePar !== undefined) && e.invincible === true)
           bouclierAutour(p, sx, sy, Math.round(rayonDe(CONF, e) * 1.9 * echelleDuDessin + 8), e.id, (q) => dessinerUnInsecte(q, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t))
         else dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
@@ -25852,7 +25878,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       accumule += dt
       const direction = t - arriveA < ARRIVE_A ? { x: 0, y: 0 } : directionVoulue() // (pas encore arrivé : il ne répond pas)
       // (le second : à distance, son manche reçu — l'hôte chez l'invité, l'invité chez l'hôte)
-      const directions = autres.map((a, j) => (estInvite ? (distant.dirs[j + 1] ?? { x: 0, y: 0 }) : estHote ? (a.manche?.d ?? { x: 0, y: 0 }) : t - a.ecran.arriveA >= ARRIVE_A ? directionDuSecond() : { x: 0, y: 0 }))
+      const directions = autres.map((a, j) => (estInvite ? (distant.dirs[j + 1] ?? { x: 0, y: 0 }) : estHote || EQUIPAGE_DE_BANC > 1 ? (a.manche?.d ?? { x: 0, y: 0 }) : t - a.ecran.arriveA >= ARRIVE_A ? directionDuSecond() : { x: 0, y: 0 }))
       const suivreLaPoussee = (direction: Vecteur): void => {
         // (où l'on pousse, vu du vaisseau : devant / derrière, d'un flanc / de l'autre)
         const n = Math.hypot(direction.x, direction.y)
@@ -26213,6 +26239,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // (À DISTANCE : l'hôte envoie l'état du monde ; l'invité, son manche et son vaisseau, trente fois par seconde)
     if (estHote && enJeu) envoyerUnEtat()
+    // (LE BANC À PLUSIEURS : l'état que l'hôte enverrait, mesuré toutes les deux secondes — voir `EQUIPAGE_DE_BANC`)
+    if (EQUIPAGE_DE_BANC > 1 && enJeu && tReel - mesureReseauA >= 2) {
+      mesureReseauA = tReel
+      const t0 = performance.now()
+      const texte = versTexte({ n: 0, monde: m, ev: [], dirs: [], fige: false, choix: null, enVol: true })
+      const t1 = performance.now()
+      void compresser(texte).then((d) => {
+        const t2 = performance.now()
+        ;(window as unknown as { __reseau: unknown }).__reseau = { ennemis: m.ennemis.length, texte: texte.length, compresse: typeof d === 'string' ? d.length : d.byteLength, ecrire: t1 - t0, compresser: t2 - t1, decoder: 0 }
+        void decompresser(d).then((s) => {
+          const t3 = performance.now()
+          depuisTexte(s)
+          const r = (window as unknown as { __reseau: { decoder: number } }).__reseau
+          r.decoder = performance.now() - t3
+        })
+      })
+    }
     if (estInvite && enJeu && distant.recu && tReel - envoyeA >= 1 / 30) {
       envoyeA = tReel
       const dir = t - arriveA < ARRIVE_A ? { x: 0, y: 0 } : directionVoulue()
