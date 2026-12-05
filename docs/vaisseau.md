@@ -12229,3 +12229,19 @@ normalise tout ça. » Relevé : la durée (6 s, `dureeDesEtats`) et les dégât
 
 Les sources au contact passent par la règle d'`enflammer` (le plus fort l'emporte). Effet sur l'équilibre : dans le
 cône, la flaque ou la traînée, +20/s de brûlure en plus des dégâts de l'arme.
+
+### Le lance-flammes : par coups, ses critiques, son cône qui s'ouvre (05/12)
+
+Keko, en commençant la Salamandre par son arme de départ :
+
+- **« Que le cône soit affecté par les cartes de portée et de zone »** : « Zone / portée » allonge sa portée ET ouvre
+  son demi-angle d'autant (0,5 rad, 57° en tout), jusqu'à un demi-cercle (`armeAmelioree`, cas `portee`).
+- **« Les cartes de cadence augmentent le rythme auquel les ennemis prennent les 60 points par seconde ; ça tique plus
+  vite »** : la flamme frappe PAR COUPS — toutes les `cadence` secondes (0,1), chaque ennemi du cône prend `degats` ×
+  `TIC_DE_LA_FLAMME`, 6 ; la carte resserre les coups, chacun garde ses points (+100 % : 120/s). Le compte est
+  `armesA` de l'arme, remis à l'instant quand le cône est vide. La fiche dit « Dégâts par seconde ».
+- **« Que le feu du lance-flammes puisse faire un coup critique — les dégâts de l'arme, pas l'état »** : chaque coup tire
+  son critique, au tirage et au facteur de toutes les armes (`critiqueTire`, `facteurSur`), comme la morsure de la nuée ;
+  seul un critique se signale (`ennemiTouche`).
+
+La brûlure ne change pas : 20/s, 6 s, posée à chaque instant du contact (voir l'état de feu, plus haut).

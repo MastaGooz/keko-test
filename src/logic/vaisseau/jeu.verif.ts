@@ -8024,3 +8024,30 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   verifier(`l'état de feu, le même partout : dans le cône 2 s, ${auContact.toFixed(1)} de brûlure (40), son état ${resteA.toFixed(2)} s (6) ; sorti, ${apres.toFixed(1)} en 8 s, abattu au milieu (120 : 6 s)`,
     Math.abs(auContact - 40) < 1.5 && Math.abs(resteA - 6) < 0.05 && Math.abs(apres - 120) < 1.5)
 }
+
+// LE LANCE-FLAMMES PAR COUPS (Keko, 05/12 — voir `TIC_DE_LA_FLAMME`) : 60/s au départ, en coups de 6 toutes les 0,1 s ; la
+// carte « Cadence / durée » +100 % double le rythme, 120/s ; « Zone / portée » +100 % ouvre le cône du double, au plus un
+// demi-cercle ; chaque coup tire son critique, au facteur de toutes les armes
+{
+  const flammes: Arme = { id: 'flammes', cadence: 0.1, degats: 60, portee: 40, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0 } }
+  const mesurer = (arme: Arme, toujours = false): { perdu: number; critiques: number } => {
+    const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, armes: [arme], critiqueToujours: toujours, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } }
+    const w = nouveauMonde(cfg, 49)
+    w.invasion.prochainA = 1e9
+    const e: Ennemi = { id: 9810, corps: nouveauVaisseau(), pv: 1e7, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+    w.ennemis.push(e)
+    let critiques = 0
+    for (let i = 0; i < 120; i++) {
+      e.corps = { ...e.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * 20, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * 20, vx: 0, vy: 0 }
+      critiques += avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements.filter((x) => x.type === 'ennemiTouche' && x.critique).length
+    }
+    return { perdu: 1e7 - e.pv, critiques }
+  }
+  const base = mesurer(flammes)
+  const vite = mesurer(armeAmelioree(flammes, 'cadence', 1))
+  const crit = mesurer(flammes, true)
+  const large = armeAmelioree(flammes, 'portee', 1)
+  const tresLarge = armeAmelioree(flammes, 'portee', 4)
+  verifier(`le lance-flammes par coups : ${Math.round(base.perdu)} en 2 s (120), ${base.critiques} critique ; cadence +100 %, ${Math.round(vite.perdu)} (240) ; tout critique, ${Math.round(crit.perdu)} (240, facteur 2) en ${crit.critiques} coups signalés (20) ; zone +100 %, le demi-cône ${large.flamme?.cone} (1) et la portée ${large.portee} (80) ; +400 %, ${tresLarge.flamme?.cone.toFixed(2)} (au plus 1,57)`,
+    Math.abs(base.perdu - 120) <= 6 && base.critiques === 0 && Math.abs(vite.perdu - 240) <= 12 && Math.abs(crit.perdu - 240) <= 12 && crit.critiques >= 19 && crit.critiques <= 21 && large.flamme?.cone === 1 && large.portee === 80 && Math.abs((tresLarge.flamme?.cone ?? 0) - Math.PI / 2) < 1e-9)
+}

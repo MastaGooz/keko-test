@@ -331,7 +331,10 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       // (le tir va plus loin — sa portée, la vie de ses projectiles —, et tout ce qui est une zone grandit d'autant)
       // (… ET LE RICOCHET VA CHERCHER PLUS LOIN — Keko, 26/11 : « le ricochet doit aussi prendre en compte la zone et
       // portée pour la distance de ricochet » ; il restait à 80)
-      const z0 = changer(a, CLES_DE_ZONE, (v) => v * (1 + k))
+      const z00 = changer(a, CLES_DE_ZONE, (v) => v * (1 + k))
+      // (… ET LE CÔNE DU LANCE-FLAMMES S'OUVRE D'AUTANT — Keko, 05/12 : « que le cône soit affecté par les cartes de portée et
+      // de zone » : son demi-angle, jusqu'à un demi-cercle)
+      const z0 = z00.flamme === undefined ? z00 : { ...z00, flamme: { ...z00.flamme, cone: Math.min(Math.PI / 2, z00.flamme.cone * (1 + k)) } }
       const z1 = z0.ricochet === undefined ? z0 : { ...z0, ricochet: { ...z0.ricochet, portee: z0.ricochet.portee * (1 + k) } }
       // (… ET L'ÉCLAIR DE LA CONDUCTION SAUTE PLUS LOIN — Keko, 26/11 ; il restait à 45)
       const rb = z1.sphere?.foudre?.rebonds

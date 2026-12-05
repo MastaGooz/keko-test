@@ -6217,7 +6217,13 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
  * LE LANCE-FLAMMES crache : tout ennemi dans le cône, devant la bouche, jusqu'à la portée (plus son rayon), perd les
  * dégâts de l'arme par seconde et se met à brûler. Le cône suit le nez — c'est le nez qui se tourne vers la cible.
  */
-function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: { cone: number; brulure: number; dpsBrulure: number; seul?: boolean }, dt: number, ev: Evenement[]): void {
+// (… PAR COUPS — Keko, 05/12 : « les cartes de cadence augmentent le rythme auquel les ennemis prennent les 60 points de
+// dégâts par seconde ; ça tique plus vite » : toutes les `cadence` secondes (0,1 au départ), chaque ennemi du cône prend
+// `degats` × `TIC_DE_LA_FLAMME` — 6 au vortex, 60 par seconde ; la carte resserre les coups, chacun garde ses points. La
+// brûlure, elle, se pose à chaque instant du contact. Le compte des coups est `armesA` de l'arme, remis à l'instant
+// quand le cône est vide : la flamme frappe dès qu'un ennemi y entre)
+export const TIC_DE_LA_FLAMME = 0.1
+function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: { cone: number; brulure: number; dpsBrulure: number; seul?: boolean }, dt: number, ev: Evenement[], i = -1): void {
   const v = m.vaisseau
   const bo = arme.bouche
   const bx = bo === undefined ? v.x : v.x + Math.cos(v.cap) * bo.x - Math.sin(v.cap) * bo.y
@@ -6228,12 +6234,33 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: { cone: nu
     // (collé à la bouche, il est dedans quel que soit l'angle)
     return d <= rayonDe(c, e) + 1 || Math.abs(ecartDAngle(v.cap, Math.atan2(e.corps.y - by, e.corps.x - bx))) <= fl.cone
   })
-  if (dans.length === 0) return
+  if (dans.length === 0) {
+    if (i >= 0) m.armesA[i] = m.t
+    return
+  }
   m.crache = true
+  // (les coups de ce pas : autant de `cadence` écoulées depuis le dernier — hors de l'équipage d'armes, `dt` comme avant)
+  let coups = dt / TIC_DE_LA_FLAMME
+  if (i >= 0 && arme.cadence > 0) {
+    const prochain = Math.max(m.armesA[i] ?? m.t, m.t - dt)
+    coups = 0
+    let a = prochain
+    while (a <= m.t) (coups += 1), (a += arme.cadence)
+    m.armesA[i] = a
+  }
   // (LE CHALUMEAU ne brûle que la plus proche dans son faisceau)
   if (fl.seul === true) dans.splice(0, dans.length, dans.reduce((a, e) => (Math.hypot(e.corps.x - bx, e.corps.y - by) < Math.hypot(a.corps.x - bx, a.corps.y - by) ? e : a)))
   for (const e of dans) {
-    e.pv -= arme.degats * dt
+    // (… ET CHAQUE COUP TIRE SON CRITIQUE — Keko, 05/12 : « que le feu du lance-flammes puisse faire un coup critique ; les
+    // dégâts de l'arme, pas l'état » : le tirage et le facteur de toutes les armes, comme la morsure de la nuée ; seul un
+    // critique se signale, son chiffre à ses couleurs)
+    for (let k = 0; k < Math.floor(coups); k++) {
+      const critique = critiqueTire(c, m, arme, e)
+      e.pv -= arme.degats * TIC_DE_LA_FLAMME * (critique ? facteurSur(c, m, arme, e) : 1)
+      if (critique) ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
+    }
+    // (hors de l'équipage d'armes, un pas sans coups entiers : la part, sans critique)
+    e.pv -= arme.degats * TIC_DE_LA_FLAMME * (coups - Math.floor(coups))
     brulerAuContact(c, m, e, fl.brulure, fl.dpsBrulure)
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
   }
@@ -10637,7 +10664,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLesCoupes(c, m, ev)
   menerLesTornades(c, m, dt, ev)
   c.armes.forEach((arme, i) => {
-    if (arme.flamme !== undefined) return cracherLaFlamme(c, m, arme, arme.flamme, dt, ev)
+    if (arme.flamme !== undefined) return cracherLaFlamme(c, m, arme, arme.flamme, dt, ev, i)
     if (arme.orbite !== undefined || arme.pose !== undefined || arme.balayage !== undefined || arme.canalise !== undefined || arme.harpon !== undefined || arme.lien !== undefined || arme.chaine !== undefined || arme.aura !== undefined || arme.scie !== undefined || arme.balise !== undefined || arme.givre !== undefined || arme.nova !== undefined || arme.salve !== undefined || arme.condense !== undefined || arme.tornade !== undefined || arme.essaim !== undefined || arme.silo !== undefined || arme.sphere !== undefined || arme.puits !== undefined || arme.meteore !== undefined || arme.rail !== undefined || arme.tentacule !== undefined || arme.fouet !== undefined || arme.nuee !== undefined || arme.rejeton !== undefined || arme.crachat !== undefined || arme.mine !== undefined || arme.fleau !== undefined || arme.parasite !== undefined || arme.drain !== undefined || arme.vrille !== undefined || arme.ponte !== undefined || arme.epines !== undefined || arme.hypercube !== undefined || arme.de !== undefined || arme.coupe !== undefined) return
     if (m.t < (m.armesA[i] ?? 0)) return
     // (les missiles aussi — Keko : « de toute façon ils suivent pareil, et s'il n'y a rien à suivre ils vont tout droit »)
