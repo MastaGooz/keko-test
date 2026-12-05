@@ -22137,11 +22137,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… ET BLEUIT AVEC LA CHAUFFE DE LA FOURNAISE, chaque flamme à la chaleur où elle est née — SURTOUT AU DÉPART DE LA
       // FLAMME, Keko, 05/12 : « c'est bizarre en tout bleu » : bleue en sortant de la buse, puis — « garder un dégradé jaune /
       // rouge après le bleu » — elle passe vite au feu, qui jaunit puis rougit en vieillissant ; un mélange plus long
-      // grisaillait)
-      const hb = u < 0.22 ? (f.h ?? 0) : u < 0.3 ? Math.round((f.h ?? 0) / 2) : 0
+      // grisaillait ; « ça passe trop vite du bleu au rouge, faut du jaune entre les deux » : après le bleu, le feu repart
+      // de son jaune, comme une flamme neuve, et vieillit sur le reste de la course)
+      const hb = u < 0.25 ? (f.h ?? 0) : 0
+      const feu = (f.h ?? 0) > 0 && u >= 0.25 ? 0.85 * (1 - (u - 0.25) / 0.75) : 1 - u
       const rf = RAMPES_DE_LA_CHAUFFE[hb]
       if (f.j === true) p.glow(x, y, 4 + 2 * u, rf[5], 0.4 * (1 - u))
-      firePuff(p, x, y, 1 - u, f.s * (1 + 1.3 * u), f.f, hb === 0 ? H_FEU : CHAUDES_D_ABORD[hb], 0.07, -f.vx / l, -f.vy / l)
+      firePuff(p, x, y, feu, f.s * (1 + 1.3 * u), f.f, hb === 0 ? H_FEU : CHAUDES_D_ABORD[hb], 0.07, -f.vx / l, -f.vy / l)
       if (f.j === true && u < 0.6) p.dot(x, y, rf[u < 0.3 ? 8 : 7], 0.9 * (1 - u / 0.6))
     }
     // les gouttes d'acide qui s'évaporent : vert vif, puis vert pâle, puis une vapeur grise qui s'efface ; elles ondulent

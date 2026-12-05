@@ -12321,5 +12321,5 @@ qu'elle continue de tirer ; changer la teinte progressivement vers le bleu, en m
 s'arrêter, la flamme chauffe de 0 à 1 en 2 s (`Monde.chauffe`) — son cône jusqu'à ×1,5, ses dégâts jusqu'à ×1,5 ; 0,5 s
 sans cracher, elle retombe à froid (`Arme.flamme.fournaise`). Au dessin, chaque flamme naît à sa chaleur et prend la
 rampe du feu mêlée à une rampe bleue, en six pas (`RAMPES_DE_LA_CHAUFFE`) — SURTOUT AU DÉBUT DE LA FLAMME (Keko : « bizarre
-en tout bleu ») : bleue à la buse — un bleu franc, sans blanc —, elle passe au feu vers 25 % de sa course, puis jaunit et rougit ; le jet du Chalumeau bleuit pareil. Chiffres
+en tout bleu ») : bleue à la buse — un bleu franc, sans blanc —, elle passe au feu à 25 % de sa course, qui repart de son jaune comme une flamme neuve (« faut du jaune entre les deux »), puis rougit ; le jet du Chalumeau bleuit pareil. Chiffres
 de moi, à rejuger.
