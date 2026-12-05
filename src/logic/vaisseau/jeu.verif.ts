@@ -8079,7 +8079,7 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   const base: Arme = { id: 'flammes', cadence: 0.1, degats: 60, portee: 55, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, jet: { cone: 0.1, portee: 1.5, degats: 2.5 } } }
   const cfgDe = (arme: Arme): ConfigVaisseau => ({ ...VAISSEAU, coque: 1e12, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } })
   const insecte = (id: number): Ennemi => ({ id, corps: nouveauVaisseau(), pv: 1e7, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
-  const jet = (bord: number, voisin: boolean): { perdu: number; enJet: boolean } => {
+  const jet = (bord: number, voisin: boolean): { perdu: number; enJet: boolean; vise: number } => {
     const cfg = cfgDe(base)
     const w = nouveauMonde(cfg, 51)
     w.invasion.prochainA = 1e9
@@ -8089,19 +8089,23 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
     if (voisin) w.ennemis.push(f)
     const d = bord + rayonDe(cfg, e)
     let enJet = false
+    let vise = 0
     for (let i = 0; i < 120; i++) {
       e.corps = { ...e.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * d, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * d, vx: 0, vy: 0 }
       f.corps = { ...f.corps, x: w.vaisseau.x - Math.cos(w.vaisseau.cap) * 30, y: w.vaisseau.y - Math.sin(w.vaisseau.cap) * 30, vx: 0, vy: 0 }
       avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
       enJet = w.jet === true
+      // (le jet se dessine vers sa cible : l'écart entre `jetCap` et la direction de la buse à elle)
+      const vv = w.vaisseau
+      if (w.jetCap !== undefined) vise = Math.max(vise, Math.abs(Math.atan2(Math.sin(w.jetCap - Math.atan2(e.corps.y - vv.y, e.corps.x - vv.x)), Math.cos(w.jetCap - Math.atan2(e.corps.y - vv.y, e.corps.x - vv.x)))))
     }
-    return { perdu: 1e7 - e.pv, enJet }
+    return { perdu: 1e7 - e.pv, enJet, vise }
   }
   const seul = jet(70, false)
   const deux = jet(70, true)
   const deuxPres = jet(20, true)
-  verifier(`le Chalumeau : seul, à 70, ${Math.round(seul.perdu)} en 2 s (300, en jet : ${seul.enJet}) ; deux à portée, à 70, ${Math.round(deux.perdu)} (0, en jet : ${deux.enJet}) ; deux, à 20, ${Math.round(deuxPres.perdu)} (120)`,
-    Math.abs(seul.perdu - 300) <= 15 && seul.enJet && deux.perdu === 0 && !deux.enJet && Math.abs(deuxPres.perdu - 120) <= 6)
+  verifier(`le Chalumeau : seul, à 70, ${Math.round(seul.perdu)} en 2 s (300, en jet : ${seul.enJet}, visé à ${seul.vise.toFixed(3)} rad près) ; deux à portée, à 70, ${Math.round(deux.perdu)} (0, en jet : ${deux.enJet}) ; deux, à 20, ${Math.round(deuxPres.perdu)} (120)`,
+    Math.abs(seul.perdu - 300) <= 15 && seul.enJet && seul.vise < 0.05 && deux.perdu === 0 && !deux.enJet && Math.abs(deuxPres.perdu - 120) <= 6)
 
   const comete: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: 30 } } }
   const cfg = cfgDe(comete)

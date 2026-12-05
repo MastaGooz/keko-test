@@ -12307,3 +12307,10 @@ Et l'icône du lance-flammes (le cône) resserrée d'un cran : ses coins touchai
 Puis le Chalumeau **en souffle droit** (Keko : « plutôt un souffle moins en cône et vraiment droit ») : un dixième du
 demi-angle (0,35 d'abord), et l'insecte entier compte en jet (sa marge d'angle), sinon le trait passait à côté de son
 centre ; dessiné en trait — les flammes partent dans l'axe à ±0,025, plus petites, plus nombreuses, moins de fumée.
+
+**Le jet du Chalumeau colle à sa cible** (Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la touche pas
+visuellement, il y a comme un décalage avec le mouvement ») : les flammes du jet étaient lâchées dans le vide avec l'élan
+du vaisseau, et dans l'axe du nez, qui suit la cible avec un temps de retard ; en tournant, le trait se courbait et
+passait à côté. Désormais la règle note l'angle de la buse à l'insecte qu'elle brûle (`Monde.jetCap`), et chaque flamme
+du jet est redessinée à chaque image LE LONG DE CE TRAIT, depuis la buse d'à présent : un trait rigide, toujours sur sa
+cible. Le cône normal garde ses flammes lâchées.
