@@ -1549,17 +1549,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // d'agilité (≈ 53 %), 3 → 5 de blindage, 8 → 3 de bouclier (≈ 25 %) ; LE FRIMAS 110 (75 %), 7,3 → 7,5 (≈ 55 %), 3 → 4,
   // 8 → 6 ; LE PULSAR 110 → 86 (≈ 40 %), 7 (≈ 45 %), 2 de blindage (le plus bas de la flotte), 8 → 9 de bouclier (75 %).
   // `bouclier` : ses points, posés tels quels)
-  const REGLAGES_DU_VORTEX: Record<string, { vitesseMax?: number; poussee?: number; rotation?: number; blindage?: number; bouclier?: number }> = {
-    sentinelle: { vitesseMax: 72 / 104.5, rotation: 7.36 / 6.24, blindage: 5 / 3, bouclier: 3 },
-    frimas: { rotation: 7.5 / 7.32, blindage: 4 / 3, bouclier: 6 },
-    pulsar: { vitesseMax: 86 / 110, bouclier: 9 }, chasseur: { vitesseMax: 104 / 126, rotation: 1.45, blindage: 0.5 }, salamandre: { vitesseMax: 97 / 88, rotation: 6.5 / 5, blindage: 7 / 9 }, ingenieur: { vitesseMax: 68 / 94, rotation: 1.746, blindage: 6 / 9 }, kraken: { vitesseMax: 72 / 104.5, rotation: 4.6 / 5.12, blindage: 9 / 9 }, vouivre: { vitesseMax: 78 / 110, rotation: 8.2 / 7, blindage: 7 / 8 }, mante: { vitesseMax: 95 / 110, rotation: 7.4 / 8.69, blindage: 5 / 7 },
+  // (UN SEUL POIDS, ET LA MANIABILITÉ DITE TOUT DROIT — Keko, 05/12 : « le virage fait le même effet que le poids ; tous
+  // les vaisseaux ont le poids du chasseur, et on joue uniquement sur le virage » : `maniabilite` est l'agilité de
+  // chacun — celle qu'il avait, mesurée, rotation sur poids —, le poids est `POIDS_DU_VORTEX` pour tous ; les
+  // `rotation` d'avant, des facteurs sur celle des pièces, sont parties avec lui — voir `regleAuVortex`)
+  const REGLAGES_DU_VORTEX: Record<string, { vitesseMax?: number; poussee?: number; maniabilite?: number; blindage?: number; bouclier?: number }> = {
+    sentinelle: { vitesseMax: 72 / 104.5, maniabilite: 7.36, blindage: 5 / 3, bouclier: 3 },
+    frimas: { maniabilite: 7.5, blindage: 4 / 3, bouclier: 6 },
+    pulsar: { vitesseMax: 86 / 110, maniabilite: 7, bouclier: 9 }, chasseur: { vitesseMax: 104 / 126, maniabilite: 9, blindage: 0.5 }, salamandre: { vitesseMax: 97 / 88, maniabilite: 6.5, blindage: 7 / 9 }, ingenieur: { vitesseMax: 68 / 94, maniabilite: 7, blindage: 6 / 9 }, kraken: { vitesseMax: 72 / 104.5, maniabilite: 4.6, blindage: 9 / 9 }, vouivre: { vitesseMax: 78 / 110, maniabilite: 8.2, blindage: 7 / 8 }, mante: { vitesseMax: 95 / 110, maniabilite: 7.4, blindage: 5 / 7 },
     // (LES XÉNOÏDES, 15 % DE VIE EN MOINS — Keko, 20/11 : « réduis la vie de tous les xénoïdes de 15 % » : le Kraken 11 → 9,
     // la Vouivre 8 → 7, le Dévoreur 6 → 5, au point entier le plus proche comme tout le blindage — 9,35, 6,8 et 5,1)
     // (LES YHG'THARR — Keko, 20/11 : « le prisme, la plus haute vitesse des trois et une maniabilité correcte, un blindage
     // correct ; le void, la plus haute maniabilité mais la vitesse la plus faible, le blindage le plus faible ; le
     // tesseract, un blindage entre le void et le prisme, une vitesse et une maniabilité moyennes » : MESURÉ, tous trois
     // filaient à 110 avec 5 de blindage ; la vitesse 110 / 98 / 86, l'agilité 7,45 / 7,9 / 8,6, le blindage 6 / 5 / 4)
-    prisme: { blindage: 6 / 5 }, tesseract: { vitesseMax: 98 / 110, rotation: 7.9 / 6.77 }, neant: { vitesseMax: 86 / 110, rotation: 8.6 / 8.05, blindage: 4 / 5 } }
+    prisme: { maniabilite: 7.45, blindage: 6 / 5 }, tesseract: { vitesseMax: 98 / 110, maniabilite: 7.9 }, neant: { vitesseMax: 86 / 110, maniabilite: 8.6, blindage: 4 / 5 } }
+  /** LE POIDS DE TOUS LES VAISSEAUX AU VORTEX : celui du Chasseur, ses pièces de série (voir `REGLAGES_DU_VORTEX`). */
+  const POIDS_DU_VORTEX = 34
   /**
    * L'AGILITÉ D'UN VAISSEAU AU VORTEX (Keko, 18/11 : « la maniabilité, ça change quoi ? les vaisseaux se tournent tout
    * seuls » ; choisi : qu'elle dise comment il vire — « un vaisseau lourd sera peu maniable, un léger tournera sec ») : sa
@@ -1577,7 +1583,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   const regleAuVortex = (cf: ConfigVaisseau, id: string): ConfigVaisseau => {
     const r = VORTEX ? REGLAGES_DU_VORTEX[id] : undefined
-    const regle = r === undefined ? cf : { ...cf, vitesseMax: cf.vitesseMax * (r.vitesseMax ?? 1), poussee: cf.poussee * (r.poussee ?? 1), rotation: cf.rotation * (r.rotation ?? 1) }
+    const regle0 = r === undefined ? cf : { ...cf, vitesseMax: cf.vitesseMax * (r.vitesseMax ?? 1), poussee: cf.poussee * (r.poussee ?? 1) }
+    // (LE POIDS DU VORTEX — voir `POIDS_DU_VORTEX` : le même pour tous, le frein du vide qu'il divise recalculé avec lui ;
+    // la rotation est celle qui, à ce poids, donne la maniabilité du vaisseau — le nez la suit)
+    const regle = !VORTEX ? regle0 : { ...regle0, masse: POIDS_DU_VORTEX, frein: (regle0.frein * regle0.masse) / POIDS_DU_VORTEX, rotation: r?.maniabilite === undefined ? regle0.rotation : (r.maniabilite * POIDS_DU_VORTEX) / POIDS_SERIE }
     // (L'ACCÉLÉRATION FONDUE DANS LA MANIABILITÉ — Keko, 18/11 : « est-ce que ça fait sens d'avoir l'accélération et la
     // maniabilité comme deux statistiques différentes ? » ; « on fusionne » : elles disaient la même chose, divisées toutes
     // deux par le poids ; au vortex la poussée découle de l'agilité, `POUSSEE_PAR_AGILITE` fois — réglé sur la moyenne de

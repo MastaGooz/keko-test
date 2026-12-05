@@ -12264,3 +12264,18 @@ différence à poids égal ») : un bouton « Virage » du panneau de debug pass
 (`VIRAGE_MAX`, le plus maniable) puis à Nul (la trajectoire ne plie plus, seule la poussée la change). Rien d'autre ne
 bouge — poids, accélération, nez — ; il est posé sur la configuration de chaque pas (`avecLeVirageDuDebug`), donc
 survit aux cartes et aux armes changées. Couché, il est entre « Critique 100 % » et « Éléments » ; debout, sur sa ligne.
+
+### Un seul poids, la maniabilité dite tout droit (05/12)
+
+Keko, après avoir compris que l'agilité était la rotation divisée par le poids : « le virage fait le même effet que le
+poids ; tous les vaisseaux ont le poids du chasseur, et on joue uniquement sur le virage ». Au vortex :
+- **tous pèsent 34** (`POIDS_DU_VORTEX`, le Chasseur de série) — l'arme montée n'y change plus rien ;
+- **chacun a sa maniabilité écrite** (`REGLAGES_DU_VORTEX.<id>.maniabilite`), celle qu'il avait, mesurée : Chasseur 9,
+  Vouivre 8,2, Néant 8,6, Tesseract 7,9, Frimas 7,5, Prisme 7,45, Dévoreur 7,4, Sentinelle 7,36, Ingénieur 7, Pulsar 7,
+  Salamandre 6,5, Kraken 4,6. Le virage (son carré rapporté à 9) et l'accélération (puissance 1,6) en découlent comme
+  avant ; la rotation du nez est celle qui, à 34, la donne ;
+- **le frein du vide est le même pour tous** (le poids le divisait) : les lourds — Ingénieur 0,35, Salamandre 0,41 —
+  freinent désormais comme le Chasseur, 0,49, quand on lâche le manche ;
+- **le nez** de l'Ingénieur (11 → 8 rad/s) et de la Salamandre (8,6 → 7,4) tourne un peu moins vite, celui du Kraken
+  (6 → 5,2) aussi ; tous restent rapides ;
+- une roche se traverse au même poids pour tous.
