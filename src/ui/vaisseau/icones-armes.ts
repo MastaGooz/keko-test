@@ -436,20 +436,20 @@ export const ICONES_DES_ARMES: Record<string, readonly string[]> = {
   // LES ÉTATS (Keko, 05/12 : « une icône pour chaque état élémentaire — feu, poison, givre, électricité » ; qu'on
   // distingue l'arme de l'état sur les cartes) : les cartes d'un état et ses cartes spéciales d'élément les portent, à la
   // place du réticule de toutes les armes — voir `iconeDeLaCible` dans la page
-  // (LA BRÛLURE : un brasier sur ses bûches — pas la flamme du lance-flammes)
+  // (LA BRÛLURE : un brasier sur ses bûches — pas la flamme du lance-flammes ; plus petit — Keko : « un peu trop dominante »)
   'etat-feu': [
-    '.....r......',
-    '.....rr.....',
-    '.r..rffr..r.',
-    '.rr.rfofr.rr',
-    'rfr.foyfr.rf',
-    'rofrfoyofrof',
-    'rorfoywyofro',
-    '.r.rfoyofr.r',
     '............',
-    '.RRRRRRRRRR.',
-    'RffofRRofofR',
-    '.RRRRRRRRRR.',
+    '.....r......',
+    '....rfr.....',
+    '..r.rffr.r..',
+    '..rrfoofrr..',
+    '..rfoyyofr..',
+    '..rfoywyfr..',
+    '...rfyyfr...',
+    '............',
+    '..RRRRRRRR..',
+    '..RfoRRofR..',
+    '..RRRRRRRR..',
   ],
   // (LA CORROSION : un crâne d'acide qui coule)
   'etat-corrosion': [
@@ -466,20 +466,20 @@ export const ICONES_DES_ARMES: Record<string, readonly string[]> = {
     '......l.....',
     '......L.....',
   ],
-  // (LE GIVRE : un flocon)
+  // (LE GIVRE : un flocon, PAIR — un cœur de 2 × 2 : impair, il ne tombait pas au centre de la grille de 12)
   'etat-givre': [
-    '.....w......',
-    '...c.w.c....',
-    '....cwc.....',
-    '.c...w...c..',
-    '..c..w..c...',
-    'cwwwwwwwwwc.',
-    '..c..w..c...',
-    '.c...w...c..',
-    '....cwc.....',
-    '...c.w.c....',
-    '.....w......',
-    '............',
+    '.....cc.....',
+    '...c.ww.c...',
+    '....cwwc....',
+    '.c...ww...c.',
+    '..c..ww..c..',
+    'cwwwwwwwwwwc',
+    'cwwwwwwwwwwc',
+    '..c..ww..c..',
+    '.c...ww...c.',
+    '....cwwc....',
+    '...c.ww.c...',
+    '.....cc.....',
   ],
   // (L'ÉLECTROCUTION : un éclair d'or)
   'etat-electrocution': [
