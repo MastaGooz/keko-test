@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { remettreUnPilote, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { remettreUnPilote, dureeDeLaRecharge, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -529,6 +529,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const monterLeMonde = () => {
     const monde = nouveauMonde(CONF, graineDuVol || 1)
     if (parametres.has('quai')) monde.sorti = true
+    // (`&vies=N` : l'équipage part avec N vies — `&coop&vies=0` : la recharge d'une vie court dès le départ, voir `invasion.recharge`)
+    if (parametres.has('vies') && CONF.invasion.vies > 0) monde.invasion.vies = Math.max(0, Math.round(Number(parametres.get('vies')) || 0))
     // (`&bord` : il décolle au bord de l'arène, la tempête en vue — pour la juger d'un lien)
     if (parametres.has('bord') && CONF.arene.active) monde.vaisseau = { ...monde.vaisseau, x: CONF.arene.rayon - 90 }
     // (le jeu du vortex : les deux canons tirent À TOUR DE RÔLE — le second part une demi-cadence après le premier)
@@ -2147,6 +2149,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const OR_DES_VIES = { pied: N.hex('#e0a232'), dessous: N.hex('#cf8c26'), cerne: N.hex('#6e4214'), trait: 1 }
   let viesVues = -1
   let vieRepriseA = -10
+  let vieRechargeeA = -10
   /** Debout, PORTRAIT : où les poser — le bord droit et le milieu en hauteur, à gauche de la barre de vie (voir `dessinerLeScore`). */
   let placeDesVies: { droite: number; milieu: number } | null = null
   /** Couché, EN BANDE : sous la barre de vie, sur son axe (voir le blindage debout) — Keko, 01/12. */
@@ -2160,9 +2163,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (CONF.invasion.vies <= 0) return
     const n = m.invasion.vies
     if (viesVues >= 0 && n < viesVues) vieRepriseA = t
+    if (viesVues >= 0 && n > viesVues) vieRechargeeA = t
     viesVues = n
     const u = t - vieRepriseA
-    const blanc = u < 0.12
+    const ur = t - vieRechargeeA
+    const blanc = u < 0.12 || ur < 0.25
     const tremble = u < 0.5 ? Math.round(Math.sin(u * 60) * 2 * G * (1 - u / 0.5)) : 0
     const dit = String(n)
     const wi = 8 * G
@@ -2185,6 +2190,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (EN PETIT, LA LETTRE D'OR DES TITRES : frappé à l'échelle 1, le chiffre se perdait dans son cerne — un pavé brun)
     if (G > 1) motFrappe(p, dit, nx, ny, G, blanc ? 1 : 0, OR_DES_VIES)
     else motEnRelief(p, dit, nx, Math.round(ny - 5.5) + decalage(GRAS), blanc ? 'ivoire' : true, GRAS)
+    // (UNE VIE RECHARGÉE : un éclat d'or qui s'ouvre autour)
+    if (ur < 0.6) p.glow(x0 + wi / 2, y + 3.5 * G, (7 + 14 * ur) * G, PEPITE[3], 0.8 * (1 - ur / 0.6))
+    // LA JAUGE DE LA RECHARGE (Keko, 05/12 — voir `invasion.recharge`) : à zéro vie, à plusieurs, une barre d'or qui se
+    // remplit sous les vies, les secondes qui restent à côté
+    const rc = m.invasion.recharge
+    if (rc === undefined) return
+    const duree = dureeDeLaRecharge(CONF, m)
+    const part = Math.min(1, rc / duree)
+    const reste = String(Math.max(0, Math.ceil(duree - rc)))
+    const bw = 12 * G
+    const bx = debout ? cx - bw / 2 : x0
+    const by = debout ? ny + 6 * G : y + 9 * G
+    p.rect(bx - 1, by - 1, bw + 2, 2 * G + 2, OR_DES_VIES.cerne)
+    p.rect(bx, by, bw, 2 * G, N.hex('#2a1a08'))
+    p.rect(bx, by, Math.round(bw * part), 2 * G, part > 0.9 && Math.floor(t * 8) % 2 === 0 ? PEPITE[4] : PEPITE[2])
+    // (les secondes : sous la barre debout, à sa droite en bande — `motEnRelief` prend le haut du mot, son milieu moins 5,5)
+    const milieu = debout ? by + 2 * G + 7 : by + G
+    motEnRelief(p, reste, debout ? cx : bx + bw + 3 + inkDuChiffre(reste) / 2, Math.round(milieu - 5.5) + decalage(GRAS), true, GRAS)
   }
   /**
    * LE COMPTE DU RETOUR (Keko, 14/11 : « quand je meurs, à la place de mettre fin à la partie, utilise le compte à
@@ -24665,6 +24688,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: ou.x - camera.x + W / 2, y: ou.y - camera.y + centreY(), rayon: CONF.rayon, seed: 4 }), x: ou.x, y: ou.y })
           break
         }
+        case 'vieRechargee':
+          // (UNE VIE RECHARGÉE, L'ÉQUIPAGE ÉTAIT À ZÉRO — voir `invasion.recharge` : la note du soin, une vibration ; l'éclat est
+          // sur les vies, voir `dessinerLesVies`)
+          if (dessinDuSecond) break
+          jouer('bouclier')
+          if (typeof navigator.vibrate === 'function') vibrer(25)
+          break
         case 'reanimation':
           // (LA RÉANIMATION COMMENCE — voir `dessinerLaMonteeDuRetour` : la lumière monte, l'écran tremble de plus en plus,
           // jusqu'à l'explosion)

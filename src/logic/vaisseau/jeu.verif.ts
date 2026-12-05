@@ -7963,3 +7963,37 @@ for (const vortex of [true, false]) {
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
+
+// LA RECHARGE D'UNE VIE, À PLUSIEURS, À ZÉRO VIE (Keko, 05/12 — voir `invasion.recharge`) : à deux, l'équipage sans vie, une
+// vie revient après 60 s ; à nouveau à zéro, après 80 s ; seul, jamais ; avec une vie, la jauge ne court pas
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false }, continu: { ...VAISSEAU.invasion.continu, actif: false } }, derive: { ...VAISSEAU.derive, active: false } }
+  const w = nouveauMonde(cfg, 46)
+  ajouterUnPilote(cfg, w, 3000, 0)
+  w.invasion.vies = 0
+  const p1 = etatDuPilote(w, 1)
+  p1.phase = 'perdu'
+  const pas = 1 / 20
+  let aTous = 0
+  const jusquA = (): number => {
+    let s = 0
+    for (let i = 0; i < 20 * 200 && w.invasion.vies === 0; i++) {
+      const r = avancerLEquipage([cfg, cfg], w, pas, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+      s += pas
+      if (r.evenements.every((ev) => ev.some((e) => e.type === 'vieRechargee'))) aTous += 1
+    }
+    return Math.round(s)
+  }
+  const premiere = jusquA()
+  w.invasion.vies = 0
+  const seconde = jusquA()
+  // (une vie en poche : rien ne court)
+  for (let i = 0; i < 20 * 5; i++) avancerLEquipage([cfg, cfg], w, pas, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+  const auRepos = w.invasion.recharge === undefined && w.invasion.vies === 1
+  // (seul : jamais)
+  const s = nouveauMonde(cfg, 47)
+  s.invasion.vies = 0
+  for (let i = 0; i < 20 * 70; i++) avancerLeMonde(cfg, s, pas, { x: 0, y: 0 })
+  verifier(`la recharge des vies : à deux, sans vie, une vie après ${premiere} s (60), la suivante après ${seconde} s (80) ; avec une vie, la jauge au repos (${auRepos}) ; seul, ${s.invasion.vies} vie après 70 s (0) ; l'annonce aux deux joueurs ${aTous} fois (2)`,
+    aTous === 2 && premiere === 60 && seconde === 80 && auRepos && s.invasion.vies === 0 && s.invasion.recharge === undefined)
+}

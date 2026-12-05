@@ -378,6 +378,14 @@ export const VAISSEAU = {
      * n'avance plus. Tous abattus à la fois, la partie est finie, qu'il reste des vies ou non (Keko). 0 : sans limite.
      */
     vies: 5,
+    /**
+     * LA RECHARGE D'UNE VIE, À PLUSIEURS, À ZÉRO VIE (Keko, 05/12 : « la recharge des vies en multijoueur quand on est à 0 ;
+     * on commence avec 60 secondes et on ajoute 20 secondes à chaque fois que le compteur est consommé et qu'on perd à
+     * nouveau la vie » — l'idée de Spell Brigade) : l'équipage sans vie, une jauge se remplit en `premiere` secondes de
+     * monde (figée en pause et aux choix de cartes) et rend UNE vie ; la suivante demande `enPlus` secondes de plus. Seul,
+     * jamais. Voir `menerLaRechargeDesVies`.
+     */
+    recharge: { premiere: 60, enPlus: 20 },
     /** La part de leur poussée avec laquelle les insectes errent, le joueur abattu (voir `conduireLInsecte`). *De moi.* */
     errance: 0.45,
     /**
@@ -2390,7 +2398,7 @@ export type Monde = {
   /** La prochaine roche qui dérive (voir `derive`). */
   prochaineDeriveA: number
   /** L'invasion : la vague en cours, ce qu'il lui reste à faire naître, l'instant de la prochaine naissance, ceux qui ont traversé le portail, ceux qu'on a abattus. */
-  invasion: { vague: number; aNaitre: number; prochainA: number; passes: number; abattus: number; /** L'expérience du niveau en cours, le niveau (1 au départ), l'instant du retour d'un joueur abattu. */ xp: number; niveau: number; retourA: number; /** La vie du portail, en pour cent ; à zéro, la partie est finie. */ vie: number; /** Les vies de l'équipage (voir `invasion.vies`). */ vies: number; /** Les mini-boss et les boss abattus, par toute l'équipe (voir `invasion.recompense`). */ miniBoss: number; boss: number; finie: boolean; /** Les cadrans d'où vient la vague en cours (0 : est-sud, puis en tournant), et combien de ses insectes sont nés. */ cadrans: number[]; nes: number }
+  invasion: { vague: number; aNaitre: number; prochainA: number; passes: number; abattus: number; /** L'expérience du niveau en cours, le niveau (1 au départ), l'instant du retour d'un joueur abattu. */ xp: number; niveau: number; retourA: number; /** La vie du portail, en pour cent ; à zéro, la partie est finie. */ vie: number; /** Les vies de l'équipage (voir `invasion.vies`). */ vies: number; /** LA RECHARGE D'UNE VIE (voir `invasion.recharge`) : ses secondes écoulées, et combien de vies elle a déjà rendues. */ recharge?: number; recharges?: number; /** Les mini-boss et les boss abattus, par toute l'équipe (voir `invasion.recompense`). */ miniBoss: number; boss: number; finie: boolean; /** Les cadrans d'où vient la vague en cours (0 : est-sud, puis en tournant), et combien de ses insectes sont nés. */ cadrans: number[]; nes: number }
   tirs: Tir[]
   /** Les obus du joueur, et l'instant où chaque arme montée peut tirer à nouveau. */
   obus: Obus[]
@@ -2884,6 +2892,8 @@ export type Evenement =
   | { type: 'retour' }
   /** LA RÉANIMATION COMMENCE (voir `invasion.retour.charge`) : là où elle est, sa durée avant l'explosion. */
   | { type: 'reanimation'; x: number; y: number; duree: number }
+  /** UNE VIE RECHARGÉE, l'équipage était à zéro (voir `invasion.recharge`). */
+  | { type: 'vieRechargee' }
   /** L'explosion de lumière du retour (voir `invasion.retour`) : là où il revient, et sur quel rayon. */
   | { type: 'deflagration'; x: number; y: number; rayon: number }
   /** L'invasion : le portail est tombé, la partie est finie. */
@@ -10222,6 +10232,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
     menerLaProgression(c, m, dt, ev)
+    menerLaRechargeDesVies(c, m, dt, ev)
     menerLeTrouNoir(c, m, ev)
     menerLeSerpent(c, m, dt, ev)
     for (const e of [...m.ennemis]) conduireLEnnemi(c, m, e, dt, ev)
@@ -10501,6 +10512,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     menerLesColosses(c, m, dt, ev)
     menerLesAverses(c, m, ev)
     menerLaProgression(c, m, dt, ev)
+    menerLaRechargeDesVies(c, m, dt, ev)
     menerLeTrouNoir(c, m, ev)
     menerLeSerpent(c, m, dt, ev)
     for (const e of [...m.ennemis]) {
@@ -11554,6 +11566,24 @@ function temoinDeLInsecte(m: Monde, b: Vecteur, sauf: number, vue: number): numb
 /** À plusieurs : plus d'un pilote dans l'équipage. */
 export const aPlusieurs = (m: Monde): boolean => m.equipage !== undefined && m.equipage.pilotes.length > 1
 
+/** LA DURÉE DE LA RECHARGE EN COURS (voir `invasion.recharge`) : `premiere`, puis `enPlus` de plus à chaque vie rendue. */
+export const dureeDeLaRecharge = (c: ConfigVaisseau, m: Monde): number => c.invasion.recharge.premiere + c.invasion.recharge.enPlus * (m.invasion.recharges ?? 0)
+
+/** LA RECHARGE D'UNE VIE (voir `invasion.recharge`) : à plusieurs, l'équipage à zéro vie, la jauge court ; pleine, une vie. */
+function menerLaRechargeDesVies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
+  const I = m.invasion
+  if (c.invasion.vies <= 0 || !aPlusieurs(m) || I.finie || I.vies > 0) {
+    delete I.recharge
+    return
+  }
+  I.recharge = (I.recharge ?? 0) + dt
+  if (I.recharge < dureeDeLaRecharge(c, m)) return
+  delete I.recharge
+  I.recharges = (I.recharges ?? 0) + 1
+  I.vies = 1
+  ev.push({ type: 'vieRechargee' })
+}
+
 /** Combien d'AUTRES pilotes en vol sont dans le cercle du retour de celui dont c'est le tour (voir `invasion.vies`). */
 export function alliesAuRetour(c: ConfigVaisseau, m: Monde): number {
   const eq = m.equipage
@@ -11653,6 +11683,8 @@ export function avancerLEquipage(cs: ConfigVaisseau[], m: Monde, dt: number, dir
       evenements[k].push(e)
       return false
     })
+  // (… ET LA VIE RECHARGÉE, À TOUT L'ÉQUIPAGE — voir `invasion.recharge`)
+  for (const e of evenements[chef]) if (e.type === 'vieRechargee') for (let k = 0; k < n; k++) if (k !== chef) evenements[k].push(e)
   prendreLaMain(m, 0)
   if (laisse) retenirLEquipage(cs[0], m, dt)
   return { chocs, evenements }
