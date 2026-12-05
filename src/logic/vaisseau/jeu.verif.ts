@@ -6689,6 +6689,20 @@ for (const vortex of [true, false]) {
   const rendus = ec.sorte === 'couveuse' ? ec.absorbes : 0
   verifier(`les événements : la balise nourrie d'un ennemi tué dans son cercle, le vaisseau à 600 (${tues}, une âme ${ame}) ; l'assaillant s'arrête à ${auBord.toFixed(0)} du dispositif (bord ${D.rayon}+), chasse le joueur venu à 60 (${chasse}), y revient quand il s'éloigne (${revient}) ; ${portails.length} portails seul, tous activés : réussi (${reussi}) ; la couveuse : l'œuf se lie (${lie}), alourdi le vaisseau fait ${Math.round(charge)} au lieu de ${Math.round(libre)} en 2 s, abattu il le lâche (${tombe}), traîné à elle il est rendu (${rendus})`,
     tues === 1 && ame && auBord >= D.rayon && auBord < D.rayon + 25 && chasse && revient && portails.length === 3 && reussi && lie && charge < libre * 0.95 && tombe && rendus === 1)
+  // (À DEUX — Keko, 05/12 : l'œuf pris par l'invité se dessinait relié à un autre : il est à celui qui l'a pris, son
+  // événement va à SA liste, et vu de chez lui l'œuf reste à son vaisseau)
+  const wDeux = lancer(cc, 44)
+  ajouterUnPilote(cc, wDeux, 300, 0)
+  const eDeux = wDeux.progression!.enCours!
+  const od = eDeux.sorte === 'couveuse' ? eDeux.oeufs.find((o) => Math.hypot(o.x - wDeux.vaisseau.x, o.y - wDeux.vaisseau.y) > 200)! : undefined!
+  wDeux.equipage!.pilotes[1].vaisseau = { ...wDeux.equipage!.pilotes[1].vaisseau, x: od.x, y: od.y + 5, vx: 0, vy: 0 }
+  const rd = avancerLEquipage([cc, cc], wDeux, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+  const vuInvite = depuisTexte<typeof wDeux>(versTexte(wDeux))
+  vuDu(vuInvite, 1)
+  const ev2 = vuInvite.progression!.enCours!
+  const odVu = ev2.sorte === 'couveuse' ? ev2.oeufs.find((o) => o.id === od.id) : undefined
+  verifier(`à deux, l'œuf pris par le second est à lui (${od.lie}), son effet chez lui (${rd.evenements[1].some((e) => e.type === 'oeufLie')}, pas chez l'hôte), et vu de chez lui il reste à son vaisseau (${odVu?.lie})`,
+    od.lie === 1 && rd.evenements[1].some((e) => e.type === 'oeufLie') && !rd.evenements[0].some((e) => e.type === 'oeufLie') && odVu?.lie === 0)
 }
 
 // LA COHÉRENCE DU LASER (Keko, 30/11 — voir `Arme.surchauffe`) : sur la même cible, chaque tir fait +20 %, jusqu'à +200 % ;

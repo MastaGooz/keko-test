@@ -5,7 +5,10 @@
  * (ou une configuration) en texte et retour — ses nombres arrondis, ses `Map` et ses `Set`, ses infinis —, le monde vu
  * depuis le second pilote, l'équipage défait. Le transport (PeerJS) est dans `ui/vaisseau/reseau.ts`.
  */
-import { prendreLaMain, type Ennemi, type Monde } from './jeu.ts'
+import { prendreLaMain, type Ennemi, type Monde, type Oeuf } from './jeu.ts'
+
+/** Les œufs de la couveuse en cours (voir `invasion.progression.couveuse`) — aucun hors d'elle. */
+const oeufsDe = (m: Monde): Oeuf[] => (m.progression?.enCours?.sorte === 'couveuse' ? m.progression.enCours.oeufs : [])
 
 /** Les décimales gardées des nombres qui ne sont pas entiers (2 : le centième de pixel, de seconde). */
 const DECIMALES = 100
@@ -54,6 +57,9 @@ export function vuDu(m: Monde, k: number): void {
   eq.pilotes = ordre.map((i) => eq.pilotes[i])
   eq.actif = 0
   for (const p of m.pepites) if (p.par !== undefined) p.par = ordre.indexOf(p.par)
+  // (… LES ŒUFS DE LA COUVEUSE RESTENT AU VAISSEAU QUI LES TRAÎNE — Keko, 05/12 : chez l'invité, l'œuf pris se dessinait
+  // relié à un autre joueur)
+  for (const o of oeufsDe(m)) if (o.lie !== undefined) o.lie = ordre.indexOf(o.lie)
   // (… ET LES ENNEMIS CHASSENT TOUJOURS LE MÊME JOUEUR — voir `Ennemi.pour`)
   for (const x of [...m.ennemis, ...m.larvesMortes]) if (x.pour !== undefined) x.pour = ordre.indexOf(x.pour)
 }
@@ -72,6 +78,11 @@ export function retirerUnPilote(m: Monde, k: number, garder = false): void {
     if (p.par === k) delete p.par
     else if (p.par !== undefined && p.par > k) p.par -= 1
   }
+  // (ses œufs tombent là où ils sont)
+  for (const o of oeufsDe(m)) {
+    if (o.lie === k) delete o.lie
+    else if (o.lie !== undefined && o.lie > k) o.lie -= 1
+  }
   // (ses ennemis n'ont plus de joueur : ils chassent le plus proche — voir `Ennemi.pour`)
   for (const x of [...m.ennemis, ...m.larvesMortes]) {
     if (x.pour === k) {
@@ -88,6 +99,7 @@ export function retirerLesPilotes(m: Monde): void {
   prendreLaMain(m, 0)
   delete m.equipage
   for (const p of m.pepites) delete p.par
+  for (const o of oeufsDe(m)) if (o.lie !== 0) delete o.lie
   for (const x of [...m.ennemis, ...m.larvesMortes]) if (x.pour !== -1) delete x.pour
 }
 

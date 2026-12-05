@@ -2749,7 +2749,8 @@ export type Evenement =
   /** UNE ÂME AUX YHG'THARR : un ennemi tué dans le cercle de la balise, son âme qui y est aspirée (voir `invasion.progression.zone`). */
   | { type: 'ameAspiree'; x: number; y: number; vers: { x: number; y: number } }
   /** UN OBJET D'UN ÉVÉNEMENT EST RAMASSÉ — une pépite d'or, une capsule (voir `invasion.progression.or`, `.capsules`). */
-  | { type: 'objetRamasse'; sorte: 'or' | 'capsules'; x: number; y: number }
+  /** (`pilote` : qui l'a ramassé — à plusieurs, l'événement va à SA liste, voir `avancerLEquipage`) */
+  | { type: 'objetRamasse'; sorte: 'or' | 'capsules'; x: number; y: number; pilote?: number }
   /** UNE PORTE DE LA COURSE EST FRANCHIE (voir `invasion.progression.anneaux`) : la combientième, et si c'était la dernière. */
   | { type: 'porteFranchie'; x: number; y: number; a: number; k: number; derniere: boolean; /** Le circuit (voir `CircuitDeCourse`). */ circuit?: number }
   /** UNE ROCHE D'OR ÉCLATE et sème ses pépites (voir `invasion.progression.or`). */
@@ -2757,7 +2758,7 @@ export type Evenement =
   /** UN PORTAIL VECTRAN S'ACTIVE (voir `invasion.progression.portails`). */
   | { type: 'portailActive'; x: number; y: number }
   /** UN ŒUF XÉNOÏDE se lie à un vaisseau ; est rendu à la couveuse ; tombe d'un vaisseau abattu (voir `invasion.progression.couveuse`). */
-  | { type: 'oeufLie'; x: number; y: number }
+  | { type: 'oeufLie'; x: number; y: number; pilote?: number }
   | { type: 'oeufAbsorbe'; x: number; y: number; vers: { x: number; y: number }; taille: number; id: number }
   /** Un assaillant mord le relais de la défense. */
   | { type: 'relaisMordu'; x: number; y: number }
@@ -5133,9 +5134,10 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
       const prise = c.rayon + (en.sorte === 'or' ? P.or.prise : P.capsules.prise)
       const vs = vaisseauxEnVol(m)
       en.objets = en.objets.filter((o) => {
-        if (!vs.some((x) => Math.hypot(x.v.x - o.x, x.v.y - o.y) <= prise)) return true
+        const qui = vs.find((x) => Math.hypot(x.v.x - o.x, x.v.y - o.y) <= prise)
+        if (qui === undefined) return true
         en.ramasses += 1
-        ev.push({ type: 'objetRamasse', sorte: en.sorte as 'or' | 'capsules', x: o.x, y: o.y })
+        ev.push({ type: 'objetRamasse', sorte: en.sorte as 'or' | 'capsules', x: o.x, y: o.y, pilote: qui.k })
         return false
       })
       if (en.ramasses >= en.objectif) {
@@ -5472,7 +5474,7 @@ function menerLesOeufsXenoides(c: ConfigVaisseau, m: Monde, en: Extract<Evenemen
     if (o.lie === undefined) {
       // (… PAS TOUT DE SUITE APRÈS UN COUP — voir `lacherLesOeufs`)
       const pris = (o.libreA ?? -1) > m.t ? undefined : vs.find((x) => Math.hypot(x.v.x - o.x, x.v.y - o.y) <= C.prise + o.taille)
-      if (pris !== undefined) (o.lie = pris.k), ev.push({ type: 'oeufLie', x: o.x, y: o.y })
+      if (pris !== undefined) (o.lie = pris.k), ev.push({ type: 'oeufLie', x: o.x, y: o.y, pilote: pris.k })
     }
     const lien = o.lie === undefined ? undefined : vs.find((x) => x.k === o.lie)
     if (lien !== undefined) {
@@ -9879,7 +9881,8 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
 
 /** UNE CIBLE QU'UNE ARME PEUT CHOISIR : tout, sauf une roche masquée (voir `rochesMasquees`) — qu'elle blesse pourtant si elle passe dessus. */
 // (… UN SEGMENT PROTÉGÉ DU LÉVIATHAN, SEULEMENT VERROUILLÉ — Keko, 01/12 : voir `verrouiller`)
-// (… ET UN PROTÉGÉ, comme les autres — Keko, 04/12 : voir `vieDesProteges`)
+// (… ET UN PROTÉGÉ, comme les autres — Keko, 04/12 : voir `vieDesProteges`)
+
 const choisissable = (m: Monde, e: Ennemi): boolean => m.masquees === undefined || !m.masquees.has(e.id)
 
 /** LE RANG D'UNE PROIE pour les chasseurs (voir `orbite.chasse`) : boss, mini-boss, cuirassier, cornu, moucheron, roche. */
@@ -11511,6 +11514,15 @@ export function avancerLEquipage(cs: ConfigVaisseau[], m: Monde, dt: number, dir
   }
   tour(chef, false)
   for (let k = 0; k < n; k++) if (k !== chef) tour(k, true)
+  // (CE QUI EST RAMASSÉ AU TOUR DU MONDE — un œuf, l'or, une capsule — VA À CELUI QUI L'A RAMASSÉ, Keko, 05/12 : son
+  // effet se joue sur son vaisseau, pas sur celui dont c'était le tour)
+  for (let i = 0; i < n; i++)
+    evenements[i] = evenements[i].filter((e) => {
+      const k = 'pilote' in e ? e.pilote : undefined
+      if (k === undefined || k === i || k < 0 || k >= n) return true
+      evenements[k].push(e)
+      return false
+    })
   prendreLaMain(m, 0)
   if (laisse) retenirLEquipage(cs[0], m, dt)
   return { chocs, evenements }

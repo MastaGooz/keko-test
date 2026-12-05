@@ -23412,7 +23412,40 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     dessinerLesPepites(p)
     chacunDesAutres(() => dessinerLAimantPris(p))
+    dessinerLesPrises(p)
     p.place(0, 0)
+  }
+  /**
+   * CE QU'UN VAISSEAU RAMASSE SE VOIT SUR LUI (Keko, 05/12, la première partie à deux : « que l'effet visuel soit exécuté
+   * sur le joueur qui le ramasse ») — un œuf qui se lie, une pépite d'or, une capsule, un soin, une plaque : un éclat à la
+   * teinte de l'objet sur le vaisseau, et un anneau qui s'en écarte. `k` : sa place dans l'équipage, vue d'ici (celui dont
+   * c'était le tour quand on l'a célébré — voir `avecLAutre`) ; l'anneau suit le vaisseau.
+   */
+  const prises: { k: number; t0: number; c: number[] }[] = []
+  const DUREE_DE_L_ECLAT_PRIS = 0.45
+  function marquerLaPrise(c: number[]): void {
+    const k = m.equipage?.actif ?? 0
+    prises.push({ k, t0: t, c })
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + R.range(-0.3, 0.3)
+      const vit = R.range(25, 45)
+      etincelles.ajouter('etincelle', v.x + Math.cos(a) * 6, v.y + Math.sin(a) * 6, v.vx + Math.cos(a) * vit, v.vy + Math.sin(a) * vit, R.range(0.2, 0.35), [N.WHITE, c[c.length - 1], c[c.length - 2]][i % 3], 1, 1)
+    }
+  }
+  function dessinerLesPrises(p: Peintre): void {
+    for (let i = prises.length - 1; i >= 0; i--) {
+      const pr = prises[i]
+      const u = (t - pr.t0) / DUREE_DE_L_ECLAT_PRIS
+      if (u >= 1 || u < 0) {
+        if (u >= 1) prises.splice(i, 1)
+        continue
+      }
+      const ou = lieuDuPilote(pr.k)
+      const x = Math.round(ou.x)
+      const y = Math.round(ou.y)
+      p.glow(x, y, 16, pr.c[pr.c.length - 2], 0.55 * (1 - u))
+      p.ring(x, y, Math.round(9 + 16 * sortie(u)), 1, pr.c[pr.c.length - 1], 0.8 * (1 - u))
+    }
   }
   function dessinerLesPepites(p: Peintre): void {
     // (VIOLETTES dans le jeu du vortex — Keko, 14/11 : en gris-blanc, « on les voit mal parmi les étoiles »)
@@ -24052,12 +24085,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         }
         case 'plaqueReparee':
-          // (UNE PLAQUE RESTAURÉE — une plaque ramassée, voir `recuperation` : la case revient, blanche un instant)
+          // (UNE PLAQUE RESTAURÉE — une plaque ramassée, voir `recuperation` : la case revient, blanche un instant, l'éclat
+          // sur le vaisseau)
           jouer('bouclier')
+          marquerLaPrise(ACIER_DE_LA_PLAQUE)
           break
         case 'soin':
-          // (UN SOIN PRIS — voir `invasion.soin` : la barre remonte, une note qui monte)
+          // (UN SOIN PRIS — voir `invasion.soin` : la barre remonte, une note qui monte, l'éclat sur le vaisseau)
           jouer('bouclier')
+          marquerLaPrise(vieVerte() ? SOIN_VERT : SOIN_OR)
           if (typeof navigator.vibrate === 'function') vibrer(15)
           break
         case 'aimant':
@@ -24656,6 +24692,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'oeufLie':
           jouer('ponte', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (… ET SE VOIT : sur l'œuf, et sur le vaisseau qui l'a pris — voir `marquerLaPrise`)
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 6, c: [N.WHITE, ...BILE_DE_LA_COUVEUSE.slice(1).reverse()] })
+          marquerLaPrise(BILE_DE_LA_COUVEUSE)
+          if (!dessinDuSecond && typeof navigator.vibrate === 'function') vibrer(15)
           break
         case 'oeufAbsorbe':
           // (… IL TOMBE DANS LA COUVEUSE, ET ELLE L'AVALE — Keko, 01/12, voir `dessinerLesOeufsAvales` ; le son de la ponte à
@@ -25872,6 +25912,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         case 'objetRamasse':
           // (UNE PÉPITE D'OR, UNE CAPSULE RAMASSÉE — Keko, 01/12 : un éclat, son son ; la capsule se téléporte)
+          // (… SUR LE VAISSEAU QUI L'A PRIS — voir `marquerLaPrise`)
+          marquerLaPrise(ev.sorte === 'or' ? OR_DES_PEPITES : OR_DES_OBJECTIFS)
           if (ev.sorte === 'or') {
             jouer('pepiteDOr', { dx: ev.x - v.x, dy: ev.y - v.y })
             for (let k = 0; k < 8; k++) {
