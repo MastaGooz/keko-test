@@ -897,7 +897,10 @@ export const VAISSEAU = {
       // (… UNE PORTE DE PLUS PAR RANG — Keko, 04/12 : « rajoute des étapes, en plus de rendre les passages un peu plus étroits » :
       // 10, 11, 12, 13 par circuit, dans le même temps ; puis DEUX — Keko, le même jour : « 10 au début, 16 à la fin, avec un
       // circuit pour chaque joueur » : 10, 12, 14, 16 ; 16 portes à 640, 85 de vitesse moyenne en 120 s)
-      anneaux: { nombre: 10, nombreParRang: 2, premier: 160, ecart: 640, virage: 0.9, largeur: 48, largeurFin: 34, temps: TEMPS_DES_EVENEMENTS },
+      // (… PLUS ÉTROITES AU FIL DE LA PARTIE, PUIS PLUS DU TOUT — Keko, 05/12, la course en troisième : « c'est trop dur ; il ne
+      // faut pas raccourcir la taille des checkpoints en fonction de la difficulté, on rajoute déjà des checkpoints » :
+      // `largeurFin` = `largeur`)
+      anneaux: { nombre: 10, nombreParRang: 2, premier: 160, ecart: 640, virage: 0.9, largeur: 48, largeurFin: 48, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
       couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, /** (3 au lieu de 2 — Keko, 04/12 : « 2 œufs de plus par joueur, ça me paraît compliqué ; peut-être 3 ; et augmenter la taille des œufs, en gardant une variation » — voir `tailleParJoueur`) */ oeufsParJoueur: 3, /** (… LEURS TAILLES, +15 % PAR JOUEUR EN PLUS, la variation gardée — plus lourds à traîner. *De moi.*) */ tailleParJoueur: 0.15, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },

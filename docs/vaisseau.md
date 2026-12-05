@@ -12179,3 +12179,7 @@ Keko : « en multijoueur, lorsque le joueur est en attente qu'on le ressuscite, 
 Keko, la partie à deux : « je regardais des ennemis qui poursuivaient mon pote, et tout d'un coup, ils ont disparu devant moi ; il faudrait empêcher qu'un ennemi puisse se téléporter lorsqu'un autre joueur le voit ; au pire, si un joueur s'éloigne trop d'un ennemi et qu'un autre joueur le voit, il change de cible ».
 - LA CAUSE : à plusieurs, un insecte naît POUR un joueur (`Ennemi.pour`) et ne chasse que lui ; resté à plus de `continu.recycle` (460) de lui, il était replacé devant lui (« le traînard revient devant »), même sous les yeux d'un autre.
 - LA RÈGLE : un autre vaisseau en vol à moins de `invasion.naissance` de lui — la distance où naissent les insectes, hors de vue — le voit (`temoinDeLInsecte`) : il reste où il est et le prend pour cible (`pour`), le plus proche s'ils sont plusieurs. Personne ne le voit : il revient devant, comme avant. Vérifié dans `jeu.verif.ts` (« le traînard vu par le second… »).
+
+### La course : les portes ne rétrécissent plus (05/12)
+
+Keko, la course tombée en troisième : « trop dur ; il ne faut pas raccourcir la taille des checkpoints en fonction de la difficulté, on rajoute déjà des checkpoints ». `anneaux.largeurFin` = `largeur` (48 à tous les rangs ; elles allaient de 48 à 34). Le nombre de portes reste 10 + 2 par rang (10, 12, 14, 16) — Keko croyait +1 par rang, à lui de trancher.
