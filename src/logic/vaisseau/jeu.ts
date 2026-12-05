@@ -356,7 +356,11 @@ export const VAISSEAU = {
     // (`vitesse` : celle de la zone que le manche déplace pendant le compte — la moitié de la pointe d'un vaisseau ; de moi)
     // (`aimante` : au retour, l'aimant reprend après ce temps — Keko, 29/11 : « raccourcir un peu le temps où le magnétisme
     // se redéclenche quand on respawn ; il tarde un peu » : d'abord toute l'invincibilité, 2 s ; 1 s)
-    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 55, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
+    // (`charge` : LA RÉANIMATION — Keko, 05/12 : « le cercle de réanimation ne bouge plus tant qu'on n'est pas réanimé ;
+    // une fois la réanimation validée, une montée en puissance et l'explosion, sur 2 secondes ; durant l'animation, le
+    // joueur peut bouger le cercle, un petit peu plus vite » : le compte fini — ou l'allié resté assez longtemps —, `charge`
+    // secondes où la lumière monte et où le manche déplace la zone, à `vitesse` ; puis l'explosion, une seconde)
+    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 70, charge: 1.2, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
     /**
      * LES VIES (Keko, 22/11 : « on a 5 vies au départ d'une partie, et à chaque fois qu'on est ressuscité, on consomme une
      * vie ; quand toutes les vies ont été épuisées, c'est game over ») : COMMUNES À L'ÉQUIPAGE (Keko) — chaque retour, de
@@ -2361,6 +2365,8 @@ export type Monde = {
   plaqueCasseeA: number
   /** Jusqu'à quel instant le joueur revenu est invincible et passe au travers de tout — voir `invasion.retour` ; -100 : rien. */
   renaitJusque: number
+  /** LA RÉANIMATION EN COURS (voir `invasion.retour.charge`) : l'instant où elle a commencé ; absente, on attend encore. */
+  reveilA?: number
   /** Les roches qui dérivaient et que la tempête a prises : elles tournent avec les siennes (voir `menerLesRochesPrises`). */
   rochesPrises: RochePrise[]
   toucheA: number
@@ -2864,6 +2870,8 @@ export type Evenement =
   /** L'invasion : un niveau gagné ; le joueur abattu revient au portail. */
   | { type: 'niveau'; niveau: number }
   | { type: 'retour' }
+  /** LA RÉANIMATION COMMENCE (voir `invasion.retour.charge`) : là où elle est, sa durée avant l'explosion. */
+  | { type: 'reanimation'; x: number; y: number; duree: number }
   /** L'explosion de lumière du retour (voir `invasion.retour`) : là où il revient, et sur quel rayon. */
   | { type: 'deflagration'; x: number; y: number; rayon: number }
   /** L'invasion : le portail est tombé, la partie est finie. */
@@ -10194,12 +10202,15 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
   // (SANS PORTAIL, L'ÉPAVE GLISSE VERS SON POINT DE RETOUR — voir `invasion.retour` : les insectes y convergent, les roches
   // s'y comptent, la caméra y va)
   const I = c.invasion
+  const reanime = m.reveilA !== undefined
   if (I.sansPortail) {
     // (… ET LE MANCHE LA DÉPLACE — Keko, 21/11 : « pendant le décompte de la résurrection, que le joueur puisse déplacer la
     // zone comme il déplace son vaisseau, plus lentement ; pour essayer d'exploser un maximum d'insectes » : à
     // `retour.vitesse` au plus ; elle reste dans l'arène, ramenée comme le point de retour)
+    // (… SEULEMENT PENDANT LA RÉANIMATION — Keko, 05/12 : pendant le compte, ou tant qu'on attend un allié, le cercle ne
+    // bouge plus — voir `retour.charge`)
     const n = Math.hypot(direction.x, direction.y)
-    if (n > 0.01) {
+    if (reanime && n > 0.01) {
       const k = (I.retour.vitesse * Math.min(1, n) * dt) / n
       m.vaisseau = { ...m.vaisseau, x: m.vaisseau.x + direction.x * k, y: m.vaisseau.y + direction.y * k }
     }
@@ -10209,9 +10220,19 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     const pas = Math.min(d, 400 * dt)
     m.vaisseau = { ...b, x: d > 0 ? b.x + ((o.x - b.x) / d) * pas : b.x, y: d > 0 ? b.y + ((o.y - b.y) / d) * pas : b.y, vx: 0, vy: 0 }
   }
-  // (À PLUSIEURS, LE COMPTE NE COURT QUE SOUS UN ALLIÉ, et jamais sans vie : il est retenu — voir `invasion.vies`)
-  if (I.vies > 0 && aPlusieurs(m) && (m.invasion.vies <= 0 || alliesAuRetour(c, m) === 0)) m.invasion.retourA += dt
-  if (m.t < m.invasion.retourA) return
+  if (!reanime) {
+    // (À PLUSIEURS, LE COMPTE NE COURT QUE SOUS UN ALLIÉ, et jamais sans vie : il est retenu — voir `invasion.vies`)
+    if (I.vies > 0 && aPlusieurs(m) && (m.invasion.vies <= 0 || alliesAuRetour(c, m) === 0)) m.invasion.retourA += dt
+    if (m.t < m.invasion.retourA) return
+    // (LE COMPTE FINI, LA RÉANIMATION COMMENCE : plus rien ne la retient — voir `retour.charge`)
+    if (I.sansPortail && I.retour.charge > 0) {
+      m.reveilA = m.t
+      const o = pointDeRetour(c, m)
+      ev.push({ type: 'reanimation', x: o.x, y: o.y, duree: I.retour.charge })
+      return
+    }
+  } else if (m.t < m.reveilA! + I.retour.charge) return
+  delete m.reveilA
   if (I.vies > 0) m.invasion.vies = Math.max(0, m.invasion.vies - 1)
   if (I.sansPortail) {
     // IL REVIENT LÀ OÙ IL EST TOMBÉ, dans une explosion de lumière qui abat ce qui l'entoure
@@ -11362,7 +11383,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

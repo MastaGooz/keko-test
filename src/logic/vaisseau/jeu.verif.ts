@@ -3434,7 +3434,9 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   w.vaisseau = { ...w.vaisseau, x: 1100, y: 0 }
   w.phase = 'perdu'
   w.coque = 0
-  w.invasion.retourA = w.t + 0.5
+  // (déjà en réanimation, l'explosion dans une demi-seconde — voir `retour.charge`)
+  w.invasion.retourA = w.t
+  w.reveilA = w.t + 0.5 - cfg.invasion.retour.charge
   const ici = cfg.arene.rayon - cfg.invasion.retour.marge
   const pres = [insecte(100, ici - 40, 30), insecte(101, ici + 20, -40), insecte(102, ici - 80, 0)]
   const loin = insecte(103, ici - 240, 0)
@@ -5689,8 +5691,8 @@ for (const vortex of [true, false]) {
 }
 
 // ABATTU, LE MANCHE DÉPLACE LA ZONE DE RETOUR (Keko, 21/11 : « que le joueur puisse déplacer la zone comme il déplace son
-// vaisseau, plus lentement ») : poussée deux secondes vers la droite, elle avance de deux fois `retour.vitesse` ; on revient
-// là où elle est
+// vaisseau, plus lentement ») — SEULEMENT PENDANT LA RÉANIMATION (Keko, 05/12, voir `retour.charge`) : poussée pendant le
+// compte, elle ne bouge pas ; pendant la réanimation, elle avance de `charge` fois `retour.vitesse` ; on revient là où elle est
 {
   const cfg = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, arene: { ...VAISSEAU.arene, active: true, dps: 0, roches: 0 } }
   const w = nouveauMonde(cfg, 5)
@@ -5698,11 +5700,16 @@ for (const vortex of [true, false]) {
   w.vaisseau = { ...w.vaisseau, x: 100, y: 0 }
   w.phase = 'perdu'
   w.coque = 0
-  w.invasion.retourA = w.t + 2.5
-  for (let i = 0; i < 60 * 2; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 1, y: 0 })
-  const fait = w.vaisseau.x - 100
+  w.invasion.retourA = w.t + 1
+  for (let i = 0; i < 60 * 0.9; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 1, y: 0 })
+  const fige = w.vaisseau.x - 100
+  for (let i = 0; i < 6; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const x0 = w.vaisseau.x
+  const ch = cfg.invasion.retour.charge
+  for (let i = 0; i < Math.round(60 * ch) - 1; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 1, y: 0 })
+  const fait = w.vaisseau.x - x0
   for (let i = 0; i < 60; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
-  verifier(`abattu, le manche déplace la zone : ${Math.round(fait)} en deux secondes (${2 * cfg.invasion.retour.vitesse} attendus) ; il revient là (${Math.round(w.vaisseau.x)})`, Math.abs(fait - 2 * cfg.invasion.retour.vitesse) < 2 && (w.phase as string) === 'vol' && Math.abs(w.vaisseau.x - (100 + fait)) < 1)
+  verifier(`abattu, pendant le compte la zone ne bouge pas (${Math.round(fige)}) ; pendant la réanimation, le manche la déplace : ${Math.round(fait)} en ${ch} s (${Math.round(ch * cfg.invasion.retour.vitesse)} attendus) ; il revient là (${Math.round(w.vaisseau.x)})`, Math.abs(fige) < 0.01 && Math.abs(fait - ch * cfg.invasion.retour.vitesse) < 3 && (w.phase as string) === 'vol' && Math.abs(w.vaisseau.x - (100 + fait)) < 1)
 }
 
 // RIEN NE SE SUPERPOSE (Keko, 21/11 : « quand un astéroïde entre dans le vortex, des astéroïdes se superposent alors
@@ -5875,7 +5882,9 @@ for (const vortex of [true, false]) {
   w.invasion.prochainA = 1e9
   w.phase = 'perdu'
   w.coque = 0
-  w.invasion.retourA = w.t + 0.1
+  // (déjà en réanimation, l'explosion dans un dixième de seconde — voir `retour.charge`)
+  w.invasion.retourA = w.t
+  w.reveilA = w.t + 0.1 - cfg.invasion.retour.charge
   for (let k = 0; k < 8; k++) w.ennemis.push({ id: 100 + k, corps: { ...nouveauVaisseau(), x: Math.cos(k) * 30, y: Math.sin(k) * 30 }, pv: 120, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 } })
   let semees = 0
   let pendant = -1
@@ -6200,7 +6209,7 @@ for (const vortex of [true, false]) {
   const w6 = deux()
   w6.equipage!.pilotes[1].morsures.push({ x: 100, y: 0, degats: 1e6 })
   const evs6: string[] = []
-  for (let i = 0; i < 60 * (cfg.invasion.penalite + 1); i++) for (const e of avancerLEquipage([cfg, cfg], w6, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }]).evenements[1]) if (e.type === 'perdu' || e.type === 'retour') evs6.push(e.type)
+  for (let i = 0; i < 60 * (cfg.invasion.penalite + cfg.invasion.retour.charge + 1); i++) for (const e of avancerLEquipage([cfg, cfg], w6, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }]).evenements[1]) if (e.type === 'perdu' || e.type === 'retour') evs6.push(e.type)
   verifier(`le second abattu revient après ${cfg.invasion.penalite} s, le premier dans son cercle (${evs6.join(', ')}) ; une vie prise (${w6.invasion.vies} / ${cfg.invasion.vies})`, evs6.join() === 'perdu,retour' && etatDuPilote(w6, 1).phase === 'vol' && w6.phase === 'vol' && w6.invasion.vies === cfg.invasion.vies - 1)
   verifier(`la laisse : tirés à l’opposé cinq secondes, ils restent à ${Math.round(d5)} l’un de l’autre (laisse ${cfg.equipage.laisse})`, d5 <= cfg.equipage.laisse + 6 && d5 > cfg.equipage.laisse - 20)
 }
@@ -6812,7 +6821,7 @@ for (const vortex of [true, false]) {
   const w = nouveauMonde(cfg, 3)
   w.invasion.prochainA = 1e9
   abattre(w)
-  for (let i = 0; i < 60 * (cfg.invasion.penalite + 0.5); i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  for (let i = 0; i < 60 * (cfg.invasion.penalite + cfg.invasion.retour.charge + 0.5); i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const apres1 = w.invasion.vies
   w.invasion.vies = 0
   abattre(w)
@@ -6841,7 +6850,7 @@ for (const vortex of [true, false]) {
   pas(60 * 5, { x: 0, y: 0 })
   const dehors5 = reste()
   q.vaisseau = { ...q.vaisseau, x: o.x - 40, y: o.y, vx: 0, vy: 0 }
-  pas(60 * 5.5, { x: 0, y: 0 })
+  pas(60 * (5.5 + cfg.invasion.retour.charge), { x: 0, y: 0 })
   verifier(`à deux, seul dans son cercle rien ne court (${seul12}, ${avant.toFixed(1)} s) ; un allié dedans 5 s : ${dedans5.toFixed(1)} s ; dehors 5 s, le compte tient : ${dehors5.toFixed(1)} s ; dedans encore, il revient (${etatDuPilote(q, 1).phase}, ${q.invasion.vies} vies)`, seul12 === 'perdu' && Math.abs(avant - cfg.invasion.penalite) < 0.05 && Math.abs(dedans5 - 5) < 0.1 && Math.abs(dehors5 - 5) < 0.1 && etatDuPilote(q, 1).phase === 'vol' && q.invasion.vies === cfg.invasion.vies - 1)
   // (sans vie, l'allié a beau être dedans : il ne revient pas ; puis le premier abattu aussi : la partie est finie)
   q.invasion.vies = 0

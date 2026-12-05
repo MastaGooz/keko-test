@@ -1673,6 +1673,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Les explosions de lumière du retour en cours (voir `invasion.retour`), et leur durée. */
   const deflagrations: { x: number; y: number; r: number; t0: number }[] = []
   const DUREE_DE_LA_DEFLAGRATION = 1
+  /** LA RÉANIMATION EN COURS, chez soi (voir `reanimation`) : son début, sa durée — l'écran tremble de plus en plus. */
+  let reanimationA = -10
+  let reanimationDuree = 0
   /** La part de la déflagration que prend son onde de choc pour s'étendre (au-delà de la zone) et s'éteindre. */
   const ONDE_DE_CHOC = 0.36
   let crashFait = false
@@ -2412,6 +2415,37 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
   }
+  function dessinerLaMonteeDuRetour(p: Peintre, sx: number, sy: number, R: number, u: number): void {
+    const monte = u * u
+    // (le disque s'allume)
+    p.disc(sx, sy, R, PEPITE[2], (d) => (0.08 + 0.25 * monte) * (0.4 + 0.6 * d * d))
+    // (les anneaux qui se referment : de plus en plus vite, de plus en plus clairs)
+    const phase = u * (1.5 + 5 * u)
+    for (let k = 0; k < 3; k++) {
+      const f = (((phase + k / 3) % 1) + 1) % 1
+      const r = R * (1 - f)
+      if (r < 2) continue
+      p.ring(sx, sy, Math.round(r), 1, f > 0.6 ? N.WHITE : PEPITE[3], (0.35 + 0.55 * monte) * Math.sin(f * Math.PI))
+    }
+    // (les points d'or aspirés vers le cœur, chacun sur son rayon, une traînée derrière lui)
+    const n = 28
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + ((k * 7) % 5) * 0.11 + t * 0.6
+      const f = (((u * (1.2 + 3 * u) + ((k * 13) % n) / n) % 1) + 1) % 1
+      const r = R * 1.15 * (1 - f * f)
+      for (let q = 0; q < 3; q++) {
+        const rq = r + q * 2.5
+        p.rect(Math.round(sx + Math.cos(a) * rq), Math.round(sy + Math.sin(a) * rq), 1, 1, q === 0 ? (k % 3 === 0 ? N.WHITE : PEPITE[3]) : PEPITE[2], (0.4 + 0.6 * monte) * (1 - q / 3))
+      }
+    }
+    // (le cœur : il grossit et blanchit ; il tremble à la fin)
+    const tremble = u > 0.7 ? ((u - 0.7) / 0.3) * 2 : 0
+    const cx = sx + Math.round(Math.sin(t * 83) * tremble)
+    const cy = sy + Math.round(Math.cos(t * 71) * tremble)
+    p.glow(cx, cy, 14 + 30 * monte, PEPITE[2], 0.3 + 0.5 * monte)
+    p.glow(cx, cy, 6 + 16 * monte, N.WHITE, 0.2 + 0.7 * monte)
+    p.circle(cx, cy, Math.max(1, Math.round(1 + 5 * monte)), u > 0.5 ? N.WHITE : PEPITE[3])
+  }
   function dessinerLeRetour(p: Peintre): void {
     if (m.phase !== 'perdu') return
     const reste = Math.max(0, m.invasion.retourA - m.t)
@@ -2432,7 +2466,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (k % 3 === 2) continue
         p.rect(Math.round(sx + Math.cos(a) * R), Math.round(sy + Math.sin(a) * R), 1, 1, k % 3 === 0 ? PEPITE[3] : PEPITE[2], 0.55 + 0.35 * bat)
       }
-      p.arc(sx, sy, R + 2, 1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fait, PEPITE[3])
+      p.arc(sx, sy, R + 2, 1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (m.reveilA !== undefined ? 1 : fait), PEPITE[3])
+    }
+    // (LA RÉANIMATION — Keko, 05/12, voir `retour.charge` : plus de chiffre, LA LUMIÈRE MONTE — des anneaux qui se
+    // referment de plus en plus vite, des points d'or aspirés vers le cœur, le cœur qui grossit et blanchit ; l'explosion
+    // part à la fin, voir `deflagration`)
+    if (m.reveilA !== undefined) {
+      if (CONF.invasion.sansPortail) dessinerLaMonteeDuRetour(p, sx, sy, CONF.invasion.retour.rayon / champApplique, Math.min(1, (m.t - m.reveilA) / CONF.invasion.retour.charge))
+      return
     }
     // (À PLUSIEURS, LE COMPTE EST RETENU tant qu'aucun allié n'est dans le cercle, et pour de bon sans vie — voir
     // `invasion.vies` : il ne frappe plus, et le dit sous lui)
@@ -24604,6 +24645,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: ou.x - camera.x + W / 2, y: ou.y - camera.y + centreY(), rayon: CONF.rayon, seed: 4 }), x: ou.x, y: ou.y })
           break
         }
+        case 'reanimation':
+          // (LA RÉANIMATION COMMENCE — voir `dessinerLaMonteeDuRetour` : la lumière monte, l'écran tremble de plus en plus,
+          // jusqu'à l'explosion)
+          if (dessinDuSecond) break
+          reanimationA = t
+          reanimationDuree = ev.duree
+          if (typeof navigator.vibrate === 'function') vibrer(20)
+          break
         case 'deflagration': {
           // L'EXPLOSION DE LUMIÈRE DU RETOUR (voir `invasion.retour`) : un éclair, une onde qui court jusqu'au bord de la zone,
           // des rayons, une gerbe d'étincelles d'or, une secousse
@@ -26920,6 +26969,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     else N.composite(frame, img.data, cuireLeCiel())
     g.putImageData(img, 0, 0)
     secousse = Math.max(0, secousse - dt / 0.25)
+    // (LA RÉANIMATION : l'écran tremble de plus en plus, jusqu'à l'explosion — voir `reanimation`)
+    const ur = reanimationDuree > 0 ? (t - reanimationA) / reanimationDuree : 1
+    if (ur >= 0 && ur < 1 && m.phase === 'perdu') secousse = Math.max(secousse, 0.5 * ur * ur)
     // (LE MONDE FIGÉ NE TREMBLE PAS — Keko, 21/11 : « quand je dois choisir mon amélioration, j'ai parfois un léger
     // tremblement bizarre » : une secousse en cours au moment de la pause ne s'amortissait plus, l'horloge du monde
     // arrêtée, et l'écran tremblait au hasard tout le temps du choix)
