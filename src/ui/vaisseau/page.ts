@@ -26431,16 +26431,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LE CHALUMEAU EN JET : le cône resserré, plus long — voir `Arme.flamme.jet`, `Monde.jet`)
           const jt = m.jet === true ? a0.flamme?.jet : undefined
           const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1)
+          // (EN JET, UN SOUFFLE DROIT — Keko, 05/12 : « moins en cône et vraiment droit » : les flammes partent toutes dans
+          // l'axe, à peine écartées, et naissent le long du trait — pas toutes à la buse —, plus petites et plus nombreuses)
+          const nJet = jt === undefined ? 6 : 9
           // (six par pas, et plus gros au départ : rapides, quatre petites laissaient des trous près de la buse)
-          for (let i = 0; i < 6; i++) {
-            const an = v.cap + R.range(-cone * 0.8, cone * 0.8)
+          for (let i = 0; i < nJet; i++) {
+            const an = v.cap + (jt === undefined ? R.range(-cone * 0.8, cone * 0.8) : R.range(-0.025, 0.025))
             // (LA FLAMME VA JUSQU'OÙ ELLE TOUCHE — Keko, 15/11 : « un ennemi tout au bout, je le touche alors que la flamme
             // n'arrive pas jusqu'à lui » : le feu s'éteint, en fumée, aux 78 % de sa vie, après 0,6 × vitesse × vie de
             // course (le frein compris) — la vitesse en sort, pour que ce point tombe sur la portée, rayon de la cible compris)
             // (la flamme freine d'un tiers en volant : elle a couru 0,7 × vitesse × vie de flamme quand elle s'éteint)
             const fl = R.range(0.2, 0.3)
             const vit = ((a0.portee * (jt?.portee ?? 1) + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
-            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: R.next() < 0.55, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.8), f: R.next() })
+            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next() })
           }
         }
         // le rayon thermique : des étincelles et de petites flammes là où il frappe, plus quand il chauffe

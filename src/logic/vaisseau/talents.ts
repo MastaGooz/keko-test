@@ -892,7 +892,9 @@ export const MUTATIONS: Mutation[] = [
   // (« CHALUMEAU », sa carte contre les boss — Keko : « lorsqu'on n'a qu'une seule cible, la flamme se resserre en un jet ;
   // quand 2 cibles ou plus viennent à portée, l'attaque s'élargit » : un tiers du cône, une fois et demie la portée, ×2,5
   // — chiffres de moi ; voir `Arme.flamme.jet`)
-  variation('flammes-chalumeau', 'flammes', 'Chalumeau', 'Contre une cible seule, la flamme devient un jet long et puissant.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, jet: { cone: 0.35, portee: 1.5, degats: 2.5 } } }))),
+  // (… PUIS UN SOUFFLE DROIT — Keko, 05/12 : « je vois plutôt un souffle moins en cône et vraiment droit » : 0,35 → 0,1 du
+  // demi-angle, l'insecte entier compte ; le dessin, un trait)
+  variation('flammes-chalumeau', 'flammes', 'Chalumeau', 'Contre une cible seule, la flamme devient un jet long et puissant.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, jet: { cone: 0.1, portee: 1.5, degats: 2.5 } } }))),
   // (« COMÈTE » — Keko : « pour le feu derrière, plutôt laisser un chemin de feu sur notre passage » ; à la place de la
   // Tuyère : une flaque de feu tous les 8, de 8, 2,5 s, la moitié des dégâts de la flamme par seconde, qui brûle — nom et
   // chiffres de moi ; voir `Arme.flamme.chemin`)

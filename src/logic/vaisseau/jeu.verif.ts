@@ -8076,7 +8076,7 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 // à 70 — au-delà des 55 du cône — prend 2,5 fois la flamme ; un second à côté, le cône se rouvre et ne l'atteint plus ;
 // en volant, la Comète sème des flaques de feu qui brûlent ce qui passe derrière
 {
-  const base: Arme = { id: 'flammes', cadence: 0.1, degats: 60, portee: 55, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, jet: { cone: 0.35, portee: 1.5, degats: 2.5 } } }
+  const base: Arme = { id: 'flammes', cadence: 0.1, degats: 60, portee: 55, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, jet: { cone: 0.1, portee: 1.5, degats: 2.5 } } }
   const cfgDe = (arme: Arme): ConfigVaisseau => ({ ...VAISSEAU, coque: 1e12, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } })
   const insecte = (id: number): Ennemi => ({ id, corps: nouveauVaisseau(), pv: 1e7, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
   const jet = (bord: number, voisin: boolean): { perdu: number; enJet: boolean } => {

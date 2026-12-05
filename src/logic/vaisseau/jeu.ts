@@ -6253,7 +6253,9 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
     const d = Math.hypot(e.corps.x - bx, e.corps.y - by)
     if (d > portee + rayonDe(c, e)) return false
     // (collé à la bouche, il est dedans quel que soit l'angle)
-    return d <= rayonDe(c, e) + 1 || Math.abs(ecartDAngle(v.cap, Math.atan2(e.corps.y - by, e.corps.x - bx))) <= cone
+    // (… en jet, l'insecte entier compte : le trait est si fin que son centre seul passait à côté)
+    const marge = enJet ? Math.atan2(rayonDe(c, e), Math.max(1, d)) : 0
+    return d <= rayonDe(c, e) + 1 || Math.abs(ecartDAngle(v.cap, Math.atan2(e.corps.y - by, e.corps.x - bx))) <= cone + marge
   })
   if (dans.length === 0) {
     if (i >= 0) m.armesA[i] = m.t

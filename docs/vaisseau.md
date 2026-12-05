@@ -12304,3 +12304,6 @@ Keko : « passons aux cartes spéciales du lance-flammes ». Six proposées ; de
   non. Dessinées comme le napalm, la tache et la lueur plus légères (elles se chevauchent). Chiffres et nom de moi.
 Les quatre autres proposées — Flammèche (sur coup critique), Bourrasque, Torchère, Fournaise — attendent.
 Et l'icône du lance-flammes (le cône) resserrée d'un cran : ses coins touchaient l'anneau du médaillon.
+Puis le Chalumeau **en souffle droit** (Keko : « plutôt un souffle moins en cône et vraiment droit ») : un dixième du
+demi-angle (0,35 d'abord), et l'insecte entier compte en jet (sa marge d'angle), sinon le trait passait à côté de son
+centre ; dessiné en trait — les flammes partent dans l'axe à ±0,025, plus petites, plus nombreuses, moins de fumée.
