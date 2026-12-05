@@ -8051,3 +8051,23 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   verifier(`le lance-flammes par coups : ${Math.round(base.perdu)} en 2 s (120), ${base.critiques} critique ; cadence +100 %, ${Math.round(vite.perdu)} (240) ; tout critique, ${Math.round(crit.perdu)} (240, facteur 2) en ${crit.critiques} coups signalés (20) ; zone +100 %, le demi-cône ${large.flamme?.cone} (1) et la portée ${large.portee} (80) ; +400 %, ${tresLarge.flamme?.cone.toFixed(2)} (au plus 1,57)`,
     Math.abs(base.perdu - 120) <= 6 && base.critiques === 0 && Math.abs(vite.perdu - 240) <= 12 && Math.abs(crit.perdu - 240) <= 12 && crit.critiques >= 19 && crit.critiques <= 21 && large.flamme?.cone === 1 && large.portee === 80 && Math.abs((tresLarge.flamme?.cone ?? 0) - Math.PI / 2) < 1e-9)
 }
+
+// LE LANCE-FLAMMES CRACHE DÈS QU'UN INSECTE EST À SA PORTÉE (Keko, 05/12 : « as-tu bien augmenté proportionnellement le
+// moment où il se met à tirer ? ») : celui du catalogue, 55 — un insecte dont le bord est à 54 de la bouche brûle, à 56 non
+{
+  const flammes = { ...pieceDe('arme-flammes')!.arme!, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0 } }
+  const touche = (bord: number): boolean => {
+    const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, armes: [flammes], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } }
+    const w = nouveauMonde(cfg, 50)
+    w.invasion.prochainA = 1e9
+    const e: Ennemi = { id: 9811, corps: nouveauVaisseau(), pv: 1e7, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+    w.ennemis.push(e)
+    const d = bord + rayonDe(cfg, e)
+    for (let i = 0; i < 30; i++) {
+      e.corps = { ...e.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * d, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * d, vx: 0, vy: 0 }
+      avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    }
+    return e.pv < 1e7
+  }
+  verifier(`le lance-flammes crache à sa portée (${flammes.portee}) : à 54 du bord, ${touche(54) ? 'touché' : 'rien'} ; à 56, ${touche(56) ? 'touché' : 'rien'}`, flammes.portee === 55 && touche(54) && !touche(56))
+}

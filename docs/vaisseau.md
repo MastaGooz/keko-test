@@ -12254,3 +12254,7 @@ insectes, et elle virait trois fois moins vite que le Chasseur. Deux leviers ret
   virage (le carré de l'agilité rapportée à 9) passe d'environ 30 à 60 % de celui du plus maniable, sa poussée suit ;
 - **la portée du lance-flammes 40 → 55** (le catalogue, `arme-flammes`), que les cartes Zone / portée allongent encore.
 Le troisième, une flamme qui ralentit ou repousse ce qu'elle touche, est gardé si ça ne suffit pas.
+Puis, le même jour, « redescends un petit peu sa maniabilité » : **6,5** (virage ≈ 52 %, accélération ≈ 59 % du plus
+maniable). Et la question : la flamme part-elle bien à sa nouvelle portée ? Oui — `cracherLaFlamme` lit `arme.portee`,
+mesurée de la bouche au bord de l'insecte, et le nez se tourne vers lui dès 110 (`regardVoulu` : le plus grand de 110
+et de 1,35 fois la portée). Un test le tient : bord à 54, il brûle ; à 56, rien.
