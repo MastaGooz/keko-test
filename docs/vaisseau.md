@@ -12245,3 +12245,12 @@ Keko, en commençant la Salamandre par son arme de départ :
   seul un critique se signale (`ennemiTouche`).
 
 La brûlure ne change pas : 20/s, 6 s, posée à chaque instant du contact (voir l'état de feu, plus haut).
+
+### La Salamandre plus maniable, sa flamme plus longue (05/12)
+
+Keko, en la jouant : « proche avec une faible maniabilité, c'est délicat » — le lance-flammes oblige à coller les
+insectes, et elle virait trois fois moins vite que le Chasseur. Deux leviers retenus sur trois :
+- **son agilité 5 → 7** (`REGLAGES_DU_VORTEX.salamandre.rotation`, 7/5), au niveau du Frimas et de la Vouivre : son
+  virage (le carré de l'agilité rapportée à 9) passe d'environ 30 à 60 % de celui du plus maniable, sa poussée suit ;
+- **la portée du lance-flammes 40 → 55** (le catalogue, `arme-flammes`), que les cartes Zone / portée allongent encore.
+Le troisième, une flamme qui ralentit ou repousse ce qu'elle touche, est gardé si ça ne suffit pas.
