@@ -4395,16 +4395,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let pauseDebug: 'vaisseau' | 'faction' | 'elements' | null = null
   /** (« Critique 100 % » au debug — Keko, 30/11 : posé sur la configuration du vol, et sur celle qu'on refait — voir `critiqueToujours`) */
   let critiqueEnDebug = false
-  /**
-   * (LE VIRAGE FORCÉ au debug — Keko, 05/12 : « mettre le virage à fond ou le virage le plus bas possible, que je puisse
-   * tester la différence à poids égal » : une tape passe de « Normal » — celui du vaisseau — à « À fond » — celui du plus
-   * maniable, `VIRAGE_MAX` — puis à « Nul » — la trajectoire ne plie plus, seule la poussée la change — ; RIEN D'AUTRE NE
-   * BOUGE : ni le poids, ni l'accélération, ni le nez. Posé sur la configuration de chaque pas — voir la boucle du vol —,
-   * il survit aux cartes et aux armes changées.)
-   */
-  let virageEnDebug: 'fond' | 'nul' | null = null
-  const VIRAGES_DU_DEBUG = { fond: VIRAGE_MAX, nul: 0 }
-  const avecLeVirageDuDebug = (cf: ConfigVaisseau): ConfigVaisseau => (virageEnDebug === null ? cf : { ...cf, virage: VIRAGES_DU_DEBUG[virageEnDebug] })
   let debugFaction: string | null = null
   /** (L'ARME DE BASE RETIRÉE au debug — Keko, 30/11 : « désactiver notre arme de base en recliquant dessus, histoire de
    * n'avoir aucune arme » : le vaisseau vole sans elle ; les armes de la faction prises au debug restent) */
@@ -4450,14 +4440,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     bouton(p, x0 + 2 * (lt + 4), y, lt, 14, 'Retour', true, () => (pauseDebug = null), 'retour', 'acier')
     y += 18
     // (« CRITIQUE 100 % » : tous les coups critiques, à l'instant ; en or quand c'est mis ; à côté, l'onglet des éléments)
-    // (LE VIRAGE FORCÉ — voir `virageEnDebug` : une tape passe au suivant ; en or quand il est forcé ; couché, entre les
-    // deux, debout, sur sa ligne — la hauteur manque couché)
-    const motDuVirage = virageEnDebug === 'fond' ? 'À fond' : virageEnDebug === 'nul' ? 'Nul' : 'Normal'
-    const lm = Math.floor((L - (couche ? 8 : 4)) / (couche ? 3 : 2))
+    const lm = Math.floor((L - 4) / 2)
     bouton(p, x0, y, lm, 13, 'Critique 100 %', true, basculerLeCritiqueEnDebug, 'clic', critiqueEnDebug ? 'or' : 'acier')
-    bouton(p, x0 + L - lm, y, lm, 13, 'Éléments', true, () => (pauseDebug = 'elements'), 'clic', pauseDebug === 'elements' ? 'or' : 'acier')
-    if (!couche) y += 17
-    bouton(p, couche ? x0 + lm + 4 : x0, y, couche ? L - 2 * lm - 8 : L, 13, `Virage : ${motDuVirage}`, true, () => (virageEnDebug = virageEnDebug === null ? 'fond' : virageEnDebug === 'fond' ? 'nul' : null), 'clic', virageEnDebug !== null ? 'or' : 'acier')
+    bouton(p, x0 + lm + 4, y, L - lm - 4, 13, 'Éléments', true, () => (pauseDebug = 'elements'), 'clic', pauseDebug === 'elements' ? 'or' : 'acier')
     y += 19
     // (deux colonnes couché, l'une sous l'autre debout)
     const lc = couche ? Math.floor((L - 6) / 2) : L
@@ -26368,8 +26353,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       suivreLaPoussee(direction)
       chacunDesAutres((_, j) => suivreLaPoussee(directions[j]))
       const ouRegarder = t - arriveA < ARRIVE_A ? undefined : regardVoulu()
-      // (le virage forcé au debug — voir `virageEnDebug`)
-      const confDuPas = avecLeVirageDuDebug(CONF)
       while (accumule >= PAS) {
         accumule -= PAS
         // (LE TIR RESTE AUTOMATIQUE, manche du regard tenu ou non — Keko, 14/11 : « pas hyper pratique » ; il passait à
@@ -26381,7 +26364,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (autres.length > 0 && m.equipage !== undefined && m.equipage.pilotes.length === autres.length + 1) {
           // (LA LAISSE NE TIENT QU'À L'ÉCRAN PARTAGÉ — Keko, 22/11 : « je voudrais qu'il puisse partir dans des directions
           // complètement différentes » ; à distance, chacun va où il veut)
-          const rr = avancerLEquipage([confDuPas, ...autres.map((a) => a.ecran.CONF)], m, PAS, [direction, ...directions], (k) => (k === 0 ? ouRegarder : regardDeLAutre(k - 1)), COOP)
+          const rr = avancerLEquipage([CONF, ...autres.map((a) => a.ecran.CONF)], m, PAS, [direction, ...directions], (k) => (k === 0 ? ouRegarder : regardDeLAutre(k - 1)), COOP)
           // (CHEZ L'INVITÉ, rien de ce pas ne se célèbre : ce sont les événements de l'hôte qui comptent — voir `recevoirUnEtat`)
           r = { chocs: rr.chocs[0], evenements: estInvite ? [] : rr.evenements[0] }
           rs = autres.map((_, j) => ({ chocs: rr.chocs[j + 1] ?? [], evenements: estInvite ? [] : (rr.evenements[j + 1] ?? []) }))
@@ -26405,7 +26388,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             })
           }
         } else if (estInvite) r = { chocs: [], evenements: [] }
-        else r = avancerLeMonde(confDuPas, m, PAS, direction, ouRegarder, false)
+        else r = avancerLeMonde(CONF, m, PAS, direction, ouRegarder, false)
         // (`&fin=N` : la partie finit une seconde après le décollage, au niveau N — 20 sans nombre —, avec un tableau fait
         // pour lui : pour juger l'écran de fin et sa récompense d'un lien ; les crédits gagnés vont au trésor)
         if (VORTEX && parametres.has('fin') && !finDEssaiFaite && m.t > 1 && !m.invasion.finie) {

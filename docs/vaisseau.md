@@ -12259,11 +12259,6 @@ maniable). Et la question : la flamme part-elle bien à sa nouvelle portée ? Ou
 mesurée de la bouche au bord de l'insecte, et le nez se tourne vers lui dès 110 (`regardVoulu` : le plus grand de 110
 et de 1,35 fois la portée). Un test le tient : bord à 54, il brûle ; à 56, rien.
 
-**Le virage forcé au debug** (Keko, 05/12 : « mettre le virage à fond ou le plus bas possible, que je puisse tester la
-différence à poids égal ») : un bouton « Virage » du panneau de debug passe de Normal (celui du vaisseau) à À fond
-(`VIRAGE_MAX`, le plus maniable) puis à Nul (la trajectoire ne plie plus, seule la poussée la change). Rien d'autre ne
-bouge — poids, accélération, nez — ; il est posé sur la configuration de chaque pas (`avecLeVirageDuDebug`), donc
-survit aux cartes et aux armes changées. Couché, il est entre « Critique 100 % » et « Éléments » ; debout, sur sa ligne.
 
 ### Un seul poids, la maniabilité dite tout droit (05/12)
 
