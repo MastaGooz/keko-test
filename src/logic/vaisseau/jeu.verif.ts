@@ -8071,3 +8071,52 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   }
   verifier(`le lance-flammes crache à sa portée (${flammes.portee}) : à 54 du bord, ${touche(54) ? 'touché' : 'rien'} ; à 56, ${touche(56) ? 'touché' : 'rien'}`, flammes.portee === 55 && touche(54) && !touche(56))
 }
+
+// LE CHALUMEAU ET LA COMÈTE (Keko, 05/12 — voir `Arme.flamme.jet`, `Arme.flamme.chemin`) : seul à portée du jet, un insecte
+// à 70 — au-delà des 55 du cône — prend 2,5 fois la flamme ; un second à côté, le cône se rouvre et ne l'atteint plus ;
+// en volant, la Comète sème des flaques de feu qui brûlent ce qui passe derrière
+{
+  const base: Arme = { id: 'flammes', cadence: 0.1, degats: 60, portee: 55, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, jet: { cone: 0.35, portee: 1.5, degats: 2.5 } } }
+  const cfgDe = (arme: Arme): ConfigVaisseau => ({ ...VAISSEAU, coque: 1e12, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } })
+  const insecte = (id: number): Ennemi => ({ id, corps: nouveauVaisseau(), pv: 1e7, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
+  const jet = (bord: number, voisin: boolean): { perdu: number; enJet: boolean } => {
+    const cfg = cfgDe(base)
+    const w = nouveauMonde(cfg, 51)
+    w.invasion.prochainA = 1e9
+    const e = insecte(9820)
+    const f = insecte(9821)
+    w.ennemis.push(e)
+    if (voisin) w.ennemis.push(f)
+    const d = bord + rayonDe(cfg, e)
+    let enJet = false
+    for (let i = 0; i < 120; i++) {
+      e.corps = { ...e.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * d, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * d, vx: 0, vy: 0 }
+      f.corps = { ...f.corps, x: w.vaisseau.x - Math.cos(w.vaisseau.cap) * 30, y: w.vaisseau.y - Math.sin(w.vaisseau.cap) * 30, vx: 0, vy: 0 }
+      avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+      enJet = w.jet === true
+    }
+    return { perdu: 1e7 - e.pv, enJet }
+  }
+  const seul = jet(70, false)
+  const deux = jet(70, true)
+  const deuxPres = jet(20, true)
+  verifier(`le Chalumeau : seul, à 70, ${Math.round(seul.perdu)} en 2 s (300, en jet : ${seul.enJet}) ; deux à portée, à 70, ${Math.round(deux.perdu)} (0, en jet : ${deux.enJet}) ; deux, à 20, ${Math.round(deuxPres.perdu)} (120)`,
+    Math.abs(seul.perdu - 300) <= 15 && seul.enJet && deux.perdu === 0 && !deux.enJet && Math.abs(deuxPres.perdu - 120) <= 6)
+
+  const comete: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: 30 } } }
+  const cfg = cfgDe(comete)
+  const w = nouveauMonde(cfg, 52)
+  w.invasion.prochainA = 1e9
+  for (let i = 0; i < 60; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 1, y: 0 })
+  const posees = w.flaques.filter((f) => f.chemin === true)
+  const derniere = posees[0]
+  const e = insecte(9822)
+  w.ennemis.push(e)
+  for (let i = 0; i < 60; i++) {
+    e.corps = { ...e.corps, x: derniere.x, y: derniere.y, vx: 0, vy: 0 }
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  }
+  const parcouru = posees.slice(1).reduce((a, f, i) => a + Math.hypot(f.x - posees[i].x, f.y - posees[i].y), 0)
+  verifier(`la Comète : ${posees.length} flaques de feu sur ${Math.round(parcouru)} de vol (une tous les 8), et l'insecte posé sur la première perd ${Math.round(1e7 - e.pv)} en 1 s (30)`,
+    posees.length >= 2 && Math.abs(1e7 - e.pv - 30) <= 3)
+}

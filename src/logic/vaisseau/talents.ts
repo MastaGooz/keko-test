@@ -887,6 +887,16 @@ export const MUTATIONS: Mutation[] = [
   // « Dernier souffle » : les missiles ont déjà leur « Souffle » : à la fin de sa vie, il se rue à 220 sur l'insecte le plus
   // proche à 150 et explose — six fois son coup, sur 22, 1,2 s d'élan au plus — chiffres de moi ; voir `Arme.sacrifice`)
   variation('rejetons-sacrifice', 'rejeton', 'Sacrifice', 'En fin de vie, un rejeton se rue sur un ennemi et explose.', changerA('rejeton', (a) => ({ ...a, sacrifice: { rayon: 22, part: 6, vitesse: 220, elan: 1.2, vue: 150 } }))),
+  // LE LANCE-FLAMMES DE LA SALAMANDRE (Keko, 05/12 : « passons aux cartes spéciales du lance-flammes ») — pas de carte
+  // d'élément : il brûle d'office, comme la bobine électrocute
+  // (« CHALUMEAU », sa carte contre les boss — Keko : « lorsqu'on n'a qu'une seule cible, la flamme se resserre en un jet ;
+  // quand 2 cibles ou plus viennent à portée, l'attaque s'élargit » : un tiers du cône, une fois et demie la portée, ×2,5
+  // — chiffres de moi ; voir `Arme.flamme.jet`)
+  variation('flammes-chalumeau', 'flammes', 'Chalumeau', 'Contre une cible seule, la flamme devient un jet long et puissant.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, jet: { cone: 0.35, portee: 1.5, degats: 2.5 } } }))),
+  // (« COMÈTE » — Keko : « pour le feu derrière, plutôt laisser un chemin de feu sur notre passage » ; à la place de la
+  // Tuyère : une flaque de feu tous les 8, de 8, 2,5 s, la moitié des dégâts de la flamme par seconde, qui brûle — nom et
+  // chiffres de moi ; voir `Arme.flamme.chemin`)
+  variation('flammes-comete', 'flammes', 'Comète', 'Laisse sur son passage un chemin de feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: fois(a, 0.5) } } }))),
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
   // proposera dans le pool des cartes spéciales, si le joueur a au moins une attaque avec l'élément en question » — voir
   // `ELEMENTAIRES` pour leurs chiffres ; leurs noms et leurs textes sont de moi)

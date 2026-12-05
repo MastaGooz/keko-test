@@ -1105,7 +1105,14 @@ export type Arme = {
    * tout ce qui s'y trouve perd `degats` PAR SECONDE, et BRÛLE ENCORE `brulure` secondes à `dpsBrulure` par seconde.
    * Il crache dès qu'un ennemi est dans le cône.
    */
-  flamme?: { cone: number; brulure: number; dpsBrulure: number; /** UNE SEULE CIBLE : la plus proche dans le cône (le chalumeau). */ seul?: boolean }
+  // (`jet` : LE CHALUMEAU — Keko, 05/12 : « lorsqu'on n'a qu'une seule cible, la flamme se resserre en un jet ; quand 2
+  // cibles ou plus viennent à portée, l'attaque s'élargit — la puissance contre un boss quand il est seul, sans perdre
+  // l'effet de zone, sa signature » : tant qu'il n'y a pas plus d'un insecte à la portée du jet — les roches ne comptent
+  // pas —, le demi-angle est `cone` fois le sien, la portée `portee` fois, les dégâts `degats` fois ; voir `Monde.jet`)
+  // (`chemin` : LA COMÈTE — Keko, 05/12 : « laisser un chemin de feu sur notre passage » : tous les `pas` parcourus, une
+  // flaque de feu sous le vaisseau, de `rayon`, `duree` secondes, `dps` par seconde à ce qui y passe, qui brûle — l'état
+  // de toutes les armes, voir `brulerLesFlaques` ; qu'il crache ou non)
+  flamme?: { cone: number; brulure: number; dpsBrulure: number; /** UNE SEULE CIBLE : la plus proche dans le cône (le chalumeau). */ seul?: boolean; jet?: { cone: number; portee: number; degats: number }; chemin?: { pas: number; rayon: number; duree: number; dps: number } }
   /**
    * UN DRONE (la Sentinelle, Keko, 15/11 : « entourée de petits drones qui attaquent indépendamment » ; puis « qu'ils
    * partent eux-mêmes de leur position pour voler autour de l'ennemi et l'attaquer, et qu'ils reviennent sur le
@@ -2442,6 +2449,8 @@ export type Monde = {
   verrou: number | null
   /** Le lance-flammes crache, à ce pas (le dessin et le son le lisent). */
   crache: boolean
+  /** Le lance-flammes crache EN JET, à ce pas (le Chalumeau — voir `Arme.flamme.jet`). */
+  jet?: boolean
   /** LES DRONES, un par arme à orbite (dans leur ordre) : où ils sont, leur vitesse, l'ennemi qu'ils attaquent. */
   drones: Drone[]
   /** LES TOURELLES POSÉES (voir `Arme.pose`) : où, depuis quand, leur canon, leur prochain tir, l'arme qui les a posées. */
@@ -2614,7 +2623,7 @@ export type Balise = { id: number; x: number; y: number; nee: number; arme: numb
 export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[] }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
-export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }
+export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
 export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean }
@@ -6223,16 +6232,28 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
 // brûlure, elle, se pose à chaque instant du contact. Le compte des coups est `armesA` de l'arme, remis à l'instant
 // quand le cône est vide : la flamme frappe dès qu'un ennemi y entre)
 export const TIC_DE_LA_FLAMME = 0.1
-function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: { cone: number; brulure: number; dpsBrulure: number; seul?: boolean }, dt: number, ev: Evenement[], i = -1): void {
+function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullable<Arme['flamme']>, dt: number, ev: Evenement[], i = -1): void {
   const v = m.vaisseau
   const bo = arme.bouche
   const bx = bo === undefined ? v.x : v.x + Math.cos(v.cap) * bo.x - Math.sin(v.cap) * bo.y
   const by = bo === undefined ? v.y : v.y + Math.sin(v.cap) * bo.x + Math.cos(v.cap) * bo.y
+  // (LA COMÈTE : une flaque de feu là où l'on passe, dès qu'aucune des siennes n'est à `pas` — voir `Arme.flamme.chemin`)
+  const ch = fl.chemin
+  if (ch !== undefined && m.phase === 'vol' && !m.flaques.some((f) => f.chemin === true && Math.hypot(f.x - v.x, f.y - v.y) < ch.pas)) {
+    m.flaques.push({ id: m.prochainId++, x: v.x, y: v.y, nee: m.t, rayon: ch.rayon, duree: ch.duree, dps: ch.dps, brulure: fl.brulure, dpsBrulure: fl.dpsBrulure, chemin: true })
+  }
+  // (LE CHALUMEAU : un seul insecte à la portée du jet, la flamme se resserre — voir `Arme.flamme.jet`)
+  const jt = fl.jet
+  const enJet = jt !== undefined && m.ennemis.filter((e) => e.asteroide === undefined && Math.hypot(e.corps.x - bx, e.corps.y - by) <= arme.portee * jt.portee + rayonDe(c, e)).length <= 1
+  m.jet = enJet
+  const cone = enJet ? fl.cone * jt.cone : fl.cone
+  const portee = enJet ? arme.portee * jt.portee : arme.portee
+  const fort = enJet ? jt.degats : 1
   const dans = m.ennemis.filter((e) => {
     const d = Math.hypot(e.corps.x - bx, e.corps.y - by)
-    if (d > arme.portee + rayonDe(c, e)) return false
+    if (d > portee + rayonDe(c, e)) return false
     // (collé à la bouche, il est dedans quel que soit l'angle)
-    return d <= rayonDe(c, e) + 1 || Math.abs(ecartDAngle(v.cap, Math.atan2(e.corps.y - by, e.corps.x - bx))) <= fl.cone
+    return d <= rayonDe(c, e) + 1 || Math.abs(ecartDAngle(v.cap, Math.atan2(e.corps.y - by, e.corps.x - bx))) <= cone
   })
   if (dans.length === 0) {
     if (i >= 0) m.armesA[i] = m.t
@@ -6256,11 +6277,11 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: { cone: nu
     // critique se signale, son chiffre à ses couleurs)
     for (let k = 0; k < Math.floor(coups); k++) {
       const critique = critiqueTire(c, m, arme, e)
-      e.pv -= arme.degats * TIC_DE_LA_FLAMME * (critique ? facteurSur(c, m, arme, e) : 1)
+      e.pv -= arme.degats * fort * TIC_DE_LA_FLAMME * (critique ? facteurSur(c, m, arme, e) : 1)
       if (critique) ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
     }
     // (hors de l'équipage d'armes, un pas sans coups entiers : la part, sans critique)
-    e.pv -= arme.degats * TIC_DE_LA_FLAMME * (coups - Math.floor(coups))
+    e.pv -= arme.degats * fort * TIC_DE_LA_FLAMME * (coups - Math.floor(coups))
     brulerAuContact(c, m, e, fl.brulure, fl.dpsBrulure)
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
   }
@@ -11533,7 +11554,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

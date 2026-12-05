@@ -13713,9 +13713,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const age = m.t - f.nee
       const k = Math.min(1, age / 0.12) * Math.min(1, (f.duree - age) / 0.8)
       if (k <= 0) continue
-      p.circle(f.x, f.y, f.rayon * (0.6 + 0.4 * Math.min(1, age / 0.12)), N.hex('#2a120c'), 0.55 * k)
-      p.glow(f.x, f.y, f.rayon * 1.5, FEU[4], 0.35 * k)
-      for (let j = 0; j < Math.round(10 * sz); j++) {
+      // (LE CHEMIN DE LA COMÈTE — voir `Arme.flamme.chemin` : ses flaques se chevauchent, la tache et la lueur plus légères,
+      // moins de langues, pour qu'elles fassent une piste et pas une mare noire)
+      const ch = f.chemin === true ? 0.45 : 1
+      p.circle(f.x, f.y, f.rayon * (0.6 + 0.4 * Math.min(1, age / 0.12)), N.hex('#2a120c'), 0.55 * k * ch)
+      p.glow(f.x, f.y, f.rayon * 1.5, FEU[4], 0.35 * k * ch)
+      for (let j = 0; j < Math.round(10 * sz * (f.chemin === true ? 0.5 : 1)); j++) {
         const a = alea(f.id, j, 1) * Math.PI * 2
         const d = Math.sqrt(alea(f.id, j, 2)) * f.rayon * 0.85
         const ph = (t * (1.6 + alea(f.id, j, 3)) + alea(f.id, j, 4)) % 1
@@ -26425,7 +26428,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const sa = Math.sin(v.cap)
           const bx = v.x + ca * bo.x - sa * bo.y
           const by = v.y + sa * bo.x + ca * bo.y
-          const cone = a0.flamme?.cone ?? 0.4
+          // (LE CHALUMEAU EN JET : le cône resserré, plus long — voir `Arme.flamme.jet`, `Monde.jet`)
+          const jt = m.jet === true ? a0.flamme?.jet : undefined
+          const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1)
           // (six par pas, et plus gros au départ : rapides, quatre petites laissaient des trous près de la buse)
           for (let i = 0; i < 6; i++) {
             const an = v.cap + R.range(-cone * 0.8, cone * 0.8)
@@ -26434,8 +26439,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // course (le frein compris) — la vitesse en sort, pour que ce point tombe sur la portée, rayon de la cible compris)
             // (la flamme freine d'un tiers en volant : elle a couru 0,7 × vitesse × vie de flamme quand elle s'éteint)
             const fl = R.range(0.2, 0.3)
-            const vit = ((a0.portee + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
-            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: R.next() < 0.55, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4), f: R.next() })
+            const vit = ((a0.portee * (jt?.portee ?? 1) + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
+            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: R.next() < 0.55, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.8), f: R.next() })
           }
         }
         // le rayon thermique : des étincelles et de petites flammes là où il frappe, plus quand il chauffe

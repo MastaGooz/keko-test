@@ -12288,3 +12288,19 @@ Le réticule reste aux autres cartes de toutes les armes.
 Puis (Keko, 05/12) : **la brûlure prend la grande flamme qui était l'icône du lance-flammes**, et **le lance-flammes un
 CÔNE DE FEU** — une buse d'acier qui crache un jet qui s'évase (le brasier sur ses bûches d'abord : « la partie
 inférieure bizarre ») ; **l'électrocution passe en violet**, comme ses effets en vol.
+
+### Les cartes spéciales du lance-flammes : Chalumeau et Comète (05/12)
+
+Keko : « passons aux cartes spéciales du lance-flammes ». Six proposées ; deux retenues, refaites par lui, les autres
+à revoir. Pas de carte d'élément : il brûle d'office, comme la bobine électrocute.
+- **CHALUMEAU**, la carte contre les boss (`Arme.flamme.jet`) — Keko : « lorsqu'on n'a qu'une seule cible, la flamme se
+  resserre en un jet, uniquement lorsqu'il n'y a qu'une seule cible ; quand 2 cibles ou plus viennent à portée,
+  l'attaque s'élargit ; la puissance contre un boss quand il est seul, sans perdre l'effet de zone, sa signature ».
+  Tant qu'il n'y a pas plus d'un insecte (les roches ne comptent pas) à la portée du jet : un tiers du demi-angle,
+  ×1,5 la portée, ×2,5 les dégâts (`Monde.jet`, par pilote ; le dessin suit). Chiffres de moi.
+- **COMÈTE**, à la place de la Tuyère (un second cône à l'arrière) — Keko : « laisser un chemin de feu sur notre
+  passage, je trouve ça plus sympa » (`Arme.flamme.chemin`) : une flaque de feu sous le vaisseau dès qu'aucune des siennes
+  n'est à 8 (`Flaque.chemin`), de 8, 2,5 s, la moitié des dégâts de la flamme par seconde, qui brûle ; qu'il crache ou
+  non. Dessinées comme le napalm, la tache et la lueur plus légères (elles se chevauchent). Chiffres et nom de moi.
+Les quatre autres proposées — Flammèche (sur coup critique), Bourrasque, Torchère, Fournaise — attendent.
+Et l'icône du lance-flammes (le cône) resserrée d'un cran : ses coins touchaient l'anneau du médaillon.
