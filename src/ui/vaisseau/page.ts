@@ -22133,10 +22133,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (sa pointe traîne en arrière de sa course)
       // (LE JET DU CHALUMEAU BRILLE PLUS — Keko, 05/12 : « augmenter un peu l'intensité lumineuse de la flamme concentrée
       // pour lui donner un aspect plus puissant » : un halo chaud autour de chaque flamme, et un cœur blanc-jaune au début)
-      // (… ET BLEUIT AVEC LA CHAUFFE DE LA FOURNAISE, chaque flamme à la chaleur où elle est née)
-      const rf = RAMPES_DE_LA_CHAUFFE[f.h ?? 0]
+      // (… ET BLEUIT AVEC LA CHAUFFE DE LA FOURNAISE, chaque flamme à la chaleur où elle est née — SURTOUT AU DÉPART DE LA
+      // FLAMME, Keko, 05/12 : « c'est bizarre en tout bleu » : bleue en sortant de la buse, elle revient au feu à 45 % de sa
+      // course, comme un vrai chalumeau)
+      const hb = Math.round((f.h ?? 0) * Math.max(0, 1 - u / 0.45))
+      const rf = RAMPES_DE_LA_CHAUFFE[hb]
       if (f.j === true) p.glow(x, y, 4 + 2 * u, rf[5], 0.4 * (1 - u))
-      firePuff(p, x, y, 1 - u, f.s * (1 + 1.3 * u), f.f, (f.h ?? 0) === 0 ? H_FEU : CHAUDES_D_ABORD[f.h!], 0.07, -f.vx / l, -f.vy / l)
+      firePuff(p, x, y, 1 - u, f.s * (1 + 1.3 * u), f.f, hb === 0 ? H_FEU : CHAUDES_D_ABORD[hb], 0.07, -f.vx / l, -f.vy / l)
       if (f.j === true && u < 0.6) p.dot(x, y, rf[u < 0.3 ? 8 : 7], 0.9 * (1 - u / 0.6))
     }
     // les gouttes d'acide qui s'évaporent : vert vif, puis vert pâle, puis une vapeur grise qui s'efface ; elles ondulent

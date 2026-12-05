@@ -12320,5 +12320,6 @@ chaud, et un cœur blanc-jaune sur la première moitié de sa course (`flammesDu
 qu'elle continue de tirer ; changer la teinte progressivement vers le bleu, en mode flamme super chaude ») : à cracher sans
 s'arrêter, la flamme chauffe de 0 à 1 en 2 s (`Monde.chauffe`) — son cône jusqu'à ×1,5, ses dégâts jusqu'à ×1,5 ; 0,5 s
 sans cracher, elle retombe à froid (`Arme.flamme.fournaise`). Au dessin, chaque flamme naît à sa chaleur et prend la
-rampe du feu mêlée à une rampe bleue, en six pas (`RAMPES_DE_LA_CHAUFFE`) ; le jet du Chalumeau bleuit pareil. Chiffres
+rampe du feu mêlée à une rampe bleue, en six pas (`RAMPES_DE_LA_CHAUFFE`) — SURTOUT AU DÉBUT DE LA FLAMME (Keko : « bizarre
+en tout bleu ») : bleue à la buse, elle revient au feu à 45 % de sa course ; le jet du Chalumeau bleuit pareil. Chiffres
 de moi, à rejuger.
