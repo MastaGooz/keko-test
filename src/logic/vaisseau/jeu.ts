@@ -6480,12 +6480,22 @@ function geler(c: ConfigVaisseau, m: Monde, e: Ennemi, duree: number, ralenti: n
   e.geleA = Math.max(e.geleA ?? -1, m.t + dureeDEtat(c, duree))
 }
 /** IL BRÛLE (une flamme, un rayon, une traînée, une flaque) : `brulure` secondes à `dps` (voir `dureeDEtat`), si la source brûle. */
+// (… LE MÊME ÉTAT QU'UN TIR INCENDIAIRE — Keko, 05/12, voir `brulerLEnnemi` : la règle d'`enflammer`, le plus fort l'emporte)
 function brulerAuContact(c: ConfigVaisseau, m: Monde, e: Ennemi, brulure: number, dps: number): void {
-  if (brulure <= 0 || e.asteroide !== undefined) return
-  const d = dureeDEtat(c, brulure)
-  e.bruleA = m.t + d
-  e.dpsBrulure = brulureDEtat(c, dps)
-  e.dureeBrulure = d
+  if (brulure <= 0) return
+  enflammer(c, m, e, { duree: brulure, dps })
+}
+/**
+ * L'ÉTAT DE FEU FAIT SES DÉGÂTS (voir `bruleA`, `dpsBrulure`). AU VORTEX, À CHAQUE INSTANT OÙ IL BRÛLE, QUELLE QUE SOIT LA
+ * SOURCE (Keko, 05/12 : « les armes qui infligent l'état de feu infligent bien le même état de feu, exactement comme les
+ * armes du chasseur ; la durée de l'état de feu et son effet sont universels ; on normalise tout ça ») : d'abord, seulement
+ * quand la source ne le touchait plus — dans le cône du lance-flammes, dans une flaque de napalm, sur la traînée du rayon,
+ * il était en feu sans que le feu lui fasse rien. Ailleurs (le Nova Drifter, `brulureDesEtats` 0), à sa sortie seulement :
+ * dans la flamme, c'est elle qui brûle.
+ */
+function brulerLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number): void {
+  if ((e.bruleA ?? -1) <= m.t) return
+  if (c.brulureDesEtats > 0 || (e.bruleA ?? 0) - m.t < (e.dureeBrulure ?? 0) - dt * 1.5) e.pv -= (e.dpsBrulure ?? 0) * dt
 }
 /** CE QU'UNE BRÛLURE FAIT PAR SECONDE (voir `ConfigVaisseau.brulureDesEtats`) : au vortex, la même partout ; ailleurs, celle de la source. */
 const brulureDEtat = (c: ConfigVaisseau, dps: number): number => (c.brulureDesEtats > 0 ? c.brulureDesEtats : dps)
@@ -10235,7 +10245,12 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     menerLaRechargeDesVies(c, m, dt, ev)
     menerLeTrouNoir(c, m, ev)
     menerLeSerpent(c, m, dt, ev)
-    for (const e of [...m.ennemis]) conduireLEnnemi(c, m, e, dt, ev)
+    for (const e of [...m.ennemis]) {
+      conduireLEnnemi(c, m, e, dt, ev)
+      // (… ET LES BRÛLURES COURENT, le joueur abattu — voir `brulerLEnnemi`)
+      brulerLEnnemi(c, m, e, dt)
+      if (e.pv <= 0 && m.ennemis.includes(e)) abattreLEnnemi(c, m, e, ev)
+    }
     m.ennemis = m.ennemis.filter((e) => !e.parti)
     ecarterLesInsectes(c, m)
     heurterLesDerives(c, m)
@@ -10517,8 +10532,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     menerLeSerpent(c, m, dt, ev)
     for (const e of [...m.ennemis]) {
       chocs.push(...conduireLEnnemi(c, m, e, dt, ev))
-      // (il brûle encore : le lance-flammes l'a touché — mais à sa sortie seulement : dans la flamme, c'est elle qui brûle)
-      if ((e.bruleA ?? -1) > m.t && (e.bruleA ?? 0) - m.t < (e.dureeBrulure ?? 0) - dt * 1.5) e.pv -= (e.dpsBrulure ?? 0) * dt
+      brulerLEnnemi(c, m, e, dt)
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
     // (les insectes passés par le portail ont quitté le monde)

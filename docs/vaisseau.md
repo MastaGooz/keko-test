@@ -12213,3 +12213,19 @@ court en temps de monde — figée en pause et aux choix de cartes — et rend U
 VAISSEAU, de sa hauteur, remplie du bas ; couché, en travers sous le compteur ; la vie rendue fait
 blanchir et briller le compteur, avec la note du soin et une vibration, chez tous les joueurs (`vieRechargee`). Seul,
 rien ne change. `&vies=N` fait partir l'équipage avec N vies (`&coop&vies=0` : la jauge court dès le départ).
+
+### L'état de feu, le même quelle que soit la source (05/12)
+
+Keko, en ouvrant le travail sur la Salamandre : « s'assurer que les armes qui infligent l'état de feu infligent bien le
+même état de feu, exactement comme les armes du chasseur ; la durée de l'état de feu et son effet sont universels ; on
+normalise tout ça. » Relevé : la durée (6 s, `dureeDesEtats`) et les dégâts (20/s, `brulureDesEtats`, grandis par la carte
+« Brûlure ») passaient déjà par la même règle pour toutes les sources. Deux écarts corrigés :
+
+- **au contact, le feu ne faisait rien** : un insecte dans le cône du lance-flammes, dans une flaque de napalm ou sur la
+  traînée du rayon thermique était en feu, mais sa brûlure ne courait qu'une fois sorti (la règle du Nova Drifter : « dans
+  la flamme, c'est elle qui brûle »). Au vortex, elle court à chaque instant, comme après un tir incendiaire du Chasseur
+  (`brulerLEnnemi`) ;
+- **le joueur abattu figeait les brûlures** (en solo, pendant le compte du retour) : elles courent.
+
+Les sources au contact passent par la règle d'`enflammer` (le plus fort l'emporte). Effet sur l'équilibre : dans le
+cône, la flaque ou la traînée, +20/s de brûlure en plus des dégâts de l'arme.

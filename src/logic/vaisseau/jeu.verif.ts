@@ -7997,3 +7997,30 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   verifier(`la recharge des vies : à deux, sans vie, une vie après ${premiere} s (60), la suivante après ${seconde} s (80) ; avec une vie, la jauge au repos (${auRepos}) ; seul, ${s.invasion.vies} vie après 70 s (0) ; l'annonce aux deux joueurs ${aTous} fois (2)`,
     aTous === 2 && premiere === 60 && seconde === 80 && auRepos && s.invasion.vies === 0 && s.invasion.recharge === undefined)
 }
+
+// L'ÉTAT DE FEU EST LE MÊME QUELLE QUE SOIT LA SOURCE (Keko, 05/12 — voir `brulerLEnnemi`) : au vortex (20/s, 6 s), un
+// insecte dans le cône d'un lance-flammes sans dégâts propres perd 20/s PENDANT le contact, puis 6 s après ; abattu, le
+// joueur ne fige pas les brûlures
+{
+  const flammes: Arme = { id: 'flammes', cadence: 0.1, degats: 0, portee: 40, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 2, dpsBrulure: 2 } }
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, armes: [flammes], brulureDesEtats: 20, dureeDesEtats: 6, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } }
+  const w = nouveauMonde(cfg, 48)
+  w.invasion.prochainA = 1e9
+  const e: Ennemi = { id: 9800, corps: { ...nouveauVaisseau(), x: 20, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+  w.ennemis.push(e)
+  const pas = 1 / 60
+  const devant = (): { x: number; y: number } => ({ x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * 20, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * 20 })
+  for (let i = 0; i < 120; i++) (e.corps = { ...e.corps, ...devant(), vx: 0, vy: 0 }), avancerLeMonde(cfg, w, pas, { x: 0, y: 0 })
+  const auContact = 1e6 - e.pv
+  const resteA = (e.bruleA ?? 0) - w.t
+  // (il sort du cône : 6 s de brûlure, le joueur abattu au milieu)
+  e.corps = { ...e.corps, x: 2000, y: 0 }
+  const avant = e.pv
+  for (let i = 0; i < 180; i++) (e.corps = { ...e.corps, x: 2000, y: 0, vx: 0, vy: 0 }), avancerLeMonde(cfg, w, pas, { x: 0, y: 0 })
+  w.phase = 'perdu'
+  w.invasion.retourA = 1e9
+  for (let i = 0; i < 300; i++) (e.corps = { ...e.corps, x: 2000, y: 0, vx: 0, vy: 0 }), avancerLeMonde(cfg, w, pas, { x: 0, y: 0 })
+  const apres = avant - e.pv
+  verifier(`l'état de feu, le même partout : dans le cône 2 s, ${auContact.toFixed(1)} de brûlure (40), son état ${resteA.toFixed(2)} s (6) ; sorti, ${apres.toFixed(1)} en 8 s, abattu au milieu (120 : 6 s)`,
+    Math.abs(auContact - 40) < 1.5 && Math.abs(resteA - 6) < 0.05 && Math.abs(apres - 120) < 1.5)
+}
