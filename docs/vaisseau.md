@@ -12313,3 +12313,5 @@ touche pas visuellement ») : la règle note l'angle de la buse à l'insecte qu'
 jet partent vers lui, pas dans l'axe du nez qui le suit en retard, et vivent trois fois moins longtemps — donc volent trois
 fois plus vite et ne dérivent presque plus. Essayé et retiré : redessiner tout le trait à chaque image sur la cible
 (« super moche » : la cible morte, le bout de la flamme pivotait avec le nez).
+**Le jet du Chalumeau brille plus** (Keko, 05/12 : « un aspect plus puissant ») : chaque flamme du jet porte un halo
+chaud, et un cœur blanc-jaune sur la première moitié de sa course (`flammesDuNez[].j`).

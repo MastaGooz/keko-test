@@ -10268,7 +10268,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // naît blanche et petite, gonfle en refroidissant vers l'orange et le rouge (`firePuff`), et un peu plus de la moitié
   // s'éteignent en FUMÉE (`smokePuff`) ; `fl` sa vie de flamme, `sm` si elle fume, `sl` combien, `s` sa taille, `f` sa
   // place dans le jet (plus loin, un peu plus froide))
-  let flammesDuNez: { x: number; y: number; vx: number; vy: number; t0: number; fl: number; sm: boolean; sl: number; s: number; f: number }[] = []
+  let flammesDuNez: { x: number; y: number; vx: number; vy: number; t0: number; fl: number; sm: boolean; sl: number; s: number; f: number; /** Une flamme du jet du Chalumeau (plus lumineuse — voir le dessin). */ j?: boolean }[] = []
   let flammesDesBrules: { x: number; y: number; vx: number; vy: number; t0: number; vie: number }[] = []
   /** LES GOUTTES D'ACIDE QUI S'ÉVAPORENT d'un insecte rongé (Keko, 23/11 — voir « il est rongé ») : elles naissent sur lui, montent en ondulant, pâlissent et rapetissent. */
   let gouttesDAcide: { x: number; y: number; vx: number; vy: number; t0: number; vie: number; g: number }[] = []
@@ -22123,7 +22123,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const u = age / f.fl
       const l = Math.hypot(f.vx, f.vy) || 1
       // (sa pointe traîne en arrière de sa course)
+      // (LE JET DU CHALUMEAU BRILLE PLUS — Keko, 05/12 : « augmenter un peu l'intensité lumineuse de la flamme concentrée
+      // pour lui donner un aspect plus puissant » : un halo chaud autour de chaque flamme, et un cœur blanc-jaune au début)
+      if (f.j === true) p.glow(x, y, 4 + 2 * u, RAMPE_DU_FEU[5], 0.4 * (1 - u))
       firePuff(p, x, y, 1 - u, f.s * (1 + 1.3 * u), f.f, H_FEU, 0.07, -f.vx / l, -f.vy / l)
+      if (f.j === true && u < 0.6) p.dot(x, y, RAMPE_DU_FEU[u < 0.3 ? 8 : 7], 0.9 * (1 - u / 0.6))
     }
     // les gouttes d'acide qui s'évaporent : vert vif, puis vert pâle, puis une vapeur grise qui s'efface ; elles ondulent
     gouttesDAcide = gouttesDAcide.filter((g) => t - g.t0 < g.vie)
@@ -26447,7 +26451,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // (la flamme freine d'un tiers en volant : elle a couru 0,7 × vitesse × vie de flamme quand elle s'éteint)
             const fl = jt === undefined ? R.range(0.2, 0.3) : R.range(0.07, 0.1)
             const vit = ((a0.portee * (jt?.portee ?? 1) + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
-            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next() })
+            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next(), j: jt !== undefined })
           }
         }
         // le rayon thermique : des étincelles et de petites flammes là où il frappe, plus quand il chauffe
