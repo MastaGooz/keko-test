@@ -1553,10 +1553,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // les vaisseaux ont le poids du chasseur, et on joue uniquement sur le virage » : `maniabilite` est l'agilité de
   // chacun — celle qu'il avait, mesurée, rotation sur poids —, le poids est `POIDS_DU_VORTEX` pour tous ; les
   // `rotation` d'avant, des facteurs sur celle des pièces, sont parties avec lui — voir `regleAuVortex`)
+  // (… PUIS LA SALAMANDRE 6,5 → 6 — Keko, 05/12 : « un petit peu trop maniable pour le coup »)
   const REGLAGES_DU_VORTEX: Record<string, { vitesseMax?: number; poussee?: number; maniabilite?: number; blindage?: number; bouclier?: number }> = {
     sentinelle: { vitesseMax: 72 / 104.5, maniabilite: 7.36, blindage: 5 / 3, bouclier: 3 },
     frimas: { maniabilite: 7.5, blindage: 4 / 3, bouclier: 6 },
-    pulsar: { vitesseMax: 86 / 110, maniabilite: 7, bouclier: 9 }, chasseur: { vitesseMax: 104 / 126, maniabilite: 9, blindage: 0.5 }, salamandre: { vitesseMax: 97 / 88, maniabilite: 6.5, blindage: 7 / 9 }, ingenieur: { vitesseMax: 68 / 94, maniabilite: 7, blindage: 6 / 9 }, kraken: { vitesseMax: 72 / 104.5, maniabilite: 4.6, blindage: 9 / 9 }, vouivre: { vitesseMax: 78 / 110, maniabilite: 8.2, blindage: 7 / 8 }, mante: { vitesseMax: 95 / 110, maniabilite: 7.4, blindage: 5 / 7 },
+    pulsar: { vitesseMax: 86 / 110, maniabilite: 7, bouclier: 9 }, chasseur: { vitesseMax: 104 / 126, maniabilite: 9, blindage: 0.5 }, salamandre: { vitesseMax: 97 / 88, maniabilite: 6, blindage: 7 / 9 }, ingenieur: { vitesseMax: 68 / 94, maniabilite: 7, blindage: 6 / 9 }, kraken: { vitesseMax: 72 / 104.5, maniabilite: 4.6, blindage: 9 / 9 }, vouivre: { vitesseMax: 78 / 110, maniabilite: 8.2, blindage: 7 / 8 }, mante: { vitesseMax: 95 / 110, maniabilite: 7.4, blindage: 5 / 7 },
     // (LES XÉNOÏDES, 15 % DE VIE EN MOINS — Keko, 20/11 : « réduis la vie de tous les xénoïdes de 15 % » : le Kraken 11 → 9,
     // la Vouivre 8 → 7, le Dévoreur 6 → 5, au point entier le plus proche comme tout le blindage — 9,35, 6,8 et 5,1)
     // (LES YHG'THARR — Keko, 20/11 : « le prisme, la plus haute vitesse des trois et une maniabilité correcte, un blindage

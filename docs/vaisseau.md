@@ -12274,3 +12274,5 @@ poids ; tous les vaisseaux ont le poids du chasseur, et on joue uniquement sur l
 - **le nez** de l'Ingénieur (11 → 8 rad/s) et de la Salamandre (8,6 → 7,4) tourne un peu moins vite, celui du Kraken
   (6 → 5,2) aussi ; tous restent rapides ;
 - une roche se traverse au même poids pour tous.
+
+Puis la Salamandre **6,5 → 6** (Keko : « un petit peu trop maniable pour le coup ») : virage ≈ 44 %, accélération ≈ 52 %.
