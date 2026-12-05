@@ -114,6 +114,8 @@ let H = 320
 const PAS = 1 / 60
 const COQUE = N.fit(['#141a2a', '#2a3550', '#46587a', '#6f87ab', '#9fb4d2', '#d6e4f5', '#ffffff'], 7)
 /** LE SOIN (voir `dessinerSoin`) : le cerne, puis trois tons du sombre au clair — l'or de la barre de vie, ou le vert des Xénoïdes. */
+/** L'AIMANT DE BASE DU VORTEX (voir `forage.aimant`) : celui du vaisseau avant ses cartes, et celui du fantôme. */
+const AIMANT_DE_BASE_DU_VORTEX = 40
 const SOIN_OR = [N.hex('#3a2206'), N.hex('#c98a12'), N.hex('#ffd23a'), N.hex('#fff2a8')]
 const SOIN_VERT = [N.hex('#0f2a0c'), N.hex('#2e8a24'), N.hex('#5ccf3c'), N.hex('#b4f57a')]
 /** L'acier gris d'une plaque tombée d'une roche (voir `dessinerPlaqueTombee`) : le cerne, puis trois gris du sombre au clair. */
@@ -1163,7 +1165,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (parametres.has('puissance')) conf = { ...conf, armes: conf.armes.map((a) => ({ ...a, degats: a.degats * (Number(parametres.get('puissance')) || 20) })) }
       // (L'AIMANT DE BASE AU VORTEX, 44 → 40 — Keko, 04/12 : « diminuer très légèrement l'aimant de base du joueur » ; les cartes
       // « Aimant » le grandissent toujours en pour cent ; le Nova Drifter garde ses 44)
-      if (VORTEX) conf = { ...conf, forage: { ...conf.forage, aimant: 40 } }
+      // (… ET LE FANTÔME DU PILOTE ABATTU A CET AIMANT DE BASE, SANS LES CARTES — Keko, 05/12 : « très important, l'aimant du
+      // fantôme est l'aimant de base » ; voir `invasion.retour.fantome`)
+      if (VORTEX) conf = { ...conf, forage: { ...conf.forage, aimant: AIMANT_DE_BASE_DU_VORTEX }, invasion: { ...conf.invasion, retour: { ...conf.invasion.retour, fantome: { ...conf.invasion.retour.fantome, aimant: AIMANT_DE_BASE_DU_VORTEX } } } }
       // (LA VIE DU VAISSEAU, FOIS `ECHELLE_DE_LA_VIE` — en dernier : tous les points posés plus haut, `&bouclier=N` compris)
       if (VORTEX) conf = vieMultipliee(conf, ECHELLE_DE_LA_VIE)
       // (`&mesure` : LA MESURE DES FPS (d'abord `&banc`, déjà pris par le panneau des réglages) — Keko, 29/11, les FPS du colosse : des morsures d'un milliardième, pour ne pas mourir (une
