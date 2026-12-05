@@ -13047,7 +13047,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * LE FEU SUPER CHAUD DE LA FOURNAISE (Keko, 05/12 : « changer la teinte progressivement vers le bleu ») : la rampe du feu
    * mêlée, pas à pas, à une rampe bleue — `RAMPES_DE_LA_CHAUFFE[k]`, de k = 0 (le feu) à 5 (tout bleu) ; voir `Monde.chauffe`.
    */
-  const RAMPE_DU_BLEU = N.fit(['#0a0f3a', '#16238a', '#1f45d0', '#2f7cff', '#4aa8ff', '#7fd0ff', '#b4ecff', '#e6f9ff', '#ffffff'], 9)
+  // (UN BLEU FRANC — Keko, 05/12 : « on dirait un peu du blanc » : même ses tons clairs restent saturés, pas de blanc)
+  const RAMPE_DU_BLEU = N.fit(['#06082a', '#0c1670', '#1430b8', '#1a48e0', '#2462ff', '#307cff', '#4a94ff', '#6aaaff', '#8cc0ff'], 9)
   const RAMPES_DE_LA_CHAUFFE = Array.from({ length: 6 }, (_, k) => RAMPE_DU_FEU.map((c, i) => N.mix(c, RAMPE_DU_BLEU[i], k / 5)))
   const CHAUDES_D_ABORD = RAMPES_DE_LA_CHAUFFE.map((r) => hotFirst(r))
   /** Le rouge du rayon thermique : la rampe de « Laser grid » du dépôt. */
@@ -22134,9 +22135,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LE JET DU CHALUMEAU BRILLE PLUS — Keko, 05/12 : « augmenter un peu l'intensité lumineuse de la flamme concentrée
       // pour lui donner un aspect plus puissant » : un halo chaud autour de chaque flamme, et un cœur blanc-jaune au début)
       // (… ET BLEUIT AVEC LA CHAUFFE DE LA FOURNAISE, chaque flamme à la chaleur où elle est née — SURTOUT AU DÉPART DE LA
-      // FLAMME, Keko, 05/12 : « c'est bizarre en tout bleu » : bleue en sortant de la buse, elle revient au feu à 45 % de sa
-      // course, comme un vrai chalumeau)
-      const hb = Math.round((f.h ?? 0) * Math.max(0, 1 - u / 0.45))
+      // FLAMME, Keko, 05/12 : « c'est bizarre en tout bleu » : bleue en sortant de la buse, puis — « garder un dégradé jaune /
+      // rouge après le bleu » — elle passe vite au feu, qui jaunit puis rougit en vieillissant ; un mélange plus long
+      // grisaillait)
+      const hb = u < 0.22 ? (f.h ?? 0) : u < 0.3 ? Math.round((f.h ?? 0) / 2) : 0
       const rf = RAMPES_DE_LA_CHAUFFE[hb]
       if (f.j === true) p.glow(x, y, 4 + 2 * u, rf[5], 0.4 * (1 - u))
       firePuff(p, x, y, 1 - u, f.s * (1 + 1.3 * u), f.f, hb === 0 ? H_FEU : CHAUDES_D_ABORD[hb], 0.07, -f.vx / l, -f.vy / l)
