@@ -1673,6 +1673,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Les explosions de lumière du retour en cours (voir `invasion.retour`), et leur durée. */
   const deflagrations: { x: number; y: number; r: number; t0: number }[] = []
   const DUREE_DE_LA_DEFLAGRATION = 1
+  /** LE FANTÔME DU PILOTE ABATTU (voir `invasion.retour.fantome`) : sa rampe, un bleu pâle, de l'ombre à la lumière. */
+  const FANTOME = ['#0e1a2e', '#2a4466', '#5a82a8', '#9cc4e0', '#d4ecfa', '#ffffff'].map((c) => N.hex(c))
   /** LA RÉANIMATION EN COURS, chez soi (voir `reanimation`) : son début, sa durée — l'écran tremble de plus en plus. */
   let reanimationA = -10
   let reanimationDuree = 0
@@ -3341,6 +3343,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     distant.dirs = ordre.map((k) => s.dirs[k] ?? { x: 0, y: 0 })
     vuDu(W2, maPlace)
     const predit = distant.recu && m.phase === 'vol' && W2.phase === 'vol' ? m.vaisseau : null
+    // (… ET SON FANTÔME, abattu — voir `invasion.retour.fantome` : il reste où le manche l'a mené)
+    const fantomePredit = distant.recu && m.fantome !== undefined && W2.fantome !== undefined ? m.fantome : null
     const tLocal = m.t
     W2.refuses = m.refuses
     // (SON VERROU : le sien, pas celui que l'hôte a vu — son message le lui porte, l'état revient sans lui le temps du
@@ -3355,6 +3359,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let i = 0; i < k; i++) avancerLEquipage(confs, m, PAS, [directionVoulue(), ...distant.dirs.slice(1)], undefined, false)
       m.vaisseau = { ...m.vaisseau, x: predit.x, y: predit.y, vx: predit.vx, vy: predit.vy, cap: predit.cap, poussee: predit.poussee }
     }
+    if (fantomePredit !== null && m.fantome !== undefined) m.fantome = { ...fantomePredit }
     v = m.vaisseau
     celebrer({ chocs: [], evenements: s.ev[maPlace] ?? [] })
     autres.forEach((a, j) => {
@@ -10827,7 +10832,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const MATIERES_DU_RIVAL = { coque: 'carmin', aile: 'grenat', verre: 'ambre', rouge: 'or', laser: 'violet' } as const
   /** L'échelle à laquelle le vaisseau est peint en ce moment : celle du vol, 1 dans l'aperçu du hangar. */
   const echelleVue = (): number => (enApercu ? 1 : ECHELLE_EN_VOL)
-  function dessinerUnVaisseau(p: Peintre, corps: Vaisseau, flam: number, vise: number, allure: Allure, blanchi: boolean, rival: boolean, devie = 0, dephase?: { t: number; alpha: number }): void {
+  function dessinerUnVaisseau(p: Peintre, corps: Vaisseau, flam: number, vise: number, allure: Allure, blanchi: boolean, rival: boolean, devie = 0, dephase?: { t: number; alpha: number; rampe?: number[] }): void {
     const E = echelleVue()
     // (au pixel entier : entre deux pixels, la silhouette changerait à chaque image)
     const sx = Math.round(corps.x - camera.x + W / 2)
@@ -11022,7 +11027,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Chacun des autres, son écran prêté, dans l'ordre. */
   const chacunDesAutres = (f: (a: Autre, j: number) => void): void => autres.forEach((a, j) => avecLAutre(j, () => f(a, j)))
   /** Où est chaque vaisseau de l'équipage. */
-  const lieuxDeLEquipage = (): Vecteur[] => (m.equipage === undefined ? [m.vaisseau] : m.equipage.pilotes.map((_, k) => lieuDuPilote(k)))
+  // (UN PILOTE ABATTU QUI A SON FANTÔME : le fantôme — voir `invasion.retour.fantome` ; l'écran partagé le garde en vue)
+  const lieuxDeLEquipage = (): Vecteur[] => (m.equipage === undefined ? [m.vaisseau] : m.equipage.pilotes.map((pi, k) => (k === m.equipage!.actif ? m.fantome : pi.fantome) ?? lieuDuPilote(k)))
   /** LE MILIEU DE L'ÉQUIPAGE, que la caméra regarde — celui de la boîte qui les tient tous (null : on vole seul). */
   function milieuDeLEquipage(): Vecteur | null {
     // (à l'écran partagé seulement : à distance, chacun a sa caméra, sur son vaisseau)
@@ -11067,7 +11073,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (m.phase === 'vol' && t - arriveA >= ARRIVE_A) {
       dessinerLeVaisseau(p)
       dessinerLaVieDuSecond(p)
-    }
+    } else if (m.phase === 'perdu' && m.fantome !== undefined) dessinerLeVaisseau(p)
     dessinerLesEchardes(p)
     dessinerLesTirs(p)
     dessinerLesScies(p)
@@ -11229,6 +11235,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // lancement vertical à la place des nacelles, voir `formesDeLArme('silo')`)
     const parLeHaut = CONF.armes.some((a) => a.parLeHaut !== undefined)
     const al = { ...al0, vises, ...(parLeHaut ? { armes: al0.armes.map((id) => (id === 'minimissile' ? 'silo' : id)) } : {}), ...(al0.coque === 14 ? { chemin: cheminDuVer() } : {}), ...(al0.kraken !== undefined && (sorties.length > 0 || m.deploiement > 0) ? { kraken: { ...al0.kraken, sorties, allonge: m.deploiement } } : {}) }
+    // LE FANTÔME DU PILOTE ABATTU, À PLUSIEURS (Keko, 05/12 — voir `invasion.retour.fantome`) : son vaisseau, sans flamme,
+    // hors du plan en tons pâles (le rendu du déphasage, sa rampe à lui), qui respire, une lueur froide autour
+    if (m.phase === 'perdu' && m.fantome !== undefined) {
+      const f = m.fantome
+      const E = echelleVue()
+      p.glow(f.x - camera.x + W / 2, f.y - camera.y + centreY(), 16 * E * tailleDe(al.coque), FANTOME[3], 0.25 + 0.08 * Math.sin(t * 3))
+      dessinerUnVaisseau(p, { ...v, x: f.x, y: f.y, vx: f.vx, vy: f.vy, cap: f.cap }, 0, 0, al, false, false, 0, { t, alpha: 0.5 + 0.12 * Math.sin(t * 3), rampe: FANTOME })
+      return
+    }
     // LA FLAMME TRAÎNE (Keko, 13/11 : « que la flamme du réacteur se déplace un petit peu comme les particules sur les
     // côtés, au lieu d'être rigide ») : sa pointe se déporte à l'opposé du glissement de côté du vaisseau, et reste en
     // arrière quand il vire ; un ressort l'y amène et l'en ramène, un frémissement la fait vivre
@@ -26697,8 +26712,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     decalageDeLaCamera.y += (cibleY - decalageDeLaCamera.y) * Math.min(1, dt * suivi)
     // (À L'ÉQUIPAGE, LA CAMÉRA EST ENTRE LES DEUX, sans regarder devant — voir `milieuDeLEquipage`)
     const milieu = milieuDeLEquipage()
-    camera.x = milieu === null ? v.x + decalageDeLaCamera.x : milieu.x
-    camera.y = milieu === null ? v.y + decalageDeLaCamera.y : milieu.y
+    // (ABATTU À PLUSIEURS, LA CAMÉRA SUIT SON FANTÔME — voir `invasion.retour.fantome` ; la réanimation commencée, il
+    // s'efface, et elle est aussitôt sur la zone)
+    const suivi_ = m.phase === 'perdu' && m.fantome !== undefined ? m.fantome : v
+    camera.x = milieu === null ? suivi_.x + decalageDeLaCamera.x : milieu.x
+    camera.y = milieu === null ? suivi_.y + decalageDeLaCamera.y : milieu.y
     // (abattu dans le jeu du vortex : la caméra glisse vers le portail, où le compte du retour s'affiche — SANS PORTAIL, elle
     // reste sur l'épave, qui glisse à son point de retour : voir `invasion.retour`)
     if (VORTEX && !CONF.invasion.sansPortail) {
@@ -26878,7 +26896,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesMiniVers(p)
     dessinerLesEpines(p)
     dessinerLesFleaux(p)
-    if ((m.phase === 'vol' && t - arriveA >= ARRIVE_A) || (m.phase === 'extrait' && t - perduA < TELEPORTE_A)) dessinerLeVaisseau(p)
+    if ((m.phase === 'vol' && t - arriveA >= ARRIVE_A) || (m.phase === 'extrait' && t - perduA < TELEPORTE_A) || (m.phase === 'perdu' && m.fantome !== undefined)) dessinerLeVaisseau(p)
     dessinerLesEchardes(p)
     dessinerLesTirs(p)
     dessinerLesInterceptions(p)

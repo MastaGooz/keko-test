@@ -685,7 +685,8 @@ export type Options = {
    * ramenés à une rampe violette par leur clarté, peints à `alpha` (le fond passe au travers), des lignes qui glissent d'un
    * pixel par à-coups, des bandes tramées qui défilent. `t` : les secondes depuis l'entrée en déphasage.
    */
-  dephase?: { t: number; alpha: number }
+  // (`rampe` : une autre rampe que le violet — le fantôme du pilote abattu, pâle, voir `FANTOME` dans `page.ts`)
+  dephase?: { t: number; alpha: number; rampe?: number[] }
 }
 /** La rampe violette du vaisseau déphasé, de l'ombre à la lumière. */
 const VIOLET_DEPHASE = ['#1c0840', '#3a1272', '#6326ad', '#9a52e8', '#cf98ff', '#f4e2ff'].map(hex)
@@ -848,8 +849,9 @@ export function peindreFormes(p: Peintre, formes: Forme[], cx: number, cy: numbe
     const u = c >>> 0
     const clarte = (0.3 * (u & 0xff) + 0.59 * ((u >> 8) & 0xff) + 0.11 * ((u >> 16) & 0xff)) / 255
     // (le plus clair s'arrête un ton sous le blanc : le Prisme, presque blanc, devenait un halo sans forme)
-    const k = Math.max(0, Math.min(VIOLET_DEPHASE.length - 2, Math.round(clarte * (VIOLET_DEPHASE.length - 2))))
-    p.rect(x + glisse, y, 1, 1, VIOLET_DEPHASE[k], ph.alpha)
+    const rp = ph.rampe ?? VIOLET_DEPHASE
+    const k = Math.max(0, Math.min(rp.length - 2, Math.round(clarte * (rp.length - 2))))
+    p.rect(x + glisse, y, 1, 1, rp[k], ph.alpha)
   }
   // 3. la peinture : les tons tramés, le spéculaire, le reflet sur les bords à l'ombre
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {

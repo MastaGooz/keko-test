@@ -360,8 +360,14 @@ export const VAISSEAU = {
     // une fois la réanimation validée, une montée en puissance et l'explosion, sur 2 secondes ; durant l'animation, le
     // joueur peut bouger le cercle, un petit peu plus vite » : le compte fini — ou l'allié resté assez longtemps —, `charge`
     // secondes où la lumière monte et où le manche déplace la zone, à `vitesse` ; puis l'explosion, une seconde ; … PUIS
-    // 5 SECONDES EN TOUT — Keko, 05/12 : « c'est trop court » : 4 s de montée)
-    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 70, charge: 4, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
+    // 5 SECONDES EN TOUT — Keko, 05/12 : « c'est trop court » : 4 s de montée ; et la zone un peu plus vite, 85)
+    // (`fantome` : LE FANTÔME DU PILOTE ABATTU, À PLUSIEURS — Keko, 05/12 : « plutôt que d'être bloqué sur place, une
+    // version fantomatique du vaisseau, qui ne peut pas attaquer ni subir de dégâts, mais peut se déplacer à une vitesse
+    // fixe, la même pour tous les vaisseaux, la même maniabilité, un truc moyen ; il peut récolter les cristaux, pas les
+    // aimants ; aucune interaction avec les joueurs ni les ennemis ; il traverse tout ; bloqué par le vortex comme les
+    // joueurs » : `vitesse` sa pointe, `reactivite` à quelle allure sa vitesse rejoint le manche (par seconde), `aimant`
+    // d'où il attire un cristal, `ramassage` où il le prend — voir `menerLeFantome`)
+    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 85, charge: 4, fantome: { vitesse: 100, reactivite: 3, aimant: 44, ramassage: 8 }, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
     /**
      * LES VIES (Keko, 22/11 : « on a 5 vies au départ d'une partie, et à chaque fois qu'on est ressuscité, on consomme une
      * vie ; quand toutes les vies ont été épuisées, c'est game over ») : COMMUNES À L'ÉQUIPAGE (Keko) — chaque retour, de
@@ -2368,6 +2374,8 @@ export type Monde = {
   renaitJusque: number
   /** LA RÉANIMATION EN COURS (voir `invasion.retour.charge`) : l'instant où elle a commencé ; absente, on attend encore. */
   reveilA?: number
+  /** LE FANTÔME DU PILOTE ABATTU, à plusieurs (voir `invasion.retour.fantome`) : où il est, sa vitesse, son cap ; absent hors de l'attente. */
+  fantome?: { x: number; y: number; vx: number; vy: number; cap: number }
   /** Les roches qui dérivaient et que la tempête a prises : elles tournent avec les siennes (voir `menerLesRochesPrises`). */
   rochesPrises: RochePrise[]
   toucheA: number
@@ -10210,6 +10218,10 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     // `retour.vitesse` au plus ; elle reste dans l'arène, ramenée comme le point de retour)
     // (… SEULEMENT PENDANT LA RÉANIMATION — Keko, 05/12 : pendant le compte, ou tant qu'on attend un allié, le cercle ne
     // bouge plus — voir `retour.charge`)
+    // (… À PLUSIEURS, EN ATTENDANT, LE MANCHE MÈNE SON FANTÔME — voir `menerLeFantome` ; la réanimation commencée, il
+    // s'efface : la caméra revient à la zone)
+    if (!reanime && aPlusieurs(m)) menerLeFantome(c, m, dt, direction, ev)
+    else delete m.fantome
     const n = Math.hypot(direction.x, direction.y)
     if (reanime && n > 0.01) {
       const k = (I.retour.vitesse * Math.min(1, n) * dt) / n
@@ -10262,6 +10274,67 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
   }
   m.phase = 'vol'
   ev.push({ type: 'retour' })
+}
+
+/**
+ * LE FANTÔME DU PILOTE ABATTU, À PLUSIEURS (voir `invasion.retour.fantome`) : il naît sur l'épave ; sa vitesse rejoint
+ * celle que demande le manche (`vitesse`, la même pour tous) à `reactivite` ; il traverse tout — rien ne le heurte, rien
+ * ne le vise (il n'est pas en vol : `vaisseauxEnVol` ne le voit pas) — mais la tempête le RETIENT comme un vaisseau : sa
+ * vitesse vers l'extérieur plafonnée, d'autant plus bas qu'il s'y enfonce, jusqu'à zéro (voir `subirLArene`). Il attire
+ * les cristaux à `aimant` et les prend à `ramassage` — pas l'aimant, ni les plaques, ni les soins, ni ceux qu'un autre
+ * aimante déjà.
+ */
+function menerLeFantome(c: ConfigVaisseau, m: Monde, dt: number, direction: Vecteur, ev: Evenement[]): void {
+  const F = c.invasion.retour.fantome
+  const f = (m.fantome ??= { x: m.vaisseau.x, y: m.vaisseau.y, vx: 0, vy: 0, cap: m.vaisseau.cap })
+  const n = Math.hypot(direction.x, direction.y)
+  const k = n > 1 ? 1 / n : 1
+  const amorti = 1 - Math.exp(-F.reactivite * dt)
+  f.vx += (direction.x * k * F.vitesse - f.vx) * amorti
+  f.vy += (direction.y * k * F.vitesse - f.vy) * amorti
+  if (Math.hypot(f.vx, f.vy) > 5) f.cap = Math.atan2(f.vy, f.vx)
+  const A = c.arene
+  if (A.active) {
+    const r0 = Math.hypot(f.x, f.y)
+    // (LA RETENUE DE LA TEMPÊTE, comme pour un vaisseau : la vitesse vers l'extérieur plafonnée, à zéro au bout)
+    const plafond = (r: number): number => F.vitesse * Math.max(0, 1 - (r - A.rayon) / (A.largeur * A.retenue))
+    if (r0 > A.rayon) {
+      const nx = f.x / r0
+      const ny = f.y / r0
+      const vn = f.vx * nx + f.vy * ny
+      const pl = plafond(r0)
+      if (vn > pl) (f.vx -= (vn - pl) * nx), (f.vy -= (vn - pl) * ny)
+    }
+    f.x += f.vx * dt
+    f.y += f.vy * dt
+    const r = Math.hypot(f.x, f.y)
+    const permis = Math.max(A.rayon, r0 + plafond(r0) * dt)
+    if (r > permis && r > r0) (f.x = (f.x / r) * Math.max(r0, permis)), (f.y = (f.y / r) * Math.max(r0, permis))
+  } else {
+    f.x += f.vx * dt
+    f.y += f.vy * dt
+  }
+  // (LES CRISTAUX : attirés, puis pris — l'expérience est celle de tous)
+  for (let i = m.pepites.length - 1; i >= 0; i--) {
+    const p = m.pepites[i]
+    if (p.aimant === true || p.plaque === true || p.soin === true || p.aimanteeA !== undefined) continue
+    const dx = f.x - p.x
+    const dy = f.y - p.y
+    const d = Math.hypot(dx, dy)
+    if (d > F.aimant) continue
+    if (d <= F.ramassage) {
+      m.pepites.splice(i, 1)
+      gagnerLaPepite(c, m, p, ev)
+      ev.push({ type: 'ramasse', x: p.x, y: p.y, par: 'joueur', minerai: p.minerai })
+      continue
+    }
+    const vite = Math.max(c.forage.vitessePepite, Math.hypot(f.vx, f.vy) + 60)
+    const pas = Math.min(vite * dt, d)
+    p.vx = (dx / d) * vite
+    p.vy = (dy / d) * vite
+    p.x += (dx / d) * pas
+    p.y += (dy / d) * pas
+  }
 }
 
 /**
@@ -11384,7 +11457,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

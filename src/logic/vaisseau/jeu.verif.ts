@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { remettreUnPilote, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -6806,6 +6806,45 @@ for (const vortex of [true, false]) {
   const d = Math.hypot(b.x - w.vaisseau.x, b.y - w.vaisseau.y)
   const pres = (v: { x: number; y: number }): number => w.ennemis.filter((e) => Math.hypot(e.corps.x - v.x, e.corps.y - v.y) < 500).length
   verifier(`sans laisse, tirés à l’opposé huit secondes, ils sont à ${Math.round(d)} l’un de l’autre ; des insectes autour de chacun (${pres(w.vaisseau)} et ${pres(b)})`, d > 600 && pres(w.vaisseau) > 3 && pres(b) > 3)
+}
+
+// LE FANTÔME DU PILOTE ABATTU, À PLUSIEURS (Keko, 05/12 — voir `invasion.retour.fantome`) : il naît sur l'épave, va à la
+// vitesse fixe du fantôme, prend un cristal mais pas l'aimant, n'est pas en vol ; le cercle reste où il est tombé ; la
+// tempête le retient ; la réanimation commencée, il s'efface
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, arene: { ...VAISSEAU.arene, active: true, dps: 0, roches: 0 }, derive: { ...VAISSEAU.derive, active: false } }
+  const F = cfg.invasion.retour.fantome
+  const q = nouveauMonde(cfg, 4)
+  q.invasion.prochainA = 1e9
+  ajouterUnPilote(cfg, q, 300, 0)
+  q.equipage!.pilotes[1].morsures.push({ x: 300, y: 0, degats: 1e6 })
+  const pas = (n: number, d1: { x: number; y: number }): void => {
+    for (let i = 0; i < n; i++) avancerLEquipage([cfg, cfg], q, 1 / 60, [{ x: 0, y: 0 }, d1], undefined, false)
+  }
+  pas(2, { x: 0, y: 0 })
+  const zone = { ...etatDuPilote(q, 1).vaisseau }
+  const ne = etatDuPilote(q, 1).fantome !== undefined
+  pas(60 * 3, { x: 0, y: 1 })
+  const f = etatDuPilote(q, 1).fantome!
+  const vit = Math.hypot(f.vx, f.vy)
+  const zoneFixe = Math.hypot(etatDuPilote(q, 1).vaisseau.x - zone.x, etatDuPilote(q, 1).vaisseau.y - zone.y) < 0.01
+  const pasEnVol = !vaisseauxEnVol(q).some((x) => x.k === 1)
+  // (un cristal et un aimant devant lui)
+  const xp0 = q.invasion.xp
+  q.pepites.push({ id: 9901, x: f.x, y: f.y + 20, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 3 }, { id: 9902, x: f.x - 20, y: f.y, vx: 0, vy: 0, graine: 2, minerai: 'fer', aimant: true })
+  pas(30, { x: 0, y: 0 })
+  const pris = q.invasion.xp > xp0 && !q.pepites.some((p) => p.id === 9901)
+  const aimantLaisse = q.pepites.some((p) => p.id === 9902)
+  // (vers la tempête, longtemps : retenu avant le bord)
+  pas(60 * 20, { x: 1, y: 0 })
+  const r = Math.hypot(etatDuPilote(q, 1).fantome!.x, etatDuPilote(q, 1).fantome!.y)
+  const retenu = r > cfg.arene.rayon && r < cfg.arene.rayon + cfg.arene.largeur
+  // (l'allié dans le cercle jusqu'au bout du compte : la réanimation commence, le fantôme s'efface)
+  q.vaisseau = { ...q.vaisseau, x: zone.x - 40, y: zone.y, vx: 0, vy: 0 }
+  pas(60 * (cfg.invasion.penalite + 0.5), { x: 0, y: 0 })
+  const efface = etatDuPilote(q, 1).reveilA !== undefined && etatDuPilote(q, 1).fantome === undefined
+  verifier(`à deux, abattu : un fantôme naît (${ne}), file à ${vit.toFixed(0)} (${F.vitesse}), n’est pas en vol (${pasEnVol}), le cercle ne bouge pas (${zoneFixe}) ; il prend le cristal (${pris}), pas l’aimant (${aimantLaisse}) ; la tempête le retient à ${Math.round(r)} (${cfg.arene.rayon}–${cfg.arene.rayon + cfg.arene.largeur}) ; la réanimation commencée, il s’efface (${efface})`,
+    ne && Math.abs(vit - F.vitesse) < 3 && pasEnVol && zoneFixe && pris && aimantLaisse && retenu && efface)
 }
 
 // LES VIES (Keko, 22/11 : « 5 vies au départ ; à chaque résurrection, on en consomme une ; épuisées, c'est game over » ;
