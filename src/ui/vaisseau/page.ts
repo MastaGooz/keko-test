@@ -2192,22 +2192,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     else motEnRelief(p, dit, nx, Math.round(ny - 5.5) + decalage(GRAS), blanc ? 'ivoire' : true, GRAS)
     // (UNE VIE RECHARGÉE : un éclat d'or qui s'ouvre autour)
     if (ur < 0.6) p.glow(x0 + wi / 2, y + 3.5 * G, (7 + 14 * ur) * G, PEPITE[3], 0.8 * (1 - ur / 0.6))
-    // LA JAUGE DE LA RECHARGE (Keko, 05/12 — voir `invasion.recharge`) : à zéro vie, à plusieurs, une barre d'or qui se
-    // remplit sous les vies, les secondes qui restent à côté
+    // LA JAUGE DE LA RECHARGE (Keko, 05/12 — voir `invasion.recharge`) : à zéro vie, à plusieurs, une jauge d'or qui se
+    // remplit, SANS CHIFFRE (Keko : « juste la jauge qui se remplit ») ; EN PORTRAIT, DEBOUT À GAUCHE DU VAISSEAU, de sa
+    // hauteur, remplie du bas (Keko : « verticalement, dans la hauteur de l'icône ») ; couché, en travers sous le chiffre
     const rc = m.invasion.recharge
     if (rc === undefined) return
-    const duree = dureeDeLaRecharge(CONF, m)
-    const part = Math.min(1, rc / duree)
-    const reste = String(Math.max(0, Math.ceil(duree - rc)))
-    const bw = 12 * G
-    const bx = debout ? cx - bw / 2 : x0
-    const by = debout ? ny + 6 * G : y + 9 * G
-    p.rect(bx - 1, by - 1, bw + 2, 2 * G + 2, OR_DES_VIES.cerne)
-    p.rect(bx, by, bw, 2 * G, N.hex('#2a1a08'))
-    p.rect(bx, by, Math.round(bw * part), 2 * G, part > 0.9 && Math.floor(t * 8) % 2 === 0 ? PEPITE[4] : PEPITE[2])
-    // (les secondes : sous la barre debout, à sa droite en bande — `motEnRelief` prend le haut du mot, son milieu moins 5,5)
-    const milieu = debout ? by + 2 * G + 7 : by + G
-    motEnRelief(p, reste, debout ? cx : bx + bw + 3 + inkDuChiffre(reste) / 2, Math.round(milieu - 5.5) + decalage(GRAS), true, GRAS)
+    const part = Math.min(1, rc / dureeDeLaRecharge(CONF, m))
+    const pleine = part > 0.9 && Math.floor(t * 8) % 2 === 0 ? PEPITE[4] : PEPITE[2]
+    if (debout) {
+      const bw = 12 * G
+      const bx = cx - bw / 2
+      const by = ny + 6 * G
+      p.rect(bx - 1, by - 1, bw + 2, 2 * G + 2, OR_DES_VIES.cerne)
+      p.rect(bx, by, bw, 2 * G, N.hex('#2a1a08'))
+      p.rect(bx, by, Math.round(bw * part), 2 * G, pleine)
+    } else {
+      const bh = 7 * G
+      const bw = 2 * G
+      const bx = x0 - 3 * G - bw
+      p.rect(bx - 1, y - 1, bw + 2, bh + 2, OR_DES_VIES.cerne)
+      p.rect(bx, y, bw, bh, N.hex('#2a1a08'))
+      const hp = Math.round(bh * part)
+      p.rect(bx, y + bh - hp, bw, hp, pleine)
+    }
   }
   /**
    * LE COMPTE DU RETOUR (Keko, 14/11 : « quand je meurs, à la place de mettre fin à la partie, utilise le compte à

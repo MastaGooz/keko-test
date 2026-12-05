@@ -12209,6 +12209,7 @@ Keko : « la recharge des vies en multijoueur quand on est à 0 ; on commence av
 chaque fois que le compteur est consommé et qu'on perd à nouveau la vie » (l'idée de Spell Brigade). **À plusieurs
 seulement, et seulement quand l'équipage n'a plus de vie** : une jauge (`invasion.recharge`, `menerLaRechargeDesVies`)
 court en temps de monde — figée en pause et aux choix de cartes — et rend UNE vie ; la suivante demande 20 s de plus
-(60, 80, 100…, `dureeDeLaRecharge`). La jauge d'or et ses secondes sont sous le compteur des vies ; la vie rendue fait
+(60, 80, 100…, `dureeDeLaRecharge`). La jauge d'or, SANS CHIFFRE (Keko : « juste la jauge qui se remplit »), est EN PORTRAIT DEBOUT À GAUCHE DU PETIT
+VAISSEAU, de sa hauteur, remplie du bas ; couché, en travers sous le compteur ; la vie rendue fait
 blanchir et briller le compteur, avec la note du soin et une vibration, chez tous les joueurs (`vieRechargee`). Seul,
 rien ne change. `&vies=N` fait partir l'équipage avec N vies (`&coop&vies=0` : la jauge court dès le départ).
