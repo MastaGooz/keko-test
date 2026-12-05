@@ -359,8 +359,9 @@ export const VAISSEAU = {
     // (`charge` : LA RÉANIMATION — Keko, 05/12 : « le cercle de réanimation ne bouge plus tant qu'on n'est pas réanimé ;
     // une fois la réanimation validée, une montée en puissance et l'explosion, sur 2 secondes ; durant l'animation, le
     // joueur peut bouger le cercle, un petit peu plus vite » : le compte fini — ou l'allié resté assez longtemps —, `charge`
-    // secondes où la lumière monte et où le manche déplace la zone, à `vitesse` ; puis l'explosion, une seconde)
-    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 70, charge: 1.2, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
+    // secondes où la lumière monte et où le manche déplace la zone, à `vitesse` ; puis l'explosion, une seconde ; … PUIS
+    // 5 SECONDES EN TOUT — Keko, 05/12 : « c'est trop court » : 4 s de montée)
+    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 70, charge: 4, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
     /**
      * LES VIES (Keko, 22/11 : « on a 5 vies au départ d'une partie, et à chaque fois qu'on est ressuscité, on consomme une
      * vie ; quand toutes les vies ont été épuisées, c'est game over ») : COMMUNES À L'ÉQUIPAGE (Keko) — chaque retour, de

@@ -263,6 +263,40 @@ if (!ARCADE) {
     preparerUnParUn()
   }
 }
+/**
+ * LES SONS NOUVEAUX, FAITS AVEC LUMINA (Keko, 04/12 : « tous les nouveaux sons qu'on crée à partir de maintenant ») —
+ * toujours chargés, pas derrière `&sons=lumina` : LA MONTÉE DE LA RÉANIMATION (05/12, notre recette
+ * `scripts/lumina/reanimation-montee.ts`, 4 s, calée sur `retour.charge`). Un fichier qui manque se tait.
+ */
+const NOUVEAUX_LUMINA = { reanimation: { fichier: 'reanimation-montee.wav', gain: 0.9 } }
+const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer>()
+try {
+  for (const [nom, l] of Object.entries(NOUVEAUX_LUMINA) as [keyof typeof NOUVEAUX_LUMINA, { fichier: string }][])
+    fetch(`${import.meta.env.BASE_URL}lumina/${l.fichier}?v=${encodeURIComponent(__BUILD_TIME__)}`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(l.fichier))))
+      .then((a) => ZZFX.audioContext.decodeAudioData(a))
+      .then((b) => nouveauxLumina.set(nom, b))
+      .catch(() => undefined)
+} catch {
+  // ces sons se taisent
+}
+/** Joue un son nouveau de Lumina (voir `NOUVEAUX_LUMINA`), d'un coup, à `volume` (0 à 1). */
+export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): void {
+  try {
+    const b = nouveauxLumina.get(nom)
+    const ctx = ZZFX.audioContext
+    if (b === undefined || ctx.state !== 'running') return
+    const source = ctx.createBufferSource()
+    source.buffer = b
+    const gain = ctx.createGain()
+    gain.gain.value = NOUVEAUX_LUMINA[nom].gain * volume
+    source.connect(gain).connect(ctx.destination)
+    source.start()
+  } catch {
+    // un son raté ne casse rien
+  }
+}
+
 let prepares = false
 if (LUMINA) {
   try {
