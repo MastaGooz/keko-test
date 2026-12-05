@@ -230,7 +230,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (… LE CHASSEUR SEUL — Keko, 04/12 : « tous les vaisseaux à part le chasseur verrouillés ; le chasseur disponible avec ses
   // 3 armes et rien d'autre, et ses 3 premières couleurs ; c'est pour tester avec un pote » ; d'abord aussi le Kraken, la
   // Sentinelle et le Prisme)
-  const VAISSEAUX_DU_DEPART: ReadonlySet<string> = new Set(['chasseur'])
+  // (… PLUS LA SALAMANDRE — Keko, 05/12 : « tu peux me débloquer la salamandre avec ces 3 armes ? »)
+  const VAISSEAUX_DU_DEPART: ReadonlySet<string> = new Set(['chasseur', 'salamandre'])
   const verrouille = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !VAISSEAUX_DU_DEPART.has(id)
   if (verrouille(flotte.actif)) flotte = choisirLeVaisseau(flotte, 'chasseur')
   /** Les vaisseaux de la flotte qu'on peut voir : pas les verrouillés. */
@@ -1388,7 +1389,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // temporairement » ; à retirer de `ARMES_OUVERTES_A_L_ESSAI` une fois ses cartes faites)
   // (… ET CELLES DU CHASSEUR — Keko, 02/12 : « tu peux unlock les armes de base du chasseur pour test ? »)
   // (… PLUS CELLES DU KRAKEN — Keko, 04/12 : le Chasseur seul, son laser, sa mitrailleuse, ses missiles)
-  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles']
+  // (… ET CELLES DE LA SALAMANDRE — Keko, 05/12 : ses trois armes, le temps de leurs cartes)
+  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles', 'arme-rayon', 'arme-napalm']
   /** Les armes ouvertes par le panneau de debug, le temps de la session (voir `dessinerLeDebug`). */
   const ouvertesEnDebug = new Set<string>()
   const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)
