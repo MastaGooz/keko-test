@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -5803,7 +5803,7 @@ for (const vortex of [true, false]) {
 {
   // (sans sa charge : on mesure sa marche — voir plus bas)
   const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, cuirassier: { ...VAISSEAU.invasion.cuirassier, attaques: { ...VAISSEAU.invasion.cuirassier.attaques, vue: 0 } } }, ennemi: { ...VAISSEAU.ennemi, pv: 120, butinRendu: 1, apparait: 1e9, poussee: 90, vitesseMax: 40, rotation: 6, rayon: 5 } }
-  const p = (t: number): number => partDe(cfg, 'cuirassier', t)
+  const p = (palier: number): number => partDe(cfg, 'cuirassier', palier)
   const petit: Ennemi = { id: 500, corps: { ...nouveauVaisseau(), x: 200, y: 0 }, pv: 120, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 } }
   const blinde: Ennemi = { ...petit, id: 501, corps: { ...nouveauVaisseau(), x: 200, y: 60 }, sorte: 'cuirassier' }
   const g = gabaritDInsecte(cfg, blinde)
@@ -5813,7 +5813,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
   const vPetit = Math.hypot(petit.corps.vx, petit.corps.vy)
   const vBlinde = Math.hypot(blinde.corps.vx, blinde.corps.vy)
-  verifier(`le cuirassier : ${p(10.4) * 100} % à 10 min 24, ${(p(10.5) * 100).toFixed(1)} % à 10 min 30 (sa minute, d'un coup — Keko, 04/12 : à la minute, plus au niveau), ${(p(19) * 100).toFixed(1)} % à 19 min ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(10.4) === 0 && p(10.5) === 0.04 && p(19) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
+  verifier(`le cuirassier : ${p(3) * 100} % au palier 3, ${(p(4) * 100).toFixed(1)} % au palier 4 (son palier, d'un coup — Keko, 05/12 : aux événements, plus à la minute), ${(p(5) * 100).toFixed(1)} % au palier 5 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(3) === 0 && p(4) === 0.04 && p(5) === 0.04 && g.vie === 15 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
 }
 
 // LE MOUCHERON, LE MENU FRETIN (Keko, 21/11) : un insecte sur trois dès le départ ; un quart de la vie, 0,6 fois la
@@ -6338,10 +6338,17 @@ for (const vortex of [true, false]) {
 // `partDe`, `vivantsMaxDe`, `calmeDesGrands`)
 {
   const cfg = { ...VAISSEAU, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
-  // (… À LA MINUTE DE LA PARTIE, plus au niveau — Keko, 04/12 : « entre 0 et 20 minutes » ; une sorte de plus à chacune)
-  const nouvelles = (n: number): string[] => SORTES_D_INSECTES.filter((so) => partDe(cfg, so, n) > 0 && partDe(cfg, so, n - 0.5) === 0)
-  const paliers = [1, 2, 3.5, 5.5, 8, 10.5, 13, 16, 19].map((n) => `${n} min : ${nouvelles(n).join(', ') || '—'}`)
-  const parNiveau = Array.from({ length: 41 }, (_, n) => nouvelles((n + 1) / 2).length)
+  // (… AUX PALIERS DES ÉVÉNEMENTS — Keko, 05/12 : « des tiers, 1 à 5 pour les 5 segments » ; deux sortes de plus à chacun,
+  // le cornu au premier, après sa minute)
+  const nouvelles = (n: number): string[] => SORTES_D_INSECTES.filter((so) => partDe(cfg, so, n) > 0 && partDe(cfg, so, n - 1) === 0)
+  const paliers = [1, 2, 3, 4, 5].map((n) => `palier ${n} : ${nouvelles(n).join(', ') || '—'}`)
+  const wp = nouveauMonde(cfg, 87)
+  const palierA = (fini: number): number => {
+    wp.progression = { temps: 0, prochain: fini, reussis: 0, resultats: Array.from({ length: fini }, () => 'reussi' as const), enCours: null }
+    return palierDeLaPartie(cfg, wp)
+  }
+  const parFini = [0, 1, 2, 3, 4, 5].map(palierA)
+  const cornuAttend = partDe(cfg, 'cornu', 1, 0.5) === 0 && partDe(cfg, 'cornu', 1, 1) > 0
   const w = nouveauMonde(cfg, 87)
   const plafond = (niveau: number, joueurs: number): number => {
     w.invasion.niveau = niveau
@@ -6356,8 +6363,8 @@ for (const vortex of [true, false]) {
   w.ennemis = []
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
-  verifier(`les paliers : ${paliers.join(' ; ')} ; jamais plus d'une sorte par niveau (${Math.max(...parNiveau.slice(1))}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
-    Math.max(...parNiveau.slice(1)) <= 1 && [1, 2, 3.5, 5.5, 8, 10.5, 13, 16, 19].every((n) => nouvelles(n).length === 1) && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
+  verifier(`les paliers : ${paliers.join(' ; ')} ; après 0 à 5 événements finis, le palier ${parFini.join(', ')} ; le cornu attend sa minute (${cornuAttend}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
+    [1, 2, 3, 4, 5].every((n) => nouvelles(n).length === (n === 1 ? 1 : 2)) && parFini.join() === '1,2,3,4,5,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
@@ -7195,7 +7202,7 @@ for (const vortex of [true, false]) {
   }
   {
     // (TROIS AU PLUS À LA FOIS : un flot fait tout de larves, pendant vingt secondes — jamais plus de trois, cadavres compris)
-    const cl = { ...cfg, invasion: { ...cfg.invasion, premiere: 0, continu: { ...cfg.invasion.continu, actif: true, debut: 4, max: 4 }, larve: { ...cfg.invasion.larve, niveau: 0, plein: 0, minute: 0, part: 1 }, moucheron: { ...cfg.invasion.moucheron, part: 0 } } }
+    const cl = { ...cfg, invasion: { ...cfg.invasion, premiere: 0, continu: { ...cfg.invasion.continu, actif: true, debut: 4, max: 4 }, larve: { ...cfg.invasion.larve, niveau: 0, plein: 0, minute: 0, palier: 0, part: 1 }, moucheron: { ...cfg.invasion.moucheron, part: 0 } } }
     const w = nouveauMonde(cl, 5)
     let plus = 0
     let autres = 0
@@ -7631,7 +7638,7 @@ for (const vortex of [true, false]) {
 {
   const flot = (parts: Partial<Record<SorteDInsecte, number>>): { max: Record<string, number>; petits: number } => {
     const inv: Record<string, unknown> = { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 4, max: 4 }, moucheron: { ...VAISSEAU.invasion.moucheron, part: 0 }, cornu: { ...VAISSEAU.invasion.cornu, part: 0 }, larve: { ...VAISSEAU.invasion.larve, part: 0 }, cracheur: { ...VAISSEAU.invasion.cracheur, part: 0 } }
-    for (const [s, p] of Object.entries(parts)) inv[s] = { ...(VAISSEAU.invasion as unknown as Record<string, object>)[s], niveau: 0, plein: 0, minute: 0, part: p }
+    for (const [s, p] of Object.entries(parts)) inv[s] = { ...(VAISSEAU.invasion as unknown as Record<string, object>)[s], niveau: 0, plein: 0, minute: 0, palier: 0, part: p }
     const cfg = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: inv, derive: { ...VAISSEAU.derive, active: false } } as unknown as ConfigVaisseau
     const w = nouveauMonde(cfg, 61)
     w.prochainColosseA = 1e9

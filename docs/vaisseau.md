@@ -12184,3 +12184,21 @@ Keko, la partie à deux : « je regardais des ennemis qui poursuivaient mon pote
 
 Keko, la course tombée en troisième : « trop dur ; il ne faut pas raccourcir la taille des checkpoints en fonction de la difficulté, on rajoute déjà des checkpoints ». `anneaux.largeurFin` = `largeur` (48 à tous les rangs ; elles allaient de 48 à 34). Le nombre de portes reste 10 + 2 par rang (10, 12, 14, 16) — Keko croyait +1 par rang, à lui de trancher.
 - … ET UNE PORTE PAR RANG, PLUS DEUX (Keko, 05/12 : « on va ajouter une porte par événement plutôt que 2 ») : `nombreParRang` 1 — 10, 11, 12, 13 (le rang se compte sans le mini-boss, `rangSansLeMiniBoss`).
+
+### Les monstres arrivent par paliers d'événements (05/12)
+
+Keko : « ce serait plus cohérent que les monstres spawn en fonction des événements ; on fait des tiers, 1 à 5 pour les 5
+segments. » La minute de la partie ne décide plus : **le palier** (`palierDeLaPartie`) vaut 1 au départ et monte d'un à
+chaque événement fini (réussi ou raté, le mini-boss compris), 5 au plus — le palier 5 court du 4e événement fini jusqu'au
+boss. Chaque sorte a son `palier` et naît dès lui, à sa `part` (`partDe`) ; sa `minute` n'est plus qu'une attente : le
+petit seul la première minute, puis le cornu. Sans barre d'événements, un palier toutes les trois minutes.
+
+| palier | quand | arrivent |
+|---|---|---|
+| 1 | départ → fin de l'événement 1 | petit ; cornu 25 % (après 1 min) |
+| 2 | → fin de l'événement 2 | larve 5 %, cracheur 15 % |
+| 3 | → fin du mini-boss | éventreur 8 %, cracheur lourd 3 % |
+| 4 | → fin de l'événement 3 | cuirassier 4 %, mortier 2 % |
+| 5 | → la fin, boss compris | rayonneur 3 %, gardien 2 % |
+
+*La répartition est de moi* (l'ordre d'avant, deux sortes par palier). Les plafonds par joueur ne changent pas.
