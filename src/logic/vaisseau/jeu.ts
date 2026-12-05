@@ -1116,7 +1116,11 @@ export type Arme = {
   // changer la teinte progressivement vers le bleu, en flamme super chaude » : à cracher sans s'arrêter, la flamme chauffe
   // de 0 à 1 en `duree` secondes — son demi-angle grandit jusqu'à 1 + `largeur` fois, ses dégâts jusqu'à 1 + `degats` fois ;
   // `repit` secondes sans cracher, elle retombe à froid. L'état est `Monde.chauffe`, le dessin la bleuit)
-  flamme?: { cone: number; brulure: number; dpsBrulure: number; /** UNE SEULE CIBLE : la plus proche dans le cône (le chalumeau). */ seul?: boolean; jet?: { cone: number; portee: number; degats: number }; chemin?: { pas: number; rayon: number; duree: number; dps: number }; fournaise?: { duree: number; largeur: number; degats: number; repit: number } }
+  // (`calcination` : LA CALCINATION, SA VARIATION SUR COUP CRITIQUE — Keko, 05/12 : « les coups critiques infligent des
+  // dégâts bonus sur la durée, 100 % des dégâts sur 6 s, qui s'ajoutent à la brûlure, comme une sur-brûlure ; plusieurs
+  // critiques se cumulent » : chaque critique de la flamme pose sur l'insecte `part` fois ses dégâts, rendus en `duree`
+  // secondes — `Ennemi.calcinations`, voir `calcinerLEnnemi` ; indépendante de l'état de feu)
+  flamme?: { cone: number; brulure: number; dpsBrulure: number; /** UNE SEULE CIBLE : la plus proche dans le cône (le chalumeau). */ seul?: boolean; jet?: { cone: number; portee: number; degats: number }; chemin?: { pas: number; rayon: number; duree: number; dps: number }; fournaise?: { duree: number; largeur: number; degats: number; repit: number }; calcination?: { part: number; duree: number } }
   /**
    * UN DRONE (la Sentinelle, Keko, 15/11 : « entourée de petits drones qui attaquent indépendamment » ; puis « qu'ils
    * partent eux-mêmes de leur position pour voler autour de l'ennemi et l'attaquer, et qu'ils reviennent sur le
@@ -2295,6 +2299,8 @@ export type Ennemi = {
   bruleA?: number
   dpsBrulure?: number
   dureeBrulure?: number
+  /** SES CALCINATIONS EN COURS (voir `Arme.flamme.calcination`) : chacune, ses points par seconde jusqu'à sa fin ; elles se cumulent. */
+  calcinations?: { dps: number; fin: number }[]
   /** IL EST GELÉ (le givre) jusqu'à cet instant, et avance à cette part de sa vitesse. */
   geleA?: number
   ralenti?: number
@@ -6300,7 +6306,11 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
     // critique se signale, son chiffre à ses couleurs)
     for (let k = 0; k < Math.floor(coups); k++) {
       const critique = critiqueTire(c, m, arme, e)
-      e.pv -= arme.degats * fort * TIC_DE_LA_FLAMME * (critique ? facteurSur(c, m, arme, e) : 1)
+      const coup = arme.degats * fort * TIC_DE_LA_FLAMME * (critique ? facteurSur(c, m, arme, e) : 1)
+      e.pv -= coup
+      // (LA CALCINATION : le critique brûle encore, en plus — voir `Arme.flamme.calcination`)
+      const ca = fl.calcination
+      if (critique && ca !== undefined && e.asteroide === undefined) (e.calcinations ??= []).push({ dps: (coup * ca.part) / ca.duree, fin: m.t + ca.duree })
       if (critique) ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
     }
     // (hors de l'équipage d'armes, un pas sans coups entiers : la part, sans critique)
@@ -6565,8 +6575,18 @@ function brulerAuContact(c: ConfigVaisseau, m: Monde, e: Ennemi, brulure: number
  * dans la flamme, c'est elle qui brûle.
  */
 function brulerLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number): void {
+  calcinerLEnnemi(m, e, dt)
   if ((e.bruleA ?? -1) <= m.t) return
   if (c.brulureDesEtats > 0 || (e.bruleA ?? 0) - m.t < (e.dureeBrulure ?? 0) - dt * 1.5) e.pv -= (e.dpsBrulure ?? 0) * dt
+}
+/** LES CALCINATIONS FONT LEURS DÉGÂTS, toutes ensemble, et s'éteignent à leur fin (voir `Arme.flamme.calcination`). */
+function calcinerLEnnemi(m: Monde, e: Ennemi, dt: number): void {
+  const cs = e.calcinations
+  if (cs === undefined) return
+  for (const k of cs) e.pv -= k.dps * Math.max(0, Math.min(dt, k.fin - (m.t - dt)))
+  const reste = cs.filter((k) => k.fin > m.t)
+  if (reste.length === 0) delete e.calcinations
+  else e.calcinations = reste
 }
 /** CE QU'UNE BRÛLURE FAIT PAR SECONDE (voir `ConfigVaisseau.brulureDesEtats`) : au vortex, la même partout ; ailleurs, celle de la source. */
 const brulureDEtat = (c: ConfigVaisseau, dps: number): number => (c.brulureDesEtats > 0 ? c.brulureDesEtats : dps)

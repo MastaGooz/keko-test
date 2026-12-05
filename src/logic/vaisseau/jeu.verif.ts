@@ -8151,4 +8151,31 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
     verifier(`la Fournaise : à froid ${Math.round(froid)} la première seconde (60 à 75), chauffée ${Math.round(chaud)} (90, chauffe ${chauffe.toFixed(2)}), après une pause ${Math.round(refroidi)} par seconde sur la demi-seconde qui suit (60 à 80)`,
       froid > 60 && froid < 76 && Math.abs(chaud - 90) <= 4 && chauffe === 1 && refroidi >= 60 && refroidi <= 80)
   }
+  // (LA CALCINATION — voir `Arme.flamme.calcination` : tout critique, une seconde de flamme ; sans la carte, l'insecte perd
+  // ce que la flamme lui a fait ; avec, deux fois plus, la moitié en plus étalée sur les 6 s d'après, puis plus rien)
+  {
+    const calc = (avec: boolean): { une: number; tout: number; apres: number } => {
+      const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, ...(avec ? { calcination: { part: 1, duree: 6 } } : {}) } }
+      const cf = { ...cfgDe(a), critiqueToujours: true }
+      const w = nouveauMonde(cf, 54)
+      w.invasion.prochainA = 1e9
+      const e = insecte(9824)
+      w.ennemis.push(e)
+      const pas = (la: boolean): void => {
+        const d = la ? 20 + rayonDe(cf, e) : 400
+        e.corps = { ...e.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * d, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * d, vx: 0, vy: 0 }
+        avancerLeMonde(cf, w, 1 / 60, { x: 0, y: 0 })
+      }
+      for (let i = 0; i < 60; i++) pas(true)
+      const une = 1e7 - e.pv
+      for (let i = 0; i < 7 * 60; i++) pas(false)
+      const tout = 1e7 - e.pv
+      for (let i = 0; i < 60; i++) pas(false)
+      return { une, tout, apres: 1e7 - e.pv - tout }
+    }
+    const sans = calc(false)
+    const avec = calc(true)
+    verifier(`la Calcination : tout critique, 1 s de flamme fait ${Math.round(sans.tout)} sans elle, ${Math.round(avec.tout)} avec (le double), puis plus rien (${Math.round(avec.apres)})`,
+      sans.tout > 0 && Math.abs(avec.tout - 2 * sans.tout) <= sans.tout * 0.02 && avec.apres === 0)
+  }
 }

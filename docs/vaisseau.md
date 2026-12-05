@@ -12323,3 +12323,10 @@ sans cracher, elle retombe à froid (`Arme.flamme.fournaise`). Au dessin, chaque
 rampe du feu mêlée à une rampe bleue, en six pas (`RAMPES_DE_LA_CHAUFFE`) — SURTOUT AU DÉBUT DE LA FLAMME (Keko : « bizarre
 en tout bleu ») : bleue à la buse — un bleu franc, sans blanc —, elle passe au feu à 25 % de sa course, qui repart de son jaune comme une flamme neuve (« faut du jaune entre les deux »), puis rougit ; le jet du Chalumeau bleuit pareil. Chiffres
 de moi, à rejuger.
+
+**La Calcination, la variation sur coup critique du lance-flammes** (Keko, 05/12 : « les coups critiques infligent des
+dégâts bonus sur la durée, 100 % des dégâts sur 6 s, qui s'ajoutent à la brûlure, comme une sur-brûlure ; plusieurs
+critiques se cumulent ») : chaque critique de la flamme pose sur l'insecte ses propres dégâts — critique compris —, rendus
+en 6 s (`Arme.flamme.calcination`, `Ennemi.calcinations`, `calcinerLEnnemi`), à côté de l'état de feu, sans le toucher ;
+chaque critique ajoute la sienne. Pas sur les roches. À l'écran, un cœur blanc-jaune qui bat sous le feu et des étincelles
+vives qui montent, plus fort avec les calcinations cumulées. La Flammèche, proposée d'abord, n'est pas faite.

@@ -21504,6 +21504,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             p.rect(Math.round(bx), Math.round(sy - 2 - ph * 9 * ech), 1, 1, ph < 0.4 ? N.hex('#ffd04a') : N.hex('#ff6a1a'), (1 - ph) * reste)
           }
         }
+        // IL SE CALCINE (voir `Arme.flamme.calcination`) : un cœur blanc-jaune qui bat sous le feu, plus fort avec les
+        // calcinations cumulées, et des étincelles vives qui montent
+        const cal = e.calcinations?.length ?? 0
+        if (cal > 0) {
+          const fort = Math.min(1, 0.4 + 0.15 * cal)
+          p.glow(sx, sy, 5 * ech, N.hex('#ffe26b'), (0.3 + 0.12 * Math.sin(t * 31 + e.id)) * fort)
+          for (let k = 0; k < plus(Math.min(5, 1 + cal)); k++) {
+            const ph = (t * 2.2 + k * 0.29 + e.id * 0.53) % 1
+            const bx = sx + Math.sin(e.id * 1.7 + k * 3.7) * 4 * ech
+            p.rect(Math.round(bx), Math.round(sy - 1 - ph * 12 * ech), 1, 1, ph < 0.5 ? N.hex('#fff3a6') : N.hex('#ffc23d'), (1 - ph) * fort)
+          }
+        }
         dernierVu.set(e.id, { cap: b.cap, aggro: e.fait === 'aggro' })
         // (SA BARRE DE VIE SUR SA VIE À LUI — Keko, 21/11 : « les tout petits ennemis commencent avec une barre déjà quasiment
         // vide ; sur les très gros, je ne vois quasiment pas la barre, sauf à un certain point » : elle se comptait sur la
