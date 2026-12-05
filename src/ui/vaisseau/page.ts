@@ -2746,7 +2746,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.circle(cx, cy, 14, NUIT_C)
     p.disc(cx, cy, 14, F[1], (d) => 0.7 * (1 - d))
     if (ta.cible.sorte === 'arme' || ta.cible.sorte === 'armes') {
-      const id = ta.cible.sorte === 'armes' ? 'toutes-armes' : armeDeLaCarte(ta.cible.arme).icone
+      // (UN ÉTAT A SON ICÔNE — Keko, 05/12 : ses cartes et ses spéciales d'élément, pas le réticule de toutes les armes ;
+      // voir `etat-…` dans `icones-armes.ts`)
+      const etat = ta.stat === 'mutation' ? MUTATIONS.find((mu) => `mutation:${mu.id}` === ta.id && mu.sorte === 'element')?.etat : ETATS.has(ta.stat as StatDArme) ? ta.stat : undefined
+      const id = etat !== undefined ? `etat-${etat}` : ta.cible.sorte === 'armes' ? 'toutes-armes' : armeDeLaCarte(ta.cible.arme).icone
       for (const [px, py, c] of pixelsDeLIcone(id)) {
         let nc = couleursDesIcones.get(c)
         if (nc === undefined) couleursDesIcones.set(c, (nc = N.hex(c)))

@@ -433,6 +433,69 @@ export const ICONES_DES_ARMES: Record<string, readonly string[]> = {
     '.....oo.....',
     '.....oo.....',
   ],
+  // LES ÉTATS (Keko, 05/12 : « une icône pour chaque état élémentaire — feu, poison, givre, électricité » ; qu'on
+  // distingue l'arme de l'état sur les cartes) : les cartes d'un état et ses cartes spéciales d'élément les portent, à la
+  // place du réticule de toutes les armes — voir `iconeDeLaCible` dans la page
+  // (LA BRÛLURE : un brasier sur ses bûches — pas la flamme du lance-flammes)
+  'etat-feu': [
+    '.....r......',
+    '.....rr.....',
+    '.r..rffr..r.',
+    '.rr.rfofr.rr',
+    'rfr.foyfr.rf',
+    'rofrfoyofrof',
+    'rorfoywyofro',
+    '.r.rfoyofr.r',
+    '............',
+    '.RRRRRRRRRR.',
+    'RffofRRofofR',
+    '.RRRRRRRRRR.',
+  ],
+  // (LA CORROSION : un crâne d'acide qui coule)
+  'etat-corrosion': [
+    '...llllll...',
+    '..llllllll..',
+    '.llllllllll.',
+    '.lkkllllkkl.',
+    '.lkkllllkkL.',
+    '.llllkkllLL.',
+    '..lllkkllL..',
+    '...lLLLLL...',
+    '...lL.l.L...',
+    '...l..l.....',
+    '......l.....',
+    '......L.....',
+  ],
+  // (LE GIVRE : un flocon)
+  'etat-givre': [
+    '.....w......',
+    '...c.w.c....',
+    '....cwc.....',
+    '.c...w...c..',
+    '..c..w..c...',
+    'cwwwwwwwwwc.',
+    '..c..w..c...',
+    '.c...w...c..',
+    '....cwc.....',
+    '...c.w.c....',
+    '.....w......',
+    '............',
+  ],
+  // (L'ÉLECTROCUTION : un éclair d'or)
+  'etat-electrocution': [
+    '.......oo...',
+    '......oyo...',
+    '.....oyo....',
+    '....oyo.....',
+    '...oyyyyyo..',
+    '..oyyyyyo...',
+    '.....oyo....',
+    '....oyo.....',
+    '...oyo......',
+    '..oyo.......',
+    '..oo........',
+    '............',
+  ],
   // LES ARMES DE L'EMPIRE (Keko, 22/11 : « pour les icônes des armements, ne pas utiliser celles qui existent déjà pour
   // des armes du jeu, mais en faire de nouvelles ») — voir `ARMES_DE_FACTION`
   // (le railgun : un long canon à deux rails, ses bobines cyan, la pointe blanche)

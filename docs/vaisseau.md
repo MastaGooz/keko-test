@@ -12276,3 +12276,12 @@ poids ; tous les vaisseaux ont le poids du chasseur, et on joue uniquement sur l
 - une roche se traverse au même poids pour tous.
 
 Puis la Salamandre **6,5 → 6** (Keko : « un petit peu trop maniable pour le coup ») : virage ≈ 44 %, accélération ≈ 52 %.
+
+### Une icône par état (05/12)
+
+Keko : « une icône pour chaque état élémentaire — feu, poison, givre, électricité » — qu'on distingue l'arme de l'état
+sur les cartes. Les cartes d'un état (Brûlure, Corrosion, Givre, Électrocution) et ses cartes spéciales d'élément
+(Propagation, Combustion, Dissolution…) portaient le réticule d'or de « toutes les armes » ; elles portent maintenant
+l'icône de leur état (`etat-feu`, `etat-corrosion`, `etat-givre`, `etat-electrocution` dans `icones-armes.ts`) : un
+brasier sur ses bûches (pas la flamme du lance-flammes), un crâne d'acide qui coule, un flocon, un éclair d'or.
+Le réticule reste aux autres cartes de toutes les armes.
