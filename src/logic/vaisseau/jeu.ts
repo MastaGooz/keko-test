@@ -367,7 +367,7 @@ export const VAISSEAU = {
     // aimants ; aucune interaction avec les joueurs ni les ennemis ; il traverse tout ; bloqué par le vortex comme les
     // joueurs » : `vitesse` sa pointe, `reactivite` à quelle allure sa vitesse rejoint le manche (par seconde), `aimant`
     // d'où il attire un cristal, `ramassage` où il le prend — voir `menerLeFantome`)
-    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 85, charge: 4, fantome: { vitesse: 100, reactivite: 3, aimant: 44, ramassage: 8 }, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
+    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 85, charge: 4, fantome: { vitesse: 100, reactivite: 3, aimant: 44, ramassage: 8, /** Le fantôme MÊME SEUL — l'essai `&fantome` (Keko, 05/12) : le compte de 10 s fait l'allié qui relève. */ seul: false as boolean }, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
     /**
      * LES VIES (Keko, 22/11 : « on a 5 vies au départ d'une partie, et à chaque fois qu'on est ressuscité, on consomme une
      * vie ; quand toutes les vies ont été épuisées, c'est game over ») : COMMUNES À L'ÉQUIPAGE (Keko) — chaque retour, de
@@ -10220,7 +10220,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     // bouge plus — voir `retour.charge`)
     // (… À PLUSIEURS, EN ATTENDANT, LE MANCHE MÈNE SON FANTÔME — voir `menerLeFantome` ; la réanimation commencée, il
     // s'efface : la caméra revient à la zone)
-    if (!reanime && aPlusieurs(m)) menerLeFantome(c, m, dt, direction, ev)
+    if (!reanime && (aPlusieurs(m) || I.retour.fantome.seul)) menerLeFantome(c, m, dt, direction, ev)
     else delete m.fantome
     const n = Math.hypot(direction.x, direction.y)
     if (reanime && n > 0.01) {

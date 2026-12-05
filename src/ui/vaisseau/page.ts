@@ -1130,6 +1130,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… sauf une fois une arme choisie au panneau de debug — Keko, 30/11 : « j'arrive pas à tirer » : `&paix` retirait
       // aussi l'arme qu'il venait de monter ; voir `paixLevee`)
       if (parametres.has('paix') && !paixLevee) conf = { ...conf, armes: [] }
+      // (`&fantome` : L'ESSAI DU FANTÔME, SEUL — Keko, 05/12 : « j'arrive, je meurs direct, je suis en mode fantôme comme en
+      // multijoueur, et après 10 secondes tu me ressuscites comme si un joueur m'avait ressuscité » : abattu à la première
+      // seconde — voir `&crash` —, le fantôme même seul, et le compte du retour fait l'allié)
+      if (parametres.has('fantome')) conf = { ...conf, invasion: { ...conf.invasion, retour: { ...conf.invasion.retour, fantome: { ...conf.invasion.retour.fantome, seul: true } } } }
       // (`&bestiaire` : les insectes ne bougent plus — leur ligne est posée avec le monde)
       // (… ET SANS ATTAQUE QUI LES DÉPLACE — la charge, la téléportation : ils restent à leur place)
       // (`&evenement=balise|station|portails|couveuse` : la partie commence par cet événement, à 4 s — Keko, 30/11 ; les
@@ -26344,7 +26348,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           r.evenements.push({ type: 'fin', vague: 0 })
         }
         // (`&crash=N` : le vaisseau est détruit N secondes après le décollage, pour essayer la perte des pièces d'un lien)
-        if (parametres.has('crash') && !crashFait && m.phase === 'vol' && m.t > (Number(parametres.get('crash')) || 3)) {
+        if ((parametres.has('crash') || parametres.has('fantome')) && !crashFait && m.phase === 'vol' && m.t > (Number(parametres.get('crash')) || (parametres.has('fantome') ? 1 : 3))) {
           crashFait = true // (une fois : dans le jeu du vortex on revient, et on ne remeurt pas aussitôt)
           m.coque = 0
           m.phase = 'perdu'
