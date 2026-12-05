@@ -21504,17 +21504,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             p.rect(Math.round(bx), Math.round(sy - 2 - ph * 9 * ech), 1, 1, ph < 0.4 ? N.hex('#ffd04a') : N.hex('#ff6a1a'), (1 - ph) * reste)
           }
         }
-        // IL SE CALCINE (voir `Arme.flamme.calcination`) : un cœur blanc-jaune qui bat sous le feu, plus fort avec les
-        // calcinations cumulées, et des étincelles vives qui montent
+        // IL SE CALCINE (voir `Arme.flamme.calcination` — Keko, 05/12 : « un petit effet visuel, pour la distinguer de la
+        // brûlure normale, des petites flammes légèrement différentes, sans surcharger ») : de petites LANGUES DE FEU
+        // BLANC-JAUNE qui lèchent son corps et vacillent — la brûlure n'a que des braises orange qui montent —, et des
+        // grains de CENDRE sombre qui s'en élèvent. Une langue par calcination, trois au plus : quelques pixels par insecte
         const cal = e.calcinations?.length ?? 0
         if (cal > 0) {
-          const fort = Math.min(1, 0.4 + 0.15 * cal)
-          p.glow(sx, sy, 5 * ech, N.hex('#ffe26b'), (0.3 + 0.12 * Math.sin(t * 31 + e.id)) * fort)
-          for (let k = 0; k < plus(Math.min(5, 1 + cal)); k++) {
-            const ph = (t * 2.2 + k * 0.29 + e.id * 0.53) % 1
-            const bx = sx + Math.sin(e.id * 1.7 + k * 3.7) * 4 * ech
-            p.rect(Math.round(bx), Math.round(sy - 1 - ph * 12 * ech), 1, 1, ph < 0.5 ? N.hex('#fff3a6') : N.hex('#ffc23d'), (1 - ph) * fort)
+          const r = rayonDe(CONF, e)
+          for (let k = 0; k < Math.min(3, cal); k++) {
+            const an = e.id * 2.39 + k * 2.09 + Math.sin(t * 1.3 + k) * 0.4
+            const lx = Math.round(sx + Math.cos(an) * r * 0.6)
+            const ly = Math.round(sy + Math.sin(an) * r * 0.45)
+            const h = 2 + ((Math.floor(t * 14) + k * 5 + e.id) % 3)
+            for (let j = 0; j < h; j++) p.rect(lx + (j === h - 1 && (Math.floor(t * 9) + k) % 2 === 0 ? 1 : 0), ly - j, 1, 1, j === 0 ? N.hex('#ff8a2a') : j < h - 1 ? N.hex('#ffe26b') : N.hex('#ffffff'), j === h - 1 ? 0.7 : 1)
           }
+          const ph = (t * 0.9 + e.id * 0.61) % 1
+          p.rect(Math.round(sx + Math.sin(e.id * 5.3 + Math.floor(t * 0.9 + e.id * 0.61)) * r * 0.5), Math.round(sy - r * 0.3 - ph * 10 * ech), 1, 1, N.hex('#3a2e2a'), 0.85 * (1 - ph))
         }
         dernierVu.set(e.id, { cap: b.cap, aggro: e.fait === 'aggro' })
         // (SA BARRE DE VIE SUR SA VIE À LUI — Keko, 21/11 : « les tout petits ennemis commencent avec une barre déjà quasiment

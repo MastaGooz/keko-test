@@ -12328,5 +12328,6 @@ de moi, à rejuger.
 dégâts bonus sur la durée, 100 % des dégâts sur 6 s, qui s'ajoutent à la brûlure, comme une sur-brûlure ; plusieurs
 critiques se cumulent ») : chaque critique de la flamme pose sur l'insecte ses propres dégâts — critique compris —, rendus
 en 6 s (`Arme.flamme.calcination`, `Ennemi.calcinations`, `calcinerLEnnemi`), à côté de l'état de feu, sans le toucher ;
-chaque critique ajoute la sienne. Pas sur les roches. À l'écran, un cœur blanc-jaune qui bat sous le feu et des étincelles
-vives qui montent, plus fort avec les calcinations cumulées. La Flammèche, proposée d'abord, n'est pas faite.
+chaque critique ajoute la sienne. Pas sur les roches. À l'écran (« des petites flammes légèrement différentes, sans surcharger ») :
+de petites langues de feu blanc-jaune qui lèchent le corps et vacillent — une par calcination, trois au plus — et un grain
+de cendre sombre qui s'élève ; la brûlure normale n'a que ses braises orange. La Flammèche, proposée d'abord, n'est pas faite.
