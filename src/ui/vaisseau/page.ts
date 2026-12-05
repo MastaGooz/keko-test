@@ -10268,7 +10268,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // naît blanche et petite, gonfle en refroidissant vers l'orange et le rouge (`firePuff`), et un peu plus de la moitié
   // s'éteignent en FUMÉE (`smokePuff`) ; `fl` sa vie de flamme, `sm` si elle fume, `sl` combien, `s` sa taille, `f` sa
   // place dans le jet (plus loin, un peu plus froide))
-  let flammesDuNez: { x: number; y: number; vx: number; vy: number; t0: number; fl: number; sm: boolean; sl: number; s: number; f: number; /** EN JET : son écart à l'axe et sa vitesse le long de lui (voir le dessin). */ jet?: { a: number; vit: number } }[] = []
+  let flammesDuNez: { x: number; y: number; vx: number; vy: number; t0: number; fl: number; sm: boolean; sl: number; s: number; f: number }[] = []
   let flammesDesBrules: { x: number; y: number; vx: number; vy: number; t0: number; vie: number }[] = []
   /** LES GOUTTES D'ACIDE QUI S'ÉVAPORENT d'un insecte rongé (Keko, 23/11 — voir « il est rongé ») : elles naissent sur lui, montent en ondulant, pâlissent et rapetissent. */
   let gouttesDAcide: { x: number; y: number; vx: number; vy: number; t0: number; vie: number; g: number }[] = []
@@ -22104,25 +22104,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const H_FEU = hotFirst(RAMPE_DU_FEU)
     flammesDuNez = flammesDuNez.filter((f) => t - f.t0 < f.fl + (f.sm ? f.sl : 0))
     const auFeu: [number, number, number, (typeof flammesDuNez)[number]][] = []
-    // (LE JET DU CHALUMEAU EST UN TRAIT RIGIDE — Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la touche
-    // pas, il y a comme un décalage avec le mouvement » : ses flammes ne sont pas lâchées dans le vide, elles courent le
-    // long du trait qui part de la buse D'À PRÉSENT vers la cible qu'il brûle — `Monde.jetCap` —, sans l'élan du vaisseau)
-    const a0 = CONF.armes[0]
-    const bo = a0?.bouche ?? { x: 0, y: 0 }
-    const buseX = v.x + Math.cos(v.cap) * bo.x - Math.sin(v.cap) * bo.y
-    const buseY = v.y + Math.sin(v.cap) * bo.x + Math.cos(v.cap) * bo.y
-    const capDuJet = m.jetCap ?? v.cap
     for (const f of flammesDuNez) {
       const age = t - f.t0
       const ta = Math.min(age, f.fl)
       const k = 1 - 0.3 * (ta / f.fl)
-      if (f.jet !== undefined) {
-        const an = capDuJet + f.jet.a
-        f.x = buseX
-        f.y = buseY
-        f.vx = Math.cos(an) * f.jet.vit
-        f.vy = Math.sin(an) * f.jet.vit
-      }
       const x = f.x + f.vx * ta * k
       const y = f.y + f.vy * ta * k
       if (age < f.fl) {
@@ -26448,17 +26433,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1)
           // (EN JET, UN SOUFFLE DROIT — Keko, 05/12 : « moins en cône et vraiment droit » : les flammes partent toutes dans
           // l'axe, à peine écartées, et naissent le long du trait — pas toutes à la buse —, plus petites et plus nombreuses)
-          const nJet = jt === undefined ? 6 : 9
+          const nJet = jt === undefined ? 6 : 14
           // (six par pas, et plus gros au départ : rapides, quatre petites laissaient des trous près de la buse)
           for (let i = 0; i < nJet; i++) {
-            const an = v.cap + (jt === undefined ? R.range(-cone * 0.8, cone * 0.8) : R.range(-0.025, 0.025))
+            // (… EN JET, VERS SA CIBLE ET TRÈS VITE — Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la touche
+            // pas » : il part vers l'insecte qu'il brûle, `Monde.jetCap`, pas dans l'axe du nez qui le suit en retard ; ses
+            // flammes vivent trois fois moins longtemps, donc volent trois fois plus vite et n'ont pas le temps de dériver.
+            // Un trait redessiné à chaque image sur la cible a été essayé et retiré : sa cible morte, il pivotait avec le nez)
+            const an = jt === undefined ? v.cap + R.range(-cone * 0.8, cone * 0.8) : (m.jetCap ?? v.cap) + R.range(-0.025, 0.025)
             // (LA FLAMME VA JUSQU'OÙ ELLE TOUCHE — Keko, 15/11 : « un ennemi tout au bout, je le touche alors que la flamme
             // n'arrive pas jusqu'à lui » : le feu s'éteint, en fumée, aux 78 % de sa vie, après 0,6 × vitesse × vie de
             // course (le frein compris) — la vitesse en sort, pour que ce point tombe sur la portée, rayon de la cible compris)
             // (la flamme freine d'un tiers en volant : elle a couru 0,7 × vitesse × vie de flamme quand elle s'éteint)
-            const fl = R.range(0.2, 0.3)
+            const fl = jt === undefined ? R.range(0.2, 0.3) : R.range(0.07, 0.1)
             const vit = ((a0.portee * (jt?.portee ?? 1) + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
-            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next(), jet: jt === undefined ? undefined : { a: an - v.cap, vit } })
+            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next() })
           }
         }
         // le rayon thermique : des étincelles et de petites flammes là où il frappe, plus quand il chauffe

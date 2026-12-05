@@ -12308,9 +12308,8 @@ Puis le Chalumeau **en souffle droit** (Keko : « plutôt un souffle moins en c�
 demi-angle (0,35 d'abord), et l'insecte entier compte en jet (sa marge d'angle), sinon le trait passait à côté de son
 centre ; dessiné en trait — les flammes partent dans l'axe à ±0,025, plus petites, plus nombreuses, moins de fumée.
 
-**Le jet du Chalumeau colle à sa cible** (Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la touche pas
-visuellement, il y a comme un décalage avec le mouvement ») : les flammes du jet étaient lâchées dans le vide avec l'élan
-du vaisseau, et dans l'axe du nez, qui suit la cible avec un temps de retard ; en tournant, le trait se courbait et
-passait à côté. Désormais la règle note l'angle de la buse à l'insecte qu'elle brûle (`Monde.jetCap`), et chaque flamme
-du jet est redessinée à chaque image LE LONG DE CE TRAIT, depuis la buse d'à présent : un trait rigide, toujours sur sa
-cible. Le cône normal garde ses flammes lâchées.
+**Le jet du Chalumeau vise sa cible, et vole vite** (Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la
+touche pas visuellement ») : la règle note l'angle de la buse à l'insecte qu'elle brûle (`Monde.jetCap`) ; les flammes du
+jet partent vers lui, pas dans l'axe du nez qui le suit en retard, et vivent trois fois moins longtemps — donc volent trois
+fois plus vite et ne dérivent presque plus. Essayé et retiré : redessiner tout le trait à chaque image sur la cible
+(« super moche » : la cible morte, le bout de la flamme pivotait avec le nez).
