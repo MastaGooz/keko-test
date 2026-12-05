@@ -12183,3 +12183,4 @@ Keko, la partie à deux : « je regardais des ennemis qui poursuivaient mon pote
 ### La course : les portes ne rétrécissent plus (05/12)
 
 Keko, la course tombée en troisième : « trop dur ; il ne faut pas raccourcir la taille des checkpoints en fonction de la difficulté, on rajoute déjà des checkpoints ». `anneaux.largeurFin` = `largeur` (48 à tous les rangs ; elles allaient de 48 à 34). Le nombre de portes reste 10 + 2 par rang (10, 12, 14, 16) — Keko croyait +1 par rang, à lui de trancher.
+- … ET UNE PORTE PAR RANG, PLUS DEUX (Keko, 05/12 : « on va ajouter une porte par événement plutôt que 2 ») : `nombreParRang` 1 — 10, 11, 12, 13 (le rang se compte sans le mini-boss, `rangSansLeMiniBoss`).
