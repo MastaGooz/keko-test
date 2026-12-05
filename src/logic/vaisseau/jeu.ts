@@ -4367,7 +4367,14 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   // de vol du vaisseau)
   // (… PAS LES GRANDS — Keko, 29/11 : « on empêche le boss de se téléporter ; il ne doit pas changer de position comme les
   // autres ennemis »)
-  if (I.continu.actif && enVol && dj > I.continu.recycle && e.grand !== true && e.assaut !== true) {
+  // (… SAUF SI UN AUTRE JOUEUR LE VOIT — Keko, 05/12, la partie à deux : « je regardais des ennemis qui poursuivaient mon
+  // pote, et tout d'un coup ils ont disparu devant moi ; il faudrait empêcher qu'un ennemi se téléporte lorsqu'un autre
+  // joueur le voit ; si un joueur s'éloigne trop d'un ennemi et qu'un autre joueur le voit, il change de cible » : un autre
+  // vaisseau en vol à moins de `naissance` de lui — là où naissent les insectes, hors de vue — le voit ; il le prend pour
+  // cible, le plus proche s'ils sont plusieurs, et reste où il est)
+  const temoin = I.continu.actif && enVol && dj > I.continu.recycle && e.grand !== true && e.assaut !== true && m.equipage !== undefined ? temoinDeLInsecte(m, b, cible.k, I.naissance) : null
+  if (temoin !== null) e.pour = temoin
+  else if (I.continu.actif && enVol && dj > I.continu.recycle && e.grand !== true && e.assaut !== true) {
     const cle = Math.floor(m.t * 10)
     // (à plusieurs : devant celui qu'il chasse)
     const a = Math.hypot(v.vx, v.vy) > 20 ? angleDeNaissance(c, m, e.id * 7919 + cle, v) : Math.atan2(b.y - v.y, b.x - v.x) + (tire(m.graine, e.id, 53, cle) * 2 - 1) * I.continu.cone
@@ -11514,6 +11521,18 @@ export function vaisseauxEnVol(m: Monde): { k: number; v: Vaisseau }[] {
     const phase = k === eq.actif ? m.phase : p.phase
     return phase === 'vol' ? [{ k, v: k === eq.actif ? m.vaisseau : p.vaisseau }] : []
   })
+}
+
+/** UN AUTRE PILOTE EN VOL QUI VOIT CE POINT (voir « le traînard revient devant » dans `conduireLInsecte`) : le plus proche à moins de `vue`, hors `sauf` ; null : personne. */
+function temoinDeLInsecte(m: Monde, b: Vecteur, sauf: number, vue: number): number | null {
+  let k: number | null = null
+  let dm = vue
+  for (const x of vaisseauxEnVol(m)) {
+    if (x.k === sauf) continue
+    const d = Math.hypot(x.v.x - b.x, x.v.y - b.y)
+    if (d < dm) (dm = d), (k = x.k)
+  }
+  return k
 }
 
 /** À plusieurs : plus d'un pilote dans l'équipage. */

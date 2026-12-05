@@ -6791,6 +6791,25 @@ for (const vortex of [true, false]) {
   verifier('à trois, ils avancent', q.vaisseau.x > 0 && etatDuPilote(q, 1).vaisseau.y > 50 && etatDuPilote(q, 2).vaisseau.x < -50)
 }
 
+// LE TRAÎNARD QU'UN AUTRE VOIT NE SE TÉLÉPORTE PAS (Keko, 05/12 : « les ennemis ont disparu devant moi ») : né pour le
+// premier, resté loin de lui sous les yeux du second, il reste là et chasse le second ; personne ne le voit, il revient
+// devant le premier
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, continu: { ...VAISSEAU.invasion.continu, actif: true, debut: 1e9, max: 0 } }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, coque: 1e9, armes: [] }
+  const insecte = (id: number, x: number, y: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, pour: 0 })
+  const w = nouveauMonde(cfg, 4)
+  w.invasion.prochainA = 1e9
+  ajouterUnPilote(cfg, w, 700, 0)
+  const vu = insecte(9001, 690, 30)
+  const seul = insecte(9002, -700, 0)
+  w.ennemis.push(vu, seul)
+  avancerLEquipage([cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+  const reste = Math.hypot(vu.corps.x - 690, vu.corps.y - 30) < 5
+  const sautSeul = Math.hypot(seul.corps.x + 700, seul.corps.y) > 50
+  verifier(`le traînard vu par le second reste là (${reste}) et le chasse (pour ${vu.pour}) ; celui que personne ne voit revient devant le premier (${sautSeul})`, reste && vu.pour === 1 && sautSeul)
+}
+
+
 // À DISTANCE, SANS LAISSE (Keko, 22/11 : « qu'ils puissent partir dans des directions complètement différentes ») : ils
 // s'éloignent, et les insectes naissent autour de chacun
 {

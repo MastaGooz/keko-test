@@ -12173,3 +12173,9 @@ Keko : « en multijoueur, lorsque le joueur est en attente qu'on le ressuscite, 
 - L'AIMANT DU FANTÔME EST L'AIMANT DE BASE (Keko, 05/12 : « très important ») : `AIMANT_DE_BASE_DU_VORTEX` (40), le même que celui du vaisseau avant ses cartes, posé aux deux par `page.ts` ; les cartes « Aimant » ne grandissent que `forage.aimant`. (Il valait 44, l'ancien aimant de base.)
 - LE FANTÔME N'EST QU'À PLUSIEURS (Keko : « en solo, le compteur des 10 secondes et la résurrection, pas de fantôme ») : c'était déjà la règle (`aPlusieurs`) ; seul l'essai `&fantome` le montre seul.
 - … PUIS 45 (Keko, 05/12 : « on va augmenter un peu l'aimant du fantôme à 45 ») : `retour.fantome.aimant`, fixe, toujours sans les cartes ; l'aimant de base du vaisseau reste 40.
+
+### Le traînard qu'un autre joueur voit ne se téléporte plus (05/12)
+
+Keko, la partie à deux : « je regardais des ennemis qui poursuivaient mon pote, et tout d'un coup, ils ont disparu devant moi ; il faudrait empêcher qu'un ennemi puisse se téléporter lorsqu'un autre joueur le voit ; au pire, si un joueur s'éloigne trop d'un ennemi et qu'un autre joueur le voit, il change de cible ».
+- LA CAUSE : à plusieurs, un insecte naît POUR un joueur (`Ennemi.pour`) et ne chasse que lui ; resté à plus de `continu.recycle` (460) de lui, il était replacé devant lui (« le traînard revient devant »), même sous les yeux d'un autre.
+- LA RÈGLE : un autre vaisseau en vol à moins de `invasion.naissance` de lui — la distance où naissent les insectes, hors de vue — le voit (`temoinDeLInsecte`) : il reste où il est et le prend pour cible (`pour`), le plus proche s'ils sont plusieurs. Personne ne le voit : il revient devant, comme avant. Vérifié dans `jeu.verif.ts` (« le traînard vu par le second… »).
