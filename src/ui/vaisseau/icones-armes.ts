@@ -85,19 +85,21 @@ export const ICONES_DES_ARMES: Record<string, readonly string[]> = {
     '.....f......',
   ],
   // LA SALAMANDRE : une flamme, un rayon qui brûle le sol, une boule de napalm et sa flaque
+  // (LE LANCE-FLAMMES : UN CÔNE DE FEU, une buse d'acier qui crache un jet qui s'évase — Keko, 05/12 ; sa flamme d'avant est
+  // passée à la brûlure, `etat-feu`)
   'arme-flammes': [
-    '.....r......',
-    '.....rr.....',
-    '....rfr.....',
-    '....rffr..r.',
-    '...rffor.rr.',
-    '..rffoofrfr.',
-    '.rffoyyofr..',
-    '.rfoyyyyofr.',
-    '.rfoywwyofr.',
-    '.rfoywwyofr.',
-    '..rfoyyofr..',
-    '...rrffrr...',
+    '........r.r.',
+    '......rrfrfr',
+    '.....rffoffr',
+    '...rrfoooofr',
+    'MM.rfooyyoor',
+    'Mmrfoyywyyof',
+    'Mmrfoyywyyof',
+    'MM.rfooyyoor',
+    '...rrfoooofr',
+    '.....rffoffr',
+    '......rrfrfr',
+    '........r.r.',
   ],
   'arme-rayon': [
     '....fyyf....',
@@ -436,20 +438,22 @@ export const ICONES_DES_ARMES: Record<string, readonly string[]> = {
   // LES ÉTATS (Keko, 05/12 : « une icône pour chaque état élémentaire — feu, poison, givre, électricité » ; qu'on
   // distingue l'arme de l'état sur les cartes) : les cartes d'un état et ses cartes spéciales d'élément les portent, à la
   // place du réticule de toutes les armes — voir `iconeDeLaCible` dans la page
-  // (LA BRÛLURE : un brasier sur ses bûches — pas la flamme du lance-flammes ; plus petit — Keko : « un peu trop dominante »)
+  // (LA BRÛLURE : LA GRANDE FLAMME, qui était celle du lance-flammes — Keko, 05/12 : « on donne l'icône du lance-flammes à
+  // la brûlure, et on crée une nouvelle icône pour le lance-flammes en forme de cône de feu » ; le brasier sur ses bûches
+  // d'abord, « la partie inférieure bizarre »)
   'etat-feu': [
-    '............',
     '.....r......',
+    '.....rr.....',
     '....rfr.....',
-    '..r.rffr.r..',
-    '..rrfoofrr..',
+    '....rffr..r.',
+    '...rffor.rr.',
+    '..rffoofrfr.',
+    '.rffoyyofr..',
+    '.rfoyyyyofr.',
+    '.rfoywwyofr.',
+    '.rfoywwyofr.',
     '..rfoyyofr..',
-    '..rfoywyfr..',
-    '...rfyyfr...',
-    '............',
-    '..RRRRRRRR..',
-    '..RfoRRofR..',
-    '..RRRRRRRR..',
+    '...rrffrr...',
   ],
   // (LA CORROSION : un crâne d'acide qui coule)
   'etat-corrosion': [
@@ -481,19 +485,19 @@ export const ICONES_DES_ARMES: Record<string, readonly string[]> = {
     '...c.ww.c...',
     '.....cc.....',
   ],
-  // (L'ÉLECTROCUTION : un éclair d'or)
+  // (L'ÉLECTROCUTION : un éclair VIOLET, comme ses effets en vol — Keko, 05/12 ; d'or d'abord)
   'etat-electrocution': [
-    '.......oo...',
-    '......oyo...',
-    '.....oyo....',
-    '....oyo.....',
-    '...oyyyyyo..',
-    '..oyyyyyo...',
-    '.....oyo....',
-    '....oyo.....',
-    '...oyo......',
-    '..oyo.......',
-    '..oo........',
+    '.......pp...',
+    '......pvp...',
+    '.....pvp....',
+    '....pvp.....',
+    '...pvvvvvp..',
+    '..pvvvvvp...',
+    '.....pvp....',
+    '....pvp.....',
+    '...pvp......',
+    '..pvp.......',
+    '..pp........',
     '............',
   ],
   // LES ARMES DE L'EMPIRE (Keko, 22/11 : « pour les icônes des armements, ne pas utiliser celles qui existent déjà pour

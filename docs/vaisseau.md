@@ -12285,3 +12285,6 @@ sur les cartes. Les cartes d'un état (Brûlure, Corrosion, Givre, Électrocutio
 l'icône de leur état (`etat-feu`, `etat-corrosion`, `etat-givre`, `etat-electrocution` dans `icones-armes.ts`) : un
 brasier sur ses bûches (pas la flamme du lance-flammes), un crâne d'acide qui coule, un flocon, un éclair d'or.
 Le réticule reste aux autres cartes de toutes les armes.
+Puis (Keko, 05/12) : **la brûlure prend la grande flamme qui était l'icône du lance-flammes**, et **le lance-flammes un
+CÔNE DE FEU** — une buse d'acier qui crache un jet qui s'évase (le brasier sur ses bûches d'abord : « la partie
+inférieure bizarre ») ; **l'électrocution passe en violet**, comme ses effets en vol.
