@@ -1112,7 +1112,11 @@ export type Arme = {
   // (`chemin` : LA COMÈTE — Keko, 05/12 : « laisser un chemin de feu sur notre passage » : tous les `pas` parcourus, une
   // flaque de feu sous le vaisseau, de `rayon`, `duree` secondes, `dps` par seconde à ce qui y passe, qui brûle — l'état
   // de toutes les armes, voir `brulerLesFlaques` ; qu'il crache ou non)
-  flamme?: { cone: number; brulure: number; dpsBrulure: number; /** UNE SEULE CIBLE : la plus proche dans le cône (le chalumeau). */ seul?: boolean; jet?: { cone: number; portee: number; degats: number }; chemin?: { pas: number; rayon: number; duree: number; dps: number } }
+  // (`fournaise` : LA FOURNAISE — Keko, 05/12 : « la carte qui augmente la flamme pendant qu'elle continue de tirer ;
+  // changer la teinte progressivement vers le bleu, en flamme super chaude » : à cracher sans s'arrêter, la flamme chauffe
+  // de 0 à 1 en `duree` secondes — son demi-angle grandit jusqu'à 1 + `largeur` fois, ses dégâts jusqu'à 1 + `degats` fois ;
+  // `repit` secondes sans cracher, elle retombe à froid. L'état est `Monde.chauffe`, le dessin la bleuit)
+  flamme?: { cone: number; brulure: number; dpsBrulure: number; /** UNE SEULE CIBLE : la plus proche dans le cône (le chalumeau). */ seul?: boolean; jet?: { cone: number; portee: number; degats: number }; chemin?: { pas: number; rayon: number; duree: number; dps: number }; fournaise?: { duree: number; largeur: number; degats: number; repit: number } }
   /**
    * UN DRONE (la Sentinelle, Keko, 15/11 : « entourée de petits drones qui attaquent indépendamment » ; puis « qu'ils
    * partent eux-mêmes de leur position pour voler autour de l'ennemi et l'attaquer, et qu'ils reviennent sur le
@@ -2453,6 +2457,9 @@ export type Monde = {
   jet?: boolean
   /** … et VERS QUEL ANGLE, celui de sa cible (le jet se dessine sur elle, même en tournant autour — voir `cracherLaFlamme`). */
   jetCap?: number
+  /** LA CHAUFFE DE LA FOURNAISE, de 0 à 1, et le dernier instant où la flamme a craché (voir `Arme.flamme.fournaise`). */
+  chauffe?: number
+  chauffeA?: number
   /** LES DRONES, un par arme à orbite (dans leur ordre) : où ils sont, leur vitesse, l'ennemi qu'ils attaquent. */
   drones: Drone[]
   /** LES TOURELLES POSÉES (voir `Arme.pose`) : où, depuis quand, leur canon, leur prochain tir, l'arme qui les a posées. */
@@ -6248,9 +6255,13 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
   const jt = fl.jet
   const enJet = jt !== undefined && m.ennemis.filter((e) => e.asteroide === undefined && Math.hypot(e.corps.x - bx, e.corps.y - by) <= arme.portee * jt.portee + rayonDe(c, e)).length <= 1
   m.jet = enJet
-  const cone = enJet ? fl.cone * jt.cone : fl.cone
+  // (LA FOURNAISE : la chaleur d'avant ce pas — voir `Arme.flamme.fournaise`)
+  const fo = fl.fournaise
+  if (fo !== undefined && m.chauffeA !== undefined && m.t - m.chauffeA > fo.repit) m.chauffe = 0
+  const chaud = fo === undefined ? 0 : (m.chauffe ?? 0)
+  const cone = (enJet ? fl.cone * jt.cone : fl.cone) * (fo === undefined ? 1 : 1 + fo.largeur * chaud)
   const portee = enJet ? arme.portee * jt.portee : arme.portee
-  const fort = enJet ? jt.degats : 1
+  const fort = (enJet ? jt.degats : 1) * (fo === undefined ? 1 : 1 + fo.degats * chaud)
   const dans = m.ennemis.filter((e) => {
     const d = Math.hypot(e.corps.x - bx, e.corps.y - by)
     if (d > portee + rayonDe(c, e)) return false
@@ -6265,6 +6276,7 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
     return
   }
   m.crache = true
+  if (fo !== undefined) (m.chauffe = Math.min(1, chaud + dt / fo.duree)), (m.chauffeA = m.t)
   // (LE JET VISE SA CIBLE — Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la touche pas visuellement » :
   // l'angle de la buse à l'insecte qu'il brûle, que le dessin suit au lieu du nez)
   if (enJet) {
@@ -11565,7 +11577,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

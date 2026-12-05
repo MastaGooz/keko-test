@@ -8123,4 +8123,32 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   const parcouru = posees.slice(1).reduce((a, f, i) => a + Math.hypot(f.x - posees[i].x, f.y - posees[i].y), 0)
   verifier(`la Comète : ${posees.length} flaques de feu sur ${Math.round(parcouru)} de vol (une tous les 8), et l'insecte posé sur la première perd ${Math.round(1e7 - e.pv)} en 1 s (30)`,
     posees.length >= 2 && Math.abs(1e7 - e.pv - 30) <= 3)
+
+  // (LA FOURNAISE — voir `Arme.flamme.fournaise` : à froid 60 par seconde ; tenue 2 s, elle chauffe à fond, et la seconde
+  // d'après fait 90 ; une seconde sans cracher, elle retombe à froid)
+  {
+    const four: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, fournaise: { duree: 2, largeur: 0.5, degats: 0.5, repit: 0.5 } } }
+    const cf = cfgDe(four)
+    const w = nouveauMonde(cf, 53)
+    w.invasion.prochainA = 1e9
+    const e = insecte(9823)
+    const tenir = (s: number, la: boolean): number => {
+      const pv = e.pv
+      for (let i = 0; i < s * 60; i++) {
+        const d = la ? 20 + rayonDe(cf, e) : 400
+        e.corps = { ...e.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * d, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * d, vx: 0, vy: 0 }
+        avancerLeMonde(cf, w, 1 / 60, { x: 0, y: 0 })
+      }
+      return pv - e.pv
+    }
+    w.ennemis.push(e)
+    const froid = tenir(1, true)
+    tenir(1.5, true)
+    const chaud = tenir(1, true)
+    const chauffe = w.chauffe ?? 0
+    tenir(1, false)
+    const refroidi = tenir(0.5, true) * 2
+    verifier(`la Fournaise : à froid ${Math.round(froid)} la première seconde (60 à 75), chauffée ${Math.round(chaud)} (90, chauffe ${chauffe.toFixed(2)}), après une pause ${Math.round(refroidi)} par seconde sur la demi-seconde qui suit (60 à 80)`,
+      froid > 60 && froid < 76 && Math.abs(chaud - 90) <= 4 && chauffe === 1 && refroidi >= 60 && refroidi <= 80)
+  }
 }

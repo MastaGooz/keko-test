@@ -12315,3 +12315,10 @@ fois plus vite et ne dérivent presque plus. Essayé et retiré : redessiner tou
 (« super moche » : la cible morte, le bout de la flamme pivotait avec le nez).
 **Le jet du Chalumeau brille plus** (Keko, 05/12 : « un aspect plus puissant ») : chaque flamme du jet porte un halo
 chaud, et un cœur blanc-jaune sur la première moitié de sa course (`flammesDuNez[].j`).
+
+**La Fournaise, la troisième carte spéciale du lance-flammes** (Keko, 05/12 : « la carte qui augmente la flamme pendant
+qu'elle continue de tirer ; changer la teinte progressivement vers le bleu, en mode flamme super chaude ») : à cracher sans
+s'arrêter, la flamme chauffe de 0 à 1 en 2 s (`Monde.chauffe`) — son cône jusqu'à ×1,5, ses dégâts jusqu'à ×1,5 ; 0,5 s
+sans cracher, elle retombe à froid (`Arme.flamme.fournaise`). Au dessin, chaque flamme naît à sa chaleur et prend la
+rampe du feu mêlée à une rampe bleue, en six pas (`RAMPES_DE_LA_CHAUFFE`) ; le jet du Chalumeau bleuit pareil. Chiffres
+de moi, à rejuger.

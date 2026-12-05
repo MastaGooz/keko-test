@@ -90,6 +90,7 @@ type Noyau = {
   painterFor(frame: unknown): Peintre
   fit(palette: string[], n: number): number[]
   hex(h: string): number
+  mix(a: number, b: number, t: number): number
   /** Le bruit fractal du dépôt (la tempête texturée en tire ses bras une fois — voir `bruitDeLaTempete`). */
   fbm(x: number, y: number, seed?: number, octaves?: number): number
   Particles: new (o: Record<string, unknown>) => Particules
@@ -10268,7 +10269,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // naît blanche et petite, gonfle en refroidissant vers l'orange et le rouge (`firePuff`), et un peu plus de la moitié
   // s'éteignent en FUMÉE (`smokePuff`) ; `fl` sa vie de flamme, `sm` si elle fume, `sl` combien, `s` sa taille, `f` sa
   // place dans le jet (plus loin, un peu plus froide))
-  let flammesDuNez: { x: number; y: number; vx: number; vy: number; t0: number; fl: number; sm: boolean; sl: number; s: number; f: number; /** Une flamme du jet du Chalumeau (plus lumineuse — voir le dessin). */ j?: boolean }[] = []
+  let flammesDuNez: { x: number; y: number; vx: number; vy: number; t0: number; fl: number; sm: boolean; sl: number; s: number; f: number; /** Une flamme du jet du Chalumeau (plus lumineuse — voir le dessin). */ j?: boolean; /** Sa chauffe, de 0 à 5 (la Fournaise — voir `RAMPES_DE_LA_CHAUFFE`). */ h?: number }[] = []
   let flammesDesBrules: { x: number; y: number; vx: number; vy: number; t0: number; vie: number }[] = []
   /** LES GOUTTES D'ACIDE QUI S'ÉVAPORENT d'un insecte rongé (Keko, 23/11 — voir « il est rongé ») : elles naissent sur lui, montent en ondulant, pâlissent et rapetissent. */
   let gouttesDAcide: { x: number; y: number; vx: number; vy: number; t0: number; vie: number; g: number }[] = []
@@ -13042,6 +13043,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * fumée (les particules du dépôt) ; au bout, une bouffée de braises et de fumée.
    */
   const RAMPE_DU_FEU = N.fit(['#4a1712', '#8a1f17', '#c9281f', '#f2561d', '#ff8a2a', '#ffc23d', '#ffe26b', '#fff3a6', '#ffffff'], 9)
+  /**
+   * LE FEU SUPER CHAUD DE LA FOURNAISE (Keko, 05/12 : « changer la teinte progressivement vers le bleu ») : la rampe du feu
+   * mêlée, pas à pas, à une rampe bleue — `RAMPES_DE_LA_CHAUFFE[k]`, de k = 0 (le feu) à 5 (tout bleu) ; voir `Monde.chauffe`.
+   */
+  const RAMPE_DU_BLEU = N.fit(['#0a0f3a', '#16238a', '#1f45d0', '#2f7cff', '#4aa8ff', '#7fd0ff', '#b4ecff', '#e6f9ff', '#ffffff'], 9)
+  const RAMPES_DE_LA_CHAUFFE = Array.from({ length: 6 }, (_, k) => RAMPE_DU_FEU.map((c, i) => N.mix(c, RAMPE_DU_BLEU[i], k / 5)))
+  const CHAUDES_D_ABORD = RAMPES_DE_LA_CHAUFFE.map((r) => hotFirst(r))
   /** Le rouge du rayon thermique : la rampe de « Laser grid » du dépôt. */
   const RAMPE_DU_LASER = N.fit(['#1a0408', '#4a0a12', '#8a1020', '#d01c2a', '#ff4a4a', '#ff9a90', '#ffe4e0', '#ffffff'], 8)
   const ROUSSI = N.hex('#3a2216')
@@ -22125,9 +22133,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (sa pointe traîne en arrière de sa course)
       // (LE JET DU CHALUMEAU BRILLE PLUS — Keko, 05/12 : « augmenter un peu l'intensité lumineuse de la flamme concentrée
       // pour lui donner un aspect plus puissant » : un halo chaud autour de chaque flamme, et un cœur blanc-jaune au début)
-      if (f.j === true) p.glow(x, y, 4 + 2 * u, RAMPE_DU_FEU[5], 0.4 * (1 - u))
-      firePuff(p, x, y, 1 - u, f.s * (1 + 1.3 * u), f.f, H_FEU, 0.07, -f.vx / l, -f.vy / l)
-      if (f.j === true && u < 0.6) p.dot(x, y, RAMPE_DU_FEU[u < 0.3 ? 8 : 7], 0.9 * (1 - u / 0.6))
+      // (… ET BLEUIT AVEC LA CHAUFFE DE LA FOURNAISE, chaque flamme à la chaleur où elle est née)
+      const rf = RAMPES_DE_LA_CHAUFFE[f.h ?? 0]
+      if (f.j === true) p.glow(x, y, 4 + 2 * u, rf[5], 0.4 * (1 - u))
+      firePuff(p, x, y, 1 - u, f.s * (1 + 1.3 * u), f.f, (f.h ?? 0) === 0 ? H_FEU : CHAUDES_D_ABORD[f.h!], 0.07, -f.vx / l, -f.vy / l)
+      if (f.j === true && u < 0.6) p.dot(x, y, rf[u < 0.3 ? 8 : 7], 0.9 * (1 - u / 0.6))
     }
     // les gouttes d'acide qui s'évaporent : vert vif, puis vert pâle, puis une vapeur grise qui s'efface ; elles ondulent
     gouttesDAcide = gouttesDAcide.filter((g) => t - g.t0 < g.vie)
@@ -26434,7 +26444,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const by = v.y + sa * bo.x + ca * bo.y
           // (LE CHALUMEAU EN JET : le cône resserré, plus long — voir `Arme.flamme.jet`, `Monde.jet`)
           const jt = m.jet === true ? a0.flamme?.jet : undefined
-          const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1)
+          // (… ÉLARGI PAR LA CHAUFFE DE LA FOURNAISE — voir `Arme.flamme.fournaise`)
+          const fo = a0.flamme?.fournaise
+          const chaud = fo === undefined ? 0 : (m.chauffe ?? 0)
+          const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1) * (fo === undefined ? 1 : 1 + fo.largeur * chaud)
           // (EN JET, UN SOUFFLE DROIT — Keko, 05/12 : « moins en cône et vraiment droit » : les flammes partent toutes dans
           // l'axe, à peine écartées, et naissent le long du trait — pas toutes à la buse —, plus petites et plus nombreuses)
           const nJet = jt === undefined ? 6 : 14
@@ -26451,7 +26464,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // (la flamme freine d'un tiers en volant : elle a couru 0,7 × vitesse × vie de flamme quand elle s'éteint)
             const fl = jt === undefined ? R.range(0.2, 0.3) : R.range(0.07, 0.1)
             const vit = ((a0.portee * (jt?.portee ?? 1) + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
-            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next(), j: jt !== undefined })
+            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next(), j: jt !== undefined, h: Math.round(chaud * 5) })
           }
         }
         // le rayon thermique : des étincelles et de petites flammes là où il frappe, plus quand il chauffe

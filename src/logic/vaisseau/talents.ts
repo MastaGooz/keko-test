@@ -899,6 +899,7 @@ export const MUTATIONS: Mutation[] = [
   // Tuyère : une flaque de feu tous les 8, de 8, 2,5 s, la moitié des dégâts de la flamme par seconde, qui brûle — nom et
   // chiffres de moi ; voir `Arme.flamme.chemin`)
   variation('flammes-comete', 'flammes', 'Comète', 'Laisse sur son passage un chemin de feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: fois(a, 0.5) } } }))),
+  variation('flammes-fournaise', 'flammes', 'Fournaise', 'Tenue sans arrêt, la flamme chauffe : plus large, plus forte, bleue.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, fournaise: { duree: 2, largeur: 0.5, degats: 0.5, repit: 0.5 } } }))),
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
   // proposera dans le pool des cartes spéciales, si le joueur a au moins une attaque avec l'élément en question » — voir
   // `ELEMENTAIRES` pour leurs chiffres ; leurs noms et leurs textes sont de moi)
