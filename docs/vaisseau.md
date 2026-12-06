@@ -12367,3 +12367,13 @@ la flamme elle-même. Avec l'acide, les deux se multiplient. Pas sur les roches.
 quoique bizarre sur les boss ; peut-être des petites étincelles rouges et jaunes, je te laisse décider ») : pas de teinte ;
 des gouttes de métal en fusion qui COULENT de son ventre, jaunes puis rouges — la brûlure a des braises qui montent —, et
 deux étincelles qui sautent de côté ; quelques pixels par ennemi.
+
+**LES STATS AU DEBUG (Keko, 06/12 : « régler le pourcentage et la quantité de chaque statistique indépendamment, de rien,
+comme on est de base, à +500 %, avec des petites jauges sur lesquelles je peux déplacer un curseur »).** Un quatrième
+onglet du panneau de debug, STATS (le bouton à côté d'« Éléments ») : un curseur par stat — celles de toutes les armes
+(dégâts, critique, impact, cadence / durée, zone / portée, brûlure, corrosion, givre, électrocution) puis celles de la
+faction du vaisseau (blindage, vitesse, maniabilité, aimant, expérience, technologie et celle de la race), en plus pâle.
+Chacune est une carte « toutes les armes » ou de faction dont on règle la somme, `debug:<stat>` dans les bonus du vol
+(`reglerLaStatEnDebug`), appliquée à l'instant ; elle s'ajoute aux cartes prises. Les chances (critique, déphasage,
+technologie) en points, de 0 à 100 ; le reste de 0 à +500 %. « Remettre à zéro » les retire toutes ; un nouveau vol
+repart de rien. Les curseurs répondent au doigt en pause comme ceux de `&banc`.

@@ -50,7 +50,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
+import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -4397,7 +4397,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   // (… ET LES CARTES SPÉCIALES D'ÉLÉMENT — Keko, 01/12 : « ajouter la possibilité d'activer les cartes spéciales des
   // différents effets » : un troisième onglet, ÉLÉMENTS, leurs deux cartes par état ; une tape prend ou retire)
-  let pauseDebug: 'vaisseau' | 'faction' | 'elements' | null = null
+  // (… ET LES STATS — Keko, 06/12 : « régler le pourcentage et la quantité de chaque statistique indépendamment, de rien,
+  // comme on est de base, à +500 %, avec des petites jauges sur lesquelles je peux déplacer un curseur » : un quatrième
+  // onglet, STATS, un curseur par stat — celles de toutes les armes et celles de la faction —, posé comme une carte
+  // « toutes les armes » ou de faction dont on règle la somme (`debug:<stat>` dans les bonus du vol) ; les chances en
+  // points, de 0 à 100, le reste de 0 à +500 %)
+  let pauseDebug: 'vaisseau' | 'faction' | 'elements' | 'stats' | null = null
+  /** La somme réglée au debug pour une stat (en part : 1 = +100 %, ou 100 points pour une chance) — lue dans les bonus du vol, qu'un nouveau vol vide. */
+  const statEnDebug = (stat: Talent['stat']): number => bonusDuVol.find((b) => b.id === `debug:${stat}`)?.somme ?? 0
+  const STATS_EN_POINTS_DU_DEBUG: ReadonlySet<Talent['stat']> = new Set(['critique', 'dephasage', 'technologie'])
+  function reglerLaStatEnDebug(stat: Talent['stat'], somme: number, faction: boolean): void {
+    if (confSansTalents === null) confSansTalents = CONF
+    const id = `debug:${stat}`
+    const cible: Cible = faction ? { sorte: 'faction', race: modeleDeVaisseau(flotte.actif).race } : { sorte: 'armes' }
+    bonusDuVol = [...bonusDuVol.filter((b) => b.id !== id), ...(somme > 0 ? [{ id, cible, stat, somme }] : [])]
+    CONF = avecLesBonus(confSansTalents, bonusDuVol)
+  }
   /** (« Critique 100 % » au debug — Keko, 30/11 : posé sur la configuration du vol, et sur celle qu'on refait — voir `critiqueToujours`) */
   let critiqueEnDebug = false
   let debugFaction: string | null = null
@@ -4445,9 +4460,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     bouton(p, x0 + 2 * (lt + 4), y, lt, 14, 'Retour', true, () => (pauseDebug = null), 'retour', 'acier')
     y += 18
     // (« CRITIQUE 100 % » : tous les coups critiques, à l'instant ; en or quand c'est mis ; à côté, l'onglet des éléments)
-    const lm = Math.floor((L - 4) / 2)
-    bouton(p, x0, y, lm, 13, 'Critique 100 %', true, basculerLeCritiqueEnDebug, 'clic', critiqueEnDebug ? 'or' : 'acier')
-    bouton(p, x0 + lm + 4, y, L - lm - 4, 13, 'Éléments', true, () => (pauseDebug = 'elements'), 'clic', pauseDebug === 'elements' ? 'or' : 'acier')
+    bouton(p, x0, y, lt, 13, 'Critique 100 %', true, basculerLeCritiqueEnDebug, 'clic', critiqueEnDebug ? 'or' : 'acier')
+    bouton(p, x0 + lt + 4, y, lt, 13, 'Éléments', true, () => (pauseDebug = 'elements'), 'clic', pauseDebug === 'elements' ? 'or' : 'acier')
+    bouton(p, x0 + 2 * (lt + 4), y, lt, 13, 'Stats', true, () => (pauseDebug = 'stats'), 'clic', pauseDebug === 'stats' ? 'or' : 'acier')
     y += 19
     // (deux colonnes couché, l'une sous l'autre debout)
     const lc = couche ? Math.floor((L - 6) / 2) : L
@@ -4464,7 +4479,30 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       return yy
     }
-    if (pauseDebug === 'elements') {
+    if (pauseDebug === 'stats') {
+      // (un curseur par stat : son nom, la jauge, sa valeur ; deux colonnes couché, une debout ; « Remettre à zéro » en bas)
+      curseurs = []
+      const race = modeleDeVaisseau(flotte.actif).race
+      const rangs: { stat: Talent['stat']; faction: boolean }[] = [...STATS_GLOBALES.map((stat) => ({ stat, faction: false })), ...STATS_DE_FACTION[race].map((stat) => ({ stat, faction: true }))]
+      const cols = couche ? 2 : 1
+      const pas = 13
+      const parCol = Math.ceil(rangs.length / cols)
+      const lj = lc - 50 - 34
+      rangs.forEach((r, i) => {
+        const cx = x0 + Math.floor(i / parCol) * (lc + 6)
+        const ry = y + (i % parCol) * pas
+        const points = STATS_EN_POINTS_DU_DEBUG.has(r.stat)
+        const max = points ? 1 : 5
+        const v = statEnDebug(r.stat)
+        ecrire(p, STATS_DES_CARTES[r.stat].nom, cx, ry + 2, r.faction ? COQUE[4] : COQUE[5])
+        dessinerUnCurseur(p, cx + 50, ry, lj, v / max, (u) => reglerLaStatEnDebug(r.stat, Math.round(u * max * 100) / 100, r.faction))
+        ecrire(p, v === 0 ? '—' : points ? `+${Math.round(v * 100)} pts` : `+${Math.round(v * 100)} %`, cx + lc, ry + 2, N.hex('#fff2c8'), { police: GRAS, align: 'right' })
+      })
+      const yb = y + parCol * pas + 4
+      bouton(p, x0, yb, L, 13, 'Remettre à zéro', rangs.some((r) => statEnDebug(r.stat) > 0), () => {
+        for (const r of rangs) reglerLaStatEnDebug(r.stat, 0, r.faction)
+      }, 'retour', 'rouge')
+    } else if (pauseDebug === 'elements') {
       // (les deux cartes de chaque état, deux états par colonne couché, l'un sous l'autre debout)
       const ETATS_DU_DEBUG: [string, string][] = [['electrocution', 'ELECTROCUTION'], ['corrosion', 'CORROSION'], ['feu', 'BRULURE'], ['givre', 'GIVRE']]
       const groupes = ETATS_DU_DEBUG.map(([etat, titre]) => ({ titre, lignes: MUTATIONS.filter((mu) => mu.sorte === 'element' && mu.etat === etat).map((mu) => ({ nom: mu.nom, vif: prise(mu), action: () => basculerEnDebug(mu) })) }))
@@ -10073,7 +10111,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const q = enTampon(ev.clientX, ev.clientY)
       // (`&banc` ouvert : un curseur suit le doigt dès l'appui, comme à la base)
       // (les zones de deux rangées voisines se recouvrent : c'est le curseur le plus proche du doigt qui répond)
-      const cuBanc = BANC && bancOuvert ? curseurs.filter((c) => q.x >= c.x - 4 && q.x < c.x + c.w + 4 && q.y >= c.y && q.y < c.y + c.h).sort((a, b) => Math.abs(q.y - a.y - a.h / 2) - Math.abs(q.y - b.y - b.h / 2))[0] : undefined
+      const cuBanc = (BANC && bancOuvert) || (pauseOuverte && pauseDebug === 'stats') ? curseurs.filter((c) => q.x >= c.x - 4 && q.x < c.x + c.w + 4 && q.y >= c.y && q.y < c.y + c.h).sort((a, b) => Math.abs(q.y - a.y - a.h / 2) - Math.abs(q.y - b.y - b.h / 2))[0] : undefined
       if (cuBanc !== undefined) {
         glisse = { x: q.x, y: q.y, defil0: 0, bouge: true, sorte: 'curseur', curseur: cuBanc }
         cuBanc.regler(Math.max(0, Math.min(1, (q.x - cuBanc.x) / cuBanc.w)))
