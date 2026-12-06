@@ -901,6 +901,10 @@ export const MUTATIONS: Mutation[] = [
   variation('flammes-comete', 'flammes', 'Comète', 'Laisse sur son passage un chemin de feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: fois(a, 0.5) } } }))),
   variation('flammes-fournaise', 'flammes', 'Fournaise', 'Tenue sans arrêt, la flamme chauffe : plus large, plus forte, bleue.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, fournaise: { duree: 2, largeur: 0.5, degats: 0.5, repit: 0.5 } } }))),
   variation('flammes-calcination', 'flammes', 'Calcination', 'Un coup critique inflige ses dégâts une seconde fois sur 6 s. Cumulable.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, calcination: { part: 1, duree: 6 } } }))),
+  // (LA TORCHÈRE — Keko, 06/12 : « la flamme qui périodiquement grossit un peu, comme s'il y avait des petits souffles,
+  // assez lentement ; pas à la vitesse d'une mitraillette » : toutes les 2,5 s de tir, une bouffée de 0,7 s — jusqu'à +40 %
+  // de portée, +35 % de largeur, +50 % de dégâts au plus fort ; chiffres de moi, à rejuger — voir `Arme.flamme.torchere`)
+  variation('flammes-torchere', 'flammes', 'Torchère', 'Par bouffées régulières, la flamme grossit et frappe plus fort.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, torchere: { tous: 2.5, duree: 0.7, largeur: 0.35, portee: 0.4, degats: 0.5 } } }))),
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
   // proposera dans le pool des cartes spéciales, si le joueur a au moins une attaque avec l'élément en question » — voir
   // `ELEMENTAIRES` pour leurs chiffres ; leurs noms et leurs textes sont de moi)

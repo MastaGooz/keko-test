@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { remettreUnPilote, dureeDeLaRecharge, TIC_DE_LA_FLAMME, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { remettreUnPilote, dureeDeLaRecharge, TIC_DE_LA_FLAMME, bouffeeDeLaFlamme, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -26471,10 +26471,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (… ÉLARGI PAR LA CHAUFFE DE LA FOURNAISE — voir `Arme.flamme.fournaise`)
           const fo = a0.flamme?.fournaise
           const chaud = fo === undefined ? 0 : (m.chauffe ?? 0)
-          const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1) * (fo === undefined ? 1 : 1 + fo.largeur * chaud)
+          // (… ET GONFLÉ PAR LA BOUFFÉE DE LA TORCHÈRE : plus large, plus loin, plus de flammes et plus grosses)
+          const to = a0.flamme?.torchere
+          const bouffee = bouffeeDeLaFlamme(a0.flamme, m)
+          const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1) * (fo === undefined ? 1 : 1 + fo.largeur * chaud) * (to === undefined ? 1 : 1 + to.largeur * bouffee)
           // (EN JET, UN SOUFFLE DROIT — Keko, 05/12 : « moins en cône et vraiment droit » : les flammes partent toutes dans
           // l'axe, à peine écartées, et naissent le long du trait — pas toutes à la buse —, plus petites et plus nombreuses)
-          const nJet = jt === undefined ? 6 : 14
+          const nJet = Math.round((jt === undefined ? 6 : 14) * (1 + 0.8 * bouffee))
           // (six par pas, et plus gros au départ : rapides, quatre petites laissaient des trous près de la buse)
           for (let i = 0; i < nJet; i++) {
             // (… EN JET, VERS SA CIBLE ET TRÈS VITE — Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la touche
@@ -26487,8 +26490,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // course (le frein compris) — la vitesse en sort, pour que ce point tombe sur la portée, rayon de la cible compris)
             // (la flamme freine d'un tiers en volant : elle a couru 0,7 × vitesse × vie de flamme quand elle s'éteint)
             const fl = jt === undefined ? R.range(0.2, 0.3) : R.range(0.07, 0.1)
-            const vit = ((a0.portee * (jt?.portee ?? 1) + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
-            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next(), j: jt !== undefined, h: Math.round(chaud * 5) })
+            const vit = ((a0.portee * (jt?.portee ?? 1) * (to === undefined ? 1 : 1 + to.portee * bouffee) + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
+            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6) * (1 + 0.5 * bouffee), f: R.next(), j: jt !== undefined, h: Math.round(chaud * 5) })
           }
         }
         // le rayon thermique : des étincelles et de petites flammes là où il frappe, plus quand il chauffe

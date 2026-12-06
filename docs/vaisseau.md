@@ -12331,3 +12331,10 @@ en 6 s (`Arme.flamme.calcination`, `Ennemi.calcinations`, `calcinerLEnnemi`), à
 chaque critique ajoute la sienne. Pas sur les roches. À l'écran (« des petites flammes légèrement différentes, sans surcharger ») :
 de petites langues de feu blanc-jaune qui lèchent le corps et vacillent — une par calcination, trois au plus — et un grain
 de cendre sombre qui s'élève ; la brûlure normale n'a que ses braises orange. La Flammèche, proposée d'abord, n'est pas faite.
+
+**La Torchère, cinquième carte spéciale du lance-flammes** (Keko, 06/12 : « par moment, la flamme fait whoosh, elle grossit
+et fait un petit peu plus de dégâts sur le court temps où elle est grosse ; pas à la vitesse d'une mitraillette ») : toutes
+les 2,5 s de tir, une bouffée de 0,7 s (`Arme.flamme.torchere`, `Monde.bouffeeA`, `bouffeeDeLaFlamme`) — elle monte vite
+sur son premier quart puis retombe en douceur ; au plus fort, +40 % de portée, +35 % de largeur, +50 % de dégâts ; la
+première part au premier contact. Au dessin, la bouffée lance plus de flammes, plus grosses et plus loin. Pas de son
+encore (il se fera en Lumina). Chiffres de moi, à rejuger.
