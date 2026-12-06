@@ -342,7 +342,8 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       // était divisée, le tracé (0,7 s) restait — ×2,9 au lieu de ×6 ; « ok pour le 1 » : le tracé est divisé comme elle, le
       // cycle entier suit la cadence)
       const rb = r.balayage as Arme['balayage']
-      if (rb !== undefined) r.balayage = { ...rb, duree: rb.duree / (1 + k) }
+      // (… LE PILIER EST UNE CHOSE QUI A UNE VIE À SOI : il tombe plus souvent — `tous`, plus haut — ET DURE d'autant)
+      if (rb !== undefined) r.balayage = { ...rb, duree: rb.duree / (1 + k), ...(rb.pilier === undefined ? {} : { pilier: { ...rb.pilier, duree: plus(rb.pilier.duree) } }) }
       return r as Arme
     }
     case 'portee': {
@@ -377,7 +378,8 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       // portée augmentent la longueur des segments du rayon ? » ; non, ni la distance où il choisit sa cible — « ok, fais ça » :
       // `longueur`, `trace.avant` et `apres`)
       const bl = z5.balayage
-      const z7 = bl === undefined ? z5 : { ...z5, balayage: { ...bl, longueur: bl.longueur * g, ...(bl.trace === undefined ? {} : { trace: { ...bl.trace, avant: bl.trace.avant * g, apres: bl.trace.apres * g } }) } }
+      // (… ET LE PILIER TOMBE PLUS LOIN — son rayon, lui, est une zone, déjà agrandi)
+      const z7 = bl === undefined ? z5 : { ...z5, balayage: { ...bl, longueur: bl.longueur * g, ...(bl.trace === undefined ? {} : { trace: { ...bl.trace, avant: bl.trace.avant * g, apres: bl.trace.apres * g } }), ...(bl.pilier === undefined ? {} : { pilier: { ...bl.pilier, portee: bl.pilier.portee * g } }) } }
       return a.portee > 0 ? { ...z7, portee: a.portee * g, vie: a.vie * g } : z7
     }
     case 'feu':
@@ -960,6 +962,11 @@ export const MUTATIONS: Mutation[] = [
   // après l'autre, puis en aller-retour, puis en V ; « en fait, c'était mieux, double laser qui se croisent » : les deux
   // traits ensemble, comme au début)
   variation('rayon-croisee', 'rayon', 'Croisée', 'Deux rayons à la fois, qui se croisent sur la cible.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, double: { angle: Math.PI / 3 } } }))),
+  // (« PILIER » — Keko, 06/12 : « un gros laser perpendiculaire au sol, venant du ciel, est créé à intervalle régulier et
+  // poursuit les ennemis » : toutes les 6 s, s'il y a un ennemi à 110, un pilier de lumière de 10 tombe sur le plus proche,
+  // le poursuit 3 s à 50, frappe ce qui est sous lui tous les quarts de seconde, à 0,3 des dégâts du rayon, et brûle ;
+  // chiffres de moi — voir `Arme.balayage.pilier`)
+  variation('rayon-pilier', 'rayon', 'Pilier', 'Régulièrement, un pilier de lumière tombe du ciel et poursuit les ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, pilier: { tous: 6, duree: 3, rayon: 10, vitesse: 50, part: 0.3, tic: 0.25, portee: 110 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on

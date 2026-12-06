@@ -22283,6 +22283,40 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const reste = i < 0 ? 99 : (m.armesA[i] ?? 0) - m.t
         if (reste > 0 && reste < 0.5) p.glow(v.x, v.y, 4 + 10 * (1 - reste / 0.5), C[4], 0.6 * (1 - reste / 0.5))
       }
+      // LES PILIERS (Keko, 06/12 : « un gros laser perpendiculaire au sol, venant du ciel ») : vu d'en haut, la colonne monte
+      // vers le haut de l'écran en s'effaçant — un cœur blanc, des bords rouges ; au sol, un disque chauffé à blanc dans son
+      // rayon, un anneau qui bat, la brûlure autour. Il tombe large et s'affine (0,15 s), s'éteint en 0,3 s.
+      const piC = CONF.armes.find((a) => a.balayage?.pilier !== undefined)?.balayage?.pilier
+      for (const pl of m.phase === 'vol' && piC !== undefined ? m.piliers ?? [] : []) {
+        if (piC === undefined) break
+        const age = m.t - pl.nee
+        const fin = Math.max(0, Math.min(1, (piC.duree - age) / 0.3))
+        const chute = Math.min(1, age / 0.15)
+        const R0 = piC.rayon * (1 + 1.2 * (1 - chute))
+        const bat = 0.5 + 0.5 * Math.sin(t * 28)
+        // (la brûlure au sol, puis le disque chauffé)
+        p.disc(pl.x, pl.y, R0 * 1.25, (d) => (d < 0.6 ? C[4] : C[2]), (d) => 0.35 * fin * (1 - d * 0.6))
+        p.disc(pl.x, pl.y, R0, (d) => (d < 0.35 ? N.WHITE : d < 0.7 ? C[6] : C[4]), (d) => fin * (0.9 - 0.5 * d))
+        p.ring(pl.x, pl.y, R0 * (0.95 + 0.1 * bat), 1, C[6], 0.8 * fin)
+        // (la colonne : de son pied vers le haut, 70 de haut, plus large au pied)
+        // (… PLUS FRANCHE — mesuré en capture : tramée de bout en bout, on la lisait à peine ; pleine sur ses deux premiers
+        // tiers, elle ne s'efface qu'en haut, et ses bords ondulent)
+        const H = 90
+        const w = R0 * 0.85
+        for (let h = 0; h < H; h += 1) {
+          const u = h / H
+          const a = fin * Math.min(1, 1.6 * (1 - u))
+          const ww = w * (1 - 0.3 * u) * (1 + 0.08 * Math.sin(h * 0.5 - t * 14))
+          p.rect(pl.x - ww, pl.y - h, ww * 2, 1, C[3], a)
+          p.rect(pl.x - ww * 0.7, pl.y - h, ww * 1.4, 1, C[4], a)
+          p.rect(pl.x - ww * 0.42, pl.y - h, ww * 0.84, 1, C[6], a)
+          p.rect(pl.x - ww * 0.18, pl.y - h, Math.max(1, ww * 0.36), 1, N.WHITE, a)
+        }
+        p.glow(pl.x, pl.y, R0 * 2.2, C[4], 0.6 * fin)
+        p.glow(pl.x, pl.y, R0 * 0.9, N.WHITE, 0.5 * fin)
+        // (le flash de sa chute)
+        if (age < 0.2) p.glow(pl.x, pl.y, R0 * 4, N.WHITE, 0.8 * (1 - age / 0.2))
+      }
     }
     // (le second ne les repeint pas : elles sont à tous, déjà peintes)
     if (!dessinDuSecond) {
@@ -24479,6 +24513,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (t - (armeAnnonceeA.get('chaine') ?? -10) < 0.4) armeAnnonceeA.delete('chaine')
           else jouer('chaine')
           secousse = Math.max(secousse, 0.2)
+          break
+        case 'pilier':
+          // (un pilier tombe du ciel : le son du rayon, une secousse)
+          jouer('rayon')
+          secousse = Math.max(secousse, 0.3)
           break
         case 'balayage':
           // (le rayon part : son son, qui dure le tour — SAUF S'IL A DÉJÀ SONNÉ, annoncé en avance de la latence, comme
@@ -26709,6 +26748,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         // le rayon sème des flammes à sa pointe et le long de lui
         {
+          // (LES PILIERS : des étincelles et des flammes à leur pied)
+          const piR = CONF.armes.find((a) => a.balayage?.pilier !== undefined)?.balayage?.pilier?.rayon ?? 0
+          for (const pl of m.phase === 'vol' ? m.piliers ?? [] : []) {
+            for (let n = 0; n < 3; n++) {
+              const a = R.range(0, Math.PI * 2)
+              const vit = R.range(50, 130)
+              etincelles.ajouter('etincelle', pl.x + Math.cos(a) * piR * 0.8, pl.y + Math.sin(a) * piR * 0.8, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.35), R.next() < 0.4 ? N.WHITE : RAMPE_DU_LASER[R.next() < 0.5 ? 6 : 4], 1, 1.5)
+            }
+            if (R.next() < 0.6) flammesDesBrules.push({ x: pl.x + R.range(-piR, piR), y: pl.y + R.range(-piR, piR), vx: R.range(-6, 6), vy: R.range(-14, -4), t0: t, vie: R.range(0.2, 0.35) })
+          }
           // (le trait au sol : le sol éclate en étincelles au point d'impact, des flammes y naissent)
           for (const im of m.phase === 'vol' ? impactsDuRayon(CONF, m) : []) {
             for (let n = 0; n < 3; n++) {

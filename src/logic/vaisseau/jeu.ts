@@ -1456,7 +1456,11 @@ export type Arme = {
   // de la cible, en même temps. Essayés puis abandonnés (Keko, 06/12) : l'un après l'autre, puis un aller-retour sur la même
   // ligne, puis en V avec une nouvelle cible au retour — « en fait, c'était mieux, double laser qui se croisent ». Le Z
   // (`zigzag`) et la Couronne (`ronde`) essayés et SUPPRIMÉS, code compris)
-  balayage?: { tous: number; duree: number; longueur: number; degats: number; brulure: number; dpsBrulure: number; depart: number; arc?: number; vise?: boolean; trace?: { avant: number; apres: number; rayon: number; travers?: boolean }; trainee?: { pas: number; distances?: number[]; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }; double?: { angle: number } }
+  // (LE PILIER — Keko, 06/12 : « un gros laser perpendiculaire au sol, venant du ciel, est créé à intervalle régulier et
+  // poursuit les ennemis » : `pilier`, toutes les `tous` s, s'il y a un ennemi à `portee` du vaisseau, une colonne de
+  // lumière tombe sur le plus proche et le poursuit `duree` s à `vitesse` ; tous les `tic` s, elle frappe ce qui est à
+  // `rayon` de son centre, `part` des dégâts du rayon, et brûle — voir `menerLesPiliers`)
+  balayage?: { tous: number; duree: number; longueur: number; degats: number; brulure: number; dpsBrulure: number; depart: number; arc?: number; vise?: boolean; trace?: { avant: number; apres: number; rayon: number; travers?: boolean }; trainee?: { pas: number; distances?: number[]; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }; double?: { angle: number }; pilier?: { tous: number; duree: number; rayon: number; vitesse: number; part: number; tic: number; portee: number } }
   /**
    * UN RAYON CANALISÉ (le rayon thermique de la Salamandre, Keko, 15/11 : « un rayon comme celui qui sert à forer les
    * astéroïdes, permanent, qu'on canalise sur l'ennemi ») : il part d'une tourelle sur le toit et reste sur UNE cible à
@@ -2505,6 +2509,9 @@ export type Monde = {
   // (`traits` : les traits au sol d'un rayon qui trace, en lignes brisées du monde — un, deux croisés avec `double` ;
   // chacun frappe une fois ce qu'il passe et sème sa traînée — voir `Arme.balayage.trace`)
   balayage: { arme: number; debut: number; angle: number; touches: number[]; depart: number; sens: number; posees: number; traits?: TraitDuRayon[]; suivi?: { id: number; x: number; y: number } } | null
+  /** LES PILIERS DU RAYON (voir `Arme.balayage.pilier`) : son arme, où il est, quand il est tombé, sa prochaine frappe ; le prochain quand il peut tomber. */
+  piliers?: { id: number; arme: number; x: number; y: number; nee: number; ticA: number }[]
+  pilierA?: number
   /** Le dernier insecte que le rayon a vu à sa portée : où, et quand (voir `menerLeRayon`) ; null avant. */
   rayonVu: { x: number; y: number; t: number } | null
   /** LE RAYON CANALISÉ (voir `Arme.canalise`) : sa cible, depuis quand il est dessus, où elle est, sa chauffe (0 à 1) ; ou null. */
@@ -2717,6 +2724,8 @@ export type Evenement =
   | { type: 'chaine'; points: Vecteur[]; ids: number[] }
   /** Le rayon commence son tour (voir `Arme.balayage`). */
   | { type: 'balayage'; duree: number; arme: string }
+  /** Un pilier de lumière tombe du ciel (voir `Arme.balayage.pilier`) : où. */
+  | { type: 'pilier'; x: number; y: number }
   /** Une scie part ; le vaisseau la rattrape (voir `Arme.scie`). */
   | { type: 'scieLancee'; x: number; y: number; arme: string }
   | { type: 'scieRattrapee'; x: number; y: number }
@@ -9829,6 +9838,51 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   }
 }
 /**
+ * LES PILIERS DU RAYON (voir `Arme.balayage.pilier` — Keko, 06/12) : toutes les `tous` s, si un ennemi est à `portee` du
+ * vaisseau, un pilier tombe sur le plus proche ; il glisse vers l'ennemi le plus proche de lui à `vitesse` et, tous les
+ * `tic` s, frappe ce qui est sous lui. Il s'éteint après `duree` s. La cadence le presse et le fait durer, la zone l'élargit.
+ */
+function menerLesPiliers(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
+  const v = m.vaisseau
+  const i = c.armes.findIndex((a) => a.balayage?.pilier !== undefined)
+  const bl = i < 0 ? undefined : c.armes[i].balayage
+  const pi = bl?.pilier
+  m.piliers ??= []
+  if (bl === undefined || pi === undefined) return void (m.piliers = [])
+  m.piliers = m.piliers.filter((p) => m.t - p.nee < pi.duree)
+  if (m.t >= (m.pilierA ?? 0)) {
+    let proche: Ennemi | undefined
+    for (const e of m.ennemis) if (e.pv > 0 && choisissable(m, e) && Math.hypot(e.corps.x - v.x, e.corps.y - v.y) <= pi.portee + rayonDe(c, e) && (proche === undefined || Math.hypot(e.corps.x - v.x, e.corps.y - v.y) < Math.hypot(proche.corps.x - v.x, proche.corps.y - v.y))) proche = e
+    if (proche !== undefined) {
+      m.piliers.push({ id: m.prochainId++, arme: i, x: proche.corps.x, y: proche.corps.y, nee: m.t, ticA: m.t })
+      m.pilierA = m.t + pi.tous
+      ev.push({ type: 'pilier', x: proche.corps.x, y: proche.corps.y })
+    }
+  }
+  for (const p of m.piliers) {
+    // (il poursuit : l'ennemi vivant le plus proche de lui)
+    let proie: Ennemi | undefined
+    for (const e of m.ennemis) if (e.pv > 0 && choisissable(m, e) && (proie === undefined || Math.hypot(e.corps.x - p.x, e.corps.y - p.y) < Math.hypot(proie.corps.x - p.x, proie.corps.y - p.y))) proie = e
+    if (proie !== undefined) {
+      const dx = proie.corps.x - p.x
+      const dy = proie.corps.y - p.y
+      const d = Math.hypot(dx, dy)
+      const pas = Math.min(d, pi.vitesse * dt)
+      if (d > 1e-6) (p.x += (dx / d) * pas), (p.y += (dy / d) * pas)
+    }
+    for (; p.ticA <= m.t; p.ticA += pi.tic) {
+      for (const e of [...m.ennemis]) {
+        if (e.pv <= 0 || Math.hypot(e.corps.x - p.x, e.corps.y - p.y) > pi.rayon + rayonDe(c, e)) continue
+        const critique = critiqueTire(c, m, c.armes[i], e)
+        e.pv -= Math.max(1, Math.round(bl.degats * pi.part)) * (critique ? facteurSur(c, m, c.armes[i], e) : 1)
+        brulerAuContact(c, m, e, bl.brulure, bl.dpsBrulure)
+        ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+        if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
+      }
+    }
+  }
+}
+/**
  * LES CIBLES DE LA PROCHAINE DÉCHARGE D'UNE BOBINE TESLA (voir `Arme.sphere.foudre`) : les `n` plus proches dans son `rayon`,
  * les choisissables d'abord. La règle les frappe ; la page en tire ses arcs fins d'annonce (Keko, 06/12).
  */
@@ -10781,7 +10835,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // sur place, sans bouger, durant tout le temps de la résurrection » : rien ne les menait plus ; obus, bombes, traits,
   // flaques, givres, balises et tourelles partent avec lui)
   if (m.phase !== 'vol') (m.obus = []), (m.bombes = []), (m.tirs = []), (m.flaques = []), (m.givres = []), (m.balises = []), (m.tourelles = [])
-  if (m.phase !== 'vol') (m.drones = []), (m.balayage = null), (m.canal = null), (m.scies = []), (m.tornades = []), (m.novas = []), (m.echardes = []), (m.spheres = []), (m.puits = []), (m.meteores = []), (m.tentacules = []), (m.fouets = []), (m.boutures = []), (m.eclosions = []), (m.nueesFilles = []), (m.deploiement = 0), (m.nuees = []), (m.rejetons = []), (m.flaquesAcides = []), (m.mines = []), (m.fleaux = []), (m.parasites = []), (m.vrilles = []), (m.liens = []), (m.oeufs = []), (m.brochettes = []), (m.miniVers = []), (m.hypercubes = []), (m.des = []), (m.coupes = [])
+  if (m.phase !== 'vol') (m.drones = []), (m.balayage = null), (m.piliers = []), (m.canal = null), (m.scies = []), (m.tornades = []), (m.novas = []), (m.echardes = []), (m.spheres = []), (m.puits = []), (m.meteores = []), (m.tentacules = []), (m.fouets = []), (m.boutures = []), (m.eclosions = []), (m.nueesFilles = []), (m.deploiement = 0), (m.nuees = []), (m.rejetons = []), (m.flaquesAcides = []), (m.mines = []), (m.fleaux = []), (m.parasites = []), (m.vrilles = []), (m.liens = []), (m.oeufs = []), (m.brochettes = []), (m.miniVers = []), (m.hypercubes = []), (m.des = []), (m.coupes = [])
   // (le portail tombé, la partie est finie : plus rien n'avance)
   if (m.invasion.finie) return { chocs: [], evenements: ev }
   if (m.verrou !== null && ennemiVerrouille(m) === null) m.verrou = null
@@ -10939,6 +10993,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLesTourelles(c, m, dt, ev)
   brulerLesFlaques(c, m, dt, ev)
   menerLeRayon(c, m, ev)
+  menerLesPiliers(c, m, dt, ev)
   canaliserLeRayon(c, m, dt, ev)
   harponner(c, m, dt, ev)
   concentrerLesFaisceaux(c, m, dt, ev)
@@ -11849,7 +11904,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

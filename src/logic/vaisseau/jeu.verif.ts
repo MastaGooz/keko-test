@@ -2305,7 +2305,8 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
 }
 
 // LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; la Croisée tire deux traits
-// ensemble, à 60° l'un de l'autre, qui passent tous deux sur une cible seule (deux coups)
+// ensemble, à 60° l'un de l'autre, qui passent tous deux sur une cible seule (deux coups) ; le Pilier tombe sur un insecte
+// hors de la visée du trait, puis, celui-là mort, poursuit l'autre
 {
   const insecte = (id: number, x: number, y: number) => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1000, fait: 'marche' as const, roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 })
   const base = pieceDe('arme-rayon')!.arme!
@@ -2340,6 +2341,10 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const croisee = tir({ double: { angle: Math.PI / 3 } }, [[40, 0]])
   verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; la Croisée ${croisee.traits} traits ensemble (${croisee.ensemble} impacts à la fois), à ${croisee.angle.toFixed(0)}° l'un de l'autre, ${croisee.pv[0]} à la cible seule`,
     nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && croisee.traits === 2 && croisee.ensemble === 2 && Math.abs(croisee.angle - 60) < 1 && croisee.pv[0] >= 2 * B.degats && croisee.departs === 1)
+  const pilier = { tous: 6, duree: 3, rayon: 10, vitesse: 50, part: 0.3, tic: 0.25, portee: 110 }
+  const avecPilier = tir({ pilier }, [[90, 0], [90, 40]], [3, 1000])
+  const sansPilier = tir({}, [[90, 0], [90, 40]], [3, 1000])
+  verifier(`le Pilier : l'insecte à 90, hors de la visée du trait, est tué (${avecPilier.pv[0]} sur 3 ; sans lui ${sansPilier.pv[0]}), puis il poursuit l'autre, 40 plus loin (${avecPilier.pv[1]})`, avecPilier.pv[0] === 3 && sansPilier.pv[0] === 0 && avecPilier.pv[1] >= 3 * Math.round(B.degats * 0.3))
 }
 
 // L'ESSAIM DE MISSILES DU PULSAR (Keko, 16/11) : six missiles à tête chercheuse partent ensemble en éventail, se
