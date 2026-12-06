@@ -12617,3 +12617,7 @@ Keko : « doubler la longueur de base du trait ». `trace.avant` et `apres` : 24
 ### « Cadence / durée » presse tout le cycle du rayon (06/12)
 
 Keko : « si je mets 500 %, ça ne réduit pas tant que ça ». Seule l’attente (`tous`, 2,6 s) était divisée ; le tracé (`duree`, 0,7 s) restait : à +500 %, le cycle passait de 3,3 s à 1,13 s (×2,9), 4,0 → 1,83 s avec le Balayage (×2,2). « Ok pour le 1 » : la cadence divise aussi le tracé — à +500 %, 3,3 → 0,55 s, ×6. Le rayon traverse son trait d’autant plus vite. Indice d’équilibrage inchangé (1,09 : mesuré sans carte).
+
+### Le retour du Balayage change de cible si la première est morte (06/12)
+
+Keko : « que le double passage cible un autre ennemi si le premier est mort ». Au départ du retour, si la cible de l’aller est morte, le trait est refait sur l’insecte vivant le plus proche à portée (`traitSurLaCible`, de l’autre bout, comme un retour), et le suit ; s’il n’y a personne, il repasse où il était. Vérifié : la cible tuée à l’aller, le retour frappe l’insecte d’à côté (13,97 ; 0 sans la carte).

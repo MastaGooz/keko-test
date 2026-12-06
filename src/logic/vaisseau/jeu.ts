@@ -9693,6 +9693,21 @@ const partDuTrait = (m: Monde, debut: number, duree: number, tr: TraitDuRayon): 
 /** LE POINT D'IMPACT DU PREMIER TRAIT (voir `impactsDuRayon`) ; null hors d'un trait. */
 export const impactDuRayon = (c: ConfigVaisseau, m: Monde): { x: number; y: number; part: number; pts: { x: number; y: number }[] } | null => impactsDuRayon(c, m)[0] ?? null
 
+/**
+ * LE TRAIT DU RAYON SUR SA CIBLE : il passe sur elle, de `avant` en deçà à `apres` au-delà, le long de `dx, dy` — en travers,
+ * sa droite vu du vaisseau qui regarde l'insecte, y vers le bas ; sinon la droite du vaisseau à elle, jamais sous le
+ * vaisseau ; `envers` : de l'autre bout.
+ */
+function traitSurLaCible(c: ConfigVaisseau, v: Vaisseau, cible: Ennemi, T: NonNullable<NonNullable<Arme['balayage']>['trace']>, retard: number, envers = false): TraitDuRayon {
+  const d = Math.hypot(cible.corps.x - v.x, cible.corps.y - v.y)
+  const ux = d > 0 ? (cible.corps.x - v.x) / d : Math.cos(v.cap)
+  const uy = d > 0 ? (cible.corps.y - v.y) / d : Math.sin(v.cap)
+  const [dx, dy] = T.travers === true ? [-uy, ux] : [ux, uy]
+  const { x, y } = cible.corps
+  const avant = T.travers === true ? T.avant : d - Math.max(c.ennemi.rayon, d - T.avant)
+  const pts = [{ x: x - dx * avant, y: y - dy * avant }, { x: x + dx * T.apres, y: y + dy * T.apres }]
+  return { pts: envers ? pts.reverse() : pts, touches: [], posees: 0, retard }
+}
 /** LE RAYON (voir `Arme.balayage`) : il part à l'heure, si un ennemi est à portée ; il balaie son arc ; ce qu'il balaie brûle ; il sème sa traînée de feu. */
 function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   const v = m.vaisseau
@@ -9728,18 +9743,8 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (bl.trace !== undefined) {
       let proche = aPortee[0]
       for (const e of aPortee) if (Math.hypot(e.corps.x - v.x, e.corps.y - v.y) < Math.hypot(proche.corps.x - v.x, proche.corps.y - v.y)) proche = e
-      const d = Math.hypot(proche.corps.x - v.x, proche.corps.y - v.y)
-      const ux = d > 0 ? (proche.corps.x - v.x) / d : Math.cos(v.cap)
-      const uy = d > 0 ? (proche.corps.y - v.y) / d : Math.sin(v.cap)
-      // (le trait passe sur la cible, de `avant` en deçà à `apres` au-delà, le long de `dx, dy` : en travers, sa droite vu du
-      // vaisseau qui regarde l'insecte — y vers le bas — ; sinon la droite du vaisseau à elle, jamais sous le vaisseau)
-      const T = bl.trace
-      const [dx, dy] = T.travers === true ? [-uy, ux] : [ux, uy]
-      const { x, y } = proche.corps
-      const avant = T.travers === true ? T.avant : d - Math.max(c.ennemi.rayon, d - T.avant)
-      const trait = (ax: number, ay: number, retard: number): TraitDuRayon => ({ pts: [{ x: x - ax * avant, y: y - ay * avant }, { x: x + ax * T.apres, y: y + ay * T.apres }], touches: [], posees: 0, retard })
       // (LE BALAYAGE : le retour, le même trait à l'envers, qui part quand l'aller finit)
-      const aller = trait(dx, dy, 0)
+      const aller = traitSurLaCible(c, v, proche, bl.trace, 0)
       m.balayage.traits = bl.retour !== true ? [aller] : [aller, { pts: aller.pts.map((q) => ({ ...q })).reverse(), touches: [], posees: 0, retard: bl.duree }]
       m.balayage.suivi = { id: proche.id, x: proche.corps.x, y: proche.corps.y }
     }
@@ -9762,7 +9767,21 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     // fois —, sème sa traînée sur le trait parcouru ; un trait pas encore parti attend (le second sonne à son départ)
     for (const trait of b.traits) {
       if (m.t < b.debut + trait.retard) continue
-      if (trait.retard > 0 && trait.parti !== true) (ev.push({ type: 'balayage', duree: bl.duree, arme: c.armes[b.arme].id }), (trait.parti = true))
+      if (trait.retard > 0 && trait.parti !== true) {
+        ev.push({ type: 'balayage', duree: bl.duree, arme: c.armes[b.arme].id })
+        trait.parti = true
+        // (LE RETOUR CHANGE DE CIBLE SI LA PREMIÈRE EST MORTE — Keko, 06/12 : « que le double passage cible un autre ennemi
+        // si le premier est mort » : le plus proche à portée, un trait neuf sur lui, à l'envers de l'aller ; personne, il
+        // repasse où il était)
+        if (s !== undefined && !m.ennemis.some((e) => e.id === s.id && e.pv > 0)) {
+          let autre: Ennemi | undefined
+          for (const e of m.ennemis) if (e.pv > 0 && choisissable(m, e) && Math.hypot(e.corps.x - v.x, e.corps.y - v.y) <= bl.longueur + rayonDe(c, e) && (autre === undefined || Math.hypot(e.corps.x - v.x, e.corps.y - v.y) < Math.hypot(autre.corps.x - v.x, autre.corps.y - v.y))) autre = e
+          if (autre !== undefined) {
+            trait.pts = traitSurLaCible(c, v, autre, bl.trace, trait.retard, true).pts
+            b.suivi = { id: autre.id, x: autre.corps.x, y: autre.corps.y }
+          }
+        }
+      }
       const part = partDuTrait(m, b.debut, bl.duree, trait)
       const long = longueurDuTrait(trait.pts)
       const { x: ix, y: iy } = pointDuTrait(trait.pts, part * long)
