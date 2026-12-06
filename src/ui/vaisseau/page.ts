@@ -22163,6 +22163,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       firePuff(p, x, y, feu, f.s * (1 + 1.3 * u), f.f, hb === 0 ? H_FEU : CHAUDES_D_ABORD[hb], 0.07, -f.vx / l, -f.vy / l)
       if (f.j === true && u < 0.6) p.dot(x, y, rf[u < 0.3 ? 8 : 7], 0.9 * (1 - u / 0.6))
     }
+    // (LES FEUX FOLLETS — voir `Arme.flamme.follets` : de petits serpents de feu qui ondulent ; la tête chaude et lumineuse,
+    // la queue plus rouge et plus fine, l'onde qui court de la tête à la queue)
+    for (const f of m.follets ?? []) {
+      const age = m.t - f.nee
+      const dx = Math.cos(f.cap)
+      const dy = Math.sin(f.cap)
+      for (let k = 6; k >= 0; k--) {
+        const o = Math.sin(age * 24 - k * 0.9 + f.id) * 1.8 * (k / 6)
+        const x = f.x - dx * k * 1.7 - dy * o
+        const y = f.y - dy * k * 1.7 + dx * o
+        firePuff(p, x, y, 1 - k / 8, 1.5 - 0.13 * k, (f.id * 0.37 + k * 0.11) % 1, H_FEU, 0.07, -dx, -dy)
+      }
+      p.glow(f.x, f.y, 4, RAMPE_DU_FEU[6], 0.35)
+      p.dot(f.x, f.y, RAMPE_DU_FEU[8], 0.9)
+    }
     // les gouttes d'acide qui s'évaporent : vert vif, puis vert pâle, puis une vapeur grise qui s'efface ; elles ondulent
     gouttesDAcide = gouttesDAcide.filter((g) => t - g.t0 < g.vie)
     for (const g of gouttesDAcide) {
@@ -25257,6 +25272,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           for (let i = 0; i < 6; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(8, 22), Math.sin(a) * R.range(8, 22), R.range(0.2, 0.4), R.next() < 0.5 ? OMBRE[3] : OMBRE[5], 1, 1.5)
+          }
+          break
+        case 'folletFini':
+          // (le follet s'éteint, sur sa proie ou dans le vide : une poignée d'étincelles)
+          for (let i = 0; i < 4; i++) {
+            const a = R.range(0, Math.PI * 2)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(10, 30), Math.sin(a) * R.range(10, 30), R.range(0.15, 0.3), R.next() < 0.5 ? RAMPE_DU_FEU[7] : RAMPE_DU_FEU[5], 1, 1.5)
           }
           break
         case 'rejetonFini':

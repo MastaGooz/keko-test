@@ -905,6 +905,15 @@ export const MUTATIONS: Mutation[] = [
   // assez lentement ; pas à la vitesse d'une mitraillette » : toutes les 2,5 s de tir, une bouffée de 0,7 s — jusqu'à +40 %
   // de portée, +35 % de largeur, +50 % de dégâts au plus fort ; chiffres de moi, à rejuger — voir `Arme.flamme.torchere`)
   variation('flammes-torchere', 'flammes', 'Torchère', 'Par bouffées régulières, la flamme grossit et frappe plus fort.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, torchere: { tous: 2.5, duree: 0.7, largeur: 0.35, portee: 0.4, degats: 0.5 } } }))),
+  // (LES FEUX FOLLETS — Keko, 06/12 : « des petites flammes, comme des petits serpents de flammes, assez courts et qui
+  // ondulent, partent du vaisseau un petit peu dans toutes les directions et se dirigent vers les ennemis pour les
+  // enflammer ; en priorité les plus proches » : trois toutes les 1,5 s, à 2,5 fois la portée, la moitié des dégâts de
+  // l'arme chacun et sa brûlure ; chiffres de moi — voir `Arme.flamme.follets`)
+  variation('flammes-follets', 'flammes', 'Feux follets', 'De petites flammes filent enflammer les ennemis proches.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, follets: { tous: 1.5, nombre: 3, portee: 2.5, vitesse: 170, degats: 0.5, vie: 1.6 } } }))),
+  // (LA FONTE — Keko, 06/12 : « tout ennemi qui subit la flamme va fondre, et subit un pourcentage de dégâts multiplicatif
+  // de toutes les autres sources, la brûlure, les autres armes, les autres joueurs ; pas un trop gros pourcent, 15 % » —
+  // voir `Arme.flamme.fonte`, `majorerParLAcide`)
+  variation('flammes-fonte', 'flammes', 'Fonte', 'Dans la flamme, un ennemi subit +15 % de tous les dégâts.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, fonte: { bonus: 0.15 } } }))),
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
   // proposera dans le pool des cartes spéciales, si le joueur a au moins une attaque avec l'élément en question » — voir
   // `ELEMENTAIRES` pour leurs chiffres ; leurs noms et leurs textes sont de moi)

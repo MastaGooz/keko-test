@@ -8179,6 +8179,48 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
     verifier(`la Torchère : à 70, l'insecte n'est touché que dans les bouffées (${loin.touches} pas sur 600, ${Math.round(loin.perdu)}) ; tout près, ${Math.round(pres.perdu / 10)} par seconde (60 à 75)`,
       loin.perdu > 0 && loin.touches < 120 && pres.perdu / 10 > 61 && pres.perdu / 10 < 75)
   }
+  // (LA FONTE — voir `Arme.flamme.fonte` : un insecte tenu dans la flamme perd 15 % de plus — la flamme comprise, et
+  // toutes les autres sources ; sorti de la flamme, plus rien)
+  {
+    const fond = (avec: boolean): number => {
+      const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, ...(avec ? { fonte: { bonus: 0.15 } } : {}) } }
+      const cf = cfgDe(a)
+      const w = nouveauMonde(cf, 56)
+      w.invasion.prochainA = 1e9
+      const e = insecte(9827)
+      w.ennemis.push(e)
+      for (let i = 0; i < 2 * 60; i++) {
+        const d = 20 + rayonDe(cf, e)
+        e.corps = { ...e.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * d, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * d, vx: 0, vy: 0 }
+        avancerLeMonde(cf, w, 1 / 60, { x: 0, y: 0 })
+      }
+      return 1e7 - e.pv
+    }
+    const sans = fond(false)
+    const avec = fond(true)
+    verifier(`la Fonte : 2 s dans la flamme, ${Math.round(sans)} sans la carte, ${Math.round(avec)} avec (×${(avec / sans).toFixed(3)}, 1,13 à 1,15)`, avec / sans > 1.13 && avec / sans <= 1.151)
+  }
+  // (LES FEUX FOLLETS — voir `Arme.flamme.follets` : trois insectes à 100, hors du cône — derrière et de côté — ; en 2 s,
+  // deux volées de trois follets les ont tous touchés et enflammés)
+  {
+    const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 2, dpsBrulure: 2, follets: { tous: 1.5, nombre: 3, portee: 2.5, vitesse: 170, degats: 0.5, vie: 1.6 } } }
+    const cf = cfgDe(a)
+    const w = nouveauMonde(cf, 57)
+    w.invasion.prochainA = 1e9
+    const cibles = [Math.PI, Math.PI / 2, -Math.PI / 2].map((an, k) => {
+      const e = insecte(9830 + k)
+      e.corps = { ...e.corps, x: Math.cos(w.vaisseau.cap + an) * 100, y: Math.sin(w.vaisseau.cap + an) * 100, vx: 0, vy: 0 }
+      return e
+    })
+    w.ennemis.push(...cibles)
+    for (let i = 0; i < 2 * 60; i++) {
+      for (const e of cibles) e.corps = { ...e.corps, vx: 0, vy: 0 }
+      avancerLeMonde(cf, w, 1 / 60, { x: 0, y: 0 })
+    }
+    const perdus = cibles.map((e) => Math.round(1e7 - e.pv))
+    verifier(`les Feux follets : trois insectes à 100 hors du cône perdent ${perdus.join(', ')} en 2 s (30 par follet, plus la brûlure), tous en feu (${cibles.map((e) => e.bruleA !== undefined).join(', ')})`,
+      perdus.every((x) => x >= 30) && cibles.every((e) => e.bruleA !== undefined))
+  }
   // (LA CALCINATION — voir `Arme.flamme.calcination` : tout critique, une seconde de flamme ; sans la carte, l'insecte perd
   // ce que la flamme lui a fait ; avec, deux fois plus, la moitié en plus étalée sur les 6 s d'après, puis plus rien)
   {

@@ -12338,3 +12338,18 @@ les 2,5 s de tir, une bouffée de 0,7 s (`Arme.flamme.torchere`, `Monde.bouffeeA
 sur son premier quart puis retombe en douceur ; au plus fort, +40 % de portée, +35 % de largeur, +50 % de dégâts ; la
 première part au premier contact. Au dessin, la bouffée lance plus de flammes, plus grosses et plus loin. Pas de son
 encore (il se fera en Lumina). Chiffres de moi, à rejuger.
+
+**Les Feux follets, sixième carte spéciale du lance-flammes** (Keko, 06/12 : « des petites flammes, comme des petits
+serpents de flammes, assez courts et qui ondulent, partent du vaisseau un petit peu dans toutes les directions et se
+dirigent vers les ennemis pour les enflammer ; en priorité les plus proches ») : toutes les 1,5 s (la Cadence les presse),
+s'il y a un ennemi à 2,5 fois la portée de la flamme, trois follets partent, chacun vers l'un des plus proches, lancés de
+biais d'un côté puis de l'autre, et tournent vers lui en accélérant jusqu'à 170 ; au contact, la moitié des dégâts de
+l'arme, son critique, et la brûlure (`Arme.flamme.follets`, `Monde.follets`, `menerLesFollets`). Sa proie morte, il prend
+la plus proche ; 1,6 s de vie. À l'écran, un petit serpent de sept bouffées de feu qui ondule, la tête lumineuse.
+C'est une attaque en plus, pas un changement du tir : la règle du 24/11 cède, c'est Keko qui l'a voulue.
+
+**La Fonte, septième carte spéciale du lance-flammes** (Keko, 06/12 : « tout ennemi qui subit la flamme va fondre, et subit
+un pourcentage de dégâts multiplicatif de toutes les autres sources ; pas un trop gros pourcent, 15 % ») : un ennemi dans la
+flamme — large ou en jet — fond jusqu'à 0,2 s après le dernier coup (`Ennemi.fonte`) et perd 15 % de plus de TOUT, mesuré
+sur ses points comme l'acide (`majorerParLAcide`) : la brûlure, la calcination, les autres armes, les autres joueurs — et
+la flamme elle-même. Avec l'acide, les deux se multiplient. Pas sur les roches. Pas de visuel à elle encore.
