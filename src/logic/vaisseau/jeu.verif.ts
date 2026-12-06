@@ -2344,6 +2344,10 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const pilier = { tous: 6, duree: 3, rayon: 10, vitesse: 50, part: 0.3, tic: 0.25, portee: 110 }
   const avecPilier = tir({ pilier }, [[90, 0], [90, 40]], [3, 1000])
   const sansPilier = tir({}, [[90, 0], [90, 40]], [3, 1000])
+  // (avec le Brûlis, il sème des flaques sur son chemin : bien plus que le trait seul)
+  const brulisSeul = tir({ trainee: { pas: 8, rayon: 7, duree: 6, dps: 4, brulure: 3, dpsBrulure: 1.5 } }, [[90, 0], [90, 40]], [3, 1000])
+  const pilierBrulis = tir({ pilier, trainee: { pas: 8, rayon: 7, duree: 6, dps: 4, brulure: 3, dpsBrulure: 1.5 } }, [[90, 0], [90, 40]], [3, 1000])
+  verifier(`le Pilier avec le Brûlis : ${pilierBrulis.flaques} flaques (${brulisSeul.flaques} sans le pilier) ; sans le Brûlis, ${avecPilier.flaques}`, pilierBrulis.flaques >= brulisSeul.flaques + 4 && avecPilier.flaques === 0)
   verifier(`le Pilier : l'insecte à 90, hors de la visée du trait, est tué (${avecPilier.pv[0]} sur 3 ; sans lui ${sansPilier.pv[0]}), puis il poursuit l'autre, 40 plus loin (${avecPilier.pv[1]})`, avecPilier.pv[0] === 3 && sansPilier.pv[0] === 0 && avecPilier.pv[1] >= 3 * Math.round(B.degats * 0.3))
 }
 

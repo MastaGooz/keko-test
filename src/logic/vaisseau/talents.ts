@@ -966,7 +966,8 @@ export const MUTATIONS: Mutation[] = [
   // poursuit les ennemis » : toutes les 6 s, s'il y a un ennemi à 110, un pilier de lumière de 10 tombe sur le plus proche,
   // le poursuit 3 s à 50, frappe ce qui est sous lui tous les quarts de seconde, à 0,3 des dégâts du rayon, et brûle ;
   // chiffres de moi — voir `Arme.balayage.pilier`)
-  variation('rayon-pilier', 'rayon', 'Pilier', 'Régulièrement, un pilier de lumière tombe du ciel et poursuit les ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, pilier: { tous: 6, duree: 3, rayon: 10, vitesse: 50, part: 0.3, tic: 0.25, portee: 110 } } }))),
+  // (… « RAYON ORBITAL » — Keko, 06/12 : « nomme-le rayon orbital » ; le code dit encore « pilier »)
+  variation('rayon-orbital', 'rayon', 'Rayon orbital', 'Régulièrement, un rayon tombe du ciel et poursuit les ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, pilier: { tous: 6, duree: 3, rayon: 10, vitesse: 50, part: 0.3, tic: 0.25, portee: 110 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on

@@ -2510,7 +2510,7 @@ export type Monde = {
   // chacun frappe une fois ce qu'il passe et sème sa traînée — voir `Arme.balayage.trace`)
   balayage: { arme: number; debut: number; angle: number; touches: number[]; depart: number; sens: number; posees: number; traits?: TraitDuRayon[]; suivi?: { id: number; x: number; y: number } } | null
   /** LES PILIERS DU RAYON (voir `Arme.balayage.pilier`) : son arme, où il est, quand il est tombé, sa prochaine frappe ; le prochain quand il peut tomber. */
-  piliers?: { id: number; arme: number; x: number; y: number; nee: number; ticA: number }[]
+  piliers?: { id: number; arme: number; x: number; y: number; nee: number; ticA: number; /** Le chemin parcouru, les flaques semées (le Brûlis). */ parcouru?: number; posees?: number }[]
   pilierA?: number
   /** Le dernier insecte que le rayon a vu à sa portée : où, et quand (voir `menerLeRayon`) ; null avant. */
   rayonVu: { x: number; y: number; t: number } | null
@@ -9868,7 +9868,15 @@ function menerLesPiliers(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       const dy = proie.corps.y - p.y
       const d = Math.hypot(dx, dy)
       const pas = Math.min(d, pi.vitesse * dt)
-      if (d > 1e-6) (p.x += (dx / d) * pas), (p.y += (dy / d) * pas)
+      if (d > 1e-6) (p.x += (dx / d) * pas), (p.y += (dy / d) * pas), (p.parcouru = (p.parcouru ?? 0) + pas)
+    }
+    // (AVEC LE BRÛLIS, IL LAISSE SA TRAÎNÉE DE FEU — Keko, 06/12 : « que le pilier laisse une traînée de flamme quand on a
+    // Brûlis » : une flaque à sa chute, puis tous les `pas` de son chemin, au dessin léger, comme celles du trait)
+    const tr = bl.trainee
+    if (tr !== undefined) {
+      for (; (p.posees ?? 0) * tr.pas <= (p.parcouru ?? 0); p.posees = (p.posees ?? 0) + 1) {
+        m.flaques.push({ id: m.prochainId++, x: p.x, y: p.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure, leger: true })
+      }
     }
     for (; p.ticA <= m.t; p.ticA += pi.tic) {
       for (const e of [...m.ennemis]) {
