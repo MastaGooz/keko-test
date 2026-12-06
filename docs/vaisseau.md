@@ -12446,3 +12446,11 @@ toute arme pas encore disponible (`&tous` ou `&arme=ID` les rendent). Les armes 
 **LA VIE DE BASE DES TOURELLES, 20 → 15 (Keko, 06/12 : « diminuer un petit peu leur point de vie de base, celui qu'on
 multiplie ensuite selon le nombre de joueurs ; même en solo, je les trouve un petit peu hauts »).** `invasion.nid.vie` :
 un quart de moins ; leur taille (au carré), le rang de l'événement et le nombre de joueurs la multiplient comme avant.
+
+**À PLUSIEURS, TOUS ABATTUS, LE PREMIER TOMBÉ SE RELÈVE SEUL (Keko, 06/12 : « quand un joueur est déjà mort et qu'un autre
+meurt, plutôt que de mettre fin à la partie, on lance l'auto-résurrection du joueur qui est mort en premier, celui qui
+attend depuis le plus longtemps »).** Plus de fin quand personne ne vole, tant qu'il reste une vie à l'équipage
+(`avancerSansLeJoueur`) : LE DOYEN DES ABATTUS (`doyenDesAbattus` — celui dont le retour est le plus proche ; les comptes
+retenus avancent ensemble, l'ordre des chutes reste) voit son compte courir sans allié dans son cercle, puis sa
+réanimation, et revient une vie en moins ; les autres attendent qu'il vienne les chercher, comme avant. Sous lui, « Retour
+automatique » au lieu d'« En attente d'un allié ». Sans vie, tous abattus, c'est la fin, comme avant.

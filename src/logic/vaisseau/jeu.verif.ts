@@ -6928,14 +6928,24 @@ for (const vortex of [true, false]) {
   const fins: string[] = []
   for (let i = 0; i < 30; i++) for (const e of avancerLEquipage([cfg, cfg], q, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false).evenements.flat()) if (e.type === 'fin') fins.push(e.type)
   verifier(`à deux sans vie, l’allié dans le cercle ne relève personne (${sansVie}) ; tous abattus, la partie est finie (${fins.length} fin)`, sansVie === 'perdu' && q.invasion.finie && fins.length === 1)
-  // (tous abattus avec des vies : la fin aussi — Keko)
+  // (TOUS ABATTUS AVEC DES VIES : PLUS LA FIN — Keko, 06/12 : « on lance l'auto-résurrection du joueur qui est mort en
+  // premier, celui qui attend depuis le plus longtemps » : le second tombe, une seconde après le premier ; personne ne vole,
+  // la partie continue ; le second, tombé le premier, se relève seul au bout de son compte et de sa réanimation, une vie
+  // en moins ; le premier attend toujours — c'est au relevé de venir le chercher)
   const r = nouveauMonde(cfg, 6)
   r.invasion.prochainA = 1e9
   ajouterUnPilote(cfg, r, 50, 0)
   r.equipage!.pilotes[1].morsures.push({ x: 50, y: 0, degats: 1e6 })
+  const pasR = (sec: number): void => {
+    for (let i = 0; i < sec * 60; i++) avancerLEquipage([cfg, cfg], r, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+  }
+  pasR(1)
   abattre(r)
-  for (let i = 0; i < 30; i++) avancerLEquipage([cfg, cfg], r, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
-  verifier(`à deux, tous abattus avec ${r.invasion.vies} vies : la partie est finie`, r.invasion.finie && r.invasion.vies === cfg.invasion.vies)
+  pasR(0.5)
+  const finieTot = r.invasion.finie
+  pasR(cfg.invasion.penalite + cfg.invasion.retour.charge + 0.5)
+  verifier(`à deux, tous abattus avec des vies : la partie continue (${!finieTot && !r.invasion.finie}) ; le premier tombé se relève seul (${etatDuPilote(r, 1).phase}), une vie en moins (${r.invasion.vies}) ; l'autre attend (${etatDuPilote(r, 0).phase})`,
+    !finieTot && !r.invasion.finie && etatDuPilote(r, 1).phase === 'vol' && r.invasion.vies === cfg.invasion.vies - 1 && etatDuPilote(r, 0).phase === 'perdu')
 }
 
 // LES PLAQUES TOMBENT DES INSECTES (Keko, 23/11 : « faire dropper les plaques par les ennemis au lieu des astéroïdes » ;

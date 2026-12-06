@@ -10476,7 +10476,10 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
   // (`seul` : le tour d'un pilote de l'équipage — le monde commun a déjà avancé, voir `avancerLEquipage`)
   // LA PARTIE EST FINIE (voir `invasion.vies`) : seul, abattu sans vie ; à plusieurs, au tour du premier — c'est que
   // personne ne vole plus (voir `avancerLEquipage`)
-  if (!seul && c.invasion.vies > 0 && (aPlusieurs(m) || m.invasion.vies <= 0)) {
+  // (… À PLUSIEURS, TOUS ABATTUS, CE N'EST PLUS LA FIN TANT QU'IL RESTE UNE VIE — Keko, 06/12 : « quand un joueur est déjà
+  // mort et qu'un autre meurt, plutôt que de mettre fin à la partie, on lance l'auto-résurrection de celui qui attend depuis
+  // le plus longtemps » : voir `doyenDesAbattus` ; sans vie, c'est la fin, comme seul)
+  if (!seul && c.invasion.vies > 0 && m.invasion.vies <= 0) {
     m.invasion.finie = true
     ev.push({ type: 'fin', vague: m.invasion.vague })
     return
@@ -10532,7 +10535,8 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
   }
   if (!reanime) {
     // (À PLUSIEURS, LE COMPTE NE COURT QUE SOUS UN ALLIÉ, et jamais sans vie : il est retenu — voir `invasion.vies`)
-    if (I.vies > 0 && aPlusieurs(m) && (m.invasion.vies <= 0 || alliesAuRetour(c, m) === 0)) m.invasion.retourA += dt
+    // (… SAUF LE DOYEN DES ABATTUS quand plus personne ne vole : son compte court seul — voir `doyenDesAbattus`)
+    if (I.vies > 0 && aPlusieurs(m) && (m.invasion.vies <= 0 || (alliesAuRetour(c, m) === 0 && !doyenDesAbattus(m)))) m.invasion.retourA += dt
     if (m.t < m.invasion.retourA) return
     // (LE COMPTE FINI, LA RÉANIMATION COMMENCE : plus rien ne la retient — voir `retour.charge`)
     if (I.sansPortail && I.retour.charge > 0) {
@@ -11832,6 +11836,25 @@ function temoinDeLInsecte(m: Monde, b: Vecteur, sauf: number, vue: number): numb
 }
 
 /** À plusieurs : plus d'un pilote dans l'équipage. */
+/**
+ * LE DOYEN DES ABATTUS (Keko, 06/12 — voir `avancerSansLeJoueur`) : vrai pour le pilote dont c'est le tour quand PLUS
+ * PERSONNE NE VOLE et qu'il est celui dont le retour est le plus proche — tombé le premier : les comptes de ceux qu'on
+ * retient avancent ensemble, l'ordre de leurs chutes reste. Le sien court alors sans allié dans le cercle, et il se relève
+ * seul ; les autres attendent qu'il vienne les chercher.
+ */
+export function doyenDesAbattus(m: Monde): boolean {
+  const eq = m.equipage
+  if (eq === undefined || eq.pilotes.length <= 1) return false
+  let qui = -1
+  let plusTot = Infinity
+  for (let k = 0; k < eq.pilotes.length; k++) {
+    const actif = k === eq.actif
+    if ((actif ? m.phase : eq.pilotes[k].phase) === 'vol') return false
+    const retour = actif ? m.invasion.retourA : eq.pilotes[k].retourA
+    if (retour < plusTot) (plusTot = retour), (qui = k)
+  }
+  return qui === eq.actif
+}
 export const aPlusieurs = (m: Monde): boolean => m.equipage !== undefined && m.equipage.pilotes.length > 1
 
 /** LA DURÉE DE LA RECHARGE EN COURS (voir `invasion.recharge`) : `premiere`, puis `enPlus` de plus à chaque vie rendue. */
