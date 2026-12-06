@@ -12609,3 +12609,7 @@ ce qu'il touche : une cible seule prend deux coups, tout ce qui est sur le trait
 aller-retour sur son trait. »
 
 Le texte de la carte dit « passage » plutôt que « trait » (Keko, 06/12) : « Le rayon fait un aller-retour sur son passage. »
+
+### Le trait du rayon deux fois plus long (06/12)
+
+Keko : « doubler la longueur de base du trait ». `trace.avant` et `apres` : 24 → 48 de part et d’autre de la cible, dans le même temps (0,7 s), donc deux fois plus vite. `npm run equilibrage -- --arme=arme-rayon` : indice 1,08 → 1,09.
