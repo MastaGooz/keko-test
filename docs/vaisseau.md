@@ -12599,3 +12599,11 @@ porte désormais le `double` de la Croisée : le second trait, tourné de 60° a
 (`TraitDuRayon.retard`, `partDuTrait`) — on ne voit jamais deux impacts à la fois, le son du rayon rejoue à son départ, et
 la recharge (2,6 s) court après le second trait. Le Z (`zigzag`) est supprimé, code compris. Cartes du rayon : **Brûlis**,
 **Balayage** ; restent le critique, l'anti-boss et deux autres.
+
+### Le Balayage en aller-retour (06/12)
+
+Keko : « plutôt que deux traits croisés, pourquoi on ne fait pas un trait qui fait un aller-retour, et qui peut toucher
+deux fois une seule cible ? ». `Arme.balayage.double` devient `retour` : le second trait est le premier parcouru à
+l'envers, sur la même ligne, qui part quand l'aller finit (le `retard` de l'étape d'avant). Chaque passage frappe une fois
+ce qu'il touche : une cible seule prend deux coups, tout ce qui est sur le trait aussi. Carte : « Le rayon fait un
+aller-retour sur son trait. »

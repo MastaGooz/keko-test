@@ -22234,7 +22234,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // … PUIS UN TRAIT AU SOL (Keko, 16/11 : « un truc qui part du toit du vaisseau, qui va vers le bas, qui touche
       // l'endroit où le rayon touche le sol ») : le laser de la tourelle descend jusqu'au POINT D'IMPACT ; derrière lui, le
       // trait déjà tracé refroidit du blanc au rouge sombre ; au point, le sol chauffé à blanc, un anneau qui bat, une lueur
-      // (… UN PAR TRAIT, sur sa ligne brisée — le Balayage en tire deux, l'un après l'autre)
+      // (… UN PAR TRAIT, sur sa ligne brisée — le Balayage, l'aller puis le retour)
       for (const im of m.phase === 'vol' ? impactsDuRayon(CONF, m) : []) {
         const fait = longueurDuTrait(im.pts) * im.part
         // (la queue seulement : le trait suit sa cible, il glisse — les flaques, elles, restent où elles sont tombées)

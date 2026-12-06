@@ -2297,8 +2297,8 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     Math.abs(r1.longueur - b0.longueur * k) < 1e-6 && Math.abs(r1.trace!.apres - b0.trace!.apres * k) < 1e-6 && Math.abs(r1.trace!.avant - b0.trace!.avant * k) < 1e-6 && Math.abs(r1.trace!.rayon - b0.trace!.rayon * k) < 1e-6)
 }
 
-// LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; le Balayage tire deux traits
-// qui passent tous deux sur une cible seule (deux coups), L'UN APRÈS L'AUTRE : jamais deux impacts à la fois, deux départs
+// LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; le Balayage fait l'aller
+// puis le retour sur une cible seule (deux coups), L'UN APRÈS L'AUTRE : jamais deux impacts à la fois, deux départs
 {
   const insecte = (id: number, x: number, y: number) => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1000, fait: 'marche' as const, roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 })
   const base = pieceDe('arme-rayon')!.arme!
@@ -2311,20 +2311,23 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     let traits = 0
     let ensemble = 0
     let departs = 0
+    let retour = false
     for (let i = 0; i < 100; i++) {
       places.forEach(([x, y], k) => (w.ennemis[k].corps = { ...w.ennemis[k].corps, x, y, vx: 0, vy: 0 }))
       w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0, cap: 0 }
       departs += avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements.filter((e) => e.type === 'balayage').length
-      if (w.balayage?.traits !== undefined) traits = Math.max(traits, w.balayage.traits.length)
+      const tt = w.balayage?.traits
+      if (tt !== undefined) traits = Math.max(traits, tt.length)
+      if (tt !== undefined && tt.length === 2) retour = Math.hypot(tt[1].pts[0].x - tt[0].pts[1].x, tt[1].pts[0].y - tt[0].pts[1].y) < 1e-6 && Math.hypot(tt[1].pts[1].x - tt[0].pts[0].x, tt[1].pts[1].y - tt[0].pts[0].y) < 1e-6
       ensemble = Math.max(ensemble, impactsDuRayon(cfg, w).length)
     }
-    return { pv: w.ennemis.map((e) => 1000 - e.pv), flaques: w.flaques.length, traits, ensemble, departs }
+    return { pv: w.ennemis.map((e) => 1000 - e.pv), flaques: w.flaques.length, traits, ensemble, departs, retour }
   }
   const nu = tir({}, [[40, 0]])
   const brulis = tir({ trainee: { pas: 5, rayon: 6, duree: 6, dps: 3, brulure: 3, dpsBrulure: 2.5 } }, [[40, 0]])
-  const balayage = tir({ double: { angle: Math.PI / 3 } }, [[40, 0]])
-  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; le Balayage ${balayage.traits} traits, ${balayage.pv[0]} à la cible seule, ${balayage.ensemble} impact à la fois au plus, ${balayage.departs} départs`,
-    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && balayage.traits === 2 && balayage.pv[0] >= 2 * B.degats && balayage.ensemble === 1 && balayage.departs === 2)
+  const balayage = tir({ retour: true }, [[40, 0]])
+  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; le Balayage ${balayage.traits} traits (le second, le premier à l'envers : ${balayage.retour}), ${balayage.pv[0]} à la cible seule, ${balayage.ensemble} impact à la fois au plus, ${balayage.departs} départs`,
+    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && balayage.traits === 2 && balayage.retour && balayage.pv[0] >= 2 * B.degats && balayage.ensemble === 1 && balayage.departs === 2)
 }
 
 // L'ESSAIM DE MISSILES DU PULSAR (Keko, 16/11) : six missiles à tête chercheuse partent ensemble en éventail, se

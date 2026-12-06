@@ -955,7 +955,9 @@ export const MUTATIONS: Mutation[] = [
   // « la Croisée et le Balayage servent le même but, passage multiple ; on garde la Croisée, mais les lasers ne sont pas
   // simultanés, l'un après l'autre ; on supprime Balayage, et on appelle le nouveau Balayage » : le second trait part quand le
   // premier finit)
-  variation('rayon-balayage', 'rayon', 'Balayage', 'Un second rayon repasse aussitôt sur la cible, en croix.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, double: { angle: Math.PI / 3 } } }))),
+  // (… EN ALLER-RETOUR — Keko, 06/12 : « plutôt que deux traits croisés, un trait qui fait un aller-retour, et qui peut
+  // toucher deux fois une seule cible » : le second trait est le premier à l'envers ; voir `Arme.balayage.retour`)
+  variation('rayon-balayage', 'rayon', 'Balayage', 'Le rayon fait un aller-retour sur son trait.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, retour: true } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
