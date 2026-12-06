@@ -160,7 +160,7 @@ function facteursDeLaFlaque(c: ConfigVaisseau, b: Bonus, rongeuse: (a: Arme) => 
   if (rongent.length === 0) return { zone: 1, duree: 1 }
   const somme = (id: string, stat: 'portee' | 'cadence'): number =>
     b.filter((x) => x.stat === stat && (x.cible.sorte === 'armes' || (x.cible.sorte === 'arme' && x.cible.arme === id))).reduce((s, x) => s + x.somme, 0)
-  return { zone: 1 + Math.max(...rongent.map((id) => somme(id, 'portee'))), duree: 1 + Math.max(...rongent.map((id) => somme(id, 'cadence'))) }
+  return { zone: agrandissement(Math.max(...rongent.map((id) => somme(id, 'portee')))), duree: 1 + Math.max(...rongent.map((id) => somme(id, 'cadence'))) }
 }
 /** LA CONFIGURATION AVEC SES BONUS : celle du décollage, chaque stat à `base × (1 + somme)`. */
 export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
@@ -317,6 +317,8 @@ export function statsDeLArme(a: Arme): StatDArme[] {
  * vitesse ÔTÉE (un insecte au ralenti 0,5 perd la moitié de sa vitesse ; +20 % : 0,6, il en garde 0,4 — un dixième au
  * moins). Le critique est à l'arme (`Arme.critique`), celui de toutes les armes au vaisseau.
  */
+/** CE QUE « ZONE / PORTÉE » FAIT D'UN RAYON OU D'UNE PORTÉE : la racine de 1 + la somme (la surface suit la somme). */
+export const agrandissement = (k: number): number => Math.sqrt(Math.max(0.01, 1 + k))
 export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
   switch (stat) {
     case 'degats':
@@ -339,29 +341,34 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       return r as Arme
     }
     case 'portee': {
+      // (DÉGRESSIVE — Keko, 06/12 : « un aspect un peu dégressif aux cartes de zone portée ; à plus de 200 %, le
+      // lance-flammes prend quasiment la moitié de l'écran » : le rayon grandit comme la RACINE du bonus, la SURFACE comme
+      // le bonus — +100 % de zone, deux fois la surface, ×1,41 le rayon ; +300 %, ×2 ; à la façon de Spell Brigade, où la
+      // taille compte en surface ; tout ce que la carte allonge suit la même courbe — voir `agrandissement`)
+      const g = agrandissement(k)
       // (le tir va plus loin — sa portée, la vie de ses projectiles —, et tout ce qui est une zone grandit d'autant)
       // (… ET LE RICOCHET VA CHERCHER PLUS LOIN — Keko, 26/11 : « le ricochet doit aussi prendre en compte la zone et
       // portée pour la distance de ricochet » ; il restait à 80)
-      const z00 = changer(a, CLES_DE_ZONE, (v) => v * (1 + k))
+      const z00 = changer(a, CLES_DE_ZONE, (v) => v * g)
       // (… ET LE CÔNE DU LANCE-FLAMMES S'OUVRE D'AUTANT — Keko, 05/12 : « que le cône soit affecté par les cartes de portée et
       // de zone » : son demi-angle, jusqu'à un demi-cercle)
-      const z0 = z00.flamme === undefined ? z00 : { ...z00, flamme: { ...z00.flamme, cone: Math.min(Math.PI / 2, z00.flamme.cone * (1 + k)) } }
-      const z1 = z0.ricochet === undefined ? z0 : { ...z0, ricochet: { ...z0.ricochet, portee: z0.ricochet.portee * (1 + k) } }
+      const z0 = z00.flamme === undefined ? z00 : { ...z00, flamme: { ...z00.flamme, cone: Math.min(Math.PI / 2, z00.flamme.cone * g) } }
+      const z1 = z0.ricochet === undefined ? z0 : { ...z0, ricochet: { ...z0.ricochet, portee: z0.ricochet.portee * g } }
       // (… ET L'ÉCLAIR DE LA CONDUCTION SAUTE PLUS LOIN — Keko, 26/11 ; il restait à 45)
       const rb = z1.sphere?.foudre?.rebonds
-      const z2 = rb === undefined ? z1 : { ...z1, sphere: { ...z1.sphere!, foudre: { ...z1.sphere!.foudre!, rebonds: { ...rb, saut: rb.saut * (1 + k) } } } }
+      const z2 = rb === undefined ? z1 : { ...z1, sphere: { ...z1.sphere!, foudre: { ...z1.sphere!.foudre!, rebonds: { ...rb, saut: rb.saut * g } } } }
       // (… ET LES ÉCLATS D'UNE EXPLOSION VONT PLUS LOIN — la Fragmentation des grenades, Keko, 26/11 : l'explosion grandissait,
       // ses éclats restaient à 40, 160 × 0,25 ; leur vie s'allonge, leur vitesse ne change pas)
-      const z3 = z2.fragments === undefined ? z2 : { ...z2, fragments: { ...z2.fragments, vie: z2.fragments.vie * (1 + k) } }
+      const z3 = z2.fragments === undefined ? z2 : { ...z2, fragments: { ...z2.fragments, vie: z2.fragments.vie * g } }
       // (… ET DES DRONES CHASSENT PLUS LOIN — la Chasse de l'escorte, 26/11 : sa proie se choisit à `laisse` du vaisseau,
       // qui restait à 160 ; en chasse ils tournent à 34 de leur cible, la portée de leurs balles ne leur servait à rien)
-      const z4 = z3.orbite?.laisse === undefined ? z3 : { ...z3, orbite: { ...z3.orbite, laisse: z3.orbite.laisse * (1 + k) } }
+      const z4 = z3.orbite?.laisse === undefined ? z3 : { ...z3, orbite: { ...z3.orbite, laisse: z3.orbite.laisse * g } }
       // (… ET L'ARC D'ÉLECTROCUTION SAUTE PLUS LOIN — Keko, 30/11 : « s'assurer que la portée de l'arc électrique est bien
       // affectée par les cartes de portée » : elle ne l'était pas, il restait à 45 ; le saut de l'arme qui électrocute)
-      const z5a = z4.electrocution === undefined ? z4 : { ...z4, electrocution: { ...z4.electrocution, saut: z4.electrocution.saut * (1 + k) } }
+      const z5a = z4.electrocution === undefined ? z4 : { ...z4, electrocution: { ...z4.electrocution, saut: z4.electrocution.saut * g } }
       // (… ET LE REBOND DE LA MITRAILLEUSE VA PLUS LOIN, comme le Ricochet du laser)
-      const z5 = z5a.rebond === undefined ? z5a : { ...z5a, rebond: { ...z5a.rebond, portee: z5a.rebond.portee * (1 + k) } }
-      return a.portee > 0 ? { ...z5, portee: a.portee * (1 + k), vie: a.vie * (1 + k) } : z5
+      const z5 = z5a.rebond === undefined ? z5a : { ...z5a, rebond: { ...z5a.rebond, portee: z5a.rebond.portee * g } }
+      return a.portee > 0 ? { ...z5, portee: a.portee * g, vie: a.vie * g } : z5
     }
     case 'feu':
       return changer(a, CLES_DU_FEU, (v) => Math.max(v + 1, Math.round(v * (1 + k))))

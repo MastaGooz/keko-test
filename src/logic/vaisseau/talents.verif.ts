@@ -5,6 +5,9 @@ import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETAT
 import { VAISSEAU as C, type Arme, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
+// (« ZONE / PORTÉE » EST DÉGRESSIVE — Keko, 06/12 : un rayon ou une portée grandit de la racine de 1 + la somme — voir `agrandissement`)
+const P = (v: number, k: number): number => v * Math.sqrt(1 + k)
+const proche = (x: number | undefined, v: number): boolean => x !== undefined && Math.abs(x - v) < 1e-6
 function verifier(quoi: string, vrai: boolean): void {
   if (!vrai) echecs += 1
   console.log(`  ${vrai ? 'ok  ' : 'ECHEC'}  ${quoi}`)
@@ -23,7 +26,7 @@ const base: ConfigVaisseau = { ...C, armes: [canon], bouclier: { ...C.bouclier, 
   let b: Bonus = []
   for (const stat of ['degats', 'cadence', 'portee'] as const) b = ajouterLeBonus(ajouterLeBonus(ajouterLeBonus(b, leg({ sorte: 'arme', arme: 'canon' }, stat)), leg({ sorte: 'arme', arme: 'canon' }, stat)), leg({ sorte: 'armes' }, stat))
   const a = avecLesBonus(base, b).armes[0]
-  verifier(`les cartes du canon et de toutes les armes s'additionnent : dégâts ${a.degats} (98), cadence ${a.cadence.toFixed(3)} (${(1.1 / 1.625).toFixed(3)}), portée ${a.portee} (195)`, a.degats === 98 && Math.abs(a.cadence - 1.1 / 1.625) < 1e-9 && Math.abs(a.portee - 195) < 1e-9)
+  verifier(`les cartes du canon et de toutes les armes s'additionnent : dégâts ${a.degats} (98), cadence ${a.cadence.toFixed(3)} (${(1.1 / 1.625).toFixed(3)}), portée ${a.portee.toFixed(1)} (${P(120, 0.625).toFixed(1)})`, a.degats === 98 && Math.abs(a.cadence - 1.1 / 1.625) < 1e-9 && proche(a.portee, P(120, 0.625)))
 }
 
 // LES RARETÉS : la somme des chances, le tirage
@@ -41,7 +44,7 @@ verifier(`le canon : ${statsDeLArme(canon).join(', ')} ; le napalm : ${statsDeLA
 const n2 = armeAmelioree(napalm, 'portee', 0.12)
 const f2 = armeAmelioree(napalm, 'feu', 0.2)
 const g2 = armeAmelioree(givre, 'givre', 0.2)
-verifier(`portée +12 % → rayon ${n2.napalm!.rayon.toFixed(2)} (14), portée ${n2.portee.toFixed(1)} (${napalm.portee}) ; la traînée de givre, sans portée, agrandie quand même (${armeAmelioree(givre, 'portee', 0.12).givre!.rayon.toFixed(2)}) ; feu +20 % → la brûlure ${f2.napalm!.dpsBrulure} (10), le reste non (${f2.napalm!.dps}, ${f2.degats}) ; givre +20 % → ralenti ${g2.givre!.ralenti.toFixed(2)} (0,5 : on ôte 60 % de la vitesse au lieu de 50) ; corrosion +20 % → vulnérabilité ${armeAmelioree(crachat, 'corrosion', 0.2).crachat!.acide.bonus.toFixed(2)} (0,35) ; cadence et durée +25 % → les tourelles durent ${(armeAmelioree(tourelle, 'cadence', 0.25) as unknown as { pose: { duree: number } }).pose.duree} (8)`, Math.abs(n2.napalm!.rayon - 15.68) < 1e-9 && Math.abs(n2.portee - napalm.portee * 1.12) < 1e-9 && Math.abs(armeAmelioree(givre, 'portee', 0.12).givre!.rayon - 8.96) < 1e-9 && armeAmelioree(givre, 'portee', 0.12).portee === 0 && f2.napalm!.dpsBrulure === 12 && f2.napalm!.dps === 20 && f2.degats === 60 && Math.abs(g2.givre!.ralenti - 0.4) < 1e-9 && Math.abs(armeAmelioree(crachat, 'corrosion', 0.2).crachat!.acide.bonus - 0.42) < 1e-9 && (armeAmelioree(tourelle, 'cadence', 0.25) as unknown as { pose: { duree: number } }).pose.duree === 10)
+verifier(`portée +12 % → rayon ${n2.napalm!.rayon.toFixed(2)} (14), portée ${n2.portee.toFixed(1)} (${napalm.portee}) ; la traînée de givre, sans portée, agrandie quand même (${armeAmelioree(givre, 'portee', 0.12).givre!.rayon.toFixed(2)}) ; feu +20 % → la brûlure ${f2.napalm!.dpsBrulure} (10), le reste non (${f2.napalm!.dps}, ${f2.degats}) ; givre +20 % → ralenti ${g2.givre!.ralenti.toFixed(2)} (0,5 : on ôte 60 % de la vitesse au lieu de 50) ; corrosion +20 % → vulnérabilité ${armeAmelioree(crachat, 'corrosion', 0.2).crachat!.acide.bonus.toFixed(2)} (0,35) ; cadence et durée +25 % → les tourelles durent ${(armeAmelioree(tourelle, 'cadence', 0.25) as unknown as { pose: { duree: number } }).pose.duree} (8)`, proche(n2.napalm!.rayon, P(14, 0.12)) && proche(n2.portee, P(napalm.portee, 0.12)) && proche(armeAmelioree(givre, 'portee', 0.12).givre!.rayon, P(8, 0.12)) && armeAmelioree(givre, 'portee', 0.12).portee === 0 && f2.napalm!.dpsBrulure === 12 && f2.napalm!.dps === 20 && f2.degats === 60 && Math.abs(g2.givre!.ralenti - 0.4) < 1e-9 && Math.abs(armeAmelioree(crachat, 'corrosion', 0.2).crachat!.acide.bonus - 0.42) < 1e-9 && (armeAmelioree(tourelle, 'cadence', 0.25) as unknown as { pose: { duree: number } }).pose.duree === 10)
 // TOUTES LES ARMES : la moitié du bonus, sur chaque arme qui a la stat — même prise après la carte ; proposée seulement si
 // une arme portée a la stat
 {
@@ -49,7 +52,7 @@ verifier(`portée +12 % → rayon ${n2.napalm!.rayon.toFixed(2)} (14), portée $
   const zoneG = carte({ sorte: 'armes' }, 'portee', 'rare')
   const ca = { ...base, armes: [canon, napalm] }
   const avec = avecLesBonus(ca, ajouterLeBonus(ajouterLeBonus([], g), zoneG))
-  verifier(`toutes les armes : la moitié (+${(g.bonus * 100).toFixed(1)} % de dégâts, la légendaire en donne 25) ; le canon ${avec.armes[0].degats} (${canon.degats}), le napalm ${avec.armes[1].degats} (${napalm.degats}) ; la portée de toutes les armes : le canon tire à ${avec.armes[0].portee.toFixed(1)} (${canon.portee}), le rayon du napalm ${avec.armes[1].napalm!.rayon.toFixed(2)} (${napalm.napalm!.rayon})`, Math.abs(g.bonus - 0.125) < 1e-9 && avec.armes[0].degats > canon.degats && avec.armes[1].degats > napalm.degats && Math.abs(avec.armes[0].portee - canon.portee * 1.06) < 1e-9 && Math.abs(avec.armes[1].napalm!.rayon - napalm.napalm!.rayon * 1.06) < 1e-9)
+  verifier(`toutes les armes : la moitié (+${(g.bonus * 100).toFixed(1)} % de dégâts, la légendaire en donne 25) ; le canon ${avec.armes[0].degats} (${canon.degats}), le napalm ${avec.armes[1].degats} (${napalm.degats}) ; la portée de toutes les armes : le canon tire à ${avec.armes[0].portee.toFixed(1)} (${canon.portee}), le rayon du napalm ${avec.armes[1].napalm!.rayon.toFixed(2)} (${napalm.napalm!.rayon})`, Math.abs(g.bonus - 0.125) < 1e-9 && avec.armes[0].degats > canon.degats && avec.armes[1].degats > napalm.degats && proche(avec.armes[0].portee, P(canon.portee, 0.06)) && proche(avec.armes[1].napalm!.rayon, P(napalm.napalm!.rayon, 0.06)))
   // (une arme ajoutée après la carte la reçoit aussi)
   const apres = avecLesBonus({ ...base, armes: [canon] }, ajouterLeBonus([], g))
   const plusTard = avecLesBonus({ ...base, armes: [canon, napalm] }, ajouterLeBonus([], g))
@@ -148,7 +151,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   // (LA ZONE GRANDIT TOUT CE QUI EST UNE ZONE — 22/11 : le rayon de la Singularité, et celui de son effondrement)
   const puits = { id: 'puits', cadence: 5, degats: 11.5, portee: 130, vitesse: 0, vie: 0, dispersion: 0, guide: false, puits: { vitesse: 150, rayon: 45, force: 70, duree: 2, eclat: 28 } } as Arme
   const z = armeAmelioree(puits, 'portee', 0.25)
-  verifier(`une carte « Portée » de +25 % : la Singularité, lancée à ${z.portee} (130), attire à ${z.puits!.rayon} (45), s'effondre à ${z.puits!.eclat} (28) ; sa force ne bouge pas (${z.puits!.force})`, z.puits!.rayon === 56.25 && z.portee === 162.5 && z.puits!.eclat === 35 && z.puits!.force === 70)
+  verifier(`une carte « Portée » de +25 % : la Singularité, lancée à ${z.portee} (130), attire à ${z.puits!.rayon} (45), s'effondre à ${z.puits!.eclat} (28) ; sa force ne bouge pas (${z.puits!.force})`, proche(z.puits!.rayon, P(45, 0.25)) && proche(z.portee, P(130, 0.25)) && proche(z.puits!.eclat, P(28, 0.25)) && z.puits!.force === 70)
 }
 {
   // (« ZONE ET PORTÉE » GRANDIT L'IMPULSION, LA DÉTONATION ET LE RICOCHET DU LASER, prise avant ou après la variation —
@@ -176,14 +179,14 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const cfgT: ConfigVaisseau = { ...C, armes: [{ ...tesla, place: 0 }] }
   const bT = ['tesla-conduction', 'tesla-magnetisme', 'tesla-court-circuit'].reduce<Bonus>((b, id) => ajouterLeBonus(b, spe(id)), ajouterLeBonus([], carte({ sorte: 'arme', arme: 'tesla' }, 'portee', 'legendaire')))
   const tz = avecLesBonus(cfgT, bT).armes[0].sphere!
-  verifier(`« Zone et portée » légendaire sur la bobine : la boule ${tz.rayon} (42), le saut de la Conduction ${tz.foudre?.rebonds?.saut} (45), l'anneau du Magnétisme ${tz.magnetisme?.rayon} (60), l'explosion du Court-circuit ${tz.rayon * tz.court!.taille} (63)`, tz.rayon === 52.5 && tz.foudre?.rebonds?.saut === 56.25 && tz.magnetisme?.rayon === 75 && tz.rayon * tz.court!.taille === 78.75)
+  verifier(`« Zone et portée » légendaire sur la bobine : la boule ${tz.rayon} (42), le saut de la Conduction ${tz.foudre?.rebonds?.saut} (45), l'anneau du Magnétisme ${tz.magnetisme?.rayon} (60), l'explosion du Court-circuit ${tz.rayon * tz.court!.taille} (63)`, proche(tz.rayon, P(42, 0.25)) && proche(tz.foudre?.rebonds?.saut, P(45, 0.25)) && proche(tz.magnetisme?.rayon, P(60, 0.25)) && proche(tz.rayon * tz.court!.taille, P(63, 0.25)))
   // (LES MINES DURENT PLUS LONGTEMPS AVEC « CADENCE / DURÉE » — Keko, 01/12 : « évidemment sensible aux cartes qui
   // modifient la durée des effets »)
   const gr = armeDeFaction('grenades')!.armes()[0]
   const gm = avecLesBonus({ ...C, armes: [{ ...gr, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'grenades' }, 'cadence', 'legendaire')), spe('grenades-mines'))).armes[0]
   // (« ZONE / PORTÉE » SUR LES MINES grandit leur explosion, donc leur détection, qui en est la moitié — `DETECTION_DE_LA_MINE`)
   const gz = avecLesBonus({ ...C, armes: [{ ...gr, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'grenades' }, 'portee', 'legendaire')), spe('grenades-mines'))).armes[0]
-  verifier(`« Zone / portée » légendaire sur les Mines : l'explosion ${gz.zone?.rayon} (28), la mine gardée (${gz.amorce !== undefined})`, gz.zone?.rayon === 35 && gz.amorce !== undefined)
+  verifier(`« Zone / portée » légendaire sur les Mines : l'explosion ${gz.zone?.rayon} (28), la mine gardée (${gz.amorce !== undefined})`, proche(gz.zone?.rayon, P(28, 0.25)) && gz.amorce !== undefined)
   verifier(`« Cadence / durée » légendaire sur les Mines : la mine dure ${gm.amorce?.duree} s (4), la cadence ${gm.cadence} (1,5)`, gm.amorce?.duree === 5 && gm.cadence === 1.2)
   // (LA DURÉE, CE QUI A UNE VIE À SOI — Keko, 26/11 : la balise laser oui, la flaque de napalm non)
   const li = armeDeFaction('lien')!.armes()[0]
@@ -198,9 +201,9 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   // (LA CHASSE DE L'ESCORTE CHOISIT SA PROIE PLUS LOIN — 26/11)
   const es = armeDeFaction('escorte')!.armes()[0]
   const ec = avecLesBonus({ ...C, armes: [{ ...es, place: 0 }] }, ajouterLeBonus(ajouterLeBonus([], carte({ sorte: 'arme', arme: 'escorte' }, 'portee', 'legendaire')), spe('escorte-chasse'))).armes[0]
-  verifier(`« Zone et portée » légendaire sur l'escorte en Chasse : sa proie se choisit à ${ec.orbite?.laisse} du vaisseau (160)`, ec.orbite?.laisse === 200 && ec.orbite.chasse === true)
+  verifier(`« Zone et portée » légendaire sur l'escorte en Chasse : sa proie se choisit à ${ec.orbite?.laisse} du vaisseau (160)`, proche(ec.orbite?.laisse, P(160, 0.25)) && ec.orbite !== undefined && ec.orbite.chasse === true)
   // (l'Impulsion, retirée le 30/11 — remplacée par la Surchauffe, qui n'a pas de zone)
-  verifier(`« Zone et portée » légendaire (+25 %), prise AVANT les variations : la Détonation ${av.detonation?.rayon} (24), le Ricochet ${av.ricochet?.portee} (80) ; prise après : ${ap.detonation?.rayon}, ${ap.ricochet?.portee} ; « toutes les armes » (+12,5 %) : ${gl.detonation?.rayon}, ${gl.ricochet?.portee}`, [av, ap].every((a) => a.detonation?.rayon === 30 && a.ricochet?.portee === 100 && a.portee === 150) && gl.detonation?.rayon === 27 && gl.ricochet?.portee === 90)
+  verifier(`« Zone et portée » légendaire (+25 %), prise AVANT les variations : la Détonation ${av.detonation?.rayon} (24), le Ricochet ${av.ricochet?.portee} (80) ; prise après : ${ap.detonation?.rayon}, ${ap.ricochet?.portee} ; « toutes les armes » (+12,5 %) : ${gl.detonation?.rayon}, ${gl.ricochet?.portee}`, [av, ap].every((a) => proche(a.detonation?.rayon, P(24, 0.25)) && proche(a.ricochet?.portee, P(80, 0.25)) && proche(a.portee, P(120, 0.25))) && proche(gl.detonation?.rayon, P(24, 0.125)) && proche(gl.ricochet?.portee, P(80, 0.125)))
 }
 {
   // LES CARTES SPÉCIALES (Keko, 22/11 : aux niveaux 10, 20, 30, une nouvelle arme et une variation de l'arme principale au
@@ -277,7 +280,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
     const dr: ConfigVaisseau = { ...C, armes: [rejeton] }
     const vr = MUTATIONS.filter((x) => x.sorte === 'variation' && x.arme === 'rejeton')
     const abyssaux = mu('rejetons-abyssaux').appliquer(dr).armes[0]
-    verifier(`les Rejetons ont ${vr.length} variations (${vr.map((v) => v.nom).join(', ')}), aucune sans effet ; les Abyssaux ouvrent la carte « Givre »`, vr.length === 6 && statsDeLArme(mu('rejetons-faucheurs').appliquer(dr).armes[0]).includes('portee') && armeAmelioree(mu('rejetons-faucheurs').appliquer(dr).armes[0], 'portee', 0.5).faux?.rayon === 51 && vr.every((v) => JSON.stringify(v.appliquer(dr)) !== JSON.stringify(dr)) && statsDeLArme(abyssaux).includes('givre') && !statsDeLArme(rejeton).includes('givre'))
+    verifier(`les Rejetons ont ${vr.length} variations (${vr.map((v) => v.nom).join(', ')}), aucune sans effet ; les Abyssaux ouvrent la carte « Givre »`, vr.length === 6 && statsDeLArme(mu('rejetons-faucheurs').appliquer(dr).armes[0]).includes('portee') && proche(armeAmelioree(mu('rejetons-faucheurs').appliquer(dr).armes[0], 'portee', 0.5).faux?.rayon, P(34, 0.5)) && vr.every((v) => JSON.stringify(v.appliquer(dr)) !== JSON.stringify(dr)) && statsDeLArme(abyssaux).includes('givre') && !statsDeLArme(rejeton).includes('givre'))
   }
   verifier('Méduse : la tentacule électrocute, la carte « Électrocution » paraît', statsDeLArme(meduse).includes('electrocution') && !statsDeLArme(tentacule).includes('electrocution'))
   verifier(`Fouet : la piqûre reste, le fouet s'y ajoute — une seconde arme sans tentacule (${fouet?.degats} toutes les ${fouet?.cadence} s)`, avecFouet.armes.length === 2 && avecFouet.armes[0].tentacule !== undefined && fouet.tentacule === undefined && fouet.fouet !== undefined && fouet.degats === 50 && fouet.cadence === 1.2)
@@ -330,7 +333,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const [b, l, , g] = cv.armes
   const ralenti = (g as unknown as { givre: { ralenti: number } }).givre.ralenti
   verifier(`les quatre cartes d'état à +25 % : électrocution, renfort ${cv.renforts.electrocution} (0,25), chance ${b.electrocution?.chance} (0,25), saut sous « Zone / portée » ${b.electrocution?.saut} (56,25) ; corrosion ${l.corrosif?.bonus} (0,25) ; brûlure ${cv.brulureDesEtats} (25) ; givre, le ralenti ${ralenti} (0,375)`,
-    cv.renforts.electrocution === 0.25 && Math.abs((b.electrocution?.chance ?? 0) - 0.25) < 1e-9 && b.electrocution?.saut === 56.25 && Math.abs((l.corrosif?.bonus ?? 0) - 0.25) < 1e-9 && cv.brulureDesEtats === 25 && Math.abs(ralenti - 0.375) < 1e-9)
+    cv.renforts.electrocution === 0.25 && Math.abs((b.electrocution?.chance ?? 0) - 0.25) < 1e-9 && proche(b.electrocution?.saut, P(45, 0.25)) && Math.abs((l.corrosif?.bonus ?? 0) - 0.25) < 1e-9 && cv.brulureDesEtats === 25 && Math.abs(ralenti - 0.375) < 1e-9)
 }
 {
   // LA BRÛLURE UNIQUE DU VORTEX GRANDIT AVEC LA CARTE « BRÛLURE » (Keko, 24/11) : 20 par seconde, +25 % → 25
@@ -380,16 +383,16 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   // (… ET L'EXPLOSION DE LA COMBUSTION, celles de l'arme qui enflamme : un canon incendiaire à « Zone / portée » +40 %)
   const brule = { ...sain, id: 'feu', incendiaire: { duree: 3, dps: 20 } } as Arme
   const ex = avecLesBonus({ ...C, armes: [brule, sain] }, [...b, { id: 'arme:feu:portee', cible: { sorte: 'arme', arme: 'feu' }, stat: 'portee', somme: 0.4 }]).explosionDeCombustion
-  verifier(`l'explosion de la combustion prend les cartes de l'arme qui enflamme : ${ex.toFixed(2)} (1,5)`, Math.abs(ex - 1.5) < 1e-9)
+  verifier(`l'explosion de la combustion prend les cartes de l'arme qui enflamme : ${ex.toFixed(2)} (1,5)`, proche(ex, Math.sqrt(1.5)))
   // (… ET L'AURA GLACIALE, celles de l'arme qui givre : « Zone / portée » +30 %, et +10 % à toutes les armes : 1,4)
   const glace = { ...sain, id: 'glace', gel: { duree: 1.5, ralenti: 0.5 } } as Arme
   const au = avecLesBonus({ ...C, armes: [glace, sain] }, [...b, { id: 'arme:glace:portee', cible: { sorte: 'arme', arme: 'glace' }, stat: 'portee', somme: 0.3 }]).auraGlaciale
-  verifier(`l'aura glaciale prend les cartes de l'arme qui givre : ${au.toFixed(2)} (1,4)`, Math.abs(au - 1.4) < 1e-9)
+  verifier(`l'aura glaciale prend les cartes de l'arme qui givre : ${au.toFixed(2)} (1,4)`, proche(au, Math.sqrt(1.4)))
   // (LE RALENTISSEMENT DU GIVRE, DÉGRESSIF AU-DELÀ DE 75 % — Keko, 01/12 : de 50 %, +50 % le mène à 75 %, +100 % à 87,5 %,
   // +900 % reste sous 100 %)
   const ote = (k: number): number => 1 - ((armeAmelioree(glace, 'givre', k) as unknown as { gel: { ralenti: number } }).gel.ralenti)
   verifier(`le givre ôte ${(ote(0) * 100).toFixed(1)} % (50), +50 % ${(ote(0.5) * 100).toFixed(1)} % (75), +100 % ${(ote(1) * 100).toFixed(1)} % (87,5), +900 % ${(ote(9) * 100).toFixed(1)} % (sous 100)`, Math.abs(ote(0) - 0.5) < 1e-9 && Math.abs(ote(0.5) - 0.75) < 1e-9 && Math.abs(ote(1) - 0.875) < 1e-9 && ote(9) < 1)
-  verifier(`la flaque prend les cartes de l'arme qui ronge : zone ${f.zone.toFixed(2)} (1,35), durée ${f.duree} (1,5) ; sans arme qui ronge, ${rien.zone} et ${rien.duree} (1)`, Math.abs(f.zone - 1.35) < 1e-9 && f.duree === 1.5 && rien.zone === 1 && rien.duree === 1)
+  verifier(`la flaque prend les cartes de l'arme qui ronge : zone ${f.zone.toFixed(2)} (1,35), durée ${f.duree} (1,5) ; sans arme qui ronge, ${rien.zone} et ${rien.duree} (1)`, proche(f.zone, Math.sqrt(1.35)) && f.duree === 1.5 && rien.zone === 1 && rien.duree === 1)
 }
 {
   // (LES MINI-MISSILES DE L'ESCORTE EXPLOSENT PLUS LARGE AVEC « ZONE / PORTÉE » — Keko, 01/12 : leur rayon, 11, est une zone ;
@@ -399,7 +402,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const mi = carteSpeciale(MUTATIONS.find((x) => x.id === 'escorte-missiles')!)
   const po = carte({ sorte: 'arme', arme: 'escorte' }, 'portee', 'legendaire')
   const [z0, z1, z2] = [zone(ajouterLeBonus([], mi)), zone(ajouterLeBonus(ajouterLeBonus([], mi), po)), zone(ajouterLeBonus(ajouterLeBonus([], po), mi))]
-  verifier(`les mini-missiles de l'escorte : explosion ${z0} (11), sous « Zone / portée » légendaire ${z1} et ${z2} (${11 * (1 + po.bonus)})`, z0 === 11 && z1 !== undefined && Math.abs(z1 - 11 * (1 + po.bonus)) < 1e-9 && z1 === z2)
+  verifier(`les mini-missiles de l'escorte : explosion ${z0} (11), sous « Zone / portée » légendaire ${z1} et ${z2} (${11 * (1 + po.bonus)})`, z0 === 11 && z1 !== undefined && proche(z1, P(11, po.bonus)) && z1 === z2)
 }
 // LES BALLES ACIDES DE L'ESCORTE (Keko, 24/11) : prise, la carte pose la corrosion du vortex sur tous les mini-avions,
 // ceux de l'Escadrille compris, dans les deux ordres
@@ -492,7 +495,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const po = armeAmelioree(lf, 'portee', 1)
   const memes = (x: Arme): boolean => x.flamme!.jet!.facteur === fl.jet!.facteur && x.flamme!.fournaise!.gain === fl.fournaise!.gain && x.flamme!.deferlante!.part === fl.deferlante!.part && x.flamme!.follets!.part === fl.follets!.part
   verifier(`les spéciales du lance-flammes : Dégâts +10 % → l'arme ${d.degats} (66), les facteurs intacts (${memes(d)}) ; Cadence +100 % → la flamme ${ca.cadence} s, la vague ${ca.flamme!.deferlante!.tous} s, les follets ${ca.flamme!.follets!.tous} s (0,05 ; 1,25 ; 0,75) ; Portée +100 % → ${po.portee}, cône ${po.flamme!.cone}, Comète ${po.flamme!.chemin!.taille} et ${ca.flamme!.chemin!.duree} s, évasement ${po.flamme!.fournaise!.evasement} (110 ; 1 ; ${fl.chemin!.taille} et ${fl.chemin!.duree * 2} s ; ${fl.fournaise!.evasement})`,
-    d.degats === 66 && memes(d) && ca.cadence === 0.05 && ca.flamme!.deferlante!.tous === 1.25 && ca.flamme!.follets!.tous === 0.75 && po.portee === 110 && po.flamme!.cone === 1 && po.flamme!.chemin!.taille === fl.chemin!.taille && ca.flamme!.chemin!.duree === fl.chemin!.duree * 2 && po.flamme!.fournaise!.evasement === fl.fournaise!.evasement)
+    d.degats === 66 && memes(d) && ca.cadence === 0.05 && ca.flamme!.deferlante!.tous === 1.25 && ca.flamme!.follets!.tous === 0.75 && proche(po.portee, P(55, 1)) && proche(po.flamme!.cone, P(0.5, 1)) && po.flamme!.chemin!.taille === fl.chemin!.taille && ca.flamme!.chemin!.duree === fl.chemin!.duree * 2 && po.flamme!.fournaise!.evasement === fl.fournaise!.evasement)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

@@ -1737,7 +1737,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const confG = { ...sansCritique, armes: [grande] }
     const wg = nouveauMonde(confG, 3)
     wg.deploiement = 1
-    verifier(`Envergure : elle multiplie la portée déjà grandie — « Zone et portée » +50 % puis l'Envergure : ${porteeTentaculaire(confG, wg, grande)} (55 × 1,5 × 2), et la carte ne touche pas son facteur (${grande.deploiement?.max})`, porteeTentaculaire(confG, wg, grande) === 165 && grande.deploiement?.max === 2)
+    verifier(`Envergure : elle multiplie la portée déjà grandie — « Zone et portée » +50 % puis l'Envergure : ${porteeTentaculaire(confG, wg, grande)} (55 × √1,5 × 2 — la zone est dégressive), et la carte ne touche pas son facteur (${grande.deploiement?.max})`, Math.abs(porteeTentaculaire(confG, wg, grande) - 55 * Math.sqrt(1.5) * 2) < 1e-6 && grande.deploiement?.max === 2)
     // (… ELLE REPOUSSE, déployée à fond : un insecte libre recule de 12, une fois toutes les 0,8 s au plus ; pas un grand)
     const repousser = (grand: boolean, duree: number) => {
       const wr = nouveauMonde(conf, 3)
@@ -5514,7 +5514,7 @@ for (const vortex of [true, false]) {
   verifier(`l'électrocution saute sur un coup électrique : chance 1, ${oui.arcs} arc (1), le voisin perd ${oui.perdu} (20), électrocuté ${oui.electrocute} ; chance 0, ${non.arcs} arc ; un coup qui ronge, ${ronge.arcs} ; brûlé sans coup, ${brule.arcs} ; voisin à 60, personne à portée, pas d'arc (Keko, 01/12) : ${loin.arcs} (0), le voisin perd ${loin.perdu} (0)`, oui.arcs === 1 && oui.perdu === 20 && oui.electrocute && non.arcs === 0 && ronge.arcs === 0 && brule.arcs === 0 && loin.arcs === 0 && loin.perdu === 0)
   // (LA PORTÉE GRANDIT LE SAUT DE L'ARC — Keko, 30/11 : « Zone / portée » +25 %, 45 → 56,25)
   const portee = armeAmelioree({ id: 'canon', cadence: 1, degats: 10, portee: 100, vitesse: 300, vie: 1, dispersion: 0, guide: false, electrocution: { duree: 6, chance: 0.2, degats: 20, saut: 45 } } as Arme, 'portee', 0.25)
-  verifier(`« Zone / portée » +25 % : le saut de l'arc d'électrocution ${portee.electrocution?.saut} (56.25)`, portee.electrocution?.saut === 56.25)
+  verifier(`« Zone / portée » +25 % : le saut de l'arc d'électrocution ${portee.electrocution?.saut} (56.25)`, Math.abs((portee.electrocution?.saut ?? 0) - 45 * Math.sqrt(1.25)) < 1e-6)
 }
 
 // SEULE UNE ATTAQUE QUI RONGE RELANCE LA CORROSION (Keko, 23/11 : « si une attaque qui n'applique pas corrosion touche un
@@ -8048,8 +8048,8 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   const crit = mesurer(flammes, true)
   const large = armeAmelioree(flammes, 'portee', 1)
   const tresLarge = armeAmelioree(flammes, 'portee', 4)
-  verifier(`le lance-flammes par coups : ${Math.round(base.perdu)} en 2 s (120), ${base.critiques} critique ; cadence +100 %, ${Math.round(vite.perdu)} (240) ; tout critique, ${Math.round(crit.perdu)} (240, facteur 2) en ${crit.critiques} coups signalés (20) ; zone +100 %, le demi-cône ${large.flamme?.cone} (1) et la portée ${large.portee} (80) ; +400 %, ${tresLarge.flamme?.cone.toFixed(2)} (au plus 1,57)`,
-    Math.abs(base.perdu - 120) <= 6 && base.critiques === 0 && Math.abs(vite.perdu - 240) <= 12 && Math.abs(crit.perdu - 240) <= 12 && crit.critiques >= 19 && crit.critiques <= 21 && large.flamme?.cone === 1 && large.portee === 80 && Math.abs((tresLarge.flamme?.cone ?? 0) - Math.PI / 2) < 1e-9)
+  verifier(`le lance-flammes par coups : ${Math.round(base.perdu)} en 2 s (120), ${base.critiques} critique ; cadence +100 %, ${Math.round(vite.perdu)} (240) ; tout critique, ${Math.round(crit.perdu)} (240, facteur 2) en ${crit.critiques} coups signalés (20) ; zone +100 %, le demi-cône ${large.flamme?.cone.toFixed(3)} (0,707 — la zone est dégressive) et la portée ${large.portee.toFixed(1)} (56,6) ; +400 %, ${tresLarge.flamme?.cone.toFixed(2)} (1,12, au plus 1,57)`,
+    Math.abs(base.perdu - 120) <= 6 && base.critiques === 0 && Math.abs(vite.perdu - 240) <= 12 && Math.abs(crit.perdu - 240) <= 12 && crit.critiques >= 19 && crit.critiques <= 21 && Math.abs((large.flamme?.cone ?? 0) - 0.5 * Math.SQRT2) < 1e-9 && Math.abs(large.portee - 40 * Math.SQRT2) < 1e-9 && Math.abs((tresLarge.flamme?.cone ?? 0) - 0.5 * Math.sqrt(5)) < 1e-9)
 }
 
 // LE LANCE-FLAMMES CRACHE DÈS QU'UN INSECTE EST À SA PORTÉE (Keko, 05/12 : « as-tu bien augmenté proportionnellement le

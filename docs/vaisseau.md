@@ -12408,3 +12408,14 @@ traînée de givre ou d'acide semée derrière le vaisseau (`givre.duree`), cell
 `sphere.trainee`), le sillon du railgun et la traînée de feu du balayage (`armeAmelioree`). LA COMÈTE NE S'ÉLARGIT PLUS
 avec « Zone / portée » : le rayon de ses flaques s'appelle `taille`, pas une clé de zone. Les autres traînées gardent leur
 largeur sous la zone, comme avant. Vérifié dans `talents.verif.ts`.
+
+**« ZONE / PORTÉE » DÉGRESSIVE, EN SURFACE (Keko, 06/12 : « un aspect un peu dégressif aux cartes de zone portée ; à plus
+de 200 %, le lance-flammes prend quasiment la moitié de l'écran » ; puis, après Spell Brigade, où la taille compte en
+surface : « ok pour ta solution avec la racine carrée »).** Un rayon ou une portée grandit de la RACINE de 1 + la somme
+des cartes (`agrandissement`), la surface comme la somme — exactement comme une carte « Dégâts » grandit les dégâts :
++100 %, ×1,41 le rayon (deux fois la surface) ; +200 %, ×1,73 ; +300 %, ×2 ; +800 %, ×3. Tout ce que la carte allonge
+suit la même courbe (`armeAmelioree`, `portee`) : la portée et la vie du tir, les zones, le cône du lance-flammes, le
+Ricochet, la Conduction, l'arc d'électrocution, les éclats, la Chasse, le rebond ; et les zones hors des armes (la flaque
+de la Dissolution, l'explosion de la Combustion, l'Aura glaciale) et le dessin qui lit `zoneDuVol`. « Cadence / durée »
+ne change pas (une cadence deux fois plus haute double les dégâts, comme « Dégâts ») ; le critique l'est déjà (un tirage
+par point). Les vérifications qui attendaient l'ancienne règle, linéaire, attendent la racine.
