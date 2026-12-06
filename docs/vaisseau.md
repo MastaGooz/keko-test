@@ -12607,3 +12607,5 @@ deux fois une seule cible ? ». `Arme.balayage.double` devient `retour` : le sec
 l'envers, sur la même ligne, qui part quand l'aller finit (le `retard` de l'étape d'avant). Chaque passage frappe une fois
 ce qu'il touche : une cible seule prend deux coups, tout ce qui est sur le trait aussi. Carte : « Le rayon fait un
 aller-retour sur son trait. »
+
+Le texte de la carte dit « passage » plutôt que « trait » (Keko, 06/12) : « Le rayon fait un aller-retour sur son passage. »
