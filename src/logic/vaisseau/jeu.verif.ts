@@ -8107,7 +8107,7 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   verifier(`le Chalumeau : seul, à 70, ${Math.round(seul.perdu)} en 2 s (300, en jet : ${seul.enJet}, visé à ${seul.vise.toFixed(3)} rad près) ; deux à portée, à 70, ${Math.round(deux.perdu)} (0, en jet : ${deux.enJet}) ; deux, à 20, ${Math.round(deuxPres.perdu)} (120)`,
     Math.abs(seul.perdu - 300) <= 15 && seul.enJet && seul.vise < 0.05 && deux.perdu === 0 && !deux.enJet && Math.abs(deuxPres.perdu - 120) <= 6)
 
-  const comete: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, chemin: { pas: 8, taille: 8, duree: 2.5, dps: 30 } } }
+  const comete: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: 30 } } }
   const cfg = cfgDe(comete)
   const w = nouveauMonde(cfg, 52)
   w.invasion.prochainA = 1e9

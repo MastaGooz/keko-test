@@ -486,7 +486,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
 // lance-flammes est affectée par les cartes de zone / portée et de cadence / durée ») : toutes prises, la carte « Dégâts »
 // ne touche que les dégâts de l'arme — pas les facteurs des spéciales (le jet passait de ×2,5 à ×3,5 à +10 %) ;
 // « Cadence / durée » presse la flamme, la Déferlante et les Feux follets, une seule fois ; « Zone / portée » allonge la
-// flamme (et donc le jet, la vague, la quête des follets), ouvre le cône, n'élargit ni la Comète — une traînée garde la largeur du vaisseau — ni l'évasement de la Fournaise ; la durée allonge la Comète
+// flamme (et donc le jet, la vague, la quête des follets), ouvre le cône, élargit la Comète (dégressive, comme toute zone), pas l'évasement de la Fournaise ; la durée allonge la Comète
 {
   const lf = MUTATIONS.filter((mu) => mu.sorte === 'variation' && mu.arme === 'flammes').reduce((c, mu) => mu.appliquer(c), { ...C, armes: [{ id: 'flammes', cadence: 0.1, degats: 60, portee: 55, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 2, dpsBrulure: 20 } } as Arme] } as ConfigVaisseau).armes[0]
   const fl = lf.flamme!
@@ -494,8 +494,8 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const ca = armeAmelioree(lf, 'cadence', 1)
   const po = armeAmelioree(lf, 'portee', 1)
   const memes = (x: Arme): boolean => x.flamme!.jet!.facteur === fl.jet!.facteur && x.flamme!.fournaise!.gain === fl.fournaise!.gain && x.flamme!.deferlante!.part === fl.deferlante!.part && x.flamme!.follets!.part === fl.follets!.part
-  verifier(`les spéciales du lance-flammes : Dégâts +10 % → l'arme ${d.degats} (66), les facteurs intacts (${memes(d)}) ; Cadence +100 % → la flamme ${ca.cadence} s, la vague ${ca.flamme!.deferlante!.tous} s, les follets ${ca.flamme!.follets!.tous} s (0,05 ; 1,25 ; 0,75) ; Portée +100 % → ${po.portee}, cône ${po.flamme!.cone}, Comète ${po.flamme!.chemin!.taille} et ${ca.flamme!.chemin!.duree} s, évasement ${po.flamme!.fournaise!.evasement} (110 ; 1 ; ${fl.chemin!.taille} et ${fl.chemin!.duree * 2} s ; ${fl.fournaise!.evasement})`,
-    d.degats === 66 && memes(d) && ca.cadence === 0.05 && ca.flamme!.deferlante!.tous === 1.25 && ca.flamme!.follets!.tous === 0.75 && proche(po.portee, P(55, 1)) && proche(po.flamme!.cone, P(0.5, 1)) && po.flamme!.chemin!.taille === fl.chemin!.taille && ca.flamme!.chemin!.duree === fl.chemin!.duree * 2 && po.flamme!.fournaise!.evasement === fl.fournaise!.evasement)
+  verifier(`les spéciales du lance-flammes : Dégâts +10 % → l'arme ${d.degats} (66), les facteurs intacts (${memes(d)}) ; Cadence +100 % → la flamme ${ca.cadence} s, la vague ${ca.flamme!.deferlante!.tous} s, les follets ${ca.flamme!.follets!.tous} s (0,05 ; 1,25 ; 0,75) ; Portée +100 % → ${po.portee}, cône ${po.flamme!.cone}, Comète ${po.flamme!.chemin!.rayon.toFixed(2)} et ${ca.flamme!.chemin!.duree} s, évasement ${po.flamme!.fournaise!.evasement} (110 ; 1 ; ${P(fl.chemin!.rayon, 1).toFixed(2)} et ${fl.chemin!.duree * 2} s ; ${fl.fournaise!.evasement})`,
+    d.degats === 66 && memes(d) && ca.cadence === 0.05 && ca.flamme!.deferlante!.tous === 1.25 && ca.flamme!.follets!.tous === 0.75 && proche(po.portee, P(55, 1)) && proche(po.flamme!.cone, P(0.5, 1)) && proche(po.flamme!.chemin!.rayon, P(fl.chemin!.rayon, 1)) && ca.flamme!.chemin!.duree === fl.chemin!.duree * 2 && po.flamme!.fournaise!.evasement === fl.fournaise!.evasement)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

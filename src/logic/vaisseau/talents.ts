@@ -916,7 +916,7 @@ export const MUTATIONS: Mutation[] = [
   // (« COMÈTE » — Keko : « pour le feu derrière, plutôt laisser un chemin de feu sur notre passage » ; à la place de la
   // Tuyère : une flaque de feu tous les 8, de 8, 2,5 s, la moitié des dégâts de la flamme par seconde, qui brûle — nom et
   // chiffres de moi ; voir `Arme.flamme.chemin`)
-  variation('flammes-comete', 'flammes', 'Comète', 'Laisse sur son passage un chemin de feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, chemin: { pas: 8, taille: 8, duree: 2.5, dps: fois(a, 0.5) } } }))),
+  variation('flammes-comete', 'flammes', 'Comète', 'Laisse sur son passage un chemin de feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: fois(a, 0.5) } } }))),
   variation('flammes-fournaise', 'flammes', 'Fournaise', 'Tenue sans arrêt, la flamme chauffe : plus large, plus forte, bleue.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, fournaise: { duree: 2, evasement: 0.5, gain: 0.5, repit: 0.5 } } }))),
   variation('flammes-calcination', 'flammes', 'Calcination', 'Un coup critique inflige ses dégâts une seconde fois sur 6 s. Cumulable.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, calcination: { part: 1, duree: 6 } } }))),
   // (LA DÉFERLANTE — Keko, 06/12, d'abord la Torchère, une flamme qui grossissait par bouffées ; « je propose de changer

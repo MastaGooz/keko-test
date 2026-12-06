@@ -12419,3 +12419,5 @@ Ricochet, la Conduction, l'arc d'électrocution, les éclats, la Chasse, le rebo
 de la Dissolution, l'explosion de la Combustion, l'Aura glaciale) et le dessin qui lit `zoneDuVol`. « Cadence / durée »
 ne change pas (une cadence deux fois plus haute double les dégâts, comme « Dégâts ») ; le critique l'est déjà (un tirage
 par point). Les vérifications qui attendaient l'ancienne règle, linéaire, attendent la racine.
+LA COMÈTE S'ÉLARGIT DE NOUVEAU avec « Zone / portée » (Keko, le même jour : « finalement, augmenter aussi la taille des
+traînées avec les cartes de zone », la zone étant dégressive) : le rayon de ses flaques redevient `rayon`, une clé de zone.
