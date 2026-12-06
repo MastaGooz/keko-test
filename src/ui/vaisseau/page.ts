@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { remettreUnPilote, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { remettreUnPilote, impactsDuRayon, angleDeLaRonde, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -22179,17 +22179,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // … PUIS UN TRAIT AU SOL (Keko, 16/11 : « un truc qui part du toit du vaisseau, qui va vers le bas, qui touche
       // l'endroit où le rayon touche le sol ») : le laser de la tourelle descend jusqu'au POINT D'IMPACT ; derrière lui, le
       // trait déjà tracé refroidit du blanc au rouge sombre ; au point, le sol chauffé à blanc, un anneau qui bat, une lueur
-      const im = impactDuRayon(CONF, m)
-      if (im !== null && m.phase === 'vol') {
-        const l = im.ligne
-        const L = Math.hypot(l.x1 - l.x0, l.y1 - l.y0) || 1
-        const ux = (l.x1 - l.x0) / L
-        const uy = (l.y1 - l.y0) / L
-        const fait = L * im.part
+      // (… UN PAR TRAIT, sur sa ligne brisée — la Croisée en tire deux, le Zigzag les plie en Z)
+      for (const im of m.phase === 'vol' ? impactsDuRayon(CONF, m) : []) {
+        const fait = longueurDuTrait(im.pts) * im.part
         // (la queue seulement : le trait suit sa cible, il glisse — les flaques, elles, restent où elles sont tombées)
         for (let d = Math.max(0, fait - 16); d <= fait; d += 0.7) {
           const k = (fait - d) / 16
-          p.dot(l.x0 + ux * d, l.y0 + uy * d, k < 0.1 ? N.WHITE : k < 0.35 ? C[6] : k < 0.75 ? C[4] : C[3], Math.max(0.3, 1 - k * 0.5))
+          const q = pointDuTrait(im.pts, d)
+          p.dot(q.x, q.y, k < 0.1 ? N.WHITE : k < 0.35 ? C[6] : k < 0.75 ? C[4] : C[3], Math.max(0.3, 1 - k * 0.5))
         }
         dessinerUnLaser(p, v, { sorte: 'roche', cible: 0, x: im.x, y: im.y, part: 1 }, C, 3, placeDOutil(monteeA(hangar, 'coque').cran, 0))
         // (le point d'impact, aussi large que ce qu'il brûle — voir `zoneDuVol`)
@@ -22199,8 +22196,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.circle(im.x, im.y, 2 * sz, N.WHITE)
         p.glow(im.x, im.y, 5 * sz, N.WHITE, 0.5)
       }
-      const r = angleDuBalayage(CONF, m)
-      if (r !== null && m.phase === 'vol') {
+      // (… ET LA COURONNE, le même rayon qui tourne — voir `angleDeLaRonde`)
+      const tours = [angleDuBalayage(CONF, m), angleDeLaRonde(CONF, m)].filter((x) => x !== null)
+      for (const r of m.phase === 'vol' ? tours : []) {
         const L = r.longueur * Math.min(1, r.part / 0.08)
         // la brûlure de la pointe, qui refroidit derrière elle (derrière : à l'opposé de son sens)
         for (let k = 13; k >= 0; k--) {
@@ -22225,7 +22223,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.glow(ex, ey, 10, C[4], 0.55)
         p.glow(ex, ey, 4, N.WHITE, 0.4)
         p.glow(v.x, v.y, 8, C[4], 0.55)
-      } else if (m.phase === 'vol') {
+      }
+      if (tours.length === 0 && m.phase === 'vol') {
         const i = CONF.armes.findIndex((a) => a.balayage !== undefined)
         const reste = i < 0 ? 99 : (m.armesA[i] ?? 0) - m.t
         if (reste > 0 && reste < 0.5) p.glow(v.x, v.y, 4 + 10 * (1 - reste / 0.5), C[4], 0.6 * (1 - reste / 0.5))
@@ -26657,8 +26656,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // le rayon sème des flammes à sa pointe et le long de lui
         {
           // (le trait au sol : le sol éclate en étincelles au point d'impact, des flammes y naissent)
-          const im = impactDuRayon(CONF, m)
-          if (im !== null && m.phase === 'vol') {
+          for (const im of m.phase === 'vol' ? impactsDuRayon(CONF, m) : []) {
             for (let n = 0; n < 3; n++) {
               const a = R.range(0, Math.PI * 2)
               const vit = R.range(40, 110)
@@ -26666,8 +26664,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             }
             if (R.next() < 0.7) flammesDesBrules.push({ x: im.x + R.range(-2, 2), y: im.y + R.range(-2, 2), vx: R.range(-6, 6), vy: R.range(-14, -4), t0: t, vie: R.range(0.2, 0.35) })
           }
-          const r = angleDuBalayage(CONF, m)
-          if (r !== null && m.phase === 'vol') {
+          for (const r of m.phase === 'vol' ? [angleDuBalayage(CONF, m), angleDeLaRonde(CONF, m)].filter((x) => x !== null) : []) {
             const ex = v.x + Math.cos(r.angle) * r.longueur
             const ey = v.y + Math.sin(r.angle) * r.longueur
             // (des étincelles à la pointe, qui partent à l'opposé du sens du tour, comme les balayeurs de « Laser grid »)

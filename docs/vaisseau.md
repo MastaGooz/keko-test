@@ -12525,3 +12525,23 @@ allié hors de l'écran est blanche (`dessinerLesAllies`) ; l'or reste aux évé
 
 Keko : « déverrouiller la deuxième arme de la Salamandre, on va faire ses cartes spéciales » — `arme-rayon` revient dans
 `ARMES_OUVERTES_A_L_ESSAI` (le napalm reste en silhouette). Il n'a encore aucune carte spéciale.
+
+### Le rayon thermique : sans traînée de base, et quatre cartes spéciales (06/12)
+
+Keko : « on enlève la ligne de feu de base et on en fait une carte spéciale ; on augmente la puissance du rayon pour que, de
+base, même sans la flaque, il soit viable et compétitif ». **Le coup passe de 7 à 13** (70 → 130 au vortex), mesuré par
+`npm run equilibrage` : indice 1,15 avec la traînée, 1,08 sans elle à 13, le boss inchangé (0,74). Les cartes (noms de moi) :
+
+- **Brûlis** — la ligne de feu d'avant : une flaque tous les 5 du trait, de 6, 6 s, 0,23 du coup par seconde (30 au vortex,
+  comme avant), qui brûle (`balayage.trainee`).
+- **Croisée** — « deux rayons en même temps, sur deux trajectoires différentes ; une cible unique, les deux lui passent dessus à
+  des angles différents, un genre de croix » : le second trait tourné de 60° autour de la cible ; chaque trait frappe une fois
+  (`balayage.double`).
+- **Zigzag** — « un genre de Z, deux angles aigus, pas arrondi » : la barre du haut, la diagonale qui passe sur la cible, la
+  barre du bas, à 12 de part et d'autre ; même durée, trois fois plus de sol (`balayage.zigzag`).
+- **Couronne** — « de temps en temps, un autre rayon thermique fait le tour du vaisseau » : toutes les 5 s, si un ennemi est
+  à 50, un rayon part du nez et fait un tour en 1 s, le coup entier à ce qu'il balaie ; la Cadence la presse, « Zone /
+  portée » l'élargit, le Brûlis y sème son cercle de feu (`balayage.ronde`, `menerLaRonde`).
+
+Tout se combine : deux traits en Z qui laissent chacun leur ligne de feu. Le trait est devenu une ligne brisée
+(`Monde.balayage.traits`, `pointDuTrait`). Restent deux cartes : le critique et le mono-cible.

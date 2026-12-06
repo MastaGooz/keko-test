@@ -2287,6 +2287,37 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   verifier(`le rayon trace un trait au sol de 6 à 54 (départ ${premier === null ? '—' : premier.y.toFixed(1)}) : la cible et l'insecte au-delà prennent leur coup (${pv[0]}, ${pv[1]}), celui d'à côté rien (${pv[2]}) ; ${w.flaques.length} flaques sur le trait (${attendues} attendues)`, ev.filter((e) => e.type === 'balayage').length === 1 && premier !== null && Math.abs(premier.y - 6) < 1.5 && pv[0] >= 12 && pv[1] >= 12 && pv[2] === 0 && w.flaques.length === attendues && surLeTrait)
 }
 
+// LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; la Croisée tire deux traits
+// qui passent tous deux sur une cible seule (deux coups) ; le Zigzag plie le trait en Z (quatre points), qui passe encore sur
+// elle ; la Couronne fait le tour du vaisseau et frappe un insecte derrière lui
+{
+  const insecte = (id: number, x: number, y: number) => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1000, fait: 'marche' as const, roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 })
+  const base = pieceDe('arme-rayon')!.arme!
+  const B = base.balayage!
+  const tir = (bl: Partial<typeof B>, places: [number, number][]) => {
+    const arme = { ...base, place: 0, balayage: { ...B, ...bl } }
+    const cfg = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, armes: [arme], ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, pv: 1000 } }
+    const w = nouveauMonde(cfg, 3)
+    places.forEach(([x, y], k) => w.ennemis.push(insecte(k + 1, x, y)))
+    let traits = 0
+    let points = 0
+    for (let i = 0; i < 60; i++) {
+      places.forEach(([x, y], k) => (w.ennemis[k].corps = { ...w.ennemis[k].corps, x, y, vx: 0, vy: 0 }))
+      w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0, cap: 0 }
+      avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+      if (w.balayage?.traits !== undefined) (traits = Math.max(traits, w.balayage.traits.length)), (points = Math.max(points, w.balayage.traits[0].pts.length))
+    }
+    return { pv: w.ennemis.map((e) => 1000 - e.pv), flaques: w.flaques.length, traits, points }
+  }
+  const nu = tir({}, [[40, 0]])
+  const brulis = tir({ trainee: { pas: 5, rayon: 6, duree: 6, dps: 3, brulure: 3, dpsBrulure: 2.5 } }, [[40, 0]])
+  const croisee = tir({ double: { angle: Math.PI / 3 } }, [[40, 0]])
+  const zigzag = tir({ zigzag: { ecart: 12 } }, [[40, 0]])
+  const couronne = tir({ ronde: { tous: 5, duree: 1, longueur: 50, part: 1 } }, [[40, 0], [-40, 0]])
+  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible ; le Brûlis ${brulis.flaques} flaques ; la Croisée ${croisee.traits} traits, ${croisee.pv[0]} à la cible seule ; le Zigzag ${zigzag.points} points, ${zigzag.pv[0]} à la cible ; la Couronne : ${couronne.pv[1]} à l'insecte derrière le vaisseau (sans elle, rien)`,
+    nu.flaques === 0 && nu.pv[0] >= B.degats && brulis.flaques > 5 && croisee.traits === 2 && croisee.pv[0] >= 2 * B.degats && zigzag.points === 4 && zigzag.pv[0] >= B.degats && couronne.pv[1] >= B.degats && tir({}, [[40, 0], [-40, 0]]).pv[1] === 0)
+}
+
 // L'ESSAIM DE MISSILES DU PULSAR (Keko, 16/11) : six missiles à tête chercheuse partent ensemble en éventail, se
 // partagent les insectes à portée et les rattrapent, même derrière le vaisseau
 {

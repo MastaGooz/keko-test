@@ -368,7 +368,10 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       const z5a = z4.electrocution === undefined ? z4 : { ...z4, electrocution: { ...z4.electrocution, saut: z4.electrocution.saut * g } }
       // (… ET LE REBOND DE LA MITRAILLEUSE VA PLUS LOIN, comme le Ricochet du laser)
       const z5 = z5a.rebond === undefined ? z5a : { ...z5a, rebond: { ...z5a.rebond, portee: z5a.rebond.portee * g } }
-      return a.portee > 0 ? { ...z5, portee: a.portee * g, vie: a.vie * g } : z5
+      // (… ET LA COURONNE DU RAYON S'ÉLARGIT — voir `Arme.balayage.ronde`)
+      const ro = z5.balayage?.ronde
+      const z6 = ro === undefined ? z5 : { ...z5, balayage: { ...z5.balayage!, ronde: { ...ro, longueur: ro.longueur * g } } }
+      return a.portee > 0 ? { ...z6, portee: a.portee * g, vie: a.vie * g } : z6
     }
     case 'feu':
       return changer(a, CLES_DU_FEU, (v) => Math.max(v + 1, Math.round(v * (1 + k))))
@@ -934,6 +937,24 @@ export const MUTATIONS: Mutation[] = [
   // de toutes les autres sources, la brûlure, les autres armes, les autres joueurs ; pas un trop gros pourcent, 15 % » —
   // voir `Arme.flamme.fonte`, `majorerParLAcide`)
   variation('flammes-fonte', 'flammes', 'Fonte', 'Dans la flamme, un ennemi subit +15 % de tous les dégâts.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, fonte: { bonus: 0.15 } } }))),
+  // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
+  // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
+  // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque
+  // tous les 5 du trait, de 6, 6 s, 0,23 des dégâts du coup par seconde — les 3 sur 7 d'avant —, qui brûle ; voir
+  // `Arme.balayage.trainee`)
+  variation('rayon-brulis', 'rayon', 'Brûlis', 'Le rayon laisse derrière lui une ligne de feu.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, trainee: { pas: 5, rayon: 6, duree: 6, dps: Math.max(1, Math.round(a.balayage.degats * 0.23)), brulure: 3, dpsBrulure: a.balayage.dpsBrulure } } }))),
+  // (« CROISÉE » — « on tire deux rayons en même temps, sur deux trajectoires différentes ; sur une cible unique, les deux lui
+  // passent dessus à des angles différents, un genre de croix, pas forcément à angle droit » : le second trait tourné de 60°
+  // autour de la cible ; voir `Arme.balayage.double`)
+  variation('rayon-croisee', 'rayon', 'Croisée', 'Deux rayons à la fois, qui se croisent sur la cible.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, double: { angle: Math.PI / 3 } } }))),
+  // (« ZIGZAG » — « au lieu de faire un trait droit, on décrit deux angles aigus, un genre de Z ; pas arrondi, un vrai
+  // changement de trajectoire » : ses deux barres à 12 de part et d'autre de la cible, la diagonale passe sur elle, en le
+  // même temps ; voir `Arme.balayage.zigzag`)
+  variation('rayon-zigzag', 'rayon', 'Zigzag', 'Le rayon trace un Z au lieu d’un trait droit.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, zigzag: { ecart: 12 } } }))),
+  // (« COURONNE » — « de temps en temps, un autre rayon thermique fait le tour du vaisseau et décrit un cercle autour de
+  // lui » : toutes les 5 s, un tour en 1 s, à 50, les dégâts du coup ; la Cadence la presse, « Zone / portée » l'élargit, le
+  // Brûlis y sème sa ligne de feu ; chiffres de moi — voir `Arme.balayage.ronde`)
+  variation('rayon-couronne', 'rayon', 'Couronne', 'Régulièrement, un second rayon fait le tour du vaisseau.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, ronde: { tous: 5, duree: 1, longueur: 50, part: 1 } } }))),
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
   // proposera dans le pool des cartes spéciales, si le joueur a au moins une attaque avec l'élément en question » — voir
   // `ELEMENTAIRES` pour leurs chiffres ; leurs noms et leurs textes sont de moi)
