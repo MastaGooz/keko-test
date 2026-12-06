@@ -12570,3 +12570,10 @@ Leurs dégâts passent de 0,23 à 0,3 du coup par seconde, pour garder sa part s
 
 Puis : « plutôt qu'appeler zigzag, on peut utiliser le mot balayage » — la carte s'appelle **Balayage**
 (`rayon-balayage`).
+
+### « Zone / portée » allonge le rayon thermique (06/12)
+
+Keko : « est-ce que les cartes de zone et portée augmentent la longueur des segments du rayon ? » — non : seuls l'impact, les
+flaques et la Couronne grandissaient ; le trait (24 + 24), l'écart du Z (12) et **la distance où il choisit sa cible (70, sa
+`longueur`, que la portée de l'arme ne touchait pas)** restaient tels quels. « Ok, fais ça » : la carte les grandit tous de
+la même courbe dégressive (`agrandissement` : +100 %, ×1,41 — visée 99, trait 68, Z 17, impact 8,5).

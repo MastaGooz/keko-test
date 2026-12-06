@@ -2287,6 +2287,16 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   verifier(`le rayon trace un trait au sol de 6 à 54 (départ ${premier === null ? '—' : premier.y.toFixed(1)}) : la cible et l'insecte au-delà prennent leur coup (${pv[0]}, ${pv[1]}), celui d'à côté rien (${pv[2]}) ; ${w.flaques.length} flaques sur le trait (${attendues} attendues)`, ev.filter((e) => e.type === 'balayage').length === 1 && premier !== null && Math.abs(premier.y - 6) < 1.5 && pv[0] >= 12 && pv[1] >= 12 && pv[2] === 0 && w.flaques.length === attendues && surLeTrait)
 }
 
+// « ZONE / PORTÉE » ALLONGE LE RAYON THERMIQUE (Keko, 06/12) : son trait, la distance où il vise, l'écart de son Z — à +100 %, ×1,41
+{
+  const r0 = { ...pieceDe('arme-rayon')!.arme!, balayage: { ...pieceDe('arme-rayon')!.arme!.balayage!, zigzag: { ecart: 12 } } }
+  const r1 = armeAmelioree(r0, 'portee', 1).balayage!
+  const b0 = r0.balayage
+  const k = Math.SQRT2
+  verifier(`« Zone / portée » +100 % sur le rayon : visée ${b0.longueur} → ${r1.longueur.toFixed(1)}, trait ${b0.trace!.avant + b0.trace!.apres} → ${(r1.trace!.avant + r1.trace!.apres).toFixed(1)}, Z ${b0.zigzag.ecart} → ${r1.zigzag!.ecart.toFixed(1)}, impact ${b0.trace!.rayon} → ${r1.trace!.rayon.toFixed(1)}`,
+    Math.abs(r1.longueur - b0.longueur * k) < 1e-6 && Math.abs(r1.trace!.apres - b0.trace!.apres * k) < 1e-6 && Math.abs(r1.trace!.avant - b0.trace!.avant * k) < 1e-6 && Math.abs(r1.zigzag!.ecart - 12 * k) < 1e-6 && Math.abs(r1.trace!.rayon - b0.trace!.rayon * k) < 1e-6)
+}
+
 // LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; la Croisée tire deux traits
 // qui passent tous deux sur une cible seule (deux coups) ; le Zigzag plie le trait en Z (quatre points), qui passe encore sur
 // elle ; la Couronne fait le tour du vaisseau et frappe un insecte derrière lui

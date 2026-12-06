@@ -371,7 +371,12 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       // (… ET LA COURONNE DU RAYON S'ÉLARGIT — voir `Arme.balayage.ronde`)
       const ro = z5.balayage?.ronde
       const z6 = ro === undefined ? z5 : { ...z5, balayage: { ...z5.balayage!, ronde: { ...ro, longueur: ro.longueur * g } } }
-      return a.portee > 0 ? { ...z6, portee: a.portee * g, vie: a.vie * g } : z6
+      // (… ET LE TRAIT DU RAYON S'ALLONGE, VISE PLUS LOIN, SON Z S'OUVRE — Keko, 06/12 : « est-ce que les cartes de zone et
+      // portée augmentent la longueur des segments du rayon ? » ; non, ni la distance où il choisit sa cible — « ok, fais ça » :
+      // `longueur`, `trace.avant` et `apres`, `zigzag.ecart`)
+      const bl = z6.balayage
+      const z7 = bl === undefined ? z6 : { ...z6, balayage: { ...bl, longueur: bl.longueur * g, ...(bl.trace === undefined ? {} : { trace: { ...bl.trace, avant: bl.trace.avant * g, apres: bl.trace.apres * g } }), ...(bl.zigzag === undefined ? {} : { zigzag: { ecart: bl.zigzag.ecart * g } }) } }
+      return a.portee > 0 ? { ...z7, portee: a.portee * g, vie: a.vie * g } : z7
     }
     case 'feu':
       return changer(a, CLES_DU_FEU, (v) => Math.max(v + 1, Math.round(v * (1 + k))))
