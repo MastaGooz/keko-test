@@ -368,14 +368,11 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       const z5a = z4.electrocution === undefined ? z4 : { ...z4, electrocution: { ...z4.electrocution, saut: z4.electrocution.saut * g } }
       // (… ET LE REBOND DE LA MITRAILLEUSE VA PLUS LOIN, comme le Ricochet du laser)
       const z5 = z5a.rebond === undefined ? z5a : { ...z5a, rebond: { ...z5a.rebond, portee: z5a.rebond.portee * g } }
-      // (… ET LA COURONNE DU RAYON S'ÉLARGIT — voir `Arme.balayage.ronde`)
-      const ro = z5.balayage?.ronde
-      const z6 = ro === undefined ? z5 : { ...z5, balayage: { ...z5.balayage!, ronde: { ...ro, longueur: ro.longueur * g } } }
       // (… ET LE TRAIT DU RAYON S'ALLONGE, VISE PLUS LOIN, SON Z S'OUVRE — Keko, 06/12 : « est-ce que les cartes de zone et
       // portée augmentent la longueur des segments du rayon ? » ; non, ni la distance où il choisit sa cible — « ok, fais ça » :
       // `longueur`, `trace.avant` et `apres`, `zigzag.ecart`)
-      const bl = z6.balayage
-      const z7 = bl === undefined ? z6 : { ...z6, balayage: { ...bl, longueur: bl.longueur * g, ...(bl.trace === undefined ? {} : { trace: { ...bl.trace, avant: bl.trace.avant * g, apres: bl.trace.apres * g } }), ...(bl.zigzag === undefined ? {} : { zigzag: { ecart: bl.zigzag.ecart * g } }) } }
+      const bl = z5.balayage
+      const z7 = bl === undefined ? z5 : { ...z5, balayage: { ...bl, longueur: bl.longueur * g, ...(bl.trace === undefined ? {} : { trace: { ...bl.trace, avant: bl.trace.avant * g, apres: bl.trace.apres * g } }), ...(bl.zigzag === undefined ? {} : { zigzag: { ecart: bl.zigzag.ecart * g } }) } }
       return a.portee > 0 ? { ...z7, portee: a.portee * g, vie: a.vie * g } : z7
     }
     case 'feu':
@@ -960,12 +957,8 @@ export const MUTATIONS: Mutation[] = [
   // même temps ; voir `Arme.balayage.zigzag`)
   // (… « BALAYAGE » — Keko, 06/12 : « plutôt qu'appeler zigzag, on peut utiliser le mot balayage »)
   variation('rayon-balayage', 'rayon', 'Balayage', 'Le rayon balaie en Z au lieu d’un trait droit.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, zigzag: { ecart: 12 } } }))),
-  // (« COURONNE » — « de temps en temps, un autre rayon thermique fait le tour du vaisseau et décrit un cercle autour de
-  // lui » : toutes les 5 s, un tour en 1 s, à 50, les dégâts du coup ; la Cadence la presse, « Zone / portée » l'élargit, le
-  // Brûlis y sème sa ligne de feu ; chiffres de moi — voir `Arme.balayage.ronde`)
-  // (… PLUS LOIN ET PLUS SOUVENT — Keko, 06/12 : « pas très efficace, ça touche très peu » : à 90 au lieu de 50 — plus loin
-  // que la visée du trait, 70 : trois fois la surface —, toutes les 3 s au lieu de 5)
-  variation('rayon-couronne', 'rayon', 'Couronne', 'Régulièrement, un second rayon fait le tour du vaisseau.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, ronde: { tous: 3, duree: 1, longueur: 90, part: 1 } } }))),
+  // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
+  // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
   // proposera dans le pool des cartes spéciales, si le joueur a au moins une attaque avec l'élément en question » — voir
   // `ELEMENTAIRES` pour leurs chiffres ; leurs noms et leurs textes sont de moi)

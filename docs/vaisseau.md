@@ -12583,3 +12583,10 @@ la même courbe dégressive (`agrandissement` : +100 %, ×1,41 — visée 99, tr
 Keko : « le trait qui tourne en rond autour du vaisseau, pas très efficace, ça touche très peu ». Elle tourne **à 90 au lieu
 de 50** — plus loin que la visée du trait (70), trois fois la surface — et **toutes les 3 s au lieu de 5** ; toujours un tour
 en 1 s, le coup entier.
+
+### La Couronne du rayon supprimée (06/12)
+
+Keko : « non, vire la couronne, je trouve ça pas terrible, on supprime ». La carte et tout son code sont partis :
+la règle (`menerLaRonde`, `Monde.ronde`, `rondeA`, `Arme.balayage.ronde`), le dessin (`angleDeLaRonde`), sa part de
+« Zone / portée », sa vérification. Le rayon thermique garde trois cartes spéciales : **Brûlis**, **Croisée**,
+**Balayage** ; restent à trouver le critique, l'anti-boss et une dernière.

@@ -2299,7 +2299,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
 
 // LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; la Croisée tire deux traits
 // qui passent tous deux sur une cible seule (deux coups) ; le Zigzag plie le trait en Z (quatre points), qui passe encore sur
-// elle ; la Couronne fait le tour du vaisseau et frappe un insecte derrière lui
+// elle
 {
   const insecte = (id: number, x: number, y: number) => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1000, fait: 'marche' as const, roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 })
   const base = pieceDe('arme-rayon')!.arme!
@@ -2323,9 +2323,8 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const brulis = tir({ trainee: { pas: 5, rayon: 6, duree: 6, dps: 3, brulure: 3, dpsBrulure: 2.5 } }, [[40, 0]])
   const croisee = tir({ double: { angle: Math.PI / 3 } }, [[40, 0]])
   const zigzag = tir({ zigzag: { ecart: 12 } }, [[40, 0]])
-  const couronne = tir({ ronde: { tous: 5, duree: 1, longueur: 50, part: 1 } }, [[40, 0], [-40, 0]])
-  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible ; le Brûlis ${brulis.flaques} flaques ; la Croisée ${croisee.traits} traits, ${croisee.pv[0]} à la cible seule ; le Zigzag ${zigzag.points} points, ${zigzag.pv[0]} à la cible ; la Couronne : ${couronne.pv[1]} à l'insecte derrière le vaisseau (sans elle, rien)`,
-    nu.flaques === 0 && nu.pv[0] >= B.degats && brulis.flaques > 5 && croisee.traits === 2 && croisee.pv[0] >= 2 * B.degats && zigzag.points === 4 && zigzag.pv[0] >= B.degats && couronne.pv[1] >= B.degats && tir({}, [[40, 0], [-40, 0]]).pv[1] === 0)
+  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible ; le Brûlis ${brulis.flaques} flaques ; la Croisée ${croisee.traits} traits, ${croisee.pv[0]} à la cible seule ; le Zigzag ${zigzag.points} points, ${zigzag.pv[0]} à la cible`,
+    nu.flaques === 0 && nu.pv[0] >= B.degats && brulis.flaques > 5 && croisee.traits === 2 && croisee.pv[0] >= 2 * B.degats && zigzag.points === 4 && zigzag.pv[0] >= B.degats)
 }
 
 // L'ESSAIM DE MISSILES DU PULSAR (Keko, 16/11) : six missiles à tête chercheuse partent ensemble en éventail, se
