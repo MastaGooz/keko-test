@@ -80,6 +80,32 @@ type Peintre = {
   /** UN NUANCEUR DE PIXELS sur une boîte : fn rend une couleur, ou pose out.c (couleur) et out.a (alpha) ; rien, le pixel reste. */
   shade(x0: number, y0: number, x1: number, y1: number, fn: (x: number, y: number, out: { c: number; a: number; l: number; k: number }) => number | void): void
 }
+/**
+ * LES ÉCLAIRS DE PIXELFX, DESSINÉS AUTOUR DE LEUR PROPRE ORIGINE (Keko, 06/12 : « je voyais une genre de lumière floue qui
+ * faisait l'éclair, mais pas les pixels nets ; pas permanent ; ça l'avait déjà fait ») : `stroke` et `crackle` rangent leurs
+ * pixels dans une grille de 1024 × 1024 centrée sur l'origine de LEURS coordonnées — celles du monde chez nous. À plus de
+ * 512 du centre de l'arène, tout le net était jeté et il ne restait que les lueurs (`glow`, posées à part). L'éclair est
+ * ramené autour de son premier point, et le peintre déplacé d'autant. (Le 02/12, on avait cru à des lueurs qui
+ * s'additionnaient : elles ont été réduites, la cause restait.)
+ */
+type Eclair = ReturnType<typeof zigzag>
+function enLocal(p: Peintre, b: Eclair, dessiner: (b: Eclair) => void): void {
+  const pp = p as unknown as { tx: number; ty: number; fx: number; sn: number }
+  const o = b.paths[0]?.pts[0]
+  if (o === undefined || pp.fx !== 1 || pp.sn !== 0) return dessiner(b)
+  const ox = Math.round(o[0])
+  const oy = Math.round(o[1])
+  const tx = pp.tx
+  const ty = pp.ty
+  p.place(tx + ox, ty + oy)
+  try {
+    dessiner(bend(b, (x: number, y: number) => [x - ox, y - oy]))
+  } finally {
+    p.place(tx, ty)
+  }
+}
+const strokeEnLocal = (p: Peintre, b: Eclair, ...reste: unknown[]): void => enLocal(p, b, (l) => (stroke as (...a: unknown[]) => void)(p, l, ...reste))
+const crackleEnLocal = (p: Peintre, b: Eclair, ...reste: unknown[]): void => enLocal(p, b, (l) => (crackle as (...a: unknown[]) => void)(p, l, ...reste))
 type Particules = { spawn(k: number, x: number, y: number, vx: number, vy: number, vie: number, c?: number, taille?: number, delai?: number, drapeau?: number): void; update(dt: number): void; draw(p: Peintre, couche?: string): void }
 type Morceaux = { list: unknown[]; add(b: Record<string, unknown>): void; update(dt: number): void; draw(p: Peintre): void }
 type Noyau = {
@@ -2976,6 +3002,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     distant.choix = null
     if (choixDeTalent !== null) choixDeTalent = null
     if (panneauSalon !== 'ferme') panneauSalon = 'ferme'
+    // (seul, son monde n'est plus une copie : il y fait naître ses tempêtes)
+    delete m.copie
     if (enJeu && distant.recu && m.equipage !== undefined) retirerLesPilotes(m)
     else if (enJeu) enJeu = false
     autres = []
@@ -3413,6 +3441,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // trajet ; la cible grise qui s'effaçait au bout d'un instant, Keko, 22/11)
     const monVerrou = m.verrou
     m = W2
+    // (UNE COPIE : ce monde avance chez l'invité entre deux états, mais n'y fait rien naître de ce que l'hôte tire — voir `Monde.copie`)
+    m.copie = true
     m.verrou = monVerrou !== null && m.ennemis.some((e) => e.id === monVerrou) ? monVerrou : null
     distant.recu = true
     if (predit !== null && !s.fige) {
@@ -8268,14 +8298,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (pretIci) {
         plaque(p, bx, by + 1, bw, bh, 'or', { enfonce: true })
         motEnRelief(p, 'PRÊT', W / 2 + 6, by + 10, true, TITRE)
-        // la coche
-        const cx = Math.round(W / 2 - largeurDe('PRÊT', TITRE) / 2 - 8)
+        // LA COCHE, VERTE ET EN RELIEF (Keko, 06/12 : « un espèce de petit coche blanc, pas très beau ; un peu plus de relief, de
+        // texture, et pourquoi pas en vert ») : un cerne sombre tout autour, une ombre portée, un corps vert de trois pixels
+        // — clair en haut, sombre en bas —, un reflet sur le grand trait, une lueur verte qui bat doucement
+        const cx = Math.round(W / 2 - largeurDe('PRÊT', TITRE) / 2 - 9)
         const cy = by + 15
-        for (const [o, c] of [[1, MATIERES.encre.contour], [0, N.WHITE]] as [number, number][])
-          for (let e = 0; e < 2; e++) {
-            p.line(cx - 4, cy + e + o, cx - 1, cy + 3 + e + o, c)
-            p.line(cx - 1, cy + 3 + e + o, cx + 5, cy - 4 + e + o, c)
-          }
+        const trait = (dx: number, dy: number, c: number): void => {
+          p.line(cx - 4 + dx, cy + dy, cx - 1 + dx, cy + 3 + dy, c)
+          p.line(cx - 1 + dx, cy + 3 + dy, cx + 5 + dx, cy - 4 + dy, c)
+        }
+        p.glow(cx, cy, 9, N.hex('#5ce07a'), 0.18 + 0.1 * Math.sin(t * 4))
+        for (let e = 0; e < 3; e++) trait(1, e + 2, N.hex('#1a3a1a'))
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 3], [-1, 1], [1, 2], [-1, 2], [1, 1]] as [number, number][]) trait(dx, dy, N.hex('#0f2a14'))
+        trait(0, 0, N.hex('#8cf59c'))
+        trait(0, 1, N.hex('#3cc85a'))
+        trait(0, 2, N.hex('#1f8a3a'))
+        p.line(cx + 1, cy, cx + 3, cy - 2, N.hex('#e6ffe6'))
         zone(bx, by, bw, bh + 1, basculerPret, 'retour')
         return
       }
@@ -12531,7 +12569,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const R = new N.Rng((image * 131 + Math.round(cx * 7 + cy)) | 0)
     if (crepite && R.next() < 0.3 + 0.5 * k) {
       const a = R.range(0, Math.PI * 2)
-      crackle(p, zigzag(R, cx + Math.cos(a) * r * 0.2, cy + Math.sin(a) * r * 0.2, cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95, 0.4, 0.1), 0.45, VOLT_ICI, 0.2)
+      crackleEnLocal(p, zigzag(R, cx + Math.cos(a) * r * 0.2, cy + Math.sin(a) * r * 0.2, cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95, 0.4, 0.1), 0.45, VOLT_ICI, 0.2)
     }
   }
   /** Les rubans ou les filaments d'une sorte, peints à l'heure (voir `rubansDuFaucheur`). */
@@ -13337,14 +13375,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let q = 0; q < 10; q++) {
         const a = (q / 10) * Math.PI * 2 + Rn.range(-0.25, 0.25)
         const d = ex.r * Rn.range(0.55, 0.85) * Math.min(1, 0.4 + u * 4)
-        stroke(p, bowed(Rn, cx, cy, cx + Math.cos(a) * d, cy + Math.sin(a) * d, d * Rn.range(-0.12, 0.12), 0.25, 0.3), k, C, 0.75, { light: 0.5 })
+        strokeEnLocal(p, bowed(Rn, cx, cy, cx + Math.cos(a) * d, cy + Math.sin(a) * d, d * Rn.range(-0.12, 0.12), 0.25, 0.3), k, C, 0.75, { light: 0.5 })
       }
       // (la couronne d'arcs sur le bord)
       for (let q = 0; q < 8; q++) {
         if (Rn.next() < 0.3) continue
         const a0 = Rn.range(0, Math.PI * 2)
         const a1 = a0 + Rn.range(0.4, 0.9)
-        crackle(p, zigzag(Rn, cx + Math.cos(a0) * ex.r, cy + Math.sin(a0) * ex.r, cx + Math.cos(a1) * ex.r, cy + Math.sin(a1) * ex.r, 0.35, 0.2), 0.9 * k, C, 0.45)
+        crackleEnLocal(p, zigzag(Rn, cx + Math.cos(a0) * ex.r, cy + Math.sin(a0) * ex.r, cx + Math.cos(a1) * ex.r, cy + Math.sin(a1) * ex.r, 0.35, 0.2), 0.9 * k, C, 0.45)
       }
       if (u < 0.3) p.disc(cx, cy, ex.r * 0.25, () => N.WHITE, (d) => (1 - d) * (1 - u / 0.3))
     }
@@ -13365,7 +13403,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const [cx, cy] = ecran(a.x1, a.y1)
         const r0 = a.boucle + 1
         const a0 = a.g + age * 3
-        stroke(p, bowed(R, cx + Math.cos(a0 + 0.9) * r0, cy + Math.sin(a0 + 0.9) * r0, cx + Math.cos(a0 - 0.9) * r0, cy + Math.sin(a0 - 0.9) * r0, r0 * 1.8, 0.25, 0.15), 1 - u, C, 0.6, { light: 0.45 })
+        strokeEnLocal(p, bowed(R, cx + Math.cos(a0 + 0.9) * r0, cy + Math.sin(a0 + 0.9) * r0, cx + Math.cos(a0 - 0.9) * r0, cy + Math.sin(a0 - 0.9) * r0, r0 * 1.8, 0.25, 0.15), 1 - u, C, 0.6, { light: 0.45 })
         p.glow(cx, cy, 6, C[5], 0.6 * (1 - u))
         continue
       }
@@ -13373,8 +13411,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const [x1, y1] = ecran(a.x1, a.y1)
       const L = Math.hypot(x1 - x0, y1 - y0)
       // (un peu moins épais que l'encre du dépôt — Keko, 15/11)
-      if (a.fort) stroke(p, bowed(R, x0, y0, x1, y1, -L * R.range(0.05, 0.15), 0.2, 0.1), k, C, 0.75, { light: 0.45 })
-      else crackle(p, zigzag(R, x0, y0, x1, y1, 0.3, 0.12), k, C, 0.5)
+      if (a.fort) strokeEnLocal(p, bowed(R, x0, y0, x1, y1, -L * R.range(0.05, 0.15), 0.2, 0.1), k, C, 0.75, { light: 0.45 })
+      else crackleEnLocal(p, zigzag(R, x0, y0, x1, y1, 0.3, 0.12), k, C, 0.5)
       p.glow(x1, y1, a.fort ? 9 : 5, C[5], 0.6 * k)
     }
     // L'AURA GLACIALE (« Aura glaciale », Keko, 24/11 — voir `ELEMENTAIRES`) : un anneau de givre pâle autour du vaisseau,
@@ -13427,7 +13465,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const a0 = R.range(0, Math.PI * 2)
         const a1 = a0 + R.range(0.25, 0.6)
         const rr = r + R.range(-2, 2) * sz
-        crackle(p, zigzag(R, sx + Math.cos(a0) * rr, sy + Math.sin(a0) * rr, sx + Math.cos(a1) * rr, sy + Math.sin(a1) * rr, 0.35, 0.1), 0.55, C, 0.35)
+        crackleEnLocal(p, zigzag(R, sx + Math.cos(a0) * rr, sy + Math.sin(a0) * rr, sx + Math.cos(a1) * rr, sy + Math.sin(a1) * rr, 0.35, 0.1), 0.55, C, 0.35)
       }
       // (des arcs vers ce qui est dedans, qui sautent d'une image à l'autre)
       let zappe = false
@@ -13436,7 +13474,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (d > au.rayon + CONF.ennemi.rayon || (image + e.id) % 3 !== 0) continue
         const [ex, ey] = ecran(e.corps.x, e.corps.y)
         const an = Math.atan2(ey - sy, ex - sx)
-        crackle(p, zigzag(R, sx + Math.cos(an) * 8, sy + Math.sin(an) * 8, ex, ey, 0.3, 0.1), 0.85, C, 0.5)
+        crackleEnLocal(p, zigzag(R, sx + Math.cos(an) * 8, sy + Math.sin(an) * 8, ex, ey, 0.3, 0.1), 0.85, C, 0.5)
         p.glow(ex, ey, 5, C[5], 0.5)
         zappe = true
       }
@@ -14523,7 +14561,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // floue au lieu d'un bel éclair » : la lueur posée en plus tout le long du chenal s'ajoutait à celle de `stroke`, et
       // plusieurs foudres à la fois s'additionnaient en un pilier ; la lueur du chenal est réduite à celle de `stroke`,
       // plus faible, et pas plus de `FOUDRES_DU_CIEL_MAX` foudres à la fois)
-      stroke(p, chenal, k, C, coup === 0 ? 1 : 0.85, { light: 0.25 })
+      strokeEnLocal(p, chenal, k, C, coup === 0 ? 1 : 0.85, { light: 0.25 })
       // (la lumière de chaque coup, sur la cible)
       p.glow(f.x1, f.y1, 30, C[5], 0.5 * k)
       p.glow(f.x1, f.y1, 9, N.WHITE, 0.7 * k)
@@ -14586,7 +14624,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (refrappé à chaque image du dépôt — trente par seconde —, sa forme tirée de sa graine et de l'image)
       const R2 = new N.Rng((f.g * 131 + Math.floor(t * 30) * 7) | 0)
       const L = Math.hypot(f.x1 - f.x0, f.y1 - f.y0) || 1
-      stroke(p, zigzag(R2, f.x0, f.y0, f.x1, f.y1, 0.32, 0.6), k, C, 0.6, { light: 0.4 })
+      strokeEnLocal(p, zigzag(R2, f.x0, f.y0, f.x1, f.y1, 0.32, 0.6), k, C, 0.6, { light: 0.4 })
       p.glow(f.x0, f.y0, 10, C[5], 0.5 * k)
       // (à l'impact : un éclair blanc la première image, une lueur qui vacille avec l'arc)
       p.glow(f.x1, f.y1, 12, C[4], 0.55 * k)
@@ -21449,7 +21487,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const a0 = Rn.range(0, Math.PI * 2)
             const a1 = a0 + Rn.range(1.2, 2.6)
             const rr = rayonDe(CONF, e) * Rn.range(0.7, 1.3)
-            crackle(p, zigzag(Rn, sx + Math.cos(a0) * rr, sy + Math.sin(a0) * rr, sx + Math.cos(a1) * rr, sy + Math.sin(a1) * rr, 0.35, 0.12), 0.8, C, 0.4)
+            crackleEnLocal(p, zigzag(Rn, sx + Math.cos(a0) * rr, sy + Math.sin(a0) * rr, sx + Math.cos(a1) * rr, sy + Math.sin(a1) * rr, 0.35, 0.12), 0.8, C, 0.4)
           }
         }
         // IL EST PRIS DANS LA GLACE (« Gel profond », Keko, 24/11 — voir `ELEMENTAIRES`) : un bloc de glace bleue translucide

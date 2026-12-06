@@ -12425,3 +12425,20 @@ traînées avec les cartes de zone », la zone étant dégressive) : le rayon de
 **LA SALAMANDRE N'A PLUS QUE SON LANCE-FLAMMES OUVERT (Keko, 06/12 : « verrouiller les 2 autres armes de la Salamandre, on
 garde que le lance-flammes »).** Le rayon et le napalm sortent de `ARMES_OUVERTES_A_L_ESSAI` : en silhouette, « ??? », comme
 toute arme pas encore disponible (`&tous` ou `&arme=ID` les rendent). Les armes du Chasseur restent ouvertes.
+
+**TROIS RETOURS D'UNE PARTIE À DEUX (Keko, 06/12).**
+- LA COCHE DE « PRÊT » EST VERTE ET EN RELIEF (« un espèce de petit coche blanc, pas très beau ; un peu plus de relief, de
+  texture, et pourquoi pas en vert ») : un cerne sombre, une ombre portée, un corps vert de trois pixels — clair en haut,
+  sombre en bas —, un reflet sur le grand trait, une lueur verte qui bat.
+- LES BANDES DES TEMPÊTES D'ASTÉROÏDES NE SAUTENT PLUS CHEZ L'INVITÉ (« il en voyait apparaître une très brièvement,
+  disparaître et réapparaître ailleurs, à plusieurs reprises ») : entre deux états de l'hôte, l'invité fait avancer le
+  monde, et à l'heure d'une tempête il en tirait une à lui — autour de SON vaisseau, d'un autre numéro —, que l'état
+  suivant effaçait. Son monde est une copie (`Monde.copie`, posé à chaque état reçu, retiré s'il reste seul) : il n'y naît
+  plus de tempête, il attend celle de l'hôte.
+- L'ÉCLAIR FLOU, ENFIN COMPRIS (« une lumière floue qui faisait l'éclair, mais pas les pixels nets ; pas permanent ; ça
+  l'avait déjà fait ») : `stroke` et `crackle` de pixelfx rangent leurs pixels nets dans une grille de 1024 × 1024 centrée
+  sur l'origine de leurs coordonnées — celles du monde : au-delà de 512 du centre de l'arène, le net était jeté, il ne
+  restait que les lueurs. MESURÉ : à 800 du centre, 0 pixel net et 20 lueurs ; ramené en local, 388 pixels, comme près du
+  centre. Chaque éclair est maintenant dessiné autour de son premier point (`enLocal`, `strokeEnLocal`, `crackleEnLocal`) :
+  la foudre du ciel, la bobine, les arcs, les drones, la tempête. Le 02/12, on avait réduit les lueurs ; la cause restait.
+- La vie du mini-boss ne bouge pas : Keko la juge d'abord en solo, pour savoir si c'est le multiplicateur à plusieurs.

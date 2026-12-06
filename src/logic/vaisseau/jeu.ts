@@ -2468,6 +2468,13 @@ export type Monde = {
   /** LA CHAUFFE DE LA FOURNAISE, de 0 à 1, et le dernier instant où la flamme a craché (voir `Arme.flamme.fournaise`). */
   chauffe?: number
   chauffeA?: number
+  /**
+   * UNE COPIE DU MONDE DE L'HÔTE, chez un invité (Keko, 06/12 : « les bandes d'alerte des vagues d'astéroïdes, il en voyait
+   * apparaître une très brièvement, disparaître et réapparaître ailleurs, à plusieurs reprises ») : entre deux états, l'invité
+   * fait avancer le monde ; à l'heure d'une tempête, il en tirait une à lui — autour de SON vaisseau, d'un autre numéro —, que
+   * l'état suivant de l'hôte effaçait. Une copie ne fait pas naître de tempête : elle attend celle de l'hôte.
+   */
+  copie?: boolean
   /** LE DÉPART DE LA DERNIÈRE DÉFERLANTE, et les vagues en cours (voir `Arme.flamme.deferlante`). */
   bouffeeA?: number
   deferlantes?: Deferlante[]
@@ -4924,7 +4931,7 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   // cours — mini-boss et boss compris — ou qu'un grand vit, aucune n'est annoncée ; la suivante vient `apresCalme` secondes
   // au plus tôt après)
   if (m.progression?.enCours != null || m.ennemis.some((e) => e.grand === true && e.asteroide === undefined)) m.prochaineAverseA = Math.max(m.prochaineAverseA, m.t + A.apresCalme)
-  if (enVol && m.t >= m.prochaineAverseA) {
+  if (enVol && m.t >= m.prochaineAverseA && m.copie !== true) {
     const id = m.prochainId++
     m.prochaineAverseA = m.t + A.tousMin + (A.tousMax - A.tousMin) * tire(m.graine, id, 81)
     // (une droite au hasard, qui passe à moins de `pres` du vaisseau, d'un bord de l'arène à l'autre)
