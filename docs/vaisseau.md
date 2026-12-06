@@ -12510,3 +12510,13 @@ dans la run, et une étape par joueur, mais c'est tout ». **Un seul circuit**, 
 `parJoueur` × (joueurs − 1) portes (`anneaux.parJoueur` = 1) : seul 10, 11, 12, 13 selon le rang ; à deux, une de plus ; à
 quatre, trois de plus. Toujours 120 s, les mêmes portes larges de 48, n'importe quel vaisseau passe la prochaine. Le
 tableau `circuits` reste (un seul élément), le dessin et le compteur n'ont pas bougé. (D'abord un circuit par joueur, 04/12.)
+
+### La couveuse plus douce, la flèche des alliés en blanc (06/12)
+
+Keko : « l'event de la couveuse est trop difficile, les œufs ralentissent trop, et la zone de la couveuse doit être plus
+large : le combo ralenti + zone recouverte d'ennemis, c'est impossible ». **Les œufs pèsent deux fois moins sur le vol**
+(`couveuse.ralenti` 0,22 → 0,11 : trois œufs moyens ne retirent plus 42 % de la vitesse mais 27 %) et **la zone où elle les
+prend passe de 62 à 95** (le cercle en tirets suit ; le corps de la couveuse garde sa taille).
+
+Puis : « différencier le marqueur de quête (jaune) de celui d'un allié (mets-le en blanc) » — la flèche au bord vers un
+allié hors de l'écran est blanche (`dessinerLesAllies`) ; l'or reste aux événements.

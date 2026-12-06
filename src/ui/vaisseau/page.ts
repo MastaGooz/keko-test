@@ -22875,7 +22875,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /**
    * LES ALLIÉS HORS DE L'ÉCRAN (Keko, 22/11 : « une petite flèche, comme on avait avant, la petite flèche jaune, qui
    * indique où sont les alliés, sans le nom ; plusieurs flèches qui pointent vers les alliés hors écran ») : la flèche
-   * d'or de la base, au bord, vers chacun — en vol, ou son épave qui attend son retour.
+   * d'or de la base, au bord, vers chacun — en vol, ou son épave qui attend son retour. (… EN BLANC — Keko, 06/12 : « différencier
+   * le marqueur de quête (jaune) de celui d'un allié » : l'or reste aux événements.)
    */
   function dessinerLesAllies(p: Peintre): void {
     if (!enJeu || autres.length === 0 || m.equipage === undefined) return
@@ -22886,7 +22887,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const dy = l.y - camera.y
       const ou = auBord(dx / champApplique, dy / champApplique) // (à l'écran : le monde y est réduit du champ)
       if (ou === null) continue
-      dessinerUneFleche(p, ou.x, ou.y, Math.atan2(dy, dx), PEPITE[2], PEPITE[3], 0.4)
+      dessinerUneFleche(p, ou.x, ou.y, Math.atan2(dy, dx), N.hex('#e4e7ee'), N.WHITE, 0.4)
     }
   }
   /** LE RADAR (un outil du hangar) : le rival le plus proche à sa portée, hors de l'écran, est désigné par une flèche rouge au bord, qui bat. */
