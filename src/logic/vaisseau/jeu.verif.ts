@@ -3364,6 +3364,23 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`le flot continu : ${entre(0, 60)} insectes la première minute, ${entre(120, 180)} la troisième, ${entre(240, 300)} la cinquième ; tout autour (${cadrans.size} cadrans) ; jamais plus de 120 en vie (${vivants} ; le flot adouci du 29/11 ne les atteint plus en cinq minutes)`, entre(0, 60) >= 25 && entre(0, 60) <= 50 && entre(120, 180) > entre(0, 60) * 2 && entre(240, 300) > entre(120, 180) && cadrans.size === 4 && vivants <= 120)
 }
 
+// PAS DE FLOT PENDANT LE MINI-BOSS (Keko, 06/12 : « on arrête le flow pendant le mini-boss ») : un colosse en vie, aucune
+// naissance ; abattu, le flot reprend
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, morsure: 0, continu: { ...VAISSEAU.invasion.continu, actif: true } }, ennemi: { ...VAISSEAU.ennemi, pv: 1e9, apparait: 1e9 } }
+  const w = nouveauMonde(cfg, 5)
+  w.ennemis.push({ id: 9999, sorte: 'colosse', grand: true, corps: { ...nouveauVaisseau(), x: 3000, y: 3000 }, pv: 1e9, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 } as Ennemi)
+  let pendant = 0
+  let apres = 0
+  for (let i = 0; i < 60 * 40; i++) {
+    if (i === 60 * 20) w.ennemis = w.ennemis.filter((e) => e.id !== 9999)
+    for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiApparait') i < 60 * 20 ? pendant++ : apres++
+    w.ennemis = w.ennemis.filter((e) => e.id === 9999)
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+  }
+  verifier(`pas de flot pendant le mini-boss : ${pendant} naissances en 20 s avec lui (0), ${apres} dans les 20 s après (plusieurs)`, pendant === 0 && apres >= 5)
+}
+
 // FUIR NE SERT À RIEN (Keko, 20/11) : un vaisseau qui file tout droit à pleine vitesse garde la meute autour de lui —
 // les naissances devant lui, les traînards qui reviennent devant ; sans ces deux règles, il la sème
 {
@@ -6428,7 +6445,7 @@ for (const vortex of [true, false]) {
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
   verifier(`les paliers : ${paliers.join(' ; ')} ; après 0 à 5 événements finis, le palier ${parFini.join(', ')} ; le cornu attend sa minute (${cornuAttend}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
-    [1, 2, 3, 4, 5].every((n) => nouvelles(n).length === (n === 1 ? 1 : 2)) && parFini.join() === '1,2,3,4,5,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
+    [1, 2, 3, 4, 5].every((n) => nouvelles(n).length === (n === 1 ? 1 : 2)) && parFini.join() === '1,2,3,4,5,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 0 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
