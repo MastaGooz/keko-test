@@ -441,7 +441,10 @@ export const VAISSEAU = {
      *   crachent UNE GROSSE BOULE (`gros`, le rayon de la bombe du mortier), à `vitesse` (le mortier, 70), qui n'éclate pas ;
      *   une toutes les `cadence` secondes, la première `premier` secondes après leur arrivée. *Chiffres de moi.*
      */
-    nid: { vie: 20, taille: 2.6, vitesse: 0, morsure: 0, butin: 15, niveau: 1e9, plein: 1e9, minute: 1e9, palier: 99, part: 0, tailleMin: 0.75, tailleMax: 1.45, tir: { portee: 180, cadence: 3.5, charge: 0.9, vitesse: 95, vie: 2.6, degats: 3, gros: 7, premier: 1.5 } },
+    // (LEUR VIE DE BASE, 20 → 15 — Keko, 06/12 : « diminuer un petit peu leur point de vie de base, celui qu'on multiplie
+    // ensuite selon le nombre de joueurs ; même en solo, je les trouve un petit peu hauts » : un quart de moins, tout le
+    // reste — la taille, le rang, les joueurs — la multiplie comme avant)
+    nid: { vie: 15, taille: 2.6, vitesse: 0, morsure: 0, butin: 15, niveau: 1e9, plein: 1e9, minute: 1e9, palier: 99, part: 0, tailleMin: 0.75, tailleMax: 1.45, tir: { portee: 180, cadence: 3.5, charge: 0.9, vitesse: 95, vie: 2.6, degats: 3, gros: 7, premier: 1.5 } },
     /**
      * LA LARVE EXPLOSIVE (Keko, 28/11 : « un genre de larve volante qui s'approche du joueur et, une fois assez proche,
      * explose dans un genre d'explosion biologique. Elle n'explose pas dès que le joueur est à portée de l'explosion : elle

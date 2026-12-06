@@ -12442,3 +12442,7 @@ toute arme pas encore disponible (`&tous` ou `&arme=ID` les rendent). Les armes 
   centre. Chaque éclair est maintenant dessiné autour de son premier point (`enLocal`, `strokeEnLocal`, `crackleEnLocal`) :
   la foudre du ciel, la bobine, les arcs, les drones, la tempête. Le 02/12, on avait réduit les lueurs ; la cause restait.
 - La vie du mini-boss ne bouge pas : Keko la juge d'abord en solo, pour savoir si c'est le multiplicateur à plusieurs.
+
+**LA VIE DE BASE DES TOURELLES, 20 → 15 (Keko, 06/12 : « diminuer un petit peu leur point de vie de base, celui qu'on
+multiplie ensuite selon le nombre de joueurs ; même en solo, je les trouve un petit peu hauts »).** `invasion.nid.vie` :
+un quart de moins ; leur taille (au carré), le rang de l'événement et le nombre de joueurs la multiplient comme avant.
