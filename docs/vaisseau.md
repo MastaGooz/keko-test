@@ -12502,3 +12502,11 @@ de `vie` vaut 120 points, la vie d'un petit :
 
 Le mini-boss garde ses −20 % du même jour (432 / 360) ; les tourelles des nids (15) ne bougent pas. *Les ×2/×3/×5/×8 sont
 de moi, autour du ×5 demandé pour le cuirassier.*
+
+### La course à plusieurs : un seul circuit, une porte de plus par joueur (06/12)
+
+Keko : « un circuit par joueur, c'est beaucoup trop difficile ; on continue de rajouter une étape au circuit par position
+dans la run, et une étape par joueur, mais c'est tout ». **Un seul circuit**, de `nombre` + `nombreParRang` × rang +
+`parJoueur` × (joueurs − 1) portes (`anneaux.parJoueur` = 1) : seul 10, 11, 12, 13 selon le rang ; à deux, une de plus ; à
+quatre, trois de plus. Toujours 120 s, les mêmes portes larges de 48, n'importe quel vaisseau passe la prochaine. Le
+tableau `circuits` reste (un seul élément), le dessin et le compteur n'ont pas bougé. (D'abord un circuit par joueur, 04/12.)

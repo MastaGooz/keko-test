@@ -6090,7 +6090,7 @@ for (const vortex of [true, false]) {
   const portes = (o: ReturnType<typeof poser>): number => (o.e.sorte === 'anneaux' ? o.e.circuits.reduce((s, ci) => s + ci.portes.length, 0) : 0)
   const circuits = (o: ReturnType<typeof poser>): number => (o.e.sorte === 'anneaux' ? o.e.circuits.length : 0)
   const duree = (o: ReturnType<typeof poser>): number => (o.e.sorte === 'anneaux' ? o.e.fin - o.e.debut : 0)
-  verifier(`à plusieurs, les événements : une tourelle ×${(vieDe(n2) / vieDe(n1)).toFixed(2)} de vie à deux ; la course ${circuits(c1)} circuit, ${portes(c1)} portes en ${duree(c1)} s seul ; à deux, ${circuits(c2)} circuits, ${portes(c2)} portes en ${duree(c2)} s`, Math.abs(vieDe(n2) / vieDe(n1) - 2.2) < 1e-9 && portes(c1) === P.anneaux.nombre && portes(c2) === 2 * P.anneaux.nombre && circuits(c2) === 2 && duree(c2) === duree(c1))
+  verifier(`à plusieurs, les événements : une tourelle ×${(vieDe(n2) / vieDe(n1)).toFixed(2)} de vie à deux ; la course ${circuits(c1)} circuit, ${portes(c1)} portes en ${duree(c1)} s seul ; à deux, ${circuits(c2)} circuit, ${portes(c2)} portes en ${duree(c2)} s`, Math.abs(vieDe(n2) / vieDe(n1) - 2.2) < 1e-9 && portes(c1) === P.anneaux.nombre && portes(c2) === P.anneaux.nombre + P.anneaux.parJoueur && circuits(c2) === 1 && duree(c2) === duree(c1))
   // (… LES ŒUFS, LES CAPSULES, L'OR — Keko, 04/12 : trois œufs de plus par joueur, 15 % plus gros ; les capsules fois les joueurs ;
   // l'or, des roches 2,2 fois plus solides, le même or)
   const [o1, o2, k1, k2, r1, r2] = [poser(1, 'couveuse'), poser(2, 'couveuse'), poser(1, 'capsules'), poser(2, 'capsules'), poser(1, 'or'), poser(2, 'or')]
@@ -6570,8 +6570,8 @@ for (const vortex of [true, false]) {
     const ecarts = portes.slice(1).map((g, k) => Math.hypot(g.x - portes[k].x, g.y - portes[k].y))
     verifier(`la course : ${portes.length} portes larges de ${larg}, de ${Math.round(Math.min(...ecarts))} à ${Math.round(Math.max(...ecarts))} l'une de l'autre ; hors d'ordre ${horsOrdre}, à côté ${aCote} ; les dix dans l'ordre, réussi (${gagne})`, portes.length === 10 && horsOrdre === 0 && aCote === 0 && gagne)
   }
-  // LA COURSE À DEUX (Keko, 04/12 : « un nouveau circuit par joueur, qui peuvent être faits en parallèle ») : deux circuits de
-  // dix portes ; le premier fini, rien encore ; le second aussi, c'est gagné
+  // LA COURSE À DEUX (Keko, 06/12 : « un circuit par joueur, c'est beaucoup trop difficile ; une étape par joueur, mais c'est
+  // tout » ; d'abord un circuit par joueur, 04/12) : un seul circuit, de onze portes ; dix passées, rien encore ; la onzième, gagné
   {
     const ca = avec('anneaux')
     const wa = nouveauMonde(ca, 49)
@@ -6589,10 +6589,10 @@ for (const vortex of [true, false]) {
         for (let i = 0; i < 3; i++) for (const evs of avancerLEquipage([ca, ca], wa, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false).evenements) for (const e of evs) if (e.type === 'evenementReussi' && e.sorte === 'anneaux') gagne = true
       }
     }
-    if (cis.length === 2) parcourir(cis[0].portes)
-    const apresUn = gagne
-    if (cis.length === 2) parcourir(cis[1].portes)
-    verifier(`la course à deux : ${cis.length} circuits de ${cis[0]?.portes.length ?? 0} portes ; le premier fini, réussi (${apresUn}) ; le second aussi, réussi (${gagne})`, cis.length === 2 && cis[0].portes.length === 10 && !apresUn && gagne)
+    if (cis.length === 1) parcourir(cis[0].portes.slice(0, -1))
+    const apresDix = gagne
+    if (cis.length === 1) parcourir(cis[0].portes.slice(-1))
+    verifier(`la course à deux : ${cis.length} circuit de ${cis[0]?.portes.length ?? 0} portes ; dix passées, réussi (${apresDix}) ; la onzième, réussi (${gagne})`, cis.length === 1 && cis[0].portes.length === 11 && !apresDix && gagne)
   }
   // PLUS DUR À CHAQUE RANG (Keko, 01/12 : « équilibrer les objectifs en fonction de leur moment d'apparition ») : du premier
   // au quatrième, la couveuse, l'or, les capsules demandent plus, et en sèment plus ; les nids ont plus de vie

@@ -911,7 +911,9 @@ export const VAISSEAU = {
       // (… PLUS ÉTROITES AU FIL DE LA PARTIE, PUIS PLUS DU TOUT — Keko, 05/12, la course en troisième : « c'est trop dur ; il ne
       // faut pas raccourcir la taille des checkpoints en fonction de la difficulté, on rajoute déjà des checkpoints » :
       // `largeurFin` = `largeur` ; et UNE PORTE DE PLUS PAR RANG, plus deux — Keko, le même jour : 10, 11, 12, 13)
-      anneaux: { nombre: 10, nombreParRang: 1, premier: 160, ecart: 640, virage: 0.9, largeur: 48, largeurFin: 48, temps: TEMPS_DES_EVENEMENTS },
+      // (… UN SEUL CIRCUIT, UNE PORTE DE PLUS PAR JOUEUR — Keko, 06/12 : « un circuit par joueur, c'est beaucoup trop difficile ;
+      // on continue de rajouter une étape par position dans la run, et une étape par joueur, mais c'est tout » : `parJoueur`)
+      anneaux: { nombre: 10, nombreParRang: 1, parJoueur: 1, premier: 160, ecart: 640, virage: 0.9, largeur: 48, largeurFin: 48, temps: TEMPS_DES_EVENEMENTS },
       // (… SES ŒUFS PLUS PRÈS D'ELLE — Keko, 02/12 : « les œufs spawnent trop loin de la couveuse parfois » : semés de 170–560
       // à 120–340)
       couveuse: { distance: 260, /** (62, au lieu de 44 — Keko, 03/12 : « on élargit la zone de la couveuse et sa taille » ; sa taille, `TAILLE_DE_LA_COUVEUSE` dans `page.ts`, du même rapport) */ rayon: 62, oeufs: 5, /** (3 au lieu de 2 — Keko, 04/12 : « 2 œufs de plus par joueur, ça me paraît compliqué ; peut-être 3 ; et augmenter la taille des œufs, en gardant une variation » — voir `tailleParJoueur`) */ oeufsParJoueur: 3, /** (… LEURS TAILLES, +15 % PAR JOUEUR EN PLUS, la variation gardée — plus lourds à traîner. *De moi.*) */ tailleParJoueur: 0.15, oeufsParRang: 1, enPlus: 0, semeMin: 120, semeMax: 340, /** (30, au lieu de 20 — Keko, 03/12) */ prise: 30, corde: 30, cordeEnPlus: 9, raideur: 14, amorti: 2.4, tailleMin: 5, tailleMax: 11, ralenti: 0.22, temps: TEMPS_DES_EVENEMENTS, repit: 1.5, dispersion: 70 } },
@@ -5535,7 +5537,7 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
       let x = depart.x
       let y = depart.y
       const portes: PorteDeCourse[] = []
-      for (let k = 0; k < A.nombre + A.nombreParRang * rang; k++) {
+      for (let k = 0; k < A.nombre + A.nombreParRang * rang + A.parJoueur * (joueurs - 1); k++) {
         if (k > 0) cap += (tire(m.graine, cle + rang, 2, k) - 0.5) * 2 * A.virage
         const d = k === 0 ? A.premier : A.ecart
         let nx = x + Math.cos(cap) * d
@@ -5565,7 +5567,8 @@ function poserAuRang(c: ConfigVaisseau, m: Monde, sorte: Exclude<SorteDEvenement
       portes.forEach((g, k) => (g.a = caps[k]))
       return { portes, depart: { x: depart.x, y: depart.y, a: Math.atan2(portes[0].y - depart.y, portes[0].x - depart.x) }, passees: 0 }
     }
-    const circuits = Array.from({ length: joueurs }, (_, j) => circuit(j))
+    // (… UN SEUL, depuis le 06/12 — voir `anneaux.parJoueur` ; le tableau reste, pour ne rien changer au reste)
+    const circuits = [circuit(0)]
     return { sorte, rang, x: circuits[0].portes[0].x, y: circuits[0].portes[0].y, circuits, largeur: A.largeur + (A.largeurFin - A.largeur) * auRang(c, rang), debut: m.t, fin: m.t + A.temps }
   }
   // (LA COUVEUSE : posée à `distance` ; ses œufs semés autour d'elle, de `semeMin` à `semeMax`, de tailles et de poids divers)
