@@ -956,15 +956,10 @@ export const MUTATIONS: Mutation[] = [
   // (« CROISÉE » — « on tire deux rayons en même temps, sur deux trajectoires différentes ; sur une cible unique, les deux lui
   // passent dessus à des angles différents, un genre de croix, pas forcément à angle droit » : le second trait tourné de 60°
   // autour de la cible ; voir `Arme.balayage.double`)
-  // (… FONDUE AVEC LE « BALAYAGE » — d'abord le Zigzag, le trait en Z, SUPPRIMÉ code compris — SOUS SON NOM — Keko, 06/12 :
-  // « la Croisée et le Balayage servent le même but, passage multiple ; on garde la Croisée, mais les lasers ne sont pas
-  // simultanés, l'un après l'autre ; on supprime Balayage, et on appelle le nouveau Balayage » : le second trait part quand le
-  // premier finit)
-  // (… EN ALLER-RETOUR — Keko, 06/12 : « plutôt que deux traits croisés, un trait qui fait un aller-retour, et qui peut
-  // toucher deux fois une seule cible » : le second trait est le premier à l'envers ; voir `Arme.balayage.retour`)
-  // (… EN ANGLE — Keko, 06/12 : « décrire un angle entre les deux passages même avec une seule cible ; passer au même
-  // endroit, c'est pas terrible avec la traînée de feu » : le retour tourné de 60° autour de sa cible, en V)
-  variation('rayon-balayage', 'rayon', 'Balayage', 'Le rayon fait un aller-retour sur son passage.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, retour: { angle: Math.PI / 3 } } }))),
+  // (… ESSAYÉE AUTREMENT, PUIS RENDUE — Keko, 06/12 : fondue avec le Zigzag, supprimé, sous le nom de « Balayage », l'un
+  // après l'autre, puis en aller-retour, puis en V ; « en fait, c'était mieux, double laser qui se croisent » : les deux
+  // traits ensemble, comme au début)
+  variation('rayon-croisee', 'rayon', 'Croisée', 'Deux rayons à la fois, qui se croisent sur la cible.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, double: { angle: Math.PI / 3 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on

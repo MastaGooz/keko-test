@@ -1453,15 +1453,10 @@ export type Arme = {
   // (… SES CARTES SPÉCIALES — Keko, 06/12 : « on enlève la ligne de feu de base et on en fait une carte spéciale » : `trainee`
   // n'est plus que celle du Brûlis ; « deux rayons en même temps, sur deux trajectoires différentes ; sur une cible unique, les
   // deux lui passent dessus à des angles différents, un genre de croix » : `double`, le second trait tourné de `angle` autour
-  // de la cible — PUIS L'UN APRÈS L'AUTRE (Keko, 06/12 : « la Croisée et le Balayage servent le même but, passage multiple ;
-  // on garde la Croisée, mais les lasers ne sont pas simultanés, l'un après l'autre ; on l'appelle Balayage ») : le second
-  // part quand le premier finit. Le Z (`zigzag`) et la Couronne (`ronde`) essayés et SUPPRIMÉS, code compris — PUIS UN
-  // ALLER-RETOUR (Keko, 06/12 : « plutôt que deux traits croisés, un trait qui fait un aller-retour, et qui peut toucher deux
-  // fois une seule cible ») : `retour`, le second trait est le premier parcouru à l'envers, sur la même ligne — PUIS EN
-  // ANGLE (Keko, 06/12 : « décrire un angle entre les deux passages même quand il n'y a qu'une seule cible ; passer au même
-  // endroit, c'est pas terrible avec la traînée de feu ») : tourné de `retour.angle` autour de sa cible, il part du bout le
-  // plus près de la fin de l'aller — un V)
-  balayage?: { tous: number; duree: number; longueur: number; degats: number; brulure: number; dpsBrulure: number; depart: number; arc?: number; vise?: boolean; trace?: { avant: number; apres: number; rayon: number; travers?: boolean }; trainee?: { pas: number; distances?: number[]; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }; retour?: { angle: number } }
+  // de la cible, en même temps. Essayés puis abandonnés (Keko, 06/12) : l'un après l'autre, puis un aller-retour sur la même
+  // ligne, puis en V avec une nouvelle cible au retour — « en fait, c'était mieux, double laser qui se croisent ». Le Z
+  // (`zigzag`) et la Couronne (`ronde`) essayés et SUPPRIMÉS, code compris)
+  balayage?: { tous: number; duree: number; longueur: number; degats: number; brulure: number; dpsBrulure: number; depart: number; arc?: number; vise?: boolean; trace?: { avant: number; apres: number; rayon: number; travers?: boolean }; trainee?: { pas: number; distances?: number[]; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }; double?: { angle: number } }
   /**
    * UN RAYON CANALISÉ (le rayon thermique de la Salamandre, Keko, 15/11 : « un rayon comme celui qui sert à forer les
    * astéroïdes, permanent, qu'on canalise sur l'ennemi ») : il part d'une tourelle sur le toit et reste sur UNE cible à
@@ -2246,8 +2241,8 @@ export type PorteDeCourse = { x: number; y: number; a: number }
 export type CircuitDeCourse = { portes: PorteDeCourse[]; depart: PorteDeCourse; passees: number }
 /** UN OBJET À RAMASSER D'UN ÉVÉNEMENT — une pépite d'or, une capsule (voir `invasion.progression.or`, `.capsules`) : où il est, son élan. */
 export type ObjetARamasser = { id: number; x: number; y: number; vx: number; vy: number }
-/** UN TRAIT DU RAYON (voir `Monde.balayage.traits`) : sa ligne brisée, ce qu'il a frappé, les flaques qu'il a semées ; `retard` : quand il part après le premier, `parti` : il a sonné (voir `Arme.balayage.retour`). */
-export type TraitDuRayon = { pts: { x: number; y: number }[]; touches: number[]; posees: number; retard: number; parti?: boolean }
+/** UN TRAIT DU RAYON (voir `Monde.balayage.traits`) : sa ligne brisée, ce qu'il a frappé, les flaques qu'il a semées. */
+export type TraitDuRayon = { pts: { x: number; y: number }[]; touches: number[]; posees: number }
 /** UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : où il est, son élan, sa taille, son poids ; `lie` : le pilote qui le traîne ; `absorbe` : rendu à la couveuse. */
 export type Oeuf = { id: number; x: number; y: number; vx: number; vy: number; taille: number; poids: number; lie?: number; absorbe?: boolean; /** Lâché par un coup (voir `lacherLesOeufs`) : il ne se lie à personne avant cet instant. */ libreA?: number }
 /** UN ÉVÉNEMENT DE LA PARTIE (voir `invasion.progression`) : la balise, le dispositif, les portails, la couveuse, ou le boss. */
@@ -2507,7 +2502,7 @@ export type Monde = {
   flaques: Flaque[]
   /** LE TOUR DU RAYON en cours (voir `Arme.balayage`) : l'arme, son début, l'angle atteint, les ennemis déjà touchés ; ou null. */
   // (`ligne` : le trait au sol d'un rayon qui trace, en coordonnées du monde — voir `Arme.balayage.trace`)
-  // (`traits` : les traits au sol d'un rayon qui trace, en lignes brisées du monde — un, l'aller puis le retour avec `retour` ;
+  // (`traits` : les traits au sol d'un rayon qui trace, en lignes brisées du monde — un, deux croisés avec `double` ;
   // chacun frappe une fois ce qu'il passe et sème sa traînée — voir `Arme.balayage.trace`)
   balayage: { arme: number; debut: number; angle: number; touches: number[]; depart: number; sens: number; posees: number; traits?: TraitDuRayon[]; suivi?: { id: number; x: number; y: number } } | null
   /** Le dernier insecte que le rayon a vu à sa portée : où, et quand (voir `menerLeRayon`) ; null avant. */
@@ -9683,16 +9678,9 @@ export function impactsDuRayon(c: ConfigVaisseau, m: Monde): { x: number; y: num
   const b = m.balayage
   const a = b === null ? undefined : c.armes[b.arme]?.balayage
   if (b === null || a === undefined || b.traits === undefined) return []
-  // (un trait n'est dessiné que de son départ à son bout : le premier s'éteint quand le second part)
-  return b.traits.flatMap((tr, k) => {
-    const part = partDuTrait(m, b.debut, a.duree, tr)
-    const suivant = b.traits![k + 1]
-    if (part <= 0 || (suivant !== undefined && partDuTrait(m, b.debut, a.duree, suivant) > 0)) return []
-    return [{ ...pointDuTrait(tr.pts, part * longueurDuTrait(tr.pts)), part, pts: tr.pts }]
-  })
+  const part = Math.min(1, (m.t - b.debut) / a.duree)
+  return b.traits.map((tr) => ({ ...pointDuTrait(tr.pts, part * longueurDuTrait(tr.pts)), part, pts: tr.pts }))
 }
-/** OÙ EN EST UN TRAIT DU RAYON (0 avant son départ, 1 à son bout) — voir `TraitDuRayon.retard`. */
-const partDuTrait = (m: Monde, debut: number, duree: number, tr: TraitDuRayon): number => Math.max(0, Math.min(1, (m.t - debut - tr.retard) / duree))
 /** LE POINT D'IMPACT DU PREMIER TRAIT (voir `impactsDuRayon`) ; null hors d'un trait. */
 export const impactDuRayon = (c: ConfigVaisseau, m: Monde): { x: number; y: number; part: number; pts: { x: number; y: number }[] } | null => impactsDuRayon(c, m)[0] ?? null
 
@@ -9701,7 +9689,7 @@ export const impactDuRayon = (c: ConfigVaisseau, m: Monde): { x: number; y: numb
  * sa droite vu du vaisseau qui regarde l'insecte, y vers le bas ; sinon la droite du vaisseau à elle, jamais sous le
  * vaisseau ; `envers` : de l'autre bout.
  */
-function traitSurLaCible(c: ConfigVaisseau, v: Vaisseau, cible: { x: number; y: number }, T: NonNullable<NonNullable<Arme['balayage']>['trace']>, retard: number, tourne = 0): TraitDuRayon {
+function traitSurLaCible(c: ConfigVaisseau, v: Vaisseau, cible: { x: number; y: number }, T: NonNullable<NonNullable<Arme['balayage']>['trace']>, tourne = 0): TraitDuRayon {
   const d = Math.hypot(cible.x - v.x, cible.y - v.y)
   const ux = d > 0 ? (cible.x - v.x) / d : Math.cos(v.cap)
   const uy = d > 0 ? (cible.y - v.y) / d : Math.sin(v.cap)
@@ -9710,41 +9698,7 @@ function traitSurLaCible(c: ConfigVaisseau, v: Vaisseau, cible: { x: number; y: 
   const [dx, dy] = [ax * Math.cos(tourne) - ay * Math.sin(tourne), ax * Math.sin(tourne) + ay * Math.cos(tourne)]
   const { x, y } = cible
   const avant = T.travers === true ? T.avant : d - Math.max(c.ennemi.rayon, d - T.avant)
-  return { pts: [{ x: x - dx * avant, y: y - dy * avant }, { x: x + dx * T.apres, y: y + dy * T.apres }], touches: [], posees: 0, retard }
-}
-/**
- * LE RETOUR DU BALAYAGE (voir `Arme.balayage.retour`), fait au moment où il part : sur la cible de l'aller si elle vit ;
- * morte, sur l'insecte vivant le plus près de la fin de l'aller — un qu'il n'a pas touché d'abord —, à la portée du rayon
- * OU de son trait ; personne, là où était la cible. Toujours tourné de `angle` (du côté et du bout qui partent le plus près
- * de la fin de l'aller) : jamais deux fois la même ligne.
- */
-function faireLeRetour(c: ConfigVaisseau, m: Monde, bl: NonNullable<Arme['balayage']>, aller: TraitDuRayon, suivi: { id: number; x: number; y: number } | undefined): { trait: TraitDuRayon; suivi?: { id: number; x: number; y: number } } {
-  const v = m.vaisseau
-  const T = bl.trace!
-  const fin = aller.pts[aller.pts.length - 1]
-  const vivante = suivi === undefined ? undefined : m.ennemis.find((e) => e.id === suivi.id && e.pv > 0)
-  let cible: Ennemi | undefined = vivante
-  if (cible === undefined) {
-    const loin = (e: Ennemi): number => Math.hypot(e.corps.x - fin.x, e.corps.y - fin.y) + (aller.touches.includes(e.id) ? 1e6 : 0)
-    for (const e of m.ennemis) {
-      if (e.pv <= 0 || !choisissable(m, e)) continue
-      const r = rayonDe(c, e)
-      if (Math.hypot(e.corps.x - v.x, e.corps.y - v.y) > bl.longueur + r && Math.hypot(e.corps.x - fin.x, e.corps.y - fin.y) > T.avant + T.apres + r) continue
-      if (cible === undefined || loin(e) < loin(cible)) cible = e
-    }
-  }
-  const centre = cible !== undefined ? cible.corps : suivi !== undefined ? suivi : { x: (aller.pts[0].x + fin.x) / 2, y: (aller.pts[0].y + fin.y) / 2 }
-  const angle = bl.retour?.angle ?? 0
-  let mieux: TraitDuRayon | undefined
-  let ecart = Infinity
-  for (const tourne of [angle, -angle]) {
-    const t = traitSurLaCible(c, v, centre, T, aller.retard + bl.duree, tourne)
-    for (const pts of [t.pts, [...t.pts].reverse()]) {
-      const e = Math.hypot(pts[0].x - fin.x, pts[0].y - fin.y)
-      if (e < ecart) (ecart = e), (mieux = { ...t, pts: pts.map((q) => ({ ...q })) })
-    }
-  }
-  return { trait: mieux!, suivi: cible === undefined ? suivi : { id: cible.id, x: cible.corps.x, y: cible.corps.y } }
+  return { pts: [{ x: x - dx * avant, y: y - dy * avant }, { x: x + dx * T.apres, y: y + dy * T.apres }], touches: [], posees: 0 }
 }
 /** LE RAYON (voir `Arme.balayage`) : il part à l'heure, si un ennemi est à portée ; il balaie son arc ; ce qu'il balaie brûle ; il sème sa traînée de feu. */
 function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
@@ -9781,9 +9735,9 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (bl.trace !== undefined) {
       let proche = aPortee[0]
       for (const e of aPortee) if (Math.hypot(e.corps.x - v.x, e.corps.y - v.y) < Math.hypot(proche.corps.x - v.x, proche.corps.y - v.y)) proche = e
-      // (LE BALAYAGE : le retour, qui part quand l'aller finit — fait à son départ, voir `faireLeRetour`)
-      const aller = traitSurLaCible(c, v, proche.corps, bl.trace, 0)
-      m.balayage.traits = bl.retour === undefined ? [aller] : [aller, { pts: aller.pts.map((q) => ({ ...q })).reverse(), touches: [], posees: 0, retard: bl.duree }]
+      // (LA CROISÉE : un second trait, tourné de `angle` autour de la cible, en même temps)
+      const db = bl.double
+      m.balayage.traits = db === undefined ? [traitSurLaCible(c, v, proche.corps, bl.trace)] : [traitSurLaCible(c, v, proche.corps, bl.trace), traitSurLaCible(c, v, proche.corps, bl.trace, db.angle)]
       m.balayage.suivi = { id: proche.id, x: proche.corps.x, y: proche.corps.y }
     }
     ev.push({ type: 'balayage', duree: bl.duree, arme: a.id })
@@ -9802,22 +9756,9 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       ;(s.x = suivie.corps.x), (s.y = suivie.corps.y)
     }
     // LE POINT D'IMPACT DE CHAQUE TRAIT frappe ce qui est sous lui — une fois par trait : deux traits croisés frappent deux
-    // fois —, sème sa traînée sur le trait parcouru ; un trait pas encore parti attend (le second sonne à son départ)
+    // fois —, sème sa traînée sur le trait parcouru
+    const part = Math.min(1, (m.t - b.debut) / bl.duree)
     for (const trait of b.traits) {
-      if (m.t < b.debut + trait.retard) continue
-      if (trait.retard > 0 && trait.parti !== true) {
-        ev.push({ type: 'balayage', duree: bl.duree, arme: c.armes[b.arme].id })
-        trait.parti = true
-        // (LE RETOUR, FAIT À SON DÉPART — Keko, 06/12 : « que le double passage cible un autre ennemi si le premier est
-        // mort » ; « décrire un angle entre les deux passages » — voir `faireLeRetour`)
-        const k = b.traits.indexOf(trait)
-        if (k > 0) {
-          const r = faireLeRetour(c, m, bl, b.traits[k - 1], b.suivi)
-          trait.pts = r.trait.pts
-          b.suivi = r.suivi
-        }
-      }
-      const part = partDuTrait(m, b.debut, bl.duree, trait)
       const long = longueurDuTrait(trait.pts)
       const { x: ix, y: iy } = pointDuTrait(trait.pts, part * long)
       for (const e of [...m.ennemis]) {
@@ -9838,7 +9779,7 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
         }
       }
     }
-    if (b.traits.every((tr) => partDuTrait(m, b.debut, bl.duree, tr) >= 1)) {
+    if (part >= 1) {
       m.armesA[b.arme] = m.t + bl.tous
       m.balayage = null
     }

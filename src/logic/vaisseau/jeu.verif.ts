@@ -2304,8 +2304,8 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   verifier(`« Cadence / durée » +500 % sur le rayon : cycle ${(b0.duree + b0.tous).toFixed(2)} s → ${(b5.duree + b5.tous).toFixed(2)} s (÷6)`, Math.abs((b0.duree + b0.tous) / 6 - (b5.duree + b5.tous)) < 1e-9)
 }
 
-// LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; le Balayage fait l'aller
-// puis le retour sur une cible seule (deux coups), L'UN APRÈS L'AUTRE : jamais deux impacts à la fois, deux départs
+// LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; la Croisée tire deux traits
+// ensemble, à 60° l'un de l'autre, qui passent tous deux sur une cible seule (deux coups)
 {
   const insecte = (id: number, x: number, y: number) => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1000, fait: 'marche' as const, roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 })
   const base = pieceDe('arme-rayon')!.arme!
@@ -2325,7 +2325,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
       departs += avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements.filter((e) => e.type === 'balayage').length
       const tt = w.balayage?.traits
       if (tt !== undefined) traits = Math.max(traits, tt.length)
-      if (tt !== undefined && tt.length === 2 && tt[1].parti === true) {
+      if (tt !== undefined && tt.length === 2 && true) {
         // (l'angle entre les deux droites, de 0 à 90°)
         const [a0, a1] = tt.map((t) => Math.atan2(t.pts[1].y - t.pts[0].y, t.pts[1].x - t.pts[0].x))
         const d = Math.abs(((a1 - a0) % Math.PI + Math.PI) % Math.PI)
@@ -2337,16 +2337,9 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   }
   const nu = tir({}, [[40, 0]])
   const brulis = tir({ trainee: { pas: 5, rayon: 6, duree: 6, dps: 3, brulure: 3, dpsBrulure: 2.5 } }, [[40, 0]])
-  const balayage = tir({ retour: { angle: Math.PI / 3 } }, [[40, 0]])
-  // (la cible meurt à l'aller : le retour va sur l'autre, hors du premier trait ; sans le Balayage, elle n'est pas touchée)
-  const relais = tir({ retour: { angle: Math.PI / 3 } }, [[40, 0], [20, -40]], [5, 1000])
-  const sansRelais = tir({}, [[40, 0], [20, -40]], [5, 1000])
-  // (… et un insecte hors de la visée du vaisseau, 85, mais près de la fin de l'aller, 23 : il est pris aussi)
-  const auBout = tir({ retour: { angle: Math.PI / 3 } }, [[40, 0], [60, 60]], [5, 1000])
-  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; le Balayage ${balayage.traits} traits (à ${balayage.angle.toFixed(0)}° l'un de l'autre), ${balayage.pv[0]} à la cible seule, ${balayage.ensemble} impact à la fois au plus, ${balayage.departs} départs`,
-    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && balayage.traits === 2 && Math.abs(balayage.angle - 60) < 1 && balayage.pv[0] >= 2 * B.degats && balayage.ensemble === 1 && balayage.departs === 2)
-  verifier(`le Balayage, la cible morte à l'aller : le retour frappe l'autre insecte (${relais.pv[1]} ; sans la carte ${sansRelais.pv[1]})`, relais.pv[1] >= B.degats && sansRelais.pv[1] === 0)
-  verifier(`le Balayage, la cible morte à l'aller : le retour va sur un insecte hors de la visée, près du bout de l'aller (${auBout.pv[1]})`, auBout.pv[1] >= B.degats)
+  const croisee = tir({ double: { angle: Math.PI / 3 } }, [[40, 0]])
+  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; la Croisée ${croisee.traits} traits ensemble (${croisee.ensemble} impacts à la fois), à ${croisee.angle.toFixed(0)}° l'un de l'autre, ${croisee.pv[0]} à la cible seule`,
+    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && croisee.traits === 2 && croisee.ensemble === 2 && Math.abs(croisee.angle - 60) < 1 && croisee.pv[0] >= 2 * B.degats && croisee.departs === 1)
 }
 
 // L'ESSAIM DE MISSILES DU PULSAR (Keko, 16/11) : six missiles à tête chercheuse partent ensemble en éventail, se
