@@ -12545,3 +12545,17 @@ base, même sans la flaque, il soit viable et compétitif ». **Le coup passe de
 
 Tout se combine : deux traits en Z qui laissent chacun leur ligne de feu. Le trait est devenu une ligne brisée
 (`Monde.balayage.traits`, `pointDuTrait`). Restent deux cartes : le critique et le mono-cible.
+
+### La bobine Tesla, mécanique, et ses arcs d'annonce (06/12)
+
+Keko : « les joueurs se plaignent de la bobine tesla : visuellement naze ; on peut la retravailler pour un rendu méca ? Et créer
+des arcs fins qui vont de la bobine vers les cibles potentielles, comme pour indiquer les cibles de la prochaine décharge ; fins,
+pas aussi gros que la vraie décharge ; et ils se lient au bord en absence de cible. »
+
+- **La bobine, vue de dessus** (`dessinerLesSpheres`) : son ombre, un socle d'acier à six boulons éclairé en haut à gauche,
+  l'enroulement de cuivre dont les seize spires tournent, trois bras d'acier qui tournent en sens inverse et dont les pointes
+  s'allument quand la décharge approche, le tore poli et l'électrode au cœur, qui flashe à la décharge (`ACIER_DE_LA_BOBINE`,
+  `CUIVRE_DE_LA_BOBINE`). 9 de rayon, la même quelle que soit sa zone ; plus de boule ni d'électrodes en orbite.
+- **Les arcs d'annonce** : un fil d'un pixel, brisé et refrappé vingt fois par seconde, vers chaque cible que la prochaine
+  décharge frappera — la règle même, `ciblesDeLaBobine`, que la décharge appelle aussi ; ils s'allument à mesure que la décharge
+  approche. Sans cible, trois fils vont au cercle de sa portée, à des points qui sautent.

@@ -7035,7 +7035,7 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     s.tirA = m.t + sp.periode
     // (LA FOUDRE : les plus proches dans son rayon, frappés à l'instant — voir `Arme.sphere.foudre`)
     if (sp.foudre !== undefined) {
-      const proches = m.ennemis.filter((e) => Math.hypot(e.corps.x - s.x, e.corps.y - s.y) <= sp.rayon + rayonDe(c, e)).sort((e1, e2) => Number(!choisissable(m, e1)) - Number(!choisissable(m, e2)) || Math.hypot(e1.corps.x - s.x, e1.corps.y - s.y) - Math.hypot(e2.corps.x - s.x, e2.corps.y - s.y)).slice(0, sp.foudre.cibles)
+      const proches = ciblesDeLaBobine(c, m, s, sp.rayon, sp.foudre.cibles)
       // (un éclair : de `de` à `e`, `part` de ses dégâts)
       const frapper = (e: Ennemi, de: { x: number; y: number }, part: number): void => {
         const critique = critiqueTire(c, m, a, e)
@@ -9906,6 +9906,13 @@ function menerLaRonde(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     m.rondeA = m.t + ro.tous
     m.ronde = null
   }
+}
+/**
+ * LES CIBLES DE LA PROCHAINE DÉCHARGE D'UNE BOBINE TESLA (voir `Arme.sphere.foudre`) : les `n` plus proches dans son `rayon`,
+ * les choisissables d'abord. La règle les frappe ; la page en tire ses arcs fins d'annonce (Keko, 06/12).
+ */
+export function ciblesDeLaBobine(c: ConfigVaisseau, m: Monde, s: { x: number; y: number }, rayon: number, n: number): Ennemi[] {
+  return m.ennemis.filter((e) => Math.hypot(e.corps.x - s.x, e.corps.y - s.y) <= rayon + rayonDe(c, e)).sort((e1, e2) => Number(!choisissable(m, e1)) - Number(!choisissable(m, e2)) || Math.hypot(e1.corps.x - s.x, e1.corps.y - s.y) - Math.hypot(e2.corps.x - s.x, e2.corps.y - s.y)).slice(0, n)
 }
 /** LES FLAQUES DE NAPALM brûlent ce qui est dedans (voir `Arme.napalm`) ; elles s'éteignent au bout de leur durée. */
 function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {

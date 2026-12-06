@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { remettreUnPilote, impactsDuRayon, angleDeLaRonde, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, angleDeLaRonde, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -14588,6 +14588,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // peu bleus ; donner à tous les effets électriques, leurs arcs, etc., une légère touche violacée — toutes les activités
   // électriques, la Sentinelle, l'effet électrique » : le cyan est au givre ; l'électricité tire vers le pervenche)
   const TESLA = ['#100c32', '#2e2a8e', '#5a5aea', '#a6a4ff', '#ecebff'].map((c) => N.hex(c))
+  /** L'ACIER ET LE CUIVRE DE LA BOBINE MÉCANIQUE (voir `dessinerLesSpheres`), du sombre au clair. */
+  const ACIER_DE_LA_BOBINE = ['#1a1c26', '#3a3e50', '#5c6276', '#8e95aa', '#d4d9e6'].map((c) => N.hex(c))
+  const CUIVRE_DE_LA_BOBINE = ['#2a1208', '#6a3010', '#a8541e', '#d8843a', '#ffc27a'].map((c) => N.hex(c))
   /** Le cyan de la balle du railgun, du sombre au blanc (ses éclairs). */
   // (… UNE TOUCHE VIOLETTE — Keko, 30/11 : « on a du mal à distinguer le froid de l'électricité, ils sont tous les deux un
   // peu bleus ; donner à tous les effets électriques, leurs arcs, etc., une légère touche violacée — toutes les activités
@@ -14698,28 +14701,78 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.ring(s.x, s.y, ro, pouls > 0.6 ? 2 : 1, pouls > 0.75 ? TESLA[4] : TESLA[3], 0.75 * pouls * k)
           p.ring(s.x, s.y, ro - 2, 1, TESLA[2], 0.35 * pouls * k)
         }
-        p.glow(s.x, s.y, Rb * 3.5, TESLA[2], (0.35 + 0.35 * Math.max(flash, pouls)) * k)
-        for (let e = 0; e < 3; e++) {
-          const a = t * 5 + s.id + (e * 2 * Math.PI) / 3
-          const ex = s.x + Math.cos(a) * (Rb + 4)
-          const ey = s.y + Math.sin(a) * (Rb + 4)
-          const mx = (s.x + ex) / 2 + (Math.sin(t * 40 + e) * 1.5)
-          const my = (s.y + ey) / 2 + (Math.cos(t * 37 + e) * 1.5)
-          // (… PLUS ÉPAIS, SOUS UNE LUEUR — Keko, 01/12 : « ses arcs électriques un peu trop fins » : un liseré de part et
-          // d'autre, un cœur clair, une lueur au milieu et au bout)
-          for (const [ox, oy] of [[1, 0], [0, 1]]) {
-            p.line(s.x + ox, s.y + oy, mx + ox, my + oy, TESLA[2], 0.6 * k)
-            p.line(mx + ox, my + oy, ex + ox, ey + oy, TESLA[2], 0.6 * k)
+        // LES ARCS D'ANNONCE (Keko, 06/12 : « des arcs fins qui vont de la bobine vers les cibles potentielles, comme pour
+        // indiquer les cibles de la prochaine décharge ; fins, pas aussi gros que la vraie décharge ; et ils se lient au bord en
+        // absence de cible ») : un fil d'un pixel, brisé et refrappé vingt fois par seconde, vers chaque cible que la décharge
+        // frappera (`ciblesDeLaBobine`, la règle même) ; il s'allume à mesure que la décharge approche ; sans cible, trois fils
+        // vont au cercle de sa portée, à des points qui sautent
+        {
+          const n = sp.foudre.cibles
+          const cibles = ciblesDeLaBobine(CONF, m, s, sp.rayon, n)
+          const u = Math.max(0, Math.min(1, 1 - (s.tirA - m.t) / sp.periode))
+          const bouts = cibles.length > 0
+            ? cibles.map((e) => ({ x: e.corps.x, y: e.corps.y, g: e.id, cible: true }))
+            : [0, 1, 2].map((q) => {
+                const tic = Math.floor(t * 7 + q * 0.37)
+                const an = alea(s.id + tic, q, 41) * Math.PI * 2
+                return { x: s.x + Math.cos(an) * sp.rayon, y: s.y + Math.sin(an) * sp.rayon, g: tic * 3 + q, cible: false }
+              })
+          for (const b of bouts) {
+            const img = Math.floor(t * 20)
+            if (alea(s.id + b.g, img, 43) < 0.12) continue
+            const R2 = new N.Rng((s.id * 131 + b.g * 17 + img * 7) | 0)
+            const pts = zigzag(R2, s.x, s.y, b.x, b.y, 0.18, 0).paths[0].pts as [number, number][]
+            const al = (b.cible ? 0.45 + 0.45 * u : 0.35 + 0.25 * u) * k
+            for (let q = 1; q < pts.length; q++) p.line(pts[q - 1][0], pts[q - 1][1], pts[q][0], pts[q][1], u > 0.8 && b.cible ? TESLA[4] : TESLA[3], al)
+            p.dot(b.x, b.y, TESLA[4], al)
+            if (b.cible) p.glow(b.x, b.y, 3, TESLA[3], 0.3 * al)
           }
-          p.line(s.x, s.y, mx, my, TESLA[4], 0.9 * k)
-          p.line(mx, my, ex, ey, TESLA[3], 0.9 * k)
-          p.glow(mx, my, 5, TESLA[3], 0.3 * k)
-          p.glow(ex, ey, 5, TESLA[3], 0.35 * k)
-          p.circle(ex, ey, 1.4, TESLA[1], k)
-          p.dot(ex, ey, TESLA[4], k)
         }
-        p.circle(s.x, s.y, Rb, TESLA[3], k)
-        p.circle(s.x, s.y, Rb * 0.6, flash > 0.3 ? N.WHITE : TESLA[4], k)
+        // LA BOBINE, MÉCANIQUE (Keko, 06/12 : « les joueurs se plaignent de la bobine tesla, visuellement naze ; un rendu
+        // méca ») : vue de dessus, un socle d'acier à six boulons, l'enroulement de cuivre qui tourne (ses spires en bandes),
+        // trois bras d'acier qui tournent en sens inverse, leurs pointes chargées, le tore poli et, en son cœur, l'électrode qui
+        // brille et flashe à la décharge
+        const Rm = 9 * k * (1 + 0.12 * pouls) * (1 + 0.2 * charge)
+        p.glow(s.x, s.y, Rm * 2.6, TESLA[2], (0.25 + 0.4 * Math.max(flash, pouls)) * k)
+        // (l'ombre portée, un cran plus bas)
+        p.disc(s.x + 1, s.y + 2, Rm + 1, () => SUIE_DE_LA_FOUDRE, (d: number) => 0.45 * k * (1 - d * d))
+        // (le socle : l'acier, son bord sombre, sa face éclairée en haut à gauche)
+        p.disc(s.x, s.y, Rm, (d: number, an: number) => (d > 0.86 ? ACIER_DE_LA_BOBINE[0] : Math.cos(an + 2.3) > 0.4 && d > 0.6 ? ACIER_DE_LA_BOBINE[3] : ACIER_DE_LA_BOBINE[2]), () => k)
+        for (let q = 0; q < 6; q++) {
+          const an = (q * Math.PI) / 3 + 0.3
+          p.dot(s.x + Math.cos(an) * Rm * 0.78, s.y + Math.sin(an) * Rm * 0.78, ACIER_DE_LA_BOBINE[4], k)
+        }
+        // (l'enroulement de cuivre : seize spires qui tournent, un reflet fixe)
+        const Rc = Rm * 0.62
+        const tour = t * 2.2 + s.id
+        p.disc(s.x, s.y, Rc, (d: number, an: number) => {
+          if (d < 0.55) return CUIVRE_DE_LA_BOBINE[0]
+          const spire = Math.floor((((an + tour) % (Math.PI * 2)) + Math.PI * 2) / (Math.PI / 8)) % 2
+          const reflet = Math.cos(an + 2.3) > 0.5
+          return reflet ? (spire === 0 ? CUIVRE_DE_LA_BOBINE[4] : CUIVRE_DE_LA_BOBINE[3]) : spire === 0 ? CUIVRE_DE_LA_BOBINE[2] : CUIVRE_DE_LA_BOBINE[1]
+        }, () => k)
+        // (trois bras d'acier, en sens inverse, leurs pointes qui s'allument à l'approche de la décharge)
+        const uDecharge = Math.max(0, Math.min(1, 1 - (s.tirA - m.t) / sp.periode))
+        for (let e = 0; e < 3; e++) {
+          const an = -t * 1.6 + s.id + (e * 2 * Math.PI) / 3
+          const [ca, sa] = [Math.cos(an), Math.sin(an)]
+          const x0 = s.x + ca * Rc * 0.5
+          const y0 = s.y + sa * Rc * 0.5
+          const x1 = s.x + ca * (Rm + 2)
+          const y1 = s.y + sa * (Rm + 2)
+          p.line(x0 + 1, y0 + 1, x1 + 1, y1 + 1, ACIER_DE_LA_BOBINE[0], 0.7 * k)
+          p.line(x0, y0, x1, y1, ACIER_DE_LA_BOBINE[3], k)
+          p.circle(x1, y1, 1.3, ACIER_DE_LA_BOBINE[1], k)
+          p.dot(x1, y1, uDecharge > 0.6 || pouls > 0.3 ? TESLA[4] : TESLA[2], k)
+          if (uDecharge > 0.6) p.glow(x1, y1, 4, TESLA[3], (uDecharge - 0.6) * 1.2 * k)
+        }
+        // (le tore poli, et l'électrode au cœur)
+        const Rt = Rc * 0.55
+        p.ring(s.x, s.y, Rt, 1, ACIER_DE_LA_BOBINE[4], k)
+        p.dot(s.x - Rt * 0.6, s.y - Rt * 0.6, N.WHITE, k)
+        p.circle(s.x, s.y, Rt * 0.7, flash > 0.3 || pouls > 0.6 ? N.WHITE : TESLA[3], k)
+        p.dot(s.x, s.y, TESLA[4], k)
+        p.glow(s.x, s.y, 5, TESLA[3], (0.3 + 0.5 * Math.max(flash, pouls)) * k)
         continue
       }
       const age = m.t - s.nee
