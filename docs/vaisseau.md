@@ -12520,3 +12520,8 @@ prend passe de 62 à 95** (le cercle en tirets suit ; le corps de la couveuse ga
 
 Puis : « différencier le marqueur de quête (jaune) de celui d'un allié (mets-le en blanc) » — la flèche au bord vers un
 allié hors de l'écran est blanche (`dessinerLesAllies`) ; l'or reste aux événements.
+
+### Le rayon thermique rouvert (06/12)
+
+Keko : « déverrouiller la deuxième arme de la Salamandre, on va faire ses cartes spéciales » — `arme-rayon` revient dans
+`ARMES_OUVERTES_A_L_ESSAI` (le napalm reste en silhouette). Il n'a encore aucune carte spéciale.
