@@ -942,15 +942,19 @@ export const MUTATIONS: Mutation[] = [
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque
   // tous les 5 du trait, de 6, 6 s, 0,23 des dégâts du coup par seconde — les 3 sur 7 d'avant —, qui brûle ; voir
   // `Arme.balayage.trainee`)
-  variation('rayon-brulis', 'rayon', 'Brûlis', 'Le rayon laisse derrière lui une ligne de feu.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, trainee: { pas: 5, rayon: 6, duree: 6, dps: Math.max(1, Math.round(a.balayage.degats * 0.23)), brulure: 3, dpsBrulure: a.balayage.dpsBrulure } } }))),
+  // (… MOINS DENSE — Keko, 06/12 : « un peu dense ; avec énormément à l'écran en late game, ça va faire baisser le FPS ; la
+  // calmer en intensité, comme la Comète, on ne voit rien dedans » : une flaque tous les 8 au lieu de 5, de 7, au dessin léger
+  // de la Comète — `Flaque.leger` ; 0,3 du coup par seconde au lieu de 0,23, pour garder sa part de dégâts sur le trait)
+  variation('rayon-brulis', 'rayon', 'Brûlis', 'Le rayon laisse derrière lui une ligne de feu.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, trainee: { pas: 8, rayon: 7, duree: 6, dps: Math.max(1, Math.round(a.balayage.degats * 0.3)), brulure: 3, dpsBrulure: a.balayage.dpsBrulure } } }))),
   // (« CROISÉE » — « on tire deux rayons en même temps, sur deux trajectoires différentes ; sur une cible unique, les deux lui
   // passent dessus à des angles différents, un genre de croix, pas forcément à angle droit » : le second trait tourné de 60°
   // autour de la cible ; voir `Arme.balayage.double`)
   variation('rayon-croisee', 'rayon', 'Croisée', 'Deux rayons à la fois, qui se croisent sur la cible.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, double: { angle: Math.PI / 3 } } }))),
-  // (« ZIGZAG » — « au lieu de faire un trait droit, on décrit deux angles aigus, un genre de Z ; pas arrondi, un vrai
+  // (« ZIGZAG », PUIS « BALAYAGE » — « au lieu de faire un trait droit, on décrit deux angles aigus, un genre de Z ; pas arrondi, un vrai
   // changement de trajectoire » : ses deux barres à 12 de part et d'autre de la cible, la diagonale passe sur elle, en le
   // même temps ; voir `Arme.balayage.zigzag`)
-  variation('rayon-zigzag', 'rayon', 'Zigzag', 'Le rayon trace un Z au lieu d’un trait droit.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, zigzag: { ecart: 12 } } }))),
+  // (… « BALAYAGE » — Keko, 06/12 : « plutôt qu'appeler zigzag, on peut utiliser le mot balayage »)
+  variation('rayon-balayage', 'rayon', 'Balayage', 'Le rayon balaie en Z au lieu d’un trait droit.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, zigzag: { ecart: 12 } } }))),
   // (« COURONNE » — « de temps en temps, un autre rayon thermique fait le tour du vaisseau et décrit un cercle autour de
   // lui » : toutes les 5 s, un tour en 1 s, à 50, les dégâts du coup ; la Cadence la presse, « Zone / portée » l'élargit, le
   // Brûlis y sème sa ligne de feu ; chiffres de moi — voir `Arme.balayage.ronde`)

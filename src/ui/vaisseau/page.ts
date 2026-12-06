@@ -13812,10 +13812,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (k <= 0) continue
       // (LE CHEMIN DE LA COMÈTE — voir `Arme.flamme.chemin` : ses flaques se chevauchent, la tache et la lueur plus légères,
       // moins de langues, pour qu'elles fassent une piste et pas une mare noire)
-      const ch = f.chemin === true ? 0.45 : 1
+      // (… ET LE BRÛLIS DU RAYON, aussi léger — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »)
+      const leger = f.chemin === true || f.leger === true
+      const ch = leger ? 0.45 : 1
       p.circle(f.x, f.y, f.rayon * (0.6 + 0.4 * Math.min(1, age / 0.12)), N.hex('#2a120c'), 0.55 * k * ch)
       p.glow(f.x, f.y, f.rayon * 1.5, FEU[4], 0.35 * k * ch)
-      for (let j = 0; j < Math.round(10 * sz * (f.chemin === true ? 0.5 : 1)); j++) {
+      for (let j = 0; j < Math.round(10 * sz * (leger ? 0.5 : 1)); j++) {
         const a = alea(f.id, j, 1) * Math.PI * 2
         const d = Math.sqrt(alea(f.id, j, 2)) * f.rayon * 0.85
         const ph = (t * (1.6 + alea(f.id, j, 3)) + alea(f.id, j, 4)) % 1

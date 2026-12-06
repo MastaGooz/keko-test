@@ -12559,3 +12559,14 @@ pas aussi gros que la vraie décharge ; et ils se lient au bord en absence de ci
 - **Les arcs d'annonce** : un fil d'un pixel, brisé et refrappé vingt fois par seconde, vers chaque cible que la prochaine
   décharge frappera — la règle même, `ciblesDeLaBobine`, que la décharge appelle aussi ; ils s'allument à mesure que la décharge
   approche. Sans cible, trois fils vont au cercle de sa portée, à des points qui sautent.
+
+### Le Brûlis plus léger, le Zigzag devient le Balayage (06/12)
+
+Keko : « la traînée de feu laissée par le rayon thermique est un peu dense ; avec énormément à l'écran en late game, ça va
+faire baisser le FPS ; la calmer un peu en intensité — la traînée de la Comète était moins agressive, parce qu'on voit rien
+dedans ». Le Brûlis pose **une flaque tous les 8 au lieu de 5** (de 7), dessinée **comme celles de la Comète** : la tache et
+la lueur à 45 %, moitié moins de langues de feu (`Flaque.leger`) — deux tiers des flaques, chacune deux fois moins chargée.
+Leurs dégâts passent de 0,23 à 0,3 du coup par seconde, pour garder sa part sur le trait. La Couronne sème les mêmes.
+
+Puis : « plutôt qu'appeler zigzag, on peut utiliser le mot balayage » — la carte s'appelle **Balayage**
+(`rayon-balayage`).

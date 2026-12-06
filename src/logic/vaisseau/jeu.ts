@@ -2673,7 +2673,7 @@ export type Balise = { id: number; x: number; y: number; nee: number; arme: numb
 export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[] }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
-export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean }
+export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
 export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean }
@@ -9795,7 +9795,7 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
         const faites = Math.floor((part * long) / tr.pas + 1e-9)
         for (; trait.posees <= faites; trait.posees++) {
           const q = pointDuTrait(trait.pts, Math.min(long, trait.posees * tr.pas))
-          m.flaques.push({ id: m.prochainId++, x: q.x, y: q.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure })
+          m.flaques.push({ id: m.prochainId++, x: q.x, y: q.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure , leger: true })
         }
       }
     }
@@ -9899,7 +9899,7 @@ function menerLaRonde(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     const faites = Math.floor((part * 2 * Math.PI) / pasAngle + 1e-9)
     for (; r.posees <= faites; r.posees++) {
       const an = r.depart + r.sens * r.posees * pasAngle
-      m.flaques.push({ id: m.prochainId++, x: v.x + Math.cos(an) * ro.longueur, y: v.y + Math.sin(an) * ro.longueur, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure })
+      m.flaques.push({ id: m.prochainId++, x: v.x + Math.cos(an) * ro.longueur, y: v.y + Math.sin(an) * ro.longueur, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure , leger: true })
     }
   }
   if (part >= 1) {
