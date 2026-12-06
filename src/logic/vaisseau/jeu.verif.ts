@@ -7766,6 +7766,31 @@ for (const vortex of [true, false]) {
   verifier(`l'allié d'un gardien : protégé (${protege}), visé et touché ${surAllie} fois, sa vie intacte (${allie.pv}) ; le gardien, plus loin, touché ${surGardien} fois`, protege && surAllie > 5 && allie.pv === 600 && surGardien === 0 && w.ennemis.includes(allie))
 }
 
+// SOUS LE BOUCLIER, NI ÉTAT NI CONTRÔLE, ET LE BOUCLIER POSÉ DISSIPE TOUT (Keko, 06/12 : « le bouclier doit immuniser au
+// contrôle, aux effets d'état, aux dégâts ; et quand il est appliqué, il dissipe tout ») : l'allié arrive brûlant, gelé,
+// rongé ; sous le bouclier, il n'a plus rien, et les tirs qui brûlent, gèlent et électrocutent ne lui posent rien
+{
+  const canon = { id: 'canon', cadence: 0.1, degats: 50, portee: 400, vitesse: 1e4, vie: 1, dispersion: 0, guide: false, infaillible: true, incendiaire: { duree: 6, dps: 20 }, gel: { duree: 6, ralenti: 0.5 }, electrocution: { duree: 6, chance: 0.2, degats: 60, saut: 50 } }
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [canon] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, ennemi: { ...VAISSEAU.ennemi, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 87)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  w.intouchableJusque = Infinity
+  const corps = (x: number) => ({ ...nouveauVaisseau(), x, y: 0 })
+  const allie: Ennemi = { id: 8900, corps: corps(90), pv: 600, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, bruleA: 100, dpsBrulure: 20, geleA: 100, ralenti: 0.5, acide: { jusque: 100, dps: 10, bonus: 0.2 }, figeA: 100, fige: 'glace' }
+  const gardien: Ennemi = { ...allie, id: 8901, corps: corps(150), sorte: 'gardien', bruleA: undefined, dpsBrulure: undefined, geleA: undefined, ralenti: undefined, acide: undefined, figeA: undefined, fige: undefined }
+  w.ennemis.push(allie, gardien)
+  let touche = 0
+  let etat = false
+  for (let i = 0; i < 60 * 2; i++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiTouche' && e.id === allie.id) touche++
+    etat ||= allie.bruleA !== undefined || allie.geleA !== undefined || allie.acide !== undefined || allie.figeA !== undefined || allie.electrocute !== undefined
+  }
+  verifier(`sous le bouclier d'un gardien : touché ${touche} fois par des tirs qui brûlent, gèlent et électrocutent, sa vie intacte (${allie.pv}) ; ses états d'avant dissipés, aucun posé (${!etat})`, allie.invincible === true && touche > 5 && allie.pv === 600 && !etat)
+}
+
 // LES BOUCLIERS DU LÉVIATHAN (Keko, 01/12) : un segment protégé se verrouille ; verrouillé, les armes le visent et le
 // touchent, sans qu'il perde de vie ; SANS VERROU AUSSI, le plus proche (Keko, 04/12 : « on rend les ennemis protégés
 // sélectionnables par le tir automatique, tout en montrant que ça ne leur fait rien »), jamais abattu

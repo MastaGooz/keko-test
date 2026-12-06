@@ -556,7 +556,7 @@ export const VAISSEAU = {
     // (… TROIS FOIS PLUS DE VIE POUR LES DEUX MINI-BOSS — Keko, 02/12 : « je les ai vraiment tués très très vite ; il faut
     // rajouter beaucoup de points de vie aux mini-boss » : le colosse 60 → 180, le spectre 50 → 150)
     // (… ENCORE TROIS FOIS — Keko, 02/12 : « encore un peu trop faible ; il a explosé d'un coup » : 180 → 540, 150 → 450)
-    colosse: { vie: 540, taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    colosse: { vie: 432, /** (−20 % — Keko, 06/12 : « le mini-boss devrait être nerf » ; d'abord 540) */ taille: 4, vitesse: 24 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -637,7 +637,7 @@ export const VAISSEAU = {
     // peu trop précis ; à peu près la même taille que le colosse » : il n'anticipe plus que la moitié du chemin du vaisseau
     // (`anticipe`) ; la bande se fige plus tôt — le rayon large 0,35 → 0,6 s avant, la rafale 0,25 → 0,4, ses suivants
     // 0,5 → 0,65 s ; taille 3,4 → 4, celle du colosse)
-    spectre: { vie: 450, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0,
+    spectre: { vie: 360, /** (−20 % — Keko, 06/12 ; d'abord 450) */ taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0,
       attaques: { premiere: 2, pause: 1.6, repos: 0.6, garde: 120, loin: 230, anticipe: 0.5,
         large: { prepare: 1.4, verrou: 0.6, largeur: 40, longueur: 700, degats: 4 },
         rafale: { n: 3, prepare: 0.9, suite: 0.65, verrou: 0.4, largeur: 12, longueur: 700, degats: 3 },
@@ -4130,10 +4130,42 @@ const vulnerable = (c: ConfigVaisseau, m: Monde, e: Ennemi | undefined): boolean
  * désigne (Keko, 24/11 : « il ne faut pas que la désignation augmente les chances de critique des avions eux-mêmes,
  * sinon c'est une boucle » : un critique en appelait un autre, la marque ne tombait plus).
  */
+/**
+ * SOUS UN BOUCLIER — un gardien, un segment protégé du Léviathan (`Ennemi.invincible`) — : NI DÉGÂTS, NI ÉTAT, NI CONTRÔLE
+ * (Keko, 06/12 : « les ennemis protégés par les boucliers ne sont pas immunisés aux effets d'état ; le bouclier doit
+ * immuniser au contrôle, aux effets d'état, aux dégâts ») : aucun état ne se pose, rien ne le pousse ni ne le fige.
+ */
+const sousSonBouclier = (e: Ennemi): boolean => e.invincible === true
+/**
+ * … ET LE BOUCLIER POSÉ DISSIPE TOUT (Keko, 06/12 : « quand il est appliqué, il dissipe tout ») : brûlure, calcinations,
+ * fonte, givre, gel, corrosion, électrocution, poison, désignation, vrille, œuf. L'étourdissement d'un grand (sa jauge) reste.
+ */
+function dissiperLesEtats(e: Ennemi): void {
+  delete e.bruleA
+  delete e.dpsBrulure
+  delete e.dureeBrulure
+  delete e.calcinations
+  delete e.fonte
+  delete e.geleA
+  delete e.ralenti
+  delete e.acide
+  if (e.grand !== true || e.fige !== 'etourdi') {
+    delete e.figeA
+    delete e.fige
+  }
+  delete e.designeA
+  delete e.designeBonus
+  delete e.electrocute
+  delete e.irradie
+  delete e.poisonA
+  delete e.poison
+  delete e.tenuA
+  delete e.oeuf
+}
 const designe = (m: Monde, e: Ennemi | undefined, designante: boolean): number => (!designante && e !== undefined && (e.designeA ?? -1) > m.t ? (e.designeBonus ?? 0) : 0)
 /** Un critique d'une arme qui désigne marque sa cible (voir `Arme.designation`). */
 function designer(m: Monde, e: Ennemi, d: { duree: number; bonus: number } | undefined, ev: Evenement[]): void {
-  if (d === undefined || e.asteroide !== undefined || e.pv <= 0) return
+  if (d === undefined || e.asteroide !== undefined || e.pv <= 0 || sousSonBouclier(e)) return
   e.designeA = m.t + d.duree
   e.designeBonus = Math.max(e.designeBonus ?? 0, d.bonus)
   ev.push({ type: 'designe', id: e.id, x: e.corps.x, y: e.corps.y })
@@ -5738,7 +5770,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   // (… TOUS, TANT QU'IL NAÎT DU TROU NOIR — voir `invasion.serpent.trou`)
   vivants.forEach((e, k) => {
     e.invincible = k < vivants.length - 1 || se.naissance !== undefined ? true : undefined
-    if (e.invincible === true) e.pv = e.segment!.pvMax
+    if (e.invincible === true) (e.pv = e.segment!.pvMax), dissiperLesEtats(e)
   })
   const tete = vivants[0].segment!.rang === 0 ? vivants[0] : null
   const v = m.vaisseau
@@ -5929,7 +5961,7 @@ function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
  */
 function ebranler(c: ConfigVaisseau, m: Monde, e: Ennemi, quantite: number, ev: Evenement[]): void {
   const st = c.invasion.colosse.stagger
-  if (e.grand !== true || (e.figeA ?? -1) > m.t) return
+  if (e.grand !== true || (e.figeA ?? -1) > m.t || sousSonBouclier(e)) return
   e.stagger = (e.stagger ?? 0) + quantite
   e.staggerA = m.t
   if (e.stagger < st.max) return
@@ -6348,14 +6380,14 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
       e.pv -= coup
       // (LA CALCINATION : le critique brûle encore, en plus — voir `Arme.flamme.calcination`)
       const ca = fl.calcination
-      if (critique && ca !== undefined && e.asteroide === undefined) (e.calcinations ??= []).push({ dps: (coup * ca.part) / ca.duree, fin: m.t + ca.duree })
+      if (critique && ca !== undefined && e.asteroide === undefined && !sousSonBouclier(e)) (e.calcinations ??= []).push({ dps: (coup * ca.part) / ca.duree, fin: m.t + ca.duree })
       if (critique) ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
     }
     // (hors de l'équipage d'armes, un pas sans coups entiers : la part, sans critique)
     e.pv -= arme.degats * fort * TIC_DE_LA_FLAMME * (coups - Math.floor(coups))
     brulerAuContact(c, m, e, fl.brulure, fl.dpsBrulure)
     // (LA FONTE : il fond tant qu'il est dans la flamme — un souffle de marge, la flamme tique par coups)
-    if (fl.fonte !== undefined && e.asteroide === undefined) e.fonte = { jusque: m.t + 0.2, bonus: fl.fonte.bonus }
+    if (fl.fonte !== undefined && e.asteroide === undefined && !sousSonBouclier(e)) e.fonte = { jusque: m.t + 0.2, bonus: fl.fonte.bonus }
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
   }
 }
@@ -6525,7 +6557,7 @@ function menerLeGivre(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]):
       } else if (pire === undefined || g.ralenti < pire.ralenti) pire = g
     }
     if (venin !== undefined) {
-      if (e.asteroide === undefined) e.poisonA = m.t + 0.4
+      if (e.asteroide === undefined && !sousSonBouclier(e)) e.poisonA = m.t + 0.4
       e.pv -= venin.dps * dt
       // (LA TRAÎNÉE CORROSIVE RONGE : qui y est est vulnérable — voir `ronger`)
       if (venin.corrosion !== undefined) ronger(c, m, e, { duree: venin.corrosion.duree, dps: 0, bonus: venin.corrosion.bonus }, ev)
@@ -6588,6 +6620,7 @@ export function frontDeLaNova(rayon: number, age: number, ouverture = 0.35): num
  */
 const dureeDEtat = (c: ConfigVaisseau, duree: number): number => (c.dureeDesEtats > 0 ? c.dureeDesEtats : duree)
 function geler(c: ConfigVaisseau, m: Monde, e: Ennemi, duree: number, ralenti: number, ev: Evenement[], coup = false): void {
+  if (sousSonBouclier(e)) return
   // (UNE ROCHE N'A PAS D'ÉTAT — Keko, 26/11 : « les astéroïdes sont immunisés aux effets de corrosion, feu, glace et foudre »)
   if (e.asteroide !== undefined) return
   const deja = (e.geleA ?? -1) > m.t
@@ -6603,6 +6636,7 @@ function geler(c: ConfigVaisseau, m: Monde, e: Ennemi, duree: number, ralenti: n
 /** IL BRÛLE (une flamme, un rayon, une traînée, une flaque) : `brulure` secondes à `dps` (voir `dureeDEtat`), si la source brûle. */
 // (… LE MÊME ÉTAT QU'UN TIR INCENDIAIRE — Keko, 05/12, voir `brulerLEnnemi` : la règle d'`enflammer`, le plus fort l'emporte)
 function brulerAuContact(c: ConfigVaisseau, m: Monde, e: Ennemi, brulure: number, dps: number): void {
+  if (sousSonBouclier(e)) return
   if (brulure <= 0) return
   enflammer(c, m, e, { duree: brulure, dps })
 }
@@ -6941,7 +6975,7 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       const tour = Math.floor(Math.max(0, age) / mg.periode)
       if (s.tour !== tour) (s.tour = tour), (s.pousses = [])
       for (const e of m.ennemis) {
-        if (e.asteroide !== undefined) continue
+        if (e.asteroide !== undefined || sousSonBouclier(e)) continue
         const dx = s.x - e.corps.x
         const dy = s.y - e.corps.y
         const d = Math.hypot(dx, dy)
@@ -7129,6 +7163,7 @@ function menerLesPuits(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     }
     // (OUVERT : il tire vers son centre ce qui est dans son rayon — sans le dépasser)
     for (const e of m.ennemis) {
+      if (sousSonBouclier(e)) continue
       const dx = p.x - e.corps.x
       const dy = p.y - e.corps.y
       const d = Math.hypot(dx, dy)
@@ -7392,7 +7427,7 @@ function coupDeTentacule(c: ConfigVaisseau, m: Monde, a: Arme, i: number, e: Enn
   if (critique && !deBouture && a.bouture !== undefined && e.pv > 0) bouturer(c, m, a.bouture, i, e, ox, oy, ev)
   // (L'ENVERGURE, déployée à fond, REPOUSSE — voir `Arme.deploiement.recul`)
   const re = c.armes.find((x) => x.deploiement !== undefined)?.deploiement?.recul
-  if (re !== undefined && !deBouture && m.deploiement >= 1 && e.pv > 0 && e.grand !== true && e.asteroide === undefined && m.t >= (e.repousseA ?? 0)) {
+  if (re !== undefined && !deBouture && m.deploiement >= 1 && e.pv > 0 && e.grand !== true && e.asteroide === undefined && !sousSonBouclier(e) && m.t >= (e.repousseA ?? 0)) {
     const d = Math.hypot(e.corps.x - m.vaisseau.x, e.corps.y - m.vaisseau.y) || 1
     const ux = (e.corps.x - m.vaisseau.x) / d
     const uy = (e.corps.y - m.vaisseau.y) / d
@@ -7528,6 +7563,7 @@ export const balayageDuFouet = (u: number): number => (u >= 1 ? 1 : 1 - Math.pow
 
 /** Un insecte EMPOISONNÉ (voir `Ennemi.poison`) : jusqu'à `duree` d'ici — le plus long et le plus fort l'emportent. */
 function empoisonner(m: Monde, e: Ennemi, po: { duree: number; dps: number }): void {
+  if (sousSonBouclier(e)) return
   const encore = e.poison !== undefined && e.poison.jusque > m.t
   e.poison = { jusque: Math.max(encore ? e.poison!.jusque : 0, m.t + po.duree), dps: Math.max(encore ? e.poison!.dps : 0, po.dps) }
   e.poisonA = Math.max(e.poisonA ?? 0, e.poison.jusque)
@@ -7535,6 +7571,7 @@ function empoisonner(m: Monde, e: Ennemi, po: { duree: number; dps: number }): v
 
 /** Un insecte RONGÉ par l'acide (voir `Arme.crachat`) : jusqu'à `duree` d'ici — le plus long et le plus fort l'emportent. */
 function ronger(c: ConfigVaisseau, m: Monde, e: Ennemi, ac: { duree: number; dps: number; bonus: number }, ev: Evenement[]): void {
+  if (sousSonBouclier(e)) return
   if (e.asteroide !== undefined) return
   if (e.acide === undefined || e.acide.jusque <= m.t) ev.push({ type: 'ronge', id: e.id, x: e.corps.x, y: e.corps.y })
   e.acide = { jusque: Math.max(e.acide?.jusque ?? 0, m.t + dureeDEtat(c, ac.duree)), dps: Math.max(e.acide?.jusque !== undefined && e.acide.jusque > m.t ? e.acide.dps : 0, ac.dps), bonus: Math.max(e.acide?.jusque !== undefined && e.acide.jusque > m.t ? e.acide.bonus : 0, ac.bonus) }
@@ -7560,7 +7597,7 @@ function coupDObus(c: ConfigVaisseau, m: Monde, o: Obus, e: Ennemi): { degats: n
 
 /** Un insecte FIGÉ (voir `Ennemi.figeA`) : pris dans la glace, `duree` secondes. */
 function figer(c: ConfigVaisseau, m: Monde, e: Ennemi, duree: number, sorte: 'glace' | 'etourdi', ev: Evenement[]): void {
-  if (e.asteroide !== undefined) return
+  if (e.asteroide !== undefined || sousSonBouclier(e)) return
   // (UN GRAND N'EST PAS FIGÉ : le gel et l'étourdissement remplissent sa jauge, le gel un peu plus — voir `invasion.colosse`)
   if (e.grand === true) {
     ebranler(c, m, e, sorte === 'glace' ? c.invasion.colosse.stagger.gel : c.invasion.colosse.stagger.etourdi, ev)
@@ -7634,7 +7671,7 @@ function propagerLeFeu(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
  * sillon) ou l'arc lui-même ne le sont pas.
  */
 function electrocuter(c: ConfigVaisseau, m: Monde, e: Ennemi, el: { duree: number; chance: number; degats: number; saut: number }, ev: Evenement[], direct = false): void {
-  if (e.asteroide !== undefined) return
+  if (e.asteroide !== undefined || sousSonBouclier(e)) return
   const encore = e.electrocute !== undefined && e.electrocute.jusque > m.t
   if (!encore) ev.push({ type: 'electrocute', id: e.id, x: e.corps.x, y: e.corps.y })
   e.electrocute = {
@@ -8828,7 +8865,7 @@ function menerLesVrilles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       ev.push({ type: 'saisie', id: r.id, cible: proie.id, x: proie.corps.x, y: proie.corps.y })
     }
     // (ELLE SERRE : un petit ne bouge plus ; tous perdent leur vie)
-    if (proie.grand !== true) proie.tenuA = m.t + 0.1
+    if (proie.grand !== true && !sousSonBouclier(proie)) proie.tenuA = m.t + 0.1
     proie.pv -= vr.dps * dt
     if (m.t - r.signaleA >= vr.periode) {
       r.signaleA = m.t
@@ -8966,7 +9003,7 @@ function coupDeNuee(c: ConfigVaisseau, m: Monde, a: Arme, i: number, e: Ennemi, 
   if (!critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))) return
   e.pv -= tic * (facteurSur(c, m, a, e) - 1)
   ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
-  if (pond && a.eclosion !== undefined) e.oeuf = { jusque: m.t + a.eclosion.delai, arme: i }
+  if (pond && a.eclosion !== undefined && !sousSonBouclier(e)) e.oeuf = { jusque: m.t + a.eclosion.delai, arme: i }
 }
 /** COMBIEN DE LARVES sortent d'un insecte pondu (voir `Arme.eclosion`) : un moucheron 1, un insecte 3, un cornu 5, un cuirassier 8, un grand 10. */
 export const larvesDe = (e: Ennemi): number => (e.grand === true ? 10 : e.sorte === 'moucheron' ? 1 : e.sorte === 'cornu' ? 5 : e.sorte === 'cuirassier' ? 8 : 3)
@@ -9168,7 +9205,7 @@ function menerLesBalises(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       for (const e of dessus) {
         if (!m.ennemis.includes(e)) continue
         e.pv -= ba.irradie.dps * dt
-        e.irradie = { jusque: m.t + 0.12 }
+        if (!sousSonBouclier(e)) e.irradie = { jusque: m.t + 0.12 }
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
       }
     for (let k = 0; k < decharges; k++) {
@@ -9909,7 +9946,7 @@ function effetsDuCoup(c: ConfigVaisseau, m: Monde, a: Arme, e: Ennemi, ev: Evene
 }
 /** Un ennemi touché par un tir qui enflamme (voir `Arme.incendiaire`) : il brûle, le plus fort l'emporte. */
 function enflammer(c: ConfigVaisseau, m: Monde, e: Ennemi, b: { duree: number; dps: number }): void {
-  if (e.asteroide !== undefined) return
+  if (e.asteroide !== undefined || sousSonBouclier(e)) return
   const brule = (e.bruleA ?? -1) > m.t
   e.dpsBrulure = brule ? Math.max(e.dpsBrulure ?? 0, brulureDEtat(c, b.dps)) : brulureDEtat(c, b.dps)
   e.bruleA = Math.max(e.bruleA ?? -1, m.t + dureeDEtat(c, b.duree))
@@ -10372,6 +10409,7 @@ export function protegerParLesGardiens(c: ConfigVaisseau, m: Monde): void {
       e.protegePar = g.id
       e.pvGarde = gardes.get(e.id) ?? e.pv
       e.pv = Math.max(e.pv, e.pvGarde)
+      dissiperLesEtats(e)
     }
   }
 }
@@ -11549,7 +11587,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLAuraGlaciale(c, m, ev)
   majorerParLAcide(c, m, avantLAcide, ev)
   delete m.masquees
-  for (const [e, pv] of vieDesProteges) if (e.invincible === true) e.pv = pv
+  for (const [e, pv] of vieDesProteges) if (e.invincible === true) (e.pv = pv), dissiperLesEtats(e)
   if (intangibles.length > 0) m.ennemis.push(...intangibles)
 
   // L'EXTRACTION, à la station la plus proche : à quai (après être sorti une fois d'un parvis), le compte monte ; hors

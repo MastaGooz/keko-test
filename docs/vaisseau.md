@@ -12460,3 +12460,21 @@ affiché sur sa zone, avant même que je rentre dedans, c'était 11 secondes »)
 pilote abattu à son tour (le monde a déjà avancé) était retenu dans le même pas ; l'arrondi au-dessus du 22/11 en faisait
 11. Le compte retenu ne dépasse plus sa pénalité (`retourA` au plus `t + penalite`) ; la vérification l'attend au
 millionième, plus à 0,05 près (c'est cette marge qui l'avait laissé passer).
+
+### La carte « Ressources », le bouclier qui immunise et dissipe, le mini-boss affaibli (06/12)
+
+- **« Expérience » devient « Ressources »** (Keko : « remplacer le terme expérience sur les cartes par ressources et dire
+  plus X % de cristaux récoltés ») : « +X % de cristaux récoltés ». La règle ne change pas (`gainXp`, la stat garde son
+  identifiant `experience`).
+- **SOUS UN BOUCLIER, NI DÉGÂTS, NI ÉTAT, NI CONTRÔLE** (Keko : « les ennemis protégés par les boucliers, comme le boss ou
+  les ennemis proches des gardiens, ne sont pas immunisés aux effets d'état ; le bouclier doit immuniser au contrôle, aux
+  effets d'état, aux dégâts ; et quand il est appliqué, il dissipe tout ») : `sousSonBouclier` (= `Ennemi.invincible`)
+  ferme toutes les portes des états — brûlure, calcination, fonte, givre, gel, étourdissement et jauge de stagger,
+  corrosion, électrocution, poison, désignation, irradiation, œuf de l'Éclosion — et du contrôle — la vrille, le recul de
+  l'Envergure, le bond du Magnétisme, l'attraction du puits. **`dissiperLesEtats`** efface tout ce qu'il portait quand le
+  bouclier se pose (gardien, segment du Léviathan), et encore après les armes de chaque pas, pour ce qu'un chemin oublié
+  aurait posé. Les dégâts, eux, étaient déjà rendus (`vieDesProteges`). Vérifié : un allié arrivé brûlant, gelé, rongé et
+  figé n'a plus rien sous le bouclier, et des tirs qui brûlent, gèlent et électrocutent ne lui posent rien (le test échoue
+  sans la correction).
+- **LE MINI-BOSS PERD 20 % DE SA VIE DE BASE** (Keko : « un nerf de 20 % de PV en moins de base ») : le colosse 540 → 432,
+  le spectre 450 → 360. Le multiplicateur du multijoueur n'est pas touché (Keko teste encore en solo).

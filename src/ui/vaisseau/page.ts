@@ -2648,7 +2648,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     maniabilite: { nom: 'Maniabilité', effet: 'de maniabilité' },
     aimant: { nom: 'Aimant', effet: 'de portée de l’aimant' },
     // (« cristal », plus « pépite » — Keko, 24/11 : « remplace partout dans le jeu le mot pépite par cristaux »)
-    experience: { nom: 'Expérience', effet: 'd’expérience par cristal' },
+    // (« RESSOURCES », plus « Expérience » — Keko, 06/12 : « +X % de cristaux récoltés » ; la même règle, `gainXp`)
+    experience: { nom: 'Ressources', effet: 'de cristaux récoltés' },
     recuperation: { nom: 'Récupération', effet: 'de chance de trouver une plaque' },
     regeneration: { nom: 'Régénération', effet: 'de régénération' },
     bouclier: { nom: 'Bouclier', effet: 'de capacité du bouclier' },
