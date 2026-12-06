@@ -12621,3 +12621,7 @@ Keko : « si je mets 500 %, ça ne réduit pas tant que ça ». Seule l’attent
 ### Le retour du Balayage change de cible si la première est morte (06/12)
 
 Keko : « que le double passage cible un autre ennemi si le premier est mort ». Au départ du retour, si la cible de l’aller est morte, le trait est refait sur l’insecte vivant le plus proche à portée (`traitSurLaCible`, de l’autre bout, comme un retour), et le suit ; s’il n’y a personne, il repasse où il était. Vérifié : la cible tuée à l’aller, le retour frappe l’insecte d’à côté (13,97 ; 0 sans la carte).
+
+### Le retour du Balayage en angle, et qui trouve mieux sa nouvelle cible (06/12)
+
+Keko : « décrire un angle entre les deux passages même quand il n’y a qu’une seule cible ; passer au même endroit, c’est pas terrible avec la traînée de feu ; parfois je tue un ennemi, un autre pourrait être pris et je repasse au même endroit ». `retour` devient `{ angle }` (60°) : le retour, fait à son départ (`faireLeRetour`), est TOUJOURS tourné de 60° autour de sa cible, du côté et du bout qui partent le plus près de la fin de l’aller — un V, jamais deux fois la même ligne. Sa cible : celle de l’aller si elle vit ; morte, l’insecte vivant le plus près de la fin de l’aller (un qu’il n’a pas touché d’abord), à la visée du vaisseau OU à la longueur du trait de cette fin — d’abord à la visée seule (70), ce qui ratait les insectes au bout du trait ; personne, là où était la cible.

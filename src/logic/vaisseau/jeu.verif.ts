@@ -2318,27 +2318,35 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     let traits = 0
     let ensemble = 0
     let departs = 0
-    let retour = false
+    let angle = 0
     for (let i = 0; i < 100; i++) {
       for (const e of w.ennemis) if (e.id <= places.length) e.corps = { ...e.corps, x: places[e.id - 1][0], y: places[e.id - 1][1], vx: 0, vy: 0 }
       w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0, cap: 0 }
       departs += avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements.filter((e) => e.type === 'balayage').length
       const tt = w.balayage?.traits
       if (tt !== undefined) traits = Math.max(traits, tt.length)
-      if (tt !== undefined && tt.length === 2) retour = Math.hypot(tt[1].pts[0].x - tt[0].pts[1].x, tt[1].pts[0].y - tt[0].pts[1].y) < 1e-6 && Math.hypot(tt[1].pts[1].x - tt[0].pts[0].x, tt[1].pts[1].y - tt[0].pts[0].y) < 1e-6
+      if (tt !== undefined && tt.length === 2 && tt[1].parti === true) {
+        // (l'angle entre les deux droites, de 0 à 90°)
+        const [a0, a1] = tt.map((t) => Math.atan2(t.pts[1].y - t.pts[0].y, t.pts[1].x - t.pts[0].x))
+        const d = Math.abs(((a1 - a0) % Math.PI + Math.PI) % Math.PI)
+        angle = (Math.min(d, Math.PI - d) * 180) / Math.PI
+      }
       ensemble = Math.max(ensemble, impactsDuRayon(cfg, w).length)
     }
-    return { pv: places.map((_, k) => (vies[k] ?? 1000) - Math.max(0, w.ennemis.find((e) => e.id === k + 1)?.pv ?? 0)), flaques: w.flaques.length, traits, ensemble, departs, retour }
+    return { pv: places.map((_, k) => (vies[k] ?? 1000) - Math.max(0, w.ennemis.find((e) => e.id === k + 1)?.pv ?? 0)), flaques: w.flaques.length, traits, ensemble, departs, angle }
   }
   const nu = tir({}, [[40, 0]])
   const brulis = tir({ trainee: { pas: 5, rayon: 6, duree: 6, dps: 3, brulure: 3, dpsBrulure: 2.5 } }, [[40, 0]])
-  const balayage = tir({ retour: true }, [[40, 0]])
+  const balayage = tir({ retour: { angle: Math.PI / 3 } }, [[40, 0]])
   // (la cible meurt à l'aller : le retour va sur l'autre, hors du premier trait ; sans le Balayage, elle n'est pas touchée)
-  const relais = tir({ retour: true }, [[40, 0], [20, -40]], [5, 1000])
+  const relais = tir({ retour: { angle: Math.PI / 3 } }, [[40, 0], [20, -40]], [5, 1000])
   const sansRelais = tir({}, [[40, 0], [20, -40]], [5, 1000])
-  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; le Balayage ${balayage.traits} traits (le second, le premier à l'envers : ${balayage.retour}), ${balayage.pv[0]} à la cible seule, ${balayage.ensemble} impact à la fois au plus, ${balayage.departs} départs`,
-    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && balayage.traits === 2 && balayage.retour && balayage.pv[0] >= 2 * B.degats && balayage.ensemble === 1 && balayage.departs === 2)
+  // (… et un insecte hors de la visée du vaisseau, 85, mais près de la fin de l'aller, 23 : il est pris aussi)
+  const auBout = tir({ retour: { angle: Math.PI / 3 } }, [[40, 0], [60, 60]], [5, 1000])
+  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; le Balayage ${balayage.traits} traits (à ${balayage.angle.toFixed(0)}° l'un de l'autre), ${balayage.pv[0]} à la cible seule, ${balayage.ensemble} impact à la fois au plus, ${balayage.departs} départs`,
+    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && balayage.traits === 2 && Math.abs(balayage.angle - 60) < 1 && balayage.pv[0] >= 2 * B.degats && balayage.ensemble === 1 && balayage.departs === 2)
   verifier(`le Balayage, la cible morte à l'aller : le retour frappe l'autre insecte (${relais.pv[1]} ; sans la carte ${sansRelais.pv[1]})`, relais.pv[1] >= B.degats && sansRelais.pv[1] === 0)
+  verifier(`le Balayage, la cible morte à l'aller : le retour va sur un insecte hors de la visée, près du bout de l'aller (${auBout.pv[1]})`, auBout.pv[1] >= B.degats)
 }
 
 // L'ESSAIM DE MISSILES DU PULSAR (Keko, 16/11) : six missiles à tête chercheuse partent ensemble en éventail, se
