@@ -12377,3 +12377,10 @@ Chacune est une carte « toutes les armes » ou de faction dont on règle la som
 (`reglerLaStatEnDebug`), appliquée à l'instant ; elle s'ajoute aux cartes prises. Les chances (critique, déphasage,
 technologie) en points, de 0 à 100 ; le reste de 0 à +500 %. « Remettre à zéro » les retire toutes ; un nouveau vol
 repart de rien. Les curseurs répondent au doigt en pause comme ceux de `&banc`.
+
+**LA BOBINE À SA TAILLE, LA FLAMME À SA PORTÉE (Keko, 06/12, au curseur « Zone / portée » du debug).** « Quand je mets la
+zone portée assez haut, la bobine Tesla grossit ; laisser la même taille au dessin, la zone grossit » : la boule de la
+bobine ne lit plus `zoneDuVol` — son cercle de portée suit la carte, pas elle. « Avec le lance-flammes, la taille des
+particules reste la même mais la zone devient grande ; on dirait qu'il pleut des petites gouttes de feu » : les flammes de
+la buse grossissent comme la portée (`grandeurDeLaFlamme` : la portée de l'arme sur celle sans cartes, de 1 à 6) ; le jet
+du Chalumeau, fin, en lance plus au lieu de grossir (jusqu'à trois fois) ; les flammes de la Déferlante grossissent pareil.

@@ -1724,6 +1724,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   // (LA PORTÉE FAIT LA ZONE depuis le 22/11 — voir `StatDArme` : les cartes « Portée » d'une arme qui a une zone, et celles
   // de toutes les armes)
+  /** LA GRANDEUR DE LA FLAMME : sa portée sur celle de l'arme sans cartes (de 1 à 6 — voir le dessin du lance-flammes). */
+  const grandeurDeLaFlamme = (a: ConfigVaisseau['armes'][number]): number => {
+    const base = (confSansTalents ?? CONF).armes.find((x) => x.id === a.id)?.portee ?? a.portee
+    return Math.max(1, Math.min(6, a.portee / Math.max(1, base)))
+  }
   const zoneDuVol = (): number => 1 + bonusDuVol.reduce((somme, b) => (b.stat === 'portee' && (b.cible.sorte === 'armes' || (b.cible.sorte === 'arme' && CONF.armes.some((x) => x.id === (b.cible as { arme: string }).arme && aUneZone(x)))) ? somme + b.somme : somme), 0)
   /**
    * L'ÉQUIPAGE, SUR UN MÊME ÉCRAN (`&coop` — Keko, 22/11 : « Tente l'étape 1 », deux vaisseaux dans le même monde avant le
@@ -14614,7 +14619,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (CHARGÉE — « Accumulateur », Keko, 24/11 : ses coups critiques la renforcent ; elle grossit d'autant, jusqu'à moitié
         // plus, et un cœur blanc s'y allume — voir `Arme.sphere.accumulateur`)
         const charge = Math.min(2, s.charge ?? 0)
-        const Rb = (4 + bat) * k * zoneDuVol() * (1 + 0.25 * pouls) * (1 + 0.25 * charge)
+        // (… À SA TAILLE, QUELLE QUE SOIT SA ZONE — Keko, 06/12 : « quand je mets la zone portée assez haut, la bobine grossit ;
+        // laisser la même taille au dessin de la bobine, la zone grossit » : son cercle suit la carte, pas elle)
+        const Rb = (4 + bat) * k * (1 + 0.25 * pouls) * (1 + 0.25 * charge)
         // (… UNE LÉGÈRE LUMIÈRE AU CONTOUR — Keko, 01/12 : « un peu trop fin » : le trait de la portée s'allume d'un ton, un
         // liseré plus sombre de part et d'autre qui fait halo)
         p.ring(s.x, s.y, sp.rayon + 1, 1, TESLA[2], 0.1 * k)
@@ -26549,9 +26556,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const fo = a0.flamme?.fournaise
           const chaud = fo === undefined ? 0 : (m.chauffe ?? 0)
           const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1) * (fo === undefined ? 1 : 1 + fo.largeur * chaud)
+          // (LA FLAMME GRANDIT AVEC SA PORTÉE — Keko, 06/12 : « quand j'augmente la zone portée, la taille des particules reste
+          // la même mais la zone devient grande ; on dirait qu'il pleut des petites gouttes de feu » : ses flammes grossissent
+          // comme sa portée — une flamme deux fois plus longue a des bouffées deux fois plus grosses ; le jet, fin, en a plus)
+          const gf = grandeurDeLaFlamme(a0)
           // (EN JET, UN SOUFFLE DROIT — Keko, 05/12 : « moins en cône et vraiment droit » : les flammes partent toutes dans
           // l'axe, à peine écartées, et naissent le long du trait — pas toutes à la buse —, plus petites et plus nombreuses)
-          const nJet = jt === undefined ? 6 : 14
+          const nJet = Math.round((jt === undefined ? 6 : 14) * (jt === undefined ? 1 : Math.min(3, gf)))
           // (six par pas, et plus gros au départ : rapides, quatre petites laissaient des trous près de la buse)
           for (let i = 0; i < nJet; i++) {
             // (… EN JET, VERS SA CIBLE ET TRÈS VITE — Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la touche
@@ -26565,7 +26576,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // (la flamme freine d'un tiers en volant : elle a couru 0,7 × vitesse × vie de flamme quand elle s'éteint)
             const fl = jt === undefined ? R.range(0.2, 0.3) : R.range(0.07, 0.1)
             const vit = ((a0.portee * (jt?.portee ?? 1) + CONF.ennemi.rayon) / (0.7 * fl)) * R.range(0.9, 1.05)
-            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? 1 : 0.6), f: R.next(), j: jt !== undefined, h: Math.round(chaud * 5) })
+            flammesDuNez.push({ x: bx, y: by, vx: Math.cos(an) * vit + v.vx, vy: Math.sin(an) * vit + v.vy, t0: t - R.range(0, PAS), fl, sm: jt === undefined ? R.next() < 0.55 : R.next() < 0.2, sl: R.range(0.25, 0.45), s: R.range(1.2, 2.4) * (jt === undefined ? gf : 0.6), f: R.next(), j: jt !== undefined, h: Math.round(chaud * 5) })
           }
         }
         // (LES DÉFERLANTES — voir `Arme.flamme.deferlante` — FAITES DES FLAMMES DU LANCE-FLAMMES (Keko, 06/12 : « les pixels
@@ -26583,7 +26594,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           for (let k = 0; k < n; k++) {
             const an = d.cap + R.range(-d.cone, d.cone)
             const fl = R.range(0.12, 0.2) * (1 - 0.4 * u)
-            flammesDuNez.push({ x: d.x + Math.cos(an) * r, y: d.y + Math.sin(an) * r, vx: Math.cos(an) * vit * R.range(0.85, 1), vy: Math.sin(an) * vit * R.range(0.85, 1), t0: t - R.range(0, PAS), fl, sm: R.next() < 0.45, sl: R.range(0.25, 0.45), s: R.range(1.4, 2.6) * (1 - 0.35 * u), f: R.next() })
+            flammesDuNez.push({ x: d.x + Math.cos(an) * r, y: d.y + Math.sin(an) * r, vx: Math.cos(an) * vit * R.range(0.85, 1), vy: Math.sin(an) * vit * R.range(0.85, 1), t0: t - R.range(0, PAS), fl, sm: R.next() < 0.45, sl: R.range(0.25, 0.45), s: R.range(1.4, 2.6) * (1 - 0.35 * u) * (ad === undefined ? 1 : grandeurDeLaFlamme(ad)), f: R.next() })
           }
         }
         // le rayon thermique : des étincelles et de petites flammes là où il frappe, plus quand il chauffe
