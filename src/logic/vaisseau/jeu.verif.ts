@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -2287,19 +2287,18 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   verifier(`le rayon trace un trait au sol de 6 à 54 (départ ${premier === null ? '—' : premier.y.toFixed(1)}) : la cible et l'insecte au-delà prennent leur coup (${pv[0]}, ${pv[1]}), celui d'à côté rien (${pv[2]}) ; ${w.flaques.length} flaques sur le trait (${attendues} attendues)`, ev.filter((e) => e.type === 'balayage').length === 1 && premier !== null && Math.abs(premier.y - 6) < 1.5 && pv[0] >= 12 && pv[1] >= 12 && pv[2] === 0 && w.flaques.length === attendues && surLeTrait)
 }
 
-// « ZONE / PORTÉE » ALLONGE LE RAYON THERMIQUE (Keko, 06/12) : son trait, la distance où il vise, l'écart de son Z — à +100 %, ×1,41
+// « ZONE / PORTÉE » ALLONGE LE RAYON THERMIQUE (Keko, 06/12) : son trait, la distance où il vise — à +100 %, ×1,41
 {
-  const r0 = { ...pieceDe('arme-rayon')!.arme!, balayage: { ...pieceDe('arme-rayon')!.arme!.balayage!, zigzag: { ecart: 12 } } }
+  const r0 = pieceDe('arme-rayon')!.arme!
   const r1 = armeAmelioree(r0, 'portee', 1).balayage!
-  const b0 = r0.balayage
+  const b0 = r0.balayage!
   const k = Math.SQRT2
-  verifier(`« Zone / portée » +100 % sur le rayon : visée ${b0.longueur} → ${r1.longueur.toFixed(1)}, trait ${b0.trace!.avant + b0.trace!.apres} → ${(r1.trace!.avant + r1.trace!.apres).toFixed(1)}, Z ${b0.zigzag.ecart} → ${r1.zigzag!.ecart.toFixed(1)}, impact ${b0.trace!.rayon} → ${r1.trace!.rayon.toFixed(1)}`,
-    Math.abs(r1.longueur - b0.longueur * k) < 1e-6 && Math.abs(r1.trace!.apres - b0.trace!.apres * k) < 1e-6 && Math.abs(r1.trace!.avant - b0.trace!.avant * k) < 1e-6 && Math.abs(r1.zigzag!.ecart - 12 * k) < 1e-6 && Math.abs(r1.trace!.rayon - b0.trace!.rayon * k) < 1e-6)
+  verifier(`« Zone / portée » +100 % sur le rayon : visée ${b0.longueur} → ${r1.longueur.toFixed(1)}, trait ${b0.trace!.avant + b0.trace!.apres} → ${(r1.trace!.avant + r1.trace!.apres).toFixed(1)}, impact ${b0.trace!.rayon} → ${r1.trace!.rayon.toFixed(1)}`,
+    Math.abs(r1.longueur - b0.longueur * k) < 1e-6 && Math.abs(r1.trace!.apres - b0.trace!.apres * k) < 1e-6 && Math.abs(r1.trace!.avant - b0.trace!.avant * k) < 1e-6 && Math.abs(r1.trace!.rayon - b0.trace!.rayon * k) < 1e-6)
 }
 
-// LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; la Croisée tire deux traits
-// qui passent tous deux sur une cible seule (deux coups) ; le Zigzag plie le trait en Z (quatre points), qui passe encore sur
-// elle
+// LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; le Balayage tire deux traits
+// qui passent tous deux sur une cible seule (deux coups), L'UN APRÈS L'AUTRE : jamais deux impacts à la fois, deux départs
 {
   const insecte = (id: number, x: number, y: number) => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1000, fait: 'marche' as const, roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 })
   const base = pieceDe('arme-rayon')!.arme!
@@ -2310,21 +2309,22 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const w = nouveauMonde(cfg, 3)
     places.forEach(([x, y], k) => w.ennemis.push(insecte(k + 1, x, y)))
     let traits = 0
-    let points = 0
-    for (let i = 0; i < 60; i++) {
+    let ensemble = 0
+    let departs = 0
+    for (let i = 0; i < 100; i++) {
       places.forEach(([x, y], k) => (w.ennemis[k].corps = { ...w.ennemis[k].corps, x, y, vx: 0, vy: 0 }))
       w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0, cap: 0 }
-      avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
-      if (w.balayage?.traits !== undefined) (traits = Math.max(traits, w.balayage.traits.length)), (points = Math.max(points, w.balayage.traits[0].pts.length))
+      departs += avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements.filter((e) => e.type === 'balayage').length
+      if (w.balayage?.traits !== undefined) traits = Math.max(traits, w.balayage.traits.length)
+      ensemble = Math.max(ensemble, impactsDuRayon(cfg, w).length)
     }
-    return { pv: w.ennemis.map((e) => 1000 - e.pv), flaques: w.flaques.length, traits, points }
+    return { pv: w.ennemis.map((e) => 1000 - e.pv), flaques: w.flaques.length, traits, ensemble, departs }
   }
   const nu = tir({}, [[40, 0]])
   const brulis = tir({ trainee: { pas: 5, rayon: 6, duree: 6, dps: 3, brulure: 3, dpsBrulure: 2.5 } }, [[40, 0]])
-  const croisee = tir({ double: { angle: Math.PI / 3 } }, [[40, 0]])
-  const zigzag = tir({ zigzag: { ecart: 12 } }, [[40, 0]])
-  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible ; le Brûlis ${brulis.flaques} flaques ; la Croisée ${croisee.traits} traits, ${croisee.pv[0]} à la cible seule ; le Zigzag ${zigzag.points} points, ${zigzag.pv[0]} à la cible`,
-    nu.flaques === 0 && nu.pv[0] >= B.degats && brulis.flaques > 5 && croisee.traits === 2 && croisee.pv[0] >= 2 * B.degats && zigzag.points === 4 && zigzag.pv[0] >= B.degats)
+  const balayage = tir({ double: { angle: Math.PI / 3 } }, [[40, 0]])
+  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; le Balayage ${balayage.traits} traits, ${balayage.pv[0]} à la cible seule, ${balayage.ensemble} impact à la fois au plus, ${balayage.departs} départs`,
+    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && balayage.traits === 2 && balayage.pv[0] >= 2 * B.degats && balayage.ensemble === 1 && balayage.departs === 2)
 }
 
 // L'ESSAIM DE MISSILES DU PULSAR (Keko, 16/11) : six missiles à tête chercheuse partent ensemble en éventail, se

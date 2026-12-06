@@ -12590,3 +12590,12 @@ Keko : « non, vire la couronne, je trouve ça pas terrible, on supprime ». La 
 la règle (`menerLaRonde`, `Monde.ronde`, `rondeA`, `Arme.balayage.ronde`), le dessin (`angleDeLaRonde`), sa part de
 « Zone / portée », sa vérification. Le rayon thermique garde trois cartes spéciales : **Brûlis**, **Croisée**,
 **Balayage** ; restent à trouver le critique, l'anti-boss et une dernière.
+
+### Croisée et Balayage fondus en un seul Balayage, l'un après l'autre (06/12)
+
+Keko : « la Croisée et le Balayage servent le même but : passage multiple ; on garde la Croisée, mais les lasers ne sont
+pas simultanés, l'un après l'autre ; on supprime Balayage, et on appelle le nouveau Balayage ». La carte `rayon-balayage`
+porte désormais le `double` de la Croisée : le second trait, tourné de 60° autour de la cible, part quand le premier finit
+(`TraitDuRayon.retard`, `partDuTrait`) — on ne voit jamais deux impacts à la fois, le son du rayon rejoue à son départ, et
+la recharge (2,6 s) court après le second trait. Le Z (`zigzag`) est supprimé, code compris. Cartes du rayon : **Brûlis**,
+**Balayage** ; restent le critique, l'anti-boss et deux autres.

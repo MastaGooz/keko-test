@@ -370,9 +370,9 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       const z5 = z5a.rebond === undefined ? z5a : { ...z5a, rebond: { ...z5a.rebond, portee: z5a.rebond.portee * g } }
       // (… ET LE TRAIT DU RAYON S'ALLONGE, VISE PLUS LOIN, SON Z S'OUVRE — Keko, 06/12 : « est-ce que les cartes de zone et
       // portée augmentent la longueur des segments du rayon ? » ; non, ni la distance où il choisit sa cible — « ok, fais ça » :
-      // `longueur`, `trace.avant` et `apres`, `zigzag.ecart`)
+      // `longueur`, `trace.avant` et `apres`)
       const bl = z5.balayage
-      const z7 = bl === undefined ? z5 : { ...z5, balayage: { ...bl, longueur: bl.longueur * g, ...(bl.trace === undefined ? {} : { trace: { ...bl.trace, avant: bl.trace.avant * g, apres: bl.trace.apres * g } }), ...(bl.zigzag === undefined ? {} : { zigzag: { ecart: bl.zigzag.ecart * g } }) } }
+      const z7 = bl === undefined ? z5 : { ...z5, balayage: { ...bl, longueur: bl.longueur * g, ...(bl.trace === undefined ? {} : { trace: { ...bl.trace, avant: bl.trace.avant * g, apres: bl.trace.apres * g } }) } }
       return a.portee > 0 ? { ...z7, portee: a.portee * g, vie: a.vie * g } : z7
     }
     case 'feu':
@@ -951,12 +951,11 @@ export const MUTATIONS: Mutation[] = [
   // (« CROISÉE » — « on tire deux rayons en même temps, sur deux trajectoires différentes ; sur une cible unique, les deux lui
   // passent dessus à des angles différents, un genre de croix, pas forcément à angle droit » : le second trait tourné de 60°
   // autour de la cible ; voir `Arme.balayage.double`)
-  variation('rayon-croisee', 'rayon', 'Croisée', 'Deux rayons à la fois, qui se croisent sur la cible.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, double: { angle: Math.PI / 3 } } }))),
-  // (« ZIGZAG », PUIS « BALAYAGE » — « au lieu de faire un trait droit, on décrit deux angles aigus, un genre de Z ; pas arrondi, un vrai
-  // changement de trajectoire » : ses deux barres à 12 de part et d'autre de la cible, la diagonale passe sur elle, en le
-  // même temps ; voir `Arme.balayage.zigzag`)
-  // (… « BALAYAGE » — Keko, 06/12 : « plutôt qu'appeler zigzag, on peut utiliser le mot balayage »)
-  variation('rayon-balayage', 'rayon', 'Balayage', 'Le rayon balaie en Z au lieu d’un trait droit.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, zigzag: { ecart: 12 } } }))),
+  // (… FONDUE AVEC LE « BALAYAGE » — d'abord le Zigzag, le trait en Z, SUPPRIMÉ code compris — SOUS SON NOM — Keko, 06/12 :
+  // « la Croisée et le Balayage servent le même but, passage multiple ; on garde la Croisée, mais les lasers ne sont pas
+  // simultanés, l'un après l'autre ; on supprime Balayage, et on appelle le nouveau Balayage » : le second trait part quand le
+  // premier finit)
+  variation('rayon-balayage', 'rayon', 'Balayage', 'Un second rayon repasse aussitôt sur la cible, en croix.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, double: { angle: Math.PI / 3 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
