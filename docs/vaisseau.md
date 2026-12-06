@@ -12478,3 +12478,27 @@ millionième, plus à 0,05 près (c'est cette marge qui l'avait laissé passer).
   sans la correction).
 - **LE MINI-BOSS PERD 20 % DE SA VIE DE BASE** (Keko : « un nerf de 20 % de PV en moins de base ») : le colosse 540 → 432,
   le spectre 450 → 360. Le multiplicateur du multijoueur n'est pas touché (Keko teste encore en solo).
+
+### La vie des ennemis croît par palier, le boss doublé (06/12)
+
+Keko : « dans la deuxième partie de la game, après le mini-boss, je n'ai pas de différence entre les gros monstres et les
+petits en termes de résistance ; je les fais fondre comme de la neige » ; « on ne change pas les plus petits ni celui
+juste après, avec les pinces ; pour ceux qui viennent après, le cap de points de vie devrait être largement augmenté —
+les ennemis qui chargent, au moins 5 fois plus » ; « le boss est trop facile, je le détruis ; est-ce qu'on double ses
+points de vie ? ».
+
+**Un multiplicateur par palier d'apparition, qui croît vite** (environ ×1,7 par palier : ×2, ×3, ×5, ×8). Une unité
+de `vie` vaut 120 points, la vie d'un petit :
+
+| palier | ennemi | avant | après |
+|---|---|---|---|
+| 1 | petit, moucheron, cornu (à pinces) | 1 / 0,25 / 4 | inchangés |
+| 2 | cracheur | 1,5 | 3 (×2) |
+| 2 | larve | 2 | **2, inchangée** : à 4, son explosion (la vie d'un petit ×10/3) n'abattait plus une autre larve et la chaîne tombait (le test l'a vu) |
+| 3 | éventreur, cracheur lourd | 8 / 6 | 24 / 18 (×3) |
+| 4 | cuirassier (il charge), mortier | 15 / 14 | 75 / 70 (×5) |
+| 5 | rayonneur, gardien | 8 / 12 | 64 / 96 (×8) |
+| boss | le Léviathan, anneaux et tête | 80 / 200 | 160 / 400 (×2 ; 2 800 unités en tout au lieu de 1 400) |
+
+Le mini-boss garde ses −20 % du même jour (432 / 360) ; les tourelles des nids (15) ne bougent pas. *Les ×2/×3/×5/×8 sont
+de moi, autour du ×5 demandé pour le cuirassier.*
