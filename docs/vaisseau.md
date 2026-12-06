@@ -12645,3 +12645,7 @@ Keko : « il suffit que je meure une fois et c’est complètement mort ; la moi
 ### Plus de flot pendant le mini-boss, et 20 % de vie en plus (06/12)
 
 Keko : « on peut faire durer le combat du mini-boss à l’infini tant qu’on ne le tue pas, et engranger un maximum de cristaux ». La rage, une durée, des ennemis sans cristaux écartés (« ça pénalise les builds d’endurance ») : « on arrête le flow pendant le mini-boss, et on augmente ses points de vie de 20 % ». `continu.pendantLesGrands.miniBoss` 0,5 → 0 (un flot à zéro se redemande tous les quarts de seconde, il reprend dès que le grand meurt) ; colosse 432 → 518, spectre 360 → 432. Le boss final garde son flot réduit (0,35). Vérifié : 0 naissance en 20 s avec un colosse en vie, 12 dans les 20 s après.
+
+### Plus de flot pendant le boss final non plus (06/12)
+
+Keko : « arrête également le flow pendant le boss final ». `continu.pendantLesGrands.boss` 0,35 → 0 : tant que le boss vit ou naît, plus aucune naissance du flot. Sa vie ne change pas.
