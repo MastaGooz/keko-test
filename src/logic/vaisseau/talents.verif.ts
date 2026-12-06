@@ -479,5 +479,21 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   verifier(`le bilan des armes : ${a0.id} ${x0.cartes} cartes (4), critique +${Math.round(crit(x0) * 1000) / 10} %, spéciales ${x0.speciales.join(', ')} ; ${a1.id} ${x1.cartes} carte, critique +${Math.round(crit(x1) * 1000) / 10} %`, x0.cartes === 4 && Math.abs(crit(x0) - attendu) < 1e-9 && x0.speciales.length === 1 && x0.speciales[0] === v.nom && x1.cartes === 0 && crit(x1) > 0 && crit(x1) < crit(x0) && x1.speciales.length === 0)
 }
 
+// LES CARTES SPÉCIALES DU LANCE-FLAMMES ET LES CARTES NORMALES (Keko, 06/12 : « s'assurer que chaque carte spéciale du
+// lance-flammes est affectée par les cartes de zone / portée et de cadence / durée ») : toutes prises, la carte « Dégâts »
+// ne touche que les dégâts de l'arme — pas les facteurs des spéciales (le jet passait de ×2,5 à ×3,5 à +10 %) ;
+// « Cadence / durée » presse la flamme, la Déferlante et les Feux follets, une seule fois ; « Zone / portée » allonge la
+// flamme (et donc le jet, la vague, la quête des follets), ouvre le cône, élargit la Comète — et pas l'évasement de la Fournaise
+{
+  const lf = MUTATIONS.filter((mu) => mu.sorte === 'variation' && mu.arme === 'flammes').reduce((c, mu) => mu.appliquer(c), { ...C, armes: [{ id: 'flammes', cadence: 0.1, degats: 60, portee: 55, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 2, dpsBrulure: 20 } } as Arme] } as ConfigVaisseau).armes[0]
+  const fl = lf.flamme!
+  const d = armeAmelioree(lf, 'degats', 0.1)
+  const ca = armeAmelioree(lf, 'cadence', 1)
+  const po = armeAmelioree(lf, 'portee', 1)
+  const memes = (x: Arme): boolean => x.flamme!.jet!.facteur === fl.jet!.facteur && x.flamme!.fournaise!.gain === fl.fournaise!.gain && x.flamme!.deferlante!.part === fl.deferlante!.part && x.flamme!.follets!.part === fl.follets!.part
+  verifier(`les spéciales du lance-flammes : Dégâts +10 % → l'arme ${d.degats} (66), les facteurs intacts (${memes(d)}) ; Cadence +100 % → la flamme ${ca.cadence} s, la vague ${ca.flamme!.deferlante!.tous} s, les follets ${ca.flamme!.follets!.tous} s (0,05 ; 1,25 ; 0,75) ; Portée +100 % → ${po.portee}, cône ${po.flamme!.cone}, Comète ${po.flamme!.chemin!.rayon}, évasement ${po.flamme!.fournaise!.evasement} (110 ; 1 ; ${fl.chemin!.rayon * 2} ; ${fl.fournaise!.evasement})`,
+    d.degats === 66 && memes(d) && ca.cadence === 0.05 && ca.flamme!.deferlante!.tous === 1.25 && ca.flamme!.follets!.tous === 0.75 && po.portee === 110 && po.flamme!.cone === 1 && po.flamme!.chemin!.rayon === fl.chemin!.rayon * 2 && po.flamme!.fournaise!.evasement === fl.fournaise!.evasement)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')

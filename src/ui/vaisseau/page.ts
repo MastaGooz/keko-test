@@ -26555,7 +26555,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (… ÉLARGI PAR LA CHAUFFE DE LA FOURNAISE — voir `Arme.flamme.fournaise`)
           const fo = a0.flamme?.fournaise
           const chaud = fo === undefined ? 0 : (m.chauffe ?? 0)
-          const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1) * (fo === undefined ? 1 : 1 + fo.largeur * chaud)
+          const cone = (a0.flamme?.cone ?? 0.4) * (jt?.cone ?? 1) * (fo === undefined ? 1 : 1 + fo.evasement * chaud)
           // (LA FLAMME GRANDIT AVEC SA PORTÉE — Keko, 06/12 : « quand j'augmente la zone portée, la taille des particules reste
           // la même mais la zone devient grande ; on dirait qu'il pleut des petites gouttes de feu » : ses flammes grossissent
           // comme sa portée — une flamme deux fois plus longue a des bouffées deux fois plus grosses ; le jet, fin, en a plus)

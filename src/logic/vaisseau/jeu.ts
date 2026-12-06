@@ -1120,7 +1120,7 @@ export type Arme = {
   // dégâts bonus sur la durée, 100 % des dégâts sur 6 s, qui s'ajoutent à la brûlure, comme une sur-brûlure ; plusieurs
   // critiques se cumulent » : chaque critique de la flamme pose sur l'insecte `part` fois ses dégâts, rendus en `duree`
   // secondes — `Ennemi.calcinations`, voir `calcinerLEnnemi` ; indépendante de l'état de feu)
-  flamme?: { cone: number; brulure: number; dpsBrulure: number; /** UNE SEULE CIBLE : la plus proche dans le cône (le chalumeau). */ seul?: boolean; jet?: { cone: number; portee: number; degats: number }; chemin?: { pas: number; rayon: number; duree: number; dps: number }; fournaise?: { duree: number; largeur: number; degats: number; repit: number }; calcination?: { part: number; duree: number }; /** LA DÉFERLANTE : toutes les `tous` s de tir, une vague de feu en cône part de la buse et court jusqu'à `portee` × la portée de l'arme, à `vitesse` ; tout ce qu'elle passe perd `degats` × ses dégâts et s'enflamme (voir `menerLesDeferlantes`). */ deferlante?: { tous: number; portee: number; vitesse: number; degats: number }; /** LA FONTE : tant qu'il est dans la flamme, un ennemi perd `bonus` de plus de toutes les sources (voir `majorerParLAcide`). */ fonte?: { bonus: number }; /** LES FEUX FOLLETS : toutes les `tous` s, `nombre` petites flammes partent vers les ennemis les plus proches à `portee` × la portée de l'arme, et les frappent de `degats` × ses dégâts en les enflammant (voir `menerLesFollets`). */ follets?: { tous: number; nombre: number; portee: number; vitesse: number; degats: number; vie: number } }
+  flamme?: { cone: number; brulure: number; dpsBrulure: number; /** UNE SEULE CIBLE : la plus proche dans le cône (le chalumeau). */ seul?: boolean; jet?: { cone: number; portee: number; facteur: number }; chemin?: { pas: number; rayon: number; duree: number; dps: number }; fournaise?: { duree: number; evasement: number; gain: number; repit: number }; calcination?: { part: number; duree: number }; /** LA DÉFERLANTE : toutes les `tous` s de tir, une vague de feu en cône part de la buse et court jusqu'à `portee` × la portée de l'arme, à `vitesse` ; tout ce qu'elle passe perd `part` × ses dégâts et s'enflamme (voir `menerLesDeferlantes`). */ deferlante?: { tous: number; portee: number; vitesse: number; part: number }; /** LA FONTE : tant qu'il est dans la flamme, un ennemi perd `bonus` de plus de toutes les sources (voir `majorerParLAcide`). */ fonte?: { bonus: number }; /** LES FEUX FOLLETS : toutes les `tous` s, `nombre` petites flammes partent vers les ennemis les plus proches à `portee` × la portée de l'arme, et les frappent de `part` × ses dégâts en les enflammant (voir `menerLesFollets`). */ follets?: { tous: number; nombre: number; portee: number; vitesse: number; part: number; vie: number } }
   /**
    * UN DRONE (la Sentinelle, Keko, 15/11 : « entourée de petits drones qui attaquent indépendamment » ; puis « qu'ils
    * partent eux-mêmes de leur position pour voler autour de l'ennemi et l'attaquer, et qu'ils reviennent sur le
@@ -6285,9 +6285,9 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
   const fo = fl.fournaise
   if (fo !== undefined && m.chauffeA !== undefined && m.t - m.chauffeA > fo.repit) m.chauffe = 0
   const chaud = fo === undefined ? 0 : (m.chauffe ?? 0)
-  const cone = (enJet ? fl.cone * jt.cone : fl.cone) * (fo === undefined ? 1 : 1 + fo.largeur * chaud)
+  const cone = (enJet ? fl.cone * jt.cone : fl.cone) * (fo === undefined ? 1 : 1 + fo.evasement * chaud)
   const portee = enJet ? arme.portee * jt.portee : arme.portee
-  const fort = (enJet ? jt.degats : 1) * (fo === undefined ? 1 : 1 + fo.degats * chaud)
+  const fort = (enJet ? jt.facteur : 1) * (fo === undefined ? 1 : 1 + fo.gain * chaud)
   const dans = m.ennemis.filter((e) => {
     const d = Math.hypot(e.corps.x - bx, e.corps.y - by)
     if (d > portee + rayonDe(c, e)) return false
@@ -6306,9 +6306,9 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
   // (LA DÉFERLANTE PART quand la flamme crache et que la dernière date de `tous` — la Cadence la presse — : la première au
   // premier contact ; dans le cône de la flamme du moment, depuis la buse)
   const de = fl.deferlante
-  if (de !== undefined && (m.bouffeeA === undefined || m.t - m.bouffeeA >= de.tous * (arme.cadence / TIC_DE_LA_FLAMME))) {
+  if (de !== undefined && (m.bouffeeA === undefined || m.t - m.bouffeeA >= de.tous)) {
     m.bouffeeA = m.t
-    ;(m.deferlantes ??= []).push({ id: m.prochainId++, x: bx, y: by, cap: enJet ? (m.jetCap ?? v.cap) : v.cap, cone: fl.cone * (fo === undefined ? 1 : 1 + fo.largeur * chaud), nee: m.t, arme: Math.max(0, i), touches: [] })
+    ;(m.deferlantes ??= []).push({ id: m.prochainId++, x: bx, y: by, cap: enJet ? (m.jetCap ?? v.cap) : v.cap, cone: fl.cone * (fo === undefined ? 1 : 1 + fo.evasement * chaud), nee: m.t, arme: Math.max(0, i), touches: [] })
     ev.push({ type: 'deferlante', x: bx, y: by })
   }
   // (LE JET VISE SA CIBLE — Keko, 05/12 : « quand je tourne autour de la cible, le jet ne la touche pas visuellement » :
@@ -8057,7 +8057,7 @@ function menerLesFollets(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     // (… CEUX QUI NE BRÛLENT PAS D'ABORD — Keko, 06/12 —, puis les plus proches)
     const brule = (e: Ennemi): number => ((e.bruleA ?? -1) > m.t ? 1 : 0)
     proies.sort((p, q) => brule(p) - brule(q) || Math.hypot(p.corps.x - v.x, p.corps.y - v.y) - Math.hypot(q.corps.x - v.x, q.corps.y - v.y))
-    m.folletsA = m.t + fo.tous * (a.cadence / TIC_DE_LA_FLAMME)
+    m.folletsA = m.t + fo.tous
     for (let k = 0; k < fo.nombre; k++) {
       const e = proies[k % proies.length]
       const vers = Math.atan2(e.corps.y - v.y, e.corps.x - v.x)
@@ -8073,7 +8073,7 @@ function menerLesFollets(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     const a = c.armes[f.arme]
     const fo = a?.flamme?.follets
     const fl = a?.flamme
-    if (a === undefined || fo === undefined || fl === undefined || m.phase !== 'vol' || m.t - f.nee >= fo.vie) {
+    if (a === undefined || fo === undefined || fl === undefined || m.phase !== 'vol' || m.t - f.nee >= Math.max(fo.vie, (1.5 * a.portee * fo.portee) / fo.vitesse)) {
       fs.splice(k, 1)
       ev.push({ type: 'folletFini', x: f.x, y: f.y })
       continue
@@ -8108,7 +8108,7 @@ function menerLesFollets(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     // affecté par brûlure, ils infligent des dégâts directs à la place »)
     if ((e.bruleA ?? -1) > m.t) {
       const critique = critiqueTire(c, m, a, e)
-      e.pv -= a.degats * fo.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      e.pv -= a.degats * fo.part * (critique ? facteurSur(c, m, a, e) : 1)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
     } else brulerAuContact(c, m, e, fl.brulure, fl.dpsBrulure)
     fs.splice(k, 1)
@@ -8143,7 +8143,7 @@ function menerLesDeferlantes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
       if (dist > re + 1 && Math.abs(ecartDAngle(d.cap, Math.atan2(e.corps.y - d.y, e.corps.x - d.x))) > d.cone + Math.atan2(re, Math.max(1, dist))) continue
       d.touches.push(e.id)
       const critique = critiqueTire(c, m, a, e)
-      e.pv -= a.degats * de.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      e.pv -= a.degats * de.part * (critique ? facteurSur(c, m, a, e) : 1)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.asteroide === undefined) brulerAuContact(c, m, e, a.flamme?.brulure ?? 0, a.flamme?.dpsBrulure ?? 0)
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)

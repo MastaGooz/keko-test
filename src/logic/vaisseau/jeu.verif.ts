@@ -8076,7 +8076,7 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 // à 70 — au-delà des 55 du cône — prend 2,5 fois la flamme ; un second à côté, le cône se rouvre et ne l'atteint plus ;
 // en volant, la Comète sème des flaques de feu qui brûlent ce qui passe derrière
 {
-  const base: Arme = { id: 'flammes', cadence: 0.1, degats: 60, portee: 55, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, jet: { cone: 0.1, portee: 1.5, degats: 2.5 } } }
+  const base: Arme = { id: 'flammes', cadence: 0.1, degats: 60, portee: 55, vitesse: 0, vie: 0, dispersion: 0, guide: false, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, jet: { cone: 0.1, portee: 1.5, facteur: 2.5 } } }
   const cfgDe = (arme: Arme): ConfigVaisseau => ({ ...VAISSEAU, coque: 1e12, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } })
   const insecte = (id: number): Ennemi => ({ id, corps: nouveauVaisseau(), pv: 1e7, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
   const jet = (bord: number, voisin: boolean): { perdu: number; enJet: boolean; vise: number } => {
@@ -8127,7 +8127,7 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   // (LA FOURNAISE — voir `Arme.flamme.fournaise` : à froid 60 par seconde ; tenue 2 s, elle chauffe à fond, et la seconde
   // d'après fait 90 ; une seconde sans cracher, elle retombe à froid)
   {
-    const four: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, fournaise: { duree: 2, largeur: 0.5, degats: 0.5, repit: 0.5 } } }
+    const four: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, fournaise: { duree: 2, evasement: 0.5, gain: 0.5, repit: 0.5 } } }
     const cf = cfgDe(four)
     const w = nouveauMonde(cf, 53)
     w.invasion.prochainA = 1e9
@@ -8155,7 +8155,7 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   // droit devant, loin hors de ses 55 mais dans les 137 de la vague : la première vague part au premier contact et le
   // frappe une fois, 90, et l'enflamme ; en 3,5 s, deux vagues)
   {
-    const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 2, dpsBrulure: 0, deferlante: { tous: 2.5, portee: 2.5, vitesse: 220, degats: 1.5 } } }
+    const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 2, dpsBrulure: 0, deferlante: { tous: 2.5, portee: 2.5, vitesse: 220, part: 1.5 } } }
     const cf = cfgDe(a)
     const w = nouveauMonde(cf, 55)
     w.invasion.prochainA = 1e9
@@ -8200,7 +8200,7 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   // (LES FEUX FOLLETS — voir `Arme.flamme.follets` : trois insectes à 100, hors du cône — derrière et de côté — ; la
   // première volée les enflamme sans dégâts ; la seconde, 1,5 s plus tard, les trouve en feu et les frappe de 30)
   {
-    const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 6, dpsBrulure: 0, follets: { tous: 1.5, nombre: 3, portee: 2.5, vitesse: 170, degats: 0.5, vie: 1.6 } } }
+    const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 6, dpsBrulure: 0, follets: { tous: 1.5, nombre: 3, portee: 2.5, vitesse: 170, part: 0.5, vie: 1.6 } } }
     const cf = cfgDe(a)
     const w = nouveauMonde(cf, 57)
     w.invasion.prochainA = 1e9

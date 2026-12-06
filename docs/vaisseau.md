@@ -12384,3 +12384,18 @@ bobine ne lit plus `zoneDuVol` — son cercle de portée suit la carte, pas elle
 particules reste la même mais la zone devient grande ; on dirait qu'il pleut des petites gouttes de feu » : les flammes de
 la buse grossissent comme la portée (`grandeurDeLaFlamme` : la portée de l'arme sur celle sans cartes, de 1 à 6) ; le jet
 du Chalumeau, fin, en lance plus au lieu de grossir (jusqu'à trois fois) ; les flammes de la Déferlante grossissent pareil.
+
+**LES SPÉCIALES DU LANCE-FLAMMES SOUS LES CARTES NORMALES (Keko, 06/12 : « s'assurer que chaque carte spéciale est affectée
+par les cartes de zone / portée et de cadence / durée »).** Vérifié par la règle (`talents.verif.ts`), trois défauts
+corrigés : (1) LA CARTE « DÉGÂTS » GONFLAIT LES FACTEURS DES SPÉCIALES — leurs parts s'appelaient `degats`, un champ de
+dégâts (`CHAMPS_DE_DEGATS`) qu'elle grandit d'un point au moins : à +10 %, le jet du Chalumeau passait de ×2,5 à ×3,5, les
+follets de 0,5 à 1,5 (le triple), la vague de 1,5 à 2,5, la Fournaise de +50 % à +150 % ; renommés `facteur`, `gain`,
+`part` ; (2) LA CADENCE COMPTAIT DEUX FOIS sur la Déferlante et les Feux follets (`tous` est déjà une clé de cadence, et
+leur minuteur la remultipliait) ; (3) « ZONE / PORTÉE » ÉLARGISSAIT DEUX FOIS LA FOURNAISE (sa part d'élargissement
+s'appelait `largeur`, une clé de zone, en plus du cône) : renommée `evasement`. Et LES FOLLETS VIVENT ASSEZ POUR ALLER AU
+BOUT de leur portée grandie (une fois et demie la course). Ce que font les deux cartes, carte par carte :
+Chalumeau — la portée allonge le jet, le cône l'épaissit un peu, la cadence le fait taper plus vite ; Comète — la zone
+élargit les flaques, la durée ne les allonge pas (une traînée, la règle du 26/11) ; Fournaise — le cône chauffé part du
+cône grandi, la cadence la fait taper plus vite (elle chauffe au même rythme) ; Calcination — plus de coups, donc plus de
+critiques et de calcinations ; sa durée reste 6 s ; Déferlante — elle va plus loin, plus large, et part plus souvent ;
+Feux follets — ils cherchent plus loin, partent plus souvent ; Fonte — un cône plus grand fait fondre plus d'ennemis.
