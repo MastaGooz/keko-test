@@ -12454,3 +12454,9 @@ attend depuis le plus longtemps »).** Plus de fin quand personne ne vole, tant 
 retenus avancent ensemble, l'ordre des chutes reste) voit son compte courir sans allié dans son cercle, puis sa
 réanimation, et revient une vie en moins ; les autres attendent qu'il vienne les chercher, comme avant. Sous lui, « Retour
 automatique » au lieu d'« En attente d'un allié ». Sans vie, tous abattus, c'est la fin, comme avant.
+
+**LE COMPTE D'UN ALLIÉ ABATTU COMMENCE À 10, PLUS À 11 (Keko, 06/12 : « quand mon allié est mort, le compte à rebours
+affiché sur sa zone, avant même que je rentre dedans, c'était 11 secondes »).** MESURÉ : 10,0167 s, un pas de trop. Un
+pilote abattu à son tour (le monde a déjà avancé) était retenu dans le même pas ; l'arrondi au-dessus du 22/11 en faisait
+11. Le compte retenu ne dépasse plus sa pénalité (`retourA` au plus `t + penalite`) ; la vérification l'attend au
+millionième, plus à 0,05 près (c'est cette marge qui l'avait laissé passer).

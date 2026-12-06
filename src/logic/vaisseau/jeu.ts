@@ -10536,7 +10536,10 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
   if (!reanime) {
     // (À PLUSIEURS, LE COMPTE NE COURT QUE SOUS UN ALLIÉ, et jamais sans vie : il est retenu — voir `invasion.vies`)
     // (… SAUF LE DOYEN DES ABATTUS quand plus personne ne vole : son compte court seul — voir `doyenDesAbattus`)
-    if (I.vies > 0 && aPlusieurs(m) && (m.invasion.vies <= 0 || (alliesAuRetour(c, m) === 0 && !doyenDesAbattus(m)))) m.invasion.retourA += dt
+    // (… JAMAIS AU-DELÀ DE SA PÉNALITÉ — Keko, 06/12 : « quand mon allié est mort, le compte affiché sur sa zone, avant même
+    // que je rentre dedans, c'était 11 secondes » : un pilote abattu à son tour, après que le monde a avancé, était retenu
+    // dans le même pas — un pas de trop, 10,0167 s, arrondi au-dessus à 11)
+    if (I.vies > 0 && aPlusieurs(m) && (m.invasion.vies <= 0 || (alliesAuRetour(c, m) === 0 && !doyenDesAbattus(m)))) m.invasion.retourA = Math.min(m.invasion.retourA + dt, m.t + I.penalite)
     if (m.t < m.invasion.retourA) return
     // (LE COMPTE FINI, LA RÉANIMATION COMMENCE : plus rien ne la retient — voir `retour.charge`)
     if (I.sansPortail && I.retour.charge > 0) {

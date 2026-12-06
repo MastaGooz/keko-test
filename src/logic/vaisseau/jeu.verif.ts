@@ -6916,7 +6916,7 @@ for (const vortex of [true, false]) {
   const dehors5 = reste()
   q.vaisseau = { ...q.vaisseau, x: o.x - 40, y: o.y, vx: 0, vy: 0 }
   pas(60 * (5.5 + cfg.invasion.retour.charge), { x: 0, y: 0 })
-  verifier(`à deux, seul dans son cercle rien ne court (${seul12}, ${avant.toFixed(1)} s) ; un allié dedans 5 s : ${dedans5.toFixed(1)} s ; dehors 5 s, le compte tient : ${dehors5.toFixed(1)} s ; dedans encore, il revient (${etatDuPilote(q, 1).phase}, ${q.invasion.vies} vies)`, seul12 === 'perdu' && Math.abs(avant - cfg.invasion.penalite) < 0.05 && Math.abs(dedans5 - 5) < 0.1 && Math.abs(dehors5 - 5) < 0.1 && etatDuPilote(q, 1).phase === 'vol' && q.invasion.vies === cfg.invasion.vies - 1)
+  verifier(`à deux, seul dans son cercle rien ne court (${seul12}, ${avant.toFixed(4)} s, pile la pénalité : un pas de trop affichait 11) ; un allié dedans 5 s : ${dedans5.toFixed(1)} s ; dehors 5 s, le compte tient : ${dehors5.toFixed(1)} s ; dedans encore, il revient (${etatDuPilote(q, 1).phase}, ${q.invasion.vies} vies)`, seul12 === 'perdu' && Math.abs(avant - cfg.invasion.penalite) < 1e-6 && Math.abs(dedans5 - 5) < 0.1 && Math.abs(dehors5 - 5) < 0.1 && etatDuPilote(q, 1).phase === 'vol' && q.invasion.vies === cfg.invasion.vies - 1)
   // (sans vie, l'allié a beau être dedans : il ne revient pas ; puis le premier abattu aussi : la partie est finie)
   q.invasion.vies = 0
   q.equipage!.pilotes[1].intouchableJusque = -1
