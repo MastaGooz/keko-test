@@ -901,15 +901,17 @@ export const MUTATIONS: Mutation[] = [
   variation('flammes-comete', 'flammes', 'Comète', 'Laisse sur son passage un chemin de feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: fois(a, 0.5) } } }))),
   variation('flammes-fournaise', 'flammes', 'Fournaise', 'Tenue sans arrêt, la flamme chauffe : plus large, plus forte, bleue.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, fournaise: { duree: 2, largeur: 0.5, degats: 0.5, repit: 0.5 } } }))),
   variation('flammes-calcination', 'flammes', 'Calcination', 'Un coup critique inflige ses dégâts une seconde fois sur 6 s. Cumulable.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, calcination: { part: 1, duree: 6 } } }))),
-  // (LA TORCHÈRE — Keko, 06/12 : « la flamme qui périodiquement grossit un peu, comme s'il y avait des petits souffles,
-  // assez lentement ; pas à la vitesse d'une mitraillette » : toutes les 2,5 s de tir, une bouffée de 0,7 s — jusqu'à +40 %
-  // de portée, +35 % de largeur, +50 % de dégâts au plus fort ; chiffres de moi, à rejuger — voir `Arme.flamme.torchere`)
-  variation('flammes-torchere', 'flammes', 'Torchère', 'Par bouffées régulières, la flamme grossit et frappe plus fort.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, torchere: { tous: 2.5, duree: 0.7, largeur: 0.35, portee: 0.4, degats: 0.5 } } }))),
+  // (LA DÉFERLANTE — Keko, 06/12, d'abord la Torchère, une flamme qui grossissait par bouffées ; « je propose de changer
+  // complètement l'idée : on libère une petite onde de choc en cône, qui correspond au cône de la flamme, mais qui s'étend
+  // plus loin devant, qui continue d'avancer, qui enflamme les ennemis et fait des dégâts » : toutes les 2,5 s de tir, jusqu'à
+  // 2,5 fois la portée, à 220, une fois et demie les dégâts de l'arme ; chiffres de moi — voir `Arme.flamme.deferlante`)
+  variation('flammes-deferlante', 'flammes', 'Déferlante', 'Régulièrement, une vague de feu part devant, plus loin que la flamme.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, deferlante: { tous: 2.5, portee: 2.5, vitesse: 220, degats: 1.5 } } }))),
   // (LES FEUX FOLLETS — Keko, 06/12 : « des petites flammes, comme des petits serpents de flammes, assez courts et qui
   // ondulent, partent du vaisseau un petit peu dans toutes les directions et se dirigent vers les ennemis pour les
-  // enflammer ; en priorité les plus proches » : trois toutes les 1,5 s, à 2,5 fois la portée, la moitié des dégâts de
-  // l'arme chacun et sa brûlure ; chiffres de moi — voir `Arme.flamme.follets`)
-  variation('flammes-follets', 'flammes', 'Feux follets', 'De petites flammes filent enflammer les ennemis proches.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, follets: { tous: 1.5, nombre: 3, portee: 2.5, vitesse: 170, degats: 0.5, vie: 1.6 } } }))),
+  // enflammer ; en priorité les plus proches » ; puis « ils appliquent brûlure sans rien faire d'autre ; sur un ennemi qui
+  // brûle déjà, des dégâts directs à la place ; en priorité ceux qui ne brûlent pas » : trois toutes les 1,5 s, à 2,5 fois
+  // la portée, la moitié des dégâts de l'arme sur un ennemi en feu ; chiffres de moi — voir `Arme.flamme.follets`)
+  variation('flammes-follets', 'flammes', 'Feux follets', 'Des flammèches enflamment les ennemis, ou frappent ceux en feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, follets: { tous: 1.5, nombre: 3, portee: 2.5, vitesse: 170, degats: 0.5, vie: 1.6 } } }))),
   // (LA FONTE — Keko, 06/12 : « tout ennemi qui subit la flamme va fondre, et subit un pourcentage de dégâts multiplicatif
   // de toutes les autres sources, la brûlure, les autres armes, les autres joueurs ; pas un trop gros pourcent, 15 % » —
   // voir `Arme.flamme.fonte`, `majorerParLAcide`)

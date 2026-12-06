@@ -12332,24 +12332,33 @@ chaque critique ajoute la sienne. Pas sur les roches. À l'écran (« des petite
 de petites langues de feu blanc-jaune qui lèchent le corps et vacillent — une par calcination, trois au plus — et un grain
 de cendre sombre qui s'élève ; la brûlure normale n'a que ses braises orange. La Flammèche, proposée d'abord, n'est pas faite.
 
-**La Torchère, cinquième carte spéciale du lance-flammes** (Keko, 06/12 : « par moment, la flamme fait whoosh, elle grossit
-et fait un petit peu plus de dégâts sur le court temps où elle est grosse ; pas à la vitesse d'une mitraillette ») : toutes
-les 2,5 s de tir, une bouffée de 0,7 s (`Arme.flamme.torchere`, `Monde.bouffeeA`, `bouffeeDeLaFlamme`) — elle monte vite
-sur son premier quart puis retombe en douceur ; au plus fort, +40 % de portée, +35 % de largeur, +50 % de dégâts ; la
-première part au premier contact. Au dessin, la bouffée lance plus de flammes, plus grosses et plus loin. Pas de son
-encore (il se fera en Lumina). Chiffres de moi, à rejuger.
+**La Déferlante, cinquième carte spéciale du lance-flammes** — d'abord la Torchère (Keko, 06/12 : « par moment, la flamme
+fait whoosh et elle grossit »), une bouffée de 0,7 s toutes les 2,5 s qui élargissait et allongeait la flamme ; changée
+le jour même (« je propose de changer complètement l'idée : on libère une petite onde de choc en cône, qui correspond au
+cône de la flamme, mais qui s'étend plus loin devant, qui continue d'avancer, et qui enflamme les ennemis et fait des
+dégâts ») : toutes les 2,5 s de tir (la Cadence la presse), une vague part de la buse dans le cône de la flamme du moment
+— Fournaise comprise, vers la cible du jet en Chalumeau —, court à 220 jusqu'à 2,5 fois la portée, et frappe une fois
+tout ce qu'elle passe : une fois et demie les dégâts de l'arme, son critique, et la brûlure (`Arme.flamme.deferlante`,
+`Monde.deferlantes`, `menerLesDeferlantes`, `frontDeLaDeferlante`). À l'écran, un arc de bouffées de feu à la largeur du
+cône, et une seconde rangée plus pâle derrière, qui rougit et s'amincit en avançant. Chiffres de moi, à rejuger.
 
 **Les Feux follets, sixième carte spéciale du lance-flammes** (Keko, 06/12 : « des petites flammes, comme des petits
 serpents de flammes, assez courts et qui ondulent, partent du vaisseau un petit peu dans toutes les directions et se
 dirigent vers les ennemis pour les enflammer ; en priorité les plus proches ») : toutes les 1,5 s (la Cadence les presse),
 s'il y a un ennemi à 2,5 fois la portée de la flamme, trois follets partent, chacun vers l'un des plus proches, lancés de
-biais d'un côté puis de l'autre, et tournent vers lui en accélérant jusqu'à 170 ; au contact, la moitié des dégâts de
-l'arme, son critique, et la brûlure (`Arme.flamme.follets`, `Monde.follets`, `menerLesFollets`). Sa proie morte, il prend
-la plus proche ; 1,6 s de vie. À l'écran, un petit serpent de sept bouffées de feu qui ondule, la tête lumineuse.
+biais d'un côté puis de l'autre, et tournent vers lui en accélérant jusqu'à 170 (`Arme.flamme.follets`, `Monde.follets`,
+`menerLesFollets`). AU CONTACT, IL ENFLAMME OU IL FRAPPE (Keko, le jour même : « ils appliquent brûlure sans rien faire
+d'autre ; mais si l'ennemi est déjà affecté par brûlure, ils infligent des dégâts directs à la place ; en priorité les
+ennemis qui ne brûlent pas ») : un ennemi qui ne brûle pas prend la brûlure et rien d'autre ; un ennemi en feu, la moitié
+des dégâts de l'arme et son critique. Les proies : celles qui ne brûlent pas d'abord, puis les plus proches. Sa proie
+morte, il en prend une autre, pareil ; 1,6 s de vie. À l'écran, un petit serpent de sept bouffées de feu qui ondule, la tête lumineuse.
 C'est une attaque en plus, pas un changement du tir : la règle du 24/11 cède, c'est Keko qui l'a voulue.
 
 **La Fonte, septième carte spéciale du lance-flammes** (Keko, 06/12 : « tout ennemi qui subit la flamme va fondre, et subit
 un pourcentage de dégâts multiplicatif de toutes les autres sources ; pas un trop gros pourcent, 15 % ») : un ennemi dans la
 flamme — large ou en jet — fond jusqu'à 0,2 s après le dernier coup (`Ennemi.fonte`) et perd 15 % de plus de TOUT, mesuré
 sur ses points comme l'acide (`majorerParLAcide`) : la brûlure, la calcination, les autres armes, les autres joueurs — et
-la flamme elle-même. Avec l'acide, les deux se multiplient. Pas sur les roches. Pas de visuel à elle encore.
+la flamme elle-même. Avec l'acide, les deux se multiplient. Pas sur les roches. À L'ÉCRAN (Keko : « une teinte rougeâtre ?
+quoique bizarre sur les boss ; peut-être des petites étincelles rouges et jaunes, je te laisse décider ») : pas de teinte ;
+des gouttes de métal en fusion qui COULENT de son ventre, jaunes puis rouges — la brûlure a des braises qui montent —, et
+deux étincelles qui sautent de côté ; quelques pixels par ennemi.

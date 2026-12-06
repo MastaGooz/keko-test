@@ -8151,33 +8151,30 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
     verifier(`la Fournaise : à froid ${Math.round(froid)} la première seconde (60 à 75), chauffée ${Math.round(chaud)} (90, chauffe ${chauffe.toFixed(2)}), après une pause ${Math.round(refroidi)} par seconde sur la demi-seconde qui suit (60 à 80)`,
       froid > 60 && froid < 76 && Math.abs(chaud - 90) <= 4 && chauffe === 1 && refroidi >= 60 && refroidi <= 80)
   }
-  // (LA TORCHÈRE — voir `Arme.flamme.torchere` : un insecte à 70, au-delà des 55 de la flamme mais dans ses +40 %, n'est
-  // touché que pendant les bouffées — une toutes les 2,5 s ; tout près, la flamme fait un peu plus que ses 60 par seconde)
+  // (LA DÉFERLANTE — voir `Arme.flamme.deferlante` : un insecte collé à la buse fait cracher la flamme ; un autre à 120,
+  // droit devant, loin hors de ses 55 mais dans les 137 de la vague : la première vague part au premier contact et le
+  // frappe une fois, 90, et l'enflamme ; en 3,5 s, deux vagues)
   {
-    const tor: Arme = { ...base, flamme: { cone: 0.5, brulure: 0, dpsBrulure: 0, torchere: { tous: 2.5, duree: 0.7, largeur: 0.35, portee: 0.4, degats: 0.5 } } }
-    const cf = cfgDe(tor)
-    const mesure = (d: number): { perdu: number; touches: number } => {
-      const w = nouveauMonde(cf, 55)
-      w.invasion.prochainA = 1e9
-      const e = insecte(9825)
-      const pres = insecte(9826)
-      w.ennemis.push(e, pres)
-      let touches = 0
-      let avant = e.pv
-      for (let i = 0; i < 10 * 60; i++) {
-        e.corps = { ...e.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * d, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * d, vx: 0, vy: 0 }
-        // (un second, collé à la buse, fait cracher la flamme sans arrêt)
-        pres.corps = { ...pres.corps, x: w.vaisseau.x + Math.cos(w.vaisseau.cap) * 12, y: w.vaisseau.y + Math.sin(w.vaisseau.cap) * 12, vx: 0, vy: 0 }
-        avancerLeMonde(cf, w, 1 / 60, { x: 0, y: 0 })
-        if (e.pv < avant) touches += 1
-        avant = e.pv
-      }
-      return { perdu: 1e7 - e.pv, touches }
+    const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 2, dpsBrulure: 0, deferlante: { tous: 2.5, portee: 2.5, vitesse: 220, degats: 1.5 } } }
+    const cf = cfgDe(a)
+    const w = nouveauMonde(cf, 55)
+    w.invasion.prochainA = 1e9
+    const loin = insecte(9825)
+    const pres = insecte(9826)
+    w.ennemis.push(loin, pres)
+    const pertes: number[] = []
+    let enFeu = false
+    for (let i = 0; i < 3.5 * 60; i++) {
+      const cap = w.vaisseau.cap
+      loin.corps = { ...loin.corps, x: w.vaisseau.x + Math.cos(cap) * 120, y: w.vaisseau.y + Math.sin(cap) * 120, vx: 0, vy: 0 }
+      pres.corps = { ...pres.corps, x: w.vaisseau.x + Math.cos(cap) * 12, y: w.vaisseau.y + Math.sin(cap) * 12, vx: 0, vy: 0 }
+      const pv = loin.pv
+      avancerLeMonde(cf, w, 1 / 60, { x: 0, y: 0 })
+      if (loin.pv < pv) pertes.push(Math.round(pv - loin.pv))
+      if ((loin.bruleA ?? -1) > w.t) enFeu = true
     }
-    const loin = mesure(70 + rayonDe(cf, insecte(1)))
-    const pres = mesure(20 + rayonDe(cf, insecte(1)))
-    verifier(`la Torchère : à 70, l'insecte n'est touché que dans les bouffées (${loin.touches} pas sur 600, ${Math.round(loin.perdu)}) ; tout près, ${Math.round(pres.perdu / 10)} par seconde (60 à 75)`,
-      loin.perdu > 0 && loin.touches < 120 && pres.perdu / 10 > 61 && pres.perdu / 10 < 75)
+    verifier(`la Déferlante : l'insecte à 120 devant, hors de la flamme, est frappé par ${pertes.length} vagues en 3,5 s (2), ${pertes.join(', ')} (90 chacune), et s'enflamme (${enFeu})`,
+      pertes.length === 2 && pertes.every((x) => x === 90) && enFeu)
   }
   // (LA FONTE — voir `Arme.flamme.fonte` : un insecte tenu dans la flamme perd 15 % de plus — la flamme comprise, et
   // toutes les autres sources ; sorti de la flamme, plus rien)
@@ -8200,10 +8197,10 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
     const avec = fond(true)
     verifier(`la Fonte : 2 s dans la flamme, ${Math.round(sans)} sans la carte, ${Math.round(avec)} avec (×${(avec / sans).toFixed(3)}, 1,13 à 1,15)`, avec / sans > 1.13 && avec / sans <= 1.151)
   }
-  // (LES FEUX FOLLETS — voir `Arme.flamme.follets` : trois insectes à 100, hors du cône — derrière et de côté — ; en 2 s,
-  // deux volées de trois follets les ont tous touchés et enflammés)
+  // (LES FEUX FOLLETS — voir `Arme.flamme.follets` : trois insectes à 100, hors du cône — derrière et de côté — ; la
+  // première volée les enflamme sans dégâts ; la seconde, 1,5 s plus tard, les trouve en feu et les frappe de 30)
   {
-    const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 2, dpsBrulure: 2, follets: { tous: 1.5, nombre: 3, portee: 2.5, vitesse: 170, degats: 0.5, vie: 1.6 } } }
+    const a: Arme = { ...base, flamme: { cone: 0.5, brulure: 6, dpsBrulure: 0, follets: { tous: 1.5, nombre: 3, portee: 2.5, vitesse: 170, degats: 0.5, vie: 1.6 } } }
     const cf = cfgDe(a)
     const w = nouveauMonde(cf, 57)
     w.invasion.prochainA = 1e9
@@ -8213,13 +8210,19 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
       return e
     })
     w.ennemis.push(...cibles)
-    for (let i = 0; i < 2 * 60; i++) {
-      for (const e of cibles) e.corps = { ...e.corps, vx: 0, vy: 0 }
-      avancerLeMonde(cf, w, 1 / 60, { x: 0, y: 0 })
+    const pas = (s: number): void => {
+      for (let i = 0; i < s * 60; i++) {
+        for (const e of cibles) e.corps = { ...e.corps, vx: 0, vy: 0 }
+        avancerLeMonde(cf, w, 1 / 60, { x: 0, y: 0 })
+      }
     }
-    const perdus = cibles.map((e) => Math.round(1e7 - e.pv))
-    verifier(`les Feux follets : trois insectes à 100 hors du cône perdent ${perdus.join(', ')} en 2 s (30 par follet, plus la brûlure), tous en feu (${cibles.map((e) => e.bruleA !== undefined).join(', ')})`,
-      perdus.every((x) => x >= 30) && cibles.every((e) => e.bruleA !== undefined))
+    pas(1.4)
+    const d1 = cibles.map((e) => Math.round(1e7 - e.pv))
+    const feu = cibles.map((e) => (e.bruleA ?? -1) > w.t)
+    pas(1.6)
+    const d2 = cibles.map((e) => Math.round(1e7 - e.pv))
+    verifier(`les Feux follets : la première volée enflamme les trois insectes (${feu.join(', ')}) sans dégâts (${d1.join(', ')}) ; la seconde les frappe (${d2.join(', ')} ; 30 chacun)`,
+      feu.every((x) => x) && d1.every((x) => x === 0) && d2.every((x) => x === 30))
   }
   // (LA CALCINATION — voir `Arme.flamme.calcination` : tout critique, une seconde de flamme ; sans la carte, l'insecte perd
   // ce que la flamme lui a fait ; avec, deux fois plus, la moitié en plus étalée sur les 6 s d'après, puis plus rien)
