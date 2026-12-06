@@ -22180,22 +22180,38 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       firePuff(p, x, y, feu, f.s * (1 + 1.3 * u), f.f, hb === 0 ? H_FEU : CHAUDES_D_ABORD[hb], 0.07, -f.vx / l, -f.vy / l)
       if (f.j === true && u < 0.6) p.dot(x, y, rf[u < 0.3 ? 8 : 7], 0.9 * (1 - u / 0.6))
     }
-    // (LES DÉFERLANTES — voir `Arme.flamme.deferlante` : le front de la vague, un arc de bouffées de feu à la largeur du cône,
-    // chaud et clair au départ, qui rougit et s'amincit en avançant ; une seconde rangée, plus pâle, traîne derrière)
+    // (LES DÉFERLANTES — voir `Arme.flamme.deferlante` : le front de la vague, un arc de bouffées de feu à la largeur du cône
+    // — PLUS ÉPAIS ET PLUS FEU, AVEC DE LA FUMÉE DERRIÈRE (Keko, 06/12 : « un peu trop fine et peu visible ») : une lueur
+    // chaude sous le front, quatre rangées de feu de plus en plus pâles et rouges, le bord du front qui bouillonne, et une
+    // traînée de fumée grise qui monte derrière ; tout rougit et s'éteint en avançant)
     for (const d of m.deferlantes ?? []) {
       const { r, fin } = frontDeLaDeferlante(CONF.armes[d.arme], d, m.t)
       const u = Math.min(1, r / Math.max(1, fin))
-      for (let rang = 0; rang < 2; rang++) {
-        const rr = r - rang * 5
-        if (rr <= 2) continue
-        const n = Math.max(3, Math.round((2 * d.cone * rr) / 3))
+      const age = m.t - d.nee
+      const n = Math.max(4, Math.round((2 * d.cone * r) / 3.5))
+      // (la fumée d'abord, dessous : derrière le front, elle s'élève et se dissipe)
+      for (let k = 0; k <= n; k += 2) {
+        const an = d.cap - d.cone + (2 * d.cone * k) / n
+        for (let rang = 0; rang < 2; rang++) {
+          const rr = r - 12 - rang * 7 + Math.sin(k * 1.9 + d.id) * 2
+          if (rr <= 4) continue
+          smokePuff(p, d.x + Math.cos(an) * rr, d.y + Math.sin(an) * rr - 3 - 6 * u - rang * 2, (0.75 - 0.25 * rang) * (1 - u * 0.8), 2.6 + 1.2 * u + rang, FUMEE_DU_FEU)
+        }
+      }
+      // (la lueur chaude sous le front)
+      for (let k = 0; k <= n; k += 3) {
+        const an = d.cap - d.cone + (2 * d.cone * k) / n
+        p.glow(d.x + Math.cos(an) * (r - 3), d.y + Math.sin(an) * (r - 3), 7, RAMPE_DU_FEU[6], 0.3 * (1 - u))
+      }
+      // (le feu : quatre rangées, la première la plus chaude ; le bord bouillonne)
+      for (let rang = 3; rang >= 0; rang--) {
         for (let k = 0; k <= n; k++) {
           const an = d.cap - d.cone + (2 * d.cone * k) / n
           const bord = Math.abs(k / n - 0.5) * 2
-          const x = d.x + Math.cos(an) * rr
-          const y = d.y + Math.sin(an) * rr
-          const chaleur = (1 - u) * (1 - 0.35 * bord) * (rang === 0 ? 1 : 0.55)
-          firePuff(p, x, y, chaleur, (2.2 - 1.1 * u) * (1 - 0.3 * bord) * (rang === 0 ? 1 : 0.7), (d.id * 0.29 + k * 0.17 + rang * 0.5) % 1, H_FEU, 0.07, -Math.cos(an), -Math.sin(an))
+          const rr = r - rang * 3.5 + Math.sin(age * 30 + k * 2.3 + rang) * 1.2 - bord * bord * 4
+          if (rr <= 2) continue
+          const chaleur = (1 - 0.75 * u) * (1 - 0.3 * bord) * (1 - 0.2 * rang)
+          firePuff(p, d.x + Math.cos(an) * rr, d.y + Math.sin(an) * rr, chaleur, (3.2 - 1.2 * u) * (1 - 0.3 * bord) * (1 - 0.12 * rang), (d.id * 0.29 + k * 0.17 + rang * 0.31) % 1, H_FEU, 0.07, -Math.cos(an), -Math.sin(an))
         }
       }
     }

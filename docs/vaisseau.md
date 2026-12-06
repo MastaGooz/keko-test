@@ -12340,7 +12340,9 @@ dégâts ») : toutes les 2,5 s de tir (la Cadence la presse), une vague part de
 — Fournaise comprise, vers la cible du jet en Chalumeau —, court à 220 jusqu'à 2,5 fois la portée, et frappe une fois
 tout ce qu'elle passe : une fois et demie les dégâts de l'arme, son critique, et la brûlure (`Arme.flamme.deferlante`,
 `Monde.deferlantes`, `menerLesDeferlantes`, `frontDeLaDeferlante`). À l'écran, un arc de bouffées de feu à la largeur du
-cône, et une seconde rangée plus pâle derrière, qui rougit et s'amincit en avançant. Chiffres de moi, à rejuger.
+cône — ÉPAISSI LE JOUR MÊME (Keko : « un peu trop fine et peu visible ; un aspect plus feu, peut-être de la fumée
+derrière ») : une lueur chaude sous le front, quatre rangées de feu plus grosses dont le bord bouillonne, et une traînée
+de fumée grise qui s'élève derrière ; tout rougit et s'éteint en avançant. Chiffres de moi, à rejuger.
 
 **Les Feux follets, sixième carte spéciale du lance-flammes** (Keko, 06/12 : « des petites flammes, comme des petits
 serpents de flammes, assez courts et qui ondulent, partent du vaisseau un petit peu dans toutes les directions et se
