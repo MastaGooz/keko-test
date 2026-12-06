@@ -861,7 +861,9 @@ export const VAISSEAU = {
       // *Chiffres de moi.*)
       // (… PLUS FACILE QUE LES AUTRES — Keko, 02/12 : « l'événement de défense du satellite est plus difficile que les
       // autres » : sa vie 120 → 180, ses assaillants au dernier rang toutes les 0,9 → 1,2 s, 45 → 30 % de cornus)
-      defense: { pv: 180, rayon: 26, solide: 22, distance: 150, cadence: 1.5, cadenceFin: 1.2, naissance: 250, cornus: 0.15, cornusFin: 0.3, duree: TEMPS_DES_EVENEMENTS, chasse: 120, lache: 240 },
+      // (… ENCORE PLUS DE VIE — Keko, 06/12 : « il suffit que je meure une fois et c'est complètement mort ; la moindre mort,
+      // c'est l'échec assuré ; un petit peu plus de vie pour qu'il dure un peu plus longtemps » : 180 → 300)
+      defense: { pv: 300, rayon: 26, solide: 22, distance: 150, cadence: 1.5, cadenceFin: 1.2, naissance: 250, cornus: 0.15, cornusFin: 0.3, duree: TEMPS_DES_EVENEMENTS, chasse: 120, lache: 240 },
       // (… UNE ZONE DEUX FOIS PLUS GRANDE, DIX SECONDES À TOUS LES RANGS — Keko, 02/12 : « leur zone d'activation est trop
       // petite, ça pousse le joueur à rester dans cette petite zone ; garder le même temps pour activer un portail, peu importe
       // le niveau, c'est plus lisible ; 10 secondes ; au moins doubler la zone » : 42 → 90 de rayon, 6 à 10 s → 10 s)

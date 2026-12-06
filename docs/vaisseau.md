@@ -12637,3 +12637,7 @@ Keko : « un gros laser perpendiculaire au sol, venant du ciel, est créé à in
 ### Le Pilier devient « Rayon orbital », et sème le feu avec le Brûlis (06/12)
 
 Keko : « fais en sorte que le pilier laisse une traînée de flamme quand on a Brûlis » : avec le Brûlis, une flaque à sa chute puis tous les 8 de son chemin, au dessin léger, comme celles du trait (`parcouru`, `posees`). Puis « nomme-le rayon orbital » : la carte s’appelle « Rayon orbital » (`rayon-orbital`, « Régulièrement, un rayon tombe du ciel et poursuit les ennemis. ») ; le code dit encore « pilier ».
+
+### Le satellite plus solide (06/12)
+
+Keko : « il suffit que je meure une fois et c’est complètement mort ; la moindre mort, c’est l’échec assuré ; un petit peu plus de vie pour qu’il dure un peu plus longtemps ». `invasion.progression.defense.pv` : 180 → 300 (×1,67), le reste inchangé.
