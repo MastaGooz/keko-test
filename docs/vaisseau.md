@@ -12399,3 +12399,12 @@ Chalumeau — la portée allonge le jet, le cône l'épaissit un peu, la cadence
 cône grandi, la cadence la fait taper plus vite (elle chauffe au même rythme) ; Calcination — plus de coups, donc plus de
 critiques et de calcinations ; sa durée reste 6 s ; Déferlante — elle va plus loin, plus large, et part plus souvent ;
 Feux follets — ils cherchent plus loin, partent plus souvent ; Fonte — un cône plus grand fait fondre plus d'ennemis.
+
+**LES TRAÎNÉES DURENT AVEC « CADENCE / DURÉE » (Keko, 06/12 : « on va faire comme pour l'acide : à partir de maintenant,
+les traînées sont prises en compte par les durées ; la comète augmente en durée ; par contre, elle n'augmente pas en
+taille de zone, car c'est le vaisseau qui laisse la traînée : plus grande que le vaisseau, ce sera bizarre »).** La règle
+du 26/11 (« ça ne concerne pas les traînées ») tombe pour elles : la carte allonge la Comète (`flamme.chemin.duree`), la
+traînée de givre ou d'acide semée derrière le vaisseau (`givre.duree`), celle de la boule de la bobine (Haute tension,
+`sphere.trainee`), le sillon du railgun et la traînée de feu du balayage (`armeAmelioree`). LA COMÈTE NE S'ÉLARGIT PLUS
+avec « Zone / portée » : le rayon de ses flaques s'appelle `taille`, pas une clé de zone. Les autres traînées gardent leur
+largeur sous la zone, comme avant. Vérifié dans `talents.verif.ts`.

@@ -325,6 +325,17 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       // (plus souvent, ET PLUS LONGTEMPS : ce que l'arme pose dure d'autant plus — « Cadence et durée »)
       const r: Record<string, unknown> = { ...changer(a, CLES_DE_CADENCE, (v) => v / (1 + k)) }
       for (const { cle } of poseesDe(a)) r[cle] = { ...(r as Record<string, object>)[cle], duree: (a as unknown as Record<string, { duree: number }>)[cle].duree * (1 + k) }
+      // (… ET LES TRAÎNÉES DURENT D'AUTANT — Keko, 06/12 : « on va faire comme pour l'acide : à partir de maintenant, les
+      // traînées sont prises en compte par les durées » ; d'abord, le 26/11, « ça ne concerne pas les traînées » : la Comète
+      // du lance-flammes, la traînée de givre ou d'acide semée derrière le vaisseau, celle de la boule de la bobine (Haute
+      // tension), le sillon du railgun, la traînée de feu du balayage)
+      const ar = r as Arme
+      const plus = (d: number): number => d * (1 + k)
+      if (ar.flamme?.chemin !== undefined) r.flamme = { ...ar.flamme, chemin: { ...ar.flamme.chemin, duree: plus(ar.flamme.chemin.duree) } }
+      if (ar.givre !== undefined) r.givre = { ...ar.givre, duree: plus(ar.givre.duree) }
+      if (ar.sphere?.trainee !== undefined) r.sphere = { ...ar.sphere, trainee: { ...ar.sphere.trainee, duree: plus(ar.sphere.trainee.duree) } }
+      if (ar.sillon !== undefined) r.sillon = { ...ar.sillon, duree: plus(ar.sillon.duree) }
+      if (ar.balayage?.trainee !== undefined) r.balayage = { ...ar.balayage, trainee: { ...ar.balayage.trainee, duree: plus(ar.balayage.trainee.duree) } }
       return r as Arme
     }
     case 'portee': {
@@ -898,7 +909,7 @@ export const MUTATIONS: Mutation[] = [
   // (« COMÈTE » — Keko : « pour le feu derrière, plutôt laisser un chemin de feu sur notre passage » ; à la place de la
   // Tuyère : une flaque de feu tous les 8, de 8, 2,5 s, la moitié des dégâts de la flamme par seconde, qui brûle — nom et
   // chiffres de moi ; voir `Arme.flamme.chemin`)
-  variation('flammes-comete', 'flammes', 'Comète', 'Laisse sur son passage un chemin de feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, chemin: { pas: 8, rayon: 8, duree: 2.5, dps: fois(a, 0.5) } } }))),
+  variation('flammes-comete', 'flammes', 'Comète', 'Laisse sur son passage un chemin de feu.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, chemin: { pas: 8, taille: 8, duree: 2.5, dps: fois(a, 0.5) } } }))),
   variation('flammes-fournaise', 'flammes', 'Fournaise', 'Tenue sans arrêt, la flamme chauffe : plus large, plus forte, bleue.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, fournaise: { duree: 2, evasement: 0.5, gain: 0.5, repit: 0.5 } } }))),
   variation('flammes-calcination', 'flammes', 'Calcination', 'Un coup critique inflige ses dégâts une seconde fois sur 6 s. Cumulable.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, calcination: { part: 1, duree: 6 } } }))),
   // (LA DÉFERLANTE — Keko, 06/12, d'abord la Torchère, une flamme qui grossissait par bouffées ; « je propose de changer
