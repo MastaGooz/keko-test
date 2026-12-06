@@ -1391,7 +1391,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (… ET CELLES DU CHASSEUR — Keko, 02/12 : « tu peux unlock les armes de base du chasseur pour test ? »)
   // (… PLUS CELLES DU KRAKEN — Keko, 04/12 : le Chasseur seul, son laser, sa mitrailleuse, ses missiles)
   // (… ET CELLES DE LA SALAMANDRE — Keko, 05/12 : ses trois armes, le temps de leurs cartes)
-  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles', 'arme-rayon', 'arme-napalm']
+  // (… REFERMÉES, SAUF LE LANCE-FLAMMES — Keko, 06/12 : « verrouiller les 2 autres armes de la Salamandre, on garde que le
+  // lance-flammes » : le rayon et le napalm repartent en silhouette)
+  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles']
   /** Les armes ouvertes par le panneau de debug, le temps de la session (voir `dessinerLeDebug`). */
   const ouvertesEnDebug = new Set<string>()
   const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)

@@ -12421,3 +12421,7 @@ ne change pas (une cadence deux fois plus haute double les dégâts, comme « D�
 par point). Les vérifications qui attendaient l'ancienne règle, linéaire, attendent la racine.
 LA COMÈTE S'ÉLARGIT DE NOUVEAU avec « Zone / portée » (Keko, le même jour : « finalement, augmenter aussi la taille des
 traînées avec les cartes de zone », la zone étant dégressive) : le rayon de ses flaques redevient `rayon`, une clé de zone.
+
+**LA SALAMANDRE N'A PLUS QUE SON LANCE-FLAMMES OUVERT (Keko, 06/12 : « verrouiller les 2 autres armes de la Salamandre, on
+garde que le lance-flammes »).** Le rayon et le napalm sortent de `ARMES_OUVERTES_A_L_ESSAI` : en silhouette, « ??? », comme
+toute arme pas encore disponible (`&tous` ou `&arme=ID` les rendent). Les armes du Chasseur restent ouvertes.
