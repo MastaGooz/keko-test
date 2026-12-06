@@ -12577,3 +12577,9 @@ Keko : « est-ce que les cartes de zone et portée augmentent la longueur des se
 flaques et la Couronne grandissaient ; le trait (24 + 24), l'écart du Z (12) et **la distance où il choisit sa cible (70, sa
 `longueur`, que la portée de l'arme ne touchait pas)** restaient tels quels. « Ok, fais ça » : la carte les grandit tous de
 la même courbe dégressive (`agrandissement` : +100 %, ×1,41 — visée 99, trait 68, Z 17, impact 8,5).
+
+### La Couronne plus loin et plus souvent (06/12)
+
+Keko : « le trait qui tourne en rond autour du vaisseau, pas très efficace, ça touche très peu ». Elle tourne **à 90 au lieu
+de 50** — plus loin que la visée du trait (70), trois fois la surface — et **toutes les 3 s au lieu de 5** ; toujours un tour
+en 1 s, le coup entier.

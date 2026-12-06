@@ -963,7 +963,9 @@ export const MUTATIONS: Mutation[] = [
   // (« COURONNE » — « de temps en temps, un autre rayon thermique fait le tour du vaisseau et décrit un cercle autour de
   // lui » : toutes les 5 s, un tour en 1 s, à 50, les dégâts du coup ; la Cadence la presse, « Zone / portée » l'élargit, le
   // Brûlis y sème sa ligne de feu ; chiffres de moi — voir `Arme.balayage.ronde`)
-  variation('rayon-couronne', 'rayon', 'Couronne', 'Régulièrement, un second rayon fait le tour du vaisseau.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, ronde: { tous: 5, duree: 1, longueur: 50, part: 1 } } }))),
+  // (… PLUS LOIN ET PLUS SOUVENT — Keko, 06/12 : « pas très efficace, ça touche très peu » : à 90 au lieu de 50 — plus loin
+  // que la visée du trait, 70 : trois fois la surface —, toutes les 3 s au lieu de 5)
+  variation('rayon-couronne', 'rayon', 'Couronne', 'Régulièrement, un second rayon fait le tour du vaisseau.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, ronde: { tous: 3, duree: 1, longueur: 90, part: 1 } } }))),
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
   // proposera dans le pool des cartes spéciales, si le joueur a au moins une attaque avec l'élément en question » — voir
   // `ELEMENTAIRES` pour leurs chiffres ; leurs noms et leurs textes sont de moi)
