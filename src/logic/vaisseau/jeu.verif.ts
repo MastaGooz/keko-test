@@ -2297,6 +2297,13 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     Math.abs(r1.longueur - b0.longueur * k) < 1e-6 && Math.abs(r1.trace!.apres - b0.trace!.apres * k) < 1e-6 && Math.abs(r1.trace!.avant - b0.trace!.avant * k) < 1e-6 && Math.abs(r1.trace!.rayon - b0.trace!.rayon * k) < 1e-6)
 }
 
+// « CADENCE / DURÉE » PRESSE TOUT LE CYCLE DU RAYON (Keko, 06/12) : l'attente ET le tracé — à +500 %, six fois plus court
+{
+  const b0 = pieceDe('arme-rayon')!.arme!.balayage!
+  const b5 = armeAmelioree(pieceDe('arme-rayon')!.arme!, 'cadence', 5).balayage!
+  verifier(`« Cadence / durée » +500 % sur le rayon : cycle ${(b0.duree + b0.tous).toFixed(2)} s → ${(b5.duree + b5.tous).toFixed(2)} s (÷6)`, Math.abs((b0.duree + b0.tous) / 6 - (b5.duree + b5.tous)) < 1e-9)
+}
+
 // LES CARTES DU RAYON THERMIQUE (Keko, 06/12) : de base, plus de traînée ; le Brûlis la rend ; le Balayage fait l'aller
 // puis le retour sur une cible seule (deux coups), L'UN APRÈS L'AUTRE : jamais deux impacts à la fois, deux départs
 {

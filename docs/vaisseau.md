@@ -12613,3 +12613,7 @@ Le texte de la carte dit « passage » plutôt que « trait » (Keko, 06/12) : �
 ### Le trait du rayon deux fois plus long (06/12)
 
 Keko : « doubler la longueur de base du trait ». `trace.avant` et `apres` : 24 → 48 de part et d’autre de la cible, dans le même temps (0,7 s), donc deux fois plus vite. `npm run equilibrage -- --arme=arme-rayon` : indice 1,08 → 1,09.
+
+### « Cadence / durée » presse tout le cycle du rayon (06/12)
+
+Keko : « si je mets 500 %, ça ne réduit pas tant que ça ». Seule l’attente (`tous`, 2,6 s) était divisée ; le tracé (`duree`, 0,7 s) restait : à +500 %, le cycle passait de 3,3 s à 1,13 s (×2,9), 4,0 → 1,83 s avec le Balayage (×2,2). « Ok pour le 1 » : la cadence divise aussi le tracé — à +500 %, 3,3 → 0,55 s, ×6. Le rayon traverse son trait d’autant plus vite. Indice d’équilibrage inchangé (1,09 : mesuré sans carte).

@@ -338,6 +338,11 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       if (ar.sphere?.trainee !== undefined) r.sphere = { ...ar.sphere, trainee: { ...ar.sphere.trainee, duree: plus(ar.sphere.trainee.duree) } }
       if (ar.sillon !== undefined) r.sillon = { ...ar.sillon, duree: plus(ar.sillon.duree) }
       if (ar.balayage?.trainee !== undefined) r.balayage = { ...ar.balayage, trainee: { ...ar.balayage.trainee, duree: plus(ar.balayage.trainee.duree) } }
+      // (… ET LE RAYON TRACE PLUS VITE — Keko, 06/12 : « si je mets 500 %, ça ne réduit pas tant que ça » : seule l'attente
+      // était divisée, le tracé (0,7 s) restait — ×2,9 au lieu de ×6 ; « ok pour le 1 » : le tracé est divisé comme elle, le
+      // cycle entier suit la cadence)
+      const rb = r.balayage as Arme['balayage']
+      if (rb !== undefined) r.balayage = { ...rb, duree: rb.duree / (1 + k) }
       return r as Arme
     }
     case 'portee': {
