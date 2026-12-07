@@ -13112,3 +13112,12 @@ et puis elles disparaissent ». Plus de clignotement des trois dernières second
 rentre dans le socle (elle rapetisse en levant son canon), puis le socle se referme en la capsule du lancer, qui
 rapetisse à son tour et s'éteint dans les étincelles de `tourelleFinie`. Rien quand elle charge (Propulseurs et
 Autodestruction) : elle explose. Dessin seul, `page.ts`.
+
+### Les tourelles électriques explosent en foudre (07/12)
+
+Keko : « donner un skin électrique aux explosions d'autodestruction et aux explosions des zones des tirs qui explosent
+quand on a la carte électrique ». Avec la Dynamo, toute explosion des tourelles (Autodestruction, éclats du Shrapnel)
+reprend l'EXPLOSION DE FOUDRE du Court-circuit de la bobine, à sa taille (`explosionsDeFoudre` : éclairs ramifiés dans
+la zone, couronne d'arcs sur le bord, cœur blanc), un flash bleu-blanc, des étincelles qui s'arrêtent au bord. Le
+grésillement d'un arc (un par dixième de seconde au plus, le Shrapnel éclate à chaque balle) ; la foudre et une secousse
+pour l'Autodestruction seule (rayon > 15). Sons existants, rien de nouveau à faire en Lumina.

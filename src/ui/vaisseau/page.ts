@@ -24939,6 +24939,30 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             secousse = Math.max(secousse, 0.12)
             break
           }
+          // (LES TOURELLES ÉLECTRIQUES — la Dynamo — EXPLOSENT EN FOUDRE, Keko, 07/12 : leur Autodestruction et les éclats du
+          // Shrapnel — l'explosion de foudre du Court-circuit, à leur taille (voir `explosionsDeFoudre`) ; le grésillement
+          // d'un arc, un par dixième de seconde au plus — le Shrapnel éclate à chaque balle —, la foudre et une secousse
+          // pour l'Autodestruction seule)
+          if (ev.arme === 'tourelle' && CONF.armes.some((a) => a.id === 'tourelle' && a.electrocution !== undefined)) {
+            const grande = ev.rayon > 15
+            flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.5, c: [N.WHITE, N.WHITE, COULEURS_VOLT[6], COULEURS_VOLT[5], COULEURS_VOLT[4]] })
+            explosionsDeFoudre.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 13 + ev.y * 7) })
+            for (let i = 0; i < (grande ? 12 : 4); i++) {
+              const a = R.range(0, Math.PI * 2)
+              const vie = R.range(0.12, 0.3)
+              const vit = (ev.rayon * R.range(0.5, 1)) / vie
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, R.next() < 0.5 ? N.WHITE : TESLA[3], 1, grande ? 2 : 1.5)
+            }
+            if (grande) {
+              jouer('foudre', { dx: ev.x - v.x, dy: ev.y - v.y })
+              secousse = Math.max(secousse, 0.25)
+            }
+            if (grande || t - zapA > 0.1) {
+              zapA = t
+              jouer('arcElectrique', { dx: ev.x - v.x, dy: ev.y - v.y })
+            }
+            break
+          }
           // (LA SURCHARGE ET L'ÉCLATEMENT DE LA BALISE, HORS CRYOGÉNIQUE — Keko, 01/12 : une explosion d'énergie, pas de feu —
           // voir `dessinerLesExplosionsDEnergie` ; le zap de l'impulsion, un boum, des étincelles jaunes jusqu'au bord)
           if (ev.arme === 'lien') {
