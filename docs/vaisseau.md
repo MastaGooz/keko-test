@@ -12959,3 +12959,26 @@ Puis, sur la vue PC / téléphone (mesuré avant : à 1920 × 945, le PC voit 23
 rouge la vue fixe du téléphone (320 × 180 couché, 180 × 320 debout, au champ du moment), centrée sur le point que vise la
 caméra, deux pixels en dedans. Au téléphone il borde la vue ; sur PC (16:9 ou plus large), il en fait toute la hauteur, et
 la vue déborde un peu sur les côtés, sous les colonnes.
+
+### Le Souffle moins chargé, le napalm qui ne rame plus, le réticule, la barre de la partie sur PC, la Gatling (07/12)
+
+- **Le Souffle** — Keko : « envoie toujours beaucoup trop de particules quand sa zone est trop grande » : ses flammes,
+  braises, fumées et étincelles du cône suivent la racine de la zone en nombre ; la gerbe de baril, la racine de sa
+  longueur en portée. Ses flammes grossissent toujours avec lui ; ses étincelles courent toujours jusqu'à sa pointe.
+- **Le napalm rame** — « Salamandre, napalm, toutes ses cartes, de la zone et de la cadence : je rame énormément ».
+  MESURÉ (Chrome sans tête, 1600 × 900, `&zone=200&cadence=300`, les cinq cartes, des cornus) : **8 images par seconde** ;
+  le profil : 36 % dans le disque texturé des flaques (ses veines calculées deux fois par pixel, ses couleurs relues à
+  chaque pixel), 37 % à refaire les trois tirages du bord irrégulier (`phasesDeLaFlaque`) pour chaque pixel et chaque
+  ennemi testé. Corrigé : les phases MÉMORISÉES par flaque ; la texture peinte PAR BLOCS DE 2 × 2, chaque bloc calculé
+  une fois, le bord seulement dans la couronne où il hésite ; les langues de feu plafonnées à `LANGUES_PAR_IMAGE` (160)
+  pour toutes les flaques. **32 images par seconde** dans la même partie. Reste : la surface des flaques qui se recouvrent.
+  `&cadence=N` (nouveau) : N % de « Cadence / durée » sur l'arme montée, comme `&zone=N`.
+- **Le réticule** — « sur PC, change le curseur en jeu pour un réticule de visée ; au hangar, laisse-le » : en vol, la
+  souris est un réticule en pixels (`RETICULE` : un anneau, quatre branches, un point au cœur, cerné d'encre) ; un choix
+  de cartes ouvert et le hangar gardent la flèche.
+- **La barre de la partie sur PC** — « pas à la même échelle que les autres entités de l'interface, beaucoup plus petite ;
+  qu'elle matche la barre d'XP et la barre de vie » : le même facteur `G` qu'elles (2 quand l'interface est en colonnes
+  sur la page) — barre, cadre, icônes, place.
+- **La Gatling à cadence extrême** — « on dirait 2 gros rayons continus au lieu de plein de petits traits ; quitte à
+  masquer certains tirs, juste visuellement » : une balle de Gatling à moins de 30 (`ECART_DES_TRAITS`) d'une autre déjà
+  dessinée à cette image ne se dessine pas ; elle frappe quand même.

@@ -532,6 +532,36 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     return `url(${c.toDataURL('image/png')}) ${K - 1} ${K - 1}, auto`
   }
   const CURSEUR = curseurEnPixels('#9fb4d2', '#ffffff')
+  /**
+   * LE RÉTICULE DE VISÉE, EN VOL SUR PC (Keko, 07/12 : « change le curseur quand on est en jeu pour un réticule de visée ; au
+   * hangar, laisse-le comme il est ») : un cercle et une croix à quatre branches qui ne se touchent pas, un point au cœur,
+   * cernés d'encre, en pixels comme la flèche ; le point visé est son centre.
+   */
+  const RETICULE = ((): string => {
+    // (tiré par le calcul : l'anneau à 6, les branches de 3 à 9 sur les deux axes, le point au cœur ; le cerne d'encre,
+    // tout pixel vide qui en touche un clair)
+    const N_ = 21
+    const C_ = 10
+    const clair = (x: number, y: number): boolean => {
+      const [dx, dy] = [x - C_, y - C_]
+      const d = Math.hypot(dx, dy)
+      return (d >= 5.6 && d <= 6.6) || (dx === 0 && Math.abs(dy) >= 3 && Math.abs(dy) <= 9) || (dy === 0 && Math.abs(dx) >= 3 && Math.abs(dx) <= 9) || (dx === 0 && dy === 0)
+    }
+    const K = 2
+    const c = document.createElement('canvas')
+    c.width = N_ * K
+    c.height = N_ * K
+    const g2 = c.getContext('2d')
+    if (g2 === null) return 'crosshair'
+    for (let y = 0; y < N_; y++)
+      for (let x = 0; x < N_; x++) {
+        const cerne = !clair(x, y) && [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => x + a >= 0 && x + a < N_ && y + b >= 0 && y + b < N_ && clair(x + a, y + b)))
+        if (!clair(x, y) && !cerne) continue
+        g2.fillStyle = cerne ? '#07050d' : '#f2f6ff'
+        g2.fillRect(x * K, y * K, K, K)
+      }
+    return `url(${c.toDataURL('image/png')}) ${C_ * K + 1} ${C_ * K + 1}, crosshair`
+  })()
   const CURSEUR_QUI_CLIQUE = curseurEnPixels('#f6c94a', '#fff2a8')
   racine.style.cursor = CURSEUR
   racine.append(scene)
@@ -1276,6 +1306,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       bonusDuVol = [{ id: `arme-${a.id}:portee`, cible: { sorte: 'arme', arme: a.id }, stat: 'portee', somme: (Number(parametres.get('zone')) || 100) / 100 }]
       CONF = avecLesBonus(CONF, bonusDuVol)
     }
+    // (`&cadence=N` : de même, N % de « Cadence / durée » sur l'arme montée — pour mesurer un build poussé d'un lien)
+    if (parametres.has('cadence') && CONF.armes[0] !== undefined) {
+      const a = CONF.armes[0]
+      if (confSansTalents === null) confSansTalents = CONF
+      bonusDuVol = [...bonusDuVol, { id: `arme-${a.id}:cadence`, cible: { sorte: 'arme', arme: a.id }, stat: 'cadence', somme: (Number(parametres.get('cadence')) || 100) / 100 }]
+      CONF = avecLesBonus(confSansTalents, bonusDuVol)
+    }
     // (`&spe=id,id` : décoller avec ces cartes spéciales déjà prises — une nouvelle arme, `arme-railgun`, une variation,
     // `railgun-large` — voir `MUTATIONS` — pour les juger d'un lien)
     if (parametres.has('spe')) {
@@ -1919,19 +1956,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… ET COUCHÉ AUSSI — Keko, 01/12 : « en paysage, passer la barre de progression de la partie en bas de l'écran, pour
     // garder l'espace en haut pour les objectifs, les panneaux et la vie du boss »)
     const enBas = true
+    // (… À L'ÉCHELLE DES AUTRES BARRES SUR PC — Keko, 07/12 : « elle n'est pas à la même échelle que les autres entités de
+    // l'interface sur PC, beaucoup plus petite ; la faire grandir pour qu'elle matche la barre d'XP et la barre de vie » :
+    // le même `G` qu'elles, 2 quand l'interface est en colonnes sur la page)
+    const G = interfaceEnBande() && couvreApplique ? 2 : 1
     const xMenu = W - 6 - PLAQUE_DE_REGLETTE
     // (… CENTRÉE DANS LA BANDE NOIRE DU BAS dès qu'elle y tient — Keko, 01/12 : d'abord seulement au-delà de 22 pixels de
     // bande ; en dessous, elle se posait à 12 du bord, pas au milieu de la bande ; huit suffisent à sa barre de quatre)
-    const yb = enBas ? (bandeBas() >= 8 ? H - Math.round(bandeBas() / 2) : H - 12) - 1 : y
+    const yb = enBas ? (bandeBas() >= 8 * G ? H - Math.round(bandeBas() / 2) : H - 12 * G) - G : y
     // (… COUCHÉE, À SA LARGEUR D'AVANT — Keko, 01/12 : « qu'elle ne devienne pas plus large, juste qu'elle passe en bas » :
     // centrée, comme quand elle était en haut ; debout, elle va du bord gauche au menu)
-    const L = paysage ? Math.min(150, W - 40) : Math.max(40, xMenu - 22 - 10)
+    const L = paysage ? Math.min(150 * G, W - 40 * G) : Math.max(40, xMenu - 22 - 10)
     const x0 = paysage ? Math.round(W / 2 - L / 2) : 10
     // (le point de la barre à la part `e` : sur son axe)
-    const ou_ = (e: number): [number, number] => [x0 + Math.round(L * e), yb + 1]
-    p.rect(x0 - 1, yb - 1, L + 2, 4, MATIERES.encre.contour)
-    p.rect(x0, yb, L, 2, COQUE[1])
-    p.rect(x0, yb, Math.round(L * u), 2, OR_DES_OBJECTIFS[2])
+    const ou_ = (e: number): [number, number] => [x0 + Math.round(L * e), yb + G]
+    p.rect(x0 - G, yb - G, L + 2 * G, 4 * G, MATIERES.encre.contour)
+    p.rect(x0, yb, L, 2 * G, COQUE[1])
+    p.rect(x0, yb, Math.round(L * u), 2 * G, OR_DES_OBJECTIFS[2])
     const bat = Math.sin(t * 8) > 0
     // (… UN SYMBOLE PAR SORTE D'ÉVÉNEMENT — Keko, 29/11 : « des symboles mieux que tes petits plus, pas assez visibles ni
     // jolis ; un symbole propre au type d'événement, comme la tête de mort du boss ; un point d'interrogation, et quand on
@@ -1944,14 +1985,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LE MINI-BOSS, L'ÉVÉNEMENT DU MILIEU — Keko, 02/12 : « avec sa propre icône, comme celle du boss, mais plus petite » :
       // toujours montré, comme le boss au bout ; vert abattu, il bat en rouge pendant le combat — voir `TETE_DU_MINI_BOSS`)
       if (i === P.miniBoss.rang) {
-        if (enCours) p.glow(cx, cy, 8, TOILE[4], bat ? 0.55 : 0.3)
-        dessinerUneIcone(p, cx, cy, TETE_DU_MINI_BOSS, { '#': res === 'reussi' ? N.hex('#4ae07a') : enCours && bat ? N.hex('#ffd2c8') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, 1)
+        if (enCours) p.glow(cx, cy, 8 * G, TOILE[4], bat ? 0.55 : 0.3)
+        dessinerUneIcone(p, cx, cy, TETE_DU_MINI_BOSS, { '#': res === 'reussi' ? N.hex('#4ae07a') : enCours && bat ? N.hex('#ffd2c8') : OS_DU_MARQUEUR, o: N.hex('#2a0610') }, G)
         return
       }
       if (res === undefined && !enCours) {
         // (… DANS UN PETIT LOSANGE — Keko, 29/11 : « un petit losange derrière le point d'interrogation, pour faire conteneur »)
-        dessinerUneIcone(p, cx, cy, LOSANGE, { '#': COQUE[1] }, 1)
-        dessinerUneIcone(p, cx, cy, SYMBOLE_INCONNU, { '#': COQUE[5] }, 1)
+        dessinerUneIcone(p, cx, cy, LOSANGE, { '#': COQUE[1] }, G)
+        dessinerUneIcone(p, cx, cy, SYMBOLE_INCONNU, { '#': COQUE[5] }, G)
         return
       }
       const c = res === 'reussi' ? N.hex('#4ae07a') : res === 'rate' ? TOILE[4] : bat ? OR_DES_OBJECTIFS[4] : OR_DES_OBJECTIFS[3]
@@ -1962,7 +2003,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerUneIcone(p, cx, cy, symboleDe(tirees[i % tirees.length]), { '#': c, o: OR_DES_OBJECTIFS[0] }, depuis < 0.12 ? 2 : 1)
     })
     const [tx, ty] = [x0 + L + 6, yb + 1]
-    dessinerUneIcone(p, tx, ty, TETE_DU_BOSS, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610'), r: TOILE[4] }, 1)
+    dessinerUneIcone(p, tx, ty, TETE_DU_BOSS, { '#': pr.resultats[P.etapes.length] === 'reussi' ? N.hex('#4ae07a') : OS_DU_MARQUEUR, o: N.hex('#2a0610'), r: TOILE[4] }, G)
     const en = pr.enCours
     if (en === null) return
     // (PLUS DE LIGNE D'OR SOUS LA BARRE — Keko, 30/11 : « le nom boss et les avancées d'objectifs écrits en jaune, c'est
@@ -10300,10 +10341,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         survol = sv
         canvas.style.cursor = zones.some((z) => sv.x >= z.x && sv.x < z.x + z.w && sv.y >= z.y && sv.y < z.y + z.h) ? CURSEUR_QUI_CLIQUE : ''
       } else {
-        if (survol !== null) {
-          survol = null
-          canvas.style.cursor = ''
-        }
+        if (survol !== null) survol = null
+        // (EN VOL, LE RÉTICULE — voir `RETICULE` ; un choix de cartes ouvert garde la flèche)
+        const voulu = VORTEX && m.phase === 'vol' && choixDeTalent === null ? RETICULE : ''
+        if (canvas.style.cursor !== voulu) canvas.style.cursor = voulu
         // (en vol : la souris vise — voir `regardVoulu`)
         souris = enTampon(ev.clientX, ev.clientY)
       }
@@ -13865,28 +13906,38 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… ET SA TEXTURE — Keko, 07/12 : « ajoute un peu de texture à la flaque, comme on fait avec les autres » : une croûte
       // brûlée, sombre, fendue de VEINES DE BRAISE qui ondulent et battent — orange au cœur, jaune au plus vif —, des
       // plaques de croûte plus claires qui dérivent ; tirées de la position dans le monde, comme les veines du goudron)
+      // (… PEINTE PAR BLOCS DE 2 × 2, CHAQUE BLOC CALCULÉ UNE FOIS — Keko, 07/12 : « je rame énormément » avec le napalm, toutes
+      // ses cartes, de la zone et de la cadence ; mesuré à 8 images par seconde, plus d'un tiers du temps dans ce disque :
+      // ses veines calculées deux fois par pixel, son bord trois tirages par pixel, ses couleurs relues à chaque pixel)
       if (f.irreguliere === true) {
-        const veines = (d: number, ang: number): { veine: number; croute: number } => {
-          const px = Math.cos(ang) * d * R0 * FORME_MAX
-          const py = Math.sin(ang) * d * R0 * FORME_MAX
-          const pouls = 0.7 + 0.3 * Math.sin(m.t * 4 + px * 0.2 + f.id)
-          const veine = Math.abs(Math.sin(px * 0.45 + Math.sin(py * 0.3 + m.t * 0.9 + f.id) * 2) + Math.sin(py * 0.4 - px * 0.17 - m.t * 0.7)) / pouls
-          return { veine, croute: Math.sin(px * 0.21 + m.t * 0.3 + f.id) * Math.sin(py * 0.19 - m.t * 0.25) }
-        }
-        p.disc(f.x, f.y, R0 * FORME_MAX, (d, ang) => {
-          const { veine, croute } = veines(d, ang)
-          if (veine < 0.08) return FEU[6]
-          if (veine < 0.2) return FEU[5]
-          if (veine < 0.36) return FEU[3]
-          return croute > 0.5 ? N.hex('#4a1e0c') : N.hex('#2a120c')
-        }, (d, ang) => {
-          const bord = Math.max(0, Math.min(1, ((forme(ang) / FORME_MAX - d) * R0 * FORME_MAX) / 2))
-          const { veine } = veines(d, ang)
-          return (veine < 0.36 ? 0.85 : 0.6) * k * ch * bord
-        })
+        const [q1, q2, q3] = phasesDeLaFlaque(f.id)
+        const RM = R0 * FORME_MAX
+        const n = Math.ceil(RM)
+        const a0 = k * ch
+        for (let by = -n; by < n; by += 2)
+          for (let bx = -n; bx < n; bx += 2) {
+            const [px, py] = [bx + 1, by + 1]
+            const dd = Math.hypot(px, py)
+            if (dd > RM) continue
+            // (le bord ne se calcule que dans la couronne où il hésite : en deçà de `FORME_MIN`, on est dedans)
+            let bord = 1
+            if (dd > FORME_MIN * R0 - 2) {
+              const ang = Math.atan2(py, px)
+              const fo = 1 + 0.16 * Math.sin(3 * ang + q1) + 0.09 * Math.sin(5 * ang + q2) + 0.05 * Math.sin(7 * ang + q3)
+              bord = Math.min(1, (fo * R0 - dd) / 2)
+              if (bord <= 0) continue
+            }
+            const pouls = 0.7 + 0.3 * Math.sin(m.t * 4 + px * 0.2 + f.id)
+            const veine = Math.abs(Math.sin(px * 0.45 + Math.sin(py * 0.3 + m.t * 0.9 + f.id) * 2) + Math.sin(py * 0.4 - px * 0.17 - m.t * 0.7)) / pouls
+            const c = veine < 0.08 ? FEU[6] : veine < 0.2 ? FEU[5] : veine < 0.36 ? FEU[3] : Math.sin(px * 0.21 + m.t * 0.3 + f.id) * Math.sin(py * 0.19 - m.t * 0.25) > 0.5 ? CROUTE_CLAIRE : CROUTE
+            p.rect(f.x + bx, f.y + by, 2, 2, c, (veine < 0.36 ? 0.85 : 0.6) * a0 * bord)
+          }
       } else p.circle(f.x, f.y, R0, N.hex('#2a120c'), 0.55 * k * ch)
       p.glow(f.x, f.y, f.rayon * 1.5, FEU[4], 0.35 * k * ch)
-      for (let j = 0; j < Math.round(10 * sz * (leger ? 0.5 : 1)); j++) {
+      // (… PLAFONNÉES : `LANGUES_PAR_IMAGE` pour toutes les flaques — des dizaines de flaques de napalm qui se recouvrent en
+      // allumaient des centaines par image ; au-delà, chacune en garde moins)
+      const nb = Math.round(10 * sz * (leger ? 0.5 : 1) * Math.min(1, LANGUES_PAR_IMAGE / Math.max(1, m.flaques.length * 10 * sz)))
+      for (let j = 0; j < nb; j++) {
         const a = alea(f.id, j, 1) * Math.PI * 2
         const d = Math.sqrt(alea(f.id, j, 2)) * f.rayon * 0.85 * forme(a)
         const ph = (t * (1.6 + alea(f.id, j, 3)) + alea(f.id, j, 4)) % 1
@@ -13895,6 +13946,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     p.place(0, 0)
   }
+  /** Les balles de Gatling dessinées à cette image, et l'écart sous lequel une autre ne se dessine pas (voir le dessin des obus). */
+  const traitsVus: { x: number; y: number }[] = []
+  let traitsVusA = -1
+  const ECART_DES_TRAITS = 30
+  /** Les langues de feu de toutes les flaques, par image, au plus (voir `dessinerLesFlaques`). */
+  const LANGUES_PAR_IMAGE = 160
+  /** La croûte d'une flaque de napalm, et ses plaques plus claires (voir `dessinerLesFlaques`). */
+  const CROUTE = N.hex('#2a120c')
+  const CROUTE_CLAIRE = N.hex('#4a1e0c')
   /** LA GLACE DU FRIMAS : la rampe des effets de glace du dépôt, du plus sombre au blanc. */
   const GLACE = ['#151a3d', '#212f6b', '#2c58aa', '#3a8bd8', '#62c8f4', '#a6ecff', '#dcfbff', '#ffffff'].map((c) => N.hex(c))
   /** Le peintre des éclats de verre du dépôt (`Panes`) : on lui donne, à chaque image, les éclats du verglas où ils sont. */
@@ -15074,7 +15134,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // il y en a beaucoup trop, elles vont trop loin ; sans zone c'est joli » : à deux fois la zone, 1,4 fois plus
     // d'étincelles qui vont 1,4 fois plus loin, au lieu de deux et deux ; la boule de feu du centre garde la zone)
     const sr = Math.sqrt(Math.max(0, sz))
-    const portee = cone === undefined ? 1 : cone.longueur / 50
+    const portee = cone === undefined ? 1 : Math.sqrt(cone.longueur / 50)
     for (let i = 0; i < Math.round(26 * sr); i++) {
       const a = angle(1.1)
       const vit = R.range(90, 240) * sr * portee
@@ -22254,6 +22314,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (UNE BALLE DE GATLING : UN TRAIT — Keko, 30/11 : « on dessine comme un trait à la place d'une balle, comme une balle
         // à très haute vitesse » : vingt pixels fins, du jaune sombre de la queue au blanc de la tête, une lueur à la tête)
         if (o.trait === true) {
+          // (… JAMAIS EN RAYON CONTINU — Keko, 07/12 : « avec une cadence extrême, on dirait deux gros rayons continus ;
+          // quitte à masquer certains tirs, juste visuellement, en gardant les mêmes dégâts » : à 1 600 par seconde, deux
+          // balles d'une aile se suivaient à quelques pixels et leurs traits se fondaient ; une balle à moins de
+          // `ECART_DES_TRAITS` d'une autre déjà dessinée à cette image ne se dessine pas — elle frappe quand même)
+          if (traitsVusA !== t) (traitsVusA = t), (traitsVus.length = 0)
+          if (traitsVus.some((q) => Math.abs(q.x - o.x) < ECART_DES_TRAITS && Math.abs(q.y - o.y) < ECART_DES_TRAITS && Math.hypot(q.x - o.x, q.y - o.y) < ECART_DES_TRAITS)) continue
+          traitsVus.push({ x: o.x, y: o.y })
           p.line(o.x - ux * 20, o.y - uy * 20, o.x - ux * 10, o.y - uy * 10, M[0])
           p.line(o.x - ux * 10, o.y - uy * 10, o.x - ux * 4, o.y - uy * 4, M[1])
           p.line(o.x - ux * 4, o.y - uy * 4, o.x - ux, o.y - uy, M[3])
@@ -26078,7 +26145,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           {
             jouer('explosionMini', { dx: ev.x - v.x, dy: ev.y - v.y })
             const sz = Math.max(0.6, ev.longueur / 50)
-            for (let i = 0; i < Math.round(40 * sz); i++) {
+            // (… SES PARTICULES SUIVENT LA RACINE DE LA ZONE — Keko, 07/12 : « le Souffle envoie toujours beaucoup trop de
+            // particules quand sa zone est trop grande » : leur nombre, et la portée des étincelles de sa gerbe ; les flammes
+            // grossissent toujours avec lui, et ses étincelles courent toujours jusqu'à sa pointe)
+            const sr = Math.sqrt(sz)
+            for (let i = 0; i < Math.round(40 * sr); i++) {
               // (au hasard sur la surface du cône : la racine carrée y répartit également)
               const f = 0.06 + 0.9 * Math.sqrt(R.next())
               const a = ev.cap + R.range(-0.85, 0.85) * ev.ouverture
@@ -26086,12 +26157,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               const vit = R.range(15, 45) * sz
               feuDesConsumes.spawn(N.P.FIRE, ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, Math.cos(a) * vit, Math.sin(a) * vit - 8, R.range(0.25, 0.45), 0, (1.6 + 2.4 * f) * R.range(0.8, 1.2) * (0.5 + 0.5 * sz), 0.1 * f, R.next() < 0.5 ? 1 : 0)
             }
-            for (let i = 0; i < Math.round(8 * sz); i++) {
+            for (let i = 0; i < Math.round(8 * sr); i++) {
               const a = ev.cap + R.range(-1, 1) * ev.ouverture
-              const vit = R.range(80, 160) * sz
+              const vit = R.range(80, 160) * sr
               feuDesConsumes.spawn(N.P.EMBER, ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.3, 0.6), 0, 1)
             }
-            for (let i = 0; i < Math.round(3 * sz); i++) {
+            for (let i = 0; i < Math.round(3 * sr); i++) {
               const a = ev.cap + R.range(-0.6, 0.6) * ev.ouverture
               const d = ev.longueur * R.range(0.55, 0.95)
               feuDesConsumes.spawn(N.P.SMOKE, ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, Math.cos(a) * 6, Math.sin(a) * 6 - 4, R.range(0.6, 1), FUMEE_DU_FEU, R.range(2.5, 3.5) * sz, 0.1)
@@ -26101,7 +26172,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // (… ET DES ÉTINCELLES QUI FILENT LE LONG DU CÔNE — Keko, 26/11 : « en rajouter pour le cône, afin que les
             // étincelles décrivent aussi la trajectoire du cône » : peu freinées, lancées pour courir jusqu'à sa pointe ;
             // les unes partent de l'impact, les autres naissent dans le cône avec le front de la déflagration)
-            for (let i = 0; i < Math.round(36 * sz); i++) {
+            for (let i = 0; i < Math.round(36 * sr); i++) {
               const a = ev.cap + R.range(-0.9, 0.9) * ev.ouverture
               const depuis = i % 3 === 0 ? R.range(0.15, 0.6) : 0
               const vit = ev.longueur * (1 - depuis) * R.range(2.6, 4.4)

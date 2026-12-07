@@ -2699,7 +2699,18 @@ export function formeDeLaFlaque(id: number, ang: number): number {
   return 1 + 0.16 * Math.sin(3 * ang + p1) + 0.09 * Math.sin(5 * ang + p2) + 0.05 * Math.sin(7 * ang + p3)
 }
 /** Les phases des trois ondes du bord d'une flaque (voir `formeDeLaFlaque`) — le dessin les tire une fois par flaque. */
-export const phasesDeLaFlaque = (id: number): [number, number, number] => [tire(id, 61) * 6.283, tire(id, 62) * 6.283, tire(id, 63) * 6.283]
+// (… MÉMORISÉES PAR FLAQUE — Keko, 07/12 : « je rame énormément » avec le napalm et toutes ses cartes ; mesuré, plus d'un
+// tiers du temps à refaire ces trois tirages, pour chaque pixel peint et chaque ennemi testé, à chaque image)
+const PHASES_DES_FLAQUES = new Map<number, [number, number, number]>()
+export const phasesDeLaFlaque = (id: number): [number, number, number] => {
+  let ph = PHASES_DES_FLAQUES.get(id)
+  if (ph === undefined) {
+    if (PHASES_DES_FLAQUES.size > 4096) PHASES_DES_FLAQUES.clear()
+    ph = [tire(id, 61) * 6.283, tire(id, 62) * 6.283, tire(id, 63) * 6.283]
+    PHASES_DES_FLAQUES.set(id, ph)
+  }
+  return ph
+}
 /** Les bornes de `formeDeLaFlaque` : 1 ∓ (0,16 + 0,09 + 0,05). */
 export const FORME_MIN = 0.7
 export const FORME_MAX = 1.3
