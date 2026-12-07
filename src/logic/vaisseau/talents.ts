@@ -1001,6 +1001,15 @@ export const MUTATIONS: Mutation[] = [
   // on a la Croisée, jusqu'à doubler ou tripler, c'est toi qui gères » : +25 % par cible, jusqu'à ×2,5 — la septième ;
   // chiffres de moi — voir `Arme.balayage.crescendo`)
   variation('rayon-crescendo', 'rayon', 'Crescendo', 'Le rayon gagne en puissance à chaque ennemi touché.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, crescendo: { pas: 0.25, max: 2.5 } } }))),
+  // LE NAPALM (Keko, 07/12 : « on passe à la dernière arme ») — ses cartes :
+  // (« GALET » — Keko : « le napalm rebondit 2 fois en ligne droite » : à terre, la boule repart droit devant, 30 plus
+  // loin en 0,45 s, deux fois, et laisse une flaque à chaque contact, comme la première ; chiffres de moi — voir
+  // `Arme.napalm.rebonds`)
+  variation('napalm-galet', 'napalm', 'Galet', 'La boule rebondit deux fois tout droit et laisse trois flaques.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, rebonds: { nombre: 2, distance: 30, duree: 0.45 } } }))),
+  // (« ÉCLABOUSSURES » — Keko : « chaque flaque lance 3 gouttes autour, qui bondissent vers les ennemis, dégâts et
+  // brûlure ; elles partent de 3 points différents de la flaque et peuvent cibler un même ennemi » : à 70, en 0,5 s, la
+  // moitié d'une seconde de flaque chacune ; chiffres de moi — voir `Arme.napalm.gouttes`)
+  variation('napalm-eclaboussures', 'napalm', 'Éclaboussures', 'Chaque flaque projette trois gouttes de feu sur les ennemis.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, gouttes: { nombre: 3, part: 0.5, portee: 70, duree: 0.5 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on

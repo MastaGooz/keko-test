@@ -22434,6 +22434,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         p.glow(ip.x, ip.y, 3 + 6 * u, N.WHITE, 0.6 * u)
       }
+      // LES GOUTTES DE NAPALM (voir `Arme.napalm.gouttes`) : une petite boule de feu qui bondit en cloche — son ombre au sol,
+      // elle plus haut, une traînée de braises derrière elle
+      for (const g of m.phase === 'vol' ? m.gouttes ?? [] : []) {
+        const u = Math.min(1, (m.t - g.t0) / g.duree)
+        const h = Math.sin(Math.PI * u) * 14
+        p.disc(g.x, g.y, 1.6, () => N.hex('#1a0a04'), () => 0.35)
+        for (let q = 1; q <= 3; q++) {
+          const uq = Math.max(0, u - q * 0.06)
+          const [xq, yq] = [g.x0 + (g.x1 - g.x0) * uq, g.y0 + (g.y1 - g.y0) * uq - Math.sin(Math.PI * uq) * 14]
+          p.dot(xq, yq, FEU[q === 1 ? 5 : 3], 0.8 - q * 0.2)
+        }
+        p.glow(g.x, g.y - h, 4, FEU[4], 0.5)
+        p.disc(g.x, g.y - h, 1.8, (d) => (d < 0.5 ? FEU[6] : FEU[4]), () => 1)
+      }
       // LES ÉTINCELLES (Keko, 07/12 : « de la même texture que le rayon, mais crépitante ») : un cœur blanc cerné des rouges du
       // rayon, qui bat vite, et trois brins brisés qui jaillissent et changent vingt fois par seconde ; elles s'éteignent en 0,3 s
       const etC = CONF.armes.find((a) => a.balayage?.etincelle !== undefined)?.balayage?.etincelle
@@ -26362,6 +26376,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
           }
           break
+        case 'goutte': {
+          // (UNE GOUTTE DE NAPALM S'ÉCRASE : une petite gerbe de flammes et de braises)
+          for (let i = 0; i < (ev.touche ? 6 : 3); i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vit = R.range(10, 30)
+            feuDesConsumes.spawn(N.P.FIRE, ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit - 8, R.range(0.15, 0.3), 0, R.range(0.8, 1.4))
+          }
+          break
+        }
         case 'implosion': {
           // (L'IMPLOSION : l'air se creuse vers le point de chute — des poussières et des étincelles qui y courent, des
           // anneaux qui s'y referment, dessinés avec les piliers)

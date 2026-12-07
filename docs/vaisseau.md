@@ -12859,3 +12859,23 @@ Puis sa texture — Keko : « ajoute un peu de texture à la flaque, comme on fa
 sombre, fendue de VEINES DE BRAISE (orange, jaune au plus vif) qui ondulent et battent, et des plaques de croûte plus
 claires qui dérivent ; tirées de la position dans le monde, comme les veines du goudron de la Vouivre. Sous les langues de
 feu qui en montent.
+
+### Le Napalm, ses deux premières cartes : Galet et Éclaboussures (07/12)
+
+Keko : « une carte où le napalm rebondit 2 fois en ligne droite, et une autre où chaque flaque lance 3 gouttes autour qui
+bondissent vers les ennemis (dégâts + brûlure) ; les gouttes partent de 3 points différents de la flaque et peuvent cibler
+un même ennemi. »
+
+- **Galet** (`napalm-galet`) : « La boule rebondit deux fois tout droit et laisse trois flaques. »
+  (`Arme.napalm.rebonds`). À terre, la boule repart droit devant (le sens de son vol), 30 plus loin en 0,45 s, deux fois,
+  et chaque contact laisse une flaque entière. Testé : trois flaques d'un tir, à 31 l'une de l'autre.
+- **Éclaboussures** (`napalm-eclaboussures`) : « Chaque flaque projette trois gouttes de feu sur les ennemis. »
+  (`Arme.napalm.gouttes`, `Monde.gouttes`, `menerLesGouttes`, l'événement `goutte`). À sa naissance, chaque flaque — celles
+  du Galet comprises — lance trois gouttes de trois points de son bord, chacune sur l'ennemi le plus proche d'elle à 70 ;
+  elles bondissent en cloche en 0,5 s en le suivant et frappent à l'arrivée : la moitié d'une seconde de flaque (30), un
+  critique possible, et la brûlure. Plusieurs peuvent viser le même. Sans ennemi, elles retombent à côté.
+  **De moi : elles visent les ennemis HORS de la flaque** — d'abord toutes partaient sur l'ennemi qui était dedans, le
+  plus proche du bord, qui y brûlait déjà. Testé : un ennemi à 50 de la flaque prend ses trois gouttes et brûle.
+- Dessin : une petite boule de feu qui bondit, son ombre au sol, trois braises derrière ; à l'arrivée, une gerbe de
+  flammes.
+- Le napalm : deux cartes sur six.
