@@ -656,6 +656,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const PIXEL_D_INTERFACE_SUR_PC = 2.5 // (3 d'abord : encore trop gros)
   /** La largeur d'une colonne d'interface posée sur le jeu, sur PC couché, en pixels d'interface (voir `largeurDeBande`). */
   const COLONNE_SUR_PC = 36
+  /** `&cadre` : le champ de vision de référence en rouge (voir plus bas, quand le monde finit de se peindre). */
+  const CADRE = parametres.has('cadre')
   /** Sur PC, en vol : la part de la page que prend la fenêtre du jeu (des bandes noires tout autour — voir `cadrer`). */
   const FENETRE_SUR_PC = 0.8
   /** Le champ du tampon QU'ON PEINT : celui du monde pendant qu'on peint le monde, 1 pour l'interface. */
@@ -15068,22 +15070,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       feuDesConsumes.spawn(N.P.FIRE, x + R.range(-2, 2) * sz, y + R.range(-2, 2) * sz, Math.cos(a) * R.range(10, 30) * sz, Math.sin(a) * R.range(10, 30) * sz, R.range(0.16, 0.26), 0, R.range(4, 5.5) * sz)
     }
     // la gerbe d'étincelles : des traits blancs et jaunes, très vifs, très brefs
+    // (… LEUR NOMBRE ET LEUR PORTÉE SUIVENT LA RACINE DE LA ZONE, plus la zone — Keko, 07/12 : « avec plus de 100 % de zone,
+    // il y en a beaucoup trop, elles vont trop loin ; sans zone c'est joli » : à deux fois la zone, 1,4 fois plus
+    // d'étincelles qui vont 1,4 fois plus loin, au lieu de deux et deux ; la boule de feu du centre garde la zone)
+    const sr = Math.sqrt(Math.max(0, sz))
     const portee = cone === undefined ? 1 : cone.longueur / 50
-    for (let i = 0; i < Math.round(26 * sz); i++) {
+    for (let i = 0; i < Math.round(26 * sr); i++) {
       const a = angle(1.1)
-      const vit = R.range(90, 240) * sz * portee
+      const vit = R.range(90, 240) * sr * portee
       etincelles.ajouter('etincelle', x, y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.4), [N.WHITE, FEU[7], FEU[6], FEU[5]][Math.floor(R.next() * 4)], 1, 3)
     }
     // les braises, qui flottent plus longtemps
-    for (let i = 0; i < Math.round(10 * sz); i++) {
+    for (let i = 0; i < Math.round(10 * sr); i++) {
       const a = angle()
-      const vit = R.range(20, 80) * sz * portee
+      const vit = R.range(20, 80) * sr * portee
       feuDesConsumes.spawn(N.P.EMBER, x, y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.6, 1.2), 0, R.next() < 0.3 ? 2 : 1)
     }
     // les morceaux en feu : une braise lancée, et derrière elle une file de flammes qui s'allument sur son passage
-    for (let i = 0; i < Math.round(4 * sz); i++) {
+    for (let i = 0; i < Math.round(4 * sr); i++) {
       const a = angle(0.9)
-      const vb = R.range(70, 140) * sz * portee
+      const vb = R.range(70, 140) * sr * portee
       const frein = 2.5
       const vie = R.range(0.3, 0.45)
       etincelles.ajouter('braise', x, y, Math.cos(a) * vb, Math.sin(a) * vb, vie, N.WHITE, 1, frein)
@@ -27552,6 +27558,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (L'ÉPICENTRE, PAR-DESSUS L'EXPLOSION — Keko, 30/11 : « l'épicentre ne se voit pas vraiment ; il faudrait le dessiner
     // par-dessus l'explosion principale » : l'explosion de l'obus est un effet du dépôt, dessiné ici, et le recouvrait)
     dessinerLesEpicentres(p)
+    // (`&cadre` : LE CHAMP DE VISION DE RÉFÉRENCE, en rouge — Keko, 07/12 : « trace un rectangle rouge censé montrer la vision
+    // qu'un joueur a, que je voie où je me situe sur PC et sur téléphone » : la vue fixe du téléphone, 320 × 180 couché ou
+    // 180 × 320 debout, au champ du moment, centrée sur le point que vise la caméra ; ce qui est dehors, un joueur au
+    // téléphone ne le voit pas)
+    if (CADRE && m.phase === 'vol') {
+      const k = champDuMoment()
+      const [cw, ch] = [(paysage ? 320 : 180) * k, (paysage ? 180 : 320) * k]
+      const [x0, y0] = [Math.round(W / 2 - cw / 2), Math.round(centreY() - ch / 2)]
+      const rouge = N.hex('#ff2a2a')
+      // (deux pixels, tracés EN DEDANS : le cadre tombe souvent pile sur le bord du tampon)
+      const [x1, y1] = [x0 + Math.round(cw) - 1, y0 + Math.round(ch) - 1]
+      for (const e of [0, 1]) {
+        p.line(x0, y0 + e, x1, y0 + e, rouge)
+        p.line(x0, y1 - e, x1, y1 - e, rouge)
+        p.line(x0 + e, y0, x0 + e, y1, rouge)
+        p.line(x1 - e, y0, x1 - e, y1, rouge)
+      }
+    }
     if (separe) {
       // le monde est fini : on le montre, et L'INTERFACE reprend son tampon, à sa taille
       N.composite(frame, imgMonde.data, cuireLeCiel())

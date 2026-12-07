@@ -12945,3 +12945,17 @@ Proposées : Torche, Débordement (la flaque grandit à chaque critique), Bouill
 - Dessin : l'ennemi flambe — de grandes flammes montent de lui.
 - Testé : critique certain, l'ennemi qui quitte la flaque sème 5 flaques en 40 ; sans la carte, aucune.
 - Le napalm : cinq cartes sur six (Galet, Éclaboussures, Éruption, Volcan, Torche).
+
+### Les étincelles des missiles avec la zone ; le cadre de la vue (07/12)
+
+Keko : « avec plus de 100 % de zone, les explosions des missiles du Chasseur envoient beaucoup trop de petites étincelles,
+elles vont trop loin, ce n'est pas beau ; sans zone c'est joli ; diminuer la relation entre le nombre de particules et la
+zone. » — `gerbeDeBaril` : les étincelles, les braises et les morceaux en feu suivent LA RACINE de la zone, en nombre et
+en portée (à deux fois la zone, 1,4 fois plus, au lieu de deux et deux) ; la boule de feu du centre garde la zone. Vaut
+aussi pour le Souffle et le Silo, qui la lisent.
+
+Puis, sur la vue PC / téléphone (mesuré avant : à 1920 × 945, le PC voit 23,4 × 13 vaisseaux, le téléphone 844 × 390
+23,3 × 13 — le même champ) — « trace un rectangle rouge censé montrer la vision qu'un joueur a » : **`&cadre`** trace en
+rouge la vue fixe du téléphone (320 × 180 couché, 180 × 320 debout, au champ du moment), centrée sur le point que vise la
+caméra, deux pixels en dedans. Au téléphone il borde la vue ; sur PC (16:9 ou plus large), il en fait toute la hauteur, et
+la vue déborde un peu sur les côtés, sous les colonnes.
