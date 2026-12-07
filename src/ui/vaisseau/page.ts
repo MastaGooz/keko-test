@@ -13817,18 +13817,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… D'ABORD DES FENTES EN AMANDE, le vide noir dedans, les lèvres pointillées — « un peu moche » : on lisait une chaîne)
       if (f.dechirure !== undefined) {
         const C = RAMPE_DU_LASER
+        // (… UN POIL MOINS OPAQUE — Keko, 07/12 : × 0,65)
+        const kd = 0.65 * k
         const [ux, uy] = [Math.cos(f.dechirure), Math.sin(f.dechirure)]
         const [nx, ny] = [-uy, ux]
         const L = f.rayon * 0.7
         const reste = Math.max(0, Math.min(1, (f.duree - age) / f.duree))
         const [x0, y0, x1, y1] = [f.x - ux * L, f.y - uy * L, f.x + ux * L, f.y + uy * L]
         const h = 0.5 + 0.5 * Math.sin(f.x * 0.37 + f.y * 0.29 + t * 7)
-        p.glow(f.x, f.y, 4 + 3 * h * reste, C[3], (0.1 + 0.18 * h) * k * reste)
+        p.glow(f.x, f.y, 4 + 3 * h * reste, C[3], (0.1 + 0.18 * h) * kd * reste)
         if (reste > 0.45) {
-          p.line(x0 + nx, y0 + ny, x1 + nx, y1 + ny, C[3], 0.7 * k)
-          p.line(x0 - nx, y0 - ny, x1 - nx, y1 - ny, C[3], 0.7 * k)
+          p.line(x0 + nx, y0 + ny, x1 + nx, y1 + ny, C[3], 0.7 * kd)
+          p.line(x0 - nx, y0 - ny, x1 - nx, y1 - ny, C[3], 0.7 * kd)
         }
-        p.line(x0, y0, x1, y1, reste > 0.2 ? (h > 0.75 ? N.WHITE : C[5]) : C[4], k * (0.5 + 0.5 * reste))
+        p.line(x0, y0, x1, y1, reste > 0.2 ? (h > 0.75 ? N.WHITE : C[5]) : C[4], kd * (0.5 + 0.5 * reste))
         continue
       }
       // (LE CHEMIN DE LA COMÈTE — voir `Arme.flamme.chemin` : ses flaques se chevauchent, la tache et la lueur plus légères,

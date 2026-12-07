@@ -12708,3 +12708,5 @@ cependant, ça applique toujours la brûlure si on passe dessus, quand on détie
 pointillées se lisaient comme une chaîne de maillons. C'est maintenant LE TRAIT DU RAYON LUI-MÊME, resté au sol : un cœur
 clair (blanc par éclats), deux bords rouges, une lueur qui ondule ; un bout par flaque, un peu plus long que l'écart entre
 deux, qui se rejoignent en une seule ligne fine ; il perd ses bords puis pâlit en se refermant.
+
+Puis « un poil moins opaque » : toute la déchirure à 0,65 de son opacité.
