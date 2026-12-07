@@ -3386,8 +3386,8 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`le flot continu : ${entre(0, 60)} insectes la première minute, ${entre(120, 180)} la troisième, ${entre(240, 300)} la cinquième ; tout autour (${cadrans.size} cadrans) ; jamais plus de 120 en vie (${vivants} ; le flot adouci du 29/11 ne les atteint plus en cinq minutes)`, entre(0, 60) >= 25 && entre(0, 60) <= 50 && entre(120, 180) > entre(0, 60) * 2 && entre(240, 300) > entre(120, 180) && cadrans.size === 4 && vivants <= 120)
 }
 
-// PAS DE FLOT PENDANT LE MINI-BOSS (Keko, 06/12 : « on arrête le flow pendant le mini-boss ») : un colosse en vie, aucune
-// naissance ; abattu, le flot reprend
+// UN FLOT RÉDUIT PENDANT LE MINI-BOSS (Keko, 07/12 : « remets-les à un rythme réduit exactement comme avant » ; le 06/12,
+// arrêté) : un colosse en vie, moins de naissances ; abattu, le flot reprend
 {
   const cfg = { ...VAISSEAU, coque: 1e9, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, morsure: 0, continu: { ...VAISSEAU.invasion.continu, actif: true } }, ennemi: { ...VAISSEAU.ennemi, pv: 1e9, apparait: 1e9 } }
   const w = nouveauMonde(cfg, 5)
@@ -3400,7 +3400,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
     w.ennemis = w.ennemis.filter((e) => e.id === 9999)
     w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
   }
-  verifier(`pas de flot pendant le mini-boss : ${pendant} naissances en 20 s avec lui (0), ${apres} dans les 20 s après (plusieurs)`, pendant === 0 && apres >= 5)
+  verifier(`un flot réduit pendant le mini-boss : ${pendant} naissances en 20 s avec lui, ${apres} dans les 20 s après (davantage)`, pendant > 0 && apres > pendant)
 }
 
 // FUIR NE SERT À RIEN (Keko, 20/11) : un vaisseau qui file tout droit à pleine vitesse garde la meute autour de lui —
@@ -6467,7 +6467,7 @@ for (const vortex of [true, false]) {
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
   verifier(`les paliers : ${paliers.join(' ; ')} ; après 0 à 5 événements finis, le palier ${parFini.join(', ')} ; le cornu attend sa minute (${cornuAttend}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
-    [1, 2, 3, 4, 5].every((n) => nouvelles(n).length === (n === 1 ? 1 : 2)) && parFini.join() === '1,2,3,4,5,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 0 && boss === 0)
+    [1, 2, 3, 4, 5].every((n) => nouvelles(n).length === (n === 1 ? 1 : 2)) && parFini.join() === '1,2,3,4,5,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
@@ -7820,6 +7820,7 @@ for (const vortex of [true, false]) {
   w.prochaineAverseA = 1e9
   const vus: string[] = []
   let purge = false
+  let mbNe = 0
   // (la barre s'arrête pendant un événement : le temps de vol va au-delà de 100 s)
   // (… quatre événements — Keko, 30/11 : la défense, les portails, la couveuse échouent sans rien faire ; puis le boss)
   for (let k = 0; k < 60 * 800; k++) {
@@ -7832,15 +7833,19 @@ for (const vortex of [true, false]) {
       if (w.ennemis.length === 0) for (let q = 0; q < 6; q++) w.ennemis.push({ id: 5000 + k * 10 + q, corps: { ...nouveauVaisseau(), x: en.x + q, y: en.y }, pv: 1, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
       c2 = { ...cfg, armes: [canon] } as ConfigVaisseau
     }
-    // (LE MINI-BOSS, au milieu — voir `progression.miniBoss` : abattu deux secondes après sa naissance)
-    if (en?.sorte === 'miniBoss' && w.t - en.debut > 2) for (const e of w.ennemis) if (en.ids.includes(e.id)) e.pv = 0
-    for (const ev of avancerLeMonde(c2, w, 1 / 60, { x: 0, y: 0 }).evenements)
+    // (LE MINI-BOSS, au milieu — voir `progression.miniBoss` : abattu 25 s après sa naissance ; IL NE BLOQUE PLUS LA BARRE
+    // — Keko, 07/12 : l'événement suivant part pendant qu'il vit)
+    const mb = w.progression?.miniBoss
+    if (mb != null && w.t - mbNe > 25) for (const e of w.ennemis) if (mb.ids.includes(e.id)) e.pv = 0
+    for (const ev of avancerLeMonde(c2, w, 1 / 60, { x: 0, y: 0 }).evenements) {
       if (ev.type === 'evenementCommence' || ev.type === 'evenementReussi' || ev.type === 'evenementRate') vus.push(`${ev.type.replace('evenement', '')} ${ev.sorte} ${Math.round(w.t)}`)
+      if (ev.type === 'evenementCommence' && ev.sorte === 'miniBoss') mbNe = w.t
+    }
   }
   const boss = w.progression?.enCours
   const ids = boss?.sorte === 'boss' ? boss.ids.map((id) => w.ennemis.find((e) => e.id === id)?.sorte) : []
   const dues = proposer(1, 1, 0, cfg.armes[0] ?? (canon as never), 'humains', [], [canon as never], 1)
-  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 17') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && vus.some((x) => x.startsWith('Rate portails')) && vus.some((x) => x.startsWith('Rate couveuse')) && vus.some((x) => x.startsWith('Reussi miniBoss')) && vus.findIndex((x) => x.startsWith('Commence miniBoss')) === 4 && ids.length === VAISSEAU.invasion.serpent.anneaux + 1 && ids.every((x) => x === 'serpent') && dues.some((ta) => ta.rarete === 'speciale'))
+  verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 17') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && vus.some((x) => x.startsWith('Rate portails')) && vus.some((x) => x.startsWith('Rate couveuse')) && vus.some((x) => x.startsWith('Reussi miniBoss')) && vus.findIndex((x) => x.startsWith('Commence miniBoss')) === 4 && vus.findIndex((x) => x.startsWith('Commence portails')) < vus.findIndex((x) => x.startsWith('Reussi miniBoss')) && w.progression?.resultats[2] === 'reussi' && ids.length === VAISSEAU.invasion.serpent.anneaux + 1 && ids.every((x) => x === 'serpent') && dues.some((ta) => ta.rarete === 'speciale'))
 }
 
 // L'ALLIÉ D'UN GARDIEN, VISÉ COMME LES AUTRES (Keko, 04/12 : « le joueur cible automatiquement le gardien, vu que les autres

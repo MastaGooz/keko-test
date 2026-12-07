@@ -1932,8 +1932,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (la défense), qui frappe en grossissant, d'or qui bat en cours, vert réussi, rouge raté)
     P.etapes.forEach((e, i) => {
       const [cx, cy] = ou_(e)
-      const res = pr.resultats[i]
-      const enCours = pr.enCours?.rang === i
+      const res = pr.resultats[i] ?? undefined
+      const enCours = pr.enCours?.rang === i || pr.miniBoss?.rang === i
       // (LE MINI-BOSS, L'ÉVÉNEMENT DU MILIEU — Keko, 02/12 : « avec sa propre icône, comme celle du boss, mais plus petite » :
       // toujours montré, comme le boss au bout ; vert abattu, il bat en rouge pendant le combat — voir `TETE_DU_MINI_BOSS`)
       if (i === P.miniBoss.rang) {

@@ -12715,3 +12715,19 @@ Puis « un poil moins opaque » : toute la déchirure à 0,65 de son opacité.
 
 Keko : « Déchirure ok ». La carte `rayon-brulis` s'appelle « Déchirure » : « Le rayon déchire l’espace sur son passage ;
 ce qui le traverse brûle. » L'identifiant ne change pas ; le code et les notes d'avant disent encore « Brûlis ».
+
+### Le flot revient pendant les grands ; le mini-boss ne bloque plus la barre (07/12)
+
+Keko : « plutôt que d'annuler le flot de monstres pendant le mini-boss et le boss, remets-les à un rythme réduit exactement
+comme avant, mais on ne bloque pas le timer de progression de la partie : dès que le mini-boss apparaît, la jauge continue
+de se remplir jusqu'au prochain événement. »
+
+- `continu.pendantLesGrands` revient à `miniBoss: 0.5`, `boss: 0.35` (le rythme et le plafond du flot) ; le recalcul d'un
+  quart de seconde pour un flot à zéro reste écrit, inutilisé.
+- LE MINI-BOSS N'EST PLUS `enCours` : à sa naissance il passe dans `Monde.progression.miniBoss` (son rang, ses ids), la barre
+  repart tout de suite et l'événement suivant part à son heure, même s'il vit encore. Abattu, il compte réussi à SON rang
+  (une carte spéciale due), quel que soit l'ordre. Les résultats sont donc rangés par rang (`resultats[rang]`) et le palier
+  des ennemis compte les résultats posés. Sur la barre, sa tête bat tant qu'il vit.
+- Contre la ferme : on ne peut plus le garder en vie à l'infini sans que la partie avance ; elle arrive au boss à l'heure.
+- Le boss : le flot réduit revient (0,35) ; il n'y a pas de barre après lui. Sa ferme reste possible.
+- La vie du mini-boss garde ses +20 % du 06/12 (colosse 518, spectre 432) : Keko ne les a pas rendus.
