@@ -2709,7 +2709,7 @@ export type Balise = { id: number; x: number; y: number; nee: number; arme: numb
 export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[] }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
-export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`). */ volcan?: { portee: number; duree: number; part: number }; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
+export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
 export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean }
@@ -10054,11 +10054,15 @@ export function ciblesDeLaBobine(c: ConfigVaisseau, m: Monde, s: { x: number; y:
  * facteur de critique, moins un. Sorti un instant, son compte repart.
  */
 export const TIC_DE_LA_FLAQUE = 0.5
+/** Les dernières secondes d'une flaque de feu, où le dessin l'efface (et où part le Volcan — voir `Arme.napalm.volcan`). */
+export const FONDU_DE_LA_FLAQUE = 0.8
 /** LES FLAQUES DE NAPALM brûlent ce qui est dedans (voir `Arme.napalm`) ; elles s'éteignent au bout de leur durée. */
 function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   // (LE VOLCAN : une flaque qui s'éteint lâche son onde de choc enflammée — voir `Arme.napalm.volcan`)
   for (const f of m.flaques) {
-    if (f.volcan === undefined || m.t - f.nee < f.duree) continue
+    // (… QUAND ELLE COMMENCE À S'EFFACER, PAS À LA FIN — Keko, 07/12 : « au moment où visuellement la tache commence à fade »)
+    if (f.volcan === undefined || f.volcanParti === true || m.t - f.nee < f.duree - FONDU_DE_LA_FLAQUE) continue
+    f.volcanParti = true
     m.ondes.push({ x: f.x, y: f.y, nee: m.t, portee: f.rayon * f.volcan.portee, duree: f.volcan.duree, degats: Math.max(1, Math.round(f.dps * f.volcan.part)), arme: 'napalm', deja: [], brule: { duree: f.brulure, dps: f.dpsBrulure } })
     ev.push({ type: 'volcan', x: f.x, y: f.y, rayon: f.rayon })
   }

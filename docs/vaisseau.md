@@ -12924,3 +12924,11 @@ plus loin que la flaque ; comme ça, même si c'est à la fin, ça touchera, vu 
 - Dessin : un éclair au sol, des gerbes de lave et des braises qui retombent, de la fumée, une secousse, le son de la
   flaque ; l'onde, le nuage de poussière de l'obusier, aux tons du feu (elle brûle).
 - Le napalm : quatre cartes sur six (Galet, Éclaboussures, Éruption, Volcan).
+
+Puis — Keko : « l'explosion un peu plus orange-feu, un peu plus vive ; et qu'elle commence au moment où, visuellement, la
+tache commence à s'effacer, pas tout à la fin » :
+- L'onde part QUAND LA FLAQUE COMMENCE À S'EFFACER — `FONDU_DE_LA_FLAQUE` (0,8 s avant sa fin), une seule constante pour
+  la règle et le dessin (`Flaque.volcanParti`).
+- Plus vive : sa bande prend `ONDE_DU_VOLCAN` (de la braise vive au jaune), une lueur de braise suit son front, et ses
+  bouffées sont DES FLAMMES ET DES BRAISES au lieu de fumée (la fumée grisaille toujours : on la lisait beige). L'onde de
+  l'obusier ne change pas.

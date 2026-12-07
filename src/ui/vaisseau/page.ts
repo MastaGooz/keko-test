@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -13156,18 +13156,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const POUSSIERE_DE_L_ONDE = ['#3a3442', '#5a5262', '#857c8a', '#b4abb4'].map((c) => N.hex(c))
   /** … et son ton avec Incendiaires : de la braise à la flamme claire. */
   const ONDE_EN_FEU = ['#5e2c1c', '#a4502a', '#e8893a', '#ffc764'].map((c) => N.hex(c))
+  /** … et celle du Volcan du napalm (Keko, 07/12 : « un peu plus orange-feu, un peu plus vive ») : de la braise vive au jaune. */
+  const ONDE_DU_VOLCAN = ['#8a2c06', '#e0560c', '#ff8c1a', '#ffd25a'].map((c) => N.hex(c))
+  const tonDeLOnde = (o: { brule?: unknown; arme: string }): number[] => (o.arme === 'napalm' ? ONDE_DU_VOLCAN : o.brule !== undefined ? ONDE_EN_FEU : POUSSIERE_DE_L_ONDE)
   /** Les bouffées de poussière au front des ondes de choc (voir `semerLaPoussiereDesOndes`). */
   function semerLaPoussiereDesOndes(): void {
     for (const o of m.ondes) {
       const r = rayonDeLOnde(o, m.t)
       const u = r / Math.max(1, o.portee)
-      const T = o.brule !== undefined ? ONDE_EN_FEU : POUSSIERE_DE_L_ONDE
+      const T = tonDeLOnde(o)
       // (une bouffée tous les 26 pixels de front par image : le nuage reste dense sans écraser le téléphone)
       const nb = Math.min(14, Math.ceil((Math.PI * 2 * r) / 26))
       for (let i = 0; i < nb; i++) {
         const a = R.range(0, Math.PI * 2)
         const rr = r - R.range(0, 4)
         const vit = R.range(6, 22) * (1 - 0.6 * u)
+        // (LE VOLCAN : des flammes et des braises, pas de la fumée — elle grisaille toujours, on la lisait beige)
+        if (o.arme === 'napalm') {
+          feuDesConsumes.spawn(R.next() < 0.75 ? N.P.FIRE : N.P.EMBER, o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr, Math.cos(a) * vit, Math.sin(a) * vit - 6, R.range(0.25, 0.5), 0, R.range(1.6, 3) * (1 - 0.4 * u))
+          continue
+        }
         feuDesConsumes.spawn(N.P.SMOKE, o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.45, 0.9), R.next() < 0.35 ? T[3] : T[2], R.range(2.5, 5.5) * (1 - 0.4 * u), 0, N.PF.BIG)
       }
     }
@@ -13676,8 +13684,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const u = r / Math.max(1, o.portee)
       const ox = o.x - camera.x + W / 2
       const oy = o.y - camera.y + centreY()
-      const T = o.brule !== undefined ? ONDE_EN_FEU : POUSSIERE_DE_L_ONDE
+      const T = tonDeLOnde(o)
       const k = 1 - u * u
+      // (LE VOLCAN, PLUS VIF : une lueur de braise qui suit son front)
+      if (o.arme === 'napalm') for (let q = 0; q < 8; q++) p.glow(ox + Math.cos((q / 8) * Math.PI * 2) * r, oy + Math.sin((q / 8) * Math.PI * 2) * r, 6, T[2], 0.3 * k)
       const g = o.nee * 97 + o.x * 0.37
       const epais = 3 + 5 * (1 - u)
       const n = Math.max(24, Math.ceil(Math.PI * 2 * r))
@@ -13816,7 +13826,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const sz = zoneDuVol()
     for (const f of m.flaques) {
       const age = m.t - f.nee
-      const k = Math.min(1, age / 0.12) * Math.min(1, (f.duree - age) / 0.8)
+      const k = Math.min(1, age / 0.12) * Math.min(1, (f.duree - age) / FONDU_DE_LA_FLAQUE)
       if (k <= 0) continue
       // (LA DÉCHIRURE DU RAYON — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré
       // l'espace sous son passage » : LE TRAIT DU RAYON LUI-MÊME, resté au sol — un cœur clair, deux bords rouges, une lueur
