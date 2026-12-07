@@ -13009,5 +13009,5 @@ truc : sur les flaques, les ennemis subissent des dégâts de brûlure fortement
 - Tant qu'un ennemi est sur une flaque de napalm (celles du Galet et des torches comprises), sa brûlure — d'où qu'elle
   vienne — fait trois fois ses dégâts : 60 par seconde au lieu de 20 au vortex. Chiffre de moi. Testé, à la brûlure du
   vortex : la cible sur la flaque prend 425 au lieu de 284 en 4 s.
-- Le napalm a ses six cartes : Galet, Éclaboussures, Éruption, Volcan, Torche, Brasier. Il reste fermé à l'essai
+- Le napalm a ses six cartes : Galet, Éclaboussures, Éruption, Volcan, Torche, Brasier. Il reste ouvert à l'essai
   (`ARMES_OUVERTES_A_L_ESSAI`) jusqu'à ce que Keko le referme.
