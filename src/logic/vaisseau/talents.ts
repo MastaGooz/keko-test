@@ -980,7 +980,8 @@ export const MUTATIONS: Mutation[] = [
   // (« VA-ET-VIENT », LA SIXIÈME — Keko, 07/12 : « un aller-retour avec un léger angle, comme si on dessinait un V » : au
   // bout, le trait repart vers son départ, tourné de 10° — il repasse près de la cible et la touche encore —, et frappe de
   // nouveau ce qu'il touche ; le trait dure deux fois plus ; l'angle est de moi — voir `Arme.balayage.retour`)
-  variation('rayon-retour', 'rayon', 'Va-et-vient', 'Le rayon revient sur ses pas, en V, et frappe une seconde fois.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, retour: { angle: 0.18 } } }))),
+  // (… « ALLER-RETOUR » — Keko, 07/12 : « renomme Va-et-vient, Aller-retour plutôt »)
+  variation('rayon-retour', 'rayon', 'Aller-retour', 'Le rayon revient sur ses pas, en V, et frappe une seconde fois.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, retour: { angle: 0.18 } } }))),
   // (« PILIER » — Keko, 06/12 : « un gros laser perpendiculaire au sol, venant du ciel, est créé à intervalle régulier et
   // poursuit les ennemis » : toutes les 6 s, s'il y a un ennemi à 110, un pilier de lumière de 10 tombe sur le plus proche,
   // le poursuit 3 s à 50, frappe ce qui est sous lui tous les quarts de seconde, à 0,3 des dégâts du rayon, et brûle ;

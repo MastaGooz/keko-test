@@ -13142,7 +13142,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const RAMPES_DE_LA_CHAUFFE = Array.from({ length: 6 }, (_, k) => RAMPE_DU_FEU.map((c, i) => N.mix(c, RAMPE_DU_BLEU[i], k / 5)))
   const CHAUDES_D_ABORD = RAMPES_DE_LA_CHAUFFE.map((r) => hotFirst(r))
   /** Le rouge du rayon thermique : la rampe de « Laser grid » du dépôt. */
-  const RAMPE_DU_LASER = N.fit(['#1a0408', '#4a0a12', '#8a1020', '#d01c2a', '#ff4a4a', '#ff9a90', '#ffe4e0', '#ffffff'], 8)
+  // (… ORANGÉ, LE FEU, PLUS LE ROUGE — Keko, 07/12 : « le rouge est associé aux ennemis ; quelque chose plutôt d'orangé qui
+  // évoque le feu » : le rayon thermique et toutes ses cartes — le trait, le Miroir, la Déchirure, le Rayon orbital,
+  // l'Étincelle, leurs étincelles ; d'abord '#1a0408', '#4a0a12', '#8a1020', '#d01c2a', '#ff4a4a', '#ff9a90', '#ffe4e0')
+  const RAMPE_DU_LASER = N.fit(['#1a0a02', '#4a1a04', '#8a3406', '#d8600c', '#ff8c1a', '#ffbe5c', '#fff0c8', '#ffffff'], 8)
   const ROUSSI = N.hex('#3a2216')
   const CHARBON = N.hex('#2a1a16')
   const FUMEE_DU_FEU = N.hex('#6a5a60')
@@ -22288,17 +22291,36 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.circle(im.x, im.y, 2 * sz, N.WHITE)
         p.glow(im.x, im.y, 5 * sz, N.WHITE, 0.5)
       }
-      // LE MIROIR (Keko, 07/12 : la Croisée « transformée en satellite ») : un petit cristal d'argent qui tourne autour du
-      // vaisseau en tournant sur lui-même, un reflet qui passe, une lueur rouge quand un rayon part de lui
+      // LE MIROIR (Keko, 07/12 : la Croisée « transformée en satellite ») : UN PETIT SATELLITE — une parabole de miroir doré
+      // dans son cerclage de bronze, tournée vers sa cible quand il tire (sinon vers le large), deux panneaux solaires
+      // bleus de part et d'autre, un reflet qui balaie la parabole ; il s'allume en orange quand un rayon part de lui
+      // (… D'ABORD UN CRISTAL D'ARGENT — Keko : « on dirait juste une boule blanche, c'est pas très beau »)
       const mpos = m.phase === 'vol' && t - arriveA >= ARRIVE_A ? positionDuMiroir(CONF, m, v) : null
       if (mpos !== null) {
-        const tourne = t * 5
-        const allume = impactsDuRayon(CONF, m).some((im) => im.miroir)
-        if (allume) p.glow(mpos.x, mpos.y, 7, C[4], 0.55)
-        const pointes = [0, 1, 2, 3].map((k) => ({ x: mpos.x + Math.cos(tourne + (k * Math.PI) / 2) * (k % 2 === 0 ? 4 : 2.5), y: mpos.y + Math.sin(tourne + (k * Math.PI) / 2) * (k % 2 === 0 ? 4 : 2.5) }))
-        p.disc(mpos.x, mpos.y, 2.6, (d) => (d < 0.5 ? N.hex('#e8f0ff') : N.hex('#8a9ab8')), () => 1)
-        pointes.forEach((q, k) => p.line(q.x, q.y, pointes[(k + 1) % 4].x, pointes[(k + 1) % 4].y, k < 2 ? N.hex('#dfe8ff') : N.hex('#6a7898'), 1))
-        if (Math.sin(t * 3) > 0.85) p.glow(mpos.x, mpos.y, 3, N.WHITE, 0.8)
+        const tir = impactsDuRayon(CONF, m).find((im) => im.miroir)
+        const vise = tir !== undefined ? Math.atan2(tir.y - mpos.y, tir.x - mpos.x) : Math.atan2(mpos.y - v.y, mpos.x - v.x)
+        const [fx, fy] = [Math.cos(vise), Math.sin(vise)]
+        const [nx, ny] = [-fy, fx]
+        // (les panneaux, en travers de sa visée : un bras, trois rangées de cellules)
+        for (const cote of [-1, 1]) {
+          const [bx, by] = [mpos.x + nx * cote * 3.5, mpos.y + ny * cote * 3.5]
+          p.line(mpos.x + nx * cote * 2.5, mpos.y + ny * cote * 2.5, bx, by, N.hex('#7a6a58'), 1)
+          for (let r = -1; r <= 1; r++) {
+            const [ox, oy] = [fx * r * 1, fy * r * 1]
+            p.line(bx + ox, by + oy, bx + nx * cote * 4 + ox, by + ny * cote * 4 + oy, r === 0 ? N.hex('#5a8ae0') : N.hex('#2a4a8a'), 1)
+          }
+        }
+        // (le cerclage, puis la parabole : un miroir doré qui renvoie le feu, plus clair vers son cœur)
+        p.disc(mpos.x - fx * 0.6, mpos.y - fy * 0.6, 3.4, () => N.hex('#4a3020'), () => 1)
+        p.disc(mpos.x, mpos.y, 2.6, (d) => (d < 0.35 ? N.hex('#fff4d6') : d < 0.7 ? N.hex('#ffc870') : N.hex('#c07a30')), () => 1)
+        p.px(Math.round(mpos.x + fx * 3.2), Math.round(mpos.y + fy * 3.2), N.hex('#e8d8b8'))
+        // (le reflet : un trait clair qui passe sur la parabole toutes les deux secondes)
+        const passe = ((t * 0.5) % 1) * 2 - 0.5
+        if (passe > -0.4 && passe < 1.4) {
+          const o = (passe - 0.5) * 4
+          p.line(mpos.x + nx * o - fx * 1.5, mpos.y + ny * o - fy * 1.5, mpos.x + nx * o + fx * 1.5, mpos.y + ny * o + fy * 1.5, N.WHITE, 0.7 * (1 - Math.abs(passe - 0.5)))
+        }
+        if (tir !== undefined) (p.glow(mpos.x, mpos.y, 8, C[4], 0.55), p.glow(mpos.x + fx * 2, mpos.y + fy * 2, 3, N.WHITE, 0.7))
       }
       const tours = [angleDuBalayage(CONF, m)].filter((x) => x !== null)
       for (const r of m.phase === 'vol' ? tours : []) {

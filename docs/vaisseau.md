@@ -12809,3 +12809,17 @@ avec un léger angle, comme si on dessinait un V ».
   avec la Déchirure, elle dessine le V (son sens est celui de la branche où elle tombe). L'angle est de moi.
 - Testé : le Miroir à 60° du premier trait ; le Va-et-vient, deux coups sur la cible (28 contre 15), un seul départ.
 - Le rayon : Déchirure, Miroir, Rayon orbital, Étincelle, Crescendo, Va-et-vient.
+
+### Le Miroir en satellite, l'Aller-retour, le rayon orangé (07/12)
+
+Keko : « donne un skin un peu plus sympa au miroir, là on dirait juste une boule blanche ; renomme Va-et-vient,
+Aller-retour plutôt ; et on retravaille la couleur du rayon et de toutes ses cartes spéciales, parce que le rouge est
+associé aux ennemis : quelque chose plutôt d'orangé, qui évoque le feu. »
+
+- **Le Miroir est un petit satellite** : une parabole de miroir doré dans son cerclage de bronze, tournée vers sa cible
+  quand il tire (sinon vers le large), deux panneaux solaires bleus de part et d'autre, un reflet qui balaie la parabole
+  toutes les deux secondes ; une lueur orange et un éclat blanc quand un rayon part de lui.
+- **Va-et-vient → « Aller-retour »** (l'identifiant reste `rayon-retour`).
+- **Le rayon thermique passe à l'orange** : `RAMPE_DU_LASER` va du brun brûlé au blanc par l'orange et le jaune
+  (`#1a0a02` … `#d8600c`, `#ff8c1a`, `#ffbe5c`, `#fff0c8`). Elle peint le trait, le laser du toit, le Miroir, la Déchirure,
+  le Rayon orbital, l'Étincelle et leurs étincelles — et le rayon canalisé de `m.canal`, qui la lit aussi.

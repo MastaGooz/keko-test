@@ -2351,7 +2351,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   verifier(`le Pilier avec le Brûlis : ${pilierBrulis.flaques} flaques (${brulisSeul.flaques} sans le pilier) ; sans le Brûlis, ${avecPilier.flaques}`, pilierBrulis.flaques >= brulisSeul.flaques + 4 && avecPilier.flaques === 0)
   // LE VA-ET-VIENT (Keko, 07/12) : le trait en V, trois points, deux fois la durée ; la cible prend deux coups ; sans lui, un
   const vv = tir({ retour: { angle: 0.18 } }, [[40, 0]])
-  verifier(`le Va-et-vient : ${vv.pv[0]} à la cible (${nu.pv[0]} sans lui), ${vv.departs} départ`, vv.pv[0] >= 2 * B.degats && vv.pv[0] > 1.8 * nu.pv[0] && vv.departs === 1)
+  verifier(`l'Aller-retour : ${vv.pv[0]} à la cible (${nu.pv[0]} sans lui), ${vv.departs} départ`, vv.pv[0] >= 2 * B.degats && vv.pv[0] > 1.8 * nu.pv[0] && vv.departs === 1)
   // L'ÉTINCELLE (Keko, 07/12) : critique certain, un critique du trait en fait jaillir une, qui va se poser sur l'ennemi le
   // plus proche d'elle et le frappe dans la durée ; sans la carte, rien
   // LE CRESCENDO (Keko, 07/12) : cinq insectes sur le trait, +25 % par cible touchée — 1 + 1,25 + 1,5 + 1,75 + 2 fois le coup,
