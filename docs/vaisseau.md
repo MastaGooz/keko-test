@@ -12854,3 +12854,8 @@ Elles portent `Flaque.irreguliere` et lisent `formeDeLaFlaque` (le bord de la Di
 identité, de 0,7 à 1,3 du rayon) — LA RÈGLE ET LE DESSIN LA MÊME : un insecte brûle là où la flaque est peinte
 (`brulerLesFlaques`). Au dessin, la tache roussie suit ce bord, fondu sur deux pixels, et les langues de feu naissent
 dedans. Les autres flaques de feu (la Comète, la Déchirure) restent comme elles étaient.
+
+Puis sa texture — Keko : « ajoute un peu de texture à la flaque, comme on fait avec les autres » : une croûte brûlée,
+sombre, fendue de VEINES DE BRAISE (orange, jaune au plus vif) qui ondulent et battent, et des plaques de croûte plus
+claires qui dérivent ; tirées de la position dans le monde, comme les veines du goudron de la Vouivre. Sous les langues de
+feu qui en montent.

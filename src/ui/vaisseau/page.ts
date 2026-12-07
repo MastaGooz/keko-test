@@ -13848,8 +13848,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LE NAPALM EN FLAQUE, PAS EN CERCLE — Keko, 07/12 : « comme les flaques de dissolution » : la tache roussie suit le
       // bord de `formeDeLaFlaque`, que la règle lit aussi ; un bord fondu sur deux pixels ; les langues de feu y naissent)
       const forme = (ang: number): number => (f.irreguliere === true ? formeDeLaFlaque(f.id, ang) : 1)
-      if (f.irreguliere === true) p.disc(f.x, f.y, R0 * FORME_MAX, () => N.hex('#2a120c'), (d, ang) => 0.55 * k * ch * Math.max(0, Math.min(1, ((forme(ang) / FORME_MAX - d) * R0 * FORME_MAX) / 2)))
-      else p.circle(f.x, f.y, R0, N.hex('#2a120c'), 0.55 * k * ch)
+      // (… ET SA TEXTURE — Keko, 07/12 : « ajoute un peu de texture à la flaque, comme on fait avec les autres » : une croûte
+      // brûlée, sombre, fendue de VEINES DE BRAISE qui ondulent et battent — orange au cœur, jaune au plus vif —, des
+      // plaques de croûte plus claires qui dérivent ; tirées de la position dans le monde, comme les veines du goudron)
+      if (f.irreguliere === true) {
+        const veines = (d: number, ang: number): { veine: number; croute: number } => {
+          const px = Math.cos(ang) * d * R0 * FORME_MAX
+          const py = Math.sin(ang) * d * R0 * FORME_MAX
+          const pouls = 0.7 + 0.3 * Math.sin(m.t * 4 + px * 0.2 + f.id)
+          const veine = Math.abs(Math.sin(px * 0.45 + Math.sin(py * 0.3 + m.t * 0.9 + f.id) * 2) + Math.sin(py * 0.4 - px * 0.17 - m.t * 0.7)) / pouls
+          return { veine, croute: Math.sin(px * 0.21 + m.t * 0.3 + f.id) * Math.sin(py * 0.19 - m.t * 0.25) }
+        }
+        p.disc(f.x, f.y, R0 * FORME_MAX, (d, ang) => {
+          const { veine, croute } = veines(d, ang)
+          if (veine < 0.08) return FEU[6]
+          if (veine < 0.2) return FEU[5]
+          if (veine < 0.36) return FEU[3]
+          return croute > 0.5 ? N.hex('#4a1e0c') : N.hex('#2a120c')
+        }, (d, ang) => {
+          const bord = Math.max(0, Math.min(1, ((forme(ang) / FORME_MAX - d) * R0 * FORME_MAX) / 2))
+          const { veine } = veines(d, ang)
+          return (veine < 0.36 ? 0.85 : 0.6) * k * ch * bord
+        })
+      } else p.circle(f.x, f.y, R0, N.hex('#2a120c'), 0.55 * k * ch)
       p.glow(f.x, f.y, f.rayon * 1.5, FEU[4], 0.35 * k * ch)
       for (let j = 0; j < Math.round(10 * sz * (leger ? 0.5 : 1)); j++) {
         const a = alea(f.id, j, 1) * Math.PI * 2
