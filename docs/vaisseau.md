@@ -12910,3 +12910,17 @@ laser (`TIC_DU_LIEN`). La même règle : toutes les 0,5 s passées dans une flaq
 `Flaque.critique`, `Ennemi.critFlaque`), un ennemi tire un critique, qui ajoute ce que ces 0,5 s ont brûlé (30) fois le
 facteur de critique, moins un ; sorti un instant, son compte repart. La flaque garde ses 60 par seconde. Testé : à 100
 points de critique, la cible prend 452 au lieu de 242. Les autres flaques de feu (Comète, Déchirure) ne changent pas.
+
+### Le Volcan, quatrième carte du Napalm (07/12)
+
+Keko : « à la fin de la flaque, on fait un genre de petite éruption volcanique qui fait une onde de choc, qui se déploie
+plus loin que la flaque ; comme ça, même si c'est à la fin, ça touchera, vu que c'est une zone ; et ça enflamme. »
+- `napalm-volcan`, « Volcan » : « Une flaque qui s’éteint lâche une onde de choc enflammée. » (`Arme.napalm.volcan`,
+  `Flaque.volcan`, l'événement `volcan`).
+- Quand une flaque s'éteint (Galet compris), L'ONDE DE CHOC DE L'OBUSIER (`Monde.ondes`, `menerLesOndes`) part de son
+  centre jusqu'à deux fois et demie son rayon (35) en 0,5 s : chaque ennemi qu'elle atteint, une fois, prend une seconde
+  et demie de flaque (90), un critique possible, et s'enflamme. Chiffres de moi. Testé : un ennemi à 28, hors de la
+  flaque, n'en prend rien — puis 94 à sa fin.
+- Dessin : un éclair au sol, des gerbes de lave et des braises qui retombent, de la fumée, une secousse, le son de la
+  flaque ; l'onde, le nuage de poussière de l'obusier, aux tons du feu (elle brûle).
+- Le napalm : quatre cartes sur six (Galet, Éclaboussures, Éruption, Volcan).

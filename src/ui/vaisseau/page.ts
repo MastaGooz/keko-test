@@ -26409,6 +26409,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
           }
           break
+        case 'volcan': {
+          // (LE VOLCAN : la flaque crève — un éclair au sol, des gerbes de lave qui retombent, des braises, de la fumée ;
+          // l'onde de choc est celle de l'obusier, aux tons du feu)
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.6 })
+          jouer('flaque', { dx: ev.x - v.x, dy: ev.y - v.y })
+          secousse = Math.max(secousse, 0.25)
+          for (let i = 0; i < 12; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vit = R.range(25, 60)
+            feuDesConsumes.spawn(N.P.FIRE, ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit - R.range(20, 45), R.range(0.3, 0.55), 0, R.range(1.4, 2.4))
+          }
+          for (let i = 0; i < 10; i++) {
+            const a = R.range(0, Math.PI * 2)
+            feuDesConsumes.spawn(N.P.EMBER, ev.x, ev.y, Math.cos(a) * R.range(40, 90), Math.sin(a) * R.range(40, 90) - 25, R.range(0.4, 0.8), 0, 1)
+          }
+          for (let i = 0; i < 3; i++) feuDesConsumes.spawn(N.P.SMOKE, ev.x + R.range(-4, 4), ev.y - R.range(4, 12), R.range(-5, 5), -R.range(12, 25), R.range(0.9, 1.3), FUMEE_DU_FEU, R.range(3.5, 5))
+          break
+        }
         case 'eruption': {
           // (L'ÉRUPTION : la colonne, dessinée avec les gouttes ; des flammes et de la fumée qui montent, des braises)
           eruptions.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t })

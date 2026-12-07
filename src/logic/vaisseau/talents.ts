@@ -1016,6 +1016,11 @@ export const MUTATIONS: Mutation[] = [
   // (… À L'IMPACT, PLUS À LA FIN — Keko, 07/12 : « à la fin, ça ne touche quasiment jamais ; lance-la pile au moment de
   // l'atterrissage : ça donnera un bonus de dégâts aux ennemis sur lesquels on la fait atterrir »)
   variation('napalm-eruption', 'napalm', 'Éruption', 'À l’impact, une colonne de flammes jaillit de la flaque.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, eruption: { part: 2 } } }))),
+  // (« VOLCAN » — Keko, 07/12 : « à la fin de la flaque, un genre de petite éruption volcanique qui fait une onde de choc
+  // qui se déploie plus loin que la flaque ; et ça enflamme » : l'onde de choc de l'obusier, jusqu'à deux fois et demie le
+  // rayon de la flaque en 0,5 s, une seconde et demie de flaque (90) à chaque ennemi qu'elle atteint, la brûlure ; chiffres
+  // de moi — voir `Arme.napalm.volcan`)
+  variation('napalm-volcan', 'napalm', 'Volcan', 'Une flaque qui s’éteint lâche une onde de choc enflammée.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, volcan: { portee: 2.5, duree: 0.5, part: 1.5 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
