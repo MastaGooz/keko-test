@@ -3950,7 +3950,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (à l'équipage, à qui est le choix)
     // (à l'écran partagé, à qui est le choix ; à distance, chacun le sien chez lui)
     const consigne = arsenal !== null ? '' : COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez un talent${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : 'Maintenez un talent pour le choisir'
-    ecrire(p, consigne, W / 2, y0 + 16, COQUE[5], { align: 'center' })
+    // (CERNÉE D'ENCRE, comme les stats — Keko, 07/12 : « écrit en blanc, on ne le voit pas très bien parfois »)
+    ecrire(p, consigne, W / 2, y0 + 16, COQUE[5], { align: 'center', contour: MATIERES.encre.contour })
     // le temps qui reste : une barre qui se vide, et les secondes
     const lb = Math.min(140, W - 60)
     const xb = Math.round(W / 2 - lb / 2)

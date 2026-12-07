@@ -12990,3 +12990,7 @@ plus petit (17 de côté) à pixels de 4, comme les barres, au lieu de 21 à pix
 
 Puis — « pour le réticule, je voyais un outline noir et un truc plus minimaliste » : plus d'anneau ; quatre branches
 courtes (de 2 à 5 du cœur) et un point au centre, cernés d'un pixel noir sur leurs côtés ; 13 de côté, pixels de 4.
+
+Puis — « mets un outline noir autour du texte “Maintenez pour choisir un talent” : écrit en blanc, on ne le voit pas très
+bien parfois ; comme pour les stats » : la consigne du choix des cartes est cernée de l'encre des stats
+(`MATIERES.encre.contour`).
