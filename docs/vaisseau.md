@@ -12749,3 +12749,20 @@ jusqu'à un certain pourcentage — doubler ou tripler, c'est toi qui gères. »
   d'impact grossit jusqu'à une fois et demie.
 - Testé : cinq ennemis alignés sur le trait prennent 1 ; 1,25 ; 1,5 ; 1,75 ; 2 fois le coup.
 - Le rayon a cinq cartes : Déchirure, Croisée, Rayon orbital, Étincelle, Crescendo — une à trouver.
+
+### L'Implosion remplace la Triangulation sur le Mortier (07/12)
+
+Keko : « la carte du mortier qui vise les gros groupes, je veux la changer, car on peut le faire avec le verrouillage » ;
+parmi Implosion, Obus lourd, Contre-batterie et Rafale : « ok pour Implosion ».
+
+- `obusier-implosion`, « Implosion » : « Avant d’exploser, l’obus aspire les ennemis autour de lui. » (`Arme.implosion`,
+  `Obus.implosion`, `Ennemi.implose`, l'événement `implosion`).
+- Les 0,3 dernières secondes de sa cloche, l'obus aspire vers son point de chute les ennemis à deux fois sa zone : chaque
+  instant, 0,8 du chemin qui reste, rapporté au temps qui reste — ils arrivent presque au centre quand il explose (testé :
+  un voisin à 70 de la cible finit à 5, pris dans l'explosion). Un ennemi une fois par seconde au plus, jamais un grand ni
+  une roche : contre le contrôle à la cadence. `etendue` est un facteur de la zone, que les cartes de zone agrandissent.
+  Chiffres de moi.
+- Dessin : un voile sombre qui se creuse sur le point de chute, trois anneaux qui s'y referment, des étincelles et des
+  braises qui y courent, un point blanc qui s'allume juste avant l'explosion. Pas de son à elle (un son nouveau se ferait
+  en Lumina).
+- La Triangulation n'est plus une carte ; sa règle (`Arme.triangulation`) reste écrite, avec son test.

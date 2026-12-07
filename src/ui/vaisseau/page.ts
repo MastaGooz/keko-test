@@ -854,6 +854,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const etincelles = new Grains(R)
   const morceaux = new N.Bits({ ground: () => Infinity })
   const flashs: { x: number; y: number; t0: number; r: number; c?: number[] }[] = []
+  /** LES IMPLOSIONS DE L'OBUSIER en cours (voir `Arme.implosion`) : leur centre, leur rayon, leur début, leur durée. */
+  const implosions: { x: number; y: number; r: number; t0: number; duree: number }[] = []
   /** LES CŒURS DES EXPLOSIONS DE MISSILE (voir `gerbeDeBaril`) : la boule blanche des premières images, puis l'étoile de lumière. */
   const coeursDeBaril: { x: number; y: number; t0: number; r: number }[] = []
   const pops: { x: number; y: number; t0: number; c: number[] }[] = []
@@ -22345,6 +22347,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (le flash de sa chute)
         if (age < 0.2) p.glow(pl.x, pl.y, R0 * 4, N.WHITE, 0.8 * (1 - age / 0.2))
       }
+      // LES IMPLOSIONS DE L'OBUSIER (voir `Arme.implosion`) : trois anneaux qui se referment sur le point de chute, l'un après
+      // l'autre, un voile sombre qui s'y creuse, un point blanc qui s'allume au centre juste avant l'explosion
+      for (let k = implosions.length - 1; k >= 0; k--) {
+        const ip = implosions[k]
+        const u = (t - ip.t0) / Math.max(0.05, ip.duree)
+        if (u >= 1 || m.phase !== 'vol') {
+          implosions.splice(k, 1)
+          continue
+        }
+        p.disc(ip.x, ip.y, ip.r * (1 - 0.6 * u), () => N.hex('#0a0610'), (d) => 0.35 * u * (1 - d))
+        for (let j = 0; j < 3; j++) {
+          const v_ = (u * 1.4 - j * 0.2) % 1
+          if (v_ < 0 || u * 1.4 - j * 0.2 < 0) continue
+          p.ring(ip.x, ip.y, ip.r * (1 - v_), 1, j === 0 ? FEU[4] : N.WHITE, 0.7 * v_)
+        }
+        p.glow(ip.x, ip.y, 3 + 6 * u, N.WHITE, 0.6 * u)
+      }
       // LES ÉTINCELLES (Keko, 07/12 : « de la même texture que le rayon, mais crépitante ») : un cœur blanc cerné des rouges du
       // rayon, qui bat vite, et trois brins brisés qui jaillissent et changent vingt fois par seconde ; elles s'éteignent en 0,3 s
       const etC = CONF.armes.find((a) => a.balayage?.etincelle !== undefined)?.balayage?.etincelle
@@ -26273,6 +26292,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
           }
           break
+        case 'implosion': {
+          // (L'IMPLOSION : l'air se creuse vers le point de chute — des poussières et des étincelles qui y courent, des
+          // anneaux qui s'y referment, dessinés avec les piliers)
+          implosions.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, duree: ev.duree })
+          for (let i = 0; i < 18; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const d = ev.rayon * R.range(0.7, 1.1)
+            const vie = ev.duree * R.range(0.8, 1)
+            etincelles.ajouter('etincelle', ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, (-Math.cos(a) * d) / vie, (-Math.sin(a) * d) / vie, vie, R.next() < 0.4 ? N.WHITE : FEU[R.next() < 0.5 ? 4 : 3], 1, 1.5)
+          }
+          break
+        }
         case 'grappe': {
           // (LA GRAPPE S'OUVRE au sommet de la cloche — voir `Arme.grappe` : un petit éclair là-haut, des étincelles, un
           // claquement sec)

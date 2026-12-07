@@ -3651,6 +3651,29 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`l'épicentre : la cible prend ${avec[0]} (180), le voisin à 30 ${avec[1]} (60) ; sans la carte, ${sans.join(' et ')} (60 et 60)`, avec[0] === 180 && avec[1] === 60 && sans[0] === 60 && sans[1] === 60)
 }
 
+// L'IMPLOSION (Keko, 07/12 — voir `Arme.implosion`) : la cible à 120, un voisin à 70 d'elle, hors de la zone (40) mais
+// dans deux fois elle ; avec la carte, il est aspiré près du point de chute et pris dans l'explosion ; sans, il reste
+// dehors ; un grand, à la même place, ne bouge pas
+{
+  const essai = (implosion: boolean, grand: boolean): { d: number; pris: number } => {
+    const obusier = { id: 'obusier', cadence: 99, degats: 60, portee: 150, vitesse: 110, vie: 2.2, dispersion: 0, guide: false, tousSens: true, zone: { rayon: 40 }, cloche: { vol: 0.8 }, ...(implosion ? { implosion: { duree: 0.3, etendue: 2, part: 0.8 } } : {}) }
+    const cfg = { ...VAISSEAU, coque: 1e9, armes: [obusier], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique: 0 } }
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    const es = [[120, 0], [120, 70]].map(([x, y], k): Ennemi => ({ id: 795 + k, corps: { ...nouveauVaisseau(), x, y }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, ...(grand && k === 1 ? { grand: true } : {}) }))
+    w.ennemis.push(...es)
+    w.verrou = es[0].id
+    let fini = false
+    for (let i = 0; i < 400 && !fini; i++) {
+      es[0].corps = { ...es[0].corps, x: 120, y: 0, vx: 0, vy: 0 }
+      for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'explosionDeZone') fini = true
+    }
+    return { d: Math.hypot(es[1].corps.x - 120, es[1].corps.y), pris: 1e6 - es[1].pv }
+  }
+  const [avec, sans, grand] = [essai(true, false), essai(false, false), essai(true, true)]
+  verifier(`l'Implosion : le voisin finit à ${avec.d.toFixed(0)} de la cible et prend ${avec.pris} ; sans elle, à ${sans.d.toFixed(0)}, ${sans.pris} ; un grand reste à ${grand.d.toFixed(0)}`, avec.d < 40 && avec.pris > 0 && sans.d > 65 && sans.pris === 0 && grand.d > 65)
+}
+
 // LES GRENADES GIVRÉES (Keko, 24/11) : l'explosion givre toute sa zone ; avec Fragmentation, ses éclats aussi — douze
 // insectes en couronne à 36, hors de la zone (28) : sans les éclats, aucun n'est givré ; avec, plusieurs
 {

@@ -735,7 +735,12 @@ export const MUTATIONS: Mutation[] = [
   // (« TRIANGULATION », À LA PLACE DE « DRONES » — Keko, 24/11 : « l'obus frappe toujours dans la zone qui comporte le plus
   // grand nombre d'ennemis » ; Drones ajoutait une attaque à côté au lieu de changer le tir ; le nom : Keko — voir
   // `Arme.triangulation`)
-  variation('obusier-triangulation', 'obusier', 'Triangulation', 'Les obus visent toujours le plus gros groupe d’ennemis.', changerA('obusier', (a) => ({ ...a, triangulation: true }))),
+  // (… RETIRÉE — Keko, 07/12 : « je veux la changer, car on peut le faire avec le verrouillage » ; sa règle reste écrite,
+  // plus aucune carte ne la donne)
+  // (« IMPLOSION », À SA PLACE — Keko, 07/12 : « ok pour Implosion » : les 0,3 dernières secondes de sa cloche, l'obus
+  // aspire vers son point de chute les ennemis à deux fois sa zone, qui arrivent presque au centre quand il explose ; une
+  // fois par seconde par ennemi, jamais un grand ; chiffres de moi — voir `Arme.implosion`)
+  variation('obusier-implosion', 'obusier', 'Implosion', 'Avant d’exploser, l’obus aspire les ennemis autour de lui.', changerA('obusier', (a) => ({ ...a, implosion: { duree: 0.3, etendue: 2, part: 0.8 } }))),
   // (« ONDE DE CHOC », À LA PLACE DE « GROS CALIBRE » — Keko, 24/11 : Gros calibre « n'apporte pas vraiment une richesse au
   // gameplay : l'augmentation de zone peut déjà avoir un effet là-dessus » ; « l'explosion libère une onde de choc qui se
   // déplace sur une distance beaucoup plus grande » ; 120, 30 %, 0,5 s : Keko — voir `Arme.onde`) (en 1 s — Keko : « il va
