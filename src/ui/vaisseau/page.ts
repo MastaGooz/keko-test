@@ -3896,7 +3896,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       motEnRelief(p, `Niveau ${m.invasion.niveau}`, W / 2, y0, true, TITRE)
       // (qui on attend, par leur pseudo)
       const noms = estInvite ? (distant.choix?.enCours ?? []).filter((x) => x.k !== maPlace && x.aFaire > 0).map((x) => x.pseudo) : autres.filter((a) => (a.choix?.aFaire ?? 0) > 0).map((a) => a.pseudo)
-      ecrire(p, noms.length === 1 ? `${noms[0]} choisit un talent…` : `En attente de ${noms.join(', ')}…`, W / 2, y0 + 18, COQUE[5], { align: 'center' })
+      ecrire(p, noms.length === 1 ? `${noms[0]} choisit une amélioration…` : `En attente de ${noms.join(', ')}…`, W / 2, y0 + 18, COQUE[5], { align: 'center' })
       const reste = Math.max(0, talentFinA - tReel)
       ecrire(p, String(Math.ceil(reste)), W / 2, y0 + 32, reste < 5 ? ROUGE[5] : COQUE[5], { align: 'center', police: GRAS })
       zone(0, 0, W, H, () => {}, null)
@@ -3949,7 +3949,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const reste = Math.max(0, talentFinA - tReel)
     // (à l'équipage, à qui est le choix)
     // (à l'écran partagé, à qui est le choix ; à distance, chacun le sien chez lui)
-    const consigne = arsenal !== null ? '' : COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez un talent${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : 'Maintenez un talent pour le choisir'
+    const consigne = arsenal !== null ? '' : COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez une amélioration${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : largeurDe('Maintenez une amélioration pour la choisir') <= W - 8 ? 'Maintenez une amélioration pour la choisir' : 'Maintenez une amélioration'
+    // (« AMÉLIORATION », PLUS « TALENT » — Keko, 07/12 : « remplace le mot talent par amélioration » ; le code dit encore talent)
     // (CERNÉE D'ENCRE, comme les stats — Keko, 07/12 : « écrit en blanc, on ne le voit pas très bien parfois »)
     ecrire(p, consigne, W / 2, y0 + 16, COQUE[5], { align: 'center', contour: MATIERES.encre.contour })
     // le temps qui reste : une barre qui se vide, et les secondes
