@@ -12731,3 +12731,5 @@ de se remplir jusqu'au prochain événement. »
 - Contre la ferme : on ne peut plus le garder en vie à l'infini sans que la partie avance ; elle arrive au boss à l'heure.
 - Le boss : le flot réduit revient (0,35) ; il n'y a pas de barre après lui. Sa ferme reste possible.
 - La vie du mini-boss garde ses +20 % du 06/12 (colosse 518, spectre 432) : Keko ne les a pas rendus.
+
+Tranché par Keko le même jour : « on garde le +20 %, et c'est ok pour le farm durant le boss, car c'est risqué quand même. »
