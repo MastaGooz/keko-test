@@ -1401,18 +1401,16 @@ export function formesDeLaTeteLourde(): Forme[] {
   ]
 }
 /**
- * LES CHENILLES D'UNE TOURELLE (Keko, 07/12 : la carte « Chenilles ») : deux bandes de roulement de part et d'autre du
- * socle, dans le sens où elle roule ; `pas` décale leurs patins (ils défilent quand elle avance).
+ * LES PROPULSEURS D'UNE TOURELLE (Keko, 07/12 : la carte « Propulseurs » — d'abord des chenilles, « on est dans
+ * l'espace ») : deux nacelles de part et d'autre du socle, leurs tuyères vers l'arrière du sens où elle file (la flamme
+ * est peinte à part, quand elle file).
  */
-export function formesDesChenilles(pas: number): Forme[] {
+export function formesDesPropulseurs(): Forme[] {
   const f: Forme[] = []
   for (const s of [-1, 1]) {
-    f.push({ pts: [[-5.6, s * 3.4], [5.6, s * 3.4], [5.6, s * 5.8], [-5.6, s * 5.8]], mat: 'graphite', relief: 'plat' })
-    for (let k = 0; k < 6; k++) {
-      const x = -5.2 + ((k * 2 + pas) % 12)
-      if (x > 5.2) continue
-      f.push({ pts: [[x, s * 3.6], [x + 0.9, s * 3.6], [x + 0.9, s * 5.6], [x, s * 5.6]], mat: 'acier', relief: 'plat' })
-    }
+    f.push({ pts: barre(-3.6, s * 6.6, 3, s * 6.6, 2.8), mat: 'graphite', relief: 'cyl' })
+    f.push({ pts: [[-3.4, s * 5], [-5.8, s * 4.5], [-5.8, s * 8.7], [-3.4, s * 8.2]], mat: 'acier', relief: 'cyl' })
+    f.push({ pts: [[1.2, s * 5.2], [0.2, s * 5.2], [0.2, s * 8], [1.2, s * 8]], mat: 'kaki', relief: 'plat' })
   }
   return f
 }

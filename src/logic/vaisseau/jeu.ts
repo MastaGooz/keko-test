@@ -1163,9 +1163,9 @@ export type Arme = {
     coordination?: boolean
     /** LE BASTION, SA CARTE CONTRE LES BOSS (Keko, 07/12 : « il faut que visuellement la tour soit différente aussi ») : une tourelle lancée sur `chaque` est un canon lourd — `lenteur` fois moins vite, `facteur` fois plus fort — qui vise l'ennemi le plus résistant à sa portée, le verrouillé d'abord. */
     bastion?: { chaque: number; facteur: number; lenteur: number }
-    /** LES CHENILLES (Keko, 07/12 : « très bonne idée ») : sans ennemi à sa portée, une tourelle roule à `vitesse` vers l'insecte le plus proche à `vue`. */
-    chenilles?: { vitesse: number; vue: number }
-    /** L'AUTODESTRUCTION (Keko, 07/12) : à la fin de sa vie, une tourelle explose sur `rayon`, `part` fois ses dégâts ; AVEC LES CHENILLES (« les tourelles se déplacent pour exploser sur un ennemi »), elle roule vers l'insecte le plus proche, même à portée, et explose à son contact. */
+    /** LES PROPULSEURS (Keko, 07/12 : « très bonne idée » ; d'abord « Chenilles ») : sans ennemi à sa portée, une tourelle file à `vitesse` vers l'insecte le plus proche à `vue`. */
+    propulseurs?: { vitesse: number; vue: number }
+    /** L'AUTODESTRUCTION (Keko, 07/12) : à la fin de sa vie, une tourelle explose sur `rayon`, `part` fois ses dégâts ; AVEC LES PROPULSEURS (« les tourelles se déplacent pour exploser sur un ennemi » — « elles attendent la fin de leur durée », Keko, 07/12), en fin de vie elle CHARGE l'insecte le plus proche à sa vue, trois fois plus vite, et explose à son contact (ou au bout de 3 s, ou s'il n'y a personne, là où elle est). */
     autodestruction?: { part: number; rayon: number }
   }
   /**
@@ -2742,7 +2742,7 @@ export type Scie = { id: number; arme: number; x: number; y: number; vx: number;
 export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
-export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean; /** Un canon lourd (voir `Arme.pose.bastion`). */ lourde?: boolean; /** Elle roule, dans ce sens (voir `Arme.pose.chenilles`) ; `roule` : à cet instant. */ route?: number; roule?: number }
+export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean; /** Un canon lourd (voir `Arme.pose.bastion`). */ lourde?: boolean; /** Elle roule, dans ce sens (voir `Arme.pose.propulseurs`) ; `roule` : à cet instant. */ route?: number; roule?: number; /** EN FIN DE VIE, ELLE CHARGE (les Propulseurs et l'Autodestruction) : depuis cet instant. */ charge?: number }
 
 /** Un drone en vol (voir `Arme.orbite`). */
 /** (`cap` : où son nez regarde — vers sa cible quand il en a une, voir `menerLesDrones`.) */
@@ -10516,12 +10516,18 @@ export function placeDuDrone(m: Monde, arme: Arme): Vecteur {
  * pris) —, vole vers elle et lui tourne autour, tire de là ; sans cible, il rejoint sa place sur l'orbite, en suivant
  * le vaisseau. *Chiffres de moi, à rejuger.*
  */
+/** La charge d'une tourelle en fin de vie (les Propulseurs et l'Autodestruction), au plus. */
+const CHARGE_DE_TOURELLE = 3
 function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const v = m.vaisseau
-  // les vieilles s'éteignent
+  // les vieilles s'éteignent — AVEC LES PROPULSEURS ET L'AUTODESTRUCTION, elles chargent d'abord (voir plus bas)
   m.tourelles = m.tourelles.filter((tu) => {
     const po = c.armes[tu.arme]?.pose
     if (po !== undefined && m.t - tu.nee < po.duree) return true
+    if (po?.propulseurs !== undefined && po.autodestruction !== undefined && tu.deployee && m.phase === 'vol' && (tu.charge === undefined || m.t - tu.charge < CHARGE_DE_TOURELLE)) {
+      tu.charge ??= m.t
+      return true
+    }
     ev.push({ type: 'tourelleFinie', x: tu.x, y: tu.y })
     autodetruire(c, m, tu, ev)
     return false
@@ -10572,13 +10578,14 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
       tu.deployee = true
       ev.push({ type: 'tourellePosee', x: tu.x, y: tu.y })
     }
-  // LES CHENILLES : sans ennemi à sa portée, elle roule vers l'insecte le plus proche ; avec l'Autodestruction, elle y
-  // roule toujours, et explose à son contact (voir `Arme.pose.chenilles`)
+  // LES PROPULSEURS : sans ennemi à sa portée, elle file vers l'insecte le plus proche ; EN FIN DE VIE, avec
+  // l'Autodestruction, elle le charge, trois fois plus vite, et explose à son contact — personne à sa vue : là où elle est
+  // (voir `Arme.pose.propulseurs`)
   for (const tu of [...m.tourelles]) {
     const a = c.armes[tu.arme]
-    const ch = a?.pose?.chenilles
+    const ch = a?.pose?.propulseurs
     if (a === undefined || ch === undefined || !tu.deployee || m.phase !== 'vol') continue
-    const kamikaze = a.pose!.autodestruction !== undefined
+    const kamikaze = tu.charge !== undefined
     let proie: Ennemi | undefined
     let dp = ch.vue
     let aPortee = false
@@ -10588,6 +10595,7 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
       if (d <= a.portee) aPortee = true
       if (d < dp) (dp = d), (proie = e)
     }
+    if (kamikaze && proie === undefined) tu.charge = -Infinity
     if (proie === undefined || (aPortee && !kamikaze)) continue
     if (kamikaze && dp <= rayonDe(c, proie) + 4) {
       m.tourelles = m.tourelles.filter((x) => x !== tu)
@@ -10596,8 +10604,9 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
       continue
     }
     const route = Math.atan2(proie.corps.y - tu.y, proie.corps.x - tu.x)
-    tu.x += Math.cos(route) * ch.vitesse * dt
-    tu.y += Math.sin(route) * ch.vitesse * dt
+    const vit = ch.vitesse * (kamikaze ? 3 : 1)
+    tu.x += Math.cos(route) * vit * dt
+    tu.y += Math.sin(route) * vit * dt
     ;(tu.route = route), (tu.roule = m.t)
   }
   // LE TIR : chacune pivote vers sa cible et tire, alignée

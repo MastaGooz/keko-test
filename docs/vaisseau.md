@@ -13092,3 +13092,15 @@ Mesuré (jeu.verif) : la Dynamo électrocute ; la voisine de la cible perd 5 au 
 3 s (4 pour une tourelle) de 18 (3) ; 3 lourdes sur 10 lancées ; les Chenilles roulent de 50 en 2 s vers un insecte à 150,
 pas vers un insecte à portée ; l'Autodestruction ôte 9 ; avec les Chenilles, la tourelle va exploser au contact d'un
 insecte à 60 ; la Coordination, à critique certain, trois tourelles : 10 balles en 1 s au lieu de 6.
+
+### Les Propulseurs (d'abord « Chenilles ») et le combo avec l'Autodestruction (07/12)
+
+Keko : « renomme chenille car on est dans l'espace », et « ne précise pas le combo sur la carte ». La carte s'appelle
+**Propulseurs** (« Sans ennemi à portée, les tourelles se déplacent vers le plus proche. ») ; le dessin n'a plus de
+chenilles : deux nacelles de part et d'autre du socle, dont les tuyères crachent une petite flamme quand la tourelle
+file. L'Autodestruction dit seulement « Les tourelles explosent en fin de vie. ».
+
+**Le combo attend la fin de la durée** (Keko : « ne veut pas dire que les tours se suicident direct ») : la tourelle
+vit sa vie normalement ; à sa fin, elle CHARGE l'insecte le plus proche à sa vue (200), trois fois plus vite (75),
+et explose à son contact — au bout de 3 s de charge, ou sans personne à sa vue, là où elle est (`Tourelle.charge`,
+`CHARGE_DE_TOURELLE`). Chiffres de moi.

@@ -24,7 +24,7 @@ import { textWidth } from 'pixelfx'
 import { pixelsDeLIcone } from './icones-armes.ts'
 import { HAUT_ACCENTS } from './police.ts'
 import { RACINES_DU_KRAKEN, POINTE_DU_CROCHET, contourDuCrochet, cordesDuKraken } from './rendu-vaisseau.ts'
-import { boucheMontee, gabaritDe, tailleDe, placeDOutil, queueDe, tuyeresOmni, formesDuSocleDeTourelle, formesDeLaTeteDeTourelle, formesDeLaTeteLourde, formesDesChenilles, formesDeLaCapsule, formesDuCristalPose, formesDeLaScie, formesDeLaBalise, formesDuBecDeBalise, canonDeLaForeuse, formesDeLAimant, formesDuChassis, formesDeLaForeuse, formesDeLArme, formesDuPropulseur, formesDuRadar, formesDuVaisseau, formesDuVer, CRISTAL_DU_PRISME, sommetsDUnHypercube, ARETES_DE_L_HYPERCUBE, rampeDeLaMatiere, LIVREES, COULEURS_DE_JOUEUR, ovale, peindreDansUneCase, peindreFormes, rampesDeLaLivree, tonsDeLaLivree, tonsDeLaMatiere, ANCRES_DU_KRAKEN, type Habit } from './rendu-vaisseau.ts'
+import { boucheMontee, gabaritDe, tailleDe, placeDOutil, queueDe, tuyeresOmni, formesDuSocleDeTourelle, formesDeLaTeteDeTourelle, formesDeLaTeteLourde, formesDesPropulseurs, formesDeLaCapsule, formesDuCristalPose, formesDeLaScie, formesDeLaBalise, formesDuBecDeBalise, canonDeLaForeuse, formesDeLAimant, formesDuChassis, formesDeLaForeuse, formesDeLArme, formesDuPropulseur, formesDuRadar, formesDuVaisseau, formesDuVer, CRISTAL_DU_PRISME, sommetsDUnHypercube, ARETES_DE_L_HYPERCUBE, rampeDeLaMatiere, LIVREES, COULEURS_DE_JOUEUR, ovale, peindreDansUneCase, peindreFormes, rampesDeLaLivree, tonsDeLaLivree, tonsDeLaMatiere, ANCRES_DU_KRAKEN, type Habit } from './rendu-vaisseau.ts'
 import { descriptionDeLaPeau, peauDe, peauxDe, rampesDeLaPeau, tonsDeLaPeau, type Peau } from './peaux.ts'
 import { boiteDe } from './rendu-vaisseau.ts'
 import { dessinerLAireDuHangar, dessinerLeSolDuHangar, dessinerLesLampesDuHangar } from './hangars.ts'
@@ -21152,12 +21152,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const sx = Math.round(tu.x - camera.x + W / 2)
       const sy = Math.round(tu.y - camera.y + centreY())
       if (age < 0.4) p.ring(sx, sy, 5 + age * 30, 1, N.hex('#8a8a96'), 1 - age / 0.4)
-      // (LES CHENILLES, sous le socle, dans le sens où elle roule ; leurs patins défilent quand elle avance — voir
-      // `Arme.pose.chenilles`)
-      if (po.chenilles !== undefined) {
-        const roule = tu.roule !== undefined && m.t - tu.roule < 0.1
-        peindreFormes(p, formesDesChenilles(roule ? (m.t * 8) % 2 : 0), sx, sy, k, { cap: tu.route ?? -Math.PI / 2, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
-        if (roule && R.next() < 0.2) etincelles.ajouter('etincelle', tu.x - Math.cos(tu.route ?? 0) * 5, tu.y - Math.sin(tu.route ?? 0) * 5, R.range(-8, 8), R.range(-8, 8), R.range(0.2, 0.4), N.hex('#8a8a96'), 1, 1.5)
+      // (LES PROPULSEURS, deux nacelles sous le socle, dans le sens où elle file ; quand elle file, leurs tuyères crachent
+      // une petite flamme — voir `Arme.pose.propulseurs`)
+      if (po.propulseurs !== undefined) {
+        const file = tu.roule !== undefined && m.t - tu.roule < 0.1
+        const route = tu.route ?? -Math.PI / 2
+        const ux = Math.cos(route)
+        const uy = Math.sin(route)
+        if (file)
+          for (const s of [-1, 1]) {
+            const bx = sx - ux * 5.8 * k - uy * s * 6.6 * k
+            const by = sy - uy * 5.8 * k + ux * s * 6.6 * k
+            const l = (2.5 + 1.5 * R.next()) * k
+            p.glow(bx - ux * l * 0.5, by - uy * l * 0.5, 3 * k, FEU[5], 0.5)
+            p.line(bx, by, bx - ux * l, by - uy * l, FEU[4])
+            p.px(bx, by, FEU[6])
+          }
+        peindreFormes(p, formesDesPropulseurs(), sx, sy, k, { cap: route, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
       }
       peindreFormes(p, SOCLE, sx, sy, k, { cap: -Math.PI / 2, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
       peindreFormes(p, tu.lourde === true ? LOURDE : TETE, sx, sy, k, { cap: tu.cap, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
