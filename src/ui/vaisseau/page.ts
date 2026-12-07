@@ -1422,7 +1422,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (… REFERMÉES, SAUF LE LANCE-FLAMMES — Keko, 06/12 : « verrouiller les 2 autres armes de la Salamandre, on garde que le
   // lance-flammes » : le rayon et le napalm repartent en silhouette)
   // (… LE RAYON ROUVERT — Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses cartes spéciales »)
-  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles', 'arme-rayon']
+  // (… ET LE NAPALM, LA DERNIÈRE — Keko, 07/12 : « on passe à la dernière arme, déverrouille-la »)
+  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles', 'arme-rayon', 'arme-napalm']
   /** Les armes ouvertes par le panneau de debug, le temps de la session (voir `dessinerLeDebug`). */
   const ouvertesEnDebug = new Set<string>()
   const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)

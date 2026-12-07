@@ -12841,3 +12841,8 @@ cadence durée. » Un test (`talents.verif.ts`) prend les six vraies variations 
 
 **Un défaut trouvé et corrigé** : la distance du Miroir au vaisseau s'appelait `rayon`, une clé de zone — à +300 % de
 zone, le satellite aurait tourné deux fois plus loin. Elle s'appelle `distance` : la zone ne l'éloigne plus.
+
+### Le Napalm de la Salamandre déverrouillé (07/12)
+
+Keko : « on passe à la dernière arme, déverrouille-la. » `arme-napalm` rejoint `ARMES_OUVERTES_A_L_ESSAI`, le temps de
+ses cartes spéciales (il n'en a encore aucune). Les trois armes de la Salamandre sont ouvertes.
