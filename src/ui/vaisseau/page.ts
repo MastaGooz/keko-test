@@ -22319,6 +22319,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (le flash de sa chute)
         if (age < 0.2) p.glow(pl.x, pl.y, R0 * 4, N.WHITE, 0.8 * (1 - age / 0.2))
       }
+      // LES ÉTINCELLES (Keko, 07/12 : « de la même texture que le rayon, mais crépitante ») : un cœur blanc cerné des rouges du
+      // rayon, qui bat vite, et trois brins brisés qui jaillissent et changent vingt fois par seconde ; elles s'éteignent en 0,3 s
+      const etC = CONF.armes.find((a) => a.balayage?.etincelle !== undefined)?.balayage?.etincelle
+      for (const s of m.phase === 'vol' && etC !== undefined ? m.etincelles ?? [] : []) {
+        if (etC === undefined) break
+        const fin = Math.max(0, Math.min(1, (etC.duree - (m.t - s.nee)) / 0.3))
+        const bat = 0.5 + 0.5 * Math.sin(t * 40 + s.id)
+        p.glow(s.x, s.y, 7 + 2 * bat, C[4], 0.5 * fin)
+        p.disc(s.x, s.y, 2.5, (d) => (d < 0.45 ? N.WHITE : d < 0.8 ? C[6] : C[4]), () => fin)
+        const pas = Math.floor(t * 20)
+        for (let n = 0; n < 3; n++) {
+          const h = Math.sin((s.id * 13.1 + n * 7.7 + pas * 3.3) * 12.9898) * 43758.5453
+          const a = (h - Math.floor(h)) * Math.PI * 2
+          const l = 3 + ((h * 7) % 1 + 1) % 1 * 4
+          const [mx, my] = [s.x + Math.cos(a + 0.5) * l * 0.5, s.y + Math.sin(a + 0.5) * l * 0.5]
+          p.line(s.x, s.y, mx, my, n === 0 ? N.WHITE : C[6], fin)
+          p.line(mx, my, s.x + Math.cos(a) * l, s.y + Math.sin(a) * l, C[4], fin * 0.8)
+        }
+        p.glow(s.x, s.y, 3, N.WHITE, 0.6 * fin * bat)
+      }
     }
     // (le second ne les repeint pas : elles sont à tous, déjà peintes)
     if (!dessinDuSecond) {

@@ -500,3 +500,13 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')
+// (le Rayon orbital : la zone l'élargit, la durée le fait durer ; l'Étincelle : la durée seule — Keko, 07/12)
+{
+  const r = { id: 'rayon', cadence: 0.1, degats: 0, portee: 70, vitesse: 0, vie: 0, dispersion: 0, guide: false } as Arme
+  const bl = { tous: 2.6, duree: 0.7, longueur: 70, degats: 13, brulure: 2, dpsBrulure: 1.5, depart: 0, trace: { avant: 48, apres: 48, rayon: 6, travers: true }, pilier: { tous: 6, duree: 3, rayon: 10, vitesse: 50, part: 0.3, tic: 0.25, portee: 110 }, etincelle: { duree: 3, taille: 3, vitesse: 90, part: 0.15, tic: 0.25 } }
+  const a = { ...r, balayage: bl }
+  const z = armeAmelioree(a, 'portee', 1).balayage!
+  const d = armeAmelioree(a, 'cadence', 1).balayage!
+  verifier(`zone +100 % : le Rayon orbital ${z.pilier!.rayon.toFixed(1)} de large (10), l'Étincelle ${z.etincelle!.taille} (3) ; durée +100 % : le Rayon orbital ${d.pilier!.duree} s (3), l'Étincelle ${d.etincelle!.duree} s (3), sa taille ${d.etincelle!.taille}`,
+    Math.abs(z.pilier!.rayon - 10 * Math.SQRT2) < 1e-9 && z.etincelle!.taille === 3 && z.etincelle!.duree === 3 && d.pilier!.duree === 6 && d.etincelle!.duree === 6 && d.etincelle!.taille === 3)
+}

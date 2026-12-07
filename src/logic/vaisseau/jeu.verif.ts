@@ -2348,6 +2348,28 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const brulisSeul = tir({ trainee: { pas: 8, rayon: 7, duree: 6, dps: 4, brulure: 3, dpsBrulure: 1.5 } }, [[90, 0], [90, 40]], [3, 1000])
   const pilierBrulis = tir({ pilier, trainee: { pas: 8, rayon: 7, duree: 6, dps: 4, brulure: 3, dpsBrulure: 1.5 } }, [[90, 0], [90, 40]], [3, 1000])
   verifier(`le Pilier avec le Brûlis : ${pilierBrulis.flaques} flaques (${brulisSeul.flaques} sans le pilier) ; sans le Brûlis, ${avecPilier.flaques}`, pilierBrulis.flaques >= brulisSeul.flaques + 4 && avecPilier.flaques === 0)
+  // L'ÉTINCELLE (Keko, 07/12) : critique certain, un critique du trait en fait jaillir une, qui va se poser sur l'ennemi le
+  // plus proche d'elle et le frappe dans la durée ; sans la carte, rien
+  const etincelle = { duree: 3, taille: 3, vitesse: 90, part: 0.15, tic: 0.25 }
+  const avecEt = (et: boolean) => {
+    const arme = { ...base, place: 0, balayage: { ...B, ...(et ? { etincelle } : {}) } }
+    const cfg = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, armes: [arme], ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, pv: 1000 }, passifs: { ...VAISSEAU.passifs, critique: 1 } }
+    const w = nouveauMonde(cfg, 3)
+    w.ennemis.push({ ...insecte(1, 40, 0), pv: 1e6 })
+    let nees = 0
+    let posee = false
+    for (let i = 0; i < 120; i++) {
+      for (const e of w.ennemis) e.corps = { ...e.corps, x: 40, y: 0, vx: 0, vy: 0 }
+      w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0, cap: 0 }
+      avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+      nees = Math.max(nees, (w.etincelles ?? []).length)
+      if ((w.etincelles ?? []).some((s) => Math.hypot(s.x - 40, s.y) < 1)) posee = true
+    }
+    return { nees, posee, pv: 1e6 - w.ennemis[0].pv }
+  }
+  const sansEt = avecEt(false)
+  const etA = avecEt(true)
+  verifier(`l'Étincelle : ${etA.nees} étincelle(s), posée sur l'ennemi : ${etA.posee} ; ${etA.pv.toFixed(0)} de dégâts en 2 s (${sansEt.pv.toFixed(0)} sans elle)`, etA.nees >= 1 && etA.posee && etA.pv > sansEt.pv && sansEt.nees === 0)
   verifier(`le Pilier : l'insecte à 90, hors de la visée du trait, est tué (${avecPilier.pv[0]} sur 3 ; sans lui ${sansPilier.pv[0]}), puis il poursuit l'autre, 40 plus loin (${avecPilier.pv[1]})`, avecPilier.pv[0] === 3 && sansPilier.pv[0] === 0 && avecPilier.pv[1] >= 3 * Math.round(B.degats * 0.3))
 }
 

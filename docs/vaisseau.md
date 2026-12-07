@@ -12655,3 +12655,24 @@ Keko : « arrête également le flow pendant le boss final ». `continu.pendantL
 Keko : « on peut diminuer un petit peu l'épaisseur du rayon orbital, il fait un petit peu trop fort ; visuellement, on
 dirait que c'est un ultimate. » La colonne de lumière passe de 0,85 à 0,55 fois le rayon au sol (`page.ts`, le dessin des
 piliers). Rien d'autre ne change : ni le disque au sol, ni les lueurs, ni le flash de la chute, ni la zone qui frappe.
+
+### L'Étincelle, la carte critique du rayon thermique (07/12)
+
+Keko : « une étincelle de la même texture que le rayon, mais crépitante, qui se déplace et poursuit les ennemis en les
+traversant et en se superposant à eux ; le but, c'est de coller sur un ennemi et de lui faire des dégâts sur la durée, avec
+la possibilité de critique ; affectée par la durée ; la zone ne grandit pas sa taille, c'est un genre de point dans
+l'espace. »
+
+- `rayon-etincelle`, « Étincelle » : « Un critique libère une étincelle qui se colle aux ennemis. »
+  (`Arme.balayage.etincelle`, `menerLesEtincelles`, `Monde.etincelles`).
+- Un critique du TRAIT en fait jaillir une, là où il frappe — pas un critique du Rayon orbital ni d'une autre étincelle
+  (sinon elles se multiplieraient sans fin).
+- Elle file à 90 vers l'ennemi vivant le plus proche d'elle, s'y pose et le suit ; tous les quarts de seconde, elle frappe
+  ce qui est à 3 d'elle (bord de l'ennemi compris) à 0,15 des dégâts du rayon, critique possible, et brûle comme le rayon.
+  3 s de vie. Chiffres de moi.
+- « Cadence / durée » l'allonge (×(1+k)) ; « Zone / portée » ne la touche pas : sa taille s'appelle `taille`, pas une clé
+  de zone.
+- Dessin : un cœur blanc cerné des rouges du rayon qui bat vite, sa lueur, trois brins brisés qui changent vingt fois par
+  seconde.
+- Vérifié au passage : le Rayon orbital s'élargit avec la zone (son `rayon`, +100 % → ×1,41, et la colonne dessinée le suit)
+  et dure plus avec la durée (3 → 6 s à +100 %) — deux tests dans `talents.verif.ts`.

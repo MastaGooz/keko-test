@@ -343,7 +343,8 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       // cycle entier suit la cadence)
       const rb = r.balayage as Arme['balayage']
       // (… LE PILIER EST UNE CHOSE QUI A UNE VIE À SOI : il tombe plus souvent — `tous`, plus haut — ET DURE d'autant)
-      if (rb !== undefined) r.balayage = { ...rb, duree: rb.duree / (1 + k), ...(rb.pilier === undefined ? {} : { pilier: { ...rb.pilier, duree: plus(rb.pilier.duree) } }) }
+      // (… ET L'ÉTINCELLE AUSSI, Keko, 07/12 : « pour l'étincelle, c'est juste la durée »)
+      if (rb !== undefined) r.balayage = { ...rb, duree: rb.duree / (1 + k), ...(rb.pilier === undefined ? {} : { pilier: { ...rb.pilier, duree: plus(rb.pilier.duree) } }), ...(rb.etincelle === undefined ? {} : { etincelle: { ...rb.etincelle, duree: plus(rb.etincelle.duree) } }) }
       return r as Arme
     }
     case 'portee': {
@@ -968,6 +969,13 @@ export const MUTATIONS: Mutation[] = [
   // chiffres de moi — voir `Arme.balayage.pilier`)
   // (… « RAYON ORBITAL » — Keko, 06/12 : « nomme-le rayon orbital » ; le code dit encore « pilier »)
   variation('rayon-orbital', 'rayon', 'Rayon orbital', 'Régulièrement, un rayon tombe du ciel et poursuit les ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, pilier: { tous: 6, duree: 3, rayon: 10, vitesse: 50, part: 0.3, tic: 0.25, portee: 110 } } }))),
+  // (« ÉTINCELLE », SA VARIATION SUR COUP CRITIQUE — Keko, 07/12 : « une étincelle de la même texture que le rayon, mais
+  // crépitante, qui poursuit les ennemis en les traversant et en se superposant à eux ; le but, c'est de coller sur un
+  // ennemi et de lui faire des dégâts sur la durée, avec la possibilité de critique ; affectée par la durée ; la zone ne
+  // grandit pas sa taille, c'est un genre de point dans l'espace » : un critique du trait — pas du Rayon orbital ni d'une
+  // autre étincelle — en fait jaillir une, 3 s, à 90, qui frappe tous les quarts de seconde à 0,15 des dégâts du rayon ce
+  // qui est à 3 d'elle, et brûle ; sa `taille` n'est pas une clé de zone ; chiffres de moi — voir `menerLesEtincelles`)
+  variation('rayon-etincelle', 'rayon', 'Étincelle', 'Un critique libère une étincelle qui se colle aux ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, etincelle: { duree: 3, taille: 3, vitesse: 90, part: 0.15, tic: 0.25 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
