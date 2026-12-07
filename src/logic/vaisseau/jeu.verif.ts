@@ -3678,7 +3678,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   const pas = galet.flaques.slice(1).map((f, k) => Math.hypot(f.x - galet.flaques[k].x, f.y - galet.flaques[k].y))
   const sans = tirNapalm({}, true)
   const ecl = tirNapalm({ gouttes: { nombre: 3, part: 0.5, portee: 70, duree: 0.5 } }, true)
-  // (l'Éruption : la cible reste dans la flaque ; à sa fin, une colonne la frappe une fois de plus — 120 de plus)
+  // (l'Éruption : à l'impact de la boule, une colonne frappe la cible sur laquelle elle tombe — 120 de plus)
   const nu = tirNapalm({}, false, 7)
   const eru = tirNapalm({ eruption: { part: 2 } }, false, 7)
   verifier(`l'Éruption : la cible dans la flaque prend ${eru.cible.toFixed(0)} (${nu.cible.toFixed(0)} sans elle)`, eru.cible - nu.cible >= 115 && eru.cible - nu.cible <= 125)

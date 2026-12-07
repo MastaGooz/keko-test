@@ -22447,6 +22447,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         const monte = Math.min(1, age / 0.12)
         const fin = Math.min(1, (0.6 - age) / 0.35)
+        // (… SON PIED, UNE ZONE RONDE — Keko, 07/12 : « là, c'est un peu bizarre, il est droit ; un peu comme le Rayon
+        // orbital » : le sol chauffé dans son rayon, plus clair au cœur, un anneau qui s'ouvre et bat, la brûlure autour ;
+        // peint sous la colonne)
+        const R0 = er.r * (0.85 + 0.25 * Math.min(1, age / 0.15))
+        const bat = 0.5 + 0.5 * Math.sin(t * 26)
+        p.disc(er.x, er.y, R0 * 1.25, (d) => (d < 0.6 ? FEU[3] : FEU[2]), (d) => 0.35 * fin * (1 - d * 0.6))
+        p.disc(er.x, er.y, R0, (d) => (d < 0.3 ? FEU[6] : d < 0.65 ? FEU[5] : FEU[4]), (d) => fin * (0.85 - 0.5 * d))
+        p.ring(er.x, er.y, R0 * (0.95 + 0.1 * bat), 1, FEU[6], 0.8 * fin)
         const H = 46 * monte
         for (let h = 0; h < H; h++) {
           const u = h / Math.max(1, H)

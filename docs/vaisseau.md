@@ -12892,3 +12892,12 @@ Keko : « autre carte : à la fin de la durée de la flaque, une colonne de flam
   plus étroite en haut — et retombe en 0,6 s ; un éclair blanc au pied, des flammes et de la fumée qui montent, des
   braises ; le son de la flaque, une petite secousse.
 - Le napalm : trois cartes sur six (Galet, Éclaboussures, Éruption).
+
+Puis, le même jour — Keko : « mets une zone circulaire au pied du pilier de flamme : là, c'est un peu bizarre, il est
+droit ; un peu comme pour le Rayon orbital. Et lance le pilier pile au moment de l'atterrissage de la boule : à la fin, ça
+ne touche quasiment jamais ; et ça donnera un bonus de dégâts aux ennemis sur lesquels on la fait atterrir. »
+- **À l'impact** : la colonne jaillit quand la boule touche le sol (Galet compris : à chaque contact) et frappe ce qui est
+  sur la flaque à ce moment — 120, critique possible, la brûlure. Plus rien à l'extinction (`Flaque.eruption` retiré).
+  Texte : « À l’impact, une colonne de flammes jaillit de la flaque. »
+- **Son pied** : le sol chauffé dans le rayon de la flaque, jaune-blanc au cœur, orange au bord, un anneau qui s'ouvre et
+  bat, la brûlure autour — peints sous la colonne.

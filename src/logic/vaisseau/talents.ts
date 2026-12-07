@@ -1013,7 +1013,9 @@ export const MUTATIONS: Mutation[] = [
   // (« ÉRUPTION » — Keko, 07/12 : « à la fin de la durée de la flaque, une colonne de flamme jaillit » : elle frappe une
   // fois ce qui est sur la flaque, deux secondes de flaque d'un coup (120), et brûle ; chiffres de moi — voir
   // `Arme.napalm.eruption`)
-  variation('napalm-eruption', 'napalm', 'Éruption', 'Quand une flaque s’éteint, une colonne de flammes en jaillit.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, eruption: { part: 2 } } }))),
+  // (… À L'IMPACT, PLUS À LA FIN — Keko, 07/12 : « à la fin, ça ne touche quasiment jamais ; lance-la pile au moment de
+  // l'atterrissage : ça donnera un bonus de dégâts aux ennemis sur lesquels on la fait atterrir »)
+  variation('napalm-eruption', 'napalm', 'Éruption', 'À l’impact, une colonne de flammes jaillit de la flaque.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, eruption: { part: 2 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
