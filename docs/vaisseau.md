@@ -12688,3 +12688,18 @@ Brûlis (élément), Croisée (anti-boss), Rayon orbital, Étincelle (critique) 
 arme (proposées :
 Éventail — le trait se divise en trois au bout de sa course —, Réfraction ; Fusion et Acharnement, pensées anti-boss,
 écartées avec elle).
+
+### Le Brûlis déchire l'espace au lieu de semer du feu (07/12)
+
+Keko : « remplacer la traînée de feu laissée par le laser, ainsi que par le rayon orbital, et en fait toutes les cartes de
+cette arme, par des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage ;
+cependant, ça applique toujours la brûlure si on passe dessus, quand on détient la carte spéciale. »
+
+- Les flaques du Brûlis portent `Flaque.dechirure`, leur sens : celui du trait, ou la marche du Rayon orbital
+  (`piliers[].cap`). La règle ne change pas : mêmes flaques, mêmes dégâts, même brûlure, même durée.
+- Dessin (`dessinerLesFlaques`) : une fente en amande dans ce sens, 1,8 fois le rayon de la flaque (plus longue que l'écart
+  entre deux : elles se rejoignent en une seule entaille), le vide noir dedans, les lèvres aux rouges du rayon
+  (`RAMPE_DU_LASER`) qui frémissent, un fil blanc qui court par éclats, une faible lueur ; elle s'amincit en se refermant.
+  Plus de tache roussie ni de langues de feu.
+- Restent du feu : les flammes qui naissent au point d'impact du trait et au pied du Rayon orbital, et la brûlure des
+  ennemis — ce ne sont pas des traînées.

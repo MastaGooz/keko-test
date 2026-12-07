@@ -2512,7 +2512,7 @@ export type Monde = {
   // chacun frappe une fois ce qu'il passe et sème sa traînée — voir `Arme.balayage.trace`)
   balayage: { arme: number; debut: number; angle: number; touches: number[]; depart: number; sens: number; posees: number; traits?: TraitDuRayon[]; suivi?: { id: number; x: number; y: number } } | null
   /** LES PILIERS DU RAYON (voir `Arme.balayage.pilier`) : son arme, où il est, quand il est tombé, sa prochaine frappe ; le prochain quand il peut tomber. */
-  piliers?: { id: number; arme: number; x: number; y: number; nee: number; ticA: number; /** Le chemin parcouru, les flaques semées (le Brûlis). */ parcouru?: number; posees?: number }[]
+  piliers?: { id: number; arme: number; x: number; y: number; nee: number; ticA: number; /** Le chemin parcouru, les flaques semées (le Brûlis), son sens de marche. */ parcouru?: number; posees?: number; cap?: number }[]
   pilierA?: number
   /** LES ÉTINCELLES DU RAYON en vie (voir `Arme.balayage.etincelle`). */
   etincelles?: { id: number; arme: number; x: number; y: number; nee: number; ticA: number }[]
@@ -2679,7 +2679,7 @@ export type Balise = { id: number; x: number; y: number; nee: number; arme: numb
 export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[] }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
-export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean }
+export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
 export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean }
@@ -9791,9 +9791,10 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       const tr = bl.trainee
       if (tr !== undefined) {
         const faites = Math.floor((part * long) / tr.pas + 1e-9)
+        const sens = Math.atan2(trait.pts[trait.pts.length - 1].y - trait.pts[0].y, trait.pts[trait.pts.length - 1].x - trait.pts[0].x)
         for (; trait.posees <= faites; trait.posees++) {
           const q = pointDuTrait(trait.pts, Math.min(long, trait.posees * tr.pas))
-          m.flaques.push({ id: m.prochainId++, x: q.x, y: q.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure , leger: true })
+          m.flaques.push({ id: m.prochainId++, x: q.x, y: q.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure, leger: true, dechirure: sens })
         }
       }
     }
@@ -9877,14 +9878,14 @@ function menerLesPiliers(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       const dy = proie.corps.y - p.y
       const d = Math.hypot(dx, dy)
       const pas = Math.min(d, pi.vitesse * dt)
-      if (d > 1e-6) (p.x += (dx / d) * pas), (p.y += (dy / d) * pas), (p.parcouru = (p.parcouru ?? 0) + pas)
+      if (d > 1e-6) (p.x += (dx / d) * pas), (p.y += (dy / d) * pas), (p.parcouru = (p.parcouru ?? 0) + pas), (p.cap = Math.atan2(dy, dx))
     }
     // (AVEC LE BRÛLIS, IL LAISSE SA TRAÎNÉE DE FEU — Keko, 06/12 : « que le pilier laisse une traînée de flamme quand on a
     // Brûlis » : une flaque à sa chute, puis tous les `pas` de son chemin, au dessin léger, comme celles du trait)
     const tr = bl.trainee
     if (tr !== undefined) {
       for (; (p.posees ?? 0) * tr.pas <= (p.parcouru ?? 0); p.posees = (p.posees ?? 0) + 1) {
-        m.flaques.push({ id: m.prochainId++, x: p.x, y: p.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure, leger: true })
+        m.flaques.push({ id: m.prochainId++, x: p.x, y: p.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure, leger: true, dechirure: p.cap ?? 0 })
       }
     }
     for (; p.ticA <= m.t; p.ticA += pi.tic) {
