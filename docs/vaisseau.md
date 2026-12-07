@@ -12649,3 +12649,9 @@ Keko : « on peut faire durer le combat du mini-boss à l’infini tant qu’on 
 ### Plus de flot pendant le boss final non plus (06/12)
 
 Keko : « arrête également le flow pendant le boss final ». `continu.pendantLesGrands.boss` 0,35 → 0 : tant que le boss vit ou naît, plus aucune naissance du flot. Sa vie ne change pas.
+
+### Le Rayon orbital, une colonne plus fine (07/12)
+
+Keko : « on peut diminuer un petit peu l'épaisseur du rayon orbital, il fait un petit peu trop fort ; visuellement, on
+dirait que c'est un ultimate. » La colonne de lumière passe de 0,85 à 0,55 fois le rayon au sol (`page.ts`, le dessin des
+piliers). Rien d'autre ne change : ni le disque au sol, ni les lueurs, ni le flash de la chute, ni la zone qui frappe.

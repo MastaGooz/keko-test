@@ -22301,8 +22301,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (la colonne : de son pied vers le haut, 70 de haut, plus large au pied)
         // (… PLUS FRANCHE — mesuré en capture : tramée de bout en bout, on la lisait à peine ; pleine sur ses deux premiers
         // tiers, elle ne s'efface qu'en haut, et ses bords ondulent)
+        // (… PLUS FINE — Keko, 07/12 : « un petit peu trop fort, on dirait un ultimate » : 0,85 → 0,55 du rayon au sol ;
+        // la zone qui frappe ne change pas)
         const H = 90
-        const w = R0 * 0.85
+        const w = R0 * 0.55
         for (let h = 0; h < H; h += 1) {
           const u = h / H
           const a = fin * Math.min(1, 1.6 * (1 - u))
