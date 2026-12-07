@@ -856,6 +856,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const flashs: { x: number; y: number; t0: number; r: number; c?: number[] }[] = []
   /** LES IMPLOSIONS DE L'OBUSIER en cours (voir `Arme.implosion`) : leur centre, leur rayon, leur début, leur durée. */
   const implosions: { x: number; y: number; r: number; t0: number; duree: number }[] = []
+  /** LES ÉRUPTIONS DU NAPALM en cours (voir `Arme.napalm.eruption`) : leur pied, leur largeur, leur début. */
+  const eruptions: { x: number; y: number; r: number; t0: number }[] = []
   /** LES CŒURS DES EXPLOSIONS DE MISSILE (voir `gerbeDeBaril`) : la boule blanche des premières images, puis l'étoile de lumière. */
   const coeursDeBaril: { x: number; y: number; t0: number; r: number }[] = []
   const pops: { x: number; y: number; t0: number; c: number[] }[] = []
@@ -22434,6 +22436,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         p.glow(ip.x, ip.y, 3 + 6 * u, N.WHITE, 0.6 * u)
       }
+      // LES ÉRUPTIONS DU NAPALM (voir `Arme.napalm.eruption`) : une colonne de feu qui jaillit de la flaque vers le haut de
+      // l'écran — un cœur jaune-blanc, des bords orange qui ondulent, plus étroite en haut — et retombe en 0,6 s
+      for (let k = eruptions.length - 1; k >= 0; k--) {
+        const er = eruptions[k]
+        const age = t - er.t0
+        if (age > 0.6 || m.phase !== 'vol') {
+          eruptions.splice(k, 1)
+          continue
+        }
+        const monte = Math.min(1, age / 0.12)
+        const fin = Math.min(1, (0.6 - age) / 0.35)
+        const H = 46 * monte
+        for (let h = 0; h < H; h++) {
+          const u = h / Math.max(1, H)
+          const w = er.r * 0.7 * (1 - 0.55 * u) * (1 + 0.15 * Math.sin(h * 0.6 - t * 18)) * (0.6 + 0.4 * fin)
+          const a = fin * Math.min(1, 1.8 * (1 - u))
+          p.rect(er.x - w, er.y - h, w * 2, 1, FEU[3], a * 0.8)
+          p.rect(er.x - w * 0.65, er.y - h, w * 1.3, 1, FEU[4], a)
+          p.rect(er.x - w * 0.3, er.y - h, Math.max(1, w * 0.6), 1, u < 0.5 ? FEU[6] : FEU[5], a)
+        }
+        p.glow(er.x, er.y, er.r * 1.6, FEU[4], 0.6 * fin)
+        if (age < 0.12) p.glow(er.x, er.y, er.r * 2.2, N.WHITE, 0.6 * (1 - age / 0.12))
+      }
       // LES GOUTTES DE NAPALM (voir `Arme.napalm.gouttes`) : une petite boule de feu qui bondit en cloche — son ombre au sol,
       // elle plus haut, une traînée de braises derrière elle
       for (const g of m.phase === 'vol' ? m.gouttes ?? [] : []) {
@@ -26376,6 +26401,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
           }
           break
+        case 'eruption': {
+          // (L'ÉRUPTION : la colonne, dessinée avec les gouttes ; des flammes et de la fumée qui montent, des braises)
+          eruptions.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t })
+          jouer('flaque', { dx: ev.x - v.x, dy: ev.y - v.y })
+          secousse = Math.max(secousse, 0.2)
+          for (let i = 0; i < 14; i++) feuDesConsumes.spawn(N.P.FIRE, ev.x + R.range(-ev.rayon, ev.rayon) * 0.6, ev.y + R.range(-ev.rayon, ev.rayon) * 0.4, R.range(-8, 8), -R.range(40, 90), R.range(0.3, 0.6), 0, R.range(1.6, 2.8))
+          for (let i = 0; i < 4; i++) feuDesConsumes.spawn(N.P.SMOKE, ev.x + R.range(-4, 4), ev.y - R.range(10, 30), R.range(-6, 6), -R.range(15, 30), R.range(0.8, 1.2), FUMEE_DU_FEU, R.range(3, 4.5))
+          for (let i = 0; i < 8; i++) {
+            const a = R.range(0, Math.PI * 2)
+            feuDesConsumes.spawn(N.P.EMBER, ev.x, ev.y, Math.cos(a) * R.range(30, 70), Math.sin(a) * R.range(30, 70) - 20, R.range(0.4, 0.8), 0, 1)
+          }
+          break
+        }
         case 'goutte': {
           // (UNE GOUTTE DE NAPALM S'ÉCRASE : une petite gerbe de flammes et de braises)
           for (let i = 0; i < (ev.touche ? 6 : 3); i++) {

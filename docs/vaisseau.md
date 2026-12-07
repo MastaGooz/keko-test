@@ -12879,3 +12879,16 @@ un même ennemi. »
 - Dessin : une petite boule de feu qui bondit, son ombre au sol, trois braises derrière ; à l'arrivée, une gerbe de
   flammes.
 - Le napalm : deux cartes sur six.
+
+### L'Éruption, troisième carte du Napalm (07/12)
+
+Keko : « autre carte : à la fin de la durée de la flaque, une colonne de flamme jaillit. »
+- `napalm-eruption`, « Éruption » : « Quand une flaque s’éteint, une colonne de flammes en jaillit. »
+  (`Arme.napalm.eruption`, `Flaque.eruption`, l'événement `eruption`).
+- Quand une flaque s'éteint (celles du Galet comprises), elle frappe une fois ce qui est sur elle — sur sa forme, comme la
+  flaque — : deux secondes de flaque d'un coup (120), critique possible, et la brûlure. Chiffres de moi. Testé : la cible
+  restée dedans prend 120 de plus.
+- Dessin : une colonne de feu qui jaillit vers le haut de l'écran en 0,12 s — cœur jaune-blanc, bords orange qui ondulent,
+  plus étroite en haut — et retombe en 0,6 s ; un éclair blanc au pied, des flammes et de la fumée qui montent, des
+  braises ; le son de la flaque, une petite secousse.
+- Le napalm : trois cartes sur six (Galet, Éclaboussures, Éruption).

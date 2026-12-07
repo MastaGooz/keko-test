@@ -3658,7 +3658,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
 // LE NAPALM, SES CARTES (Keko, 07/12) : le Galet — trois flaques en ligne droite d'un seul tir, à 30 l'une de l'autre ;
 // les Éclaboussures — un insecte à 50 de la flaque, hors d'elle, est touché par ses trois gouttes et brûle ; sans elles, rien
 {
-  const tirNapalm = (napalm: Record<string, unknown>, voisin: boolean): { flaques: { x: number; y: number }[]; pris: number; brule: boolean } => {
+  const tirNapalm = (napalm: Record<string, unknown>, voisin: boolean, secondes = 3): { flaques: { x: number; y: number }[]; pris: number; brule: boolean; cible: number } => {
     const arme = { id: 'napalm', cadence: 99, degats: 0, portee: 75, vitesse: 120, vie: 1.2, dispersion: 0, guide: false, tousSens: true, napalm: { rayon: 14, duree: 4, dps: 60, brulure: 1.5, dpsBrulure: 3, ...napalm } }
     const cfg = { ...VAISSEAU, coque: 1e9, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique: 0 } } as ConfigVaisseau
     const w = nouveauMonde(cfg, 5)
@@ -3666,18 +3666,22 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
     const es = [[60, 0], ...(voisin ? [[60, 50]] : [])].map(([x, y], k): Ennemi => ({ id: 895 + k, corps: { ...nouveauVaisseau(), x, y }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }))
     w.ennemis.push(...es)
     w.verrou = es[0].id
-    for (let i = 0; i < 60 * 3; i++) {
+    for (let i = 0; i < 60 * secondes; i++) {
       for (const [k, e] of es.entries()) e.corps = { ...e.corps, x: 60, y: k * 50, vx: 0, vy: 0 }
       w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0, cap: 0 }
       avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     }
     const v2 = es[1]
-    return { flaques: w.flaques.map((f) => ({ x: f.x, y: f.y })), pris: v2 === undefined ? 0 : 1e6 - v2.pv, brule: v2 !== undefined && (v2.bruleA ?? 0) > w.t }
+    return { flaques: w.flaques.map((f) => ({ x: f.x, y: f.y })), pris: v2 === undefined ? 0 : 1e6 - v2.pv, brule: v2 !== undefined && (v2.bruleA ?? 0) > w.t, cible: 1e6 - es[0].pv }
   }
   const galet = tirNapalm({ rebonds: { nombre: 2, distance: 30, duree: 0.45 } }, false)
   const pas = galet.flaques.slice(1).map((f, k) => Math.hypot(f.x - galet.flaques[k].x, f.y - galet.flaques[k].y))
   const sans = tirNapalm({}, true)
   const ecl = tirNapalm({ gouttes: { nombre: 3, part: 0.5, portee: 70, duree: 0.5 } }, true)
+  // (l'Éruption : la cible reste dans la flaque ; à sa fin, une colonne la frappe une fois de plus — 120 de plus)
+  const nu = tirNapalm({}, false, 7)
+  const eru = tirNapalm({ eruption: { part: 2 } }, false, 7)
+  verifier(`l'Éruption : la cible dans la flaque prend ${eru.cible.toFixed(0)} (${nu.cible.toFixed(0)} sans elle)`, eru.cible - nu.cible >= 115 && eru.cible - nu.cible <= 125)
   verifier(`le Galet : ${galet.flaques.length} flaques d'un tir, à ${pas.map((d) => d.toFixed(0)).join(' et ')} l'une de l'autre ; les Éclaboussures : le voisin à 50 prend ${ecl.pris.toFixed(0)} — trois gouttes de 30, et la brûlure ; sans elles, ${sans.pris}`, galet.flaques.length === 3 && pas.every((d) => Math.abs(d - 30) < 2) && ecl.pris > 3 * 30 && sans.pris === 0)
 }
 
