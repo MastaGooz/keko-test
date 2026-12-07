@@ -974,7 +974,7 @@ export const MUTATIONS: Mutation[] = [
   // autour du vaisseau, à 22, un tour en 3 s ; le second trait part de lui, en même temps ; l'identifiant reste
   // `rayon-croisee` ; elle reste la carte anti-boss — voir `Arme.balayage.miroir`)
   // (… ET SON TRAIT CROISE CELUI DU VAISSEAU, EN SENS INVERSE — Keko, 07/12)
-  variation('rayon-croisee', 'rayon', 'Miroir', 'Un miroir tourne autour du vaisseau et renvoie un second rayon.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, miroir: { rayon: 22, periode: 3 } } }))),
+  variation('rayon-croisee', 'rayon', 'Miroir', 'Un miroir tourne autour du vaisseau et renvoie un second rayon.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, miroir: { distance: 22, periode: 3 } } }))),
   // (« POURSUITE » — le rayon permanent qui courait d'ennemi en ennemi — essayée puis SUPPRIMÉE, code compris — Keko,
   // 07/12 : « plutôt qu'un laser continu, fais-lui faire juste un aller-retour »)
   // (« VA-ET-VIENT », LA SIXIÈME — Keko, 07/12 : « un aller-retour avec un léger angle, comme si on dessinait un V » : au

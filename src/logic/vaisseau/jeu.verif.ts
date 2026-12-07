@@ -2338,7 +2338,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   }
   const nu = tir({}, [[40, 0]])
   const brulis = tir({ trainee: { pas: 5, rayon: 6, duree: 6, dps: 3, brulure: 3, dpsBrulure: 2.5 } }, [[40, 0]])
-  const croisee = tir({ miroir: { rayon: 22, periode: 3 } }, [[40, 0]])
+  const croisee = tir({ miroir: { distance: 22, periode: 3 } }, [[40, 0]])
   // (le trait du miroir croise celui du vaisseau à 60°, comme la Croisée — Keko, 07/12)
   verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; le Miroir ${croisee.traits} traits ensemble (${croisee.ensemble} impacts à la fois), à ${croisee.angle.toFixed(0)}° l'un de l'autre, ${croisee.pv[0]} à la cible seule`,
     nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && croisee.traits === 2 && croisee.ensemble === 2 && Math.abs(croisee.angle - 60) < 1 && croisee.pv[0] >= 2 * B.degats && croisee.departs === 1)

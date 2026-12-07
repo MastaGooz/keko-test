@@ -510,3 +510,40 @@ console.log('Tout passe.')
   verifier(`zone +100 % : le Rayon orbital ${z.pilier!.rayon.toFixed(1)} de large (10), l'Étincelle ${z.etincelle!.taille} (3) ; durée +100 % : le Rayon orbital ${d.pilier!.duree} s (3), l'Étincelle ${d.etincelle!.duree} s (3), sa taille ${d.etincelle!.taille}`,
     Math.abs(z.pilier!.rayon - 10 * Math.SQRT2) < 1e-9 && z.etincelle!.taille === 3 && z.etincelle!.duree === 3 && d.pilier!.duree === 6 && d.etincelle!.duree === 6 && d.etincelle!.taille === 3)
 }
+
+// LES SIX CARTES DU RAYON SOUS « ZONE / PORTÉE » ET « CADENCE / DURÉE » (Keko, 07/12 : « vérifie que toutes les cartes
+// spéciales du rayon thermique fonctionnent bien avec les cartes de zone portée et cadence durée ») : les vraies
+// variations, prises toutes, puis +100 % de chaque carte — la zone et la portée ×1,41 (la racine), la cadence divise
+// l'attente et le tracé par deux, la durée double ce qui a une vie à soi ; ce qui n'est ni l'un ni l'autre ne bouge pas
+{
+  const r = { id: 'rayon', cadence: 0.1, degats: 0, portee: 70, vitesse: 0, vie: 0, dispersion: 0, guide: false, balayage: { tous: 2.6, duree: 0.7, longueur: 70, degats: 13, brulure: 2, dpsBrulure: 1.5, depart: 0, trace: { avant: 48, apres: 48, rayon: 6, travers: true } } } as Arme
+  const six = ['rayon-brulis', 'rayon-croisee', 'rayon-orbital', 'rayon-etincelle', 'rayon-crescendo', 'rayon-retour']
+  let cf = { ...C, armes: [r] } as ConfigVaisseau
+  for (const id of six) cf = MUTATIONS.find((mu) => mu.id === id)!.appliquer(cf)
+  const a = cf.armes[0]
+  const b = a.balayage!
+  const z = armeAmelioree(a, 'portee', 1).balayage!
+  const d = armeAmelioree(a, 'cadence', 1).balayage!
+  const R2 = Math.SQRT2
+  const pres = (x: number, y: number): boolean => Math.abs(x - y) < 1e-6
+  const zoneOk = {
+    trait: pres(z.longueur, b.longueur * R2) && pres(z.trace!.avant, b.trace!.avant * R2) && pres(z.trace!.apres, b.trace!.apres * R2) && pres(z.trace!.rayon, b.trace!.rayon * R2),
+    dechirure: pres(z.trainee!.rayon, b.trainee!.rayon * R2) && z.trainee!.duree === b.trainee!.duree,
+    miroir: z.miroir!.distance === b.miroir!.distance,
+    orbital: pres(z.pilier!.rayon, b.pilier!.rayon * R2) && pres(z.pilier!.portee, b.pilier!.portee * R2) && z.pilier!.duree === b.pilier!.duree,
+    etincelle: z.etincelle!.taille === b.etincelle!.taille && z.etincelle!.duree === b.etincelle!.duree,
+    crescendo: z.crescendo!.pas === b.crescendo!.pas && z.crescendo!.max === b.crescendo!.max,
+    retour: z.retour!.angle === b.retour!.angle,
+  }
+  const cadenceOk = {
+    trait: pres(d.tous, b.tous / 2) && pres(d.duree, b.duree / 2) && d.longueur === b.longueur,
+    dechirure: pres(d.trainee!.duree, b.trainee!.duree * 2) && d.trainee!.rayon === b.trainee!.rayon,
+    miroir: d.miroir!.distance === b.miroir!.distance && d.miroir!.periode === b.miroir!.periode,
+    orbital: pres(d.pilier!.tous, b.pilier!.tous / 2) && pres(d.pilier!.duree, b.pilier!.duree * 2) && d.pilier!.rayon === b.pilier!.rayon,
+    etincelle: pres(d.etincelle!.duree, b.etincelle!.duree * 2) && d.etincelle!.taille === b.etincelle!.taille,
+    crescendo: d.crescendo!.pas === b.crescendo!.pas,
+    retour: d.retour!.angle === b.retour!.angle,
+  }
+  const mal = [...Object.entries(zoneOk).filter(([, ok]) => !ok).map(([k]) => `zone:${k}`), ...Object.entries(cadenceOk).filter(([, ok]) => !ok).map(([k]) => `cadence:${k}`)]
+  verifier(`les six cartes du rayon sous « Zone / portée » et « Cadence / durée » : ${mal.length === 0 ? 'toutes justes' : `fausses — ${mal.join(', ')}`} (zone +100 % : trait ${z.longueur.toFixed(0)} de portée, ${z.trace!.rayon.toFixed(1)} d'impact, Déchirure ${z.trainee!.rayon.toFixed(1)}, Rayon orbital ${z.pilier!.rayon.toFixed(1)}, miroir à ${z.miroir!.distance} ; cadence +100 % : tous les ${d.tous} s, tracé en ${d.duree} s, Déchirure ${d.trainee!.duree} s, Rayon orbital tous les ${d.pilier!.tous} s pendant ${d.pilier!.duree} s, Étincelle ${d.etincelle!.duree} s)`, mal.length === 0)
+}

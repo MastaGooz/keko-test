@@ -12823,3 +12823,21 @@ associé aux ennemis : quelque chose plutôt d'orangé, qui évoque le feu. »
 - **Le rayon thermique passe à l'orange** : `RAMPE_DU_LASER` va du brun brûlé au blanc par l'orange et le jaune
   (`#1a0a02` … `#d8600c`, `#ff8c1a`, `#ffbe5c`, `#fff0c8`). Elle peint le trait, le laser du toit, le Miroir, la Déchirure,
   le Rayon orbital, l'Étincelle et leurs étincelles — et le rayon canalisé de `m.canal`, qui la lit aussi.
+
+### Les six cartes du rayon sous « Zone / portée » et « Cadence / durée » (07/12)
+
+Keko : « vérifie que toutes les cartes spéciales du rayon thermique fonctionnent bien avec les cartes de zone portée et
+cadence durée. » Un test (`talents.verif.ts`) prend les six vraies variations ensemble, puis +100 % de chaque carte :
+
+| | Zone / portée (+100 % → ×1,41) | Cadence / durée (+100 %) |
+|---|---|---|
+| le trait | portée, longueur du trait, largeur de l'impact | attente et tracé ÷ 2 |
+| Déchirure | plus large | dure 2 fois plus |
+| Miroir | — | — |
+| Rayon orbital | plus large, tombe de plus loin | tombe 2 fois plus souvent, dure 2 fois plus |
+| Étincelle | — (Keko : un point, pas une zone) | dure 2 fois plus |
+| Crescendo | — | — |
+| Aller-retour | son V s'allonge avec le trait | ses deux branches tracées 2 fois plus vite |
+
+**Un défaut trouvé et corrigé** : la distance du Miroir au vaisseau s'appelait `rayon`, une clé de zone — à +300 % de
+zone, le satellite aurait tourné deux fois plus loin. Elle s'appelle `distance` : la zone ne l'éloigne plus.
