@@ -41,6 +41,14 @@ const crachat = { ...canon, id: 'crachat', crachat: { cone: 0.4, duree: 3, acide
 const givre = { ...canon, id: 'givre', cadence: 0.1, portee: 0, givre: { ecart: 5, rayon: 8, duree: 4, dps: 12, ralenti: 0.5 } } as Arme
 const tourelle = { ...canon, id: 'tourelle', pose: { tous: 3, ecart: 10, max: 3, duree: 8, pivot: 1 } } as unknown as Arme
 verifier(`le canon : ${statsDeLArme(canon).join(', ')} ; le napalm : ${statsDeLArme(napalm).join(', ')} ; le crachat : ${statsDeLArme(crachat).join(', ')} ; le givre : ${statsDeLArme(givre).join(', ')} ; les tourelles : ${statsDeLArme(tourelle).join(', ')} ; les drones (leur orbite n'est pas une zone) : ${statsDeLArme(drones).join(', ')}`, statsDeLArme(canon).join() === 'degats,critique,critiques,cadence,portee' && statsDeLArme(napalm).join() === 'degats,critique,critiques,cadence,portee,feu' && statsDeLArme(crachat).includes('corrosion') && statsDeLArme(givre).includes('givre') && statsDeLArme(givre).includes('portee') && !(statsDeLArme(tourelle) as string[]).includes('pose') && statsDeLArme(tourelle).includes('cadence') && !aUneZone(drones))
+// (LE FLÉAU — Keko, 07/12 : « la cadence augmente la vitesse de rotation » ; « zone / portée : la massue et la chaîne
+// grandissent ensemble », pour que la masse ne touche jamais le vaisseau)
+{
+  const fleau = { ...canon, id: 'fleau', fleau: { longueur: 34, vitesse: 4.5, rayon: 5.5, prise: 7.5, rebond: 0.5, chaine: { degats: 6, epaisseur: 2.5 } } } as Arme
+  const fc = armeAmelioree(fleau, 'cadence', 1).fleau!
+  const fp = armeAmelioree(fleau, 'portee', 1).fleau!
+  verifier(`le fléau, cadence +100 % : ${fc.vitesse} rad/s (4,5), un coup toutes les ${fc.rebond} s (0,5) ; portée +100 % : chaîne ${fp.longueur.toFixed(1)}, masse ${fp.rayon.toFixed(2)}, prise ${fp.prise.toFixed(2)} — même rapport`, proche(fc.vitesse, 9) && proche(fc.rebond, 0.25) && proche(fp.longueur, P(34, 1)) && proche(fp.rayon, P(5.5, 1)) && proche(fp.prise, P(7.5, 1)))
+}
 const n2 = armeAmelioree(napalm, 'portee', 0.12)
 const f2 = armeAmelioree(napalm, 'feu', 0.2)
 const g2 = armeAmelioree(givre, 'givre', 0.2)

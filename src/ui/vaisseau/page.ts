@@ -4369,11 +4369,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       partie('Vaisseau'), ligne('Drones', ent(CONF.armes.length)), portee(a.orbite.laisse ?? a.portee)
       partie('Drone'), ligne('Dégâts', ent(a.degats)), cadence(a.cadence), portee(), ligne('Vitesse', ent(a.orbite.vol ?? 0))
     } else if (a.pose !== undefined) {
-      partie('Vaisseau'), ligne('Délai de pose', sec(a.pose.tous)), ligne('Tourelles', ent(a.pose.max))
+      partie('Vaisseau'), ligne('Délai de pose', sec(a.pose.tous)), ligne('Tourelles', ent(a.pose.max ?? Math.ceil(a.pose.duree / a.pose.tous)))
       partie('Tourelle'), ligne('Dégâts', ent(a.degats)), cadence(a.cadence), portee(), ligne('Durée', sec(a.pose.duree))
     } else if (a.scie !== undefined) {
       // (elle traverse tout, et frappe chaque insecte à l'aller puis au retour)
-      ligne('Dégâts', ent(a.degats)), portee(), ligne('Passages', '2')
+      ligne('Dégâts', ent(a.degats)), cadence(a.cadence), portee(), ligne('Passages', '2')
     } else if (a.chaine !== undefined) {
       const c = a.chaine
       ligne('Dégâts', ent(a.degats)), cadence(a.cadence), portee(), ligne('Rebonds', ent(c.rebonds)), ligne('Portée des rebonds', ent(c.saut)), ligne('Perte par rebond', pct(1 - c.attenuation))

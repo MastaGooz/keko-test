@@ -1022,7 +1022,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
 // LES TOURELLES DE L'INGÉNIEUR (Keko, 15/11) : posées sur son passage, espacées, cinq au plus, elles tirent seules et
 // s'éteignent au bout de leur durée
 {
-  const tourelle = { id: 'tourelle', cadence: 0.8, degats: 3, portee: 75, vitesse: 220, vie: 0.5, dispersion: 0, guide: false, pose: { tous: 2.5, ecart: 28, max: 5, duree: 18, pivot: 8, jet: 34, vol: 0.4 } }
+  const tourelle = { id: 'tourelle', cadence: 0.8, degats: 3, portee: 75, vitesse: 220, vie: 0.5, dispersion: 0, guide: false, pose: { tous: 2.5, ecart: 28, duree: 18, pivot: 8, jet: 34, vol: 0.4 } }
   const cfg = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, armes: [tourelle], ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, pv: 1000 } }
   const insecte = (id: number, x: number, y: number) => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1000, fait: 'marche' as const, roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 })
   // (immobile : il en LANCE autour de lui, à courte portée, chacune sur une place libre)
@@ -1037,12 +1037,13 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   // (en volant : plusieurs, espacées, jamais plus de cinq)
   const w2 = nouveauMonde(cfg, 3)
   let auPlus = 0
-  for (let i = 0; i < 60 * 16; i++) {
+  for (let i = 0; i < 60 * 30; i++) {
     avancerLeMonde(cfg, w2, 1 / 60, { x: 1, y: 0 })
     auPlus = Math.max(auPlus, w2.tourelles.length)
   }
   const espacees = w2.tourelles.every((a, i) => w2.tourelles.every((b, j) => i === j || Math.hypot(a.x - b.x, a.y - b.y) >= 28))
-  verifier('en volant, il en pose sur son passage, espacées, cinq au plus (la plus vieille saute)', auPlus === 5 && w2.tourelles.length === 5 && espacees)
+  // (plus de plafond — Keko, 07/12 : leur durée ÷ leur délai de pose, 18 ÷ 2,5 : sept ou huit à la fois)
+  verifier(`en volant, il en pose sur son passage, espacées, sans plafond : ${auPlus} au plus, leur durée ÷ leur délai`, auPlus >= 7 && auPlus <= 8 && espacees)
   // (une tourelle tire sur un insecte à sa portée, pas au-delà)
   const w3 = nouveauMonde(cfg, 3)
   w3.ennemis.push(insecte(1, 50, 0))
@@ -1223,7 +1224,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
 // est, coupe à l'aller et au retour
 {
   const insecte = (id: number, x: number, y: number) => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1000, fait: 'marche' as const, roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, calmeA: 1e9 })
-  const scie = { id: 'scie', cadence: 0.3, degats: 7, portee: 80, vitesse: 0, vie: 0, dispersion: 0, guide: false, scie: { aller: 0.7, retour: 200, virage: 6, rayon: 5 } }
+  const scie = { id: 'scie', cadence: 1.6, degats: 7, portee: 80, vitesse: 0, vie: 0, dispersion: 0, guide: false, scie: { aller: 0.7, retour: 200, virage: 6, rayon: 5 } }
   const cfg = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, armes: [scie], ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, pv: 1000 } }
   const tenir = (w: ReturnType<typeof nouveauMonde>, places: [number, number][], n: number, dir: { x: number; y: number }): Evenement[] => {
     const evs: Evenement[] = []
@@ -1256,6 +1257,17 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const ev3: Evenement[] = []
   for (let i = 0; i < 240 && !ev3.some((e) => e.type === 'scieRattrapee'); i++) ev3.push(...tenir(w3, [[0, -60]], 1, { x: 1, y: 0 }))
   const re = ev3.find((e) => e.type === 'scieRattrapee')
+  // (PLUSIEURS À LA FOIS — Keko, 07/12 : à cadence 0,4, il en lance une nouvelle sans attendre le retour de la première)
+  const cfgV = { ...cfg, armes: [{ ...scie, cadence: 0.4 }] }
+  const w4 = nouveauMonde(cfgV, 3)
+  w4.ennemis.push(insecte(1, 50, 0))
+  let enVol = 0
+  for (let i = 0; i < 120; i++) {
+    w4.ennemis[0].corps = { ...w4.ennemis[0].corps, x: 50, y: 0, vx: 0, vy: 0 }
+    avancerLeMonde(cfgV, w4, 1 / 60, { x: 0, y: 0 })
+    enVol = Math.max(enVol, w4.scies.length)
+  }
+  verifier(`à cadence 0,4, plusieurs scies en vol à la fois : ${enVol}`, enVol >= 3)
   verifier('il se déplace : elle revient vers lui, là où il est, en arc', re !== undefined && re.type === 'scieRattrapee' && Math.hypot(re.x - w3.vaisseau.x, re.y - w3.vaisseau.y) < 12 && w3.vaisseau.x > 30)
 }
 // LES BALISES DE L'INGÉNIEUR (Keko, 15/11) : posées sur son passage, reliées deux à deux ; un insecte entre deux balises

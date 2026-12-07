@@ -1158,7 +1158,7 @@ export type Arme = {
    * n'en pose pas d'autre) ; `max` à la fois (la plus vieille saute), chacune vit `duree` secondes. Une tourelle pivote
    * (`pivot` rad/s) vers l'ennemi le plus proche à sa portée — le verrouillé d'abord — et tire à la cadence de l'arme.
    */
-  pose?: { tous: number; ecart: number; max: number; duree: number; pivot: number; /** (LANCÉE — Keko, 15/11) : à quelle distance, et en combien de temps de vol. */ jet: number; vol: number }
+  pose?: { tous: number; ecart: number; /** Combien à la fois, au plus (plus de plafond aux Tourelles de l'Ingénieur — Keko, 07/12 : « la limite devient une limite due à la cadence » : leur durée ÷ leur délai de pose). */ max?: number; duree: number; pivot: number; /** (LANCÉE — Keko, 15/11) : à quelle distance, et en combien de temps de vol. */ jet: number; vol: number }
   /**
    * UNE EXPLOSION (les mini-missiles du chasseur, Keko, 15/11 : « quand le missile touche l'ennemi, il explose et peut
    * toucher les ennemis aux alentours — un côté zone d'effet qu'aucun autre projectile n'a ») : à l'impact — ou au bout
@@ -6561,7 +6561,10 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
   const v = m.vaisseau
   c.armes.forEach((a, i) => {
     const sc = a.scie
-    if (sc === undefined || m.phase !== 'vol' || m.t < (m.armesA[i] ?? 0) || m.scies.some((s) => s.arme === i)) return
+    // (PLUSIEURS SCIES EN VOL — Keko, 07/12 : « on ne se limite pas à une seule scie à la fois ; on peut lancer plusieurs
+    // scies d'affilée » : elle part à sa cadence, qu'une autre soit en vol ou non ; d'abord une seule, relancée 0,3 s après
+    // son retour — la carte « Cadence / durée » ne changeait presque rien)
+    if (sc === undefined || m.phase !== 'vol' || m.t < (m.armesA[i] ?? 0)) return
     const aPortee = (e: Ennemi): boolean => Math.hypot(e.corps.x - v.x, e.corps.y - v.y) <= a.portee + rayonDe(c, e)
     let cible: Ennemi | undefined
     const ve = ennemiVerrouille(m)
@@ -6582,6 +6585,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     const y0 = b?.y ?? v.y + Math.sin(cap0) * (c.rayon + 2)
     const v0 = (2 * (a.portee - c.rayon - 2)) / sc.aller
     m.scies.push({ id: m.prochainId++, arme: i, x: x0, y: y0, vx: Math.cos(cap0) * v0, vy: Math.sin(cap0) * v0, cap0, lancee: m.t, revient: false, touches: [] })
+    m.armesA[i] = m.t + a.cadence
     ev.push({ type: 'scieLancee', x: x0, y: y0, arme: a.id })
   })
   for (let k = m.scies.length - 1; k >= 0; k--) {
@@ -6623,7 +6627,6 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     // LA RÉCEPTION : au contact du vaisseau, au retour (ou, perdue trop longtemps, elle rentre d'elle-même)
     if ((s.revient && Math.hypot(v.x - s.x, v.y - s.y) <= c.rayon + 3) || age > sc.aller + 6) {
       m.scies.splice(k, 1)
-      m.armesA[s.arme] = m.t + a.cadence
       ev.push({ type: 'scieRattrapee', x: s.x, y: s.y })
     }
   }
@@ -10538,7 +10541,7 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
       m.tourelles.push({ id: m.prochainId++, x: ou.x, y: ou.y, nee: m.t + po.vol, cap: v.cap, tirA: m.t + po.vol + 0.4, arme: i, x0: b.x, y0: b.y, lancee: m.t, deployee: false })
       ev.push({ type: 'tourelleLancee', x: b.x, y: b.y })
       const miennes = m.tourelles.filter((tu) => tu.arme === i)
-      if (miennes.length > po.max) {
+      if (po.max !== undefined && miennes.length > po.max) {
         const vieille = miennes[0]
         m.tourelles = m.tourelles.filter((tu) => tu !== vieille)
         ev.push({ type: 'tourelleFinie', x: vieille.x, y: vieille.y })

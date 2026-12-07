@@ -344,6 +344,10 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       const rb = r.balayage as Arme['balayage']
       // (… LE PILIER EST UNE CHOSE QUI A UNE VIE À SOI : il tombe plus souvent — `tous`, plus haut — ET DURE d'autant)
       // (… ET L'ÉTINCELLE AUSSI, Keko, 07/12 : « pour l'étincelle, c'est juste la durée »)
+      // (… ET LE FLÉAU TOURNE PLUS VITE — Keko, 07/12 : « la cadence doit augmenter la vitesse de rotation autour du
+      // vaisseau » ; elle ne faisait rien ; son délai entre deux coups sur un même ennemi raccourcit d'autant, sinon il
+      // passait sans frapper au-delà de ×2,8)
+      if (ar.fleau !== undefined) r.fleau = { ...ar.fleau, vitesse: ar.fleau.vitesse * (1 + k), rebond: ar.fleau.rebond / (1 + k) }
       if (rb !== undefined) r.balayage = { ...rb, duree: rb.duree / (1 + k), ...(rb.pilier === undefined ? {} : { pilier: { ...rb.pilier, duree: plus(rb.pilier.duree) } }), ...(rb.etincelle === undefined ? {} : { etincelle: { ...rb.etincelle, duree: plus(rb.etincelle.duree) } }) }
       return r as Arme
     }
@@ -381,7 +385,12 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       const bl = z5.balayage
       // (… ET LE PILIER TOMBE PLUS LOIN — son rayon, lui, est une zone, déjà agrandi)
       const z7 = bl === undefined ? z5 : { ...z5, balayage: { ...bl, longueur: bl.longueur * g, ...(bl.trace === undefined ? {} : { trace: { ...bl.trace, avant: bl.trace.avant * g, apres: bl.trace.apres * g } }), ...(bl.pilier === undefined ? {} : { pilier: { ...bl.pilier, portee: bl.pilier.portee * g } }) } }
-      return a.portee > 0 ? { ...z7, portee: a.portee * g, vie: a.vie * g } : z7
+      // (… ET LA CHAÎNE DU FLÉAU S'ALLONGE AVEC SA MASSE — Keko, 07/12 : « on augmente la taille de la massue, mais aussi
+      // la taille de la chaîne, que la massue ne se superpose pas au vaisseau » : chaîne, masse et prise du même facteur ;
+      // seule la masse grandissait, au dessin)
+      const fl = z7.fleau
+      const z8 = fl === undefined ? z7 : { ...z7, fleau: { ...fl, longueur: fl.longueur * g, prise: fl.prise * g } }
+      return a.portee > 0 ? { ...z8, portee: a.portee * g, vie: a.vie * g } : z8
     }
     case 'feu':
       return changer(a, CLES_DU_FEU, (v) => Math.max(v + 1, Math.round(v * (1 + k))))

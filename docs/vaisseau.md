@@ -13033,3 +13033,22 @@ cartes, arme par arme, en commençant par les Tourelles.
 Keko : « enlève Fonte ». Le lance-flammes avait sept cartes spéciales, une de plus que toutes les autres armes ; la Fonte
 n'est plus proposée. Sa règle (`Arme.flamme.fonte`, `Ennemi.fonte`) et son test restent dans le code, comme la
 Triangulation de l'obusier. Restent : Chalumeau, Comète, Fournaise, Calcination, Déferlante, Feux follets.
+
+### Les cartes « Zone / portée » et « Cadence / durée » sur les armes de l'Ingénieur (07/12)
+
+Relevé d'abord : sur la Scie, la cadence ne changeait presque rien (une seule scie à la fois, 0,3 s de pause au retour) ;
+sur le Fléau, les deux cartes ne faisaient rien (la cadence n'était pas lue, la portée ne grandissait que le dessin de la
+masse) ; sur les Tourelles, la durée était mangée par le plafond de cinq. Keko, 07/12 :
+
+- **Tourelles** — « on enlève la limite de 5 tourelles ; la limite devient une limite due à la cadence » : `pose.max`
+  est optionnel, les Tourelles n'en ont plus. Combien à la fois : leur durée ÷ leur délai de pose, 18 ÷ 2,5, sept ou huit
+  (mesuré : 8). Immobile, il n'a que six places libres autour de lui (`jet` 34, `ecart` 28). La carte « Cadence / durée »
+  fait tirer chaque tourelle plus vite, en lance plus souvent et les fait durer d'autant : leur nombre monte comme le
+  carré du bonus.
+- **Scie** — « on ne se limite pas à une seule scie à la fois ; la cadence lente au début, comme elle est actuellement » :
+  elle part à sa cadence, qu'une autre soit en vol ou non (`menerLesScies`). Le cycle mesuré d'avant — lancer, aller,
+  retour, pause — était de 1,66 s : sa cadence est 1,6 s. À +100 %, deux scies en vol ; mesuré à cadence 0,4 : quatre.
+- **Fléau** — « la cadence doit augmenter la vitesse de rotation » : `fleau.vitesse` × (1 + bonus), et le délai entre
+  deux coups sur un même ennemi (`rebond`) ÷ (1 + bonus), sinon la masse passait sans frapper au-delà de ×2,8. « La zone
+  augmente la taille de la massue, mais aussi la chaîne, que la massue ne se superpose pas au vaisseau » : chaîne
+  (`longueur`), masse (`rayon`) et prise du même facteur, le rapport tient.
