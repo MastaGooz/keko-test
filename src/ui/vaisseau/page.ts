@@ -26999,6 +26999,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         // le rayon sème des flammes à sa pointe et le long de lui
         {
+          // (LES TORCHES DU NAPALM — voir `Arme.napalm.torche` : l'ennemi flambe, de grandes flammes qui montent de lui)
+          for (const e of m.phase === 'vol' ? m.ennemis : []) {
+            if (e.torche === undefined || R.next() < 0.3) continue
+            const re = rayonDe(CONF, e)
+            feuDesConsumes.spawn(N.P.FIRE, e.corps.x + R.range(-re, re) * 0.6, e.corps.y + R.range(-re, re) * 0.4, R.range(-6, 6), -R.range(25, 50), R.range(0.25, 0.45), 0, R.range(1.4, 2.4))
+          }
           // (LES PILIERS : des étincelles et des flammes à leur pied)
           const piR = CONF.armes.find((a) => a.balayage?.pilier !== undefined)?.balayage?.pilier?.rayon ?? 0
           for (const pl of m.phase === 'vol' ? m.piliers ?? [] : []) {

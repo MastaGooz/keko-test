@@ -12932,3 +12932,16 @@ tache commence à s'effacer, pas tout à la fin » :
 - Plus vive : sa bande prend `ONDE_DU_VOLCAN` (de la braise vive au jaune), une lueur de braise suit son front, et ses
   bouffées sont DES FLAMMES ET DES BRAISES au lieu de fumée (la fumée grisaille toujours : on la lisait beige). L'onde de
   l'obusier ne change pas.
+
+### La Torche, la carte sur coup critique du Napalm (07/12)
+
+Proposées : Torche, Débordement (la flaque grandit à chaque critique), Bouillonnement, Geyser ; Keko : « ok pour Torche ».
+- `napalm-torche`, « Torche » : « Un ennemi frappé d’un critique sème du napalm en courant. » (`Arme.napalm.torche`,
+  `Ennemi.torche`, `Flaque.deTorche`, `allumerUneTorche`, `menerLesTorches`).
+- Un critique du napalm — de la flaque (toutes les 0,5 s passées dedans), d'une goutte, de l'Éruption, de l'onde du
+  Volcan — embrase l'ennemi 2 s (un nouveau critique les relance). Il sème une petite flaque (la moitié du rayon, 2 s, le
+  feu de l'arme, son bord irrégulier) là où il s'embrase, puis tous les 8 de son chemin. Ces flaques tirent leurs
+  critiques MAIS N'EN RALLUMENT PAS : pas de chaîne sans fin. Chiffres de moi.
+- Dessin : l'ennemi flambe — de grandes flammes montent de lui.
+- Testé : critique certain, l'ennemi qui quitte la flaque sème 5 flaques en 40 ; sans la carte, aucune.
+- Le napalm : cinq cartes sur six (Galet, Éclaboussures, Éruption, Volcan, Torche).

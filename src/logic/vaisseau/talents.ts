@@ -1021,6 +1021,10 @@ export const MUTATIONS: Mutation[] = [
   // rayon de la flaque en 0,5 s, une seconde et demie de flaque (90) à chaque ennemi qu'elle atteint, la brûlure ; chiffres
   // de moi — voir `Arme.napalm.volcan`)
   variation('napalm-volcan', 'napalm', 'Volcan', 'Une flaque qui s’éteint lâche une onde de choc enflammée.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, volcan: { portee: 2.5, duree: 0.5, part: 1.5 } } }))),
+  // (« TORCHE », SA VARIATION SUR COUP CRITIQUE — Keko, 07/12 : « ok pour Torche » : l'ennemi frappé d'un critique du napalm
+  // s'embrase 2 s et sème, tous les 8 de son chemin, une flaque de la moitié du rayon, 2 s ; les ennemis propagent le feu
+  // en courant ; ces flaques ne rallument pas de torche ; chiffres de moi — voir `Arme.napalm.torche`)
+  variation('napalm-torche', 'napalm', 'Torche', 'Un ennemi frappé d’un critique sème du napalm en courant.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, torche: { duree: 2, pas: 8, part: 0.5, vie: 2 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on

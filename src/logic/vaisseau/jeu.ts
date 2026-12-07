@@ -1190,6 +1190,8 @@ export type Arme = {
     eruption?: { part: number }
     /** LE VOLCAN (Keko, 07/12 : « à la fin de la flaque, un genre de petite éruption volcanique qui fait une onde de choc qui se déploie plus loin que la flaque ; même à la fin, ça touchera, vu que c'est une zone ; et ça enflamme ») : quand elle s'éteint, une onde de choc part de son centre jusqu'à `portee` fois son rayon en `duree` s — l'onde de l'obusier, `Monde.ondes` —, `part` fois son dps à chaque ennemi qu'elle atteint, critique possible, et la brûlure. */
     volcan?: { portee: number; duree: number; part: number }
+    /** LA TORCHE, SA VARIATION SUR COUP CRITIQUE (Keko, 07/12 : « ok pour Torche ») : un ennemi frappé d'un critique du napalm — flaque, goutte, Éruption, onde du Volcan — s'embrase `duree` s et sème derrière lui, tous les `pas` de son chemin, une petite flaque (`part` du rayon) de `vie` s ; ces flaques tirent leurs critiques mais n'en rallument pas (voir `allumerUneTorche`, `menerLesTorches`). */
+    torche?: { duree: number; pas: number; part: number; vie: number }
   }
   /**
    * TIRÉ EN CLOCHE (l'Obusier de l'Empire, Keko, 23/11 : « que l'obus soit tiré en cloche pour le distinguer un peu des
@@ -2312,6 +2314,8 @@ export type Ennemi = {
   fait: 'mine' | 'chasse' | 'fuit' | 'marche' | 'aggro'
   /** Un insecte : jusqu'à quand il ne se laisse plus distraire ; sa prochaine morsure ; il a traversé le portail. */
   calmeA?: number
+  /** IL EST UNE TORCHE jusqu'à `jusque` (voir `Arme.napalm.torche`) : où il était, le chemin fait depuis la dernière flaque. */
+  torche?: { jusque: number; x: number; y: number; parcouru: number }
   /** Son prochain critique dans une flaque de napalm, et la dernière fois qu'il y était (voir `TIC_DE_LA_FLAQUE`). */
   critFlaque?: { a: number; vu: number }
   /** L'obus qui l'aspire et depuis quand (voir `Arme.implosion`). */
@@ -2709,7 +2713,7 @@ export type Balise = { id: number; x: number; y: number; nee: number; arme: numb
 export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[] }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
-export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
+export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
 export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean }
@@ -9414,6 +9418,8 @@ function menerLesOndes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       const critique = critiqueTire(c, m, a, e)
       e.pv -= o.degats * (critique ? facteurSur(c, m, a, e) : 1)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+      // (l'onde du Volcan est du napalm : ses critiques allument une torche)
+      if (critique && o.arme === 'napalm') allumerUneTorche(c, m, e)
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
     return r < o.portee && m.phase === 'vol'
@@ -9979,6 +9985,33 @@ function menerLesPiliers(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     }
   }
 }
+/** UN CRITIQUE DU NAPALM EMBRASE L'ENNEMI (voir `Arme.napalm.torche`) : il devient une torche — ou la reste plus longtemps. */
+function allumerUneTorche(c: ConfigVaisseau, m: Monde, e: Ennemi): void {
+  const to = c.armes.find((a) => a.napalm?.torche !== undefined)?.napalm?.torche
+  if (to === undefined || e.pv <= 0 || e.asteroide !== undefined) return
+  e.torche = { jusque: m.t + to.duree, x: e.corps.x, y: e.corps.y, parcouru: to.pas }
+}
+/**
+ * LES TORCHES (voir `Arme.napalm.torche`) : un ennemi embrasé sème une petite flaque de napalm tous les `pas` de son
+ * chemin — la première où il s'embrase —, du feu de l'arme ; elles tirent leurs critiques, sans rallumer de torche.
+ */
+function menerLesTorches(c: ConfigVaisseau, m: Monde): void {
+  const na = c.armes.find((a) => a.napalm?.torche !== undefined)?.napalm
+  const to = na?.torche
+  for (const e of m.ennemis) {
+    const tc = e.torche
+    if (tc === undefined) continue
+    if (na === undefined || to === undefined || m.t >= tc.jusque) {
+      e.torche = undefined
+      continue
+    }
+    tc.parcouru += Math.hypot(e.corps.x - tc.x, e.corps.y - tc.y)
+    ;(tc.x = e.corps.x), (tc.y = e.corps.y)
+    if (tc.parcouru < to.pas) continue
+    tc.parcouru = 0
+    m.flaques.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, nee: m.t, rayon: na.rayon * to.part, duree: to.vie, dps: na.dps, brulure: na.brulure, dpsBrulure: na.dpsBrulure, irreguliere: true, critique: true, deTorche: true })
+  }
+}
 /**
  * LES GOUTTES DE NAPALM (voir `Arme.napalm.gouttes` — Keko, 07/12) : elles bondissent de leur flaque vers leur ennemi, là
  * où il est (elles le suivent en l'air) ; à terre, elles frappent l'ennemi le plus proche à 4 de leur point de chute — un
@@ -9999,6 +10032,7 @@ function menerLesGouttes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       const critique = a !== undefined && critiqueTire(c, m, a, vise)
       vise.pv -= g.degats * (critique && a !== undefined ? facteurSur(c, m, a, vise) : 1)
       brulerAuContact(c, m, vise, g.brulure, g.dpsBrulure)
+      if (critique) allumerUneTorche(c, m, vise)
       ev.push({ type: 'ennemiTouche', id: vise.id, x: vise.corps.x, y: vise.corps.y, critique })
       if (vise.pv <= 0) abattreLEnnemi(c, m, vise, ev)
     }
@@ -10088,6 +10122,7 @@ function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
           if (critiqueTire(c, m, na, e)) {
             e.pv -= f.dps * TIC_DE_LA_FLAQUE * (facteurSur(c, m, na, e) - 1)
             ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
+            if (f.deTorche !== true) allumerUneTorche(c, m, e)
           }
         }
       }
@@ -11189,6 +11224,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLesPiliers(c, m, dt, ev)
   menerLesEtincelles(c, m, dt, ev)
   menerLesGouttes(c, m, ev)
+  menerLesTorches(c, m)
   canaliserLeRayon(c, m, dt, ev)
   harponner(c, m, dt, ev)
   concentrerLesFaisceaux(c, m, dt, ev)
@@ -11680,6 +11716,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
           const critique = a !== undefined && critiqueTire(c, m, a, e)
           e.pv -= Math.max(1, Math.round(o.napalm.dps * eruption.part)) * (critique && a !== undefined ? facteurSur(c, m, a, e) : 1)
           brulerAuContact(c, m, e, o.napalm.brulure, o.napalm.dpsBrulure)
+          if (critique) allumerUneTorche(c, m, e)
           ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
           if (e.pv <= 0) abattre(e)
         }

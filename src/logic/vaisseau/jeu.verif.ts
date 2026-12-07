@@ -3692,6 +3692,30 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   const sansVolcan = tirNapalm({}, true, 6, 0, 28)
   const volcan = tirNapalm({ volcan: { portee: 2.5, duree: 0.5, part: 1.5 } }, true, 6, 0, 28)
   verifier(`le Volcan : le voisin à 28, hors de la flaque, prend ${volcan.pris.toFixed(0)} à sa fin (${sansVolcan.pris.toFixed(0)} sans lui)`, sansVolcan.pris === 0 && volcan.pris >= 90)
+  // (LA TORCHE — Keko, 07/12 : critique certain ; la cible, dans la flaque, s'embrase ; on la promène de 40 : elle sème des
+  // flaques de torche ; sans la carte, aucune)
+  const torche = (avec: boolean): number => {
+    const arme = { id: 'napalm', cadence: 99, degats: 0, portee: 75, vitesse: 120, vie: 1.2, dispersion: 0, guide: false, tousSens: true, napalm: { rayon: 14, duree: 4, dps: 60, brulure: 1.5, dpsBrulure: 3, ...(avec ? { torche: { duree: 2, pas: 8, part: 0.5, vie: 2 } } : {}) } }
+    const cfg = { ...VAISSEAU, coque: 1e9, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique: 1000 } } as ConfigVaisseau
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    const e: Ennemi = { id: 995, corps: { ...nouveauVaisseau(), x: 60, y: 0 }, pv: 1e7, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+    w.ennemis.push(e)
+    w.verrou = e.id
+    let y = 0
+    let semees = 0
+    for (let i = 0; i < 60 * 4; i++) {
+      // (il attend dans la flaque, puis s'en va vers le bas, 40 en une seconde)
+      if (e.torche !== undefined) y = Math.min(40, y + 40 / 60)
+      e.corps = { ...e.corps, x: 60, y, vx: 0, vy: 0 }
+      w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0, cap: 0 }
+      avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+      semees = Math.max(semees, w.flaques.filter((f) => f.deTorche === true).length)
+    }
+    return semees
+  }
+  const [avecTorche, sansTorche] = [torche(true), torche(false)]
+  verifier(`la Torche : l'ennemi embrasé sème ${avecTorche} flaques en s'éloignant de 40 ; sans elle, ${sansTorche}`, avecTorche >= 4 && sansTorche === 0)
   verifier(`le Galet : ${galet.flaques.length} flaques d'un tir, à ${pas.map((d) => d.toFixed(0)).join(' et ')} l'une de l'autre ; les Éclaboussures : le voisin à 50 prend ${ecl.pris.toFixed(0)} — trois gouttes de 30, et la brûlure ; sans elles, ${sans.pris}`, galet.flaques.length === 3 && pas.every((d) => Math.abs(d - 30) < 2) && ecl.pris > 3 * 30 && sans.pris === 0)
 }
 
