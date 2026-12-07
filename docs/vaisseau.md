@@ -12766,3 +12766,7 @@ parmi Implosion, Obus lourd, Contre-batterie et Rafale : « ok pour Implosion »
   braises qui y courent, un point blanc qui s'allume juste avant l'explosion. Pas de son à elle (un son nouveau se ferait
   en Lumina).
 - La Triangulation n'est plus une carte ; sa règle (`Arme.triangulation`) reste écrite, avec son test.
+
+Puis, le même jour — Keko : « là, ils sont vraiment attirés pile au centre ; les rabattre un peu vers la zone » : l'obus ne
+les tire plus vers le centre mais jusqu'à 0,6 fois sa zone (`part`), à vitesse égale d'ici l'explosion ; ceux déjà plus
+près ne bougent pas. Testé : le voisin à 70 finit à 24 (zone 40), pris dans l'explosion.

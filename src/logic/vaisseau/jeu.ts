@@ -1212,7 +1212,9 @@ export type Arme = {
   /**
    * L'IMPLOSION (l'Obusier, Keko, 07/12 : « ok pour Implosion », à la place de la Triangulation — elle faisait ce que fait le
    * verrou) : les `duree` dernières secondes de sa cloche, l'obus aspire vers son point de chute les ennemis à `etendue`
-   * fois sa zone — chaque instant, `part` du chemin qui reste, rapporté au temps qui reste ; un ennemi une fois par seconde
+   * fois sa zone, RABATTUS DANS LA ZONE, PAS AU CENTRE (Keko, 07/12 : « là, ils sont attirés pile au centre ; les rabattre
+   * un peu vers la zone ») : ceux plus loin que `part` fois la zone y arrivent quand il explose, les autres ne bougent
+   * pas ; un ennemi une fois par seconde
    * au plus, jamais un grand ni une roche (contre le contrôle à la cadence). `etendue` est un facteur : la zone, agrandie,
    * l'agrandit.
    */
@@ -11421,10 +11423,12 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         const dx = cx - e.corps.x
         const dy = cy - e.corps.y
         const d = Math.hypot(dx, dy)
-        if (d > R_ + rayonDe(c, e) || d < 1e-6) continue
+        const rc = o.zone.rayon * im.part
+        if (d > R_ + rayonDe(c, e) || d <= rc) continue
         if (e.implose !== undefined && e.implose.obus !== o.id && m.t - e.implose.depuis < 1) continue
         if (e.implose?.obus !== o.id) e.implose = { obus: o.id, depuis: m.t }
-        const pas = d * im.part * Math.min(1, dt / reste)
+        // (le chemin jusqu'au bord de `rc`, couvert à vitesse égale d'ici l'explosion)
+        const pas = (d - rc) * Math.min(1, dt / reste)
         ;(e.corps.x += (dx / d) * pas), (e.corps.y += (dy / d) * pas)
       }
     }
