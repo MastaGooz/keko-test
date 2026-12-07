@@ -973,12 +973,14 @@ export const MUTATIONS: Mutation[] = [
   // (… « MIROIR » — Keko, 07/12 : « pour la Croisée, on la transforme en ton idée de satellite » : un miroir qui tourne
   // autour du vaisseau, à 22, un tour en 3 s ; le second trait part de lui, en même temps ; l'identifiant reste
   // `rayon-croisee` ; elle reste la carte anti-boss — voir `Arme.balayage.miroir`)
+  // (… ET SON TRAIT CROISE CELUI DU VAISSEAU, EN SENS INVERSE — Keko, 07/12)
   variation('rayon-croisee', 'rayon', 'Miroir', 'Un miroir tourne autour du vaisseau et renvoie un second rayon.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, miroir: { rayon: 22, periode: 3 } } }))),
-  // (« POURSUITE », LA SIXIÈME — Keko, 07/12 : « le laser devient permanent et suit les ennemis » : il ne s'éteint plus tant
-  // qu'un ennemi est à portée, son point court à 110 vers le plus proche et frappe ce qui est dessous tous les cinquièmes
-  // de seconde, à 0,15 des dégâts du rayon ; avec le Miroir, un second part de lui ; chiffres de moi — voir
-  // `Arme.balayage.permanent`, `menerLaPoursuite`)
-  variation('rayon-poursuite', 'rayon', 'Poursuite', 'Le rayon ne s’éteint plus : il poursuit les ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, permanent: { vitesse: 110, tous: 0.2, part: 0.15 } } }))),
+  // (« POURSUITE » — le rayon permanent qui courait d'ennemi en ennemi — essayée puis SUPPRIMÉE, code compris — Keko,
+  // 07/12 : « plutôt qu'un laser continu, fais-lui faire juste un aller-retour »)
+  // (« VA-ET-VIENT », LA SIXIÈME — Keko, 07/12 : « un aller-retour avec un léger angle, comme si on dessinait un V » : au
+  // bout, le trait repart vers son départ, tourné de 10° — il repasse près de la cible et la touche encore —, et frappe de
+  // nouveau ce qu'il touche ; le trait dure deux fois plus ; l'angle est de moi — voir `Arme.balayage.retour`)
+  variation('rayon-retour', 'rayon', 'Va-et-vient', 'Le rayon revient sur ses pas, en V, et frappe une seconde fois.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, retour: { angle: 0.18 } } }))),
   // (« PILIER » — Keko, 06/12 : « un gros laser perpendiculaire au sol, venant du ciel, est créé à intervalle régulier et
   // poursuit les ennemis » : toutes les 6 s, s'il y a un ennemi à 110, un pilier de lumière de 10 tombe sur le plus proche,
   // le poursuit 3 s à 50, frappe ce qui est sous lui tous les quarts de seconde, à 0,3 des dégâts du rayon, et brûle ;

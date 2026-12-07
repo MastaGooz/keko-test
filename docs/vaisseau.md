@@ -12792,3 +12792,20 @@ en ton idée de satellite. »
 - Testé : la Poursuite abat le premier ennemi puis court au second et le frappe, en un seul départ ; avec le Miroir, deux
   rayons, ~1,9 fois les dégâts sur une cible seule.
 - Le rayon a ses six cartes : Déchirure, Miroir, Rayon orbital, Étincelle, Crescendo, Poursuite.
+
+### Le Miroir croise de nouveau ; la Poursuite remplacée par le Va-et-vient (07/12)
+
+Keko : « fais tirer le satellite dans le sens inverse du vaisseau, pour qu'on ait le même effet de croisement qu'avant ;
+et plutôt qu'un laser continu qui poursuit ses cibles, fais-lui faire juste un aller-retour » ; puis « l'aller-retour
+avec un léger angle, comme si on dessinait un V ».
+
+- **Miroir** : son trait est de nouveau celui de la Croisée — tourné de 60° autour de la cible — et tracé dans l'autre
+  sens ; le rayon part toujours du miroir. Vu du miroir, il était presque parallèle au premier.
+- **La Poursuite est SUPPRIMÉE, code compris** (`permanent`, `menerLaPoursuite`, `Monde.poursuite`).
+- **Va-et-vient** (`rayon-retour`), la sixième : « Le rayon revient sur ses pas, en V, et frappe une seconde fois. »
+  (`Arme.balayage.retour`, `enV`, `dureeDuTrait`, `TraitDuRayon.tourne`). Arrivé au bout, le trait repart vers son départ,
+  tourné de 10° (0,18) autour de ce bout : il repasse près de la cible et la touche encore. Passé le bout, ce qu'il touche,
+  il le touche de nouveau. Chaque branche dure ce que dure le trait : il dure deux fois plus. Avec le Miroir, chacun son V ;
+  avec la Déchirure, elle dessine le V (son sens est celui de la branche où elle tombe). L'angle est de moi.
+- Testé : le Miroir à 60° du premier trait ; le Va-et-vient, deux coups sur la cible (28 contre 15), un seul départ.
+- Le rayon : Déchirure, Miroir, Rayon orbital, Étincelle, Crescendo, Va-et-vient.
