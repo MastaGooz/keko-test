@@ -13059,3 +13059,36 @@ Keko : « le chasseur a deux lumières sur ses ailes à l'arrière qui clignoten
 l'ingénieur, c'est moche là où elles sont posées ». Elles flottaient hors de la coque, derrière. La Salamandre les porte
 maintenant sur le flanc extérieur de ses deux réservoirs, à leur bas (`feux` : −4,1 ; ±7,8, d'abord −7,2 ; ±9,2) ;
 l'Ingénieur sur le coin arrière de ses deux plaques latérales (−4,2 ; ±6,2, d'abord −6,4 ; ±7,6). Le Chasseur ne bouge pas.
+
+### Les six cartes spéciales des Tourelles (07/12)
+
+Keko : « on va passer aux 6 cartes spéciales de la tourelle », puis, sur mes six propositions, « fais-moi tout ça ». Les
+tourelles posées tirent leurs balles avec `tirDeTourelle` (ce que les cartes donnent au tir passe par `effetsDuTir`, comme
+les autres armes). Chiffres de moi, à rejuger.
+
+- **Dynamo**, son élément (« ok pour l'électricité, mais Tesla rappelle trop la bobine ») : les balles électrocutent ;
+  elles deviennent bleutées.
+- **Coordination**, sa variation sur coup critique (« dès qu'une tour critique, toutes les autres tourelles à portée
+  tirent sur le même ennemi, une balle ») : `coordonner` — chaque autre tourelle de l'arme qui a l'ennemi à sa portée se
+  tourne vers lui et lui tire une balle accrochée (`Obus.verrou`) ; ces balles-là n'en relancent pas (`Obus.coordonne`).
+  À l'écran, un trait d'or de chaque tourelle à l'ennemi et un anneau, 0,25 s (événement `coordination`).
+- **Bastion**, sa carte contre les boss (« il faut que visuellement la tour soit différente aussi ») : une tourelle lancée
+  sur quatre, la première comprise (`Monde.tourellesLancees`), est un canon lourd (`Tourelle.lourde`) — deux fois moins
+  vite, six fois plus fort (trois fois ses dégâts par seconde), il vise l'ennemi le plus résistant à sa portée
+  (`rangDeChasse`, puis la vie ; le verrouillé d'abord). Dessiné plus grand d'un tiers, sa tête à deux fûts longs sous un
+  frein commun, d'acier sombre, une veilleuse rouge (`formesDeLaTeteLourde`) ; ses obus sont longs et lumineux. Son
+  Autodestruction est six fois plus forte aussi. (Le champ s'appelle `chaque`, pas `tous` : la carte « Cadence / durée »
+  divise tout ce qui s'appelle `tous`.)
+- **Shrapnel**, sa carte de zone : les balles explosent sur 10, la moitié de leurs dégâts (`Arme.zone`) ; « Zone /
+  portée » l'agrandit.
+- **Chenilles** (« très bonne idée ») : sans ennemi à sa portée, une tourelle roule à 25 vers l'insecte le plus proche à
+  200 — pas une roche. Sous le socle, deux bandes de roulement dans le sens où elle roule, leurs patins qui défilent, un
+  peu de poussière (`formesDesChenilles`).
+- **Autodestruction** : à la fin de sa vie — ou remplacée —, la tourelle explose sur 22, trois fois ses dégâts.
+  AVEC LES CHENILLES (Keko : « les tourelles se déplacent pour exploser sur un ennemi ») : elle roule toujours vers
+  l'insecte le plus proche, même à portée — en tirant —, et explose à son contact.
+
+Mesuré (jeu.verif) : la Dynamo électrocute ; la voisine de la cible perd 5 au Shrapnel ; le canon lourd tire 2 obus en
+3 s (4 pour une tourelle) de 18 (3) ; 3 lourdes sur 10 lancées ; les Chenilles roulent de 50 en 2 s vers un insecte à 150,
+pas vers un insecte à portée ; l'Autodestruction ôte 9 ; avec les Chenilles, la tourelle va exploser au contact d'un
+insecte à 60 ; la Coordination, à critique certain, trois tourelles : 10 balles en 1 s au lieu de 6.

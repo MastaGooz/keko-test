@@ -24,7 +24,7 @@ import { textWidth } from 'pixelfx'
 import { pixelsDeLIcone } from './icones-armes.ts'
 import { HAUT_ACCENTS } from './police.ts'
 import { RACINES_DU_KRAKEN, POINTE_DU_CROCHET, contourDuCrochet, cordesDuKraken } from './rendu-vaisseau.ts'
-import { boucheMontee, gabaritDe, tailleDe, placeDOutil, queueDe, tuyeresOmni, formesDuSocleDeTourelle, formesDeLaTeteDeTourelle, formesDeLaCapsule, formesDuCristalPose, formesDeLaScie, formesDeLaBalise, formesDuBecDeBalise, canonDeLaForeuse, formesDeLAimant, formesDuChassis, formesDeLaForeuse, formesDeLArme, formesDuPropulseur, formesDuRadar, formesDuVaisseau, formesDuVer, CRISTAL_DU_PRISME, sommetsDUnHypercube, ARETES_DE_L_HYPERCUBE, rampeDeLaMatiere, LIVREES, COULEURS_DE_JOUEUR, ovale, peindreDansUneCase, peindreFormes, rampesDeLaLivree, tonsDeLaLivree, tonsDeLaMatiere, ANCRES_DU_KRAKEN, type Habit } from './rendu-vaisseau.ts'
+import { boucheMontee, gabaritDe, tailleDe, placeDOutil, queueDe, tuyeresOmni, formesDuSocleDeTourelle, formesDeLaTeteDeTourelle, formesDeLaTeteLourde, formesDesChenilles, formesDeLaCapsule, formesDuCristalPose, formesDeLaScie, formesDeLaBalise, formesDuBecDeBalise, canonDeLaForeuse, formesDeLAimant, formesDuChassis, formesDeLaForeuse, formesDeLArme, formesDuPropulseur, formesDuRadar, formesDuVaisseau, formesDuVer, CRISTAL_DU_PRISME, sommetsDUnHypercube, ARETES_DE_L_HYPERCUBE, rampeDeLaMatiere, LIVREES, COULEURS_DE_JOUEUR, ovale, peindreDansUneCase, peindreFormes, rampesDeLaLivree, tonsDeLaLivree, tonsDeLaMatiere, ANCRES_DU_KRAKEN, type Habit } from './rendu-vaisseau.ts'
 import { descriptionDeLaPeau, peauDe, peauxDe, rampesDeLaPeau, tonsDeLaPeau, type Peau } from './peaux.ts'
 import { boiteDe } from './rendu-vaisseau.ts'
 import { dessinerLAireDuHangar, dessinerLeSolDuHangar, dessinerLesLampesDuHangar } from './hangars.ts'
@@ -890,6 +890,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const etincelles = new Grains(R)
   const morceaux = new N.Bits({ ground: () => Infinity })
   const flashs: { x: number; y: number; t0: number; r: number; c?: number[] }[] = []
+  /** LES TIRS DE LA COORDINATION (voir `Arme.pose.coordination`) : un trait de chaque tourelle à l'ennemi, qui pâlit. */
+  const coordinations: { x: number; y: number; de: { x: number; y: number }[]; t0: number }[] = []
   /** LES IMPLOSIONS DE L'OBUSIER en cours (voir `Arme.implosion`) : leur centre, leur rayon, leur début, leur durée. */
   const implosions: { x: number; y: number; r: number; t0: number; duree: number }[] = []
   /** LES ÉRUPTIONS DU NAPALM en cours (voir `Arme.napalm.eruption`) : leur pied, leur largeur, leur début. */
@@ -21113,7 +21115,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // poussière), CLIGNOTENT leurs trois dernières secondes.
     const SOCLE = formesDuSocleDeTourelle()
     const TETE = formesDeLaTeteDeTourelle()
+    const LOURDE = formesDeLaTeteLourde()
     const CAPSULE = formesDeLaCapsule()
+    // (LA COORDINATION : des traits d'or des tourelles à l'ennemi, 0,25 s — voir `Arme.pose.coordination`)
+    while (coordinations.length > 0 && t - coordinations[0].t0 > 0.25) coordinations.shift()
+    for (const co of coordinations) {
+      const u = (t - co.t0) / 0.25
+      const ex = co.x - camera.x + W / 2
+      const ey = co.y - camera.y + centreY()
+      for (const d of co.de) p.line(d.x - camera.x + W / 2, d.y - camera.y + centreY(), ex, ey, PEPITE[2], 0.7 * (1 - u))
+      p.ring(ex, ey, 4 + 6 * u, 1, PEPITE[2], 0.8 * (1 - u))
+    }
     for (const tu of m.tourelles) {
       const po = CONF.armes[tu.arme]?.pose
       if (po === undefined) continue
@@ -21135,12 +21147,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (reste < 3 && Math.floor(reste * 6) % 2 === 0) continue
       // (un peu plus grande que le dessin, pour qu'on la lise — MAIS PLUS PETITE QUE LE VAISSEAU, Keko, 15/11 : à 1,5
       // elle le dépassait)
-      const k = 1.1 * (0.35 + 0.65 * sortie(Math.min(1, age / 0.25)))
+      // (LE CANON LOURD DU BASTION, plus grand d'un tiers, sa tête à deux fûts — voir `Arme.pose.bastion`)
+      const k = (tu.lourde === true ? 1.45 : 1.1) * (0.35 + 0.65 * sortie(Math.min(1, age / 0.25)))
       const sx = Math.round(tu.x - camera.x + W / 2)
       const sy = Math.round(tu.y - camera.y + centreY())
       if (age < 0.4) p.ring(sx, sy, 5 + age * 30, 1, N.hex('#8a8a96'), 1 - age / 0.4)
+      // (LES CHENILLES, sous le socle, dans le sens où elle roule ; leurs patins défilent quand elle avance — voir
+      // `Arme.pose.chenilles`)
+      if (po.chenilles !== undefined) {
+        const roule = tu.roule !== undefined && m.t - tu.roule < 0.1
+        peindreFormes(p, formesDesChenilles(roule ? (m.t * 8) % 2 : 0), sx, sy, k, { cap: tu.route ?? -Math.PI / 2, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
+        if (roule && R.next() < 0.2) etincelles.ajouter('etincelle', tu.x - Math.cos(tu.route ?? 0) * 5, tu.y - Math.sin(tu.route ?? 0) * 5, R.range(-8, 8), R.range(-8, 8), R.range(0.2, 0.4), N.hex('#8a8a96'), 1, 1.5)
+      }
       peindreFormes(p, SOCLE, sx, sy, k, { cap: -Math.PI / 2, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
-      peindreFormes(p, TETE, sx, sy, k, { cap: tu.cap, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
+      peindreFormes(p, tu.lourde === true ? LOURDE : TETE, sx, sy, k, { cap: tu.cap, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
       // (plus de jauge de durée sous le socle — Keko, 17/11 : « inutile d'avoir une barre pour la durée de la tourelle » ;
       // le clignotement des trois dernières secondes reste)
     }
@@ -22282,10 +22302,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       } else if (o.arme === 'plasma' || o.arme === 'essaim' || o.arme === 'arcane') {
         // (l'orbe de plasma et les missiles de l'essaim : dessinés avec leurs éclats, voir `dessinerLePlasma`)
       } else if (o.arme === 'tourelle') {
-        // (une balle de tourelle : un traceur d'or, court)
-        p.line(o.x - ux * 3, o.y - uy * 3, o.x, o.y, PEPITE[2])
-        p.px(o.x, o.y, N.hex('#fff2a8'))
-        p.glow(o.x, o.y, 3, PEPITE[2], 0.4)
+        // (une balle de tourelle : un traceur d'or, court ; BLEUTÉ QUAND IL ÉLECTROCUTE — la Dynamo ; LOURD ET LONG, l'obus
+        // d'un canon du Bastion)
+        const M = o.electrocution !== undefined ? [MITRAILLE_ELECTRIQUE[1], MITRAILLE_ELECTRIQUE[2], MITRAILLE_ELECTRIQUE[3]] : [PEPITE[2], PEPITE[2], N.hex('#fff2a8')]
+        if (o.taille !== undefined && o.taille > 1) {
+          const nx = -uy
+          const ny = ux
+          p.glow(o.x - ux * 2, o.y - uy * 2, 6, M[0], 0.55)
+          p.line(o.x - ux * 7 + nx * 0.5, o.y - uy * 7 + ny * 0.5, o.x + nx * 0.5, o.y + ny * 0.5, M[0])
+          p.line(o.x - ux * 7 - nx * 0.5, o.y - uy * 7 - ny * 0.5, o.x - nx * 0.5, o.y - ny * 0.5, M[1])
+          p.line(o.x - ux * 3, o.y - uy * 3, o.x + ux, o.y + uy, M[2])
+          continue
+        }
+        p.line(o.x - ux * 3, o.y - uy * 3, o.x, o.y, M[0])
+        p.px(o.x, o.y, M[2])
+        p.glow(o.x, o.y, 3, M[1], 0.4)
       } else if (o.arme === 'drone') {
         // (un trait de drone : court, cyan, la tête blanche)
         p.line(o.x - ux * 3, o.y - uy * 3, o.x, o.y, VERRIERE[1])
@@ -25044,6 +25075,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(15, 40), Math.sin(a) * R.range(15, 40), R.range(0.2, 0.4), R.next() < 0.5 ? N.hex('#8a8a96') : PEPITE[2], 1, 2)
           }
+          break
+        case 'coordination':
+          coordinations.push({ x: ev.x, y: ev.y, de: ev.de, t0: t })
           break
         case 'tourelleFinie':
           // (une tourelle s'éteint : quelques étincelles)

@@ -963,6 +963,24 @@ export const MUTATIONS: Mutation[] = [
   // voir `Arme.flamme.fonte`, `majorerParLAcide`)
   // (… RETIRÉE — Keko, 07/12 : « enlève Fonte » ; le lance-flammes en avait sept, une de trop ; sa règle reste dans
   // `jeu.ts`, plus aucune carte ne la propose)
+  // LES TOURELLES DE L'INGÉNIEUR (Keko, 07/12 : « on va passer aux 6 cartes spéciales de la tourelle » ; « allez, fais-moi
+  // tout ça ») — chiffres de moi, à rejuger
+  // (« DYNAMO », SON ÉLÉMENT — Keko : « ok pour l'électricité, mais Tesla rappelle trop la bobine » : ses balles électrocutent)
+  variation('tourelles-dynamo', 'tourelle', 'Dynamo', 'Les balles des tourelles appliquent électrocution.', changerA('tourelle', (a) => ({ ...a, electrocution: { ...ELECTROCUTION_DU_VORTEX } }))),
+  // (« COORDINATION », SA VARIATION SUR COUP CRITIQUE — « dès qu'une tour critique, toutes les autres tourelles à portée
+  // tirent sur le même ennemi, une balle » — voir `Arme.pose.coordination`)
+  variation('tourelles-coordination', 'tourelle', 'Coordination', 'Un critique d’une tourelle fait tirer les autres à portée sur l’ennemi.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, coordination: true } }))),
+  // (« BASTION », SA CARTE CONTRE LES BOSS — une sur quatre, deux fois moins vite, six fois plus fort : trois fois ses dégâts
+  // par seconde, sur le plus résistant — voir `Arme.pose.bastion`)
+  variation('tourelles-bastion', 'tourelle', 'Bastion', 'Une tourelle sur quatre est un canon lourd qui vise l’ennemi le plus résistant.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, bastion: { chaque: 4, facteur: 6, lenteur: 2 } } }))),
+  // (« SHRAPNEL », SA CARTE DE ZONE — ses balles explosent sur 10, la moitié de leurs dégâts ; « Zone / portée » l'agrandit)
+  variation('tourelles-shrapnel', 'tourelle', 'Shrapnel', 'Les balles des tourelles explosent sur une petite zone.', changerA('tourelle', (a) => ({ ...a, zone: { rayon: 10, part: 0.5 } }))),
+  // (« CHENILLES » — « très bonne idée » : sans ennemi à portée, elles roulent à 25 vers le plus proche à 200 — voir
+  // `Arme.pose.chenilles`)
+  variation('tourelles-chenilles', 'tourelle', 'Chenilles', 'Sans ennemi à portée, les tourelles roulent vers le plus proche.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, chenilles: { vitesse: 25, vue: 200 } } }))),
+  // (« AUTODESTRUCTION » — en fin de vie, trois fois ses dégâts sur 22 ; « le combo chenille plus autodestruction : les
+  // tourelles se déplacent pour exploser sur un ennemi » — voir `Arme.pose.autodestruction`)
+  variation('tourelles-autodestruction', 'tourelle', 'Autodestruction', 'Les tourelles explosent en fin de vie ; avec Chenilles, sur un ennemi.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, autodestruction: { part: 3, rayon: 22 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque

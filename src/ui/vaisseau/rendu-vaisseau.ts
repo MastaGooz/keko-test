@@ -1382,6 +1382,40 @@ export function formesDeLaTeteDeTourelle(): Forme[] {
     { pts: ovale(-1.7, 0, 0.7, 0.7, 8), mat: 'marque', relief: 'dome', dome: { x: -1.7, y: 0, rx: 0.7, ry: 0.7 } },
   ]
 }
+/**
+ * LA TÊTE D'UN CANON LOURD (le Bastion — Keko, 07/12 : « il faut que visuellement la tour soit différente aussi ») : un
+ * carter plus large, d'acier sombre, cerclé de kaki, DEUX fûts longs et épais côte à côte sous un frein commun, une
+ * veilleuse rouge.
+ */
+export function formesDeLaTeteLourde(): Forme[] {
+  return [
+    { pts: ovale(0, 0, 3.2, 3.2, 16), mat: 'metal', relief: 'dome', dome: { x: 0, y: 0, rx: 3.2, ry: 3.2 } },
+    { pts: barre(1.5, -1.1, 8, -1.1, 1), mat: 'acier', relief: 'cyl' },
+    { pts: barre(1.5, 1.1, 8, 1.1, 1), mat: 'acier', relief: 'cyl' },
+    { pts: barre(7, 0, 8.6, 0, 3.4), mat: 'graphite', relief: 'cyl' },
+    { pts: [[3, -2.4], [1.4, -3.1], [-2.8, -3.1], [-3.6, -1.8], [-3.6, 1.8], [-2.8, 3.1], [1.4, 3.1], [3, 2.4]], mat: 'graphite', relief: 'cyl' },
+    { pts: [[2.2, -2.6], [1.2, -3.1], [-2.6, -3.1], [-3.2, -2.2], [-2.4, -2.2], [1.4, -2.2]], mat: 'kaki', relief: 'plat' },
+    { pts: [[2.2, 2.6], [1.2, 3.1], [-2.6, 3.1], [-3.2, 2.2], [-2.4, 2.2], [1.4, 2.2]], mat: 'kaki', relief: 'plat' },
+    { pts: [[0.8, -3.1], [0, -3.1], [0, 3.1], [0.8, 3.1]], mat: 'acier', relief: 'plat' },
+    { pts: ovale(-2, 0, 0.8, 0.8, 8), mat: 'rouge', relief: 'dome', dome: { x: -2, y: 0, rx: 0.8, ry: 0.8 } },
+  ]
+}
+/**
+ * LES CHENILLES D'UNE TOURELLE (Keko, 07/12 : la carte « Chenilles ») : deux bandes de roulement de part et d'autre du
+ * socle, dans le sens où elle roule ; `pas` décale leurs patins (ils défilent quand elle avance).
+ */
+export function formesDesChenilles(pas: number): Forme[] {
+  const f: Forme[] = []
+  for (const s of [-1, 1]) {
+    f.push({ pts: [[-5.6, s * 3.4], [5.6, s * 3.4], [5.6, s * 5.8], [-5.6, s * 5.8]], mat: 'graphite', relief: 'plat' })
+    for (let k = 0; k < 6; k++) {
+      const x = -5.2 + ((k * 2 + pas) % 12)
+      if (x > 5.2) continue
+      f.push({ pts: [[x, s * 3.6], [x + 0.9, s * 3.6], [x + 0.9, s * 5.6], [x, s * 5.6]], mat: 'acier', relief: 'plat' })
+    }
+  }
+  return f
+}
 /** Des formes déplacées de (dx, dy) — une arme à sa place, une tuyère à la sienne. */
 /** Un éclair qui crépite, de (x0, y0) à (x1, y1) : quatre zigzags tirés de `graine`, d'une lumière d'ion. */
 function eclairQuiCrepite(x0: number, y0: number, x1: number, y1: number, graine: number, largeur = 0.22): Forme[] {

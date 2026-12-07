@@ -1158,7 +1158,16 @@ export type Arme = {
    * n'en pose pas d'autre) ; `max` à la fois (la plus vieille saute), chacune vit `duree` secondes. Une tourelle pivote
    * (`pivot` rad/s) vers l'ennemi le plus proche à sa portée — le verrouillé d'abord — et tire à la cadence de l'arme.
    */
-  pose?: { tous: number; ecart: number; /** Combien à la fois, au plus (plus de plafond aux Tourelles de l'Ingénieur — Keko, 07/12 : « la limite devient une limite due à la cadence » : leur durée ÷ leur délai de pose). */ max?: number; duree: number; pivot: number; /** (LANCÉE — Keko, 15/11) : à quelle distance, et en combien de temps de vol. */ jet: number; vol: number }
+  pose?: { tous: number; ecart: number; /** Combien à la fois, au plus (plus de plafond aux Tourelles de l'Ingénieur — Keko, 07/12 : « la limite devient une limite due à la cadence » : leur durée ÷ leur délai de pose). */ max?: number; duree: number; pivot: number; /** (LANCÉE — Keko, 15/11) : à quelle distance, et en combien de temps de vol. */ jet: number; vol: number
+    /** LA COORDINATION, SA VARIATION SUR COUP CRITIQUE (Keko, 07/12 : « dès qu'une tour critique, toutes les autres tourelles à portée tirent sur le même ennemi, une balle ») : voir `coordonner`. */
+    coordination?: boolean
+    /** LE BASTION, SA CARTE CONTRE LES BOSS (Keko, 07/12 : « il faut que visuellement la tour soit différente aussi ») : une tourelle lancée sur `chaque` est un canon lourd — `lenteur` fois moins vite, `facteur` fois plus fort — qui vise l'ennemi le plus résistant à sa portée, le verrouillé d'abord. */
+    bastion?: { chaque: number; facteur: number; lenteur: number }
+    /** LES CHENILLES (Keko, 07/12 : « très bonne idée ») : sans ennemi à sa portée, une tourelle roule à `vitesse` vers l'insecte le plus proche à `vue`. */
+    chenilles?: { vitesse: number; vue: number }
+    /** L'AUTODESTRUCTION (Keko, 07/12) : à la fin de sa vie, une tourelle explose sur `rayon`, `part` fois ses dégâts ; AVEC LES CHENILLES (« les tourelles se déplacent pour exploser sur un ennemi »), elle roule vers l'insecte le plus proche, même à portée, et explose à son contact. */
+    autodestruction?: { part: number; rayon: number }
+  }
   /**
    * UNE EXPLOSION (les mini-missiles du chasseur, Keko, 15/11 : « quand le missile touche l'ennemi, il explose et peut
    * toucher les ennemis aux alentours — un côté zone d'effet qu'aucun autre projectile n'a ») : à l'impact — ou au bout
@@ -2304,7 +2313,7 @@ export type Choc = { x: number; y: number; force: number; asteroide: number; /**
 /** (un trait du rival armé porte les dégâts de son arme, son nom, et s'il est guidé — absents : le trait d'avant, un point) */
 export type Tir = { id: number; x: number; y: number; vx: number; vy: number; vie: number; degats?: number; guide?: boolean; arme?: string; /** Intercepté (voir `Arme.interception`) : il tombe à cet instant, quand la balle l'atteint. */ intercepteA?: number; /** Une bombe de mortier : son rayon. */ gros?: number; /** … et son éclatement : arrivée à `pres` du vaisseau, `n` éclats (voir `invasion.mortier`). */ eclat?: { pres: number; n: number; vitesse: number; vie: number; degats: number } }
 /** Un obus du joueur : un trait qui porte des dégâts, de l'arme qui l'a tiré ; guidé, il tourne vers le rival. */
-export type Obus = Tir & { degats: number; guide: boolean; arme: string; /** Ses ricochets qui restent (voir `Arme.ricochet`), ceux qu'il a déjà touchés (il ne les retouche pas en repartant). */ rebonds?: { n: number; portee: number; part: number }; deja?: number[]; /** Ses dégâts sans le coup critique : un rebond retire le sien (voir `Arme.ricochet`). */ brut?: number; /** Ce qu'il enflamme (voir `Arme.incendiaire`). */ brule?: { duree: number; dps: number }; /** Les éclats de son explosion (voir `Arme.fragments`). */ fragments?: { nombre: number; degats: number; vitesse: number; vie: number }; /** L'insecte auquel il est accroché (voir `Arme.infaillible`). */ verrou?: number; /** Un coup critique (le passif du labo) : ses dégâts sont déjà multipliés. */ critique?: boolean; /** Il explose (voir `Arme.zone`) ; son cœur frappe plus fort (voir `Arme.epicentre`). */ zone?: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }; /** Il gèle ce qu'il touche (voir `Arme.gel`). */ gel?: { duree: number; ralenti: number }; /** Il ronge ce qu'il touche (voir `Arme.corrosif`). */ ronge?: { duree: number; bonus: number }; /** Il électrocute ce qu'il touche (voir `Arme.electrocution`). */ electrocution?: { duree: number; chance: number; degats: number; saut: number }; /** Il détone sur un coup critique (voir `Arme.detonation`). */ detonation?: { rayon: number; part: number }; /** Sa SURCHAUFFE, de 0 à 1 (voir `Arme.surchauffe`) : il grossit et blanchit avec elle. */ chauffe?: number; /** Critique, il exécute (voir `Arme.execute`). */ execute?: boolean; /** Il laisse un sillon (voir `Arme.sillon`) : sa durée, ce qu'il fait par seconde, sa largeur, son gel. */ sillon?: { duree: number; dps: number; largeur: number; gel?: { duree: number; ralenti: number }; electrocution?: { duree: number; chance: number; degats: number; saut: number } }; /** Il traverse (voir `Arme.salve`) : les insectes déjà touchés. */ perce?: number[]; /** Une balle de railgun (voir `Arme.balle`) : la part de ses dégâts qu'elle garde à chaque insecte traversé, son calibre. */ balle?: { part: number; calibre: number }; /** Il se brise au premier insecte touché en petits fragments, en cône derrière lui (voir `Arme.salve`). */ eclatement?: { nombre: number; cone: number; vitesse: number; vie: number; degats: number }; /** Un missile d'essaim (voir `Arme.essaim`) : sa cible, sa naissance, sa vitesse de départ, et comment il fonce. */ traque?: { cible: number; nee: number; v0: number; acces: number; pointe: number; braquage: number; chaos: number; pas: number; calme: number; reprise: number; /** Son plus petit rayon de virage (voir `traquer`) ; sans lui, il braque sur place. */ virage?: number; /** L'instant où il a repris une autre cible (la sienne morte) : son chaos repart de là. */ depuis?: number }; /** Une boule de napalm, lancée en cloche (voir `Arme.napalm`) : sa durée de vol au départ ; elle ne touche rien en vol. */ napalm?: NonNullable<Arme['napalm']>; vie0?: number; /** Un obus tiré en cloche (voir `Arme.cloche`) : il ne touche rien en vol, il explose en retombant. */ cloche?: boolean; /** Une grenade à retardement (voir `Arme.minuterie`) : son frein par seconde ; elle ne touche rien, elle explose au bout de sa vie. */ minuterie?: number; /** Il lâche des mini-obus au sommet de sa cloche (voir `Arme.grappe`). */ grappe?: { nombre: number; part: number; zone: number; ecart: number }; /** Ses critiques d'explosion en déclenchent de petites (voir `Arme.replique`). */ replique?: { rayon: number; part: number }; /** Sa taille à l'écran (un mini-obus de la grappe : 0,6). */ taille?: number; /** Son élément gagne toute sa zone quand il éclate, même au contact (l'obusier et ses drones — voir `elementsDansLaZone`). */ embrase?: boolean; /** Son explosion libère une onde de choc (voir `Arme.onde`). */ onde?: { portee: number; part: number; duree: number }; /** Une grenade téléguidée (voir `Arme.teleguidage`) : sa vitesse de chasse ; sa proie, et le côté de sa courbe. */ teleguidage?: { vitesse: number; cible?: number; courbe?: number }; /** Une grenade qui devient une mine (voir `Arme.amorce`) ; `armee`, elle l'est. */ amorce?: { duree: number; bonus: number; armee?: boolean }; /** Ses critiques d'explosion étourdissent (voir `Arme.etourdissement`). */ etourdissement?: { duree: number }; /** Il explose en chapelet (voir `Arme.chapelet`) ; `cap`, le sens de la ligne, posé à la première explosion. */ chapelet?: { nombre: number; delai: number; ecart: number; taille: number; part: number; cap?: number }; /** Ses critiques désignent (voir `Arme.designation`). */ designation?: { duree: number; bonus: number }; /** Ses critiques ripostent (voir `Arme.riposte`). */ riposte?: { nombre: number; part: number; vitesse: number }; /** Ses critiques rebondissent (voir `Arme.rebond`) : combien de fois encore. */ rebond?: { portee: number; reste: number }; /** Son explosion souffle un cône devant elle (voir `Arme.souffle`). */ souffle?: { allonge: number; ouverture: number; part: number }; /** Ses impacts critiques collent une mine (voir `Arme.ventouse`). */ ventouse?: { delai: number; rayon: number; part: number }; /** UN MISSILE DE SILO (voir `Arme.silo`) : sa cible, la durée de sa montée, et là où il retombera (la cible, tant qu'elle vit) ; `leger`, un missile de base tiré par le haut (voir `Arme.parLeHaut`) : son explosion est la sienne ; `dx`, `dy`, son point de chute à côté du centre de la cible. */ silo?: { cible: number; montee: number; tx: number; ty: number; leger?: boolean; dx?: number; dy?: number }; /** UNE MINE COLLÉE (voir `Arme.ventouse`) : l'insecte qu'elle suit, et sa place sur lui. */ collee?: { cible: number; dx: number; dy: number }; /** Une traçante (voir `Arme.tracante`) : elle se dessine en grosse balle lumineuse. */ tracante?: boolean; /** Une balle de Gatling (voir `Arme.gatling`) : elle se dessine en trait. */ trait?: boolean; /** UN OBUS DE LA TRIANGULATION SUR UN VRAI GROUPE (voir `Arme.triangulation`, `GROUPE_TRIANGULE`) : la page marque son point de chute. */ triangule?: boolean; /** Son BOUT PORTANT, de 0 à 1 (voir `Arme.boutPortant`) : elle se dessine plus vive. */ pres?: number; /** Combien d'insectes il touche au plus en traversant (voir `Arme.traverse`). */ traverse?: number; /** Une explosion suivante d'un chapelet (voir `Arme.chapelet`) : elle attend là où elle éclatera, rien ne se dessine. */ echo?: boolean; /** Un petit missile de l'escorte (voir `Arme.missiles`) : il se dessine en missile. */ missile?: boolean; /** Il implose avant d'exploser (voir `Arme.implosion`) ; `partie` : il a commencé. */ implosion?: { duree: number; etendue: number; part: number; partie?: boolean } }
+export type Obus = Tir & { degats: number; guide: boolean; arme: string; /** Tiré par cette tourelle (voir `Arme.pose`) ; `coordonne` : par la Coordination, il n'en relance pas. */ tourelle?: number; coordonne?: boolean; /** Ses ricochets qui restent (voir `Arme.ricochet`), ceux qu'il a déjà touchés (il ne les retouche pas en repartant). */ rebonds?: { n: number; portee: number; part: number }; deja?: number[]; /** Ses dégâts sans le coup critique : un rebond retire le sien (voir `Arme.ricochet`). */ brut?: number; /** Ce qu'il enflamme (voir `Arme.incendiaire`). */ brule?: { duree: number; dps: number }; /** Les éclats de son explosion (voir `Arme.fragments`). */ fragments?: { nombre: number; degats: number; vitesse: number; vie: number }; /** L'insecte auquel il est accroché (voir `Arme.infaillible`). */ verrou?: number; /** Un coup critique (le passif du labo) : ses dégâts sont déjà multipliés. */ critique?: boolean; /** Il explose (voir `Arme.zone`) ; son cœur frappe plus fort (voir `Arme.epicentre`). */ zone?: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }; /** Il gèle ce qu'il touche (voir `Arme.gel`). */ gel?: { duree: number; ralenti: number }; /** Il ronge ce qu'il touche (voir `Arme.corrosif`). */ ronge?: { duree: number; bonus: number }; /** Il électrocute ce qu'il touche (voir `Arme.electrocution`). */ electrocution?: { duree: number; chance: number; degats: number; saut: number }; /** Il détone sur un coup critique (voir `Arme.detonation`). */ detonation?: { rayon: number; part: number }; /** Sa SURCHAUFFE, de 0 à 1 (voir `Arme.surchauffe`) : il grossit et blanchit avec elle. */ chauffe?: number; /** Critique, il exécute (voir `Arme.execute`). */ execute?: boolean; /** Il laisse un sillon (voir `Arme.sillon`) : sa durée, ce qu'il fait par seconde, sa largeur, son gel. */ sillon?: { duree: number; dps: number; largeur: number; gel?: { duree: number; ralenti: number }; electrocution?: { duree: number; chance: number; degats: number; saut: number } }; /** Il traverse (voir `Arme.salve`) : les insectes déjà touchés. */ perce?: number[]; /** Une balle de railgun (voir `Arme.balle`) : la part de ses dégâts qu'elle garde à chaque insecte traversé, son calibre. */ balle?: { part: number; calibre: number }; /** Il se brise au premier insecte touché en petits fragments, en cône derrière lui (voir `Arme.salve`). */ eclatement?: { nombre: number; cone: number; vitesse: number; vie: number; degats: number }; /** Un missile d'essaim (voir `Arme.essaim`) : sa cible, sa naissance, sa vitesse de départ, et comment il fonce. */ traque?: { cible: number; nee: number; v0: number; acces: number; pointe: number; braquage: number; chaos: number; pas: number; calme: number; reprise: number; /** Son plus petit rayon de virage (voir `traquer`) ; sans lui, il braque sur place. */ virage?: number; /** L'instant où il a repris une autre cible (la sienne morte) : son chaos repart de là. */ depuis?: number }; /** Une boule de napalm, lancée en cloche (voir `Arme.napalm`) : sa durée de vol au départ ; elle ne touche rien en vol. */ napalm?: NonNullable<Arme['napalm']>; vie0?: number; /** Un obus tiré en cloche (voir `Arme.cloche`) : il ne touche rien en vol, il explose en retombant. */ cloche?: boolean; /** Une grenade à retardement (voir `Arme.minuterie`) : son frein par seconde ; elle ne touche rien, elle explose au bout de sa vie. */ minuterie?: number; /** Il lâche des mini-obus au sommet de sa cloche (voir `Arme.grappe`). */ grappe?: { nombre: number; part: number; zone: number; ecart: number }; /** Ses critiques d'explosion en déclenchent de petites (voir `Arme.replique`). */ replique?: { rayon: number; part: number }; /** Sa taille à l'écran (un mini-obus de la grappe : 0,6). */ taille?: number; /** Son élément gagne toute sa zone quand il éclate, même au contact (l'obusier et ses drones — voir `elementsDansLaZone`). */ embrase?: boolean; /** Son explosion libère une onde de choc (voir `Arme.onde`). */ onde?: { portee: number; part: number; duree: number }; /** Une grenade téléguidée (voir `Arme.teleguidage`) : sa vitesse de chasse ; sa proie, et le côté de sa courbe. */ teleguidage?: { vitesse: number; cible?: number; courbe?: number }; /** Une grenade qui devient une mine (voir `Arme.amorce`) ; `armee`, elle l'est. */ amorce?: { duree: number; bonus: number; armee?: boolean }; /** Ses critiques d'explosion étourdissent (voir `Arme.etourdissement`). */ etourdissement?: { duree: number }; /** Il explose en chapelet (voir `Arme.chapelet`) ; `cap`, le sens de la ligne, posé à la première explosion. */ chapelet?: { nombre: number; delai: number; ecart: number; taille: number; part: number; cap?: number }; /** Ses critiques désignent (voir `Arme.designation`). */ designation?: { duree: number; bonus: number }; /** Ses critiques ripostent (voir `Arme.riposte`). */ riposte?: { nombre: number; part: number; vitesse: number }; /** Ses critiques rebondissent (voir `Arme.rebond`) : combien de fois encore. */ rebond?: { portee: number; reste: number }; /** Son explosion souffle un cône devant elle (voir `Arme.souffle`). */ souffle?: { allonge: number; ouverture: number; part: number }; /** Ses impacts critiques collent une mine (voir `Arme.ventouse`). */ ventouse?: { delai: number; rayon: number; part: number }; /** UN MISSILE DE SILO (voir `Arme.silo`) : sa cible, la durée de sa montée, et là où il retombera (la cible, tant qu'elle vit) ; `leger`, un missile de base tiré par le haut (voir `Arme.parLeHaut`) : son explosion est la sienne ; `dx`, `dy`, son point de chute à côté du centre de la cible. */ silo?: { cible: number; montee: number; tx: number; ty: number; leger?: boolean; dx?: number; dy?: number }; /** UNE MINE COLLÉE (voir `Arme.ventouse`) : l'insecte qu'elle suit, et sa place sur lui. */ collee?: { cible: number; dx: number; dy: number }; /** Une traçante (voir `Arme.tracante`) : elle se dessine en grosse balle lumineuse. */ tracante?: boolean; /** Une balle de Gatling (voir `Arme.gatling`) : elle se dessine en trait. */ trait?: boolean; /** UN OBUS DE LA TRIANGULATION SUR UN VRAI GROUPE (voir `Arme.triangulation`, `GROUPE_TRIANGULE`) : la page marque son point de chute. */ triangule?: boolean; /** Son BOUT PORTANT, de 0 à 1 (voir `Arme.boutPortant`) : elle se dessine plus vive. */ pres?: number; /** Combien d'insectes il touche au plus en traversant (voir `Arme.traverse`). */ traverse?: number; /** Une explosion suivante d'un chapelet (voir `Arme.chapelet`) : elle attend là où elle éclatera, rien ne se dessine. */ echo?: boolean; /** Un petit missile de l'escorte (voir `Arme.missiles`) : il se dessine en missile. */ missile?: boolean; /** Il implose avant d'exploser (voir `Arme.implosion`) ; `partie` : il a commencé. */ implosion?: { duree: number; etendue: number; part: number; partie?: boolean } }
 /** Une bombe en vol (la capacité active d'essai). */
 export type Bombe = Tir
 /** Le rival : un vaisseau comme l'autre, des points, ce qu'il fait, sa roche, son laser, son prochain tir, son butin. */
@@ -2581,6 +2590,8 @@ export type Monde = {
   ondes: OndeDeChoc[]
   /** LES SCIES EN VOL (voir `Arme.scie`) ; une arme dont la scie n'y est pas l'a à bord. */
   scies: Scie[]
+  /** Combien de tourelles chaque arme a lancées (le Bastion — voir `Arme.pose.bastion`). */
+  tourellesLancees?: Record<number, number>
   /** LES BALISES POSÉES (voir `Arme.balise`). */
   balises: Balise[]
   /** LES PLAQUES DE GIVRE (voir `Arme.givre`). */
@@ -2731,7 +2742,7 @@ export type Scie = { id: number; arme: number; x: number; y: number; vx: number;
 export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
-export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean }
+export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean; /** Un canon lourd (voir `Arme.pose.bastion`). */ lourde?: boolean; /** Elle roule, dans ce sens (voir `Arme.pose.chenilles`) ; `roule` : à cet instant. */ route?: number; roule?: number }
 
 /** Un drone en vol (voir `Arme.orbite`). */
 /** (`cap` : où son nez regarde — vers sa cible quand il en a une, voir `menerLesDrones`.) */
@@ -2799,6 +2810,8 @@ export type Evenement =
   /** Le missile du Silo touche le sol, juste après son `explosionDeZone` (voir `Arme.silo`). */
   | { type: 'impactDuSilo'; x: number; y: number; rayon: number }
   | { type: 'tourelleFinie'; x: number; y: number }
+  /** La Coordination : ces tourelles tirent ensemble sur l'ennemi en (x, y) (voir `Arme.pose.coordination`). */
+  | { type: 'coordination'; x: number; y: number; de: Vecteur[] }
   /** Un obus touche le rival. */
   | { type: 'ennemiTouche'; id: number; x: number; y: number; critique: boolean }
   | { type: 'ennemiDetruit'; id: number; x: number; y: number; vx: number; vy: number; /** Il est mort EN BRÛLANT (le lance-flammes) : il se consume au lieu d'éclater. */ brule?: boolean; /** Il est mort GELÉ (le givre) : il vole en éclats de glace. */ gele?: boolean; /** Sa sorte et sa taille (ses débris prennent l'acier de sa coque, en nombre selon sa taille). */ sorte?: SorteDInsecte; rayon?: number }
@@ -10510,6 +10523,7 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
     const po = c.armes[tu.arme]?.pose
     if (po !== undefined && m.t - tu.nee < po.duree) return true
     ev.push({ type: 'tourelleFinie', x: tu.x, y: tu.y })
+    autodetruire(c, m, tu, ev)
     return false
   })
   c.armes.forEach((a, i) => {
@@ -10538,13 +10552,17 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
       m.armesA[i] = m.t + po.tous
       // (la capsule part du lance-tourelles, sur le dos, s'il y en a un : `bouche`)
       const b = boucheDansLeMonde(v, a)
-      m.tourelles.push({ id: m.prochainId++, x: ou.x, y: ou.y, nee: m.t + po.vol, cap: v.cap, tirA: m.t + po.vol + 0.4, arme: i, x0: b.x, y0: b.y, lancee: m.t, deployee: false })
+      // (LE BASTION : une sur `chaque` est un canon lourd — la première comprise)
+      const n = ((m.tourellesLancees ??= {})[i] = (m.tourellesLancees[i] ?? 0) + 1)
+      const lourde = po.bastion !== undefined && (n - 1) % po.bastion.chaque === 0
+      m.tourelles.push({ id: m.prochainId++, x: ou.x, y: ou.y, nee: m.t + po.vol, cap: v.cap, tirA: m.t + po.vol + 0.4, arme: i, x0: b.x, y0: b.y, lancee: m.t, deployee: false, ...(lourde ? { lourde: true } : {}) })
       ev.push({ type: 'tourelleLancee', x: b.x, y: b.y })
       const miennes = m.tourelles.filter((tu) => tu.arme === i)
       if (po.max !== undefined && miennes.length > po.max) {
         const vieille = miennes[0]
         m.tourelles = m.tourelles.filter((tu) => tu !== vieille)
         ev.push({ type: 'tourelleFinie', x: vieille.x, y: vieille.y })
+        autodetruire(c, m, vieille, ev)
       }
     }
   })
@@ -10554,6 +10572,34 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
       tu.deployee = true
       ev.push({ type: 'tourellePosee', x: tu.x, y: tu.y })
     }
+  // LES CHENILLES : sans ennemi à sa portée, elle roule vers l'insecte le plus proche ; avec l'Autodestruction, elle y
+  // roule toujours, et explose à son contact (voir `Arme.pose.chenilles`)
+  for (const tu of [...m.tourelles]) {
+    const a = c.armes[tu.arme]
+    const ch = a?.pose?.chenilles
+    if (a === undefined || ch === undefined || !tu.deployee || m.phase !== 'vol') continue
+    const kamikaze = a.pose!.autodestruction !== undefined
+    let proie: Ennemi | undefined
+    let dp = ch.vue
+    let aPortee = false
+    for (const e of m.ennemis) {
+      if (e.asteroide !== undefined || !choisissable(m, e)) continue
+      const d = Math.hypot(e.corps.x - tu.x, e.corps.y - tu.y)
+      if (d <= a.portee) aPortee = true
+      if (d < dp) (dp = d), (proie = e)
+    }
+    if (proie === undefined || (aPortee && !kamikaze)) continue
+    if (kamikaze && dp <= rayonDe(c, proie) + 4) {
+      m.tourelles = m.tourelles.filter((x) => x !== tu)
+      ev.push({ type: 'tourelleFinie', x: tu.x, y: tu.y })
+      autodetruire(c, m, tu, ev)
+      continue
+    }
+    const route = Math.atan2(proie.corps.y - tu.y, proie.corps.x - tu.x)
+    tu.x += Math.cos(route) * ch.vitesse * dt
+    tu.y += Math.sin(route) * ch.vitesse * dt
+    ;(tu.route = route), (tu.roule = m.t)
+  }
   // LE TIR : chacune pivote vers sa cible et tire, alignée
   for (const tu of m.tourelles) {
     const a = c.armes[tu.arme]
@@ -10562,7 +10608,12 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
     let cible: Ennemi | undefined
     const ve = ennemiVerrouille(m)
     if (ve !== null && aPortee(ve)) cible = ve
-    else {
+    else if (tu.lourde === true) {
+      // (LE CANON LOURD vise le plus résistant : boss, mini-boss, cuirassier… ; à rang égal, le plus de vie — voir
+      // `Arme.pose.bastion`)
+      for (const e of m.ennemis)
+        if (choisissable(m, e) && aPortee(e) && (cible === undefined || rangDeChasse(e) > rangDeChasse(cible) || (rangDeChasse(e) === rangDeChasse(cible) && e.pv > cible.pv))) cible = e
+    } else {
       let dc = Infinity
       for (const e of m.ennemis) {
         const d = Math.hypot(e.corps.x - tu.x, e.corps.y - tu.y)
@@ -10576,14 +10627,56 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
     const ecart = ecartDAngle(tu.cap, voulu)
     tu.cap += Math.sign(ecart) * Math.min(Math.abs(ecart), a.pose.pivot * dt)
     if (m.t < tu.tirA || Math.abs(ecartDAngle(tu.cap, voulu)) > 0.25) continue
-    tu.tirA = m.t + a.cadence
+    const bs = tu.lourde === true ? a.pose.bastion : undefined
+    tu.tirA = m.t + a.cadence * (bs?.lenteur ?? 1)
     const angle = tu.cap + (tire(m.graine, m.prochainId, 11) - 0.5) * 2 * a.dispersion
     const x0 = tu.x + Math.cos(tu.cap) * 4
     const y0 = tu.y + Math.sin(tu.cap) * 4
     const critique = chanceDeCritique(c, a) > 0 && tire(m.graine, m.prochainId, 12) < probaDeCritique(chanceDeCritique(c, a))
-    m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(angle) * a.vitesse, vy: Math.sin(angle) * a.vitesse, vie: a.vie, degats: a.degats * (critique ? facteurDeCritique(c, a) : 1), guide: false, arme: a.id, critique })
+    m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(angle) * a.vitesse, vy: Math.sin(angle) * a.vitesse, vie: a.vie, guide: false, arme: a.id, critique, ...tirDeTourelle(c, a, tu, critique) })
     ev.push({ type: 'obus', x: x0, y: y0, arme: a.id })
   }
+}
+/**
+ * CE QU'EMPORTE LA BALLE D'UNE TOURELLE : ses dégâts — le canon lourd plus fort, voir `Arme.pose.bastion` — et ce que les
+ * cartes donnent au tir (l'électrocution de la Dynamo, l'explosion du Shrapnel — voir `effetsDuTir`).
+ */
+function tirDeTourelle(c: ConfigVaisseau, a: Arme, tu: Tourelle, critique: boolean): Partial<Obus> & { degats: number } {
+  const fort = tu.lourde === true ? (a.pose?.bastion?.facteur ?? 1) : 1
+  const brut = a.degats * fort
+  const fx = effetsDuTir(a)
+  return { ...fx, ...(fx.zone === undefined ? {} : { zone: { ...fx.zone, degats: fx.zone.degats * fort } }), degats: brut * (critique ? facteurDeCritique(c, a) : 1), brut, tourelle: tu.id, ...(fort > 1 ? { taille: 2 } : {}) }
+}
+/** L'AUTODESTRUCTION D'UNE TOURELLE (voir `Arme.pose.autodestruction`) : elle explose là où elle est, son canon lourd plus fort. */
+function autodetruire(c: ConfigVaisseau, m: Monde, tu: Tourelle, ev: Evenement[]): void {
+  const a = c.armes[tu.arme]
+  const ad = a?.pose?.autodestruction
+  if (a === undefined || ad === undefined || !tu.deployee || m.phase !== 'vol') return
+  const fort = tu.lourde === true ? (a.pose!.bastion?.facteur ?? 1) : 1
+  exploser(c, m, tu.x, tu.y, { rayon: ad.rayon, degats: a.degats * ad.part * fort }, null, ev, a.id)
+}
+/**
+ * LA COORDINATION (voir `Arme.pose.coordination`) : la balle `o` d'une tourelle vient de frapper `e` d'un critique — toutes
+ * les AUTRES tourelles de la même arme qui l'ont à leur portée se tournent vers lui et lui tirent une balle, accrochée à
+ * lui, avec ce que le tir emporte ; ces balles-là n'en relancent pas.
+ */
+function coordonner(c: ConfigVaisseau, m: Monde, o: Obus, e: Ennemi, ev: Evenement[]): void {
+  if (o.tourelle === undefined || o.coordonne === true || e.pv <= 0) return
+  const i = c.armes.findIndex((x) => x.id === o.arme)
+  const a = c.armes[i]
+  if (a?.pose?.coordination !== true) return
+  const de: Vecteur[] = []
+  for (const tu of m.tourelles) {
+    if (tu.arme !== i || tu.id === o.tourelle || !tu.deployee || Math.hypot(e.corps.x - tu.x, e.corps.y - tu.y) > a.portee) continue
+    const cap = Math.atan2(e.corps.y - tu.y, e.corps.x - tu.x)
+    tu.cap = cap
+    const critique = critiqueTire(c, m, a, e)
+    const x0 = tu.x + Math.cos(cap) * 4
+    const y0 = tu.y + Math.sin(cap) * 4
+    m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(cap) * a.vitesse, vy: Math.sin(cap) * a.vitesse, vie: 2, guide: false, arme: a.id, critique, ...tirDeTourelle(c, a, tu, critique), verrou: e.id, coordonne: true })
+    de.push({ x: tu.x, y: tu.y })
+  }
+  if (de.length > 0) ev.push({ type: 'coordination', x: e.corps.x, y: e.corps.y, de })
 }
 
 /** UNE CIBLE QU'UNE ARME PEUT CHOISIR : tout, sauf une roche masquée (voir `rochesMasquees`) — qu'elle blesse pourtant si elle passe dessus. */
@@ -11844,6 +11937,8 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         // (UN COUP CRITIQUE RIPOSTE, s'il a survécu — voir `Arme.riposte`)
         if (coup.critique) riposter(c, m, o, e, ev)
         if (coup.critique) rebondir(c, m, o, e, ev)
+        // (… OU LES AUTRES TOURELLES TIRENT AVEC ELLE — voir `Arme.pose.coordination`)
+        if (coup.critique) coordonner(c, m, o, e, ev)
         // (… OU COLLE UNE MINE — voir `Arme.ventouse`)
         if (coup.critique) coller(c, m, o, e)
         // (UN COUP CRITIQUE DÉTONE autour de l'insecte touché — rebonds compris — voir `Arme.detonation`)

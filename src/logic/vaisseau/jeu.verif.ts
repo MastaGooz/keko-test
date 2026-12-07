@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -1069,6 +1069,57 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   let finie = false
   for (let i = 0; i < 60 * 19; i++) for (const e of avancerLeMonde(cfg, w5, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'tourelleFinie') finie = true
   verifier('au bout de sa durée, la tourelle s’éteint', posee && finie && w5.tourelles.length === 0)
+  // LES SIX CARTES DES TOURELLES (Keko, 07/12) — on pose les tourelles à la main, déployées, sans en lancer d'autres
+  const essai = (pose: Record<string, unknown>, extra: Record<string, unknown>, places: [number, number][], ennemis: [number, number][], secondes: number, tenir = true, critique = 0) => {
+    const ar = { ...tourelle, ...extra, pose: { ...tourelle.pose, ...pose } }
+    const cf = { ...cfg, armes: [ar], passifs: { ...VAISSEAU.passifs, critique } } as ConfigVaisseau
+    const wt = nouveauMonde(cf, 3)
+    wt.armesA[0] = 1e9
+    for (const [k, [x, y]] of places.entries()) wt.tourelles.push({ id: 900 + k, x, y, nee: 0, cap: 0, tirA: 0, arme: 0, x0: x, y0: y, lancee: 0, deployee: true, ...(pose.lourdes === true ? { lourde: true } : {}) })
+    for (const [k, [x, y]] of ennemis.entries()) wt.ennemis.push(insecte(k + 1, x, y))
+    const evs: Evenement[] = []
+    const obus: Obus[] = []
+    for (let i = 0; i < 60 * secondes; i++) {
+      if (tenir) wt.ennemis.forEach((e) => (e.corps = { ...e.corps, x: ennemis[e.id - 1][0], y: ennemis[e.id - 1][1], vx: 0, vy: 0 }))
+      wt.vaisseau = { ...wt.vaisseau, x: 0, y: 300, vx: 0, vy: 0 }
+      evs.push(...avancerLeMonde(cf, wt, 1 / 60, { x: 0, y: 0 }).evenements)
+      for (const o of wt.obus) if (!obus.includes(o)) obus.push(o)
+    }
+    return { wt, evs, obus }
+  }
+  // (DYNAMO : ses balles électrocutent)
+  const dy = essai({}, { electrocution: { duree: 6, chance: 0.2, degats: 60, saut: 45 } }, [[0, 0]], [[40, 0]], 2)
+  verifier('la Dynamo : les balles des tourelles électrocutent', dy.obus.length > 0 && dy.obus.every((o) => o.electrocution !== undefined) && dy.wt.ennemis[0].electrocute !== undefined)
+  // (SHRAPNEL : la voisine de la cible, à 6 d'elle, perd aussi des points ; sans la carte, rien)
+  const sh = essai({}, { zone: { rayon: 10, part: 0.5 } }, [[0, 0]], [[40, 0], [40, 7]], 2)
+  const sansSh = essai({}, {}, [[0, 0]], [[40, 0], [40, 14]], 2)
+  verifier(`le Shrapnel : la voisine de la cible perd ${(1000 - sh.wt.ennemis[1].pv).toFixed(0)} (sans lui, ${(1000 - sansSh.wt.ennemis[1].pv).toFixed(0)})`, sh.wt.ennemis[1].pv < 1000 && sansSh.wt.ennemis[1].pv === 1000)
+  // (BASTION : le canon lourd tire deux fois moins vite, six fois plus fort, et vise le plus résistant)
+  const ba = essai({ bastion: { chaque: 4, facteur: 6, lenteur: 2 }, lourdes: true }, {}, [[0, 0]], [[40, 0], [30, 20]], 3)
+  verifier(`le Bastion : le canon lourd tire ${ba.obus.length} obus en 3 s (une tourelle, 4), de ${ba.obus[0]?.degats} (3)`, ba.obus.length >= 1 && ba.obus.length <= 2 && ba.obus.every((o) => o.degats === 18 && o.taille === 2))
+  // (… une tourelle lancée sur quatre — la première comprise — est un canon lourd)
+  const cfB = { ...cfg, armes: [{ ...tourelle, pose: { ...tourelle.pose, tous: 0.5, bastion: { chaque: 4, facteur: 6, lenteur: 2 } } }] } as ConfigVaisseau
+  const wB = nouveauMonde(cfB, 3)
+  for (let i = 0; i < 60 * 5; i++) avancerLeMonde(cfB, wB, 1 / 60, { x: 1, y: 0 })
+  const lourdes = wB.tourelles.filter((tu) => tu.lourde === true).length
+  verifier(`le Bastion : ${lourdes} lourdes sur ${wB.tourelles.length} tourelles lancées`, wB.tourelles.length >= 8 && lourdes === Math.ceil(wB.tourelles.length / 4))
+  // (CHENILLES : un insecte à 150, hors de sa portée — elle roule vers lui ; à portée, elle reste)
+  const ch = essai({ chenilles: { vitesse: 25, vue: 200 } }, {}, [[0, 0]], [[150, 0]], 2)
+  const chP = essai({ chenilles: { vitesse: 25, vue: 200 } }, {}, [[0, 0]], [[50, 0]], 2)
+  verifier(`les Chenilles : hors de portée, elle roule vers l’insecte (${ch.wt.tourelles[0].x.toFixed(0)}) ; à portée, elle reste (${chP.wt.tourelles[0].x.toFixed(0)})`, ch.wt.tourelles[0].x > 40 && chP.wt.tourelles[0].x === 0)
+  // (AUTODESTRUCTION : à la fin de sa vie, elle explose — l'insecte à 15, que la tourelle ne vise pas — elle ne tire pas
+  // une seule balle dans cet essai, 3 — perd 3 + 9)
+  const ad = essai({ autodestruction: { part: 3, rayon: 22 }, duree: 1 }, { cadence: 1e9 }, [[0, 0]], [[15, 0]], 2)
+  verifier(`l’Autodestruction : en fin de vie, la tourelle explose — l’insecte à côté perd ${1000 - ad.wt.ennemis[0].pv}`, ad.wt.tourelles.length === 0 && 1000 - ad.wt.ennemis[0].pv === 12)
+  // (… AVEC LES CHENILLES : elle fonce sur l'insecte à 60 — à sa portée — et explose à son contact, bien avant sa fin)
+  const kz = essai({ autodestruction: { part: 3, rayon: 22 }, chenilles: { vitesse: 25, vue: 200 } }, { cadence: 1e9 }, [[0, 0]], [[60, 0]], 4)
+  verifier(`Chenilles et Autodestruction : la tourelle fonce sur l’insecte et explose à son contact (${1000 - kz.wt.ennemis[0].pv})`, kz.wt.tourelles.length === 0 && kz.wt.ennemis[0].pv === 988)
+  // (COORDINATION : critique certain ; trois tourelles à portée de l'insecte : chaque critique fait tirer les deux autres
+  // une balle de plus, qui n'en relance pas)
+  const co = essai({ coordination: true }, {}, [[0, 0], [0, 30], [0, -30]], [[40, 0]], 1, true, 1000)
+  const sansCo = essai({}, {}, [[0, 0], [0, 30], [0, -30]], [[40, 0]], 1, true, 1000)
+  const coordonnees = co.obus.filter((o) => o.coordonne === true).length
+  verifier(`la Coordination : ${co.obus.length} balles en 1 s, dont ${coordonnees} coordonnées (sans elle, ${sansCo.obus.length})`, coordonnees > 0 && co.obus.length > sansCo.obus.length && co.evs.some((e) => e.type === 'coordination'))
 }
 // LES MINI-MISSILES (Keko, 15/11) : à l'impact, ils explosent et touchent aussi les ennemis aux alentours
 {
