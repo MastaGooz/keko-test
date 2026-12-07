@@ -13317,6 +13317,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let zapA = -10
   /** LES EXPLOSIONS DE FOUDRE du Court-circuit de la bobine (voir `courtCircuit`) : leur centre, leur rayon, leur naissance. */
   const explosionsDeFoudre: { x: number; y: number; r: number; t0: number; g: number }[] = []
+  /**
+   * LES ÉTOILES D'ÉTINCELLES des tourelles électriques (Keko, 07/12 : la foudre du Court-circuit, en petit, « pas hyper
+   * sympa… manque de travail » ; « ok pour les étincelles ») : un cœur blanc qui éclate, quatre à six arcs DROITS qui
+   * filent au bord de la zone en 0,04 s et s'y arrêtent net, une étincelle à leur bout, un anneau fin sur le bord — 0,22 s,
+   * un court-circuit, aux bleus des balles de la Dynamo.
+   */
+  const etoilesElectriques: { x: number; y: number; r: number; t0: number; g: number }[] = []
+  const BLEUS_DE_DYNAMO = ['#26306e', '#6670e0', '#b0b4ff', '#eeeeff'].map((c) => N.hex(c))
   /** (le dernier « brrrt » de la Gatling — voir `gatling`) */
   let gatlingSonneA = -10
   /** (le dernier tir de la Gatling : ses bouches flambent — voir `dessinerLesCanonsQuiChauffent`) */
@@ -13436,6 +13444,39 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const C = COULEURS_VOLT
     const ecran = (x: number, y: number): [number, number] => [x - camera.x + W / 2, y - camera.y + centreY()]
     const image = Math.floor(t * 15)
+    // (LES ÉTOILES D'ÉTINCELLES — voir `etoilesElectriques`)
+    for (let i = etoilesElectriques.length - 1; i >= 0; i--) {
+      const es = etoilesElectriques[i]
+      const u = (t - es.t0) / 0.22
+      if (u >= 1) {
+        etoilesElectriques.splice(i, 1)
+        continue
+      }
+      const B = BLEUS_DE_DYNAMO
+      const [cx, cy] = ecran(es.x, es.y)
+      const Rn = new N.Rng(es.g | 0)
+      const fondu = 1 - u
+      p.glow(cx, cy, es.r * 0.8, B[1], 0.35 * fondu)
+      p.ring(cx, cy, es.r, 1, B[2], 0.7 * fondu)
+      const n = es.r > 15 ? 6 : 4
+      const pousse = Math.min(1, u / 0.18)
+      for (let q = 0; q < n; q++) {
+        const a = (q / n) * Math.PI * 2 + Rn.range(-0.35, 0.35)
+        const d = es.r * Rn.range(0.75, 1) * pousse
+        const ex = cx + Math.cos(a) * d
+        const ey = cy + Math.sin(a) * d
+        // (un coude au milieu, à peine : un arc, pas une ligne de règle)
+        const mx = cx + Math.cos(a) * d * 0.5 - Math.sin(a) * Rn.range(-1.5, 1.5)
+        const my = cy + Math.sin(a) * d * 0.5 + Math.cos(a) * Rn.range(-1.5, 1.5)
+        p.line(cx, cy, mx, my, u < 0.4 ? B[3] : B[2], fondu)
+        p.line(mx, my, ex, ey, B[2], fondu)
+        if (pousse >= 1) {
+          p.glow(ex, ey, 2.5, B[2], 0.6 * fondu)
+          p.px(ex, ey, B[3])
+        }
+      }
+      if (u < 0.35) p.disc(cx, cy, Math.max(1, es.r * 0.3 * (1 - u / 0.35)), () => N.WHITE, (d) => 1 - d)
+    }
     // (LES EXPLOSIONS DE FOUDRE — voir `courtCircuit`)
     for (let i = explosionsDeFoudre.length - 1; i >= 0; i--) {
       const ex = explosionsDeFoudre[i]
@@ -24953,19 +24994,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             secousse = Math.max(secousse, 0.12)
             break
           }
-          // (LES TOURELLES ÉLECTRIQUES — la Dynamo — EXPLOSENT EN FOUDRE, Keko, 07/12 : leur Autodestruction et les éclats du
-          // Shrapnel — l'explosion de foudre du Court-circuit, à leur taille (voir `explosionsDeFoudre`) ; le grésillement
+          // (LES TOURELLES ÉLECTRIQUES — la Dynamo — EXPLOSENT EN ÉTINCELLES, Keko, 07/12 : leur Autodestruction et les éclats
+          // du Shrapnel ; le grésillement
           // d'un arc, un par dixième de seconde au plus — le Shrapnel éclate à chaque balle —, la foudre et une secousse
           // pour l'Autodestruction seule)
           if (ev.arme === 'tourelle' && CONF.armes.some((a) => a.id === 'tourelle' && a.electrocution !== undefined)) {
             const grande = ev.rayon > 15
-            flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * 0.5, c: [N.WHITE, N.WHITE, COULEURS_VOLT[6], COULEURS_VOLT[5], COULEURS_VOLT[4]] })
-            explosionsDeFoudre.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 13 + ev.y * 7) })
-            for (let i = 0; i < (grande ? 12 : 4); i++) {
+            // (… EN ÉTOILE D'ÉTINCELLES — Keko, 07/12 — voir `etoilesElectriques`)
+            etoilesElectriques.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 13 + ev.y * 7 + t * 1000) })
+            for (let i = 0; i < (grande ? 6 : 2); i++) {
               const a = R.range(0, Math.PI * 2)
-              const vie = R.range(0.12, 0.3)
-              const vit = (ev.rayon * R.range(0.5, 1)) / vie
-              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, R.next() < 0.5 ? N.WHITE : TESLA[3], 1, grande ? 2 : 1.5)
+              const vie = R.range(0.1, 0.2)
+              const vit = (ev.rayon * R.range(0.3, 0.6)) / vie
+              etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, vie, N.WHITE, 1, 1.5)
             }
             if (grande) {
               jouer('foudre', { dx: ev.x - v.x, dy: ev.y - v.y })

@@ -982,7 +982,12 @@ export const MUTATIONS: Mutation[] = [
   // (« AUTODESTRUCTION » — en fin de vie, trois fois ses dégâts sur 22 ; « le combo chenille plus autodestruction : les
   // tourelles se déplacent pour exploser sur un ennemi » — voir `Arme.pose.autodestruction` ; la carte ne dit pas le combo,
   // Keko, 07/12)
-  variation('tourelles-autodestruction', 'tourelle', 'Autodestruction', 'Les tourelles explosent en fin de vie.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, autodestruction: { part: 3, rayon: 22 } } }))),
+  // (… RETIRÉE — Keko, 07/12 : « la tour n'explose que très rarement sur des ennemis… très inférieur aux autres » ; sa
+  // règle reste dans `jeu.ts`, `Arme.pose.autodestruction`)
+  // (« FUSILLADE », À SA PLACE — Keko, 07/12 : « ok pour barrage » ; le nom est pris par le lance-grenades : toutes les 4 s,
+  // le tir d'une tourelle est une salve de cinq balles en éventail ; « Cadence / durée » presse sa minuterie — voir
+  // `Arme.pose.barrage`)
+  variation('tourelles-fusillade', 'tourelle', 'Fusillade', 'Toutes les 4 s, chaque tourelle tire une salve de cinq balles en éventail.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, barrage: { tous: 4, nombre: 5, ouverture: 0.7 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque

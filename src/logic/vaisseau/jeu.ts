@@ -1167,6 +1167,8 @@ export type Arme = {
     propulseurs?: { vitesse: number; vue: number }
     /** L'AUTODESTRUCTION (Keko, 07/12) : à la fin de sa vie, une tourelle explose sur `rayon`, `part` fois ses dégâts ; AVEC LES PROPULSEURS (« les tourelles se déplacent pour exploser sur un ennemi » — « elles attendent la fin de leur durée », Keko, 07/12), en fin de vie elle CHARGE l'insecte le plus proche à sa vue, trois fois plus vite, et explose à son contact (ou au bout de 3 s, ou s'il n'y a personne, là où elle est). */
     autodestruction?: { part: number; rayon: number }
+    /** LA FUSILLADE (Keko, 07/12 : à la place de l'Autodestruction) : toutes les `tous` s, le tir d'une tourelle est une salve de `nombre` balles en éventail, sur `ouverture` radians. */
+    barrage?: { tous: number; nombre: number; ouverture: number }
   }
   /**
    * UNE EXPLOSION (les mini-missiles du chasseur, Keko, 15/11 : « quand le missile touche l'ennemi, il explose et peut
@@ -2742,7 +2744,7 @@ export type Scie = { id: number; arme: number; x: number; y: number; vx: number;
 export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
-export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean; /** Un canon lourd (voir `Arme.pose.bastion`). */ lourde?: boolean; /** Elle roule, dans ce sens (voir `Arme.pose.propulseurs`) ; `roule` : à cet instant. */ route?: number; roule?: number; /** EN FIN DE VIE, ELLE CHARGE (les Propulseurs et l'Autodestruction) : depuis cet instant. */ charge?: number }
+export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean; /** Un canon lourd (voir `Arme.pose.bastion`). */ lourde?: boolean; /** Elle roule, dans ce sens (voir `Arme.pose.propulseurs`) ; `roule` : à cet instant. */ route?: number; roule?: number; /** EN FIN DE VIE, ELLE CHARGE (les Propulseurs et l'Autodestruction) : depuis cet instant. */ charge?: number; /** Sa prochaine salve (voir `Arme.pose.barrage`). */ salveA?: number }
 
 /** Un drone en vol (voir `Arme.orbite`). */
 /** (`cap` : où son nez regarde — vers sa cible quand il en a une, voir `menerLesDrones`.) */
@@ -10641,8 +10643,16 @@ function menerLesTourelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
     const angle = tu.cap + (tire(m.graine, m.prochainId, 11) - 0.5) * 2 * a.dispersion
     const x0 = tu.x + Math.cos(tu.cap) * 4
     const y0 = tu.y + Math.sin(tu.cap) * 4
-    const critique = chanceDeCritique(c, a) > 0 && tire(m.graine, m.prochainId, 12) < probaDeCritique(chanceDeCritique(c, a))
-    m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(angle) * a.vitesse, vy: Math.sin(angle) * a.vitesse, vie: a.vie, guide: false, arme: a.id, critique, ...tirDeTourelle(c, a, tu, critique) })
+    // (LA FUSILLADE : à l'heure, ce tir est une salve en éventail — chaque balle son critique ; voir `Arme.pose.barrage`)
+    const br = a.pose.barrage
+    const salve = br !== undefined && m.t >= (tu.salveA ?? tu.nee)
+    if (salve) tu.salveA = m.t + br.tous
+    const n = salve ? br.nombre : 1
+    for (let q = 0; q < n; q++) {
+      const an = n === 1 ? angle : tu.cap + (q / (n - 1) - 0.5) * br!.ouverture
+      const critique = chanceDeCritique(c, a) > 0 && tire(m.graine, m.prochainId, 12) < probaDeCritique(chanceDeCritique(c, a))
+      m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(an) * a.vitesse, vy: Math.sin(an) * a.vitesse, vie: a.vie, guide: false, arme: a.id, critique, ...tirDeTourelle(c, a, tu, critique) })
+    }
     ev.push({ type: 'obus', x: x0, y: y0, arme: a.id })
   }
 }

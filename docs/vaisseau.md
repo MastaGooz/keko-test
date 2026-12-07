@@ -13130,3 +13130,17 @@ en obus : une traînée de feu qui pâlit en fumée, un culot rougeoyant, un cor
 ceinture de cuivre, une ogive incandescente (bleue avec la Dynamo) sous une lueur — une quinzaine de pixels de long. Ses
 explosions — les éclats du Shrapnel et son Autodestruction — ont un rayon 1,4 fois plus grand (`bastion.ampleur`, de
 moi).
+
+### La Fusillade remplace l'Autodestruction ; les étoiles d'étincelles (07/12)
+
+Keko : l'Autodestruction « n'explose que très rarement sur des ennemis… très inférieure aux autres » — RETIRÉE (sa
+règle reste dans `jeu.ts`, avec la charge des Propulseurs, que plus rien ne déclenche). À sa place, « ok pour barrage » :
+**Fusillade** (« Barrage » est la carte du lance-grenades) — toutes les 4 s, le tir d'une tourelle est une salve de
+cinq balles en éventail sur 0,7 rad, chacune son critique, avec ce que le tir emporte (Dynamo, Shrapnel, le canon lourd
+du Bastion) ; « Cadence / durée » presse sa minuterie (`Arme.pose.barrage`, `Tourelle.salveA`). Mesuré : 14 balles en
+4,5 s au lieu de 6.
+
+Les explosions électriques des tourelles (« pas hyper sympas, ça manque de travail ») ne reprennent plus la foudre du
+Court-circuit en petit : « ok pour les étincelles » — UNE ÉTOILE D'ÉTINCELLES (`etoilesElectriques`), aux bleus des
+balles de la Dynamo : un cœur blanc qui éclate, quatre à six arcs droits (six au-delà de 15 de rayon) qui filent au bord
+de la zone en 0,04 s et s'y arrêtent net, une étincelle à leur bout, un anneau fin sur le bord ; 0,22 s.
