@@ -540,14 +540,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const RETICULE = ((): string => {
     // (tiré par le calcul : l'anneau à 6, les branches de 3 à 9 sur les deux axes, le point au cœur ; le cerne d'encre,
     // tout pixel vide qui en touche un clair)
-    const N_ = 21
-    const C_ = 10
+    // (… À L'ÉCHELLE DE L'INTERFACE — Keko, 07/12 : « il n'est pas à l'échelle de l'interface » : dessiné plus petit, ses
+    // pixels quatre fois plus gros à l'écran, comme ceux des barres sur PC — d'abord 21 de côté à deux pixels, trop fin)
+    const N_ = 17
+    const C_ = 8
     const clair = (x: number, y: number): boolean => {
       const [dx, dy] = [x - C_, y - C_]
       const d = Math.hypot(dx, dy)
-      return (d >= 5.6 && d <= 6.6) || (dx === 0 && Math.abs(dy) >= 3 && Math.abs(dy) <= 9) || (dy === 0 && Math.abs(dx) >= 3 && Math.abs(dx) <= 9) || (dx === 0 && dy === 0)
+      return (d >= 4.6 && d <= 5.6) || (dx === 0 && Math.abs(dy) >= 2 && Math.abs(dy) <= 7) || (dy === 0 && Math.abs(dx) >= 2 && Math.abs(dx) <= 7) || (dx === 0 && dy === 0)
     }
-    const K = 2
+    const K = 4
     const c = document.createElement('canvas')
     c.width = N_ * K
     c.height = N_ * K
@@ -560,7 +562,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         g2.fillStyle = cerne ? '#07050d' : '#f2f6ff'
         g2.fillRect(x * K, y * K, K, K)
       }
-    return `url(${c.toDataURL('image/png')}) ${C_ * K + 1} ${C_ * K + 1}, crosshair`
+    return `url(${c.toDataURL('image/png')}) ${C_ * K + K / 2} ${C_ * K + K / 2}, crosshair`
   })()
   const CURSEUR_QUI_CLIQUE = curseurEnPixels('#f6c94a', '#fff2a8')
   racine.style.cursor = CURSEUR
@@ -1963,7 +1965,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const xMenu = W - 6 - PLAQUE_DE_REGLETTE
     // (… CENTRÉE DANS LA BANDE NOIRE DU BAS dès qu'elle y tient — Keko, 01/12 : d'abord seulement au-delà de 22 pixels de
     // bande ; en dessous, elle se posait à 12 du bord, pas au milieu de la bande ; huit suffisent à sa barre de quatre)
-    const yb = enBas ? (bandeBas() >= 8 * G ? H - Math.round(bandeBas() / 2) : H - 12 * G) - G : y
+    // (… PLUS BAS SUR PC — Keko, 07/12 : « elle est un peu haute » : à 8 du bord au lieu de 24)
+    const yb = enBas ? (bandeBas() >= 8 * G ? H - Math.round(bandeBas() / 2) : H - (G === 2 ? 7 : 12) * G) - G : y
     // (… COUCHÉE, À SA LARGEUR D'AVANT — Keko, 01/12 : « qu'elle ne devienne pas plus large, juste qu'elle passe en bas » :
     // centrée, comme quand elle était en haut ; debout, elle va du bord gauche au menu)
     const L = paysage ? Math.min(150 * G, W - 40 * G) : Math.max(40, xMenu - 22 - 10)
@@ -4251,9 +4254,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   let pauseOuverte = false
   let pauseA = -10
+  /** Le grossissement du bouton du menu : celui des barres, 2 quand l'interface est en colonnes sur la page (PC). */
+  const grosDuMenu = (): number => (interfaceEnBande() && couvreApplique ? 2 : 1)
   function dessinerLeBoutonMenu(p: Peintre, x: number, y: number): void {
     if (m.invasion.finie || choixDeTalent !== null) return
-    const B = PLAQUE_DE_REGLETTE
+    // (… À L'ÉCHELLE DE L'INTERFACE SUR PC — Keko, 07/12 : « il n'est pas à la bonne échelle » : le `G` des barres)
+    const G = grosDuMenu()
+    const B = PLAQUE_DE_REGLETTE * G
     boutonBase(p, x, y, B, B, true, () => {
       pauseOuverte = true
       pauseSurLArme = false
@@ -4262,8 +4269,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       touches.clear()
     }, (dx, dy) => {
       for (const k of [0, 1, 2]) {
-        p.rect(x + 4 + dx, y + 5 + k * 3 + dy, 7, 1, MATIERES.clair.lumiere2)
-        p.rect(x + 3 + dx, y + 3 + k * 3 + dy, 8, 2, N.hex('#10182a'))
+        p.rect(x + 4 * G + dx, y + (5 + k * 3) * G + dy, 7 * G, G, MATIERES.clair.lumiere2)
+        p.rect(x + 3 * G + dx, y + (3 + k * 3) * G + dy, 8 * G, 2 * G, N.hex('#10182a'))
       }
     }, 'ouvre', { matiere: 'clair' })
   }
@@ -23725,12 +23732,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const axe = axeDeLaVie
         // (… UN PEU PLUS COURTE, LE BOUTON DU MENU TOUT EN BAS SOUS ELLE — Keko, 17/11 : « réduire un petit peu la jauge de zoom
         // pour mettre en dessous, tout en bas à droite, un petit bouton menu » ; 56 de course avant)
-        const yMenu = H - 6 - PLAQUE_DE_REGLETTE
+        const yMenu = H - 6 - PLAQUE_DE_REGLETTE * grosDuMenu()
         const a0 = yHud + BAISSE + BH + 6 + sousLaVie + PLAQUE_DE_REGLETTE + ECART_DE_REGLETTE
         const a1 = a0 + Math.min(40, yMenu - 4 - PLAQUE_DE_REGLETTE - ECART_DE_REGLETTE - a0)
         regletteFixe = ZOOM_REGLABLE && a1 - a0 >= 16 ? { verticale: true, axe, a0, a1 } : null
         if (regletteFixe !== null) peindreLaReglette(p, true, axe, a0, a1)
-        dessinerLeBoutonMenu(p, axe - 7, yMenu)
+        dessinerLeBoutonMenu(p, axe - 7 * grosDuMenu(), yMenu)
       }
       if (dc > TIENT && dc < VIDE) {
         const gy = yDe(fant)

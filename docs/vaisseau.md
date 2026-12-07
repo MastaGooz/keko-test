@@ -12982,3 +12982,8 @@ la vue déborde un peu sur les côtés, sous les colonnes.
 - **La Gatling à cadence extrême** — « on dirait 2 gros rayons continus au lieu de plein de petits traits ; quitte à
   masquer certains tirs, juste visuellement » : une balle de Gatling à moins de 30 (`ECART_DES_TRAITS`) d'une autre déjà
   dessinée à cette image ne se dessine pas ; elle frappe quand même.
+
+Puis — Keko : « baisse un peu la barre de progression en bas sur PC, elle est un peu haute ; mets à jour la taille du
+bouton du menu, il n'est pas à la bonne échelle ; pareil pour le réticule » : sur PC, la barre est à 8 pixels du bas au
+lieu de 24 ; le bouton du menu prend le `G` des barres (`grosDuMenu`) — plaque, traits, place ; le réticule est redessiné
+plus petit (17 de côté) à pixels de 4, comme les barres, au lieu de 21 à pixels de 2.
