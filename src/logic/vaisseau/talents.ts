@@ -955,7 +955,9 @@ export const MUTATIONS: Mutation[] = [
   // (… MOINS DENSE — Keko, 06/12 : « un peu dense ; avec énormément à l'écran en late game, ça va faire baisser le FPS ; la
   // calmer en intensité, comme la Comète, on ne voit rien dedans » : une flaque tous les 8 au lieu de 5, de 7, au dessin léger
   // de la Comète — `Flaque.leger` ; 0,3 du coup par seconde au lieu de 0,23, pour garder sa part de dégâts sur le trait)
-  variation('rayon-brulis', 'rayon', 'Brûlis', 'Le rayon laisse derrière lui une ligne de feu.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, trainee: { pas: 8, rayon: 7, duree: 6, dps: Math.max(1, Math.round(a.balayage.degats * 0.3)), brulure: 3, dpsBrulure: a.balayage.dpsBrulure } } }))),
+  // (… « DÉCHIRURE » — Keko, 07/12 : sa traînée n'est plus du feu mais une déchirure de l'espace, « Déchirure ok » ;
+  // l'identifiant reste `rayon-brulis`)
+  variation('rayon-brulis', 'rayon', 'Déchirure', 'Le rayon déchire l’espace sur son passage ; ce qui le traverse brûle.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, trainee: { pas: 8, rayon: 7, duree: 6, dps: Math.max(1, Math.round(a.balayage.degats * 0.3)), brulure: 3, dpsBrulure: a.balayage.dpsBrulure } } }))),
   // (« CROISÉE » — « on tire deux rayons en même temps, sur deux trajectoires différentes ; sur une cible unique, les deux lui
   // passent dessus à des angles différents, un genre de croix, pas forcément à angle droit » : le second trait tourné de 60°
   // autour de la cible ; voir `Arme.balayage.double`)

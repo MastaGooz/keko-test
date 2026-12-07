@@ -12710,3 +12710,8 @@ clair (blanc par éclats), deux bords rouges, une lueur qui ondule ; un bout par
 deux, qui se rejoignent en une seule ligne fine ; il perd ses bords puis pâlit en se refermant.
 
 Puis « un poil moins opaque » : toute la déchirure à 0,65 de son opacité.
+
+### Le Brûlis renommé Déchirure (07/12)
+
+Keko : « Déchirure ok ». La carte `rayon-brulis` s'appelle « Déchirure » : « Le rayon déchire l’espace sur son passage ;
+ce qui le traverse brûle. » L'identifiant ne change pas ; le code et les notes d'avant disent encore « Brûlis ».
