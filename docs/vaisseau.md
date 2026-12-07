@@ -12901,3 +12901,12 @@ ne touche quasiment jamais ; et ça donnera un bonus de dégâts aux ennemis sur
   Texte : « À l’impact, une colonne de flammes jaillit de la flaque. »
 - **Son pied** : le sol chauffé dans le rayon de la flaque, jaune-blanc au cœur, orange au bord, un anneau qui s'ouvre et
   bat, la brûlure autour — peints sous la colonne.
+
+### La flaque de napalm tire ses critiques (07/12)
+
+Keko : « faudrait lui donner une occasion de critique, car chaque arme doit pouvoir critiquer, c'est une règle de base du
+jeu ; on a déjà un truc similaire quelque part, un genre de truc au sol qui peut critiquer. » — le rayon de la balise
+laser (`TIC_DU_LIEN`). La même règle : toutes les 0,5 s passées dans une flaque de napalm (`TIC_DE_LA_FLAQUE`,
+`Flaque.critique`, `Ennemi.critFlaque`), un ennemi tire un critique, qui ajoute ce que ces 0,5 s ont brûlé (30) fois le
+facteur de critique, moins un ; sorti un instant, son compte repart. La flaque garde ses 60 par seconde. Testé : à 100
+points de critique, la cible prend 452 au lieu de 242. Les autres flaques de feu (Comète, Déchirure) ne changent pas.

@@ -3658,9 +3658,9 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
 // LE NAPALM, SES CARTES (Keko, 07/12) : le Galet — trois flaques en ligne droite d'un seul tir, à 30 l'une de l'autre ;
 // les Éclaboussures — un insecte à 50 de la flaque, hors d'elle, est touché par ses trois gouttes et brûle ; sans elles, rien
 {
-  const tirNapalm = (napalm: Record<string, unknown>, voisin: boolean, secondes = 3): { flaques: { x: number; y: number }[]; pris: number; brule: boolean; cible: number } => {
+  const tirNapalm = (napalm: Record<string, unknown>, voisin: boolean, secondes = 3, critique = 0): { flaques: { x: number; y: number }[]; pris: number; brule: boolean; cible: number } => {
     const arme = { id: 'napalm', cadence: 99, degats: 0, portee: 75, vitesse: 120, vie: 1.2, dispersion: 0, guide: false, tousSens: true, napalm: { rayon: 14, duree: 4, dps: 60, brulure: 1.5, dpsBrulure: 3, ...napalm } }
-    const cfg = { ...VAISSEAU, coque: 1e9, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique: 0 } } as ConfigVaisseau
+    const cfg = { ...VAISSEAU, coque: 1e9, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique } } as ConfigVaisseau
     const w = nouveauMonde(cfg, 5)
     w.invasion.prochainA = 1e9
     const es = [[60, 0], ...(voisin ? [[60, 50]] : [])].map(([x, y], k): Ennemi => ({ id: 895 + k, corps: { ...nouveauVaisseau(), x, y }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }))
@@ -3682,6 +3682,11 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   const nu = tirNapalm({}, false, 7)
   const eru = tirNapalm({ eruption: { part: 2 } }, false, 7)
   verifier(`l'Éruption : la cible dans la flaque prend ${eru.cible.toFixed(0)} (${nu.cible.toFixed(0)} sans elle)`, eru.cible - nu.cible >= 115 && eru.cible - nu.cible <= 125)
+  // (SES CRITIQUES — Keko, 07/12 : la flaque tire un critique toutes les 0,5 s passées dedans ; critique certain, la
+  // cible prend nettement plus qu'à 0 % de critique)
+  const sansCrit = tirNapalm({}, false, 5, 0)
+  const avecCrit = tirNapalm({}, false, 5, 100)
+  verifier(`les critiques de la flaque : la cible prend ${avecCrit.cible.toFixed(0)} à 100 points de critique (${sansCrit.cible.toFixed(0)} sans)`, avecCrit.cible > sansCrit.cible * 1.3)
   verifier(`le Galet : ${galet.flaques.length} flaques d'un tir, à ${pas.map((d) => d.toFixed(0)).join(' et ')} l'une de l'autre ; les Éclaboussures : le voisin à 50 prend ${ecl.pris.toFixed(0)} — trois gouttes de 30, et la brûlure ; sans elles, ${sans.pris}`, galet.flaques.length === 3 && pas.every((d) => Math.abs(d - 30) < 2) && ecl.pris > 3 * 30 && sans.pris === 0)
 }
 

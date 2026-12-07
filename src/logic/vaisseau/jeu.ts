@@ -2310,6 +2310,8 @@ export type Ennemi = {
   fait: 'mine' | 'chasse' | 'fuit' | 'marche' | 'aggro'
   /** Un insecte : jusqu'à quand il ne se laisse plus distraire ; sa prochaine morsure ; il a traversé le portail. */
   calmeA?: number
+  /** Son prochain critique dans une flaque de napalm, et la dernière fois qu'il y était (voir `TIC_DE_LA_FLAQUE`). */
+  critFlaque?: { a: number; vu: number }
   /** L'obus qui l'aspire et depuis quand (voir `Arme.implosion`). */
   implose?: { obus: number; depuis: number }
   mordA?: number
@@ -2705,7 +2707,7 @@ export type Balise = { id: number; x: number; y: number; nee: number; arme: numb
 export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[] }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
-export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
+export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
 export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean }
@@ -10042,6 +10044,13 @@ function menerLesEtincelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
 export function ciblesDeLaBobine(c: ConfigVaisseau, m: Monde, s: { x: number; y: number }, rayon: number, n: number): Ennemi[] {
   return m.ennemis.filter((e) => Math.hypot(e.corps.x - s.x, e.corps.y - s.y) <= rayon + rayonDe(c, e)).sort((e1, e2) => Number(!choisissable(m, e1)) - Number(!choisissable(m, e2)) || Math.hypot(e1.corps.x - s.x, e1.corps.y - s.y) - Math.hypot(e2.corps.x - s.x, e2.corps.y - s.y)).slice(0, n)
 }
+/**
+ * LES CRITIQUES D'UNE FLAQUE DE NAPALM (Keko, 07/12 : « chaque arme doit pouvoir critiquer, c'est une règle de base du
+ * jeu » ; elle brûlait en continu, sans jamais en tirer) : comme le rayon de la balise (`TIC_DU_LIEN`), toutes les
+ * `TIC_DE_LA_FLAQUE` secondes passées dedans, un ennemi tire un critique, qui ajoute ce que ce temps-là a brûlé fois le
+ * facteur de critique, moins un. Sorti un instant, son compte repart.
+ */
+export const TIC_DE_LA_FLAQUE = 0.5
 /** LES FLAQUES DE NAPALM brûlent ce qui est dedans (voir `Arme.napalm`) ; elles s'éteignent au bout de leur durée. */
 function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   m.flaques = m.flaques.filter((f) => m.t - f.nee < f.duree)
@@ -10054,6 +10063,22 @@ function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
     if (f === undefined) continue
     e.pv -= f.dps * dt
     brulerAuContact(c, m, e, f.brulure, f.dpsBrulure)
+    // (SES CRITIQUES — voir `TIC_DE_LA_FLAQUE` ; la première au bout d'un tic)
+    const na = f.critique === true ? c.armes.find((x) => x.napalm !== undefined) : undefined
+    if (na !== undefined) {
+      const cf = e.critFlaque
+      if (cf === undefined || m.t - cf.vu > 0.1) e.critFlaque = { a: m.t + TIC_DE_LA_FLAQUE, vu: m.t }
+      else {
+        cf.vu = m.t
+        if (m.t >= cf.a) {
+          cf.a = m.t + TIC_DE_LA_FLAQUE
+          if (critiqueTire(c, m, na, e)) {
+            e.pv -= f.dps * TIC_DE_LA_FLAQUE * (facteurSur(c, m, na, e) - 1)
+            ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
+          }
+        }
+      }
+    }
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
   }
 }
@@ -11631,7 +11656,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     if (fini && o.napalm !== undefined) {
       const { rebonds, gouttes, eruption, ...nap } = o.napalm
       const idF = m.prochainId++
-      m.flaques.push({ id: idF, x: o.x, y: o.y, nee: m.t, ...nap, irreguliere: true })
+      m.flaques.push({ id: idF, x: o.x, y: o.y, nee: m.t, ...nap, irreguliere: true, critique: true })
       ev.push({ type: 'flaque', x: o.x, y: o.y, rayon: o.napalm.rayon })
       // (L'ÉRUPTION : une colonne de feu jaillit de la flaque à l'impact, et frappe ce qui est sur elle — voir
       // `Arme.napalm.eruption`)
