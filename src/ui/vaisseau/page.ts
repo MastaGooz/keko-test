@@ -542,12 +542,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // tout pixel vide qui en touche un clair)
     // (… À L'ÉCHELLE DE L'INTERFACE — Keko, 07/12 : « il n'est pas à l'échelle de l'interface » : dessiné plus petit, ses
     // pixels quatre fois plus gros à l'écran, comme ceux des barres sur PC — d'abord 21 de côté à deux pixels, trop fin)
-    const N_ = 17
-    const C_ = 8
+    // (… PLUS MINIMALISTE — Keko, 07/12 : « je voyais un outline noir et un truc plus minimaliste » : plus d'anneau, quatre
+    // branches courtes séparées du point du cœur par un vide, cernées d'un pixel noir sur leurs côtés)
+    const N_ = 13
+    const C_ = 6
     const clair = (x: number, y: number): boolean => {
       const [dx, dy] = [x - C_, y - C_]
-      const d = Math.hypot(dx, dy)
-      return (d >= 4.6 && d <= 5.6) || (dx === 0 && Math.abs(dy) >= 2 && Math.abs(dy) <= 7) || (dy === 0 && Math.abs(dx) >= 2 && Math.abs(dx) <= 7) || (dx === 0 && dy === 0)
+      return (dx === 0 && Math.abs(dy) >= 2 && Math.abs(dy) <= 5) || (dy === 0 && Math.abs(dx) >= 2 && Math.abs(dx) <= 5) || (dx === 0 && dy === 0)
     }
     const K = 4
     const c = document.createElement('canvas')
@@ -557,7 +558,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (g2 === null) return 'crosshair'
     for (let y = 0; y < N_; y++)
       for (let x = 0; x < N_; x++) {
-        const cerne = !clair(x, y) && [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => x + a >= 0 && x + a < N_ && y + b >= 0 && y + b < N_ && clair(x + a, y + b)))
+        const cerne = !clair(x, y) && ([[-1, 0], [1, 0], [0, -1], [0, 1]] as const).some(([a, b]) => x + a >= 0 && x + a < N_ && y + b >= 0 && y + b < N_ && clair(x + a, y + b))
         if (!clair(x, y) && !cerne) continue
         g2.fillStyle = cerne ? '#07050d' : '#f2f6ff'
         g2.fillRect(x * K, y * K, K, K)

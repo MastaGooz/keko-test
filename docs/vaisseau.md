@@ -12987,3 +12987,6 @@ Puis — Keko : « baisse un peu la barre de progression en bas sur PC, elle est
 bouton du menu, il n'est pas à la bonne échelle ; pareil pour le réticule » : sur PC, la barre est à 8 pixels du bas au
 lieu de 24 ; le bouton du menu prend le `G` des barres (`grosDuMenu`) — plaque, traits, place ; le réticule est redessiné
 plus petit (17 de côté) à pixels de 4, comme les barres, au lieu de 21 à pixels de 2.
+
+Puis — « pour le réticule, je voyais un outline noir et un truc plus minimaliste » : plus d'anneau ; quatre branches
+courtes (de 2 à 5 du cœur) et un point au centre, cernés d'un pixel noir sur leurs côtés ; 13 de côté, pixels de 4.
