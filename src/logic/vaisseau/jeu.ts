@@ -2691,7 +2691,7 @@ export type Balise = { id: number; x: number; y: number; nee: number; arme: numb
 export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[] }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
-export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
+export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
 export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean }
@@ -10006,7 +10006,8 @@ function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
   for (const e of [...m.ennemis]) {
     // (plusieurs flaques ne s'additionnent pas : la plus forte)
     let f: Flaque | undefined
-    for (const g of m.flaques) if (Math.hypot(e.corps.x - g.x, e.corps.y - g.y) <= g.rayon + rayonDe(c, e) * 0.5 && (f === undefined || g.dps > f.dps)) f = g
+    // (un bord irrégulier — le napalm : son rayon dans la direction de l'insecte, voir `formeDeLaFlaque`)
+    for (const g of m.flaques) if (Math.hypot(e.corps.x - g.x, e.corps.y - g.y) <= g.rayon * (g.irreguliere === true ? formeDeLaFlaque(g.id, Math.atan2(e.corps.y - g.y, e.corps.x - g.x)) : 1) + rayonDe(c, e) * 0.5 && (f === undefined || g.dps > f.dps)) f = g
     if (f === undefined) continue
     e.pv -= f.dps * dt
     brulerAuContact(c, m, e, f.brulure, f.dpsBrulure)
@@ -11584,7 +11585,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     const abattre = (e: Ennemi): void => abattreLEnnemi(c, m, e, ev)
     // (une boule de napalm ne touche rien en vol : elle passe au-dessus ; à terre, elle devient une flaque)
     if (fini && o.napalm !== undefined) {
-      m.flaques.push({ id: m.prochainId++, x: o.x, y: o.y, nee: m.t, ...o.napalm })
+      m.flaques.push({ id: m.prochainId++, x: o.x, y: o.y, nee: m.t, ...o.napalm, irreguliere: true })
       ev.push({ type: 'flaque', x: o.x, y: o.y, rayon: o.napalm.rayon })
     }
     // (UN ÉCLAT QUI TRAVERSE : il touche tout ce qu'il croise, une fois chacun, et continue)

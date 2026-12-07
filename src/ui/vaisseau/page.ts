@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -13844,11 +13844,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… ET LE BRÛLIS DU RAYON, aussi léger — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »)
       const leger = f.chemin === true || f.leger === true
       const ch = leger ? 0.45 : 1
-      p.circle(f.x, f.y, f.rayon * (0.6 + 0.4 * Math.min(1, age / 0.12)), N.hex('#2a120c'), 0.55 * k * ch)
+      const R0 = f.rayon * (0.6 + 0.4 * Math.min(1, age / 0.12))
+      // (LE NAPALM EN FLAQUE, PAS EN CERCLE — Keko, 07/12 : « comme les flaques de dissolution » : la tache roussie suit le
+      // bord de `formeDeLaFlaque`, que la règle lit aussi ; un bord fondu sur deux pixels ; les langues de feu y naissent)
+      const forme = (ang: number): number => (f.irreguliere === true ? formeDeLaFlaque(f.id, ang) : 1)
+      if (f.irreguliere === true) p.disc(f.x, f.y, R0 * FORME_MAX, () => N.hex('#2a120c'), (d, ang) => 0.55 * k * ch * Math.max(0, Math.min(1, ((forme(ang) / FORME_MAX - d) * R0 * FORME_MAX) / 2)))
+      else p.circle(f.x, f.y, R0, N.hex('#2a120c'), 0.55 * k * ch)
       p.glow(f.x, f.y, f.rayon * 1.5, FEU[4], 0.35 * k * ch)
       for (let j = 0; j < Math.round(10 * sz * (leger ? 0.5 : 1)); j++) {
         const a = alea(f.id, j, 1) * Math.PI * 2
-        const d = Math.sqrt(alea(f.id, j, 2)) * f.rayon * 0.85
+        const d = Math.sqrt(alea(f.id, j, 2)) * f.rayon * 0.85 * forme(a)
         const ph = (t * (1.6 + alea(f.id, j, 3)) + alea(f.id, j, 4)) % 1
         firePuff(p, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d - ph * 6 * sz, (1 - ph) * k, (1.3 + 1.4 * alea(f.id, j, 5)) * (0.5 + 0.5 * k) * sz, alea(f.id, j, 6), H_FEU, 0.06, 0, -1)
       }

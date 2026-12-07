@@ -12846,3 +12846,11 @@ zone, le satellite aurait tourné deux fois plus loin. Elle s'appelle `distance`
 
 Keko : « on passe à la dernière arme, déverrouille-la. » `arme-napalm` rejoint `ARMES_OUVERTES_A_L_ESSAI`, le temps de
 ses cartes spéciales (il n'en a encore aucune). Les trois armes de la Salamandre sont ouvertes.
+
+### Les flaques de napalm en forme de flaque (07/12)
+
+Keko : « on peut donner une forme “flaque” plutôt qu'un cercle aux flaques de napalm ? Comme les flaques de dissolution. »
+Elles portent `Flaque.irreguliere` et lisent `formeDeLaFlaque` (le bord de la Dissolution : trois ondes tirées de leur
+identité, de 0,7 à 1,3 du rayon) — LA RÈGLE ET LE DESSIN LA MÊME : un insecte brûle là où la flaque est peinte
+(`brulerLesFlaques`). Au dessin, la tache roussie suit ce bord, fondu sur deux pixels, et les langues de feu naissent
+dedans. Les autres flaques de feu (la Comète, la Déchirure) restent comme elles étaient.
