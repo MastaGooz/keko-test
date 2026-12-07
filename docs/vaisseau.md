@@ -13104,3 +13104,11 @@ file. L'Autodestruction dit seulement « Les tourelles explosent en fin de vie. 
 vit sa vie normalement ; à sa fin, elle CHARGE l'insecte le plus proche à sa vue (200), trois fois plus vite (75),
 et explose à son contact — au bout de 3 s de charge, ou sans personne à sa vue, là où elle est (`Tourelle.charge`,
 `CHARGE_DE_TOURELLE`). Chiffres de moi.
+
+### Les tourelles se replient au lieu de clignoter (07/12)
+
+Keko : « le clignotement pour faire disparaître les tourelles, c'est moche… une petite animation où elles se replient
+et puis elles disparaissent ». Plus de clignotement des trois dernières secondes : dans sa dernière 0,6 s, la tête
+rentre dans le socle (elle rapetisse en levant son canon), puis le socle se referme en la capsule du lancer, qui
+rapetisse à son tour et s'éteint dans les étincelles de `tourelleFinie`. Rien quand elle charge (Propulseurs et
+Autodestruction) : elle explose. Dessin seul, `page.ts`.

@@ -21144,11 +21144,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       const age = m.t - tu.nee
       const reste = po.duree - age
-      if (reste < 3 && Math.floor(reste * 6) % 2 === 0) continue
+      // (ELLE SE REPLIE EN FIN DE VIE, en 0,6 s, au lieu de clignoter — Keko, 07/12 : « le clignotement, c'est moche » : sa tête
+      // rentre dans le socle, puis le socle se referme en capsule ; pas quand elle charge — voir `Tourelle.charge`)
+      const pli = tu.charge !== undefined ? 0 : Math.max(0, Math.min(1, 1 - reste / 0.6))
+      const tete = 1 - Math.min(1, pli * 2) ** 2
+      const socle = 1 - Math.max(0, pli * 2 - 1) ** 2
       // (un peu plus grande que le dessin, pour qu'on la lise — MAIS PLUS PETITE QUE LE VAISSEAU, Keko, 15/11 : à 1,5
       // elle le dépassait)
       // (LE CANON LOURD DU BASTION, plus grand d'un tiers, sa tête à deux fûts — voir `Arme.pose.bastion`)
-      const k = (tu.lourde === true ? 1.45 : 1.1) * (0.35 + 0.65 * sortie(Math.min(1, age / 0.25)))
+      const k0 = (tu.lourde === true ? 1.45 : 1.1) * (0.35 + 0.65 * sortie(Math.min(1, age / 0.25)))
+      const k = k0 * (0.3 + 0.7 * socle)
       const sx = Math.round(tu.x - camera.x + W / 2)
       const sy = Math.round(tu.y - camera.y + centreY())
       if (age < 0.4) p.ring(sx, sy, 5 + age * 30, 1, N.hex('#8a8a96'), 1 - age / 0.4)
@@ -21170,10 +21175,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
         peindreFormes(p, formesDesPropulseurs(), sx, sy, k, { cap: route, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
       }
-      peindreFormes(p, SOCLE, sx, sy, k, { cap: -Math.PI / 2, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
-      peindreFormes(p, tu.lourde === true ? LOURDE : TETE, sx, sy, k, { cap: tu.cap, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
-      // (plus de jauge de durée sous le socle — Keko, 17/11 : « inutile d'avoir une barre pour la durée de la tourelle » ;
-      // le clignotement des trois dernières secondes reste)
+      if (socle > 0) peindreFormes(p, SOCLE, sx, sy, k, { cap: -Math.PI / 2, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
+      // (la tête rentre : elle rapetisse en levant son canon vers le haut)
+      if (tete > 0) peindreFormes(p, tu.lourde === true ? LOURDE : TETE, sx, sy, k * tete, { cap: tu.cap + (-Math.PI / 2 - tu.cap) * (1 - tete), lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
+      // (… et le socle refermé, il ne reste que la capsule du lancer, qui s'éteint dans quelques étincelles)
+      if (socle < 1) peindreFormes(p, CAPSULE, sx, sy, 1.1 * (1 - socle) * (tu.lourde === true ? 1.3 : 1), { cap: -Math.PI / 2, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
+      // (plus de jauge de durée sous le socle — Keko, 17/11 : « inutile d'avoir une barre pour la durée de la tourelle »)
     }
   }
   /**
