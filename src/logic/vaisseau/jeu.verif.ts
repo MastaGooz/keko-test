@@ -1095,10 +1095,10 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const sansSh = essai({}, {}, [[0, 0]], [[40, 0], [40, 14]], 2)
   verifier(`le Shrapnel : la voisine de la cible perd ${(1000 - sh.wt.ennemis[1].pv).toFixed(0)} (sans lui, ${(1000 - sansSh.wt.ennemis[1].pv).toFixed(0)})`, sh.wt.ennemis[1].pv < 1000 && sansSh.wt.ennemis[1].pv === 1000)
   // (BASTION : le canon lourd tire deux fois moins vite, six fois plus fort, et vise le plus résistant)
-  const ba = essai({ bastion: { chaque: 4, facteur: 6, lenteur: 2 }, lourdes: true }, {}, [[0, 0]], [[40, 0], [30, 20]], 3)
+  const ba = essai({ bastion: { chaque: 4, facteur: 6, lenteur: 2, ampleur: 1.4 }, lourdes: true }, {}, [[0, 0]], [[40, 0], [30, 20]], 3)
   verifier(`le Bastion : le canon lourd tire ${ba.obus.length} obus en 3 s (une tourelle, 4), de ${ba.obus[0]?.degats} (3)`, ba.obus.length >= 1 && ba.obus.length <= 2 && ba.obus.every((o) => o.degats === 18 && o.taille === 2))
   // (… une tourelle lancée sur quatre — la première comprise — est un canon lourd)
-  const cfB = { ...cfg, armes: [{ ...tourelle, pose: { ...tourelle.pose, tous: 0.5, bastion: { chaque: 4, facteur: 6, lenteur: 2 } } }] } as ConfigVaisseau
+  const cfB = { ...cfg, armes: [{ ...tourelle, pose: { ...tourelle.pose, tous: 0.5, bastion: { chaque: 4, facteur: 6, lenteur: 2, ampleur: 1.4 } } }] } as ConfigVaisseau
   const wB = nouveauMonde(cfB, 3)
   for (let i = 0; i < 60 * 5; i++) avancerLeMonde(cfB, wB, 1 / 60, { x: 1, y: 0 })
   const lourdes = wB.tourelles.filter((tu) => tu.lourde === true).length

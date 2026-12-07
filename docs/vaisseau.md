@@ -13121,3 +13121,12 @@ reprend l'EXPLOSION DE FOUDRE du Court-circuit de la bobine, à sa taille (`expl
 la zone, couronne d'arcs sur le bord, cœur blanc), un flash bleu-blanc, des étincelles qui s'arrêtent au bord. Le
 grésillement d'un arc (un par dixième de seconde au plus, le Shrapnel éclate à chaque balle) ; la foudre et une secousse
 pour l'Autodestruction seule (rayon > 15). Sons existants, rien de nouveau à faire en Lumina.
+
+### Le canon lourd du Bastion : un vrai obus, des explosions plus grosses (07/12)
+
+Keko : « rendre le projectile de Bastion plus gros et visible… visuellement un petit peu différent », et « l'explosion
+de Shrapnel un peu plus grosse pour le Bastion, et pareil pour son autodestruction ». L'obus du canon lourd est dessiné
+en obus : une traînée de feu qui pâlit en fumée, un culot rougeoyant, un corps d'acier à trois tons cerclé d'une
+ceinture de cuivre, une ogive incandescente (bleue avec la Dynamo) sous une lueur — une quinzaine de pixels de long. Ses
+explosions — les éclats du Shrapnel et son Autodestruction — ont un rayon 1,4 fois plus grand (`bastion.ampleur`, de
+moi).

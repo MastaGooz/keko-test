@@ -972,7 +972,7 @@ export const MUTATIONS: Mutation[] = [
   variation('tourelles-coordination', 'tourelle', 'Coordination', 'Un critique d’une tourelle fait tirer les autres à portée sur l’ennemi.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, coordination: true } }))),
   // (« BASTION », SA CARTE CONTRE LES BOSS — une sur quatre, deux fois moins vite, six fois plus fort : trois fois ses dégâts
   // par seconde, sur le plus résistant — voir `Arme.pose.bastion`)
-  variation('tourelles-bastion', 'tourelle', 'Bastion', 'Une tourelle sur quatre est un canon lourd qui vise l’ennemi le plus résistant.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, bastion: { chaque: 4, facteur: 6, lenteur: 2 } } }))),
+  variation('tourelles-bastion', 'tourelle', 'Bastion', 'Une tourelle sur quatre est un canon lourd qui vise l’ennemi le plus résistant.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, bastion: { chaque: 4, facteur: 6, lenteur: 2, ampleur: 1.4 } } }))),
   // (« SHRAPNEL », SA CARTE DE ZONE — ses balles explosent sur 10, la moitié de leurs dégâts ; « Zone / portée » l'agrandit)
   variation('tourelles-shrapnel', 'tourelle', 'Shrapnel', 'Les balles des tourelles explosent sur une petite zone.', changerA('tourelle', (a) => ({ ...a, zone: { rayon: 10, part: 0.5 } }))),
   // (« PROPULSEURS » — d'abord « Chenilles », « on est dans l'espace » (Keko, 07/12) : sans ennemi à portée, elles filent à

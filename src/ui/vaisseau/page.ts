@@ -22324,12 +22324,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // d'un canon du Bastion)
         const M = o.electrocution !== undefined ? [MITRAILLE_ELECTRIQUE[1], MITRAILLE_ELECTRIQUE[2], MITRAILLE_ELECTRIQUE[3]] : [PEPITE[2], PEPITE[2], N.hex('#fff2a8')]
         if (o.taille !== undefined && o.taille > 1) {
+          // (… UN VRAI OBUS — Keko, 07/12 : « plus gros et visible, visuellement un petit peu différent » : une traînée de
+          // feu qui pâlit, un culot rougeoyant, un corps d'acier à trois tons cerclé d'une ceinture de cuivre, une ogive
+          // incandescente — bleue avec la Dynamo — sous une lueur)
           const nx = -uy
           const ny = ux
-          p.glow(o.x - ux * 2, o.y - uy * 2, 6, M[0], 0.55)
-          p.line(o.x - ux * 7 + nx * 0.5, o.y - uy * 7 + ny * 0.5, o.x + nx * 0.5, o.y + ny * 0.5, M[0])
-          p.line(o.x - ux * 7 - nx * 0.5, o.y - uy * 7 - ny * 0.5, o.x - nx * 0.5, o.y - ny * 0.5, M[1])
-          p.line(o.x - ux * 3, o.y - uy * 3, o.x + ux, o.y + uy, M[2])
+          const pt = (a: number, b: number): [number, number] => [o.x + ux * a + nx * b, o.y + uy * a + ny * b]
+          for (let q = 0; q < 4; q++) {
+            const [x0, y0] = pt(-8 - q * 3, 0)
+            const [x1, y1] = pt(-11 - q * 3, 0)
+            p.line(x0, y0, x1, y1, q < 2 ? M[0] : N.hex('#8a8a96'), 0.7 - q * 0.15)
+          }
+          p.glow(...pt(-8, 0), 4, M[0], 0.5)
+          p.glow(...pt(1, 0), 7, M[1], 0.45)
+          const corps = [N.hex('#3a3a44'), N.hex('#8a8a96'), N.hex('#c8c8d0'), N.hex('#8a8a96'), N.hex('#3a3a44')]
+          for (let b = -2; b <= 2; b++) p.line(...pt(-7, b * 0.5), ...pt(-1, b * 0.5), corps[b + 2])
+          p.line(...pt(-7, -1), ...pt(-7, 1), M[0])
+          p.line(...pt(-4, -1.2), ...pt(-4, 1.2), N.hex('#c07a3a'))
+          p.line(...pt(-1, -0.8), ...pt(-1, 0.8), M[1])
+          p.line(...pt(0, -0.5), ...pt(0, 0.5), M[2])
+          p.px(...pt(1, 0), N.WHITE)
           continue
         }
         p.line(o.x - ux * 3, o.y - uy * 3, o.x, o.y, M[0])

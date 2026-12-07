@@ -1162,7 +1162,7 @@ export type Arme = {
     /** LA COORDINATION, SA VARIATION SUR COUP CRITIQUE (Keko, 07/12 : « dès qu'une tour critique, toutes les autres tourelles à portée tirent sur le même ennemi, une balle ») : voir `coordonner`. */
     coordination?: boolean
     /** LE BASTION, SA CARTE CONTRE LES BOSS (Keko, 07/12 : « il faut que visuellement la tour soit différente aussi ») : une tourelle lancée sur `chaque` est un canon lourd — `lenteur` fois moins vite, `facteur` fois plus fort — qui vise l'ennemi le plus résistant à sa portée, le verrouillé d'abord. */
-    bastion?: { chaque: number; facteur: number; lenteur: number }
+    bastion?: { chaque: number; facteur: number; lenteur: number; /** Ses explosions (Shrapnel, Autodestruction) ont un rayon `ampleur` fois plus grand (Keko, 07/12 : « un petit peu plus grosse qu'une tourelle de base »). */ ampleur: number }
     /** LES PROPULSEURS (Keko, 07/12 : « très bonne idée » ; d'abord « Chenilles ») : sans ennemi à sa portée, une tourelle file à `vitesse` vers l'insecte le plus proche à `vue`. */
     propulseurs?: { vitesse: number; vue: number }
     /** L'AUTODESTRUCTION (Keko, 07/12) : à la fin de sa vie, une tourelle explose sur `rayon`, `part` fois ses dégâts ; AVEC LES PROPULSEURS (« les tourelles se déplacent pour exploser sur un ennemi » — « elles attendent la fin de leur durée », Keko, 07/12), en fin de vie elle CHARGE l'insecte le plus proche à sa vue, trois fois plus vite, et explose à son contact (ou au bout de 3 s, ou s'il n'y a personne, là où elle est). */
@@ -10654,7 +10654,8 @@ function tirDeTourelle(c: ConfigVaisseau, a: Arme, tu: Tourelle, critique: boole
   const fort = tu.lourde === true ? (a.pose?.bastion?.facteur ?? 1) : 1
   const brut = a.degats * fort
   const fx = effetsDuTir(a)
-  return { ...fx, ...(fx.zone === undefined ? {} : { zone: { ...fx.zone, degats: fx.zone.degats * fort } }), degats: brut * (critique ? facteurDeCritique(c, a) : 1), brut, tourelle: tu.id, ...(fort > 1 ? { taille: 2 } : {}) }
+  const ample = fort > 1 ? (a.pose?.bastion?.ampleur ?? 1) : 1
+  return { ...fx, ...(fx.zone === undefined ? {} : { zone: { ...fx.zone, rayon: fx.zone.rayon * ample, degats: fx.zone.degats * fort } }), degats: brut * (critique ? facteurDeCritique(c, a) : 1), brut, tourelle: tu.id, ...(fort > 1 ? { taille: 2 } : {}) }
 }
 /** L'AUTODESTRUCTION D'UNE TOURELLE (voir `Arme.pose.autodestruction`) : elle explose là où elle est, son canon lourd plus fort. */
 function autodetruire(c: ConfigVaisseau, m: Monde, tu: Tourelle, ev: Evenement[]): void {
@@ -10662,7 +10663,8 @@ function autodetruire(c: ConfigVaisseau, m: Monde, tu: Tourelle, ev: Evenement[]
   const ad = a?.pose?.autodestruction
   if (a === undefined || ad === undefined || !tu.deployee || m.phase !== 'vol') return
   const fort = tu.lourde === true ? (a.pose!.bastion?.facteur ?? 1) : 1
-  exploser(c, m, tu.x, tu.y, { rayon: ad.rayon, degats: a.degats * ad.part * fort }, null, ev, a.id)
+  const ample = tu.lourde === true ? (a.pose!.bastion?.ampleur ?? 1) : 1
+  exploser(c, m, tu.x, tu.y, { rayon: ad.rayon * ample, degats: a.degats * ad.part * fort }, null, ev, a.id)
 }
 /**
  * LA COORDINATION (voir `Arme.pose.coordination`) : la balle `o` d'une tourelle vient de frapper `e` d'un critique — toutes
