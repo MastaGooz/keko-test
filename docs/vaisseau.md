@@ -12684,6 +12684,7 @@ Keko : « l'étincelle est un petit peu trop rapide. » Sa vitesse passe de 90 �
 ### La carte anti-boss du rayon est la Croisée (07/12)
 
 Keko : « la carte boss, c'est le double rayon, car ça augmente les dégâts sur cible unique. » Le rayon thermique a donc
-Brûlis (élément), Croisée (anti-boss), Rayon orbital, Étincelle (critique) ; il lui reste UNE carte à trouver (proposées :
+Brûlis (élément), Croisée (anti-boss), Rayon orbital, Étincelle (critique) ; il lui reste DEUX cartes à trouver, six par
+arme (proposées :
 Éventail — le trait se divise en trois au bout de sa course —, Réfraction ; Fusion et Acharnement, pensées anti-boss,
 écartées avec elle).
