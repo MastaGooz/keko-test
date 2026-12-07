@@ -970,7 +970,15 @@ export const MUTATIONS: Mutation[] = [
   // (… ESSAYÉE AUTREMENT, PUIS RENDUE — Keko, 06/12 : fondue avec le Zigzag, supprimé, sous le nom de « Balayage », l'un
   // après l'autre, puis en aller-retour, puis en V ; « en fait, c'était mieux, double laser qui se croisent » : les deux
   // traits ensemble, comme au début)
-  variation('rayon-croisee', 'rayon', 'Croisée', 'Deux rayons à la fois, qui se croisent sur la cible.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, double: { angle: Math.PI / 3 } } }))),
+  // (… « MIROIR » — Keko, 07/12 : « pour la Croisée, on la transforme en ton idée de satellite » : un miroir qui tourne
+  // autour du vaisseau, à 22, un tour en 3 s ; le second trait part de lui, en même temps ; l'identifiant reste
+  // `rayon-croisee` ; elle reste la carte anti-boss — voir `Arme.balayage.miroir`)
+  variation('rayon-croisee', 'rayon', 'Miroir', 'Un miroir tourne autour du vaisseau et renvoie un second rayon.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, miroir: { rayon: 22, periode: 3 } } }))),
+  // (« POURSUITE », LA SIXIÈME — Keko, 07/12 : « le laser devient permanent et suit les ennemis » : il ne s'éteint plus tant
+  // qu'un ennemi est à portée, son point court à 110 vers le plus proche et frappe ce qui est dessous tous les cinquièmes
+  // de seconde, à 0,15 des dégâts du rayon ; avec le Miroir, un second part de lui ; chiffres de moi — voir
+  // `Arme.balayage.permanent`, `menerLaPoursuite`)
+  variation('rayon-poursuite', 'rayon', 'Poursuite', 'Le rayon ne s’éteint plus : il poursuit les ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, permanent: { vitesse: 110, tous: 0.2, part: 0.15 } } }))),
   // (« PILIER » — Keko, 06/12 : « un gros laser perpendiculaire au sol, venant du ciel, est créé à intervalle régulier et
   // poursuit les ennemis » : toutes les 6 s, s'il y a un ennemi à 110, un pilier de lumière de 10 tombe sur le plus proche,
   // le poursuit 3 s à 50, frappe ce qui est sous lui tous les quarts de seconde, à 0,3 des dégâts du rayon, et brûle ;

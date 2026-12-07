@@ -2338,9 +2338,9 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   }
   const nu = tir({}, [[40, 0]])
   const brulis = tir({ trainee: { pas: 5, rayon: 6, duree: 6, dps: 3, brulure: 3, dpsBrulure: 2.5 } }, [[40, 0]])
-  const croisee = tir({ double: { angle: Math.PI / 3 } }, [[40, 0]])
-  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; la Croisée ${croisee.traits} traits ensemble (${croisee.ensemble} impacts à la fois), à ${croisee.angle.toFixed(0)}° l'un de l'autre, ${croisee.pv[0]} à la cible seule`,
-    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && croisee.traits === 2 && croisee.ensemble === 2 && Math.abs(croisee.angle - 60) < 1 && croisee.pv[0] >= 2 * B.degats && croisee.departs === 1)
+  const croisee = tir({ miroir: { rayon: 22, periode: 3 } }, [[40, 0]])
+  verifier(`le rayon thermique : de base ${nu.flaques} flaque, ${nu.pv[0]} à la cible, ${nu.departs} départ ; le Brûlis ${brulis.flaques} flaques ; le Miroir ${croisee.traits} traits ensemble (${croisee.ensemble} impacts à la fois), à ${croisee.angle.toFixed(0)}° l'un de l'autre, ${croisee.pv[0]} à la cible seule`,
+    nu.flaques === 0 && nu.pv[0] >= B.degats && nu.departs === 1 && brulis.flaques > 5 && croisee.traits === 2 && croisee.ensemble === 2 && croisee.pv[0] >= 2 * B.degats && croisee.departs === 1)
   const pilier = { tous: 6, duree: 3, rayon: 10, vitesse: 50, part: 0.3, tic: 0.25, portee: 110 }
   const avecPilier = tir({ pilier }, [[90, 0], [90, 40]], [3, 1000])
   const sansPilier = tir({}, [[90, 0], [90, 40]], [3, 1000])
@@ -2348,6 +2348,13 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const brulisSeul = tir({ trainee: { pas: 8, rayon: 7, duree: 6, dps: 4, brulure: 3, dpsBrulure: 1.5 } }, [[90, 0], [90, 40]], [3, 1000])
   const pilierBrulis = tir({ pilier, trainee: { pas: 8, rayon: 7, duree: 6, dps: 4, brulure: 3, dpsBrulure: 1.5 } }, [[90, 0], [90, 40]], [3, 1000])
   verifier(`le Pilier avec le Brûlis : ${pilierBrulis.flaques} flaques (${brulisSeul.flaques} sans le pilier) ; sans le Brûlis, ${avecPilier.flaques}`, pilierBrulis.flaques >= brulisSeul.flaques + 4 && avecPilier.flaques === 0)
+  // LA POURSUITE (Keko, 07/12) : le rayon ne s'éteint plus ; il abat le premier (3 points), puis court au second, à 30, et
+  // le frappe ; il ne part qu'une fois ; avec le Miroir, deux rayons
+  const poursuite = { vitesse: 110, tous: 0.2, part: 0.15 }
+  const pours = tir({ permanent: poursuite }, [[40, 0], [40, 30]], [3, 1000])
+  const poursMiroir = tir({ permanent: poursuite, miroir: { rayon: 22, periode: 3 } }, [[40, 0]])
+  verifier(`la Poursuite : le premier prend ${pours.pv[0]} (3, abattu), le second ${pours.pv[1]} ; ${pours.departs} départ ; avec le Miroir, ${poursMiroir.ensemble} rayons à la fois, ${poursMiroir.pv[0]} à la cible (${tir({ permanent: poursuite }, [[40, 0]]).pv[0]} sans lui)`,
+    pours.pv[0] === 3 && pours.pv[1] > 0 && pours.departs === 1 && poursMiroir.ensemble === 2 && poursMiroir.pv[0] > 1.5 * tir({ permanent: poursuite }, [[40, 0]]).pv[0])
   // L'ÉTINCELLE (Keko, 07/12) : critique certain, un critique du trait en fait jaillir une, qui va se poser sur l'ennemi le
   // plus proche d'elle et le frappe dans la durée ; sans la carte, rien
   // LE CRESCENDO (Keko, 07/12) : cinq insectes sur le trait, +25 % par cible touchée — 1 + 1,25 + 1,5 + 1,75 + 2 fois le coup,

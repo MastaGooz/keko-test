@@ -12770,3 +12770,25 @@ parmi Implosion, Obus lourd, Contre-batterie et Rafale : « ok pour Implosion »
 Puis, le même jour — Keko : « là, ils sont vraiment attirés pile au centre ; les rabattre un peu vers la zone » : l'obus ne
 les tire plus vers le centre mais jusqu'à 0,6 fois sa zone (`part`), à vitesse égale d'ici l'explosion ; ceux déjà plus
 près ne bougent pas. Testé : le voisin à 70 finit à 24 (zone 40), pris dans l'explosion.
+
+### La Croisée devient le Miroir ; la sixième carte, la Poursuite (07/12)
+
+Keko : « je propose de faire que le laser devienne permanent et suive les ennemis ; et pour la Croisée, on la transforme
+en ton idée de satellite. »
+
+- **Miroir** (`rayon-croisee`, l'identifiant ne change pas) : « Un miroir tourne autour du vaisseau et renvoie un second
+  rayon. » Un petit cristal d'argent tourne à 22 du vaisseau, un tour en 3 s (`Arme.balayage.miroir`,
+  `positionDuMiroir`) ; le second trait part de lui, en même temps que le premier, en travers de la droite du miroir à la
+  cible (`TraitDuRayon.miroir`). Il passe toujours sur la cible : il reste la carte anti-boss. L'angle entre les deux
+  traits dépend d'où est le miroir (de presque rien à une trentaine de degrés). `double` (la Croisée) est retiré.
+- **Poursuite** (`rayon-poursuite`) : « Le rayon ne s’éteint plus : il poursuit les ennemis. » (`Arme.balayage.permanent`,
+  `menerLaPoursuite`, `Monde.poursuite`). Tant qu'un ennemi est à portée, le rayon reste allumé : il s'allume sur le plus
+  proche, puis son point court à 110 vers l'ennemi le plus proche de lui, et frappe ce qui est dessous tous les
+  cinquièmes de seconde à 0,15 des dégâts du rayon (environ 10 par seconde), avec la brûlure et le critique. Plus rien à
+  portée, il s'éteint. Les cartes : la cadence presse ses coups ; la zone, son point ; la portée, sa portée ; la Déchirure
+  se sème le long de son chemin ; l'Étincelle naît de ses critiques ; le Crescendo monte à chaque ennemi nouveau et
+  retombe quand il s'éteint ; avec le Miroir, un second rayon permanent part du miroir. Son son, une fois, à l'allumage.
+  Chiffres de moi.
+- Testé : la Poursuite abat le premier ennemi puis court au second et le frappe, en un seul départ ; avec le Miroir, deux
+  rayons, ~1,9 fois les dégâts sur une cible seule.
+- Le rayon a ses six cartes : Déchirure, Miroir, Rayon orbital, Étincelle, Crescendo, Poursuite.
