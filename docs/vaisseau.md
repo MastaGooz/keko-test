@@ -12676,3 +12676,7 @@ l'espace. »
   seconde.
 - Vérifié au passage : le Rayon orbital s'élargit avec la zone (son `rayon`, +100 % → ×1,41, et la colonne dessinée le suit)
   et dure plus avec la durée (3 → 6 s à +100 %) — deux tests dans `talents.verif.ts`.
+
+### L'Étincelle plus lente (07/12)
+
+Keko : « l'étincelle est un petit peu trop rapide. » Sa vitesse passe de 90 à 60 (`rayon-etincelle`), le reste ne change pas.

@@ -2350,7 +2350,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   verifier(`le Pilier avec le Brûlis : ${pilierBrulis.flaques} flaques (${brulisSeul.flaques} sans le pilier) ; sans le Brûlis, ${avecPilier.flaques}`, pilierBrulis.flaques >= brulisSeul.flaques + 4 && avecPilier.flaques === 0)
   // L'ÉTINCELLE (Keko, 07/12) : critique certain, un critique du trait en fait jaillir une, qui va se poser sur l'ennemi le
   // plus proche d'elle et le frappe dans la durée ; sans la carte, rien
-  const etincelle = { duree: 3, taille: 3, vitesse: 90, part: 0.15, tic: 0.25 }
+  const etincelle = { duree: 3, taille: 3, vitesse: 60, part: 0.15, tic: 0.25 }
   const avecEt = (et: boolean) => {
     const arme = { ...base, place: 0, balayage: { ...B, ...(et ? { etincelle } : {}) } }
     const cfg = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, armes: [arme], ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, pv: 1000 }, passifs: { ...VAISSEAU.passifs, critique: 1 } }

@@ -975,7 +975,8 @@ export const MUTATIONS: Mutation[] = [
   // grandit pas sa taille, c'est un genre de point dans l'espace » : un critique du trait — pas du Rayon orbital ni d'une
   // autre étincelle — en fait jaillir une, 3 s, à 90, qui frappe tous les quarts de seconde à 0,15 des dégâts du rayon ce
   // qui est à 3 d'elle, et brûle ; sa `taille` n'est pas une clé de zone ; chiffres de moi — voir `menerLesEtincelles`)
-  variation('rayon-etincelle', 'rayon', 'Étincelle', 'Un critique libère une étincelle qui se colle aux ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, etincelle: { duree: 3, taille: 3, vitesse: 90, part: 0.15, tic: 0.25 } } }))),
+  // (… PLUS LENTE — Keko, 07/12 : « un petit peu trop rapide » : 90 → 60)
+  variation('rayon-etincelle', 'rayon', 'Étincelle', 'Un critique libère une étincelle qui se colle aux ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, etincelle: { duree: 3, taille: 3, vitesse: 60, part: 0.15, tic: 0.25 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on
