@@ -1462,7 +1462,7 @@ export type Arme = {
   // poursuit les ennemis » : `pilier`, toutes les `tous` s, s'il y a un ennemi à `portee` du vaisseau, une colonne de
   // lumière tombe sur le plus proche et le poursuit `duree` s à `vitesse` ; tous les `tic` s, elle frappe ce qui est à
   // `rayon` de son centre, `part` des dégâts du rayon, et brûle — voir `menerLesPiliers`)
-  balayage?: { tous: number; duree: number; longueur: number; degats: number; brulure: number; dpsBrulure: number; depart: number; arc?: number; vise?: boolean; trace?: { avant: number; apres: number; rayon: number; travers?: boolean }; trainee?: { pas: number; distances?: number[]; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }; double?: { angle: number }; pilier?: { tous: number; duree: number; rayon: number; vitesse: number; part: number; tic: number; portee: number }; etincelle?: { duree: number; taille: number; vitesse: number; part: number; tic: number } }
+  balayage?: { tous: number; duree: number; longueur: number; degats: number; brulure: number; dpsBrulure: number; depart: number; arc?: number; vise?: boolean; trace?: { avant: number; apres: number; rayon: number; travers?: boolean }; trainee?: { pas: number; distances?: number[]; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number }; double?: { angle: number }; pilier?: { tous: number; duree: number; rayon: number; vitesse: number; part: number; tic: number; portee: number }; etincelle?: { duree: number; taille: number; vitesse: number; part: number; tic: number }; /** LE CRESCENDO (Keko, 07/12) : chaque cible touchée par un trait ajoute `pas` à sa force, jusqu'à `max` (×) — trait par trait. */ crescendo?: { pas: number; max: number } }
   /**
    * UN RAYON CANALISÉ (le rayon thermique de la Salamandre, Keko, 15/11 : « un rayon comme celui qui sert à forer les
    * astéroïdes, permanent, qu'on canalise sur l'ennemi ») : il part d'une tourelle sur le toit et reste sur UNE cible à
@@ -2248,7 +2248,7 @@ export type CircuitDeCourse = { portes: PorteDeCourse[]; depart: PorteDeCourse; 
 /** UN OBJET À RAMASSER D'UN ÉVÉNEMENT — une pépite d'or, une capsule (voir `invasion.progression.or`, `.capsules`) : où il est, son élan. */
 export type ObjetARamasser = { id: number; x: number; y: number; vx: number; vy: number }
 /** UN TRAIT DU RAYON (voir `Monde.balayage.traits`) : sa ligne brisée, ce qu'il a frappé, les flaques qu'il a semées. */
-export type TraitDuRayon = { pts: { x: number; y: number }[]; touches: number[]; posees: number }
+export type TraitDuRayon = { pts: { x: number; y: number }[]; touches: number[]; posees: number; /** Sa force, ×1 au départ (voir `Arme.balayage.crescendo`). */ force?: number }
 /** UN ŒUF XÉNOÏDE (voir `invasion.progression.couveuse`) : où il est, son élan, sa taille, son poids ; `lie` : le pilote qui le traîne ; `absorbe` : rendu à la couveuse. */
 export type Oeuf = { id: number; x: number; y: number; vx: number; vy: number; taille: number; poids: number; lie?: number; absorbe?: boolean; /** Lâché par un coup (voir `lacherLesOeufs`) : il ne se lie à personne avant cet instant. */ libreA?: number }
 /** UN ÉVÉNEMENT DE LA PARTIE (voir `invasion.progression`) : la balise, le dispositif, les portails, la couveuse, ou le boss. */
@@ -9703,15 +9703,15 @@ export function pointDuTrait(pts: { x: number; y: number }[], d: number): { x: n
   return pts[0]
 }
 /** LES POINTS D'IMPACT D'UN RAYON QUI TRACE (voir `Arme.balayage.trace`), un par trait : où il touche le sol, sa part du trait, le trait ; vide hors d'un trait. */
-export function impactsDuRayon(c: ConfigVaisseau, m: Monde): { x: number; y: number; part: number; pts: { x: number; y: number }[] }[] {
+export function impactsDuRayon(c: ConfigVaisseau, m: Monde): { x: number; y: number; part: number; pts: { x: number; y: number }[]; force: number }[] {
   const b = m.balayage
   const a = b === null ? undefined : c.armes[b.arme]?.balayage
   if (b === null || a === undefined || b.traits === undefined) return []
   const part = Math.min(1, (m.t - b.debut) / a.duree)
-  return b.traits.map((tr) => ({ ...pointDuTrait(tr.pts, part * longueurDuTrait(tr.pts)), part, pts: tr.pts }))
+  return b.traits.map((tr) => ({ ...pointDuTrait(tr.pts, part * longueurDuTrait(tr.pts)), part, pts: tr.pts, force: tr.force ?? 1 }))
 }
 /** LE POINT D'IMPACT DU PREMIER TRAIT (voir `impactsDuRayon`) ; null hors d'un trait. */
-export const impactDuRayon = (c: ConfigVaisseau, m: Monde): { x: number; y: number; part: number; pts: { x: number; y: number }[] } | null => impactsDuRayon(c, m)[0] ?? null
+export const impactDuRayon = (c: ConfigVaisseau, m: Monde): { x: number; y: number; part: number; pts: { x: number; y: number }[]; force: number } | null => impactsDuRayon(c, m)[0] ?? null
 
 /**
  * LE TRAIT DU RAYON SUR SA CIBLE : il passe sur elle, de `avant` en deçà à `apres` au-delà, le long de `dx, dy` — en travers,
@@ -9794,7 +9794,10 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
         if (trait.touches.includes(e.id) || e.pv <= 0 || Math.hypot(e.corps.x - ix, e.corps.y - iy) > bl.trace.rayon + rayonDe(c, e)) continue
         trait.touches.push(e.id)
         const critique = critiqueTire(c, m, c.armes[b.arme], e)
-        e.pv -= bl.degats * (critique ? facteurSur(c, m, c.armes[b.arme], e) : 1)
+        // (LE CRESCENDO : la force du trait, qui monte à chaque cible qu'il touche)
+        const force = trait.force ?? 1
+        e.pv -= bl.degats * force * (critique ? facteurSur(c, m, c.armes[b.arme], e) : 1)
+        if (bl.crescendo !== undefined) trait.force = Math.min(bl.crescendo.max, force + bl.crescendo.pas)
         brulerAuContact(c, m, e, bl.brulure, bl.dpsBrulure)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         // (L'ÉTINCELLE : un critique du trait en fait jaillir une, là où il a frappé — voir `menerLesEtincelles`)

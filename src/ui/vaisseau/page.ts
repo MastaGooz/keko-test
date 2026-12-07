@@ -22266,9 +22266,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const q = pointDuTrait(im.pts, d)
           p.dot(q.x, q.y, k < 0.1 ? N.WHITE : k < 0.35 ? C[6] : k < 0.75 ? C[4] : C[3], Math.max(0.3, 1 - k * 0.5))
         }
-        dessinerUnLaser(p, v, { sorte: 'roche', cible: 0, x: im.x, y: im.y, part: 1 }, C, 3, placeDOutil(monteeA(hangar, 'coque').cran, 0))
+        // (LE CRESCENDO : il grossit avec sa force — voir `Arme.balayage.crescendo`)
+        const cr = CONF.armes.find((a) => a.balayage?.crescendo !== undefined)?.balayage?.crescendo
+        const gros = cr === undefined ? 0 : Math.max(0, Math.min(1, (im.force - 1) / (cr.max - 1)))
+        dessinerUnLaser(p, v, { sorte: 'roche', cible: 0, x: im.x, y: im.y, part: 1 + gros }, C, 3, placeDOutil(monteeA(hangar, 'coque').cran, 0), gros)
         // (le point d'impact, aussi large que ce qu'il brûle — voir `zoneDuVol`)
-        const sz = zoneDuVol()
+        const sz = zoneDuVol() * (1 + 0.5 * gros)
         p.glow(im.x, im.y, 13 * sz, C[4], 0.6)
         p.ring(im.x, im.y, (3.5 + 1.5 * Math.sin(t * 30)) * sz, 1, C[6], 0.8)
         p.circle(im.x, im.y, 2 * sz, N.WHITE)
@@ -22499,7 +22502,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.glow(tx, ty, 8 + 8 * chauffe, lumiereDuPrisme()[3], 0.6)
   }
   /** Un rayon de foreur : du canon au point d'impact, un cœur blanc qui tremble entre deux bords colorés, une lueur ; l'impact brûle. */
-  function dessinerUnLaser(p: Peintre, depuis: Vaisseau, f: Forage, teintes: number[], cran: number, place: { x: number; y: number } = { x: 0, y: 0 }): void {
+  // (`gros`, de 0 à 1 : le laser épaissit — le Crescendo du rayon)
+  function dessinerUnLaser(p: Peintre, depuis: Vaisseau, f: Forage, teintes: number[], cran: number, place: { x: number; y: number } = { x: 0, y: 0 }, gros = 0): void {
     // (il part de la bouche du canon dessiné : le pivot et la longueur sont ceux du peintre, lus, pas recopiés)
     const canon = canonDeLaForeuse(cran)
     const vise = Math.atan2(f.y - depuis.y, f.x - depuis.x)
@@ -22510,11 +22514,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const px = -Math.sin(vise)
     const py = Math.cos(vise)
     const vacille = 0.75 + 0.25 * Math.sin(t * 70)
-    p.line(x0 + px, y0 + py, f.x + px, f.y + py, teintes[2], 0.7)
-    p.line(x0 - px, y0 - py, f.x - px, f.y - py, teintes[2], 0.7)
+    if (gros > 0.3) {
+      p.line(x0 + 2 * px, y0 + 2 * py, f.x + 2 * px, f.y + 2 * py, teintes[2], 0.4 + 0.4 * gros)
+      p.line(x0 - 2 * px, y0 - 2 * py, f.x - 2 * px, f.y - 2 * py, teintes[2], 0.4 + 0.4 * gros)
+    }
+    p.line(x0 + px, y0 + py, f.x + px, f.y + py, gros > 0.3 ? teintes[4] : teintes[2], 0.7)
+    p.line(x0 - px, y0 - py, f.x - px, f.y - py, gros > 0.3 ? teintes[4] : teintes[2], 0.7)
     p.line(x0, y0, f.x, f.y, teintes[4], 1)
     p.line(x0, y0, f.x, f.y, N.WHITE, vacille)
-    p.glowLine(x0, y0, f.x, f.y, 4, teintes[3], 0.45)
+    p.glowLine(x0, y0, f.x, f.y, 4 * (1 + gros), teintes[3], 0.45 + 0.2 * gros)
     p.circle(f.x, f.y, 1.2 + f.part, N.WHITE)
     p.glow(f.x, f.y, 8 + 10 * f.part, teintes[4], 0.6 + 0.4 * vacille)
     p.glow(f.x, f.y, 3, N.WHITE, 0.5)

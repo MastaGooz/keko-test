@@ -2350,6 +2350,13 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   verifier(`le Pilier avec le Brûlis : ${pilierBrulis.flaques} flaques (${brulisSeul.flaques} sans le pilier) ; sans le Brûlis, ${avecPilier.flaques}`, pilierBrulis.flaques >= brulisSeul.flaques + 4 && avecPilier.flaques === 0)
   // L'ÉTINCELLE (Keko, 07/12) : critique certain, un critique du trait en fait jaillir une, qui va se poser sur l'ennemi le
   // plus proche d'elle et le frappe dans la durée ; sans la carte, rien
+  // LE CRESCENDO (Keko, 07/12) : cinq insectes sur le trait, +25 % par cible touchée — 1 + 1,25 + 1,5 + 1,75 + 2 fois le coup,
+  // 2,5 coups de plus (la brûlure ne change pas)
+  const ligne: [number, number][] = [[40, -30], [40, -15], [40, 0], [40, 15], [40, 30]]
+  const sansCr = tir({}, ligne)
+  const avecCr = tir({ crescendo: { pas: 0.25, max: 2.5 } }, ligne)
+  const somme = (x: number[]) => x.reduce((s, v) => s + v, 0)
+  verifier(`le Crescendo : ${somme(avecCr.pv)} sur cinq insectes alignés (${somme(sansCr.pv)} sans lui ; ${avecCr.pv.join(', ')})`, somme(avecCr.pv) - somme(sansCr.pv) >= 2.4 * B.degats && somme(avecCr.pv) - somme(sansCr.pv) <= 2.6 * B.degats && Math.max(...avecCr.pv) >= 1.7 * Math.min(...avecCr.pv))
   const etincelle = { duree: 3, taille: 3, vitesse: 60, part: 0.15, tic: 0.25 }
   const avecEt = (et: boolean) => {
     const arme = { ...base, place: 0, balayage: { ...B, ...(et ? { etincelle } : {}) } }

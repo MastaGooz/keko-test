@@ -979,6 +979,11 @@ export const MUTATIONS: Mutation[] = [
   // qui est à 3 d'elle, et brûle ; sa `taille` n'est pas une clé de zone ; chiffres de moi — voir `menerLesEtincelles`)
   // (… PLUS LENTE — Keko, 07/12 : « un petit peu trop rapide » : 90 → 60)
   variation('rayon-etincelle', 'rayon', 'Étincelle', 'Un critique libère une étincelle qui se colle aux ennemis.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, etincelle: { duree: 3, taille: 3, vitesse: 60, part: 0.15, tic: 0.25 } } }))),
+  // (« CRESCENDO » — Keko, 07/12 : « à chaque cible touchée par le rayon, il gagne en puissance : on le grossit un petit
+  // peu et il gagne en dégâts ; à chaque cible touchée lors d'un même trait, calculé indépendamment pour les deux rayons si
+  // on a la Croisée, jusqu'à doubler ou tripler, c'est toi qui gères » : +25 % par cible, jusqu'à ×2,5 — la septième ;
+  // chiffres de moi — voir `Arme.balayage.crescendo`)
+  variation('rayon-crescendo', 'rayon', 'Crescendo', 'Le rayon gagne en puissance à chaque ennemi touché.', changerA('rayon', (a) => (a.balayage === undefined ? a : { ...a, balayage: { ...a.balayage, crescendo: { pas: 0.25, max: 2.5 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on

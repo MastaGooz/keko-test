@@ -12733,3 +12733,19 @@ de se remplir jusqu'au prochain événement. »
 - La vie du mini-boss garde ses +20 % du 06/12 (colosse 518, spectre 432) : Keko ne les a pas rendus.
 
 Tranché par Keko le même jour : « on garde le +20 %, et c'est ok pour le farm durant le boss, car c'est risqué quand même. »
+
+### Le Crescendo, cinquième carte du rayon thermique (07/12)
+
+Keko : « à chaque cible touchée par le rayon, il gagne en puissance : visuellement, on le grossit un petit peu, et il gagne
+en dégâts ; à chaque cible touchée lors d'un même trait, calculé indépendamment pour les deux rayons si on a la Croisée,
+jusqu'à un certain pourcentage — doubler ou tripler, c'est toi qui gères. »
+
+- `rayon-crescendo`, « Crescendo » : « Le rayon gagne en puissance à chaque ennemi touché. »
+  (`Arme.balayage.crescendo`, `TraitDuRayon.force`).
+- Chaque trait part à ×1 ; chaque ennemi qu'il touche fait monter sa force de 25 % pour les suivants, jusqu'à ×2,5 (le
+  septième ennemi). Chaque trait de la Croisée a la sienne. Le coup du trait seul : ni la brûlure, ni les flaques, ni le
+  Rayon orbital, ni l'Étincelle. Chiffres de moi.
+- Dessin : le laser qui descend du toit épaissit avec sa force (deux bords de plus, une lueur plus large), le point
+  d'impact grossit jusqu'à une fois et demie.
+- Testé : cinq ennemis alignés sur le trait prennent 1 ; 1,25 ; 1,5 ; 1,75 ; 2 fois le coup.
+- Le rayon a cinq cartes : Déchirure, Croisée, Rayon orbital, Étincelle, Crescendo — une à trouver.
