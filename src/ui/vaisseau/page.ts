@@ -258,7 +258,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // 3 armes et rien d'autre, et ses 3 premières couleurs ; c'est pour tester avec un pote » ; d'abord aussi le Kraken, la
   // Sentinelle et le Prisme)
   // (… PLUS LA SALAMANDRE — Keko, 05/12 : « tu peux me débloquer la salamandre avec ces 3 armes ? »)
-  const VAISSEAUX_DU_DEPART: ReadonlySet<string> = new Set(['chasseur', 'salamandre'])
+  // (… ET L'INGÉNIEUR — Keko, 07/12 : « on va passer à l'ingénieur », « ok go »)
+  const VAISSEAUX_DU_DEPART: ReadonlySet<string> = new Set(['chasseur', 'salamandre', 'ingenieur'])
   const verrouille = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !VAISSEAUX_DU_DEPART.has(id)
   if (verrouille(flotte.actif)) flotte = choisirLeVaisseau(flotte, 'chasseur')
   /** Les vaisseaux de la flotte qu'on peut voir : pas les verrouillés. */
@@ -1467,7 +1468,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // lance-flammes » : le rayon et le napalm repartent en silhouette)
   // (… LE RAYON ROUVERT — Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses cartes spéciales »)
   // (… ET LE NAPALM, LA DERNIÈRE — Keko, 07/12 : « on passe à la dernière arme, déverrouille-la »)
-  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles', 'arme-rayon', 'arme-napalm']
+  // (… PUIS CELLES DE L'INGÉNIEUR — Keko, 07/12 : ses trois armes, le temps de leurs cartes)
+  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles', 'arme-rayon', 'arme-napalm', 'arme-scie', 'arme-fleau']
   /** Les armes ouvertes par le panneau de debug, le temps de la session (voir `dessinerLeDebug`). */
   const ouvertesEnDebug = new Set<string>()
   const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)

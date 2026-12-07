@@ -13020,3 +13020,10 @@ La charge (`menerLeColosse` : le colosse, le cuirassier, tout ce qui charge par 
 FOIS (`attaque.roches`, vidé à chaque nouvelle course) et lui ôte LA MOITIÉ DE SA VIE ENTIÈRE
 (`PART_DES_ROCHES_A_LA_CHARGE`, solidité à plusieurs comprise) — il faut deux courses pour en briser une, quelle que soit
 sa taille ; sans butin (`horsArmeA`), comme avant. Testé : une roche de 500 perd 250 à la première course et tient.
+
+### L'Ingénieur ouvert, ses trois armes à l'essai (07/12)
+
+Keko : « on va passer à l'ingénieur », puis « ok go ». L'Ingénieur rejoint le Chasseur et la Salamandre dans
+`VAISSEAUX_DU_DEPART` ; sa Scie et son Fléau passent dans `ARMES_OUVERTES_A_L_ESSAI` (les Tourelles, sa première arme,
+sont ouvertes d'office). Aucune des trois n'a encore de carte spéciale : on juge d'abord les tirs de base, puis les
+cartes, arme par arme, en commençant par les Tourelles.
