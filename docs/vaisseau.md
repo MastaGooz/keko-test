@@ -13052,3 +13052,10 @@ masse) ; sur les Tourelles, la durée était mangée par le plafond de cinq. Kek
   deux coups sur un même ennemi (`rebond`) ÷ (1 + bonus), sinon la masse passait sans frapper au-delà de ×2,8. « La zone
   augmente la taille de la massue, mais aussi la chaîne, que la massue ne se superpose pas au vaisseau » : chaîne
   (`longueur`), masse (`rayon`) et prise du même facteur, le rapport tient.
+
+### Les feux de position de la Salamandre et de l'Ingénieur, posés sur la coque (07/12)
+
+Keko : « le chasseur a deux lumières sur ses ailes à l'arrière qui clignotent ; les mêmes sur la salamandre et
+l'ingénieur, c'est moche là où elles sont posées ». Elles flottaient hors de la coque, derrière. La Salamandre les porte
+maintenant sur le flanc extérieur de ses deux réservoirs, à leur bas (`feux` : −4,1 ; ±7,8, d'abord −7,2 ; ±9,2) ;
+l'Ingénieur sur le coin arrière de ses deux plaques latérales (−4,2 ; ±6,2, d'abord −6,4 ; ±7,6). Le Chasseur ne bouge pas.
