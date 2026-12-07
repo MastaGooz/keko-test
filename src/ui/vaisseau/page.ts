@@ -13811,24 +13811,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const k = Math.min(1, age / 0.12) * Math.min(1, (f.duree - age) / 0.8)
       if (k <= 0) continue
       // (LA DÉCHIRURE DU RAYON — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré
-      // l'espace sous son passage » : une fente en amande dans son sens, le vide noir dedans, ses lèvres aux rouges du rayon
-      // qui frémissent, un fil blanc qui court par éclats ; plus longue que l'écart entre deux, elles se rejoignent en une
-      // seule entaille ; elle se referme en s'amincissant)
+      // l'espace sous son passage » : LE TRAIT DU RAYON LUI-MÊME, resté au sol — un cœur clair, deux bords rouges, une lueur
+      // qui ondule —, un bout par flaque, un peu plus long que l'écart entre deux : ils se rejoignent en une seule ligne ; il
+      // perd ses bords puis pâlit en se refermant)
+      // (… D'ABORD DES FENTES EN AMANDE, le vide noir dedans, les lèvres pointillées — « un peu moche » : on lisait une chaîne)
       if (f.dechirure !== undefined) {
         const C = RAMPE_DU_LASER
         const [ux, uy] = [Math.cos(f.dechirure), Math.sin(f.dechirure)]
-        const L = f.rayon * 1.8
-        const larg = 2.6 * (0.35 + 0.65 * Math.min(1, (f.duree - age) / (f.duree * 0.6)))
-        for (let s = -L / 2; s <= L / 2; s += 1) {
-          const u = (2 * s) / L
-          const hw = larg * Math.sqrt(Math.max(0, 1 - u * u)) * (0.8 + 0.35 * Math.sin(s * 1.7 + f.id + t * 9))
-          const [cx, cy] = [f.x + ux * s, f.y + uy * s]
-          for (let w = -Math.floor(hw); w <= Math.floor(hw); w++) p.dot(cx - uy * w, cy + ux * w, N.hex('#0b0612'), 0.85 * k)
-          p.dot(cx - uy * (hw + 0.5), cy + ux * (hw + 0.5), C[4], 0.9 * k)
-          p.dot(cx + uy * (hw + 0.5), cy - ux * (hw + 0.5), C[3], 0.8 * k)
-          if (Math.sin(s * 0.9 - t * 22 + f.id * 3) > 0.55) p.dot(cx, cy, Math.sin(s + t * 30) > 0 ? N.WHITE : C[6], k)
+        const [nx, ny] = [-uy, ux]
+        const L = f.rayon * 0.7
+        const reste = Math.max(0, Math.min(1, (f.duree - age) / f.duree))
+        const [x0, y0, x1, y1] = [f.x - ux * L, f.y - uy * L, f.x + ux * L, f.y + uy * L]
+        const h = 0.5 + 0.5 * Math.sin(f.x * 0.37 + f.y * 0.29 + t * 7)
+        p.glow(f.x, f.y, 4 + 3 * h * reste, C[3], (0.1 + 0.18 * h) * k * reste)
+        if (reste > 0.45) {
+          p.line(x0 + nx, y0 + ny, x1 + nx, y1 + ny, C[3], 0.7 * k)
+          p.line(x0 - nx, y0 - ny, x1 - nx, y1 - ny, C[3], 0.7 * k)
         }
-        p.glow(f.x, f.y, f.rayon * 1.1, C[4], 0.18 * k)
+        p.line(x0, y0, x1, y1, reste > 0.2 ? (h > 0.75 ? N.WHITE : C[5]) : C[4], k * (0.5 + 0.5 * reste))
         continue
       }
       // (LE CHEMIN DE LA COMÈTE — voir `Arme.flamme.chemin` : ses flaques se chevauchent, la tache et la lueur plus légères,

@@ -12703,3 +12703,8 @@ cependant, ça applique toujours la brûlure si on passe dessus, quand on détie
   Plus de tache roussie ni de langues de feu.
 - Restent du feu : les flammes qui naissent au point d'impact du trait et au pied du Rayon orbital, et la brûlure des
   ennemis — ce ne sont pas des traînées.
+
+**Redessinée le même jour** — Keko : « je trouve ça un peu moche » ; les fentes en amande, le vide noir dedans et les lèvres
+pointillées se lisaient comme une chaîne de maillons. C'est maintenant LE TRAIT DU RAYON LUI-MÊME, resté au sol : un cœur
+clair (blanc par éclats), deux bords rouges, une lueur qui ondule ; un bout par flaque, un peu plus long que l'écart entre
+deux, qui se rejoignent en une seule ligne fine ; il perd ses bords puis pâlit en se refermant.
