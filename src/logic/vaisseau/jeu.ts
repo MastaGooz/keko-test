@@ -2392,7 +2392,7 @@ export type Ennemi = {
   staggerGivreA?: number
   stunA?: number
   /** L'ATTAQUE EN COURS DU COLOSSE (voir `menerLeColosse`) : laquelle, sa phase et depuis quand, sa direction et son départ, s'il a touché, combien de vagues parties. */
-  attaque?: { sorte: 'charge' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet'; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number }
+  attaque?: { sorte: 'charge' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet'; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[] }
   /** Quand le colosse pourra attaquer, et combien d'attaques il a lancées. */
   attaqueA?: number
   coups?: number
@@ -4892,6 +4892,8 @@ function givreDesAttaques(m: Monde, e: Ennemi): number {
   if (e.grand === true || (e.geleA ?? -1) <= m.t) return 1
   return Math.max(0, Math.min(1, e.ralenti ?? 1))
 }
+/** Ce qu'une charge enlève à une roche sur sa course, en part de sa vie entière (voir la charge de `menerLeColosse`). */
+export const PART_DES_ROCHES_A_LA_CHARGE = 0.5
 function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: Evenement[], vise: boolean, fige: boolean, v: Vaisseau, k?: number): boolean {
   const I = c.invasion
   // (le cuirassier : la charge seule, voir `invasion.cuirassier.attaques`)
@@ -4959,7 +4961,17 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     // (… dans toute la largeur de son couloir — voir `charge.couloir`)
     if (!at.touche && vise && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) * ch.couloir + c.rayon) (at.touche = true), frapper(ch.degats)
     // (LES ROCHES SUR SA COURSE ÉCLATENT)
-    for (const o of [...m.ennemis]) if (o.asteroide !== undefined && Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) <= rayonDe(c, e) + o.asteroide.rayon) abattreLEnnemi(c, m, o, ev)
+    // (… PLUS D'UN COUP — Keko, 07/12 : « parfois il y a des astéroïdes énormes, détruits en un coup par ces monstres ;
+    // qu'ils leur infligent de gros dégâts, mais sans one-shot un astéroïde gigantesque » : chaque course frappe une roche
+    // une fois, de `PART_DES_ROCHES_A_LA_CHARGE` de sa vie entière ; il en faut deux pour en briser une)
+    for (const o of [...m.ennemis]) {
+      if (o.asteroide === undefined || o.pv <= 0 || (at.roches ?? []).includes(o.id) || Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) > rayonDe(c, e) + o.asteroide.rayon) continue
+      ;(at.roches ??= []).push(o.id)
+      o.horsArmeA = m.t
+      o.pv -= o.asteroide.pvMax * (o.asteroide.solidite ?? 1) * PART_DES_ROCHES_A_LA_CHARGE
+      ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
+      if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
+    }
     const auBord = c.arene.active && Math.hypot(e.corps.x, e.corps.y) > c.arene.rayon - rayonDe(c, e)
     if (Math.hypot(e.corps.x - at.x0, e.corps.y - at.y0) >= (at.longueur ?? ch.longueur) || auBord) {
       e.corps = { ...e.corps, vx: 0, vy: 0 }
@@ -4970,6 +4982,7 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
         at.depuis = m.t
         at.prep = ch.prepareSuite
         at.touche = false
+        at.roches = []
         ev.push({ type: 'colossePrepare', id: e.id, sorte: 'charge', x: e.corps.x, y: e.corps.y })
       } else (at.phase = 'repos'), (at.depuis = m.t)
     }

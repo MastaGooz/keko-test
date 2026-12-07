@@ -7654,7 +7654,13 @@ for (const vortex of [true, false]) {
   w2.invasion.prochainA = 1e9
   const r3 = roche(974, 40, 0)
   w2.ennemis.push(r3, { id: 975, corps: { ...nouveauVaisseau(), x: 150, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'cuirassier' })
-  for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
+  // (… PLUS D'UN COUP — Keko, 07/12 : la charge ôte la moitié de sa vie entière à une roche, une fois par course ; on compte
+  // ce qu'elle a perdu à la PREMIÈRE course : la moitié, et elle tient)
+  let apresUneCourse = -1
+  for (let i = 0; i < 60 * 4; i++) {
+    avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
+    if (apresUneCourse < 0 && r3.pv < 500) apresUneCourse = r3.pv
+  }
   // (l'explosion d'une larve : la roche dans sa zone y perd sa morsure)
   const w3 = nouveauMonde(cfg, 24)
   w3.invasion.prochainA = 1e9
@@ -7675,7 +7681,7 @@ for (const vortex of [true, false]) {
   w5.larvesMortes.push({ id: 981, x: 200 - cv.invasion.larve.explosion.rayon + 5, y: 0, cap: 0, amorceA: 0 })
   for (let i = 0; i < 90; i++) avancerLeMonde(cv, w5, 1 / 60, { x: 0, y: 0 })
   verifier(`… au vortex aussi (la vie des vaisseaux fois 50) : le crachat ôte ${500 - r5.pv} (${2 * cv.derive.tirEnnemi}), le kamikaze ${500 - r6.pv} (${cv.invasion.larve.morsure * cv.derive.tirEnnemi}) — une roche de 500 tient ; sans chiffre (${r5.horsArmeA !== undefined && r6.horsArmeA !== undefined})`, 500 - r5.pv === 2 * cv.derive.tirEnnemi && 500 - r6.pv === cv.invasion.larve.morsure * cv.derive.tirEnnemi && r5.horsArmeA !== undefined && r6.horsArmeA !== undefined)
-  verifier(`les tirs ennemis blessent les roches : le crachat lui ôte ${500 - r1.pv} (${2 * cfg.derive.tirEnnemi}) et s'arrête (${w.tirs.some((t) => t.id === 972)}), la bombe éclate sur la sienne (${eclate}, ${500 - r2.pv} ôtés) ; la roche sur la charge du cuirassier éclate (${!w2.ennemis.includes(r3)})`, 500 - r1.pv >= 2 * cfg.derive.tirEnnemi && !w.tirs.some((t) => t.id === 972) && eclate === 1 && r2.pv < 500 && !w2.ennemis.includes(r3) && coque0 >= 0)
+  verifier(`les tirs ennemis blessent les roches : le crachat lui ôte ${500 - r1.pv} (${2 * cfg.derive.tirEnnemi}) et s'arrête (${w.tirs.some((t) => t.id === 972)}), la bombe éclate sur la sienne (${eclate}, ${500 - r2.pv} ôtés) ; la charge du cuirassier ôte à la roche ${500 - apresUneCourse} (la moitié, 250) et elle tient`, 500 - r1.pv >= 2 * cfg.derive.tirEnnemi && !w.tirs.some((t) => t.id === 972) && eclate === 1 && r2.pv < 500 && apresUneCourse === 250 && coque0 >= 0)
 }
 
 // LE COLOSSE SELON LE NIVEAU (Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » — voir

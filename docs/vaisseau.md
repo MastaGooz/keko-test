@@ -13011,3 +13011,12 @@ truc : sur les flaques, les ennemis subissent des dégâts de brûlure fortement
   vortex : la cible sur la flaque prend 425 au lieu de 284 en 4 s.
 - Le napalm a ses six cartes : Galet, Éclaboussures, Éruption, Volcan, Torche, Brasier. Il reste ouvert à l'essai
   (`ARMES_OUVERTES_A_L_ESSAI`) jusqu'à ce que Keko le referme.
+
+### Une charge ne brise plus une roche d'un coup (07/12)
+
+Keko : « empêcher les monstres qui chargent de détruire d'un seul coup les astéroïdes : parfois il y a des astéroïdes
+énormes, détruits en un coup ; qu'ils leur infligent de gros dégâts, mais sans one-shot un astéroïde gigantesque. »
+La charge (`menerLeColosse` : le colosse, le cuirassier, tout ce qui charge par elle) frappe chaque roche de sa course UNE
+FOIS (`attaque.roches`, vidé à chaque nouvelle course) et lui ôte LA MOITIÉ DE SA VIE ENTIÈRE
+(`PART_DES_ROCHES_A_LA_CHARGE`, solidité à plusieurs comprise) — il faut deux courses pour en briser une, quelle que soit
+sa taille ; sans butin (`horsArmeA`), comme avant. Testé : une roche de 500 perd 250 à la première course et tient.
