@@ -13027,3 +13027,9 @@ Keko : « on va passer à l'ingénieur », puis « ok go ». L'Ingénieur rejoin
 `VAISSEAUX_DU_DEPART` ; sa Scie et son Fléau passent dans `ARMES_OUVERTES_A_L_ESSAI` (les Tourelles, sa première arme,
 sont ouvertes d'office). Aucune des trois n'a encore de carte spéciale : on juge d'abord les tirs de base, puis les
 cartes, arme par arme, en commençant par les Tourelles.
+
+### La Fonte retirée, le lance-flammes à six cartes (07/12)
+
+Keko : « enlève Fonte ». Le lance-flammes avait sept cartes spéciales, une de plus que toutes les autres armes ; la Fonte
+n'est plus proposée. Sa règle (`Arme.flamme.fonte`, `Ennemi.fonte`) et son test restent dans le code, comme la
+Triangulation de l'obusier. Restent : Chalumeau, Comète, Fournaise, Calcination, Déferlante, Feux follets.

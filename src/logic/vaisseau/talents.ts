@@ -952,7 +952,8 @@ export const MUTATIONS: Mutation[] = [
   // (LA FONTE — Keko, 06/12 : « tout ennemi qui subit la flamme va fondre, et subit un pourcentage de dégâts multiplicatif
   // de toutes les autres sources, la brûlure, les autres armes, les autres joueurs ; pas un trop gros pourcent, 15 % » —
   // voir `Arme.flamme.fonte`, `majorerParLAcide`)
-  variation('flammes-fonte', 'flammes', 'Fonte', 'Dans la flamme, un ennemi subit +15 % de tous les dégâts.', changerA('flammes', (a) => (a.flamme === undefined ? a : { ...a, flamme: { ...a.flamme, fonte: { bonus: 0.15 } } }))),
+  // (… RETIRÉE — Keko, 07/12 : « enlève Fonte » ; le lance-flammes en avait sept, une de trop ; sa règle reste dans
+  // `jeu.ts`, plus aucune carte ne la propose)
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque
