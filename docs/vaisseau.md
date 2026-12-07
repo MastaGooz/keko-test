@@ -12999,3 +12999,15 @@ Puis — « remplace le mot talent par amélioration » : « Maintenez une amél
 amélioration » quand la phrase ne tient pas, debout : mesuré, elle débordait des deux côtés), « Joueur N : maintenez une
 amélioration », « X choisit une amélioration… ». Le code dit encore « talent ». Son cerne est celui des stats de l'arsenal,
 la même méthode : l'option `contour` d'`ecrire`, à `MATIERES.encre.contour`.
+
+### Le Brasier, sixième carte du Napalm (07/12)
+
+Proposées : Glu (la flaque colle à un grand), Fournaise (flaques superposées plus fortes), Salve ; Keko : « je propose un
+truc : sur les flaques, les ennemis subissent des dégâts de brûlure fortement augmentés ».
+- `napalm-fournaise`, « Brasier » (« Fournaise » est déjà au lance-flammes) : « Sur les flaques, la brûlure des ennemis
+  fait le triple de dégâts. » (`Arme.napalm.fournaise`, `Ennemi.surNapalmA`, `brulerLEnnemi`).
+- Tant qu'un ennemi est sur une flaque de napalm (celles du Galet et des torches comprises), sa brûlure — d'où qu'elle
+  vienne — fait trois fois ses dégâts : 60 par seconde au lieu de 20 au vortex. Chiffre de moi. Testé, à la brûlure du
+  vortex : la cible sur la flaque prend 425 au lieu de 284 en 4 s.
+- Le napalm a ses six cartes : Galet, Éclaboussures, Éruption, Volcan, Torche, Brasier. Il reste fermé à l'essai
+  (`ARMES_OUVERTES_A_L_ESSAI`) jusqu'à ce que Keko le referme.

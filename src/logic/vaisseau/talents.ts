@@ -1025,6 +1025,10 @@ export const MUTATIONS: Mutation[] = [
   // s'embrase 2 s et sème, tous les 8 de son chemin, une flaque de la moitié du rayon, 2 s ; les ennemis propagent le feu
   // en courant ; ces flaques ne rallument pas de torche ; chiffres de moi — voir `Arme.napalm.torche`)
   variation('napalm-torche', 'napalm', 'Torche', 'Un ennemi frappé d’un critique sème du napalm en courant.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, torche: { duree: 2, pas: 8, part: 0.5, vie: 2 } } }))),
+  // (« BRASIER », LA SIXIÈME — Keko, 07/12 : « sur les flaques, les ennemis subissent des dégâts de brûlure fortement
+  // augmentés » : sur une flaque de napalm, la brûlure fait le triple ; chiffre de moi — voir `Arme.napalm.fournaise`)
+  // (… « BRASIER » : « Fournaise » est celle du lance-flammes ; l'identifiant reste `napalm-fournaise`)
+  variation('napalm-fournaise', 'napalm', 'Brasier', 'Sur les flaques, la brûlure des ennemis fait le triple de dégâts.', changerA('napalm', (a) => (a.napalm === undefined ? a : { ...a, napalm: { ...a.napalm, fournaise: { facteur: 3 } } }))),
   // (« COURONNE » — un second rayon qui faisait le tour du vaisseau toutes les 3 s — essayée puis SUPPRIMÉE, code compris
   // — Keko, 06/12 : « pas terrible, on supprime »)
   // LES CARTES D'ÉLÉMENT (Keko, 24/11 : « des cartes spéciales de chaque élément » ; « des cartes multicolores spéciales qu'on

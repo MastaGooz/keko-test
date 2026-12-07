@@ -1192,6 +1192,8 @@ export type Arme = {
     volcan?: { portee: number; duree: number; part: number }
     /** LA TORCHE, SA VARIATION SUR COUP CRITIQUE (Keko, 07/12 : « ok pour Torche ») : un ennemi frappé d'un critique du napalm — flaque, goutte, Éruption, onde du Volcan — s'embrase `duree` s et sème derrière lui, tous les `pas` de son chemin, une petite flaque (`part` du rayon) de `vie` s ; ces flaques tirent leurs critiques mais n'en rallument pas (voir `allumerUneTorche`, `menerLesTorches`). */
     torche?: { duree: number; pas: number; part: number; vie: number }
+    /** LA FOURNAISE (Keko, 07/12 : « sur les flaques, les ennemis subissent des dégâts de brûlure fortement augmentés ») : tant qu'un ennemi est sur une flaque de napalm, sa brûlure — d'où qu'elle vienne — fait `facteur` fois ses dégâts (voir `Ennemi.surNapalmA`, `brulerLEnnemi`). */
+    fournaise?: { facteur: number }
   }
   /**
    * TIRÉ EN CLOCHE (l'Obusier de l'Empire, Keko, 23/11 : « que l'obus soit tiré en cloche pour le distinguer un peu des
@@ -2314,6 +2316,8 @@ export type Ennemi = {
   fait: 'mine' | 'chasse' | 'fuit' | 'marche' | 'aggro'
   /** Un insecte : jusqu'à quand il ne se laisse plus distraire ; sa prochaine morsure ; il a traversé le portail. */
   calmeA?: number
+  /** LA DERNIÈRE FOIS QU'IL ÉTAIT SUR UNE FLAQUE DE NAPALM (voir `Arme.napalm.fournaise`). */
+  surNapalmA?: number
   /** IL EST UNE TORCHE jusqu'à `jusque` (voir `Arme.napalm.torche`) : où il était, le chemin fait depuis la dernière flaque. */
   torche?: { jusque: number; x: number; y: number; parcouru: number }
   /** Son prochain critique dans une flaque de napalm, et la dernière fois qu'il y était (voir `TIC_DE_LA_FLAQUE`). */
@@ -6742,7 +6746,10 @@ function brulerAuContact(c: ConfigVaisseau, m: Monde, e: Ennemi, brulure: number
 function brulerLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number): void {
   calcinerLEnnemi(m, e, dt)
   if ((e.bruleA ?? -1) <= m.t) return
-  if (c.brulureDesEtats > 0 || (e.bruleA ?? 0) - m.t < (e.dureeBrulure ?? 0) - dt * 1.5) e.pv -= (e.dpsBrulure ?? 0) * dt
+  // (LA FOURNAISE : sur une flaque de napalm, sa brûlure fait plus — voir `Arme.napalm.fournaise` ; « sur » : à cette image
+  // ou la précédente, les flaques brûlant après lui)
+  const fo = e.surNapalmA !== undefined && m.t - e.surNapalmA <= dt * 1.5 ? c.armes.find((a) => a.napalm?.fournaise !== undefined)?.napalm?.fournaise : undefined
+  if (c.brulureDesEtats > 0 || (e.bruleA ?? 0) - m.t < (e.dureeBrulure ?? 0) - dt * 1.5) e.pv -= (e.dpsBrulure ?? 0) * dt * (fo?.facteur ?? 1)
 }
 /** LES CALCINATIONS FONT LEURS DÉGÂTS, toutes ensemble, et s'éteignent à leur fin (voir `Arme.flamme.calcination`). */
 function calcinerLEnnemi(m: Monde, e: Ennemi, dt: number): void {
@@ -10123,6 +10130,8 @@ function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
     brulerAuContact(c, m, e, f.brulure, f.dpsBrulure)
     // (SES CRITIQUES — voir `TIC_DE_LA_FLAQUE` ; la première au bout d'un tic)
     const na = f.critique === true ? c.armes.find((x) => x.napalm !== undefined) : undefined
+    // (LA FOURNAISE : il est sur le napalm — voir `Arme.napalm.fournaise`)
+    if (na !== undefined) e.surNapalmA = m.t
     if (na !== undefined) {
       const cf = e.critFlaque
       if (cf === undefined || m.t - cf.vu > 0.1) e.critFlaque = { a: m.t + TIC_DE_LA_FLAQUE, vu: m.t }

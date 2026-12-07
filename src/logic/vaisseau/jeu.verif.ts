@@ -3658,9 +3658,9 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
 // LE NAPALM, SES CARTES (Keko, 07/12) : le Galet — trois flaques en ligne droite d'un seul tir, à 30 l'une de l'autre ;
 // les Éclaboussures — un insecte à 50 de la flaque, hors d'elle, est touché par ses trois gouttes et brûle ; sans elles, rien
 {
-  const tirNapalm = (napalm: Record<string, unknown>, voisin: boolean, secondes = 3, critique = 0, voisinY = 50): { flaques: { x: number; y: number }[]; pris: number; brule: boolean; cible: number } => {
+  const tirNapalm = (napalm: Record<string, unknown>, voisin: boolean, secondes = 3, critique = 0, voisinY = 50, brulureDesEtats = 0): { flaques: { x: number; y: number }[]; pris: number; brule: boolean; cible: number } => {
     const arme = { id: 'napalm', cadence: 99, degats: 0, portee: 75, vitesse: 120, vie: 1.2, dispersion: 0, guide: false, tousSens: true, napalm: { rayon: 14, duree: 4, dps: 60, brulure: 1.5, dpsBrulure: 3, ...napalm } }
-    const cfg = { ...VAISSEAU, coque: 1e9, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique } } as ConfigVaisseau
+    const cfg = { ...VAISSEAU, coque: 1e9, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique }, brulureDesEtats } as ConfigVaisseau
     const w = nouveauMonde(cfg, 5)
     w.invasion.prochainA = 1e9
     const es = [[60, 0], ...(voisin ? [[60, voisinY]] : [])].map(([x, y], k): Ennemi => ({ id: 895 + k, corps: { ...nouveauVaisseau(), x, y }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }))
@@ -3716,6 +3716,11 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   }
   const [avecTorche, sansTorche] = [torche(true), torche(false)]
   verifier(`la Torche : l'ennemi embrasé sème ${avecTorche} flaques en s'éloignant de 40 ; sans elle, ${sansTorche}`, avecTorche >= 4 && sansTorche === 0)
+  // (LA FOURNAISE — Keko, 07/12 : la cible reste sur la flaque ; sa brûlure y fait le triple)
+  // (la brûlure du vortex, 20 par seconde, d'où qu'elle vienne — voir `brulureDesEtats`)
+  const sansFour = tirNapalm({}, false, 4, 0, 50, 20)
+  const four = tirNapalm({ fournaise: { facteur: 3 } }, false, 4, 0, 50, 20)
+  verifier(`la Fournaise : la cible sur la flaque prend ${four.cible.toFixed(0)} (${sansFour.cible.toFixed(0)} sans elle)`, four.cible - sansFour.cible > 40)
   verifier(`le Galet : ${galet.flaques.length} flaques d'un tir, à ${pas.map((d) => d.toFixed(0)).join(' et ')} l'une de l'autre ; les Éclaboussures : le voisin à 50 prend ${ecl.pris.toFixed(0)} — trois gouttes de 30, et la brûlure ; sans elles, ${sans.pris}`, galet.flaques.length === 3 && pas.every((d) => Math.abs(d - 30) < 2) && ecl.pris > 3 * 30 && sans.pris === 0)
 }
 
