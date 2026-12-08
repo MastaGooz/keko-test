@@ -1560,6 +1560,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   let sciePartieA = -1e9
   let boomerangA = -10
+  let coupeDeScieA = -10
   const PLAFOND_DE_LA_SCIE_MONTEE = 1.5
   const RETOUR_DE_LA_SCIE = { attente: 0.25, pousse: 0.15, approche: 24 }
   const scieMontee = (): number => Math.min(PLAFOND_DE_LA_SCIE_MONTEE, zoneDe('scie'))
@@ -25267,6 +25268,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           break
         }
+        case 'scieCoupe':
+          // (LA SCIE COUPE — Keko, 08/12 : « un petit bruit de coupure quand la scie coupe les ennemis » : le coup de métal de
+          // Lumina, ses prises tour à tour, un par 0,07 s au plus — dans un tas, les coupes s'enchaînent)
+          if (!enApercu && t - coupeDeScieA > 0.07) {
+            coupeDeScieA = t
+            jouerUnNouveau('coupeDeScie')
+          }
+          break
         case 'frondeRelance': {
           // (LA FRONDE RELANCE LA SCIE de l'autre côté du vaisseau — voir `Arme.scie.fronde` : le son du lancer, une gerbe
           // d'étincelles d'acier)
@@ -25351,8 +25360,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           lignesEclairees.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, t0: t, bleu: ev.arme === 'cristal' })
           break
         case 'scieRattrapee':
-          // (le vaisseau rattrape sa scie : un clac, deux étincelles)
-          jouer('rattrape')
+          // (le vaisseau rattrape sa scie : deux étincelles ; SANS SON — Keko, 08/12 : « enlève le petit clic qui se produit
+          // quand on récupère la scie »)
           for (let i = 0; i < 4; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(15, 35), Math.sin(a) * R.range(15, 35), R.range(0.12, 0.25), R.next() < 0.5 ? N.WHITE : PEPITE[2], 1, 1.5)

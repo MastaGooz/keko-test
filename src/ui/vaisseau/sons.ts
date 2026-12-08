@@ -268,22 +268,38 @@ if (!ARCADE) {
  * toujours chargés, pas derrière `&sons=lumina` : LA MONTÉE DE LA RÉANIMATION (05/12, notre recette
  * `scripts/lumina/reanimation-montee.ts`, 4 s, calée sur `retour.charge`). Un fichier qui manque se tait.
  */
-const NOUVEAUX_LUMINA = { reanimation: { fichier: 'reanimation-montee.wav', gain: 0.9 } }
-const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer>()
+// (… ET LA COUPE DE LA SCIE — Keko, 08/12 : « un petit bruit de coupure quand la scie coupe les ennemis » : le « Brushed
+// metal whip cut » du catalogue de Lumina, un coup de métal sec de 0,12 s, ses trois prises jouées tour à tour)
+const NOUVEAUX_LUMINA = {
+  reanimation: { fichiers: ['reanimation-montee.wav'], gain: 0.9 },
+  coupeDeScie: { fichiers: ['scie-coupe-01.wav', 'scie-coupe-02.wav', 'scie-coupe-03.wav'], gain: 0.45 },
+}
+const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
+const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {
-  for (const [nom, l] of Object.entries(NOUVEAUX_LUMINA) as [keyof typeof NOUVEAUX_LUMINA, { fichier: string }][])
-    fetch(`${import.meta.env.BASE_URL}lumina/${l.fichier}?v=${encodeURIComponent(__BUILD_TIME__)}`)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(l.fichier))))
-      .then((a) => ZZFX.audioContext.decodeAudioData(a))
-      .then((b) => nouveauxLumina.set(nom, b))
-      .catch(() => undefined)
+  for (const [nom, l] of Object.entries(NOUVEAUX_LUMINA) as [keyof typeof NOUVEAUX_LUMINA, { fichiers: string[] }][])
+    l.fichiers.forEach((fichier, k) =>
+      fetch(`${import.meta.env.BASE_URL}lumina/${fichier}?v=${encodeURIComponent(__BUILD_TIME__)}`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(fichier))))
+        .then((a) => ZZFX.audioContext.decodeAudioData(a))
+        .then((b) => {
+          const l2 = nouveauxLumina.get(nom) ?? []
+          l2[k] = b
+          nouveauxLumina.set(nom, l2)
+        })
+        .catch(() => undefined),
+    )
 } catch {
   // ces sons se taisent
 }
 /** Joue un son nouveau de Lumina (voir `NOUVEAUX_LUMINA`), d'un coup, à `volume` (0 à 1). */
 export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): void {
   try {
-    const b = nouveauxLumina.get(nom)
+    // (plusieurs prises : jouées tour à tour)
+    const prises = (nouveauxLumina.get(nom) ?? []).filter((x) => x !== undefined)
+    const n = prisesJouees.get(nom) ?? 0
+    prisesJouees.set(nom, n + 1)
+    const b = prises.length === 0 ? undefined : prises[n % prises.length]
     const ctx = ZZFX.audioContext
     if (b === undefined || ctx.state !== 'running') return
     const source = ctx.createBufferSource()

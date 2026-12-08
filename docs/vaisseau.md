@@ -13331,3 +13331,13 @@ Keko : « la fronde ne fonctionne pas bien ; on veut vraiment qu'elle reparte en
 opposé au sens qu'elle a quand elle revient au vaisseau ». Elle partait à l'opposé de son LANCER : dès que le vaisseau
 avait bougé, son retour arrivait en arc et la seconde course partait de travers. Elle traverse maintenant le vaisseau et
 ressort dans le prolongement exact de sa course de retour (sa vitesse à l'arrivée), de l'autre côté de la coque.
+
+### La scie : plus de clic au rattrapage, un son de coupe (08/12)
+
+Keko : « enlève le petit clic qui se produit quand on récupère la scie ; ajoute un petit bruit de coupure quand la scie
+coupe les ennemis ». Le rattrapage ne joue plus `rattrape` (ses deux étincelles restent). LA COUPE a son son, UN SON
+NOUVEAU DONC LUMINA : le « Brushed metal whip cut » du catalogue (`install-sfx.mjs`, un coup de métal sec de 0,12 s),
+ses trois prises dans `public/lumina/scie-coupe-0N.wav`, jouées tour à tour (`NOUVEAUX_LUMINA` accepte maintenant
+plusieurs prises), gain 0,45 ; un par 0,07 s au plus. L'événement `scieCoupe` part de chaque coupe : la course, la
+Toupie, les mini-scies du Boomerang. Choisi à la mesure du catalogue, pas à l'oreille : à rejuger (autres candidats
+courts : « Blade checks against a timber guard », « Light Blade Swish », « Beam Cutter Strike »).

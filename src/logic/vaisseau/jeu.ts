@@ -2801,6 +2801,8 @@ export type Evenement =
   | { type: 'volcan'; x: number; y: number; rayon: number }
   /** Une entaille de la scie se rouvre (voir `Arme.scie.entaille`). */
   | { type: 'entailleOuverte'; id: number; x: number; y: number; /** Le sens de la scie qui coupe. */ cap: number; critique: boolean }
+  /** Une scie coupe un ennemi (sa course, sa Toupie, une mini-scie) — la page en fait un son. */
+  | { type: 'scieCoupe'; x: number; y: number }
   /** Le vaisseau relance sa scie par l'arrière (voir `Arme.scie.fronde`). */
   | { type: 'frondeRelance'; x: number; y: number }
   /** Un critique de la scie lance une mini-scie (voir `Arme.scie.boomerang`). */
@@ -6648,6 +6650,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
         e.pv -= a.degats * bm.part * (critique ? facteurSur(c, m, a, e) : 1)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+        ev.push({ type: 'scieCoupe', x: e.corps.x, y: e.corps.y })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
       }
       continue
@@ -6693,6 +6696,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
               const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
               e.pv -= coup() * (critique ? facteurSur(c, m, a, e) : 1)
               ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+              ev.push({ type: 'scieCoupe', x: e.corps.x, y: e.corps.y })
               if (critique) boomerang(e)
               entailler(e)
               if (!s.toupie.meules.includes(e.id)) s.toupie.meules.push(e.id), (s.affute = (s.affute ?? 0) + 1)
@@ -6728,6 +6732,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       else entailler(e)
       s.affute = (s.affute ?? 0) + 1
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+      ev.push({ type: 'scieCoupe', x: e.corps.x, y: e.corps.y })
       // (LE BOOMERANG : un critique lance une mini-scie vers lui)
       if (critique) boomerang(e)
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
