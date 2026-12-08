@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { boucheDansLeMonde, remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -1560,7 +1560,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   let sciePartieA = -1e9
   const PLAFOND_DE_LA_SCIE_MONTEE = 1.5
-  const RETOUR_DE_LA_SCIE = { attente: 0.25, pousse: 0.15 }
+  const RETOUR_DE_LA_SCIE = { attente: 0.25, pousse: 0.15, approche: 24 }
   const scieMontee = (): number => Math.min(PLAFOND_DE_LA_SCIE_MONTEE, zoneDe('scie'))
   function scieDeLAllure(): number | undefined {
     if (!parametres.has('vortex') || pieceDe(armeDuVortex())?.arme?.scie === undefined) return undefined
@@ -21280,7 +21280,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // celle qui file : elle grandit jusqu'à la sienne en `RETOUR_DE_LA_SCIE.pousse` secondes, en filant)
       const zs = zoneDeLArme(CONF.armes[s.arme]?.id ?? 'scie')
       const montee = (0.68 * echelleVue() * tailleDe(monteeA(hangar, 'coque').cran) * scieMontee()) / 1.1
-      const sz = montee + (zs - montee) * Math.min(1, (m.t - s.lancee) / RETOUR_DE_LA_SCIE.pousse)
+      // (… ET ELLE RENTRE À SA TAILLE — Keko, 08/12 : « le processus inverse quand elle retourne au vaisseau » : sur ses
+      // `RETOUR_DE_LA_SCIE.approche` derniers pixels jusqu'au lance-scie, elle rapetisse jusqu'à la scie montée)
+      const ar = CONF.armes[s.arme]
+      const bo = ar === undefined ? m.vaisseau : boucheDansLeMonde(m.vaisseau, ar)
+      const rentre = s.revient ? Math.min(1, Math.hypot(bo.x - s.x, bo.y - s.y) / RETOUR_DE_LA_SCIE.approche) : 1
+      const sz = montee + (zs - montee) * Math.min(1, (m.t - s.lancee) / RETOUR_DE_LA_SCIE.pousse, rentre)
       const sx = s.x - camera.x + W / 2
       const sy = s.y - camera.y + centreY()
       const vit = Math.hypot(s.vx, s.vy)
@@ -21294,12 +21299,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const tp = sc?.toupie
       const tourne = tp !== undefined && s.toupie !== undefined && !s.revient
       if (tourne) {
-        // (LE TOURBILLON DE LA TOUPIE : trois croissants qui tournent sur le bord de sa zone, des étincelles qui en partent)
+        // (LE TOURBILLON DE LA TOUPIE : trois croissants qui tournent sur le bord de sa zone, des étincelles qui en partent ;
+        // AVEC LE VITRIOL, UN TOURBILLON D'ACIDE — Keko, 08/12 : « c'est gris et ça manque de l'effet de poison » : un voile
+        // vert, des croissants d'acide, des bulles qui montent et crèvent dedans, des gouttes au lieu des étincelles)
         const age = m.t - s.toupie!.depuis
         const k = Math.min(1, age / 0.1) * Math.min(1, (tp.duree - age) / 0.15)
         const r = tp.rayon
-        p.disc(sx, sy, r, () => N.hex('#8f9bb2'), (d) => 0.12 * k * d * d)
-        p.ring(sx, sy, r, 1, N.hex('#8f9bb2'), 0.35 * k)
+        const T = acide ? [E[7], E[6], E[5], E[4]] : [N.WHITE, N.hex('#d2daea'), N.hex('#8f9bb2'), N.hex('#8f9bb2')]
+        if (acide) p.glow(sx, sy, r, E[4], 0.3 * k)
+        p.disc(sx, sy, r, () => T[3], (d) => (acide ? 0.1 + 0.2 * d * d : 0.12 * d * d) * k)
+        p.ring(sx, sy, r, 1, T[2], (acide ? 0.6 : 0.35) * k)
+        if (acide)
+          for (let j = 0; j < 6; j++) {
+            // (les bulles : chacune naît, gonfle, crève en une petite étoile, et renaît ailleurs)
+            const cyc = 0.45 + 0.15 * alea(s.id, j, 1)
+            const ph = (age / cyc + alea(s.id, j, 2)) % 1
+            const tour = Math.floor(age / cyc + alea(s.id, j, 2))
+            const an = alea(s.id, j * 31 + tour, 3) * Math.PI * 2
+            const di = r * (0.25 + 0.6 * alea(s.id, j * 31 + tour, 4))
+            const bx = sx + Math.cos(an) * di
+            const by = sy + Math.sin(an) * di
+            if (ph < 0.8) p.ring(bx, by, 0.6 + 1.8 * (ph / 0.8), 1, E[6], 0.8 * k)
+            else for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.dot(bx + dx * 2.5, by + dy * 2.5, E[7], k * (1 - (ph - 0.8) / 0.2))
+          }
         for (let j = 0; j < 3; j++) {
           const a0 = m.t * 18 + (j / 3) * Math.PI * 2
           // (un croissant épais : deux traits, du bord vers l'intérieur, qui pâlissent vers sa queue)
@@ -21307,16 +21329,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const a1 = a0 - q * 0.08
             const a2 = a0 - (q + 1) * 0.08
             const f = 1 - q / 14
-            const c = q < 2 ? N.WHITE : q < 6 ? N.hex('#d2daea') : N.hex('#8f9bb2')
+            const c = q < 2 ? T[0] : q < 6 ? T[1] : T[2]
             for (const rr of [r, r - 1.5]) p.line(sx + Math.cos(a1) * rr, sy + Math.sin(a1) * rr, sx + Math.cos(a2) * rr, sy + Math.sin(a2) * rr, c, k * f)
-            if (q < 4) p.glow(sx + Math.cos(a1) * r, sy + Math.sin(a1) * r, 3, N.WHITE, 0.3 * k)
+            if (q < 4) p.glow(sx + Math.cos(a1) * r, sy + Math.sin(a1) * r, 3, T[0], 0.3 * k)
           }
         }
         const Rt = new N.Rng((s.id * 613 + Math.floor(t * 60)) | 0)
         if (Rt.next() < 0.5) {
           const a = Rt.range(0, Math.PI * 2)
           const v0 = Rt.range(40, 70)
-          etincelles.ajouter('etincelle', s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, -Math.sin(a) * v0, Math.cos(a) * v0, Rt.range(0.1, 0.25), Rt.next() < 0.5 ? N.WHITE : FEU[6], 1, 1.5)
+          etincelles.ajouter('etincelle', s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, -Math.sin(a) * v0, Math.cos(a) * v0, Rt.range(0.1, 0.25), acide ? T[Math.floor(Rt.next() * 3)] : Rt.next() < 0.5 ? N.WHITE : FEU[6], 1, 1.5)
         }
       }
       peindreFormes(p, SCIE, Math.round(sx), Math.round(sy), 1.1 * sz, { cap: m.t * (tourne ? 52 : 26), lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })

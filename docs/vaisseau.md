@@ -13207,3 +13207,15 @@ LA SCIE MONTÉE (Keko : « ok pour ta proposition ») : la lame engagée dans le
 de la scie, plafonnée à ×1,5 (`PLAFOND_DE_LA_SCIE_MONTEE` : plus, elle mangerait la proue ; `Allure.scie`) ; au lancer
 elle PART, la scie lancée naît à sa taille et grandit jusqu'à la sienne en 0,15 s en filant ; une autre revient sur la
 proue 0,25 s plus tard, en 0,15 s (`RETOUR_DE_LA_SCIE`). Vu en capture à +200 % de zone. Chiffres de moi.
+
+### La scie : la Toupie en acide, le retour au lance-scie, la rentrée à sa taille (08/12)
+
+Keko : « donner un aspect poison à la grosse zone de la scie… là c'est gris » ; « le processus inverse… qu'elle se
+réduise au moment de rentrer sur le vaisseau » ; « qu'elle revienne à l'avant du vaisseau et pas en son centre ».
+- AVEC LE VITRIOL, LA TOUPIE EST UN TOURBILLON D'ACIDE : voile et lueur verts, cercle et croissants aux teintes
+  `ECLABOUSSURE`, six bulles qui gonflent et crèvent en étoile à des places tirées, des gouttes vertes au lieu des
+  étincelles. Sans le Vitriol, l'acier gris d'avant.
+- LE RETOUR VISE LE LANCE-SCIE (`boucheDansLeMonde`), à l'avant, pas le centre ; rattrapée à 6 de lui — ou dans la coque
+  si elle y passe en venant de l'arrière. Vérifié : elle rentre à 4,4 du lance-scie.
+- LA RENTRÉE : sur ses 24 derniers pixels jusqu'au lance-scie, elle rapetisse jusqu'à la taille de la scie montée
+  (`RETOUR_DE_LA_SCIE.approche`), le miroir du départ.

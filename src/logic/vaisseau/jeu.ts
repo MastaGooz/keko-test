@@ -6642,9 +6642,11 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
         } else (s.revient = true), (s.touches = [])
       }
     } else {
-      // LE RETOUR : elle vire vers le vaisseau, là où il est maintenant, et accélère jusqu'à `retour`
-      const dx = v.x - s.x
-      const dy = v.y - s.y
+      // LE RETOUR : elle vire vers le vaisseau, là où il est maintenant, et accélère jusqu'à `retour` — VERS SON LANCE-SCIE,
+      // à l'avant (Keko, 08/12 : « qu'elle revienne à l'avant du vaisseau et pas en son centre ») ; sans bouche, son centre
+      const bo = boucheDansLeMonde(v, a)
+      const dx = bo.x - s.x
+      const dy = bo.y - s.y
       const d = Math.hypot(dx, dy) || 1
       const voulue = sc.retour * Math.min(1, (age - sc.aller - (tp?.duree ?? 0)) / 0.25)
       const k2 = Math.min(1, sc.virage * dt)
@@ -6666,7 +6668,9 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
     // LA RÉCEPTION : au contact du vaisseau, au retour (ou, perdue trop longtemps, elle rentre d'elle-même)
-    if ((s.revient && Math.hypot(v.x - s.x, v.y - s.y) <= c.rayon + 3) || age > sc.aller + (tp?.duree ?? 0) + 6) {
+    // (au lance-scie ; ou, si elle passe par la coque en venant de l'arrière, dans la coque)
+    const bo = boucheDansLeMonde(v, a)
+    if ((s.revient && (Math.hypot(bo.x - s.x, bo.y - s.y) <= 6 || Math.hypot(v.x - s.x, v.y - s.y) <= c.rayon)) || age > sc.aller + (tp?.duree ?? 0) + 6) {
       m.scies.splice(k, 1)
       ev.push({ type: 'scieRattrapee', x: s.x, y: s.y })
     }

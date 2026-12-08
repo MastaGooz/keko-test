@@ -1355,6 +1355,18 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const sansAf = mesurer({}, ligne)
   const somme = (l: number[]) => l.reduce((x, y) => x + y, 0)
   verifier(`l’Affûtage : cinq insectes en ligne prennent ${somme(af).toFixed(0)} (sans lui, ${somme(sansAf)})`, somme(af) > somme(sansAf) * 1.4)
+  // (À L'AVANT — Keko, 08/12 : avec un lance-scie à la proue, à 10 devant lui, elle y revient, pas à son centre)
+  const cfgB = { ...cfg, armes: [{ ...scie, cadence: 1e9, bouche: { x: 10, y: 0 } }] }
+  const w6 = nouveauMonde(cfgB, 3)
+  w6.ennemis.push(insecte(1, 0, -60))
+  const ev6: Evenement[] = []
+  for (let i = 0; i < 300 && !ev6.some((e) => e.type === 'scieRattrapee'); i++) {
+    w6.ennemis[0].corps = { ...w6.ennemis[0].corps, x: 0, y: -60, vx: 0, vy: 0 }
+    ev6.push(...avancerLeMonde(cfgB, w6, 1 / 60, { x: 0, y: 0 }).evenements)
+  }
+  const re6 = ev6.find((e) => e.type === 'scieRattrapee')
+  const bo6 = { x: w6.vaisseau.x + Math.cos(w6.vaisseau.cap) * 10, y: w6.vaisseau.y + Math.sin(w6.vaisseau.cap) * 10 }
+  verifier(`elle revient au lance-scie, à l’avant (à ${re6 === undefined ? '—' : Math.hypot(re6.x - bo6.x, re6.y - bo6.y).toFixed(1)} de lui)`, re6 !== undefined && Math.hypot(re6.x - bo6.x, re6.y - bo6.y) <= 7)
   verifier('il se déplace : elle revient vers lui, là où il est, en arc', re !== undefined && re.type === 'scieRattrapee' && Math.hypot(re.x - w3.vaisseau.x, re.y - w3.vaisseau.y) < 12 && w3.vaisseau.x > 30)
 }
 // LES BALISES DE L'INGÉNIEUR (Keko, 15/11) : posées sur son passage, reliées deux à deux ; un insecte entre deux balises
