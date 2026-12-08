@@ -13455,3 +13455,16 @@ fait tomber une boule avec une petite zone, une petite onde de zone ».
 
 Le test : deux insectes côte à côte à 80, hors de portée de la masse : en 4 s, une chute qui les frappe tous les deux
 (20 chacun, 2,5 × 8) ; sans la carte, rien.
+
+### Le Bombardement : des pics partout, une vraie chute (08/12)
+
+Keko : « il faut que les pics soient visibles sur toute la sphère, pas juste autour. Et la physique est bizarre : on
+dirait qu'elle ralentit en atterrissant comme si elle se posait. Je veux une chute avec impact net. »
+
+- **les pics** : seize, répartis sur une sphère (spirale de Fibonacci) qui roule autour d'un axe penché, projetés —
+  ceux de derrière avant la boule (leurs pointes dépassent), ceux de devant après elle, raccourcis par la perspective,
+  du plus loin au plus proche, une pointe claire sur ceux qui font face ;
+- **la chute** : la hauteur était en (1 − k)² — sa vitesse tombait à zéro au sol, elle se posait ; elle est en 1 − k² :
+  elle accélère et frappe à sa vitesse la plus forte ; ses traits de vitesse s'allongent avec elle au lieu de
+  rétrécir ;
+- **l'impact** : un éclair blanc plein d'un instant sous l'anneau d'acier, et la secousse de 0,4 à 0,55.

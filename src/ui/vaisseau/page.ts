@@ -21128,30 +21128,62 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const k = Math.min(1, (m.t - ch.nee) / cf.delai)
       p.circle(ch.x, ch.y, cf.rayon * (0.3 + 0.7 * k), ACIER[0], 0.25 + 0.2 * k)
       p.arc(ch.x, ch.y, cf.rayon, 1, 0, Math.PI * 2, ACIER[4], 0.35 + 0.4 * k)
+      // (LA CHUTE EST UNE VRAIE CHUTE — Keko, 08/12 : « on dirait qu'elle ralentit en atterrissant, comme si elle se
+      // posait ; je veux une chute avec impact net » : elle accélère jusqu'au sol, `h` en 1 − k², sa vitesse au plus fort à
+      // l'impact, et ses traits de vitesse s'allongent avec elle)
       const r = fl.rayon * 2 * (0.75 + 0.25 * k)
-      const h = (1 - k) * (1 - k) * 140
+      const h = (1 - k * k) * 140
       const bx = ch.x
       const by = ch.y - h
-      for (let j = 1; j <= 3; j++) p.line(bx + (j - 2) * r * 0.5, by - r - 2, bx + (j - 2) * r * 0.5, by - r - 2 - (1 - k) * 22, ACIER[4], 0.5)
+      for (let j = 1; j <= 3; j++) p.line(bx + (j - 2) * r * 0.5, by - r - 2, bx + (j - 2) * r * 0.5, by - r - 2 - (6 + 30 * k), ACIER[4], 0.5)
       if (glace) p.glow(bx, by, r * 1.6, GLACE[4], 0.35)
-      const tourne = m.t * 3
-      for (let s = 0; s < 8; s++) {
-        const a = tourne + (s * Math.PI) / 4
-        const ca = Math.cos(a)
-        const sa = Math.sin(a)
-        const w = r * 0.4
-        p.poly([[bx + ca * r * 0.6 - sa * w, by + sa * r * 0.6 + ca * w], [bx + ca * r * 0.6 + sa * w, by + sa * r * 0.6 - ca * w], [bx + ca * (r + 7), by + sa * (r + 7)]], ACIER[0])
-        p.poly([[bx + ca * r * 0.6 - sa * w * 0.6, by + sa * r * 0.6 + ca * w * 0.6], [bx + ca * r * 0.6 + sa * w * 0.6, by + sa * r * 0.6 - ca * w * 0.6], [bx + ca * (r + 5.5), by + sa * (r + 5.5)]], ACIER[4])
+      // (DES PICS SUR TOUTE LA SPHÈRE — Keko : « visibles sur toute la sphère, pas juste autour » : seize pics répartis sur
+      // une sphère qui tourne, projetés ; ceux de derrière avant la boule — seules leurs pointes dépassent —, ceux de
+      // devant après elle, raccourcis par la perspective, du plus loin au plus proche)
+      const NP = 16
+      const rot = m.t * 2.2
+      const cr = Math.cos(rot)
+      const sr = Math.sin(rot)
+      const pics: { x: number; y: number; z: number }[] = []
+      for (let q = 0; q < NP; q++) {
+        const yy = 1 - (2 * (q + 0.5)) / NP
+        const rr = Math.sqrt(1 - yy * yy)
+        const th = q * 2.39996
+        const x0 = Math.cos(th) * rr
+        const z0 = Math.sin(th) * rr
+        // (la rotation, autour d'un axe penché : la sphère roule en tombant)
+        const x1 = x0 * cr + z0 * sr
+        const z1 = -x0 * sr + z0 * cr
+        pics.push({ x: x1, y: yy * 0.94 + z1 * 0.34, z: z1 * 0.94 - yy * 0.34 })
       }
+      pics.sort((u, w) => u.z - w.z)
+      const L = 6
+      const pic = (d: { x: number; y: number; z: number }): void => {
+        const n = Math.hypot(d.x, d.y) || 1
+        const nx = -d.y / n
+        const ny = d.x / n
+        const w = r * 0.3
+        const b0x = bx + d.x * r * 0.8
+        const b0y = by + d.y * r * 0.8
+        const tx = bx + d.x * (r * 0.85 + L)
+        const ty = by + d.y * (r * 0.85 + L)
+        p.poly([[b0x - nx * w, b0y - ny * w], [b0x + nx * w, b0y + ny * w], [tx, ty]], ACIER[0])
+        p.poly([[b0x - nx * w * 0.6, b0y - ny * w * 0.6], [b0x + nx * w * 0.6, b0y + ny * w * 0.6], [tx - d.x * 0.8, ty - d.y * 0.8]], d.z > 0.3 ? ACIER[4] : ACIER[3])
+        if (d.z > 0) p.px(Math.round(tx - d.x), Math.round(ty - d.y), ACIER[5])
+      }
+      for (const d of pics) if (d.z < 0) pic(d)
       p.circle(bx, by, r * 0.85 + 1, ACIER[0])
       p.circle(bx, by, r * 0.85, ACIER[2])
-      p.circle(bx - r * 0.2, by - r * 0.2, r * 0.45, ACIER[4])
+      p.circle(bx - r * 0.2, by - r * 0.2, r * 0.5, ACIER[3])
       p.px(Math.round(bx - r * 0.35), Math.round(by - r * 0.35), ACIER[5])
+      for (const d of pics) if (d.z >= 0) pic(d)
     }
     // (… et l'onde de son impact : un anneau d'acier qui s'ouvre jusqu'à sa zone et s'éteint)
     ondesDeChute = ondesDeChute.filter((o) => t - o.t0 < 0.35)
     for (const o of ondesDeChute) {
       const k = (t - o.t0) / 0.35
+      // (l'impact net : un éclair blanc d'un instant, plein, là où elle a frappé)
+      if (k < 0.15) p.circle(o.x, o.y, o.r * 0.7 * (1 - k * 3), N.WHITE, 0.9)
       p.arc(o.x, o.y, o.r * (0.4 + 0.7 * k), 2 * (1 - k) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[5], 0.8 * (1 - k))
     }
     p.place(0, 0)
@@ -25931,7 +25963,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 110), Math.sin(a) * R.range(40, 110), R.range(0.15, 0.35), R.next() < 0.5 ? N.WHITE : PEPITE[2], 1, 1.5)
           }
-          secousse = Math.max(secousse, 0.4)
+          secousse = Math.max(secousse, 0.55)
           break
         }
         case 'fleauFrappe':
