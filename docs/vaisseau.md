@@ -13480,3 +13480,9 @@ chaîne au-dessus du vaisseau comme si c'était attaché au toit ».
 - **par-dessus le vaisseau** : `dessinerLesFleauxSurLeToit`, appelée après `dessinerLeVaisseau` (aux trois endroits où
   il se dessine) — le bout de chaîne qui passe sur la coque (12 de chaque côté au plus ; des deux avec le Contrepoids)
   et un PIVOT d'acier au centre du toit, qui la tient ; et les masses du Bombardement, qui viennent du ciel.
+
+### Le Bombardement : l'onde de choc à l'atterrissage (08/12)
+
+Keko : « on peut rajouter une onde de choc à l'atterrissage ? Juste visuelle ». Un front d'air qui file de 0,6 à 3 fois
+la zone en 0,6 s, rapide au départ puis freiné (1 − (1 − k)³) : un bord blanc devant, une bande d'acier pâle derrière,
+qui s'amincissent et s'éteignent — sous l'éclair et l'anneau de l'impact, qui restent. Elle ne frappe rien.
