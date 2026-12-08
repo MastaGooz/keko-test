@@ -13167,3 +13167,19 @@ Chaque coupe ronge, comme le Laser acide et l'Acidification (`Arme.corrosif`, 3 
 au retour. À l'écran (`dessinerLesScies`) : une lueur verte sous la lame, ses deux ombres de course en vert, un film
 d'acide qui tourne et ondule sur les dents, et des gouttes que la rotation arrache, tangentes à la lame, aux teintes
 `ECLABOUSSURE` des effets d'acide. Vérifié en capture et par `jeu.verif.ts`.
+
+### La scie : la Toupie et l'Affûtage (08/12)
+
+Keko, parmi cinq propositions (Copeau, Toupie, Meulage, Tandem, Affûtage) : « ok pour affûtage et toupie ».
+- TOUPIE, sa carte de zone (« Au bout de sa course, la scie tourne sur place 1 s et frappe tout autour. ») : au bout de
+  l'aller, elle s'arrête 1 s et frappe tout ce qui est à 18 d'elle toutes les 0,2 s, puis revient (`Arme.scie.toupie`,
+  `Scie.toupie`). « Zone / portée » agrandit le cercle (la clé `rayon`), « Cadence / durée » allonge l'arrêt. À l'écran :
+  la lame tourne deux fois plus vite, au centre d'un tourbillon — un voile, un cercle au bord de la zone, trois croissants
+  d'acier épais qui tournent dessus, des étincelles tangentes. Mesuré : 49 sur un insecte au bout de sa course, 14 sans
+  elle (un premier essai à points d'un pixel ne se lisait pas : croissants doublés).
+- AFFÛTAGE (« Chaque ennemi coupé donne +15 % de dégâts à la scie jusqu'à son retour. ») : chaque insecte coupé dans ce
+  lancer — une fois par sens, une fois dans la Toupie — ajoute 15 % (`Arme.scie.affutage`, `Scie.affute`). À l'écran,
+  la lame blanchit d'autant, sous un reflet qui tourne avec elle. Mesuré : cinq insectes en ligne prennent 117 au lieu
+  de 70.
+Chiffres de moi, à rejuger. Restent à proposer : sa variation sur coup critique et sa carte contre les boss (Copeau et
+Meulage déjà proposés, non retenus pour l'instant), et une dernière.

@@ -1334,6 +1334,27 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     avancerLeMonde(cfgA, w5, 1 / 60, { x: 0, y: 0 })
   }
   verifier('le Vitriol : la scie ronge ce qu’elle coupe ; sans lui, rien', w5.ennemis[0].acide !== undefined && w.ennemis[0].acide === undefined)
+  // (LA TOUPIE — Keko, 08/12 : un insecte à 75, au bout de sa course — elle s'y arrête 1 s et le frappe toutes les
+  // 0,2 s ; sans elle, deux coupes)
+  const mesurer = (sc: Record<string, unknown>, places: [number, number][]) => {
+    const cf = { ...cfg, armes: [{ ...scie, cadence: 1e9, scie: { ...scie.scie, ...sc } }] }
+    const wx = nouveauMonde(cf, 3)
+    places.forEach(([x, y], k) => wx.ennemis.push(insecte(k + 1, x, y)))
+    for (let i = 0; i < 60 * 4; i++) {
+      wx.ennemis.forEach((e, k) => (e.corps = { ...e.corps, x: places[k][0], y: places[k][1], vx: 0, vy: 0 }))
+      avancerLeMonde(cf, wx, 1 / 60, { x: 0, y: 0 })
+    }
+    return wx.ennemis.map((e) => 1000 - e.pv)
+  }
+  const [tp] = mesurer({ toupie: { duree: 1, rayon: 18, tic: 0.2 } }, [[75, 0]])
+  const [sansTp] = mesurer({}, [[75, 0]])
+  verifier(`la Toupie : au bout de sa course, elle tourne sur place et frappe ce qui l’entoure — ${tp} (sans elle, ${sansTp})`, tp >= 7 * 6 && sansTp === 14)
+  // (L'AFFÛTAGE — cinq insectes en ligne : chacun coupé aiguise la lame pour les suivants)
+  const ligne: [number, number][] = [[20, 0], [30, 0], [40, 0], [50, 0], [60, 0]]
+  const af = mesurer({ affutage: { part: 0.15 } }, ligne)
+  const sansAf = mesurer({}, ligne)
+  const somme = (l: number[]) => l.reduce((x, y) => x + y, 0)
+  verifier(`l’Affûtage : cinq insectes en ligne prennent ${somme(af).toFixed(0)} (sans lui, ${somme(sansAf)})`, somme(af) > somme(sansAf) * 1.4)
   verifier('il se déplace : elle revient vers lui, là où il est, en arc', re !== undefined && re.type === 'scieRattrapee' && Math.hypot(re.x - w3.vaisseau.x, re.y - w3.vaisseau.y) < 12 && w3.vaisseau.x > 30)
 }
 // LES BALISES DE L'INGÉNIEUR (Keko, 15/11) : posées sur son passage, reliées deux à deux ; un insecte entre deux balises

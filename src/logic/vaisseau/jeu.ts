@@ -1532,8 +1532,11 @@ export type Arme = {
    * seconde) vers lui, jusqu'à `retour` de vitesse ; il la RATTRAPE au contact et la relance `cadence` secondes après.
    * Elle traverse tout : chaque insecte à moins de `rayon` d'elle prend `degats` une fois à l'aller, une fois au retour.
    * L'état est `Monde.scies`.
+   * LA TOUPIE (Keko, 08/12) : au bout de l'aller, elle s'arrête et tourne sur place `duree` secondes, frappant tout ce qui
+   * est à `rayon` d'elle toutes les `tic` secondes, puis revient. L'AFFÛTAGE (Keko, 08/12) : chaque insecte coupé dans ce
+   * lancer — une fois par sens, une fois dans la Toupie — lui donne `part` de dégâts en plus, jusqu'à son retour.
    */
-  scie?: { aller: number; retour: number; virage: number; rayon: number }
+  scie?: { aller: number; retour: number; virage: number; rayon: number; toupie?: { duree: number; rayon: number; tic: number }; affutage?: { part: number } }
   /**
    * DES BALISES-PIÈGES (l'Ingénieur, Keko, 15/11 : « il pose des balises sur son passage ; quand un ennemi passe entre
    * deux balises, chaque balise tire vers celle d'en face — des espèces de clous, de rivets —, l'ennemi en reçoit un de
@@ -2738,7 +2741,7 @@ export const formeDuGivre = (g: Givre, ang: number): number => (g.irreguliere ==
 export type Balise = { id: number; x: number; y: number; nee: number; arme: number; /** Son rang dans son trio (0, 1, 2 : la troisième ferme le triangle), et son trio (l'id de sa première balise). */ rang: number; trio: number; /** Les balises auxquelles elle est reliée (posées avant elle), et pour chaque ligne les insectes qui sont dessus et l'instant de sa prochaine décharge s'ils y restent. */ liens: { vers: number; sur: number[]; dechargeA: number }[] }
 
 /** Une scie lancée (voir `Arme.scie`) : son arme, où, sa vitesse, sa direction de départ, quand, si elle revient, ceux qu'elle a touchés dans ce sens. */
-export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[] }
+export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[]; /** LA TOUPIE : depuis quand elle tourne sur place, sa dernière frappe, ceux qu'elle a déjà meulés (pour l'Affûtage). */ toupie?: { depuis: number; ticA: number; meules: number[] }; /** L'AFFÛTAGE : combien d'insectes elle a coupés dans ce lancer. */ affute?: number }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
 export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
@@ -6612,18 +6615,38 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       continue
     }
     const age = m.t - s.lancee
+    const tp = sc.toupie
+    // (L'AFFÛTAGE : ses dégâts, plus `part` par insecte coupé dans ce lancer)
+    const coup = (): number => a.degats * (1 + (sc.affutage?.part ?? 0) * (s.affute ?? 0))
     if (!s.revient) {
       // L'ALLER : droit, de plus en plus lent ; arrêtée, elle revient — et peut retoucher ceux de l'aller
       const vit = ((2 * (a.portee - c.rayon - 2)) / sc.aller) * Math.max(0, 1 - age / sc.aller)
       s.vx = Math.cos(s.cap0) * vit
       s.vy = Math.sin(s.cap0) * vit
-      if (age >= sc.aller) (s.revient = true), (s.touches = [])
+      if (age >= sc.aller) {
+        // (LA TOUPIE : arrêtée, elle tourne sur place et meule tout autour, puis revient)
+        if (tp !== undefined && age < sc.aller + tp.duree) {
+          s.toupie ??= { depuis: m.t, ticA: m.t, meules: [] }
+          if (m.t >= s.toupie.ticA) {
+            s.toupie.ticA = m.t + tp.tic
+            for (const e of [...m.ennemis]) {
+              if (Math.hypot(e.corps.x - s.x, e.corps.y - s.y) > tp.rayon + rayonDe(c, e)) continue
+              if (a.corrosif !== undefined) ronger(c, m, e, { ...a.corrosif, dps: 0 }, ev)
+              const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
+              e.pv -= coup() * (critique ? facteurSur(c, m, a, e) : 1)
+              ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+              if (!s.toupie.meules.includes(e.id)) s.toupie.meules.push(e.id), (s.affute = (s.affute ?? 0) + 1)
+              if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
+            }
+          }
+        } else (s.revient = true), (s.touches = [])
+      }
     } else {
       // LE RETOUR : elle vire vers le vaisseau, là où il est maintenant, et accélère jusqu'à `retour`
       const dx = v.x - s.x
       const dy = v.y - s.y
       const d = Math.hypot(dx, dy) || 1
-      const voulue = sc.retour * Math.min(1, (age - sc.aller) / 0.25)
+      const voulue = sc.retour * Math.min(1, (age - sc.aller - (tp?.duree ?? 0)) / 0.25)
       const k2 = Math.min(1, sc.virage * dt)
       s.vx += ((dx / d) * voulue - s.vx) * k2
       s.vy += ((dy / d) * voulue - s.vy) * k2
@@ -6637,12 +6660,13 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       // (LE VITRIOL : la coupe ronge — voir `Arme.corrosif`)
       if (a.corrosif !== undefined) ronger(c, m, e, { ...a.corrosif, dps: 0 }, ev)
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      e.pv -= coup() * (critique ? facteurSur(c, m, a, e) : 1)
+      s.affute = (s.affute ?? 0) + 1
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
     // LA RÉCEPTION : au contact du vaisseau, au retour (ou, perdue trop longtemps, elle rentre d'elle-même)
-    if ((s.revient && Math.hypot(v.x - s.x, v.y - s.y) <= c.rayon + 3) || age > sc.aller + 6) {
+    if ((s.revient && Math.hypot(v.x - s.x, v.y - s.y) <= c.rayon + 3) || age > sc.aller + (tp?.duree ?? 0) + 6) {
       m.scies.splice(k, 1)
       ev.push({ type: 'scieRattrapee', x: s.x, y: s.y })
     }

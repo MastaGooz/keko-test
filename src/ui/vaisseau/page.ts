@@ -21244,6 +21244,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * passent sur les dents — et laisse derrière elle deux ombres de son disque, plus pâles, le long de sa course.
    * AVEC LE VITRIOL (Keko, 08/12 : « la scie devient enveloppée d'acide ») : une lueur verte sous elle, ses ombres
    * vertes, un film d'acide qui tourne sur ses dents, et des gouttes que la rotation arrache et projette de côté.
+   * LA TOUPIE (Keko, 08/12) : arrêtée, elle tourne deux fois plus vite, au centre d'un tourbillon de trois croissants
+   * d'acier sur le bord de sa zone, qui crache des étincelles. L'AFFÛTAGE (Keko, 08/12) : la lame BLANCHIT à chaque
+   * ennemi coupé, sous un reflet qui tourne avec elle.
    */
   function dessinerLesScies(p: Peintre): void {
     if (m.scies.length === 0) return
@@ -21260,7 +21263,44 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (acide) p.glow(sx, sy, rs * 1.9, E[4], 0.45)
       if (vit > 30)
         for (let k = 1; k <= 2; k++) p.circle(sx - (s.vx / vit) * k * 3 * sz, sy - (s.vy / vit) * k * 3 * sz, 4.5 * sz, acide ? E[4] : N.hex('#8a8a96'), (acide ? 0.35 : 0.22) / k)
-      peindreFormes(p, SCIE, Math.round(sx), Math.round(sy), 1.1 * sz, { cap: m.t * 26, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
+      const sc = CONF.armes[s.arme]?.scie
+      const tp = sc?.toupie
+      const tourne = tp !== undefined && s.toupie !== undefined && !s.revient
+      if (tourne) {
+        // (LE TOURBILLON DE LA TOUPIE : trois croissants qui tournent sur le bord de sa zone, des étincelles qui en partent)
+        const age = m.t - s.toupie!.depuis
+        const k = Math.min(1, age / 0.1) * Math.min(1, (tp.duree - age) / 0.15)
+        const r = tp.rayon
+        p.disc(sx, sy, r, () => N.hex('#8f9bb2'), (d) => 0.12 * k * d * d)
+        p.ring(sx, sy, r, 1, N.hex('#8f9bb2'), 0.35 * k)
+        for (let j = 0; j < 3; j++) {
+          const a0 = m.t * 18 + (j / 3) * Math.PI * 2
+          // (un croissant épais : deux traits, du bord vers l'intérieur, qui pâlissent vers sa queue)
+          for (let q = 0; q < 14; q++) {
+            const a1 = a0 - q * 0.08
+            const a2 = a0 - (q + 1) * 0.08
+            const f = 1 - q / 14
+            const c = q < 2 ? N.WHITE : q < 6 ? N.hex('#d2daea') : N.hex('#8f9bb2')
+            for (const rr of [r, r - 1.5]) p.line(sx + Math.cos(a1) * rr, sy + Math.sin(a1) * rr, sx + Math.cos(a2) * rr, sy + Math.sin(a2) * rr, c, k * f)
+            if (q < 4) p.glow(sx + Math.cos(a1) * r, sy + Math.sin(a1) * r, 3, N.WHITE, 0.3 * k)
+          }
+        }
+        const Rt = new N.Rng((s.id * 613 + Math.floor(t * 60)) | 0)
+        if (Rt.next() < 0.5) {
+          const a = Rt.range(0, Math.PI * 2)
+          const v0 = Rt.range(40, 70)
+          etincelles.ajouter('etincelle', s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, -Math.sin(a) * v0, Math.cos(a) * v0, Rt.range(0.1, 0.25), Rt.next() < 0.5 ? N.WHITE : FEU[6], 1, 1.5)
+        }
+      }
+      peindreFormes(p, SCIE, Math.round(sx), Math.round(sy), 1.1 * sz, { cap: m.t * (tourne ? 52 : 26), lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
+      // (L'AFFÛTAGE : la lame blanchit à chaque ennemi coupé, un reflet qui tourne avec elle)
+      if (sc?.affutage !== undefined && (s.affute ?? 0) > 0) {
+        const w = Math.min(1, (s.affute ?? 0) * sc.affutage.part)
+        p.glow(sx, sy, rs * (1.2 + w), N.WHITE, 0.35 * w)
+        p.disc(sx, sy, rs * 0.95, () => N.WHITE, (d) => 0.55 * w * (0.4 + 0.6 * d))
+        const a = m.t * 26
+        p.line(sx - Math.cos(a) * rs, sy - Math.sin(a) * rs, sx + Math.cos(a) * rs, sy + Math.sin(a) * rs, N.WHITE, 0.4 + 0.5 * w)
+      }
       if (!acide) continue
       // (le film d'acide : un anneau qui ondule sur les dents, des reflets qui tournent avec elle)
       const rot = m.t * 26

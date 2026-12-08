@@ -347,6 +347,8 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       // (… ET LE FLÉAU TOURNE PLUS VITE — Keko, 07/12 : « la cadence doit augmenter la vitesse de rotation autour du
       // vaisseau » ; elle ne faisait rien ; son délai entre deux coups sur un même ennemi raccourcit d'autant, sinon il
       // passait sans frapper au-delà de ×2,8)
+      // (… ET LA TOUPIE DE LA SCIE TOURNE PLUS LONGTEMPS — Keko, 08/12 : « Cadence / durée allonge l'arrêt »)
+      if (ar.scie?.toupie !== undefined) r.scie = { ...ar.scie, toupie: { ...ar.scie.toupie, duree: plus(ar.scie.toupie.duree) } }
       if (ar.fleau !== undefined) r.fleau = { ...ar.fleau, vitesse: ar.fleau.vitesse * (1 + k), rebond: ar.fleau.rebond / (1 + k) }
       if (rb !== undefined) r.balayage = { ...rb, duree: rb.duree / (1 + k), ...(rb.pilier === undefined ? {} : { pilier: { ...rb.pilier, duree: plus(rb.pilier.duree) } }), ...(rb.etincelle === undefined ? {} : { etincelle: { ...rb.etincelle, duree: plus(rb.etincelle.duree) } }) }
       return r as Arme
@@ -993,6 +995,13 @@ export const MUTATIONS: Mutation[] = [
   // (« VITRIOL », SON ÉLÉMENT — la corrosion : chaque coupe ronge, comme le Laser acide ; à l'écran, la lame sous un film
   // d'acide qui goutte — voir `Arme.corrosif`)
   variation('scie-vitriol', 'scie', 'Vitriol', 'La scie applique corrosion.', changerA('scie', (a) => ({ ...a, corrosif: { duree: 3, bonus: CORROSION_DU_VORTEX } }))),
+  // (« TOUPIE », SA CARTE DE ZONE — Keko, 08/12 : « ok pour toupie » : au bout de l'aller, elle s'arrête 1 s et frappe tout
+  // ce qui est à 18 d'elle toutes les 0,2 s ; « Zone / portée » agrandit le cercle, « Cadence / durée » allonge l'arrêt —
+  // voir `Arme.scie.toupie`)
+  variation('scie-toupie', 'scie', 'Toupie', 'Au bout de sa course, la scie tourne sur place 1 s et frappe tout autour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, toupie: { duree: 1, rayon: 18, tic: 0.2 } } }))),
+  // (« AFFÛTAGE » — Keko, 08/12 : « ok pour affûtage » : chaque ennemi coupé donne +15 % de dégâts à la scie jusqu'à son
+  // retour ; la lame blanchit — voir `Arme.scie.affutage`)
+  variation('scie-affutage', 'scie', 'Affûtage', 'Chaque ennemi coupé donne +15 % de dégâts à la scie jusqu’à son retour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, affutage: { part: 0.15 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque
