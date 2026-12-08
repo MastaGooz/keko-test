@@ -988,6 +988,11 @@ export const MUTATIONS: Mutation[] = [
   // le tir d'une tourelle est une salve de cinq balles en éventail ; « Cadence / durée » presse sa minuterie — voir
   // `Arme.pose.barrage`)
   variation('tourelles-fusillade', 'tourelle', 'Fusillade', 'Toutes les 4 s, chaque tourelle tire une salve de cinq balles en éventail.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, barrage: { tous: 4, nombre: 5, ouverture: 0.7 } } }))),
+  // LA SCIE DE L'INGÉNIEUR (Keko, 08/12 : « on passe à la scie. On lui met une carte acide où la scie devient enveloppée
+  // d'acide ») — nom de moi
+  // (« VITRIOL », SON ÉLÉMENT — la corrosion : chaque coupe ronge, comme le Laser acide ; à l'écran, la lame sous un film
+  // d'acide qui goutte — voir `Arme.corrosif`)
+  variation('scie-vitriol', 'scie', 'Vitriol', 'La scie applique corrosion.', changerA('scie', (a) => ({ ...a, corrosif: { duree: 3, bonus: CORROSION_DU_VORTEX } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque

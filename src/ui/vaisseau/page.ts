@@ -21242,6 +21242,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /**
    * LA SCIE DE L'INGÉNIEUR (voir `Arme.scie`) : peinte comme les vaisseaux, en acier, elle TOURNE vite — ses reflets
    * passent sur les dents — et laisse derrière elle deux ombres de son disque, plus pâles, le long de sa course.
+   * AVEC LE VITRIOL (Keko, 08/12 : « la scie devient enveloppée d'acide ») : une lueur verte sous elle, ses ombres
+   * vertes, un film d'acide qui tourne sur ses dents, et des gouttes que la rotation arrache et projette de côté.
    */
   function dessinerLesScies(p: Peintre): void {
     if (m.scies.length === 0) return
@@ -21252,9 +21254,32 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const sx = s.x - camera.x + W / 2
       const sy = s.y - camera.y + centreY()
       const vit = Math.hypot(s.vx, s.vy)
+      const acide = CONF.armes[s.arme]?.corrosif !== undefined
+      const E = ECLABOUSSURE
+      const rs = 5.6 * sz
+      if (acide) p.glow(sx, sy, rs * 1.9, E[4], 0.45)
       if (vit > 30)
-        for (let k = 1; k <= 2; k++) p.circle(sx - (s.vx / vit) * k * 3 * sz, sy - (s.vy / vit) * k * 3 * sz, 4.5 * sz, N.hex('#8a8a96'), 0.22 / k)
+        for (let k = 1; k <= 2; k++) p.circle(sx - (s.vx / vit) * k * 3 * sz, sy - (s.vy / vit) * k * 3 * sz, 4.5 * sz, acide ? E[4] : N.hex('#8a8a96'), (acide ? 0.35 : 0.22) / k)
       peindreFormes(p, SCIE, Math.round(sx), Math.round(sy), 1.1 * sz, { cap: m.t * 26, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
+      if (!acide) continue
+      // (le film d'acide : un anneau qui ondule sur les dents, des reflets qui tournent avec elle)
+      const rot = m.t * 26
+      const n = Math.max(10, Math.round(rs * 2.4))
+      for (let q = 0; q < n; q++) {
+        const a = rot + (q / n) * Math.PI * 2
+        const r = rs + 0.8 * Math.sin(a * 3 + m.t * 9)
+        p.dot(sx + Math.cos(a) * r, sy + Math.sin(a) * r, q % 4 === 0 ? E[7] : q % 2 === 0 ? E[6] : E[5], 0.85)
+      }
+      p.disc(sx, sy, rs * 0.95, () => E[5], (d) => 0.18 * d * d)
+      // (les gouttes arrachées : tangentes à la lame, elles filent puis retombent derrière elle)
+      const Rg = new N.Rng((s.id * 977 + Math.floor(t * 60)) | 0)
+      if (Rg.next() < 0.35) {
+        const a = Rg.range(0, Math.PI * 2)
+        const tx = -Math.sin(a)
+        const ty = Math.cos(a)
+        const v0 = Rg.range(25, 45)
+        etincelles.ajouter('etincelle', s.x + Math.cos(a) * rs, s.y + Math.sin(a) * rs, tx * v0 + s.vx * 0.3, ty * v0 + s.vy * 0.3, Rg.range(0.2, 0.4), [E[7], E[6], E[5]][Math.floor(Rg.next() * 3)], 1, 1.5)
+      }
     }
   }
   /**

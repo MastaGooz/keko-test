@@ -13158,3 +13158,12 @@ bleus de la Dynamo (`BLEUS_DE_DYNAMO`), réglages dans `ONDE_ELECTRIQUE` (`page.
 capture, l'électrocution des cibles touchées couvre encore l'effet : à juger en jeu.
 
 Le Bastion tire déjà en éventail avec la Fusillade (la salve vaut pour toutes les tourelles, canon lourd compris).
+
+### La scie : le Vitriol, son élément (08/12)
+
+Keko : « on passe à la scie. On lui met une carte acide où la scie devient enveloppée d'acide ». La première carte
+spéciale de la scie, « Vitriol » (nom de moi ; « acide » est pris par le Laser acide) : « La scie applique corrosion. »
+Chaque coupe ronge, comme le Laser acide et l'Acidification (`Arme.corrosif`, 3 s, `CORROSION_DU_VORTEX`), à l'aller et
+au retour. À l'écran (`dessinerLesScies`) : une lueur verte sous la lame, ses deux ombres de course en vert, un film
+d'acide qui tourne et ondule sur les dents, et des gouttes que la rotation arrache, tangentes à la lame, aux teintes
+`ECLABOUSSURE` des effets d'acide. Vérifié en capture et par `jeu.verif.ts`.

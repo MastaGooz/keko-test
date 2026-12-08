@@ -6634,6 +6634,8 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     for (const e of [...m.ennemis]) {
       if (s.touches.includes(e.id) || Math.hypot(e.corps.x - s.x, e.corps.y - s.y) > sc.rayon + rayonDe(c, e)) continue
       s.touches.push(e.id)
+      // (LE VITRIOL : la coupe ronge — voir `Arme.corrosif`)
+      if (a.corrosif !== undefined) ronger(c, m, e, { ...a.corrosif, dps: 0 }, ev)
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
       e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })

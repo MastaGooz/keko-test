@@ -1325,6 +1325,15 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     enVol = Math.max(enVol, w4.scies.length)
   }
   verifier(`à cadence 0,4, plusieurs scies en vol à la fois : ${enVol}`, enVol >= 3)
+  // (LE VITRIOL — Keko, 08/12 : la coupe ronge ; sans la carte, rien)
+  const cfgA = { ...cfg, armes: [{ ...scie, corrosif: { duree: 3, bonus: 0.2 } }] }
+  const w5 = nouveauMonde(cfgA, 3)
+  w5.ennemis.push(insecte(1, 50, 0))
+  for (let i = 0; i < 40; i++) {
+    w5.ennemis[0].corps = { ...w5.ennemis[0].corps, x: 50, y: 0, vx: 0, vy: 0 }
+    avancerLeMonde(cfgA, w5, 1 / 60, { x: 0, y: 0 })
+  }
+  verifier('le Vitriol : la scie ronge ce qu’elle coupe ; sans lui, rien', w5.ennemis[0].acide !== undefined && w.ennemis[0].acide === undefined)
   verifier('il se déplace : elle revient vers lui, là où il est, en arc', re !== undefined && re.type === 'scieRattrapee' && Math.hypot(re.x - w3.vaisseau.x, re.y - w3.vaisseau.y) < 12 && w3.vaisseau.x > 30)
 }
 // LES BALISES DE L'INGÉNIEUR (Keko, 15/11) : posées sur son passage, reliées deux à deux ; un insecte entre deux balises
