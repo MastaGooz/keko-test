@@ -956,6 +956,12 @@ export type Allure = {
    */
   vouivre?: { tete?: boolean; mine?: number; reserve?: boolean }
   /**
+   * LA SCIE MONTÉE DE L'INGÉNIEUR (Keko, 08/12 : « le décalage entre la scie qu'on voit à l'avant du vaisseau et le
+   * projectile ») : la taille de la lame engagée dans le lance-scie — 1 sa taille de base, plus avec les cartes de zone,
+   * 0 partie (elle vient d'être lancée) ; absent, 1.
+   */
+  scie?: number
+  /**
    * LE VER ET SES ARMES (Keko, 19/11) : `oeufs`, les Œufs montés — des œufs de toutes tailles tout le long de son corps ;
    * `parasite`, les Parasites montés — la taille (0 à 1) du parasite accroché à sa nuque, d'où ils sautent ; `epine`,
    * l'Épine d'os montée — la longueur (0 à 1) de la lance d'os dans sa gueule. Les deux derniers partent au tir et
@@ -2467,7 +2473,7 @@ export function boucheMontee(coque: number, id: string, k: number): { x: number;
 /** Les armes montées SUR la coque, par-dessus elle, en ses coordonnées : le mortier du napalm, le lance-tourelles, le lance-scie de la proue. */
 const SUR_LE_DOS = new Set(['napalm', 'tourelle', 'scie'])
 /** UNE ARME sous l'aile `s` (−1 la gauche, +1 la droite). */
-export function formesDeLArme(id: string, s: number): Forme[] {
+export function formesDeLArme(id: string, s: number, scie = 1): Forme[] {
   // (les drones ne sont pas sur la coque : ils tournent autour, dessinés par la page ; les tourelles sont posées dans le monde)
   if (id === 'drone' || id === 'nova' || id === 'poison' || id === 'oeufs' || id === 'epine' || id === 'drain' || id === 'vrille' || id === 'balise' || id === 'givre' || id === 'eclats' || id === 'tornade' || id === 'plasma' || id === 'essaim' || id === 'rail' || id === 'tentacule' || id === 'nuee' || id === 'rejeton' || id === 'crachat' || id === 'mine' || id === 'fleau' || id === 'parasite' || id === 'faisceau' || id === 'puits' || id === 'meteore' || id === 'hypercube' || id === 'de' || id === 'coupe') return []
   // (le rayon thermique : une tige d'émetteur, un cristal au bout ; le napalm : un tube large, un mortier)
@@ -2497,7 +2503,9 @@ export function formesDeLArme(id: string, s: number): Forme[] {
   if (id === 'scie') {
     // (… LA LAME DÉPASSE DU CARTER — mesuré à la capture : rentrée dedans, petite, elle ne se lisait pas ; sa moitié avant
     // sort maintenant de la fente, ses dents à l'air)
-    const lame = formesDeLaScie().map((x): Forme => ({ pts: x.pts.map(([px, py]) => [9.6 + px * 0.68, py * 0.68]), mat: x.mat, relief: 'plat' }))
+    // (… À SA TAILLE DU MOMENT — voir `Allure.scie` : partie, il n'y en a plus)
+    const k = 0.68 * scie
+    const lame = scie <= 0 ? [] : formesDeLaScie().map((x): Forme => ({ pts: x.pts.map(([px, py]) => [9.6 + px * k, py * k]), mat: x.mat, relief: 'plat' }))
     return [
       ...lame,
       { pts: [[9.4, -4], [6.4, -4], [6.4, 4], [9.4, 4]], mat: 'graphite', relief: 'cyl' },
@@ -2758,7 +2766,7 @@ function formesDuVaisseauNu(a: Allure, flamme: number, t: number, vise = 0, devi
   const surLeDos: Forme[] = []
   a.armes.forEach((id, i) => {
     if (id === '') return
-    if (SUR_LE_DOS.has(id)) return surLeDos.push(...formesDeLArme(id, 1))
+    if (SUR_LE_DOS.has(id)) return surLeDos.push(...formesDeLArme(id, 1, a.scie ?? 1))
     const pl = placeDArmeNue(a.coque, i)
     armes.push(...decaler(formesDeLArme(id, pl.s), pl.x, pl.y))
   })

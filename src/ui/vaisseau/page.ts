@@ -50,7 +50,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
+import { corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -1305,7 +1305,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       banc = { ...bancDeDepart }
       appliquerLeBanc()
     }
-    // (`&zone=N` : décoller avec N % de portée — elle fait la zone — sur l'arme montée — voir `zoneDuVol` — pour juger ses dessins agrandis d'un lien)
+    // (`&zone=N` : décoller avec N % de portée — elle fait la zone — sur l'arme montée — voir `zoneDeLArme` — pour juger ses dessins agrandis d'un lien)
     if (parametres.has('zone') && CONF.armes[0] !== undefined) {
       const a = CONF.armes[0]
       confSansTalents = CONF
@@ -1436,7 +1436,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
 
   // ---------------------------------------------------------------- le hangar, en pixels
   /** L'allure du vaisseau : les crans des pièces montées et ses armes PLACE PAR PLACE ('' : une place libre — la place 1 est l'aile gauche, la 2 la droite), lus par le dessin (le rival est de série, sans arme) ; `bouclier` : la part du bouclier qui reste, pour son anneau. */
-  type Allure = { /** Le ver : ses anneaux sur le chemin de sa tête (voir `cheminDuVer`). */ chemin?: [number, number][]; propulseur: number; coque: number; /** Le cran de la foreuse montée, 0 sans foreuse. */ foreuse: number; radar: boolean; aimant: boolean; armes: string[]; bouclier: number; outils?: ({ famille: string; cran: number } | null)[]; foreusePlace?: number; vises?: number[]; habit?: Habit; /** Le Kraken et ses armes (voir `Allure.kraken` du rendu). */ kraken?: { crochets?: boolean; rejeton?: number; sorties?: number[]; allonge?: number }; /** La Vouivre et ses armes (voir `Allure.vouivre` du rendu). */ vouivre?: { tete?: boolean; mine?: number; reserve?: boolean }; /** Le Ver et ses armes (voir `Allure.ver` du rendu). */ ver?: { oeufs?: boolean; parasite?: number; epine?: number }; /** La Sentinelle et ses armes (voir `Allure.sentinelle` du rendu). */ sentinelle?: { tempete?: boolean; chaine?: boolean }; /** Le Frimas et ses armes. */ frimas?: { nova?: boolean; eclats?: boolean; blizzard?: boolean }; /** Le Pulsar et ses armes. */ pulsar?: { orbe?: boolean; missiles?: boolean; decharge?: boolean }; /** Le noyau du Prisme, du Néant, du Tesseract : l'arme montée (voir `Allure.noyau` du rendu). */ noyau?: string }
+  type Allure = { /** Le ver : ses anneaux sur le chemin de sa tête (voir `cheminDuVer`). */ chemin?: [number, number][]; propulseur: number; coque: number; /** Le cran de la foreuse montée, 0 sans foreuse. */ foreuse: number; radar: boolean; aimant: boolean; armes: string[]; bouclier: number; outils?: ({ famille: string; cran: number } | null)[]; foreusePlace?: number; vises?: number[]; habit?: Habit; /** Le Kraken et ses armes (voir `Allure.kraken` du rendu). */ kraken?: { crochets?: boolean; rejeton?: number; sorties?: number[]; allonge?: number }; /** La Vouivre et ses armes (voir `Allure.vouivre` du rendu). */ vouivre?: { tete?: boolean; mine?: number; reserve?: boolean }; /** La scie montée de l'Ingénieur (voir `Allure.scie` du rendu). */ scie?: number; /** Le Ver et ses armes (voir `Allure.ver` du rendu). */ ver?: { oeufs?: boolean; parasite?: number; epine?: number }; /** La Sentinelle et ses armes (voir `Allure.sentinelle` du rendu). */ sentinelle?: { tempete?: boolean; chaine?: boolean }; /** Le Frimas et ses armes. */ frimas?: { nova?: boolean; eclats?: boolean; blizzard?: boolean }; /** Le Pulsar et ses armes. */ pulsar?: { orbe?: boolean; missiles?: boolean; decharge?: boolean }; /** Le noyau du Prisme, du Néant, du Tesseract : l'arme montée (voir `Allure.noyau` du rendu). */ noyau?: string }
   /**
    * L'ARME DU JEU DU VORTEX (Keko, 15/11 : « Arme et le nom de l'arme, avec un bouton pour changer ») : le canon, un par
    * aile — LA MÊME SUR LES DEUX AILES, et c'est elle que le vaisseau porte au hangar comme en vol, et qui tire.
@@ -1501,7 +1501,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const placeDeLaForeuse = (): number => Math.max(0, hangar.outils.indexOf(foreuseMontee(hangar)?.id ?? ''))
   // (LE LANCE-TOURELLES ET LE LANCE-SCIE DE L'INGÉNIEUR SE DESSINENT — Keko, 18/11 : leurs armes ne sont plus dans la liste
   // de celles qu'on ne voit pas sur le vaisseau)
-  const allureMontee = (bouclier: number): Allure => ({ propulseur: monteeA(hangar, 'propulseur').cran, coque: monteeA(hangar, 'coque').cran, foreuse: parametres.has('vortex') ? (((pieceDe(armeDuVortex())?.arme?.canalise !== undefined && pieceDe(armeDuVortex())?.arme?.id !== 'faisceau') || pieceDe(armeDuVortex())?.arme?.balayage?.trace !== undefined) ? 3 : 0) : (foreuseMontee(hangar)?.cran ?? 0), radar: radarMonte(hangar) > 0, aimant: aimantMonte(hangar) > 1, armes: parametres.has('vortex') ? (pieceDe(armeDuVortex())?.arme?.balayage?.trace !== undefined || pieceDe(armeDuVortex())?.arme?.orbite !== undefined || pieceDe(armeDuVortex())?.arme?.canalise !== undefined || pieceDe(armeDuVortex())?.arme?.chaine !== undefined || pieceDe(armeDuVortex())?.arme?.aura !== undefined || pieceDe(armeDuVortex())?.arme?.balise !== undefined || pieceDe(armeDuVortex())?.arme?.givre !== undefined || pieceDe(armeDuVortex())?.arme?.nova !== undefined || pieceDe(armeDuVortex())?.arme?.salve !== undefined || pieceDe(armeDuVortex())?.arme?.condense !== undefined || pieceDe(armeDuVortex())?.arme?.tornade !== undefined || pieceDe(armeDuVortex())?.arme?.plasma !== undefined || pieceDe(armeDuVortex())?.arme?.essaim !== undefined || pieceDe(armeDuVortex())?.arme?.sphere !== undefined || pieceDe(armeDuVortex())?.arme?.puits !== undefined || pieceDe(armeDuVortex())?.arme?.meteore !== undefined || pieceDe(armeDuVortex())?.arme?.rail !== undefined || pieceDe(armeDuVortex())?.arme?.tentacule !== undefined || pieceDe(armeDuVortex())?.arme?.nuee !== undefined || pieceDe(armeDuVortex())?.arme?.rejeton !== undefined || pieceDe(armeDuVortex())?.arme?.crachat !== undefined || pieceDe(armeDuVortex())?.arme?.mine !== undefined || pieceDe(armeDuVortex())?.arme?.fleau !== undefined || pieceDe(armeDuVortex())?.arme?.parasite !== undefined || pieceDe(armeDuVortex())?.arme?.drain !== undefined || pieceDe(armeDuVortex())?.arme?.vrille !== undefined || pieceDe(armeDuVortex())?.arme?.ponte !== undefined || pieceDe(armeDuVortex())?.arme?.epines !== undefined ? [] : pieceDe(armeDuVortex())?.arme?.flamme !== undefined || pieceDe(armeDuVortex())?.arme?.napalm !== undefined || pieceDe(armeDuVortex())?.arme?.balayage !== undefined ? [0] : [0, 1]).map(() => pieceDe(armeDuVortex())?.arme?.id ?? '') : Array.from({ length: capacite(hangar, 'arme') }, (_, k) => pieceDe(hangar.armes[k] ?? '')?.arme?.id ?? ''), bouclier, outils: outilsParPlace(), foreusePlace: placeDeLaForeuse(), habit: habitDuJoueur(monteeA(hangar, 'coque').cran), kraken: krakenDeLAllure(), vouivre: vouivreDeLAllure(), ver: verDeLAllure(), sentinelle: sentinelleDeLAllure(), frimas: frimasDeLAllure(), pulsar: pulsarDeLAllure(), noyau: parametres.has('vortex') ? pieceDe(armeDuVortex())?.arme?.id : undefined })
+  const allureMontee = (bouclier: number): Allure => ({ propulseur: monteeA(hangar, 'propulseur').cran, coque: monteeA(hangar, 'coque').cran, foreuse: parametres.has('vortex') ? (((pieceDe(armeDuVortex())?.arme?.canalise !== undefined && pieceDe(armeDuVortex())?.arme?.id !== 'faisceau') || pieceDe(armeDuVortex())?.arme?.balayage?.trace !== undefined) ? 3 : 0) : (foreuseMontee(hangar)?.cran ?? 0), radar: radarMonte(hangar) > 0, aimant: aimantMonte(hangar) > 1, armes: parametres.has('vortex') ? (pieceDe(armeDuVortex())?.arme?.balayage?.trace !== undefined || pieceDe(armeDuVortex())?.arme?.orbite !== undefined || pieceDe(armeDuVortex())?.arme?.canalise !== undefined || pieceDe(armeDuVortex())?.arme?.chaine !== undefined || pieceDe(armeDuVortex())?.arme?.aura !== undefined || pieceDe(armeDuVortex())?.arme?.balise !== undefined || pieceDe(armeDuVortex())?.arme?.givre !== undefined || pieceDe(armeDuVortex())?.arme?.nova !== undefined || pieceDe(armeDuVortex())?.arme?.salve !== undefined || pieceDe(armeDuVortex())?.arme?.condense !== undefined || pieceDe(armeDuVortex())?.arme?.tornade !== undefined || pieceDe(armeDuVortex())?.arme?.plasma !== undefined || pieceDe(armeDuVortex())?.arme?.essaim !== undefined || pieceDe(armeDuVortex())?.arme?.sphere !== undefined || pieceDe(armeDuVortex())?.arme?.puits !== undefined || pieceDe(armeDuVortex())?.arme?.meteore !== undefined || pieceDe(armeDuVortex())?.arme?.rail !== undefined || pieceDe(armeDuVortex())?.arme?.tentacule !== undefined || pieceDe(armeDuVortex())?.arme?.nuee !== undefined || pieceDe(armeDuVortex())?.arme?.rejeton !== undefined || pieceDe(armeDuVortex())?.arme?.crachat !== undefined || pieceDe(armeDuVortex())?.arme?.mine !== undefined || pieceDe(armeDuVortex())?.arme?.fleau !== undefined || pieceDe(armeDuVortex())?.arme?.parasite !== undefined || pieceDe(armeDuVortex())?.arme?.drain !== undefined || pieceDe(armeDuVortex())?.arme?.vrille !== undefined || pieceDe(armeDuVortex())?.arme?.ponte !== undefined || pieceDe(armeDuVortex())?.arme?.epines !== undefined ? [] : pieceDe(armeDuVortex())?.arme?.flamme !== undefined || pieceDe(armeDuVortex())?.arme?.napalm !== undefined || pieceDe(armeDuVortex())?.arme?.balayage !== undefined ? [0] : [0, 1]).map(() => pieceDe(armeDuVortex())?.arme?.id ?? '') : Array.from({ length: capacite(hangar, 'arme') }, (_, k) => pieceDe(hangar.armes[k] ?? '')?.arme?.id ?? ''), bouclier, outils: outilsParPlace(), foreusePlace: placeDeLaForeuse(), habit: habitDuJoueur(monteeA(hangar, 'coque').cran), kraken: krakenDeLAllure(), vouivre: vouivreDeLAllure(), scie: scieDeLAllure(), ver: verDeLAllure(), sentinelle: sentinelleDeLAllure(), frimas: frimasDeLAllure(), pulsar: pulsarDeLAllure(), noyau: parametres.has('vortex') ? pieceDe(armeDuVortex())?.arme?.id : undefined })
   /**
    * CE QUE LES ARMES DU KRAKEN CHANGENT À SON CORPS (voir `Allure.kraken`) : les crochets de la Tentacule, le rejeton
    * accroché au dos — parti quand un rejeton naît (`rejetonPartiA`), il repousse : rien pendant 0,4 s, puis il grandit en
@@ -1551,6 +1551,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (a?.parasite !== undefined) return { parasite: repousse(parasitePartiA, 0.3, 1) }
     if (a?.epines !== undefined) return { epine: repousse(epinePartieA, 0.2, 0.9) }
     return undefined
+  }
+  /**
+   * LA SCIE MONTÉE (Keko, 08/12 : « ok pour ta proposition pour la taille de la scie ») : elle grandit avec SES cartes de
+   * zone comme la scie lancée, mais pas au-delà de `PLAFOND_DE_LA_SCIE_MONTEE` — plus grande, elle mangerait la proue ;
+   * au lancer elle PART (la lancée prend sa place, voir `dessinerLesScies`), et une autre revient `RETOUR_DE_LA_SCIE`
+   * plus tard, en grandissant.
+   */
+  let sciePartieA = -1e9
+  const PLAFOND_DE_LA_SCIE_MONTEE = 1.5
+  const RETOUR_DE_LA_SCIE = { attente: 0.25, pousse: 0.15 }
+  const scieMontee = (): number => Math.min(PLAFOND_DE_LA_SCIE_MONTEE, zoneDe('scie'))
+  function scieDeLAllure(): number | undefined {
+    if (!parametres.has('vortex') || pieceDe(armeDuVortex())?.arme?.scie === undefined) return undefined
+    return scieMontee() * Math.max(0, Math.min(1, (t - sciePartieA - RETOUR_DE_LA_SCIE.attente) / RETOUR_DE_LA_SCIE.pousse))
   }
   let minePartieA = -1e9
   function vouivreDeLAllure(): Allure['vouivre'] {
@@ -1815,7 +1829,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * « toutes les armes », rien d'autre — ce que `armeAmelioree` fait de son rayon.
    */
   const zoneDeLArme = (id: string): number => agrandissement(bonusDuVol.reduce((somme, b) => (b.stat === 'portee' && (b.cible.sorte === 'armes' || (b.cible.sorte === 'arme' && b.cible.arme === id)) ? somme + b.somme : somme), 0))
-  const zoneDuVol = (): number => agrandissement(bonusDuVol.reduce((somme, b) => (b.stat === 'portee' && (b.cible.sorte === 'armes' || (b.cible.sorte === 'arme' && CONF.armes.some((x) => x.id === (b.cible as { arme: string }).arme && aUneZone(x)))) ? somme + b.somme : somme), 0))
+  /** La zone de l'arme `a` — son rang dans `CONF.armes` ou son identifiant (voir `zoneDeLArme`). */
+  const zoneDe = (a: number | string | undefined): number => zoneDeLArme(typeof a === 'number' ? (CONF.armes[a]?.id ?? '') : (a ?? ''))
+  /** La zone de l'arme qui porte cette mécanique (l'aura, le drain, la nova…), pour un effet qui ne dit pas son arme. */
+  const zoneDeLaSorte = (cle: keyof (typeof CONF.armes)[number]): number => zoneDe(CONF.armes.find((a) => a[cle] !== undefined)?.id)
   /**
    * L'ÉQUIPAGE, SUR UN MÊME ÉCRAN (`&coop` — Keko, 22/11 : « Tente l'étape 1 », deux vaisseaux dans le même monde avant le
    * réseau) : un second vaisseau, du même modèle et de la même arme que le premier, dans l'apparence suivante ; LA MOITIÉ
@@ -13599,8 +13616,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.ring(sx, sy, r, 1, C[4], 0.25 + 0.1 * Math.sin(t * 9))
       p.glow(sx, sy, r, C[3], 0.12)
       const R = new N.Rng((image * 131 + 7) | 0)
-      // (autant d'arcs sur le bord qu'il en faut pour sa longueur — voir `zoneDuVol`)
-      const sz = zoneDuVol()
+      // (autant d'arcs sur le bord qu'il en faut pour sa longueur — voir `zoneDeLArme`)
+      const sz = zoneDeLaSorte('aura')
       for (let k = 0; k < Math.round(7 * sz); k++) {
         const a0 = R.range(0, Math.PI * 2)
         const a1 = a0 + R.range(0.25, 0.6)
@@ -13942,8 +13959,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (m.flaques.length === 0) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     const H_FEU = hotFirst(RAMPE_DU_FEU)
-    const sz = zoneDuVol()
+    // (… À LA ZONE DE L'ARME QUI LES POSE — la Comète du lance-flammes, le napalm, la traînée du rayon : voir `zoneDeLArme`)
     for (const f of m.flaques) {
+      const sz = zoneDeLaSorte(f.chemin === true ? 'flamme' : f.irreguliere === true ? 'napalm' : 'balayage')
       const age = m.t - f.nee
       const k = Math.min(1, age / 0.12) * Math.min(1, (f.duree - age) / FONDU_DE_LA_FLAQUE)
       if (k <= 0) continue
@@ -14174,7 +14192,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLeGivre(p: Peintre): void {
     if (m.givres.length === 0) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
-    const sz = zoneDuVol()
     // LA TRAÎNÉE DE POISON DU VER, UNE SEULE FLAQUE (Keko, 17/11 : « on dirait une superposition de taches bizarres ; une
     // texture plus uniforme, comme si c'était une seule et même flaque, comme le crachat de la Vouivre qui laisse une trace
     // dans le sol ») : ses plaques se peignent EN DEUX PASSES, PLEINES — d'abord leur bord vif, toutes ; puis leur dedans,
@@ -14381,7 +14398,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let j = 0; j < nEclats; j++) {
         const a = alea(g.id, j, 51) * Math.PI * 2
         const d = Math.sqrt(0.04 + 0.96 * alea(g.id, j, 52)) * g.rayon * 0.92 * (1 - Math.exp(-age * 7))
-        const taille = (2 + 3.6 * alea(g.id, j, 53)) * (0.45 + 0.55 * k) * sz
+        const taille = (2 + 3.6 * alea(g.id, j, 53)) * (0.45 + 0.55 * k) * zoneDe(g.arme)
         const coins = 3 + Math.floor(alea(g.id, j, 54) * 3)
         const pts: number[][] = []
         for (let c = 0; c < coins; c++) {
@@ -14411,7 +14428,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const sc = 0.5 + 0.5 * Math.sin(m.t * (2 + 3 * alea(g.id, j, 65)) + alea(g.id, j, 66) * 6)
         const x = g.x + Math.cos(a) * d
         const y = g.y + Math.sin(a) * d
-        if (sc > 0.93) N.sparkle(p, x, y, 2 * sz, N.WHITE, GLACE[5], 0.8 * k)
+        if (sc > 0.93) N.sparkle(p, x, y, 2 * zoneDe(g.arme), N.WHITE, GLACE[5], 0.8 * k)
         else p.dot(x, y, sc > 0.5 ? GLACE[6] : GLACE[5], (0.3 + 0.5 * sc) * k * nait)
       }
     }
@@ -14433,7 +14450,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const a = alea(g.id, j, 1) * Math.PI * 2
         const d = Math.sqrt(alea(g.id, j, 2)) * g.rayon * 0.8
         const scint = 0.5 + 0.5 * Math.sin(t * (3 + 2 * alea(g.id, j, 3)) + alea(g.id, j, 4) * 6)
-        snowflake(p, Math.round(g.x + Math.cos(a) * d), Math.round(g.y + Math.sin(a) * d), (1.4 + 1.2 * alea(g.id, j, 5)) * sz, alea(g.id, j, 6) * 3, FLOCON, GLACE, { a: 0.85 * k, hot: scint > 0.85 ? 1 : 0 })
+        snowflake(p, Math.round(g.x + Math.cos(a) * d), Math.round(g.y + Math.sin(a) * d), (1.4 + 1.2 * alea(g.id, j, 5)) * zoneDe(g.arme), alea(g.id, j, 6) * 3, FLOCON, GLACE, { a: 0.85 * k, hot: scint > 0.85 ? 1 : 0 })
       }
       if (alea(g.id, 7, 1) < 0.5) p.rect(Math.round(g.x + (alea(g.id, 7, 2) - 0.5) * g.rayon), Math.round(g.y + (alea(g.id, 7, 3) - 0.5) * g.rayon), 1, 1, N.WHITE, 0.7 * k)
     }
@@ -14459,7 +14476,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // ce qui est dessiné s'arrête où elle frappe)
       const front = frontDeLaNova(nv.r, age)
       // (les cristaux : ils jaillissent quand le front les atteint, tiennent, puis fondent)
-      // (plus de cristaux, plus hauts, sur une nova agrandie — voir `zoneDuVol`)
+      // (plus de cristaux, plus hauts, sur une nova agrandie — voir `zoneDeLArme`)
       for (let j = 0; j < Math.round(26 * nv.s); j++) {
         const q = 0.3 + 0.58 * alea(nv.id, j, 1)
         const d = q * nv.r
@@ -14532,7 +14549,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (k <= 0) continue
       const R = to.rayon * (0.45 + 0.55 * k)
       const rot = m.t * 5 + tn.id
-      const sz = zoneDuVol()
+      const sz = zoneDe(tn.arme)
       // (le pied : des bouffées de neige qui tournent sur le bord et s'en échappent, sous le reste)
       for (let j = 0; j < Math.round(6 * sz); j++) {
         const vie = 0.9 + 0.4 * alea(tn.id, j, 1)
@@ -14985,7 +15002,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const age = m.t - s.nee
       const k = Math.min(1, age / 0.18) * Math.min(1, (sp.duree - age) / 0.25)
       if (k <= 0) continue
-      const R = RAYON_DE_LA_SPHERE * zoneDuVol() * (0.4 + 0.6 * k) * (1 + 0.06 * Math.sin(t * 9 + s.id))
+      const R = RAYON_DE_LA_SPHERE * zoneDe(s.arme) * (0.4 + 0.6 * k) * (1 + 0.06 * Math.sin(t * 9 + s.id))
       const flash = Math.max(0, 1 - (t - (sphereTirA.get(s.id) ?? -10)) / 0.15)
       // (UNE ORBE À MOITIÉ TRANSPARENTE ET VIDE — Keko, 16/11 : « l'espèce d'étoile à l'intérieur, c'est un peu moche, et ça
       // lui donne une texture pleine ; plutôt une orbe à moitié transparente, vide, parcourue par des ondes et de
@@ -15066,8 +15083,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const u = Math.min(1, age / conf.duree)
       const naissance = Math.min(1, age / 0.25)
       const R0 = conf.rayon
-      // (l'horizon, son disque et son anneau grandissent avec la zone — voir `zoneDuVol`)
-      const c = ((2.5 + 3 * u) * naissance + 0.5) * zoneDuVol()
+      // (l'horizon, son disque et son anneau grandissent avec la zone — voir `zoneDeLArme`)
+      const c = ((2.5 + 3 * u) * naissance + 0.5) * zoneDe(pu.arme)
       // (l'espace s'assombrit autour de lui)
       p.disc(pu.x, pu.y, R0 * 0.7 * naissance, VIDE[0], (d) => 0.55 * (1 - d) * (1 - d))
       // (le cercle de son rayon, qui bat de plus en plus vite)
@@ -15485,7 +15502,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ny = (r.x1 - r.x0) / L
       // (le trait : une gaine bleue large qui s'amincit, une bande cyan, une âme blanche ; il pâlit de la bouche au bout —
       // AUX COULEURS DU PRISME, depuis qu'il est à lui : Keko, 16/11, « ça colle mieux avec les cristaux »)
-      // (aussi large que ce qu'il frappe — voir `zoneDuVol`)
+      // (aussi large que ce qu'il frappe — voir `zoneDeLArme`)
       const demi = Math.max(0, Math.round(3 * r.s * v1))
       for (let o = -demi - 1; o <= demi + 1; o++) {
         const bord = Math.abs(o) / (demi + 1)
@@ -16379,7 +16396,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // s'éteint en s'enroulant vers l'intérieur ; trois plus pâles qui tournent dans l'autre sens, un peu dehors ; et des
     // grains aspirés du dehors, qui spiralent jusqu'au bord et s'y perdent
     const R = dr.rayon
-    const sz = zoneDuVol()
+    const sz = zoneDeLaSorte('drain')
     p.ring(sx, sy, R, 1, C[2], 0.35)
     const traine = (n: number, vit: number, r0: number, long: number, rentre: number, tons: number[]): void => {
       for (let k = 0; k < n; k++) {
@@ -16834,7 +16851,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   const epinesFinies: { x: number; y: number; cap: number; t0: number }[] = []
   const LONGUEUR_DE_L_EPINE = 14
-  // (`e` : son échelle — la zone, voir `zoneDuVol` : plus large, elle est plus grosse)
+  // (`e` : son échelle — la zone, voir `zoneDeLArme` : plus large, elle est plus grosse)
   function dessinerUneEpine(p: Peintre, x: number, y: number, ux: number, uy: number, long: number, a: number, e = 1): void {
     const nx = -uy
     const ny = ux
@@ -16856,7 +16873,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (let i = epinesFinies.length - 1; i >= 0; i--) if (t - epinesFinies[i].t0 > 0.2) epinesFinies.splice(i, 1)
     if ((m.brochettes.length === 0 && epinesFinies.length === 0) || m.phase !== 'vol') return
     p.place(W / 2 - camera.x, centreY() - camera.y)
-    const sz = zoneDuVol()
+    const sz = zoneDeLaSorte('epines')
     for (const b of m.brochettes) {
       const vit = Math.hypot(b.vx, b.vy) || 1
       const ux = b.vx / vit
@@ -16921,7 +16938,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const h of m.hypercubes) {
       const u = Math.max(0, Math.min(1, (m.t - h.depart) / h.duree))
       const haut = hauteurDuCube(u, h.duree)
-      p.circle(h.x0 + (h.x1 - h.x0) * u, h.y0 + (h.y1 - h.y0) * u, (2.6 - Math.min(1, haut / 20)) * zoneDuVol(), N.hex('#06040a'), 0.4)
+      p.circle(h.x0 + (h.x1 - h.x0) * u, h.y0 + (h.y1 - h.y0) * u, (2.6 - Math.min(1, haut / 20)) * zoneDe(h.arme), N.hex('#06040a'), 0.4)
     }
     for (const e of empreintesDuCube) {
       const u = (t - e.t0) / DUREE_DE_L_EMPREINTE
@@ -17019,7 +17036,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const u = Math.max(0, Math.min(1, (s - de.roule) / de.chute))
       const pret = Math.min(1, s / 0.2)
       // (L'OMBRE : petite et pâle quand il est haut, large et sombre quand il touche)
-      p.disc(dd.x, dd.y, (3 + 4 * u) * zoneDuVol(), N.hex('#06040a'), (d) => (0.2 + 0.4 * u) * pret * (1 - d * d))
+      p.disc(dd.x, dd.y, (3 + 4 * u) * zoneDe(dd.arme), N.hex('#06040a'), (d) => (0.2 + 0.4 * u) * pret * (1 - d * d))
       // (LA ZONE : un anneau qui s'ouvre quand il paraît, et s'allume à mesure qu'il descend ; quatre crans qui tournent —
       // ET SA TAILLE SUIT LA FACE MONTRÉE : elle saute avec les faces qui défilent, puis s'arrête sur celle du chiffre tiré)
       const zone = zoneDuDe(de, faceMontree(dd.id, dd.face, s, de.roule))
@@ -17053,8 +17070,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (m.des.length === 0 || m.phase !== 'vol') return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     const { sp, lu } = tonsDuCube()
-    // (le dé, plus gros avec la zone qu'il frappera — voir `zoneDuVol`)
-    const TAILLE = TAILLE_DU_DE * zoneDuVol()
+    // (le dé, plus gros avec la zone qu'il frappera — voir `zoneDeLArme`)
+    const TAILLE = TAILLE_DU_DE * zoneDeLaSorte('de')
     for (const dd of m.des) {
       const de = CONF.armes[dd.arme]?.de
       if (de === undefined) continue
@@ -17133,7 +17150,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         for (let j = 0; j < f.length; j++) {
           const a = f[j]
           const b = f[(j + 1) % f.length]
-          p.glowLine(a.x, a.y, b.x, b.y, 3 * zoneDuVol(), sp[4], 0.35 + 0.3 * coup)
+          p.glowLine(a.x, a.y, b.x, b.y, 3 * zoneDe(co.arme), sp[4], 0.35 + 0.3 * coup)
           p.line(a.x, a.y, b.x, b.y, coup > 0.5 ? lu[5] : lu[4])
         }
         for (const q of f) p.dot(q.x, q.y, N.WHITE)
@@ -17141,7 +17158,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LE POINT QUI VA FRAPPER : dans son dernier quart, quatre crans se resserrent sur le centre, qui s'allume)
       if (u > 0.75) {
         const w = (u - 0.75) / 0.25
-        const sz = zoneDuVol()
+        const sz = zoneDe(co.arme)
         const d0 = (3 + 9 * (1 - w)) * sz
         for (let j = 0; j < 4; j++) {
           const a = an * 2 + (j * Math.PI) / 2
@@ -17174,7 +17191,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const fx of faisceauxDeCoupe) {
       const age = t - fx.t0
       const u = age / DUREE_DU_FAISCEAU
-      // (`fort` porte aussi la zone — voir `zoneDuVol` : l'éclair, le faisceau, le carré, l'éclat et les ondes grandissent)
+      // (`fort` porte aussi la zone — voir `zoneDeLArme` : l'éclair, le faisceau, le carré, l'éclat et les ondes grandissent)
       const fort = (fx.touches > 0 ? 1 : 0.65) * fx.s
       const k = 1 - u
       // (L'ÉCLAIR : un instant, la zone entière s'allume, le point blanc)
@@ -17220,8 +17237,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const h of m.hypercubes) {
       const u = Math.max(0, Math.min(1, (m.t - h.depart) / h.duree))
       const gonfle = h.contacts > 0 ? 1 + 0.35 * Math.max(0, 1 - (m.t - h.depart) / 0.15) : 1
-      // (plus gros avec la zone qu'il frappe — voir `zoneDuVol`)
-      const taille = TAILLE_DE_L_HYPERCUBE * zoneDuVol() * Math.pow(CONF.armes[h.arme]?.hypercube?.croissance ?? 1, h.contacts) * gonfle
+      // (plus gros avec la zone qu'il frappe — voir `zoneDeLArme`)
+      const taille = TAILLE_DE_L_HYPERCUBE * zoneDe(h.arme) * Math.pow(CONF.armes[h.arme]?.hypercube?.croissance ?? 1, h.contacts) * gonfle
       dessinerUnHypercube(p, h.x0 + (h.x1 - h.x0) * u, h.y0 + (h.y1 - h.y0) * u - hauteurDuCube(u, h.duree), m.t * 3 + h.id, taille)
     }
     p.place(0, 0)
@@ -17675,8 +17692,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const tendu = bras.reduce((mx, b) => Math.max(mx, b.u), 0)
       const sorti = Math.min(1, tendu * 1.5)
       const R = Math.max(nu.rayon * 0.5, Rn * (1 - 0.55 * sorti))
-      // (plus de moucherons, des bras plus larges, sur une nuée agrandie — voir `zoneDuVol`)
-      const sz = zoneDuVol()
+      // (plus de moucherons, des bras plus larges, sur une nuée agrandie — voir `zoneDeLArme`)
+      const sz = zoneDe(n.arme)
       // (LES LUCIOLES — Keko, 27/11, voir `MUTATIONS` : la nuée enflamme, ses moucherons luisent d'un feu doré)
       const feu = CONF.armes[n.arme]?.incendiaire !== undefined
       const voile = feu ? BRAISE_DES_LUCIOLES[0] : BILE[0]
@@ -20898,7 +20915,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (age < mi.vol) {
         // (son ombre au sol, là où elle va tomber)
         const u = age / mi.vol
-        p.circle(mn.x0 + (mn.x - mn.x0) * u, mn.y0 + (mn.y - mn.y0) * u, 1.6 * zoneDuVol(), N.hex('#06040a'), 0.4)
+        p.circle(mn.x0 + (mn.x - mn.x0) * u, mn.y0 + (mn.y - mn.y0) * u, 1.6 * zoneDe(mn.arme), N.hex('#06040a'), 0.4)
         continue
       }
       // (UN AMAS DE CLOQUES — Keko, 16/11 : « plutôt l'apparence d'un amas de bulles, un peu plus grosses, comme plusieurs
@@ -20907,8 +20924,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const reste = mi.vol + mi.duree - age
       const vite = reste < 2 ? 3.2 : 1.6
       const { venin: VENIN } = teintesDesMines()
-      // (plus grosse, elle qui explose plus large — voir `zoneDuVol`)
-      const sz = zoneDuVol()
+      // (plus grosse, elle qui explose plus large — voir `zoneDeLArme`)
+      const sz = zoneDe(mn.arme)
       p.glow(mn.x, mn.y, 10 * sz, VENIN[3], 0.25 + 0.1 * Math.sin(t * 4 + mn.id))
       dessinerUnAmas(p, mn.x, mn.y, mn.id, age, vite, 6, sz)
       // (un filet de gaz qui s'en échappe)
@@ -20932,8 +20949,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const h = Math.sin(Math.PI * u) * 16
       const x = mn.x0 + (mn.x - mn.x0) * u
       const y = mn.y0 + (mn.y - mn.y0) * u - h
-      p.glow(x, y, 6 * zoneDuVol(), teintesDesMines().venin[3], 0.35)
-      dessinerUnAmas(p, x, y, mn.id, m.t - mn.lancee, 4, 3, 0.8 * zoneDuVol())
+      p.glow(x, y, 6 * zoneDe(mn.arme), teintesDesMines().venin[3], 0.35)
+      dessinerUnAmas(p, x, y, mn.id, m.t - mn.lancee, 4, 3, 0.8 * zoneDe(mn.arme))
     }
     for (const g of gaz) {
       const u = (t - g.t0) / DUREE_DU_GAZ
@@ -21007,8 +21024,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let j = 4; j >= 1; j--) p.circle(f.x - rvx * 0.012 * j, f.y - rvy * 0.012 * j, fl.rayon * (1 - j * 0.12), ACIER_DU_FLEAU[3], 0.35 * (1 - j / 5))
       // (la masse : cernée, éclairée d'en haut à gauche ; huit pics qui tournent avec elle)
       const tourne = t * 9
-      // (ses pics et son reflet grandissent avec la masse — voir `zoneDuVol`)
-      const sz = zoneDuVol()
+      // (ses pics et son reflet grandissent avec la masse — voir `zoneDeLArme`)
+      const sz = zoneDe(f.arme)
       for (let k = 0; k < 8; k++) {
         const a = tourne + (k * Math.PI) / 4
         p.line(f.x + Math.cos(a) * fl.rayon * 0.7, f.y + Math.sin(a) * fl.rayon * 0.7, f.x + Math.cos(a) * (fl.rayon + 2.2 * sz), f.y + Math.sin(a) * (fl.rayon + 2.2 * sz), ACIER_DU_FLEAU[4])
@@ -21259,7 +21276,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const SCIE = formesDeLaScie()
     for (const s of m.scies) {
       // (plus grande, elle qui tranche plus large — par SES cartes de zone seules, voir `zoneDeLArme`)
-      const sz = zoneDeLArme(CONF.armes[s.arme]?.id ?? 'scie')
+      // (… ET ELLE PART À LA TAILLE DE LA SCIE MONTÉE — Keko, 08/12 : pas de saut entre la lame qu'on voyait sur la proue et
+      // celle qui file : elle grandit jusqu'à la sienne en `RETOUR_DE_LA_SCIE.pousse` secondes, en filant)
+      const zs = zoneDeLArme(CONF.armes[s.arme]?.id ?? 'scie')
+      const montee = (0.68 * echelleVue() * tailleDe(monteeA(hangar, 'coque').cran) * scieMontee()) / 1.1
+      const sz = montee + (zs - montee) * Math.min(1, (m.t - s.lancee) / RETOUR_DE_LA_SCIE.pousse)
       const sx = s.x - camera.x + W / 2
       const sy = s.y - camera.y + centreY()
       const vit = Math.hypot(s.vx, s.vy)
@@ -22598,8 +22619,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.line(mp.x, mp.y, im.x, im.y, N.WHITE, 0.75 + 0.25 * Math.sin(t * 70))
           p.glowLine(mp.x, mp.y, im.x, im.y, 4 * (1 + gros), C[3], 0.45 + 0.2 * gros)
         } else dessinerUnLaser(p, v, { sorte: 'roche', cible: 0, x: im.x, y: im.y, part: 1 + gros }, C, 3, placeDOutil(monteeA(hangar, 'coque').cran, 0), gros)
-        // (le point d'impact, aussi large que ce qu'il brûle — voir `zoneDuVol`)
-        const sz = zoneDuVol() * (1 + 0.5 * gros)
+        // (le point d'impact, aussi large que ce qu'il brûle — voir `zoneDeLArme`)
+        const sz = zoneDeLaSorte('balayage') * (1 + 0.5 * gros)
         p.glow(im.x, im.y, 13 * sz, C[4], 0.6)
         p.ring(im.x, im.y, (3.5 + 1.5 * Math.sin(t * 30)) * sz, 1, C[6], 0.8)
         p.circle(im.x, im.y, 2 * sz, N.WHITE)
@@ -25150,7 +25171,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (L'ONDE À LA TAILLE DE LA ZONE — Keko, 15/11 : le grand cercle était l'éclair des chocs ; réduite aux deux
           // tiers, « trop réduite » : elle s'ouvre jusqu'au bord de la zone de dégâts ; et PLUS DE FEU À L'IMPACT : des flammes plus nombreuses et plus grosses,
           // qui ROULENT — décalées de quelques centièmes — et fument en s'éteignant)
-          // (… ET TOUTE LA BOULE DE FEU GRANDIT AVEC LA ZONE — voir `zoneDuVol` : plus de flammes, plus grosses, plus loin)
+          // (… ET TOUTE LA BOULE DE FEU GRANDIT AVEC LA ZONE — voir `zoneDeLArme` : plus de flammes, plus grosses, plus loin)
           // (… À LA TAILLE DE SON RAYON — Keko, 22/11 : « l'obus a une explosion toute petite, pas beaucoup plus grosse » :
           // la boule de feu grandissait avec la carte « Portée », pas avec le rayon de l'arme — l'obus de 26 et le missile
           // de 18 éclataient pareil. Elle se mesure maintenant au missile : son rayon sur 18)
@@ -25196,6 +25217,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // l'annonce de la latence jouait le son, puis le lancer le rejouait : « le son du tir se fait deux fois »)
           if (t - (armeAnnonceeA.get(ev.arme) ?? -10) < 0.4) armeAnnonceeA.delete(ev.arme)
           else jouer('scie')
+          // (la scie montée part : la lancée prend sa place — voir `scieDeLAllure`)
+          sciePartieA = t
           break
         case 'balisePosee':
           // (LA BALISE LASER SE POSE ET S'ACTIVE — Keko, 23/11, voir `Arme.lien` : le son du laser qui s'allume, une gerbe
@@ -25858,14 +25881,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (un cube commence à traverser le plan : son chant de verre qui monte puis redescend — sauf s'il a sonné en avance —, un éclair)
           if (t - (armeAnnonceeA.get(ev.arme) ?? -10) < 0.4) armeAnnonceeA.delete(ev.arme)
           else jouer('coupe', { dx: ev.x - v.x, dy: ev.y - v.y })
-          eclairsDeCoupe.push({ x: ev.x, y: ev.y, t0: t, s: zoneDuVol() })
+          eclairsDeCoupe.push({ x: ev.x, y: ev.y, t0: t, s: zoneDe(ev.arme) })
           break
         case 'coupeFinie': {
           // (elle s'est refermée en un point : son coup de cristal — sauf s'il a sonné en avance —, LE FAISCEAU qui jaillit
           // vers le haut, une gerbe, une secousse s'il a frappé)
           if (coupesAnnoncees.has(ev.id)) coupesAnnoncees.delete(ev.id)
           else jouer('pointCoupe', { dx: ev.x - v.x, dy: ev.y - v.y })
-          faisceauxDeCoupe.push({ x: ev.x, y: ev.y, t0: t, touches: ev.touches, s: zoneDuVol() })
+          faisceauxDeCoupe.push({ x: ev.x, y: ev.y, t0: t, touches: ev.touches, s: zoneDeLaSorte('coupe') })
           const { sp } = tonsDuCube()
           const n = ev.touches > 0 ? 18 : 8
           for (let i = 0; i < n; i++) {
@@ -25885,7 +25908,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (IL S'ABAT : son coup — sauf s'il a sonné en avance —, le chiffre frappé au sol, une gerbe et une secousse à sa mesure)
           if (desAnnonces.has(ev.id)) desAnnonces.delete(ev.id)
           else jouer('impactDe', { dx: ev.x - v.x, dy: ev.y - v.y })
-          marquesDuDe.push({ x: ev.x, y: ev.y, face: ev.face, rayon: ev.rayon, t0: t, s: zoneDuVol() })
+          marquesDuDe.push({ x: ev.x, y: ev.y, face: ev.face, rayon: ev.rayon, t0: t, s: zoneDeLaSorte('de') })
           const { sp, lu } = tonsDuCube()
           for (let i = 0; i < 4 + 3 * ev.face; i++) {
             const a = R.range(0, Math.PI * 2)
@@ -26032,8 +26055,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // de bile — de glace avec les Abyssaux)
           const givre = CONF.armes.some((a) => a.rejeton !== undefined && a.gel !== undefined)
           jouer('explosionMini', { dx: ev.x - v.x, dy: ev.y - v.y })
-          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * zoneDuVol() * 0.45 })
-          ondesDeZone.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * zoneDuVol(), s: Math.max(0.6, (ev.rayon * zoneDuVol()) / RAYON_DU_MISSILE) })
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * zoneDeLaSorte('rejeton') * 0.45 })
+          ondesDeZone.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon * zoneDeLaSorte('rejeton'), s: Math.max(0.6, (ev.rayon * zoneDeLaSorte('rejeton')) / RAYON_DU_MISSILE) })
           for (let i = 0; i < 16; i++) {
             const a = R.range(0, Math.PI * 2)
             const vi = R.range(40, 130)
@@ -26047,7 +26070,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // que la règle frappe ; la rampe de la chair, de la glace avec les Abyssaux)
           const givre = CONF.armes.some((a) => a.rejeton !== undefined && a.gel !== undefined)
           const rampe = givre ? [CHAIR[0], CHAIR[1], GLACE_DES_ABYSSAUX[0], GLACE_DES_ABYSSAUX[0], GLACE_DES_ABYSSAUX[1], GLACE_DES_ABYSSAUX[2], N.WHITE] : [...CHAIR, N.WHITE]
-          entailles.push({ s: { cx: ev.x, cy: ev.y, R: ev.rayon * zoneDuVol(), sy: 1, rot: 0, k: 0, a0: ev.cap - ev.sens * ev.ouverture, dir: ev.sens, span: 2 * ev.ouverture, W: 5, t0: t, sweep: 0.09, hold: 0.03, trail: 0.12, ramp: rampe }, t0: t })
+          entailles.push({ s: { cx: ev.x, cy: ev.y, R: ev.rayon * zoneDeLaSorte('rejeton'), sy: 1, rot: 0, k: 0, a0: ev.cap - ev.sens * ev.ouverture, dir: ev.sens, span: 2 * ev.ouverture, W: 5, t0: t, sweep: 0.09, hold: 0.03, trail: 0.12, ramp: rampe }, t0: t })
           break
         }
         case 'laceration': {
@@ -26538,7 +26561,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'puitsEclate':
           // (il éclate : le trou noir s'effondre — l'horizon se referme, une onde magenta s'ouvre —, une secousse)
           jouer('eclatPlasma', { dx: ev.x - v.x, dy: ev.y - v.y })
-          effondrements.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, s: zoneDuVol() })
+          effondrements.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, s: zoneDeLaSorte('puits') })
           for (let i = 0; i < 16; i++) {
             const a = R.range(0, Math.PI * 2)
             const vit = R.range(40, 120)
@@ -26555,7 +26578,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LE RAILGUN : le trait, son claquement — sauf s'il a sonné en avance —, des étincelles tout le long, une secousse)
           if (t - (armeAnnonceeA.get(ev.arme) ?? -10) < 0.4) armeAnnonceeA.delete(ev.arme)
           else jouer(sonDeLArme(ev.arme) as Son)
-          traitsDuRail.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, t0: t, s: zoneDuVol(), arme: ev.arme })
+          traitsDuRail.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, t0: t, s: zoneDe(ev.arme), arme: ev.arme })
           for (let i = 0; i < 18; i++) {
             const q = R.next()
             const a = R.range(0, Math.PI * 2)
@@ -26638,7 +26661,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (une nova de givre part : son claquement froid — une seule fois, comme l'épine —, la secousse, le froid tout autour)
           if (t - (armeAnnonceeA.get('nova') ?? -10) < 0.4) armeAnnonceeA.delete('nova')
           else jouer('nova')
-          novas.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, id: Math.round(t * 1000), s: zoneDuVol() })
+          novas.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, id: Math.round(t * 1000), s: zoneDeLaSorte('nova') })
           secousse = Math.max(secousse, 0.3)
           break
         case 'gele':

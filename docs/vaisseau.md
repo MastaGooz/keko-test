@@ -13191,3 +13191,19 @@ cartes « Zone / portée » de TOUTES les armes à zone : une carte de zone des 
 à l'écran sans qu'elle coupe plus large. Elle lit maintenant `zoneDeLArme(id)` : ses cartes et celles de « toutes les
 armes », ce que `armeAmelioree` fait de son rayon de coupe. `zoneDuVol` garde ses autres usages (une trentaine), à
 revoir arme par arme si le même décalage s'y montre.
+
+### Chaque effet grandit avec SES cartes de zone ; la scie montée suit la lancée (08/12)
+
+Keko : « corrige-moi les autres cartes qui présentent le même problème que la scie… il faut le corriger pour tout le
+reste ». `zoneDuVol` (la somme des cartes « Zone / portée » de TOUTES les armes à zone) est SUPPRIMÉ : ses 37 usages
+lisent maintenant la zone de leur arme (`zoneDe(rang ou id)`, `zoneDeLaSorte('aura' | 'drain' | 'nova' | …)` quand
+l'effet ne dit pas son arme ; les flaques par leur origine — la Comète du lance-flammes, le napalm, la traînée du rayon).
+Concernés : l'aura, les flaques de feu, le givre et le poison au sol, les tornades, la boule de la bobine, le trou noir,
+le rail du Prisme, le drain, les épines, les hypercubes et leurs ombres, le dé et ses marques, la coupe, la nuée, les
+mines et leur gaz, le fléau, le point d'impact du rayon thermique, le sacrifice et la faux des rejetons, l'effondrement
+du puits, la nova. Une carte de zone ne grossit plus à l'écran que ce qu'elle agrandit vraiment.
+
+LA SCIE MONTÉE (Keko : « ok pour ta proposition ») : la lame engagée dans le lance-scie grandit avec les cartes de zone
+de la scie, plafonnée à ×1,5 (`PLAFOND_DE_LA_SCIE_MONTEE` : plus, elle mangerait la proue ; `Allure.scie`) ; au lancer
+elle PART, la scie lancée naît à sa taille et grandit jusqu'à la sienne en 0,15 s en filant ; une autre revient sur la
+proue 0,25 s plus tard, en 0,15 s (`RETOUR_DE_LA_SCIE`). Vu en capture à +200 % de zone. Chiffres de moi.
