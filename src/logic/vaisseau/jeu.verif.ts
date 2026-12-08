@@ -2350,7 +2350,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   // grosse masse leur tombe dessus toutes les 3 s et frappe les deux ; sans elle, rien)
   {
     const frappe = (avec: boolean) => {
-      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(avec ? { chute: { tous: 3, rayon: 14, part: 2.5, vue: 110, delai: 0.7 } } : {}) } }] }
+      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(avec ? { chute: { tous: 3, rayon: 25, part: 2.5, vue: 110, delai: 0.7 } } : {}) } }] }
       const wg = nouveauMonde(cg, 3)
       wg.ennemis.push(insecte(1, 80, 0), insecte(2, 86, 0))
       const ev: Evenement[] = []

@@ -21222,18 +21222,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     ondesDeChute = ondesDeChute.filter((o) => t - o.t0 < 0.6)
     for (const o of ondesDeChute) {
       // (L'ONDE DE CHOC — Keko, 08/12 : « une onde de choc à l'atterrissage, juste visuelle » : un front d'air qui file
-      // jusqu'à 1,8 fois la zone — « moins grosse », d'abord trois —, rapide au départ puis freiné ; une bande pâle derrière lui, un bord clair devant, qui
+      // jusqu'au bord de la zone — elle la montre (« moins grosse », d'abord trois fois la zone ; puis la zone a pris sa taille) —, rapide au départ puis freiné ; une bande pâle derrière lui, un bord clair devant, qui
       // s'amincissent et s'éteignent ; elle ne frappe rien)
       const kc = (t - o.t0) / 0.6
       const e = 1 - (1 - kc) * (1 - kc) * (1 - kc)
-      const rc = o.r * (0.6 + 1.2 * e)
+      const rc = o.r * (0.35 + 0.65 * e)
       p.arc(o.x, o.y, rc - 1.5, 2.5 * (1 - kc) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[3], 0.35 * (1 - kc))
       p.arc(o.x, o.y, rc, 1.5 * (1 - kc) + 1, 0, Math.PI * 2, N.WHITE, 0.7 * (1 - kc))
       if (t - o.t0 >= 0.35) continue
       const k = (t - o.t0) / 0.35
       // (l'impact net : un éclair blanc d'un instant, plein, là où elle a frappé)
-      if (k < 0.15) p.circle(o.x, o.y, o.r * 0.7 * (1 - k * 3), N.WHITE, 0.9)
-      p.arc(o.x, o.y, o.r * (0.4 + 0.7 * k), 2 * (1 - k) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[5], 0.8 * (1 - k))
+      if (k < 0.15) p.circle(o.x, o.y, o.r * 0.4 * (1 - k * 3), N.WHITE, 0.9)
+      p.arc(o.x, o.y, o.r * 0.55 * (0.4 + 0.7 * k), 2 * (1 - k) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[5], 0.8 * (1 - k))
     }
     p.place(0, 0)
   }

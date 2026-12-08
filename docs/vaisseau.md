@@ -13488,3 +13488,11 @@ la zone en 0,6 s, rapide au départ puis freiné (1 − (1 − k)³) : un bord b
 qui s'amincissent et s'éteignent — sous l'éclair et l'anneau de l'impact, qui restent. Elle ne frappe rien.
 
 Keko : « moins grosse l'onde » — elle s'arrête à 1,8 fois la zone au lieu de 3, sa bande pâle plus fine (2,5 au lieu de 4).
+
+### Le Bombardement frappe la taille de son onde (08/12)
+
+Keko : « on peut donner une petite zone d'effet plutôt que de cibler un seul ennemi, de la taille de l'onde de choc ».
+La zone frappait déjà à 14, mais l'onde s'ouvrait jusqu'à 25 (1,8 × 14) : ce qu'on voyait dépasser ne prenait rien, et
+on croyait qu'elle ne frappait que sa cible. Désormais **la zone est de 25**, et **l'onde s'arrête à son bord** (de
+0,35 à 1 fois la zone) : elle montre ce qui est frappé. L'éclair et le petit anneau de l'impact gardent leur taille
+d'avant (0,4 et 0,55 de la nouvelle zone). Toujours 2,5 fois la masse, « Zone / portée » l'élargit.

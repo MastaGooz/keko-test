@@ -1028,8 +1028,8 @@ export const MUTATIONS: Mutation[] = [
   variation('fleau-contrepoids', 'fleau', 'Contrepoids', 'Une seconde masse, plus petite, tourne au bout opposé de la chaîne.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, contrepoids: { taille: 0.55, part: 0.6, bras: 0.6 } } }))),
   // (« BOMBARDEMENT » — Keko, 08/12 : « des grosses boules à piques qui tombent du ciel sur les ennemis aux alentours,
   // régulièrement, avec une cadence assez lente… une petite onde de zone » : toutes les 3 s, sur un ennemi à 110, 2,5 fois
-  // la masse sur 14 — voir `Arme.fleau.chute`)
-  variation('fleau-bombardement', 'fleau', 'Bombardement', 'Une grosse masse tombe du ciel sur un ennemi proche.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, chute: { tous: 3, rayon: 14, part: 2.5, vue: 110, delai: 0.7 } } }))),
+  // la masse sur 25 (d'abord 14 ; « une petite zone d'effet, de la taille de l'onde de choc ») — voir `Arme.fleau.chute`)
+  variation('fleau-bombardement', 'fleau', 'Bombardement', 'Une grosse masse tombe du ciel sur un ennemi proche.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, chute: { tous: 3, rayon: 25, part: 2.5, vue: 110, delai: 0.7 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque
