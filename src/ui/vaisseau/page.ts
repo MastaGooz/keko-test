@@ -21296,7 +21296,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const rs = 5.6 * sz
       if (acide) p.glow(sx, sy, rs * 1.9, E[4], 0.45)
       if (vit > 30)
-        for (let k = 1; k <= 2; k++) p.circle(sx - (s.vx / vit) * k * 3 * sz, sy - (s.vy / vit) * k * 3 * sz, 4.5 * sz, acide ? E[4] : N.hex('#8a8a96'), (acide ? 0.35 : 0.22) / k)
+        // (… COURTES — Keko, 08/12 : « un petit peu trop longues, ça fait trop un effet de traînée » : à 1,5 au lieu de 3)
+        for (let k = 1; k <= 2; k++) p.circle(sx - (s.vx / vit) * k * 1.5 * sz, sy - (s.vy / vit) * k * 1.5 * sz, 4.5 * sz, acide ? E[4] : N.hex('#8a8a96'), (acide ? 0.3 : 0.18) / k)
       const sc = CONF.armes[s.arme]?.scie
       const tp = sc?.toupie
       const tourne = tp !== undefined && s.toupie !== undefined && !s.revient

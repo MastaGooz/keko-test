@@ -1536,7 +1536,7 @@ export type Arme = {
    * est à `rayon` d'elle toutes les `tic` secondes, puis revient. L'AFFÛTAGE (Keko, 08/12) : chaque insecte coupé dans ce
    * lancer — une fois par sens, une fois dans la Toupie — lui donne `part` de dégâts en plus, jusqu'à son retour.
    */
-  scie?: { aller: number; retour: number; virage: number; rayon: number; /** LE BOOMERANG (Keko, 08/12 : « une mini-scie fait un effet boomerang lorsque la scie fait un coup critique ») : chaque critique de la scie lance, de la scie, une mini-scie vers l'ennemi touché ; elle décrit une boucle — `rayon` devant, `largeur` de côté, en `duree` secondes — et revient à la scie (là où elle est), frappant à `part` ce qu'elle traverse, une fois par ennemi ; une mini-scie n'en lance pas. */ boomerang?: { part: number; rayon: number; largeur: number; duree: number }; toupie?: { duree: number; rayon: number; tic: number }; affutage?: { part: number } }
+  scie?: { aller: number; retour: number; virage: number; rayon: number; /** LE BOOMERANG (Keko, 08/12 : « une mini-scie fait un effet boomerang lorsque la scie fait un coup critique ») : chaque critique de la scie lance, de la scie, une mini-scie vers l'ennemi touché ; elle décrit UN CERCLE de diamètre `rayon` qui passe par le centre de la scie et la suit (Keko, 08/12 : « qu'elle suive la position de la scie principale, tout en décrivant un cercle… qui passe sur le milieu de la scie originelle »), en `duree` secondes, et revient au milieu de la scie, frappant à `part` ce qu'elle traverse, une fois par ennemi ; une mini-scie n'en lance pas. */ boomerang?: { part: number; rayon: number; duree: number }; toupie?: { duree: number; rayon: number; tic: number }; affutage?: { part: number } }
   /**
    * DES BALISES-PIÈGES (l'Ingénieur, Keko, 15/11 : « il pose des balises sur son passage ; quand un ennemi passe entre
    * deux balises, chaque balise tire vers celle d'en face — des espèces de clous, de rivets —, l'ennemi en reçoit un de
@@ -6626,11 +6626,15 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       }
       const mere = m.scies.find((x) => x.id === s.mini!.de)
       if (mere !== undefined) (s.mini.ox = mere.x), (s.mini.oy = mere.y)
+      // (le cercle : son centre à un rayon devant la scie, vers l'ennemi ; elle part du milieu de la scie, en fait le tour
+      // dans le sens tiré, et y revient)
       const u = age / bm.duree
-      const avant = bm.rayon * Math.sin(Math.PI * u)
-      const cote = s.mini.cote * bm.largeur * (1 - Math.cos(2 * Math.PI * u)) * 0.5
-      const nx = s.mini.ox + Math.cos(s.mini.cap) * avant - Math.sin(s.mini.cap) * cote
-      const ny = s.mini.oy + Math.sin(s.mini.cap) * avant + Math.cos(s.mini.cap) * cote
+      const r = bm.rayon / 2
+      const cx = s.mini.ox + Math.cos(s.mini.cap) * r
+      const cy = s.mini.oy + Math.sin(s.mini.cap) * r
+      const an = s.mini.cap + Math.PI + s.mini.cote * 2 * Math.PI * u
+      const nx = cx + Math.cos(an) * r
+      const ny = cy + Math.sin(an) * r
       ;(s.vx = (nx - s.x) / Math.max(dt, 1e-6)), (s.vy = (ny - s.y) / Math.max(dt, 1e-6))
       ;(s.x = nx), (s.y = ny)
       for (const e of [...m.ennemis]) {

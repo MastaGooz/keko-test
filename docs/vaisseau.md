@@ -13231,3 +13231,13 @@ est ; elle frappe à 50 % ce qu'elle traverse, une fois par ennemi, ronge avec l
 (`Arme.scie.boomerang`, `Scie.mini`). « Zone / portée » agrandit la boucle et la mini-scie. Dessinée comme la scie, à
 la moitié ; à son départ, trois étincelles et le son de la scie (un par dixième de seconde au plus). Mesuré : critique
 certain, deux insectes — quatre mini-scies, jusqu'à 32 de la scie, toutes rangées. Chiffres de moi.
+
+### Le Boomerang en vrai cercle ; des ombres de scie plus courtes (08/12)
+
+Keko : « la mini-scie ne décrit pas vraiment un cercle, elle avance et elle recule ; il faudrait qu'elle suive la
+position de la scie principale tout en décrivant un cercle… dont le périmètre passe sur le milieu de la scie
+originelle » ; « l'ombre de la scie principale et des petites scies un peu trop longue, trop un effet de traînée ».
+La mini-scie fait maintenant le tour d'un cercle de 30 de diamètre, centré à 15 devant la scie vers l'ennemi touché,
+qui passe par le milieu de la scie et se déplace avec elle (`Arme.scie.boomerang` : `largeur` retirée). Mesuré : jusqu'à
+29 de la scie. Les deux ombres de course (scie et mini-scies) sont à 1,5 l'une de l'autre au lieu de 3, un peu plus
+pâles.

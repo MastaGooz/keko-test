@@ -1001,9 +1001,9 @@ export const MUTATIONS: Mutation[] = [
   variation('scie-toupie', 'scie', 'Toupie', 'En fin de course, la scie tourne 1 s sur place et frappe autour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, toupie: { duree: 1, rayon: 18, tic: 0.2 } } }))),
   // (« BOOMERANG », SA VARIATION SUR COUP CRITIQUE — Keko, 08/12 : « en cas de coup critique, une scie plus petite est
   // tirée par la grosse scie ; elle dessine un cercle et revient à son origine… ça peut provoquer beaucoup de petites
-  // scies quand on tire dans un gros tas » : une boucle de 30 devant, 14 de côté, en 0,6 s, à 50 % ; « Zone / portée »
-  // agrandit la boucle — voir `Arme.scie.boomerang`)
-  variation('scie-boomerang', 'scie', 'Boomerang', 'Un critique de la scie lance une mini-scie qui boucle et lui revient.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, boomerang: { part: 0.5, rayon: 30, largeur: 14, duree: 0.6 } } }))),
+  // scies quand on tire dans un gros tas » : un cercle de 30 de diamètre qui passe par le milieu de la scie et la suit (« ne
+  // décrit pas vraiment un cercle, elle avance et elle recule »), en 0,6 s, à 50 % ; « Zone / portée » agrandit le cercle — voir `Arme.scie.boomerang`)
+  variation('scie-boomerang', 'scie', 'Boomerang', 'Un critique de la scie lance une mini-scie qui boucle et lui revient.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, boomerang: { part: 0.5, rayon: 30, duree: 0.6 } } }))),
   // (« AFFÛTAGE » — Keko, 08/12 : « ok pour affûtage » : chaque ennemi coupé donne +15 % de dégâts à la scie jusqu'à son
   // retour ; la lame blanchit — voir `Arme.scie.affutage`)
   variation('scie-affutage', 'scie', 'Affûtage', 'Chaque ennemi coupé donne +15 % de dégâts à la scie jusqu’à son retour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, affutage: { part: 0.15 } } }))),

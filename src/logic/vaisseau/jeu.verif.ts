@@ -1368,7 +1368,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const bo6 = { x: w6.vaisseau.x + Math.cos(w6.vaisseau.cap) * 10, y: w6.vaisseau.y + Math.sin(w6.vaisseau.cap) * 10 }
   verifier(`elle revient au lance-scie, à l’avant (à ${re6 === undefined ? '—' : Math.hypot(re6.x - bo6.x, re6.y - bo6.y).toFixed(1)} de lui)`, re6 !== undefined && Math.hypot(re6.x - bo6.x, re6.y - bo6.y) <= 7)
   // (LE BOOMERANG — Keko, 08/12 : critique certain ; chaque coupe critique lance une mini-scie, qui boucle et lui revient)
-  const cfgM = { ...cfg, armes: [{ ...scie, cadence: 1e9, scie: { ...scie.scie, boomerang: { part: 0.5, rayon: 30, largeur: 14, duree: 0.6 } } }], passifs: { ...VAISSEAU.passifs, critique: 1000 } }
+  const cfgM = { ...cfg, armes: [{ ...scie, cadence: 1e9, scie: { ...scie.scie, boomerang: { part: 0.5, rayon: 30, duree: 0.6 } } }], passifs: { ...VAISSEAU.passifs, critique: 1000 } }
   const w7 = nouveauMonde(cfgM, 3)
   w7.ennemis.push(insecte(1, 40, 0), insecte(2, 55, 5))
   let minis = 0
