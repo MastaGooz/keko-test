@@ -13552,3 +13552,22 @@ Grêle, Contrepoids, Massue, Averse, Chaîne d'ancre, Enclume.
 
 Les tests : la Chaîne d'ancre à 4,8 par coup au lieu de 3 (un coup de plus en 3 s : elle est plus épaisse) ; l'Enclume,
 coup après coup : 8, 9,6, 11,52, 13,82, 16,59, 19,91, 23,89, puis 24 ; sans elle, 8.
+
+### La masse du fléau élargie, le son de l'implosion, la vie des grands à plusieurs (08/12)
+
+Keko : « ok pour élargir la masse du fléau. Fais le son d'implosion. Et il faut absolument que les points de vie des
+mini-boss et des boss s'adaptent au nombre de joueurs — il me semblait que c'était déjà le cas. »
+
+- **La prise de la masse** : 7,5 → 9,5 (`arme-fleau` du hangar). Vérifié avant : elle collait au dessin de la masse
+  (pics à 7,7), mais les ennemis sont ronds dans la règle et ALLONGÉS au dessin (le petit, rayon 4, dessiné jusqu'à ~8
+  vers sa queue ; le cornu, 6, jusqu'à ~7,8 vers son nez) : la masse frôlait un nez ou une queue sans rien faire. Le
+  Contrepoids suit la prise (× sa taille 0,55) : `PRISE_DE_L_ANCRE` passe de 1,5 à 1,2 pour garder son ≈ 6,2.
+- **Le son de l'implosion** (l'Obusier, `Arme.implosion`) : notre recette Lumina `scripts/lumina/implosion-aspiration.ts`,
+  0,3 s — la durée de l'aspiration — : un souffle rose à l'envers, son passe-bande qui monte de 400 à 3 200 Hz, et dessous
+  un grave qui se creuse de 160 à 55 Hz ; il enfle et s'arrête net quand l'obus explose. `immediateOnset: false` : sans
+  lui, le moteur recale le son sur sa première attaque audible et garde sa fin pour du silence. MESURÉ : de −57 à −15 dB
+  par sixième. `public/lumina/implosion-aspiration.wav`, `NOUVEAUX_LUMINA.implosion` (gain 0,55, plus bas au loin).
+- **La vie des grands à plusieurs : C'ÉTAIT DÉJÀ LE CAS** (04/12, `invasion.multijoueur`, `vieAPlusieurs`) : tout
+  ennemi — le colosse, le spectre, le Léviathan, les nids, les géantes comprises — naît avec sa vie × le nombre de joueurs,
+  plus 10 % de synergie par joueur en plus : ×2,2 à deux, ×3,6 à trois, ×5,2 à quatre ; un joueur parti en gardant sa
+  place compte toujours. La barre du grand lit le même facteur. Rien n'a changé.

@@ -8264,7 +8264,7 @@ function appelerLAverse(m: Monde, arme: number, fl: NonNullable<Arme['fleau']>, 
   m.chutes.push({ arme, x: e.corps.x, y: e.corps.y, cible: e.id, nee: m.t, rayon: av.rayon, part: av.part, delai: av.delai, taille: av.taille })
 }
 /** La prise du Contrepoids, rapportée à sa taille : l'ancre dessinée déborde de sa boule (voir `Arme.fleau.contrepoids`). */
-const PRISE_DE_L_ANCRE = 1.5
+const PRISE_DE_L_ANCRE = 1.2
 /** LES FLÉAUX (voir `Arme.fleau`) : la masse tourne au bout de sa chaîne, avec son inertie, et frappe ce qu'elle croise. */
 function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const v = m.vaisseau

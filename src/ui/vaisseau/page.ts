@@ -27135,6 +27135,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (L'IMPLOSION : l'air se creuse vers le point de chute — des poussières et des étincelles qui y courent, des
           // anneaux qui s'y referment, dessinés avec les piliers)
           implosions.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, duree: ev.duree })
+          // (… ET SON SON — Keko, 08/12 : un souffle à l'envers, de la durée de l'aspiration ; plus bas s'il est loin)
+          jouerUnNouveau('implosion', Math.max(0.25, 1 - Math.hypot(ev.x - v.x, ev.y - v.y) / 260))
           for (let i = 0; i < 18; i++) {
             const a = R.range(0, Math.PI * 2)
             const d = ev.rayon * R.range(0.7, 1.1)

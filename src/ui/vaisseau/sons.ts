@@ -274,7 +274,10 @@ const NOUVEAUX_LUMINA = {
   reanimation: { fichiers: ['reanimation-montee.wav'], gain: 0.9 },
   // (… MOINS AIGU — Keko, 08/12 : « un peu criard » : sous un passe-bas à 2 200 Hz, un peu moins fort)
   coupeDeScie: { fichiers: ['scie-coupe-01.wav', 'scie-coupe-02.wav', 'scie-coupe-03.wav'], gain: 0.4, passeBas: 2200 },
-} as Record<'reanimation' | 'coupeDeScie', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
+  // (… ET L'ASPIRATION DE L'IMPLOSION — Keko, 08/12 : « fais le son d'implosion » : notre recette
+  // `scripts/lumina/implosion-aspiration.ts`, 0,3 s, un souffle à l'envers qui enfle et s'arrête net quand l'obus explose)
+  implosion: { fichiers: ['implosion-aspiration.wav'], gain: 0.55 },
+} as Record<'reanimation' | 'coupeDeScie' | 'implosion', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {
