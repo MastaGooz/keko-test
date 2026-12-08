@@ -13144,3 +13144,17 @@ Les explosions électriques des tourelles (« pas hyper sympas, ça manque de tr
 Court-circuit en petit : « ok pour les étincelles » — UNE ÉTOILE D'ÉTINCELLES (`etoilesElectriques`), aux bleus des
 balles de la Dynamo : un cœur blanc qui éclate, quatre à six arcs droits (six au-delà de 15 de rayon) qui filent au bord
 de la zone en 0,04 s et s'y arrêtent net, une étincelle à leur bout, un anneau fin sur le bord ; 0,22 s.
+
+### L'explosion électrique des tourelles en onde et en éclairs (08/12)
+
+Keko, sur l'étoile d'étincelles : « on dirait juste un dessin qui apparaît puis disparaît. Il n'y a pas vraiment
+d'animation » ; parmi trois pistes (éclairs qui rampent, boule de plasma qui éclate, onde et éclairs vers chaque
+touché), il a pris la troisième. Avec la Dynamo, l'explosion du Shrapnel (et l'Autodestruction, retirée des cartes) est
+maintenant : un éclat blanc au cœur (0,08 s) ; un ANNEAU EN ZIGZAG, retracé à chaque image, qui court du centre au bord
+de la zone en 0,14 s et s'éteint par morceaux jusqu'à 0,34 s ; et, au moment où l'anneau atteint un ennemi que
+l'explosion touche (la même règle que `exploser` : rayon plus le sien), un ÉCLAIR du centre vers lui, qui le suit s'il
+vit encore, crépite 0,05 s puis s'éteint en clignotant (0,16 s). La cible au centre n'a pas d'éclair. Palette : les huit
+bleus de la Dynamo (`BLEUS_DE_DYNAMO`), réglages dans `ONDE_ELECTRIQUE` (`page.ts`). Chiffres de moi, à rejuger. En
+capture, l'électrocution des cibles touchées couvre encore l'effet : à juger en jeu.
+
+Le Bastion tire déjà en éventail avec la Fusillade (la salve vaut pour toutes les tourelles, canon lourd compris).

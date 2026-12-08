@@ -13323,8 +13323,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * filent au bord de la zone en 0,04 s et s'y arrêtent net, une étincelle à leur bout, un anneau fin sur le bord — 0,22 s,
    * un court-circuit, aux bleus des balles de la Dynamo.
    */
-  const etoilesElectriques: { x: number; y: number; r: number; t0: number; g: number }[] = []
-  const BLEUS_DE_DYNAMO = ['#26306e', '#6670e0', '#b0b4ff', '#eeeeff'].map((c) => N.hex(c))
+  const etoilesElectriques: { x: number; y: number; r: number; t0: number; g: number; cibles: { id: number; x: number; y: number; d: number }[] }[] = []
+  const BLEUS_DE_DYNAMO = ['#0e1230', '#1c2458', '#26306e', '#3e4aa8', '#6670e0', '#b0b4ff', '#eeeeff', '#ffffff'].map((c) => N.hex(c))
+  /** L'onde électrique s'étend jusqu'au bord en `ONDE_ELECTRIQUE.course`, puis s'éteint ; chaque éclair vit `eclair` après que l'onde l'a atteint. */
+  const ONDE_ELECTRIQUE = { course: 0.14, vie: 0.34, eclair: 0.16 }
   /** (le dernier « brrrt » de la Gatling — voir `gatling`) */
   let gatlingSonneA = -10
   /** (le dernier tir de la Gatling : ses bouches flambent — voir `dessinerLesCanonsQuiChauffent`) */
@@ -13444,38 +13446,51 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const C = COULEURS_VOLT
     const ecran = (x: number, y: number): [number, number] => [x - camera.x + W / 2, y - camera.y + centreY()]
     const image = Math.floor(t * 15)
-    // (LES ÉTOILES D'ÉTINCELLES — voir `etoilesElectriques`)
+    // (L'ONDE ÉLECTRIQUE ET SES ÉCLAIRS — Keko, 08/12 : « on dirait juste un dessin qui apparaît puis disparaît » : un
+    // anneau en zigzag, retracé à chaque image, court du centre au bord de la zone ; quand il atteint un ennemi touché, un
+    // éclair part du centre vers lui et crépite, puis s'éteint en clignotant — voir `etoilesElectriques`)
     for (let i = etoilesElectriques.length - 1; i >= 0; i--) {
       const es = etoilesElectriques[i]
-      const u = (t - es.t0) / 0.22
-      if (u >= 1) {
+      const O = ONDE_ELECTRIQUE
+      const age = t - es.t0
+      const fin = Math.max(O.vie, ...es.cibles.map((c) => O.course * Math.min(1, c.d / es.r) + O.eclair))
+      if (age >= fin) {
         etoilesElectriques.splice(i, 1)
         continue
       }
       const B = BLEUS_DE_DYNAMO
       const [cx, cy] = ecran(es.x, es.y)
-      const Rn = new N.Rng(es.g | 0)
-      const fondu = 1 - u
-      p.glow(cx, cy, es.r * 0.8, B[1], 0.35 * fondu)
-      p.ring(cx, cy, es.r, 1, B[2], 0.7 * fondu)
-      const n = es.r > 15 ? 6 : 4
-      const pousse = Math.min(1, u / 0.18)
-      for (let q = 0; q < n; q++) {
-        const a = (q / n) * Math.PI * 2 + Rn.range(-0.35, 0.35)
-        const d = es.r * Rn.range(0.75, 1) * pousse
-        const ex = cx + Math.cos(a) * d
-        const ey = cy + Math.sin(a) * d
-        // (un coude au milieu, à peine : un arc, pas une ligne de règle)
-        const mx = cx + Math.cos(a) * d * 0.5 - Math.sin(a) * Rn.range(-1.5, 1.5)
-        const my = cy + Math.sin(a) * d * 0.5 + Math.cos(a) * Rn.range(-1.5, 1.5)
-        p.line(cx, cy, mx, my, u < 0.4 ? B[3] : B[2], fondu)
-        p.line(mx, my, ex, ey, B[2], fondu)
-        if (pousse >= 1) {
-          p.glow(ex, ey, 2.5, B[2], 0.6 * fondu)
-          p.px(ex, ey, B[3])
+      const Rn = new N.Rng((es.g * 7919 + image * 31) | 0)
+      const front = es.r * Math.min(1, age / O.course)
+      // (le cœur : un éclat blanc qui se résorbe)
+      if (age < 0.08) p.disc(cx, cy, Math.max(1, es.r * 0.35 * (1 - age / 0.08)), () => N.WHITE, (d) => 1 - d)
+      // (l'anneau qui court, puis s'éteint sur le bord)
+      if (age < O.vie) {
+        const k = age < O.course ? 1 : 1 - (age - O.course) / (O.vie - O.course)
+        p.glow(cx, cy, front, B[4], 0.25 * k)
+        const n = Math.max(5, Math.round(front / 2.5))
+        for (let q = 0; q < n; q++) {
+          if (age >= O.course && Rn.next() > k) continue
+          const a0 = (q / n) * Math.PI * 2 + Rn.range(-0.1, 0.1)
+          const a1 = ((q + 1) / n) * Math.PI * 2
+          const r0 = front + Rn.range(-1.2, 1.2)
+          const r1 = front + Rn.range(-1.2, 1.2)
+          crackleEnLocal(p, zigzag(Rn, cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0, cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1, 0.4, 0.15), 0.4 + 0.5 * k, B, 0.45 * k)
         }
       }
-      if (u < 0.35) p.disc(cx, cy, Math.max(1, es.r * 0.3 * (1 - u / 0.35)), () => N.WHITE, (d) => 1 - d)
+      // (les éclairs vers les ennemis touchés, quand l'onde les atteint ; ils suivent l'ennemi s'il vit encore)
+      for (const c of es.cibles) {
+        const vu = age - O.course * Math.min(1, c.d / es.r)
+        if (vu < 0 || vu >= O.eclair) continue
+        const e = m.ennemis.find((x) => x.id === c.id)
+        if (e !== undefined) (c.x = e.corps.x), (c.y = e.corps.y)
+        const k = vu < 0.05 ? 1 : 1 - (vu - 0.05) / (O.eclair - 0.05)
+        if (vu > 0.05 && (image + c.id) % 2 === 0) continue
+        const [ex, ey] = ecran(c.x, c.y)
+        strokeEnLocal(p, bowed(Rn, cx, cy, ex, ey, Math.hypot(ex - cx, ey - cy) * Rn.range(-0.15, 0.15), 0.3, 0.3), k, B, 0.8, { light: 0.5 })
+        p.glow(ex, ey, 5, B[5], 0.7 * k)
+        if (vu < 0.05) p.px(ex, ey, N.WHITE)
+      }
     }
     // (LES EXPLOSIONS DE FOUDRE — voir `courtCircuit`)
     for (let i = explosionsDeFoudre.length - 1; i >= 0; i--) {
@@ -25000,8 +25015,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // pour l'Autodestruction seule)
           if (ev.arme === 'tourelle' && CONF.armes.some((a) => a.id === 'tourelle' && a.electrocution !== undefined)) {
             const grande = ev.rayon > 15
-            // (… EN ÉTOILE D'ÉTINCELLES — Keko, 07/12 — voir `etoilesElectriques`)
-            etoilesElectriques.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 13 + ev.y * 7 + t * 1000) })
+            // (… EN ONDE ÉLECTRIQUE ET EN ÉCLAIRS VERS CHAQUE TOUCHÉ — Keko, 08/12 — voir `etoilesElectriques`)
+            // (… les ennemis que l'explosion touche, comme `exploser` les compte — la cible au centre n'a pas d'éclair)
+            const cibles = m.ennemis
+              .map((e) => ({ id: e.id, x: e.corps.x, y: e.corps.y, d: Math.hypot(e.corps.x - ev.x, e.corps.y - ev.y), e }))
+              .filter((c) => c.d > 3 && c.d <= ev.rayon + rayonDe(CONF, c.e))
+              .map(({ id, x, y, d }) => ({ id, x, y, d }))
+            etoilesElectriques.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t, g: Math.round(ev.x * 13 + ev.y * 7 + t * 1000), cibles })
             for (let i = 0; i < (grande ? 6 : 2); i++) {
               const a = R.range(0, Math.PI * 2)
               const vie = R.range(0.1, 0.2)
