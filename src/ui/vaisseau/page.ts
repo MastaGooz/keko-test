@@ -17491,7 +17491,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * son `_lib`) qui passe sur l'insecte, chacun sous un autre angle et dans l'autre sens que le précédent, en miniature ; il
    * file, tient, s'efface ; son bout brille. La rampe de la chair, de l'éclair avec la Méduse.
    */
-  let entailles: { s: Record<string, unknown>; t0: number }[] = []
+  let entailles: { s: Record<string, unknown>; t0: number; /** Sa vie, si elle n'est pas celle d'une entaille de la Lacération. */ vie?: number }[] = []
   const VIE_D_UNE_ENTAILLE = 0.035 + 0.03 + 0.13 + 0.05
   function dessinerLesEntailles(p: Peintre): void {
     for (const en of entailles) {
@@ -17505,7 +17505,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   function dessinerLesTentacules(p: Peintre): void {
-    entailles = entailles.filter((en) => t - en.t0 < VIE_D_UNE_ENTAILLE)
+    entailles = entailles.filter((en) => t - en.t0 < (en.vie ?? VIE_D_UNE_ENTAILLE))
     if ((m.tentacules.length === 0 && m.fouets.length === 0 && m.boutures.length === 0 && entailles.length === 0) || m.phase !== 'vol') return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     dessinerLesBoutures(p)
@@ -25250,10 +25250,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'entailleOuverte': {
           // (LA COUPE BONUS DE L'ENTAILLE — voir `rampeDeLEntaille` : le slash du dépôt à la taille de la scie, en travers de
           // sa course, quelques étincelles, le « shing » de l'Exécution, un par douzième de seconde au plus)
+          // (… PLUS GROS — Keko, 08/12 : « on ne la voit pas » : rayon 15 et épaisseur 7 fois la zone de la scie, au lieu de 9 et
+          // 4,5 ; un peu plus long à passer et à s'effacer)
           const zs = zoneDe('scie') * (ev.critique ? 1.3 : 1)
           const rampe = rampeDeLEntaille()
           const sens = R.next() < 0.5 ? 1 : -1
-          entailles.push({ s: entailleQuiPasse(ev.x, ev.y, ev.cap + Math.PI / 2 + R.range(-0.4, 0.4), sens, 9 * zs, R.range(2.3, 2.8), 0.55, { W: 4.5 * zs, t0: t, sweep: 0.035, hold: 0.03, trail: 0.13, ramp: rampe }), t0: t })
+          entailles.push({ s: entailleQuiPasse(ev.x, ev.y, ev.cap + Math.PI / 2 + R.range(-0.4, 0.4), sens, 15 * zs, R.range(2.3, 2.8), 0.55, { W: 7 * zs, t0: t, sweep: 0.05, hold: 0.05, trail: 0.16, ramp: rampe }), t0: t, vie: 0.05 + 0.05 + 0.16 + 0.05 })
           for (let i = 0; i < (ev.critique ? 6 : 4); i++) {
             const a = R.range(0, Math.PI * 2)
             const vit = R.range(40, 90)

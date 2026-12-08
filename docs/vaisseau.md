@@ -13305,3 +13305,9 @@ pousse dans `entailles` le croissant du dépôt (`through` de `pixelfx/fx/melee/
 `dessinerLesEntailles`), en travers de la course de la scie, d'un côté ou de l'autre au hasard, de rayon 9 et
 d'épaisseur 4,5 fois la zone de la scie (×1,3 sur un critique) ; rampe dorée (`OR_DE_L_ENTAILLE`), verte au Vitriol
 (`rampeDeLEntaille`) ; quatre à six étincelles, le « shing ».
+
+### Le slash de l'Entaille plus gros (08/12)
+
+Keko : « on ne la voit pas… un peu plus grosse, toujours proportionnelle à la scie ». Rayon 15 et épaisseur 7 fois la
+zone de la scie (au lieu de 9 et 4,5), un peu plus long à passer, tenir et s'effacer (0,05 / 0,05 / 0,16 s) ; chaque
+entaille porte maintenant sa vie (`vie`), celles de la Lacération gardent la leur.
