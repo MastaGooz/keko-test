@@ -21060,7 +21060,58 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (… et derrière elle, des cristaux de givre qui tombent de sa course)
         if (glace && R.next() < 0.5) etincelles.ajouter('etincelle', x + R.range(-r, r), y + R.range(-r, r), -vx * 0.05 + R.range(-6, 6), -vy * 0.05 + R.range(-6, 6), R.range(0.3, 0.6), GLACE[R.next() < 0.5 ? 5 : 6], 1, 1)
       }
-      if (cp !== undefined) masse(ox, oy, -rvx, -rvy, fl.rayon * cp.taille, sz * cp.taille)
+      // (… DESSINÉ EN ANCRE — Keko, 08/12 : « une version plus petite de la massue, c'est pas très lisible ; lui donner
+      // autre chose qu'un fléau » : la verge le long de la chaîne, son jas en travers près de l'organeau, et au bout, les
+      // deux bras en croissant, leurs pattes tournées vers le vaisseau)
+      if (cp !== undefined) {
+        const r = fl.rayon * cp.taille * 1.5
+        const ax = -dx / L
+        const ay = -dy / L
+        const nx = -ay
+        const ny = ax
+        const trait = (x0: number, y0: number, x1: number, y1: number, cl: number, ombre = true): void => {
+          if (ombre) p.line(x0 + 1, y0 + 1, x1 + 1, y1 + 1, ACIER[0])
+          p.line(x0, y0, x1, y1, cl)
+          p.line(x0 + nx * 0.6, y0 + ny * 0.6, x1 + nx * 0.6, y1 + ny * 0.6, cl)
+        }
+        if (glace) p.glow(ox, oy, r * 1.6, GLACE[4], 0.35)
+        // (la verge, de l'organeau à la croisée des bras)
+        const hx = ox - ax * r
+        const hy = oy - ay * r
+        const bx = ox + ax * r
+        const by = oy + ay * r
+        trait(hx, hy, bx, by, ACIER[3])
+        // (le jas, en travers, près de l'organeau)
+        const jx = ox - ax * r * 0.55
+        const jy = oy - ay * r * 0.55
+        trait(jx - nx * r * 0.6, jy - ny * r * 0.6, jx + nx * r * 0.6, jy + ny * r * 0.6, ACIER[4])
+        // (les bras en croissant, ouverts vers le vaisseau, et leurs pattes)
+        const cxA = ox + ax * r * 0.15
+        const cyA = oy + ay * r * 0.15
+        const pas = 7
+        let px0 = 0
+        let py0 = 0
+        for (let k = 0; k <= pas * 2; k++) {
+          const th = ((k - pas) / pas) * 1.25
+          const c0 = Math.cos(th)
+          const s0 = Math.sin(th)
+          const qx = cxA + (ax * c0 + nx * s0) * r * 0.9
+          const qy = cyA + (ay * c0 + ny * s0) * r * 0.9
+          if (k > 0) trait(px0, py0, qx, qy, ACIER[3])
+          px0 = qx
+          py0 = qy
+          if (k === 0 || k === pas * 2) {
+            const sg = k === 0 ? -1 : 1
+            trait(qx, qy, qx - ax * r * 0.45 + nx * sg * r * 0.3, qy - ay * r * 0.45 + ny * sg * r * 0.3, ACIER[4])
+            p.px(Math.round(qx - ax * r * 0.45 + nx * sg * r * 0.3), Math.round(qy - ay * r * 0.45 + ny * sg * r * 0.3), ACIER[5])
+          }
+        }
+        // (l'organeau, où la chaîne s'attache, et un reflet sur la croisée)
+        p.circle(hx, hy, 1.2 * sz, ACIER[4])
+        p.px(Math.round(hx), Math.round(hy), ACIER[0])
+        p.px(Math.round(bx), Math.round(by), ACIER[5])
+        if (glace && R.next() < 0.4) etincelles.ajouter('etincelle', ox + R.range(-r, r), oy + R.range(-r, r), rvx * 0.05 + R.range(-6, 6), rvy * 0.05 + R.range(-6, 6), R.range(0.3, 0.6), GLACE[R.next() < 0.5 ? 5 : 6], 1, 1)
+      }
       masse(f.x, f.y, rvx, rvy, fl.rayon, sz)
     }
     p.place(0, 0)

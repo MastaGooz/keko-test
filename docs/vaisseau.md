@@ -13362,3 +13362,10 @@ son autre bout, une seconde masse, 0,7 fois la première (taille et prise), qui 
 `frappesContre` : son propre rebond par insecte). Elle est à l'opposé exact de la grande masse, donc garde son élan en
 miroir ; la chaîne frappe sur toute sa longueur, des deux côtés. Elle prend l'élément (la Grêle givre aussi). Chiffres
 de moi.
+
+### Le Contrepoids devient une ancre (08/12)
+
+Keko : « juste une version plus petite de la massue, c'est pas très lisible ; lui donner autre chose qu'un fléau ». Le
+contrepoids est dessiné en ANCRE (dans `dessinerLesFleaux`) : la verge le long de la chaîne, le jas en travers près de
+l'organeau, les deux bras en croissant au bout, leurs pattes tournées vers le vaisseau ; en glace avec la Grêle. La
+règle ne change pas (sa prise reste un cercle à l'opposé de la masse).
