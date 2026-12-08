@@ -1031,8 +1031,8 @@ export const MUTATIONS: Mutation[] = [
   // régulièrement, avec une cadence assez lente… une petite onde de zone » : toutes les 3 s, sur un ennemi à 110, 2,5 fois
   // la masse sur 25 (d'abord 14 ; « une petite zone d'effet, de la taille de l'onde de choc ») — voir `Arme.fleau.chute`)
   variation('fleau-bombardement', 'fleau', 'Massue', 'Une grosse masse tombe du ciel sur un ennemi proche.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, chute: { tous: 3, rayon: 25, part: 2.5, vue: 110, delai: 0.7 } } }))),
-  // (« AVERSE », SA VARIATION SUR COUP CRITIQUE — Keko, 08/12 : « ok pour Averse » : un critique de la masse ou du
-  // contrepoids appelle une petite Massue du ciel sur l'ennemi touché — moitié de sa zone (12,5) et de ses dégâts (1,25
+  // (« AVERSE », SA VARIATION SUR COUP CRITIQUE — Keko, 08/12 : « ok pour Averse » : un critique de la masse, de la chaîne
+  // ou du contrepoids appelle une petite Massue du ciel sur l'ennemi touché — moitié de sa zone (12,5) et de ses dégâts (1,25
   // fois la masse), moitié de sa taille, une chute plus courte (0,5 s) — voir `Arme.fleau.averse`)
   variation('fleau-averse', 'fleau', 'Averse', 'Un critique du fléau fait tomber une petite masse du ciel sur l’ennemi.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, averse: { rayon: 12.5, part: 1.25, delai: 0.5, taille: 0.5 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses

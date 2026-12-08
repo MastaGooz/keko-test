@@ -13529,3 +13529,7 @@ Claquement ; Moulinet, Démesure, Averse, Ressac), Keko : « ok pour Averse ».
 
 Le test : critique certain, un insecte sur la course de la masse — autant de petites masses que de critiques ; sans la
 carte, aucune.
+
+Keko : « il faudrait que l'effet critique se déclenche pour le fléau, pour la chaîne et pour le contrepoids aussi » — un
+critique de la CHAÎNE appelle désormais l'Averse, comme la masse et le contrepoids (je l'avais écartée, de peur d'une
+pluie continue).

@@ -2026,8 +2026,8 @@ export type Arme = {
      */
     chute?: { tous: number; rayon: number; part: number; vue: number; delai: number }
     /**
-     * L'AVERSE, SA VARIATION SUR COUP CRITIQUE (Keko, 08/12 : « ok pour Averse ») : un critique de la masse (ou du
-     * contrepoids) appelle du ciel, sur l'ennemi touché, une petite masse — la chute de la Massue (`chute`), à `taille`
+     * L'AVERSE, SA VARIATION SUR COUP CRITIQUE (Keko, 08/12 : « ok pour Averse ») : un critique de la masse, de la chaîne ou
+     * du contrepoids appelle du ciel, sur l'ennemi touché, une petite masse — la chute de la Massue (`chute`), à `taille`
      * fois sa taille dessinée, qui frappe à `rayon` (la carte Zone / portée l'élargit) et à `part` des dégâts de la masse,
      * en `delai` s ; avec ou sans la carte Massue. Ses coups ne rappellent pas d'averse.
      */
@@ -8351,6 +8351,9 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       f.frappesChaine[e.id] = m.t
       const critique = critiqueTire(c, m, a, e)
       e.pv -= fl.chaine.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      // (… ET LA CHAÎNE AUSSI APPELLE L'AVERSE — Keko, 08/12 : « que l'effet critique se déclenche pour le fléau, pour la
+      // chaîne et pour le contrepoids aussi »)
+      if (critique) appelerLAverse(m, i, fl, e)
       // (… et la chaîne aussi)
       if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
       ev.push({ type: 'chaineFrappe', x: e.corps.x, y: e.corps.y })
