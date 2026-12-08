@@ -13427,3 +13427,10 @@ Keko : « le pendule devrait être une boule de démolition avec son propre visu
 - **la vitesse** : 11 rad/s au lieu de 7 ;
 - **le texte** : « Une boule de démolition tourne autour de la masse du fléau. » (« au bout d'une chaîne » faisait six
   lignes).
+
+### Le Pendule abandonné (08/12)
+
+Keko : « c'était une bonne idée sur le papier, mais en fait, non, je pense pas que ce soit une bonne idée. On va annuler
+cette idée du pendule. » — retiré, code compris (la carte, `Arme.fleau.pendule`, `frappesPendule`, son dessin en boule
+de démolition et son test). Les deux sections du dessus restent pour l'histoire ; `git log` garde le code. Le nom
+« Pendule » redevient libre.

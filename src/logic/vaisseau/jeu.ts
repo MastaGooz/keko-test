@@ -2015,15 +2015,7 @@ export type Arme = {
   // dégâts ; elle tourne en miroir, à l'opposé de la grande, au bout d'un bras de `bras` fois la chaîne (Keko : « réduire
   // un peu sa taille et sa longueur, histoire de mieux les différencier ») ; la chaîne frappe sur toute sa longueur, des
   // deux côtés)
-  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number; bras: number }
-    /**
-     * LE PENDULE (Keko, 08/12 : « une boule reliée à une chaîne tourne autour de la boule du fléau… et rallonge un peu la
-     * portée » ; « plutôt une orbite régulière ») : une petite boule, `taille` fois la masse (sa taille et sa prise), au
-     * bout d'une chaîne de `longueur` fois celle du fléau (la carte Zone / portée la grandit donc aussi), tourne autour de
-     * la masse à `vitesse` radians par seconde, régulièrement ; elle frappe à `part` de la masse, sa petite chaîne comme
-     * la grande.
-     */
-    pendule?: { taille: number; part: number; longueur: number; vitesse: number } }
+  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number; bras: number } }
   /**
    * DES PARASITES (la troisième arme de la Vouivre, Keko, 16/11 : « ok pour le parasite, mais il ne saute que sur une
    * seule autre cible à sa mort ») : à sa cadence, un insecte à `portee` qui n'en porte pas (le verrouillé d'abord, sinon
@@ -2670,7 +2662,7 @@ export type Monde = {
   /** LES MINES D'ACIDE (voir `Arme.mine`) : d'où elles partent, où elles tombent, quand elles ont été lancées. */
   mines: { id: number; arme: number; x0: number; y0: number; x: number; y: number; lancee: number }[]
   /** LES FLÉAUX (voir `Arme.fleau`) : un par arme — la masse, sa vitesse, quand elle a frappé chaque insecte. */
-  fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number>; /** Quand le CONTREPOIDS a frappé chaque insecte (voir `Arme.fleau.contrepoids`). */ frappesContre?: Record<number, number>; /** Quand le PENDULE a frappé chaque insecte (voir `Arme.fleau.pendule`). */ frappesPendule?: Record<number, number> }[]
+  fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number>; /** Quand le CONTREPOIDS a frappé chaque insecte (voir `Arme.fleau.contrepoids`). */ frappesContre?: Record<number, number> }[]
   /** LES PARASITES (voir `Arme.parasite`) : en vol vers leur cible, ou accrochés à leur hôte ; où, leur vitesse, depuis quand. */
   // (`bond` : il saute d'un hôte mort au suivant — d'où, en combien de temps ; voir `menerLesParasites`)
   parasites: { id: number; arme: number; hote: number | null; cible: number | null; x: number; y: number; vx: number; vy: number; depuis: number; bond?: { x0: number; y0: number; duree: number } }[]
@@ -8252,26 +8244,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     const cp = fl.contrepoids
     const cx = v.x - ux * fl.longueur * (cp?.bras ?? 1)
     const cy = v.y - uy * fl.longueur * (cp?.bras ?? 1)
-    // (LE PENDULE, en orbite régulière autour de la masse — voir `Arme.fleau.pendule`)
-    const pe = fl.pendule
-    const lp = pe === undefined ? 0 : fl.longueur * pe.longueur
-    const ap = pe === undefined ? 0 : m.t * pe.vitesse
-    const px = f.x + Math.cos(ap) * lp
-    const py = f.y + Math.sin(ap) * lp
     for (const e of [...m.ennemis]) {
-      if (pe !== undefined && Math.hypot(e.corps.x - px, e.corps.y - py) <= fl.prise * pe.taille + rayonDe(c, e)) {
-        f.frappesPendule ??= {}
-        if (m.t - (f.frappesPendule[e.id] ?? -1e9) < fl.rebond) continue
-        f.frappesPendule[e.id] = m.t
-        f.frappesChaine[e.id] = m.t
-        const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-        e.pv -= a.degats * pe.part * (critique ? facteurSur(c, m, a, e) : 1)
-        if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
-        ev.push({ type: 'fleauFrappe', x: e.corps.x, y: e.corps.y })
-        ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
-        if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
-        continue
-      }
       if (cp !== undefined && Math.hypot(e.corps.x - cx, e.corps.y - cy) <= fl.prise * cp.taille + rayonDe(c, e)) {
         f.frappesContre ??= {}
         if (m.t - (f.frappesContre[e.id] ?? -1e9) < fl.rebond) continue
@@ -8303,16 +8276,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       const ex = e.corps.x - v.x
       const ey = e.corps.y - v.y
       const le = ex * ux + ey * uy
-      const surLaGrande = !(le < (cp !== undefined ? -fl.longueur * cp.bras : 0) || le > fl.longueur || Math.abs(ex * uy - ey * ux) > fl.chaine.epaisseur + rayonDe(c, e))
-      // (… ou la petite chaîne du Pendule, de la masse à sa boule)
-      let surLaPetite = false
-      if (pe !== undefined && !surLaGrande) {
-        const qx = e.corps.x - f.x
-        const qy = e.corps.y - f.y
-        const lq = qx * Math.cos(ap) + qy * Math.sin(ap)
-        surLaPetite = lq >= 0 && lq <= lp && Math.abs(qx * Math.sin(ap) - qy * Math.cos(ap)) <= fl.chaine.epaisseur + rayonDe(c, e)
-      }
-      if (!surLaGrande && !surLaPetite) continue
+      if (le < (cp !== undefined ? -fl.longueur * cp.bras : 0) || le > fl.longueur || Math.abs(ex * uy - ey * ux) > fl.chaine.epaisseur + rayonDe(c, e)) continue
       if (m.t - (f.frappesChaine[e.id] ?? -1e9) < fl.rebond) continue
       f.frappesChaine[e.id] = m.t
       const critique = critiqueTire(c, m, a, e)
