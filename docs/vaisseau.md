@@ -13171,7 +13171,7 @@ d'acide qui tourne et ondule sur les dents, et des gouttes que la rotation arrac
 ### La scie : la Toupie et l'Affûtage (08/12)
 
 Keko, parmi cinq propositions (Copeau, Toupie, Meulage, Tandem, Affûtage) : « ok pour affûtage et toupie ».
-- TOUPIE, sa carte de zone (« Au bout de sa course, la scie tourne sur place 1 s et frappe tout autour. ») : au bout de
+- TOUPIE, sa carte de zone (« En fin de course, la scie tourne 1 s sur place et frappe autour. ») : au bout de
   l'aller, elle s'arrête 1 s et frappe tout ce qui est à 18 d'elle toutes les 0,2 s, puis revient (`Arme.scie.toupie`,
   `Scie.toupie`). « Zone / portée » agrandit le cercle (la clé `rayon`), « Cadence / durée » allonge l'arrêt. À l'écran :
   la lame tourne deux fois plus vite, au centre d'un tourbillon — un voile, un cercle au bord de la zone, trois croissants

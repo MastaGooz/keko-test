@@ -998,7 +998,7 @@ export const MUTATIONS: Mutation[] = [
   // (« TOUPIE », SA CARTE DE ZONE — Keko, 08/12 : « ok pour toupie » : au bout de l'aller, elle s'arrête 1 s et frappe tout
   // ce qui est à 18 d'elle toutes les 0,2 s ; « Zone / portée » agrandit le cercle, « Cadence / durée » allonge l'arrêt —
   // voir `Arme.scie.toupie`)
-  variation('scie-toupie', 'scie', 'Toupie', 'Au bout de sa course, la scie tourne sur place 1 s et frappe tout autour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, toupie: { duree: 1, rayon: 18, tic: 0.2 } } }))),
+  variation('scie-toupie', 'scie', 'Toupie', 'En fin de course, la scie tourne 1 s sur place et frappe autour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, toupie: { duree: 1, rayon: 18, tic: 0.2 } } }))),
   // (« AFFÛTAGE » — Keko, 08/12 : « ok pour affûtage » : chaque ennemi coupé donne +15 % de dégâts à la scie jusqu'à son
   // retour ; la lame blanchit — voir `Arme.scie.affutage`)
   variation('scie-affutage', 'scie', 'Affûtage', 'Chaque ennemi coupé donne +15 % de dégâts à la scie jusqu’à son retour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, affutage: { part: 0.15 } } }))),
