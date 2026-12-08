@@ -1809,6 +1809,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const base = (confSansTalents ?? CONF).armes.find((x) => x.id === a.id)?.portee ?? a.portee
     return Math.max(1, Math.min(6, a.portee / Math.max(1, base)))
   }
+  /**
+   * L'AGRANDISSEMENT D'UNE SEULE ARME (Keko, 08/12 : la scie grossissait à l'écran avec les cartes de zone des AUTRES
+   * armes — celles des tourelles au Shrapnel —, sans couper plus large) : ses cartes « Zone / portée » et celles de
+   * « toutes les armes », rien d'autre — ce que `armeAmelioree` fait de son rayon.
+   */
+  const zoneDeLArme = (id: string): number => agrandissement(bonusDuVol.reduce((somme, b) => (b.stat === 'portee' && (b.cible.sorte === 'armes' || (b.cible.sorte === 'arme' && b.cible.arme === id)) ? somme + b.somme : somme), 0))
   const zoneDuVol = (): number => agrandissement(bonusDuVol.reduce((somme, b) => (b.stat === 'portee' && (b.cible.sorte === 'armes' || (b.cible.sorte === 'arme' && CONF.armes.some((x) => x.id === (b.cible as { arme: string }).arme && aUneZone(x)))) ? somme + b.somme : somme), 0))
   /**
    * L'ÉQUIPAGE, SUR UN MÊME ÉCRAN (`&coop` — Keko, 22/11 : « Tente l'étape 1 », deux vaisseaux dans le même monde avant le
@@ -21251,9 +21257,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLesScies(p: Peintre): void {
     if (m.scies.length === 0) return
     const SCIE = formesDeLaScie()
-    // (plus grande, elle qui tranche plus large — voir `zoneDuVol`)
-    const sz = zoneDuVol()
     for (const s of m.scies) {
+      // (plus grande, elle qui tranche plus large — par SES cartes de zone seules, voir `zoneDeLArme`)
+      const sz = zoneDeLArme(CONF.armes[s.arme]?.id ?? 'scie')
       const sx = s.x - camera.x + W / 2
       const sy = s.y - camera.y + centreY()
       const vit = Math.hypot(s.vx, s.vy)

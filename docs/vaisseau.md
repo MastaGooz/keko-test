@@ -13183,3 +13183,11 @@ Keko, parmi cinq propositions (Copeau, Toupie, Meulage, Tandem, Affûtage) : « 
   de 70.
 Chiffres de moi, à rejuger. Restent à proposer : sa variation sur coup critique et sa carte contre les boss (Copeau et
 Meulage déjà proposés, non retenus pour l'instant), et une dernière.
+
+### La scie ne grossit plus avec les cartes de zone des autres armes (08/12)
+
+Keko : « Évidemment que tu le fais. Corrige ce bug. » Le dessin de la scie en vol lisait `zoneDuVol`, la somme des
+cartes « Zone / portée » de TOUTES les armes à zone : une carte de zone des tourelles (au Shrapnel) la faisait grossir
+à l'écran sans qu'elle coupe plus large. Elle lit maintenant `zoneDeLArme(id)` : ses cartes et celles de « toutes les
+armes », ce que `armeAmelioree` fait de son rayon de coupe. `zoneDuVol` garde ses autres usages (une trentaine), à
+revoir arme par arme si le même décalage s'y montre.
