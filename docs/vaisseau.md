@@ -13341,3 +13341,7 @@ ses trois prises dans `public/lumina/scie-coupe-0N.wav`, jouées tour à tour (`
 plusieurs prises), gain 0,45 ; un par 0,07 s au plus. L'événement `scieCoupe` part de chaque coupe : la course, la
 Toupie, les mini-scies du Boomerang. Choisi à la mesure du catalogue, pas à l'oreille : à rejuger (autres candidats
 courts : « Blade checks against a timber guard », « Light Blade Swish », « Beam Cutter Strike »).
+
+Keko : « un petit peu moins aigu, il est un peu criard ». La coupe passe sous un passe-bas à 2 200 Hz (Q 0,5) à la
+lecture (`NOUVEAUX_LUMINA.coupeDeScie.passeBas`, un `BiquadFilter` — que l'appareil de Keko sait faire, le souffle des
+tempêtes en a un), gain 0,45 → 0,4. Le fichier ne change pas.

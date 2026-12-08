@@ -272,8 +272,9 @@ if (!ARCADE) {
 // metal whip cut » du catalogue de Lumina, un coup de métal sec de 0,12 s, ses trois prises jouées tour à tour)
 const NOUVEAUX_LUMINA = {
   reanimation: { fichiers: ['reanimation-montee.wav'], gain: 0.9 },
-  coupeDeScie: { fichiers: ['scie-coupe-01.wav', 'scie-coupe-02.wav', 'scie-coupe-03.wav'], gain: 0.45 },
-}
+  // (… MOINS AIGU — Keko, 08/12 : « un peu criard » : sous un passe-bas à 2 200 Hz, un peu moins fort)
+  coupeDeScie: { fichiers: ['scie-coupe-01.wav', 'scie-coupe-02.wav', 'scie-coupe-03.wav'], gain: 0.4, passeBas: 2200 },
+} as Record<'reanimation' | 'coupeDeScie', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {
@@ -306,7 +307,14 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
     source.buffer = b
     const gain = ctx.createGain()
     gain.gain.value = NOUVEAUX_LUMINA[nom].gain * volume
-    source.connect(gain).connect(ctx.destination)
+    const pb = NOUVEAUX_LUMINA[nom].passeBas
+    if (pb !== undefined) {
+      const filtre = ctx.createBiquadFilter()
+      filtre.type = 'lowpass'
+      filtre.frequency.value = pb
+      filtre.Q.value = 0.5
+      source.connect(filtre).connect(gain).connect(ctx.destination)
+    } else source.connect(gain).connect(ctx.destination)
     source.start()
   } catch {
     // un son raté ne casse rien
