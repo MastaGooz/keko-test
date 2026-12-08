@@ -2350,7 +2350,7 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   // à 11 d'elle, l'atteint)
   {
     const frappe = (avec: boolean) => {
-      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(avec ? { pendule: { taille: 0.45, part: 0.5, longueur: 0.5, vitesse: 7 } } : {}) } }] }
+      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(avec ? { pendule: { taille: 0.45, part: 0.5, longueur: 0.5, vitesse: 11 } } : {}) } }] }
       const wg = nouveauMonde(cg, 3)
       wg.ennemis.push(insecte(1, 38, 0))
       for (let i = 0; i < 60 * 3; i++) {

@@ -21112,8 +21112,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.px(Math.round(bx), Math.round(by), ACIER[5])
         if (glace && R.next() < 0.4) etincelles.ajouter('etincelle', ox + R.range(-r, r), oy + R.range(-r, r), rvx * 0.05 + R.range(-6, 6), rvy * 0.05 + R.range(-6, 6), R.range(0.3, 0.6), GLACE[R.next() < 0.5 ? 5 : 6], 1, 1)
       }
-      // (LE PENDULE : sa petite chaîne et sa petite boule, en orbite régulière autour de la masse, sous elle — voir
-      // `Arme.fleau.pendule`)
+      // (LE PENDULE : sa petite chaîne et sa boule, en orbite régulière autour de la masse, sous elle — voir
+      // `Arme.fleau.pendule` ; EN BOULE DE DÉMOLITION, Keko, 08/12 : « avec son propre visuel » : lisse, sans pics, d'un
+      // fer plus sombre, cerclée d'une bande, son anneau tourné vers la masse et un reflet dur)
       const pe = fl.pendule
       if (pe !== undefined) {
         const lp = fl.longueur * pe.longueur
@@ -21124,7 +21125,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.line(f.x, f.y, qx, qy, ACIER[3])
         const np = Math.floor(lp / 2)
         for (let k = 1; k < np; k += 2) p.px(Math.round(f.x + ((qx - f.x) * k) / np), Math.round(f.y + ((qy - f.y) * k) / np), ACIER[5])
-        masse(qx, qy, rvx - Math.sin(ap) * lp * pe.vitesse, rvy + Math.cos(ap) * lp * pe.vitesse, fl.rayon * pe.taille, sz * 0.5)
+        const bvx = rvx - Math.sin(ap) * lp * pe.vitesse
+        const bvy = rvy + Math.cos(ap) * lp * pe.vitesse
+        const rb = fl.rayon * pe.taille * 1.35 * sz
+        for (let j = 4; j >= 1; j--) p.circle(qx - bvx * 0.01 * j, qy - bvy * 0.01 * j, rb * (1 - j * 0.12), ACIER[2], 0.3 * (1 - j / 5))
+        if (glace) p.glow(qx, qy, rb * 1.6, GLACE[4], 0.35)
+        // (l'anneau, du côté de la masse, où la chaînette s'attache)
+        const ix = -Math.cos(ap)
+        const iy = -Math.sin(ap)
+        p.circle(qx + ix * (rb + 0.6), qy + iy * (rb + 0.6), 1.3, ACIER[0])
+        p.circle(qx + ix * (rb + 0.6), qy + iy * (rb + 0.6), 0.8, ACIER[4])
+        // (la boule : cernée, un fer sombre, une bande en travers de l'anneau, le reflet en haut à gauche)
+        p.circle(qx, qy, rb + 0.8, ACIER[0])
+        p.circle(qx, qy, rb, ACIER[1])
+        p.circle(qx - rb * 0.15, qy - rb * 0.15, rb * 0.75, ACIER[2])
+        const bx0 = -iy
+        const by0 = ix
+        p.line(qx + bx0 * rb * 0.9 + ix * rb * 0.35, qy + by0 * rb * 0.9 + iy * rb * 0.35, qx - bx0 * rb * 0.9 + ix * rb * 0.35, qy - by0 * rb * 0.9 + iy * rb * 0.35, ACIER[0])
+        p.circle(qx - rb * 0.4, qy - rb * 0.4, rb * 0.28, ACIER[4])
+        p.px(Math.round(qx - rb * 0.45), Math.round(qy - rb * 0.45), ACIER[5])
+        if (glace && R.next() < 0.4) etincelles.ajouter('etincelle', qx + R.range(-rb, rb), qy + R.range(-rb, rb), -bvx * 0.05 + R.range(-6, 6), -bvy * 0.05 + R.range(-6, 6), R.range(0.3, 0.6), GLACE[R.next() < 0.5 ? 5 : 6], 1, 1)
       }
       masse(f.x, f.y, rvx, rvy, fl.rayon, sz)
     }

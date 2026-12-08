@@ -13416,3 +13416,14 @@ régulière, il a choisi **l'orbite régulière**.
 - dessinée avec la masse en petit (ses pics à moitié), sous elle, et sa chaînette aux maillons clairs.
 
 Le test : un insecte à 38, hors de portée de la masse (22 + sa prise), n'est touché qu'avec la carte.
+
+### Le Pendule en boule de démolition, plus rapide (08/12)
+
+Keko : « le pendule devrait être une boule de démolition avec son propre visuel. Et tourner plus vite ».
+
+- **le visuel** : plus une masse à pics en petit — une boule LISSE d'un fer plus sombre (`ACIER[1]`, cernée), une bande
+  en travers, son ANNEAU tourné vers la masse où la chaînette s'attache, un reflet dur en haut à gauche, son flou de
+  vitesse ; un peu plus grosse à l'œil (1,35 × 0,45 de la masse, sans pics), sa prise inchangée ; de glace avec la Grêle ;
+- **la vitesse** : 11 rad/s au lieu de 7 ;
+- **le texte** : « Une boule de démolition tourne autour de la masse du fléau. » (« au bout d'une chaîne » faisait six
+  lignes).
