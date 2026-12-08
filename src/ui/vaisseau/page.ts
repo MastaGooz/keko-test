@@ -21161,15 +21161,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // dessous » ; par-dessus le vaisseau : elle vient du ciel)
     for (const ch of m.chutes ?? []) {
       const fl = CONF.armes[ch.arme]?.fleau
-      const cf = fl?.chute
-      if (fl === undefined || cf === undefined) continue
+      if (fl === undefined) continue
       const glace = CONF.armes[ch.arme]?.gel !== undefined
       const ACIER = glace ? [GLACE[0], GLACE[1], GLACE[2], GLACE[3], GLACE[5], GLACE[7]] : ACIER_DU_FLEAU
-      const k = Math.min(1, (m.t - ch.nee) / cf.delai)
+      const k = Math.min(1, (m.t - ch.nee) / ch.delai)
       // (LA CHUTE EST UNE VRAIE CHUTE — Keko, 08/12 : « on dirait qu'elle ralentit en atterrissant, comme si elle se
       // posait ; je veux une chute avec impact net » : elle accélère jusqu'au sol, `h` en 1 − k², sa vitesse au plus fort à
       // l'impact, et ses traits de vitesse s'allongent avec elle)
-      const r = fl.rayon * 2 * (0.75 + 0.25 * k)
+      // (… L'AVERSE, la même en plus petit — `ch.taille`, voir `Arme.fleau.averse`)
+      const r = fl.rayon * 2 * ch.taille * (0.75 + 0.25 * k)
       const h = (1 - k * k) * 140
       const bx = ch.x
       const by = ch.y - h
@@ -21197,7 +21197,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         pics.push({ x: x1, y: yy * 0.94 + z1 * 0.34, z: z1 * 0.94 - yy * 0.34 })
       }
       pics.sort((u, w) => u.z - w.z)
-      const L = 6
+      const L = 6 * ch.taille
       const pic = (d: { x: number; y: number; z: number }): void => {
         const n = Math.hypot(d.x, d.y) || 1
         const nx = -d.y / n
@@ -26004,7 +26004,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LE BOMBARDEMENT : la grosse masse touche le sol — l'onde d'acier qui s'ouvre, un nuage de poussière, des
           // étincelles, le grondement de l'obus et une bonne secousse ; voir `Arme.fleau.chute`)
           jouer('impactObus', { dx: ev.x - v.x, dy: ev.y - v.y })
-          ondesDeChute.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, glace: CONF.armes.some((a) => a.fleau?.chute !== undefined && a.gel !== undefined) })
+          ondesDeChute.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, glace: CONF.armes.some((a) => a.fleau !== undefined && a.gel !== undefined) })
           for (let i = 0; i < 12; i++) {
             const a = (i / 12) * Math.PI * 2 + R.range(-0.2, 0.2)
             const vit = R.range(30, 55)

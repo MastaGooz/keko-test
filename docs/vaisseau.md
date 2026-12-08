@@ -13513,3 +13513,19 @@ désormais une fois et demie sa taille (`PRISE_DE_L_ANCRE`, 1,5) : ≈ 6,2.
 Keko : « plutôt que bombardement on peut écrire "massue" ? » — le nom de la carte seul ; son identifiant reste
 `fleau-bombardement` (les liens donnés marchent), et le code dit encore « chute » (`Arme.fleau.chute`). Aucune carte ne
 partageait sa racine (`talents.verif` passe).
+
+### L'Averse, la variation du fléau sur coup critique (08/12)
+
+Après le Billard abandonné et deux séries de propositions (Rémanence, Volée de pics, Secousse, Fêlure ; Lancer, Clouté,
+Claquement ; Moulinet, Démesure, Averse, Ressac), Keko : « ok pour Averse ».
+
+- `Arme.fleau.averse` : `{ rayon: 12.5, part: 1.25, delai: 0.5, taille: 0.5 }` — un critique de la MASSE ou du
+  CONTREPOIDS (pas de la chaîne : elle frôle sans cesse, ce serait une pluie continue) appelle du ciel, sur l'ennemi
+  touché, une petite Massue : la moitié de sa zone et de ses dégâts (1,25 fois la masse, 200 au vortex), la moitié de sa
+  taille, une chute plus courte ; avec ou sans la carte Massue ; ses coups ne rappellent pas d'averse (pas de boucle). Du
+  dégât seulement : elle passe le crible des cartes qui scalent.
+- les chutes portent désormais leurs propres chiffres (`Monde.chutes[]` : `rayon`, `part`, `delai`, `taille`), la
+  Massue et l'Averse par le même `menerLesChutes` et le même dessin ; l'onde est bleue avec la Grêle pour les deux.
+
+Le test : critique certain, un insecte sur la course de la masse — autant de petites masses que de critiques ; sans la
+carte, aucune.

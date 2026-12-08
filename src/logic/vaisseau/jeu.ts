@@ -2024,7 +2024,14 @@ export type Arme = {
      * touchant le sol, tout ce qui est à `rayon` (la carte Zone / portée l'élargit), à `part` des dégâts de la masse ;
      * la Grêle la givre. Personne à `vue` : elle attend.
      */
-    chute?: { tous: number; rayon: number; part: number; vue: number; delai: number } }
+    chute?: { tous: number; rayon: number; part: number; vue: number; delai: number }
+    /**
+     * L'AVERSE, SA VARIATION SUR COUP CRITIQUE (Keko, 08/12 : « ok pour Averse ») : un critique de la masse (ou du
+     * contrepoids) appelle du ciel, sur l'ennemi touché, une petite masse — la chute de la Massue (`chute`), à `taille`
+     * fois sa taille dessinée, qui frappe à `rayon` (la carte Zone / portée l'élargit) et à `part` des dégâts de la masse,
+     * en `delai` s ; avec ou sans la carte Massue. Ses coups ne rappellent pas d'averse.
+     */
+    averse?: { rayon: number; part: number; delai: number; taille: number } }
   /**
    * DES PARASITES (la troisième arme de la Vouivre, Keko, 16/11 : « ok pour le parasite, mais il ne saute que sur une
    * seule autre cible à sa mort ») : à sa cadence, un insecte à `portee` qui n'en porte pas (le verrouillé d'abord, sinon
@@ -2673,7 +2680,7 @@ export type Monde = {
   /** LES FLÉAUX (voir `Arme.fleau`) : un par arme — la masse, sa vitesse, quand elle a frappé chaque insecte. */
   fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number>; /** Quand le CONTREPOIDS a frappé chaque insecte (voir `Arme.fleau.contrepoids`). */ frappesContre?: Record<number, number>; /** Quand tombera la prochaine masse du BOMBARDEMENT (voir `Arme.fleau.chute`). */ chuteA?: number }[]
   /** LES MASSES DU BOMBARDEMENT qui tombent (voir `Arme.fleau.chute`) : leur arme, où elles tomberont (sur `cible`, tant qu'elle vit), quand elles sont parties. */
-  chutes?: { arme: number; x: number; y: number; cible: number; nee: number }[]
+  chutes?: { arme: number; x: number; y: number; cible: number; nee: number; /** Sa zone, sa part des dégâts de la masse, sa durée de chute, sa taille dessinée (1 : la Massue ; l'Averse, plus petite). */ rayon: number; part: number; delai: number; taille: number }[]
   /** LES PARASITES (voir `Arme.parasite`) : en vol vers leur cible, ou accrochés à leur hôte ; où, leur vitesse, depuis quand. */
   // (`bond` : il saute d'un hôte mort au suivant — d'où, en combien de temps ; voir `menerLesParasites`)
   parasites: { id: number; arme: number; hote: number | null; cible: number | null; x: number; y: number; vx: number; vy: number; depuis: number; bond?: { x0: number; y0: number; duree: number } }[]
@@ -8221,22 +8228,28 @@ function menerLesChutes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   if (m.chutes === undefined || m.chutes.length === 0) return
   m.chutes = m.chutes.filter((ch) => {
     const a = c.armes[ch.arme]
-    const cf = a?.fleau?.chute
-    if (a === undefined || cf === undefined) return false
+    if (a?.fleau === undefined) return false
     const cible = m.ennemis.find((e) => e.id === ch.cible)
     if (cible !== undefined) (ch.x = cible.corps.x), (ch.y = cible.corps.y)
-    if (m.t - ch.nee < cf.delai) return true
-    ev.push({ type: 'chuteDeFleau', x: ch.x, y: ch.y, rayon: cf.rayon })
+    if (m.t - ch.nee < ch.delai) return true
+    ev.push({ type: 'chuteDeFleau', x: ch.x, y: ch.y, rayon: ch.rayon })
     for (const e of [...m.ennemis]) {
-      if (Math.hypot(e.corps.x - ch.x, e.corps.y - ch.y) > cf.rayon + rayonDe(c, e)) continue
+      if (Math.hypot(e.corps.x - ch.x, e.corps.y - ch.y) > ch.rayon + rayonDe(c, e)) continue
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= a.degats * cf.part * (critique ? facteurSur(c, m, a, e) : 1)
+      e.pv -= a.degats * ch.part * (critique ? facteurSur(c, m, a, e) : 1)
       if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
     return false
   })
+}
+/** L'AVERSE (voir `Arme.fleau.averse`) : une petite masse part du ciel vers `e`, frappé d'un critique. */
+function appelerLAverse(m: Monde, arme: number, fl: NonNullable<Arme['fleau']>, e: Ennemi): void {
+  const av = fl.averse
+  if (av === undefined) return
+  m.chutes ??= []
+  m.chutes.push({ arme, x: e.corps.x, y: e.corps.y, cible: e.id, nee: m.t, rayon: av.rayon, part: av.part, delai: av.delai, taille: av.taille })
 }
 /** La prise du Contrepoids, rapportée à sa taille : l'ancre dessinée déborde de sa boule (voir `Arme.fleau.contrepoids`). */
 const PRISE_DE_L_ANCRE = 1.5
@@ -8287,7 +8300,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         if (proches.length > 0) {
           const e = proches[Math.floor(tire(m.graine, m.prochainId++, 41) * proches.length)]
           m.chutes ??= []
-          m.chutes.push({ arme: i, x: e.corps.x, y: e.corps.y, cible: e.id, nee: m.t })
+          m.chutes.push({ arme: i, x: e.corps.x, y: e.corps.y, cible: e.id, nee: m.t, rayon: ch.rayon, part: ch.part, delai: ch.delai, taille: 1 })
           f.chuteA = m.t + ch.tous
         }
       }
@@ -8306,6 +8319,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         f.frappesChaine[e.id] = m.t
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
         e.pv -= a.degats * cp.part * (critique ? facteurSur(c, m, a, e) : 1)
+        if (critique) appelerLAverse(m, i, fl, e)
         if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
         ev.push({ type: 'fleauFrappe', x: e.corps.x, y: e.corps.y })
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
@@ -8319,6 +8333,8 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         f.frappesChaine[e.id] = m.t
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
         e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+        // (L'AVERSE : un critique appelle une petite masse du ciel sur lui — voir `Arme.fleau.averse`)
+        if (critique) appelerLAverse(m, i, fl, e)
         // (LA GRÊLE : la masse givre — voir `Arme.gel`)
         if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
         ev.push({ type: 'fleauFrappe', x: e.corps.x, y: e.corps.y })

@@ -2366,6 +2366,26 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const sans = frappe(false)
     verifier(`le Bombardement : une masse tombe en 4 s (${avec.chutes}) et frappe les deux insectes (${avec.pv.join(', ')}) ; sans lui, rien (${sans.pv.join(', ')})`, avec.chutes === 1 && avec.pv.every((p) => p === 20) && sans.pv.every((p) => p === 0))
   }
+  // (L'AVERSE — Keko, 08/12 : critique certain ; un insecte sur la course de la masse : chaque critique de la masse appelle
+  // une petite masse du ciel sur lui ; sans la carte, aucune ; ses coups n'en rappellent pas — une chute par coup de masse)
+  {
+    const pluie = (avec: boolean) => {
+      const cg = { ...cfg, passifs: { ...cfg.passifs, critique: 100000 }, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(avec ? { averse: { rayon: 12.5, part: 1.25, delai: 0.5, taille: 0.5 } } : {}) } }] }
+      const wg = nouveauMonde(cg, 3)
+      wg.ennemis.push(insecte(1, 0, -22))
+      const ev: Evenement[] = []
+      for (let i = 0; i < 60 * 3; i++) {
+        wg.ennemis[0].pv = 1000
+        wg.ennemis[0].corps = { ...wg.ennemis[0].corps, x: 0, y: -22, vx: 0, vy: 0 }
+        wg.vaisseau = { ...wg.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+        ev.push(...avancerLeMonde(cg, wg, 1 / 60, { x: 0, y: 0 }).evenements)
+      }
+      return { chutes: ev.filter((e) => e.type === 'chuteDeFleau').length, masses: ev.filter((e) => e.type === 'fleauFrappe').length }
+    }
+    const avec = pluie(true)
+    const sans = pluie(false)
+    verifier(`l’Averse : ${avec.masses} critiques de la masse, ${avec.chutes} petites masses tombées ; sans elle, ${sans.chutes}`, avec.chutes > 0 && Math.abs(avec.chutes - avec.masses) <= 1 && sans.chutes === 0)
+  }
   // (le vaisseau file à 60 : la masse continue de faire le tour autour de lui, tenue à 22 — à vitesse constante, une
   // masse au bout d'une chaîne tourne comme à l'arrêt ; elle ne traîne que quand il accélère ou vire)
   const w2 = nouveauMonde(cfg, 3)
