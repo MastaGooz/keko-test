@@ -13264,3 +13264,11 @@ entailles n'étaient pas dans sa liste : elles ne se dessinaient que par hasard,
 Ajoutées. Et en capture, la plaie rouge se perdait dans les capteurs rouges des cuirassiers — LE ROUGE EST AUX
 TÉLÉGRAPHES DES ENNEMIS : elle est maintenant INCANDESCENTE (le `FEU` : orange, cœur blanc qui bat), plus longue
 (1,1 fois le rayon de l'ennemi + 3) et plus épaisse ; sa gerbe à l'ouverture aussi.
+
+### L'Entaille en petite croix (08/12)
+
+Keko : « la barre est super moche ; plutôt une petite croix un peu plus discrète, un peu jaune, et un peu verte si on a
+le poison » ; « elle ne tourne pas avec [l'ennemi] dont elle est la cible ». La plaie devient une petite croix (bras de
+2,5) au centre de l'ennemi, tournée selon SON cap, qui palpite ; dorée (`OR_DE_L_ENTAILLE`), verte avec le Vitriol
+(`ECLABOUSSURE`, `tonsDeLEntaille`). Rouverte : elle claque en blanc, grandit jusqu'à 6 et s'efface en 0,25 s, cinq
+étincelles à ses teintes. Pas distinguée en capture (cuirassiers en charge par-dessus) : à juger en jeu.
