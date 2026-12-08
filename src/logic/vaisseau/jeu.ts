@@ -8243,6 +8243,8 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         f.frappesChaine[e.id] = m.t
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
         e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+        // (LA GRÊLE : la masse givre — voir `Arme.gel`)
+        if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
         ev.push({ type: 'fleauFrappe', x: e.corps.x, y: e.corps.y })
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -8257,6 +8259,8 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       f.frappesChaine[e.id] = m.t
       const critique = critiqueTire(c, m, a, e)
       e.pv -= fl.chaine.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      // (… et la chaîne aussi)
+      if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
       ev.push({ type: 'chaineFrappe', x: e.corps.x, y: e.corps.y })
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)

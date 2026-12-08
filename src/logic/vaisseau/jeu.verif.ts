@@ -2307,6 +2307,26 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const p3 = w3.ennemis.map((e) => 1000 - e.pv)
     verifier(`la masse frappe à sa prise, plus large qu’elle (${p3[0]}, par 8) ; la chaîne frappe aussi, moins fort (${p3[1]}, par 3)`, p3[0] >= 16 && p3[0] % 8 === 0 && p3[1] >= 6 && p3[1] % 3 === 0 && p3[1] <= 18)
   }
+  // (LA GRÊLE — Keko, 08/12 : la masse et la chaîne givrent ; les mêmes deux insectes, l'un touché par la masse, l'autre
+  // par la chaîne seule ; sans la carte, ni l'un ni l'autre)
+  {
+    const rE = cfg.ennemi.rayon
+    const givres = (gel: boolean) => {
+      const cg = { ...cfg, armes: [{ ...fleau, ...(gel ? { gel: { duree: 1.5, ralenti: 0.5 } } : {}) }] }
+      const wg = nouveauMonde(cg, 3)
+      wg.ennemis.push(insecte(1, 0, -(22 + 6 + rE)), insecte(2, 8, 0))
+      for (let i = 0; i < 60 * 3; i++) {
+        wg.ennemis[0].corps = { ...wg.ennemis[0].corps, x: 0, y: -(22 + 6 + rE), vx: 0, vy: 0 }
+        wg.ennemis[1].corps = { ...wg.ennemis[1].corps, x: 8, y: 0, vx: 0, vy: 0 }
+        wg.vaisseau = { ...wg.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+        avancerLeMonde(cg, wg, 1 / 60, { x: 0, y: 0 })
+      }
+      return wg.ennemis.map((e) => (e.geleA ?? -1) > wg.t)
+    }
+    const avec = givres(true)
+    const sans = givres(false)
+    verifier(`la Grêle : la masse givre (${avec[0]}), la chaîne aussi (${avec[1]}) ; sans elle, rien (${sans.join(', ')})`, avec[0] && avec[1] && !sans[0] && !sans[1])
+  }
   // (le vaisseau file à 60 : la masse continue de faire le tour autour de lui, tenue à 22 — à vitesse constante, une
   // masse au bout d'une chaîne tourne comme à l'arrêt ; elle ne traîne que quand il accélère ou vire)
   const w2 = nouveauMonde(cfg, 3)

@@ -1017,6 +1017,11 @@ export const MUTATIONS: Mutation[] = [
   // (« AFFÛTAGE » — Keko, 08/12 : « ok pour affûtage » : chaque ennemi coupé donne +15 % de dégâts à la scie jusqu'à son
   // retour ; la lame blanchit — voir `Arme.scie.affutage`)
   variation('scie-affutage', 'scie', 'Affûtage', 'Chaque ennemi coupé donne +15 % de dégâts à la scie jusqu’à son retour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, affutage: { part: 0.15 } } }))),
+  // LE FLÉAU DE L'INGÉNIEUR (Keko, 08/12)
+  // (« GRÊLE », SON ÉLÉMENT, le givre — Keko : « ça matchera mieux avec le côté il faut rester assez proche des ennemis ;
+  // si on les ralentit, ça donne un peu plus de survivabilité ; et on a pas mal de feu dans l'Empire » : la masse et la
+  // chaîne givrent ce qu'elles frappent ; à l'écran, une masse de glace qui sème du givre — nom de moi, voir `Arme.gel`)
+  variation('fleau-grele', 'fleau', 'Grêle', 'La masse et la chaîne du fléau appliquent givre.', changerA('fleau', V.cryo)),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque

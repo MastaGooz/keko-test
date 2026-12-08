@@ -13345,3 +13345,12 @@ courts : « Blade checks against a timber guard », « Light Blade Swish », « 
 Keko : « un petit peu moins aigu, il est un peu criard ». La coupe passe sous un passe-bas à 2 200 Hz (Q 0,5) à la
 lecture (`NOUVEAUX_LUMINA.coupeDeScie.passeBas`, un `BiquadFilter` — que l'appareil de Keko sait faire, le souffle des
 tempêtes en a un), gain 0,45 → 0,4. Le fichier ne change pas.
+
+### Le fléau de l'Ingénieur : la Grêle, son élément (08/12)
+
+Keko : « je préfère que l'élément soit la glace ; ça matchera mieux avec le côté il faut rester assez proche des
+ennemis ; si on les ralentit, ça donne un peu plus de survivabilité ; et on a pas mal d'éléments feu dans l'Empire ».
+**« Grêle »** (nom de moi) : la masse ET la chaîne appliquent givre (`V.cryo` : `Arme.gel`, 1,5 s, ralenti 0,5 ;
+`geler(…, coup)` dans `menerLesFleaux`, donc Gel profond s'y accroche). À l'écran, la masse et la chaîne passent à la
+rampe `GLACE`, sous un halo bleu, et sèment des cristaux de givre derrière leur course. Les cinq autres cartes du fléau
+attendent le choix de Keko (Secousse, Fouetté, Moulinet, Contrepoids, Grande volée, Remorque, Pendule proposées).

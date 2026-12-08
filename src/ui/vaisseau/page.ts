@@ -21022,31 +21022,37 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const f of m.fleaux) {
       const fl = CONF.armes[f.arme]?.fleau
       if (fl === undefined) continue
+      // (LA GRÊLE : une masse et une chaîne de glace, qui sèment du givre — voir `Arme.gel`)
+      const glace = CONF.armes[f.arme]?.gel !== undefined
+      const ACIER = glace ? [GLACE[0], GLACE[1], GLACE[2], GLACE[3], GLACE[5], GLACE[7]] : ACIER_DU_FLEAU
       const dx = f.x - v0.x
       const dy = f.y - v0.y
       const L = Math.hypot(dx, dy) || 1
       // (la chaîne : une ligne d'acier sur son ombre, un maillon clair tous les deux pixels — fine et sombre, on la perdait)
-      p.line(v0.x + 1, v0.y + 1, f.x + 1, f.y + 1, ACIER_DU_FLEAU[0])
-      p.line(v0.x, v0.y, f.x, f.y, ACIER_DU_FLEAU[3])
+      p.line(v0.x + 1, v0.y + 1, f.x + 1, f.y + 1, ACIER[0])
+      p.line(v0.x, v0.y, f.x, f.y, ACIER[3])
       const n = Math.floor(L / 2)
-      for (let k = 1; k < n; k += 2) p.px(Math.round(v0.x + (dx * k) / n), Math.round(v0.y + (dy * k) / n), ACIER_DU_FLEAU[5])
+      for (let k = 1; k < n; k += 2) p.px(Math.round(v0.x + (dx * k) / n), Math.round(v0.y + (dy * k) / n), ACIER[5])
       // (le flou de vitesse : la masse un peu en arrière sur sa course, plusieurs fois, de plus en plus pâle)
       const rvx = f.vx - v0.vx
       const rvy = f.vy - v0.vy
-      for (let j = 4; j >= 1; j--) p.circle(f.x - rvx * 0.012 * j, f.y - rvy * 0.012 * j, fl.rayon * (1 - j * 0.12), ACIER_DU_FLEAU[3], 0.35 * (1 - j / 5))
+      for (let j = 4; j >= 1; j--) p.circle(f.x - rvx * 0.012 * j, f.y - rvy * 0.012 * j, fl.rayon * (1 - j * 0.12), ACIER[3], 0.35 * (1 - j / 5))
       // (la masse : cernée, éclairée d'en haut à gauche ; huit pics qui tournent avec elle)
       const tourne = t * 9
       // (ses pics et son reflet grandissent avec la masse — voir `zoneDeLArme`)
       const sz = zoneDe(f.arme)
       for (let k = 0; k < 8; k++) {
         const a = tourne + (k * Math.PI) / 4
-        p.line(f.x + Math.cos(a) * fl.rayon * 0.7, f.y + Math.sin(a) * fl.rayon * 0.7, f.x + Math.cos(a) * (fl.rayon + 2.2 * sz), f.y + Math.sin(a) * (fl.rayon + 2.2 * sz), ACIER_DU_FLEAU[4])
-        p.px(Math.round(f.x + Math.cos(a) * (fl.rayon + 2.2 * sz)), Math.round(f.y + Math.sin(a) * (fl.rayon + 2.2 * sz)), ACIER_DU_FLEAU[5])
+        p.line(f.x + Math.cos(a) * fl.rayon * 0.7, f.y + Math.sin(a) * fl.rayon * 0.7, f.x + Math.cos(a) * (fl.rayon + 2.2 * sz), f.y + Math.sin(a) * (fl.rayon + 2.2 * sz), ACIER[4])
+        p.px(Math.round(f.x + Math.cos(a) * (fl.rayon + 2.2 * sz)), Math.round(f.y + Math.sin(a) * (fl.rayon + 2.2 * sz)), ACIER[5])
       }
-      p.circle(f.x, f.y, fl.rayon * 0.85 + 0.8 * sz, ACIER_DU_FLEAU[0])
-      p.circle(f.x, f.y, fl.rayon * 0.85, ACIER_DU_FLEAU[2])
-      p.circle(f.x - 0.8 * sz, f.y - 0.8 * sz, fl.rayon * 0.45, ACIER_DU_FLEAU[4])
-      p.px(Math.round(f.x - 1.4 * sz), Math.round(f.y - 1.4 * sz), ACIER_DU_FLEAU[5])
+      if (glace) p.glow(f.x, f.y, fl.rayon * 1.6, GLACE[4], 0.35)
+      p.circle(f.x, f.y, fl.rayon * 0.85 + 0.8 * sz, ACIER[0])
+      p.circle(f.x, f.y, fl.rayon * 0.85, ACIER[2])
+      p.circle(f.x - 0.8 * sz, f.y - 0.8 * sz, fl.rayon * 0.45, ACIER[4])
+      p.px(Math.round(f.x - 1.4 * sz), Math.round(f.y - 1.4 * sz), ACIER[5])
+      // (… et derrière elle, des cristaux de givre qui tombent de sa course)
+      if (glace && R.next() < 0.5) etincelles.ajouter('etincelle', f.x + R.range(-fl.rayon, fl.rayon), f.y + R.range(-fl.rayon, fl.rayon), -rvx * 0.05 + R.range(-6, 6), -rvy * 0.05 + R.range(-6, 6), R.range(0.3, 0.6), GLACE[R.next() < 0.5 ? 5 : 6], 1, 1)
     }
     p.place(0, 0)
   }
