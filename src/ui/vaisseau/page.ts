@@ -16218,8 +16218,48 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
     }
   }
+  /**
+   * L'ENTAILLE DE LA SCIE (Keko, 08/12 — voir `Arme.scie.entaille` ; à ne pas confondre avec celles de la Lacération) : sur chaque ennemi entaillé, une plaie rouge en
+   * travers de la course de la scie, qui palpite ; rouverte, elle s'ouvre en grand — un éclair blanc, la plaie qui
+   * s'élargit et pâlit, une gerbe rouge (`entaillesOuvertes`).
+   */
+  const entaillesOuvertes: { x: number; y: number; r: number; t0: number; a: number }[] = []
+  let entailleA = -10
+  function dessinerLesEntaillesDeLaScie(p: Peintre): void {
+    const S = ROUGE_VOLT
+    for (const s of m.scies) {
+      if (s.entailles === undefined) continue
+      for (const id of s.entailles) {
+        const e = m.ennemis.find((x) => x.id === id)
+        if (e === undefined) continue
+        const L = rayonDe(CONF, e) * 0.9 + 2
+        const a = s.cap0 + Math.PI / 2 + (alea(id, 1, 7) - 0.5) * 0.6
+        const ux = Math.cos(a)
+        const uy = Math.sin(a)
+        const bat = 0.6 + 0.4 * Math.sin(t * 10 + id)
+        p.glowLine(e.corps.x - ux * L, e.corps.y - uy * L, e.corps.x + ux * L, e.corps.y + uy * L, 3, S[3], 0.4 * bat)
+        p.line(e.corps.x - ux * L, e.corps.y - uy * L, e.corps.x + ux * L, e.corps.y + uy * L, S[4], 0.9)
+        p.line(e.corps.x - ux * L * 0.5, e.corps.y - uy * L * 0.5, e.corps.x + ux * L * 0.5, e.corps.y + uy * L * 0.5, S[6], bat)
+      }
+    }
+    for (let i = entaillesOuvertes.length - 1; i >= 0; i--) {
+      const o = entaillesOuvertes[i]
+      const u = (t - o.t0) / 0.3
+      if (u >= 1) {
+        entaillesOuvertes.splice(i, 1)
+        continue
+      }
+      const L = (o.r * 0.9 + 2) * (1 + 0.6 * u)
+      const ux = Math.cos(o.a)
+      const uy = Math.sin(o.a)
+      if (u < 0.2) p.glow(o.x, o.y, o.r + 6, N.WHITE, 0.6 * (1 - u / 0.2))
+      for (const w of [-1, 1]) p.line(o.x - ux * L - uy * w * 1.5 * u, o.y - uy * L + ux * w * 1.5 * u, o.x + ux * L - uy * w * 1.5 * u, o.y + uy * L + ux * w * 1.5 * u, S[4], 1 - u)
+      p.line(o.x - ux * L, o.y - uy * L, o.x + ux * L, o.y + uy * L, u < 0.3 ? N.WHITE : S[6], 1 - u)
+    }
+  }
   function dessinerLesFaisceaux(p: Peintre): void {
     dessinerLesExecutions(p)
+    dessinerLesEntaillesDeLaScie(p)
     for (let i = impulsionsVertes.length - 1; i >= 0; i--) if (t - impulsionsVertes[i].t0 > DUREE_DE_L_IMPULSION) impulsionsVertes.splice(i, 1)
     for (const o of impulsionsVertes) {
       const u = (t - o.t0) / DUREE_DE_L_IMPULSION
@@ -25237,6 +25277,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'tourelleLancee':
           jouer('lance')
           break
+        case 'entailleOuverte': {
+          // (UNE ENTAILLE DE LA SCIE SE ROUVRE — voir `dessinerLesEntaillesDeLaScie` : la plaie s'ouvre, une gerbe rouge, le
+          // « shing » de l'Exécution, un par douzième de seconde au plus)
+          const e = m.ennemis.find((x) => x.id === ev.id)
+          const sc0 = m.scies.find((x) => x.entailles !== undefined)
+          entaillesOuvertes.push({ x: ev.x, y: ev.y, r: e === undefined ? 6 : rayonDe(CONF, e), t0: t, a: (sc0?.cap0 ?? 0) + Math.PI / 2 + (alea(ev.id, 1, 7) - 0.5) * 0.6 })
+          for (let i = 0; i < 8; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vit = R.range(40, 100)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.3), [N.WHITE, ROUGE_VOLT[5], ROUGE_VOLT[4]][Math.floor(R.next() * 3)], 1, 2)
+          }
+          if (t - entailleA > 0.08) {
+            entailleA = t
+            jouer('execution', { dx: ev.x - v.x, dy: ev.y - v.y })
+          }
+          break
+        }
         case 'boomerang': {
           // (UNE MINI-SCIE PART D'UN CRITIQUE — voir `Arme.scie.boomerang` : deux étincelles, le son de la scie, un par
           // dixième de seconde au plus — dans un tas, les critiques s'enchaînent)

@@ -1349,6 +1349,11 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const [tp] = mesurer({ toupie: { duree: 1, rayon: 18, tic: 0.2 } }, [[75, 0]])
   const [sansTp] = mesurer({}, [[75, 0]])
   verifier(`la Toupie : au bout de sa course, elle tourne sur place et frappe ce qui l’entoure — ${tp} (sans elle, ${sansTp})`, tp >= 7 * 6 && sansTp === 14)
+  // (L'ENTAILLE — Keko, 08/12 : entaillé à l'aller, rouvert au retour, une coupe de plus ; avec la Toupie, rouvert à sa
+  // fin, pas pendant)
+  const [en] = mesurer({ entaille: { part: 1 } }, [[50, 0]])
+  const [enTp] = mesurer({ entaille: { part: 1 }, toupie: { duree: 1, rayon: 18, tic: 0.2 } }, [[75, 0]])
+  verifier(`l’Entaille : à l’aller puis au retour, ${en} (sans elle, ${sansTp}) ; avec la Toupie, ${enTp} (sans elle, ${tp})`, en === sansTp + 7 && enTp === tp + 7)
   // (L'AFFÛTAGE — cinq insectes en ligne : chacun coupé aiguise la lame pour les suivants)
   const ligne: [number, number][] = [[20, 0], [30, 0], [40, 0], [50, 0], [60, 0]]
   const af = mesurer({ affutage: { part: 0.15 } }, ligne)

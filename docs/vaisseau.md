@@ -13241,3 +13241,17 @@ La mini-scie fait maintenant le tour d'un cercle de 30 de diamètre, centré à 
 qui passe par le milieu de la scie et se déplace avec elle (`Arme.scie.boomerang` : `largeur` retirée). Mesuré : jusqu'à
 29 de la scie. Les deux ombres de course (scie et mini-scies) sont à 1,5 l'une de l'autre au lieu de 3, un peu plus
 pâles.
+
+### La scie : l'Entaille (08/12)
+
+Parmi quatre propositions (Filin, Gravitation, Entaille, Traction), Keko : « J'adore l'idée de l'entaille. Le fait
+d'être touché à l'aller et au retour, c'est très intéressant » ; avec la Toupie, « appliquer l'entaille sur toute la
+trajectoire de la scie et tout le moment où elle tourne sur place, et que l'entaille soit déclenchée uniquement à la fin
+de la rotation et au retour ». Carte « Entaille » : « Ce qu'elle coupe à l'aller, la scie le recoupe double au retour. »
+Ce que la scie coupe à l'aller ou dans la Toupie garde une entaille (`Scie.entailles`) ; elle se ROUVRE — une coupe de
+plus, une fois (`Arme.scie.entaille.part` = 1) — quand la scie le recoupe au retour, ou à la fin de la Toupie pour ce
+qui est encore dans sa zone. Les mini-scies du Boomerang n'entaillent pas. À l'écran
+(`dessinerLesEntaillesDeLaScie`) : une plaie rouge qui palpite en travers de la course ; rouverte, un éclair blanc, la
+plaie qui s'élargit, une gerbe rouge et le « shing » de l'Exécution (un par 0,08 s au plus). Mesuré : un insecte sur la
+course, 21 au lieu de 14 ; au bout de la course avec la Toupie, 56 au lieu de 49. Pas vu en capture (les scies du
+bestiaire passaient à côté) : à juger en jeu.
