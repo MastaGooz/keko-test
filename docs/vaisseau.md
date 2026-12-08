@@ -13295,3 +13295,13 @@ entière, Affûtage compris), à part, avec son propre critique (`ennemiTouche` 
 moment du retour : une coupure en travers de la course de la scie, tracée en 0,05 s, cœur blanc bordé d'or (de vert au
 Vitriol), qui s'efface en 0,28 s ; une gerbe d'étincelles le long d'elle ; plus grande sur un critique ; le « shing ».
 Mesuré : 21 au lieu de 14 sur la course ; 56 au lieu de 49 avec la Toupie.
+
+### L'Entaille en slash de pixelfx, à la taille de la scie (08/12)
+
+Keko : « pas fan de l'effet visuel… on a des effets de slash dans la catégorie mêlée de PixelFX, un vrai effet slash sur
+la cible » ; « si l'ennemi est un boss… faut pas faire un slash énorme… une taille proportionnelle à la taille de la
+scie ». La coupure tracée à la main est retirée (`dessinerLesEntaillesDeLaScie`, `entaillesOuvertes`) : la coupe bonus
+pousse dans `entailles` le croissant du dépôt (`through` de `pixelfx/fx/melee/_lib`, celui de la Lacération, dessiné par
+`dessinerLesEntailles`), en travers de la course de la scie, d'un côté ou de l'autre au hasard, de rayon 9 et
+d'épaisseur 4,5 fois la zone de la scie (×1,3 sur un critique) ; rampe dorée (`OR_DE_L_ENTAILLE`), verte au Vitriol
+(`rampeDeLEntaille`) ; quatre à six étincelles, le « shing ».

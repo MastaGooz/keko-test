@@ -16219,45 +16219,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /**
-   * L'ENTAILLE DE LA SCIE (Keko, 08/12 — voir `Arme.scie.entaille` ; à ne pas confondre avec celles de la Lacération) :
-   * PLUS DE MARQUE SUR L'ENNEMI (la barre, puis la croix : « un peu trop le bordel ») ; quand une scie recoupe au retour un
-   * ennemi qu'elle a coupé à l'aller, UNE COUPURE le traverse en travers de sa course — tracée d'un trait en 0,05 s, un
-   * cœur blanc bordé d'or (de vert au Vitriol), qui s'efface —, et des étincelles en jaillissent ; plus grande sur un
-   * critique (`entaillesOuvertes`).
+   * L'ENTAILLE DE LA SCIE (Keko, 08/12 — voir `Arme.scie.entaille`) : quand une scie recoupe au retour un ennemi qu'elle
+   * a coupé à l'aller, UN SLASH DU DÉPÔT le traverse (« on a des effets de slash dans la catégorie mêlée de PixelFX » : le
+   * croissant de la Lacération, `through` de `pixelfx/fx/melee/_lib`, dessiné avec elles par `dessinerLesEntailles`) —
+   * À LA TAILLE DE LA SCIE, pas de l'ennemi (« si l'ennemi est un boss, faut pas faire un slash énorme »), doré, vert au
+   * Vitriol, plus grand sur un critique.
    */
-  const entaillesOuvertes: { x: number; y: number; r: number; t0: number; a: number; critique: boolean }[] = []
   let entailleA = -10
-  const OR_DE_L_ENTAILLE = ['#6a4a10', '#c89a20', '#ffd84a', '#fff4c0'].map((c) => N.hex(c))
-  const tonsDeLEntaille = (): number[] => (CONF.armes.some((a) => a.scie !== undefined && a.corrosif !== undefined) ? [ECLABOUSSURE[3], ECLABOUSSURE[5], ECLABOUSSURE[6], ECLABOUSSURE[7]] : OR_DE_L_ENTAILLE)
-  const DUREE_DE_L_ENTAILLE = 0.28
-  function dessinerLesEntaillesDeLaScie(p: Peintre): void {
-    const S = tonsDeLEntaille()
-    for (let i = entaillesOuvertes.length - 1; i >= 0; i--) {
-      const o = entaillesOuvertes[i]
-      const age = t - o.t0
-      if (age >= DUREE_DE_L_ENTAILLE) {
-        entaillesOuvertes.splice(i, 1)
-        continue
-      }
-      const L = (o.r + 4) * (o.critique ? 1.4 : 1)
-      const trace = Math.min(1, age / 0.05)
-      const k = age < 0.08 ? 1 : 1 - (age - 0.08) / (DUREE_DE_L_ENTAILLE - 0.08)
-      const ux = Math.cos(o.a)
-      const uy = Math.sin(o.a)
-      const x0 = o.x - ux * L
-      const y0 = o.y - uy * L
-      const x1 = x0 + ux * 2 * L * trace
-      const y1 = y0 + uy * 2 * L * trace
-      if (age < 0.08) p.glow(o.x, o.y, L * 0.8, S[2], 0.45 * (1 - age / 0.08))
-      p.glowLine(x0, y0, x1, y1, o.critique ? 4 : 3, S[1], 0.4 * k)
-      for (const w of [-0.7, 0.7]) p.line(x0 - uy * w, y0 + ux * w, x1 - uy * w, y1 + ux * w, S[2], 0.9 * k)
-      p.line(x0, y0, x1, y1, N.WHITE, k)
-      if (trace < 1) p.glow(x1, y1, 3, N.WHITE, 0.9)
-    }
-  }
+  const OR_DE_L_ENTAILLE = ['#2a1a06', '#6a4a10', '#a07818', '#c89a20', '#ffd84a', '#fff4c0'].map((c) => N.hex(c))
+  const rampeDeLEntaille = (): number[] => (CONF.armes.some((a) => a.scie !== undefined && a.corrosif !== undefined) ? [...ECLABOUSSURE.slice(2), N.WHITE] : [...OR_DE_L_ENTAILLE, N.WHITE])
   function dessinerLesFaisceaux(p: Peintre): void {
     dessinerLesExecutions(p)
-    dessinerLesEntaillesDeLaScie(p)
     for (let i = impulsionsVertes.length - 1; i >= 0; i--) if (t - impulsionsVertes[i].t0 > DUREE_DE_L_IMPULSION) impulsionsVertes.splice(i, 1)
     for (const o of impulsionsVertes) {
       const u = (t - o.t0) / DUREE_DE_L_IMPULSION
@@ -16332,8 +16304,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLePlasma(p: Peintre): void {
     for (let i = eclatsDePlasma.length - 1; i >= 0; i--) if (t - eclatsDePlasma[i].t0 > DUREE_DE_L_ECLAT) eclatsDePlasma.splice(i, 1)
     const orbes = m.obus.filter((o) => o.arme === 'plasma')
-    // (… ET LES ENTAILLES DE LA SCIE — Keko, 08/12 : « je vois absolument rien » : oubliées ici, elles ne se dessinaient jamais)
-    if (orbes.length === 0 && foudresTesla.length === 0 && m.faisceaux.length === 0 && executions.length === 0 && entaillesOuvertes.length === 0 && impulsionsVertes.length === 0 && m.balisesLaser.length === 0 && dechargesDeBalise.length === 0 && m.harpons.length === 0 && cassuresDuHarpon.length === 0 && eclatsDePlasma.length === 0 && rubans.size === 0 && popsDEssaim.length === 0 && m.spheres.length === 0 && m.puits.length === 0 && effondrements.length === 0 && traitsDuRail.length === 0 && trainesDuRailgun.size === 0 && m.sillons.length === 0 && !m.obus.some((o) => o.arme === 'essaim' || o.arme === 'arcane' || o.arme === 'railgun')) return
+    if (orbes.length === 0 && foudresTesla.length === 0 && m.faisceaux.length === 0 && executions.length === 0 && impulsionsVertes.length === 0 && m.balisesLaser.length === 0 && dechargesDeBalise.length === 0 && m.harpons.length === 0 && cassuresDuHarpon.length === 0 && eclatsDePlasma.length === 0 && rubans.size === 0 && popsDEssaim.length === 0 && m.spheres.length === 0 && m.puits.length === 0 && effondrements.length === 0 && traitsDuRail.length === 0 && trainesDuRailgun.size === 0 && m.sillons.length === 0 && !m.obus.some((o) => o.arme === 'essaim' || o.arme === 'arcane' || o.arme === 'railgun')) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     dessinerLesSpheres(p)
     dessinerLesPuits(p)
@@ -25277,17 +25248,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouer('lance')
           break
         case 'entailleOuverte': {
-          // (LA COUPE BONUS DE L'ENTAILLE — voir `dessinerLesEntaillesDeLaScie` : la coupure en travers de la course de la
-          // scie, une gerbe d'étincelles le long d'elle, le « shing » de l'Exécution, un par douzième de seconde au plus)
-          const e = m.ennemis.find((x) => x.id === ev.id)
-          const a = ev.cap + Math.PI / 2 + R.range(-0.35, 0.35)
-          entaillesOuvertes.push({ x: ev.x, y: ev.y, r: e === undefined ? 6 : rayonDe(CONF, e), t0: t, a, critique: ev.critique })
-          const T = tonsDeLEntaille()
-          for (let i = 0; i < (ev.critique ? 12 : 8); i++) {
-            const sens = (i % 2 === 0 ? 1 : -1) * R.range(0.5, 1)
-            const b = a + R.range(-0.4, 0.4)
-            const vit = R.range(50, 110)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(b) * vit * sens + Math.cos(ev.cap) * 20, Math.sin(b) * vit * sens + Math.sin(ev.cap) * 20, R.range(0.12, 0.28), [N.WHITE, T[3], T[2]][Math.floor(R.next() * 3)], 1, 2)
+          // (LA COUPE BONUS DE L'ENTAILLE — voir `rampeDeLEntaille` : le slash du dépôt à la taille de la scie, en travers de
+          // sa course, quelques étincelles, le « shing » de l'Exécution, un par douzième de seconde au plus)
+          const zs = zoneDe('scie') * (ev.critique ? 1.3 : 1)
+          const rampe = rampeDeLEntaille()
+          const sens = R.next() < 0.5 ? 1 : -1
+          entailles.push({ s: entailleQuiPasse(ev.x, ev.y, ev.cap + Math.PI / 2 + R.range(-0.4, 0.4), sens, 9 * zs, R.range(2.3, 2.8), 0.55, { W: 4.5 * zs, t0: t, sweep: 0.035, hold: 0.03, trail: 0.13, ramp: rampe }), t0: t })
+          for (let i = 0; i < (ev.critique ? 6 : 4); i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vit = R.range(40, 90)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.1, 0.22), [N.WHITE, rampe[5], rampe[4]][Math.floor(R.next() * 3)], 1, 1.5)
           }
           if (t - entailleA > 0.08) {
             entailleA = t
