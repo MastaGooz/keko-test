@@ -13468,3 +13468,15 @@ dirait qu'elle ralentit en atterrissant comme si elle se posait. Je veux une chu
   elle accélère et frappe à sa vitesse la plus forte ; ses traits de vitesse s'allongent avec elle au lieu de
   rétrécir ;
 - **l'impact** : un éclair blanc plein d'un instant sous l'anneau d'acier, et la secousse de 0,4 à 0,55.
+
+### Le Bombardement sans ronds, la chaîne sur le toit (08/12)
+
+Keko : « mieux. Mais la traînée est bizarre (3 lignes) et je veux pas de ronds en dessous. D'ailleurs tu peux passer la
+chaîne au-dessus du vaisseau comme si c'était attaché au toit ».
+
+- **la traînée** : plus trois traits — un flou de vitesse, la boule répétée cinq fois au-dessus d'elle, de plus en plus
+  pâle, d'autant plus étirée qu'elle va vite ;
+- **plus rien au sol** : ni l'ombre ni le cercle de la zone pendant la chute ; l'impact garde son éclair et son anneau ;
+- **par-dessus le vaisseau** : `dessinerLesFleauxSurLeToit`, appelée après `dessinerLeVaisseau` (aux trois endroits où
+  il se dessine) — le bout de chaîne qui passe sur la coque (12 de chaque côté au plus ; des deux avec le Contrepoids)
+  et un PIVOT d'acier au centre du toit, qui la tient ; et les masses du Bombardement, qui viennent du ciel.

@@ -7409,6 +7409,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerLesEpines(p)
       dessinerLesFleaux(p)
       dessinerLeVaisseau(p)
+      dessinerLesFleauxSurLeToit(p)
       dessinerLesEchardes(p)
       dessinerLesTirs(p)
       dessinerLesScies(p)
@@ -11305,6 +11306,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerLeVaisseau(p)
       dessinerLaVieDuSecond(p)
     } else if (m.phase === 'perdu' && m.fantome !== undefined) dessinerLeVaisseau(p)
+    dessinerLesFleauxSurLeToit(p)
     dessinerLesEchardes(p)
     dessinerLesTirs(p)
     dessinerLesScies(p)
@@ -21116,9 +21118,47 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       }
       masse(f.x, f.y, rvx, rvy, fl.rayon, sz)
     }
-    // (LE BOMBARDEMENT — voir `Arme.fleau.chute` : au sol, l'ombre qui grandit sous la masse et un cercle d'acier, fin, qui
-    // dit la zone — jamais rouge, c'est la couleur des ennemis ; la masse tombe du haut de l'écran en grossissant, une
-    // version grossie du fléau aux pics épais, ses traits de vitesse au-dessus d'elle)
+    p.place(0, 0)
+  }
+  /**
+   * PAR-DESSUS LE VAISSEAU (voir `dessinerLesFleaux`) : LA CHAÎNE EST ATTACHÉE AU TOIT (Keko, 08/12 : « passer la chaîne
+   * au-dessus du vaisseau comme si c'était attaché au toit ») — le bout de chaîne qui passe sur la coque, redessiné après
+   * elle, et son pivot ; et les masses du Bombardement, qui tombent du ciel.
+   */
+  function dessinerLesFleauxSurLeToit(p: Peintre): void {
+    if (m.fleaux.length === 0 || m.phase !== 'vol') return
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    const v0 = m.vaisseau
+    for (const f of m.fleaux) {
+      const fl = CONF.armes[f.arme]?.fleau
+      if (fl === undefined) continue
+      const glace = CONF.armes[f.arme]?.gel !== undefined
+      const ACIER = glace ? [GLACE[0], GLACE[1], GLACE[2], GLACE[3], GLACE[5], GLACE[7]] : ACIER_DU_FLEAU
+      const dx = f.x - v0.x
+      const dy = f.y - v0.y
+      const L = Math.hypot(dx, dy) || 1
+      const ux = dx / L
+      const uy = dy / L
+      // (jusqu'au bord de la coque, des deux côtés avec le Contrepoids)
+      const bord = Math.min(L, 12)
+      const arriere = fl.contrepoids === undefined ? 0 : Math.min(L * fl.contrepoids.bras, 12)
+      const ax = v0.x - ux * arriere
+      const ay = v0.y - uy * arriere
+      const bx = v0.x + ux * bord
+      const by = v0.y + uy * bord
+      p.line(ax + 1, ay + 1, bx + 1, by + 1, ACIER[0])
+      p.line(ax, ay, bx, by, ACIER[3])
+      const n = Math.max(1, Math.floor((bord + arriere) / 2))
+      for (let q = 1; q < n; q += 2) p.px(Math.round(ax + ((bx - ax) * q) / n), Math.round(ay + ((by - ay) * q) / n), ACIER[5])
+      // (le pivot sur le toit : un moyeu d'acier cerclé, qui tient la chaîne)
+      p.circle(v0.x, v0.y, 3, ACIER[0])
+      p.circle(v0.x, v0.y, 2.2, ACIER[3])
+      p.circle(v0.x, v0.y, 1, ACIER[1])
+      p.px(Math.round(v0.x - 1), Math.round(v0.y - 1), ACIER[5])
+    }
+    // (LE BOMBARDEMENT — voir `Arme.fleau.chute` : la masse tombe du haut de l'écran en grossissant, une version grossie du
+    // fléau aux pics épais, son flou de vitesse au-dessus d'elle ; rien au sol — Keko, 08/12 : « je veux pas de ronds en
+    // dessous » ; par-dessus le vaisseau : elle vient du ciel)
     for (const ch of m.chutes ?? []) {
       const fl = CONF.armes[ch.arme]?.fleau
       const cf = fl?.chute
@@ -21126,8 +21166,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const glace = CONF.armes[ch.arme]?.gel !== undefined
       const ACIER = glace ? [GLACE[0], GLACE[1], GLACE[2], GLACE[3], GLACE[5], GLACE[7]] : ACIER_DU_FLEAU
       const k = Math.min(1, (m.t - ch.nee) / cf.delai)
-      p.circle(ch.x, ch.y, cf.rayon * (0.3 + 0.7 * k), ACIER[0], 0.25 + 0.2 * k)
-      p.arc(ch.x, ch.y, cf.rayon, 1, 0, Math.PI * 2, ACIER[4], 0.35 + 0.4 * k)
       // (LA CHUTE EST UNE VRAIE CHUTE — Keko, 08/12 : « on dirait qu'elle ralentit en atterrissant, comme si elle se
       // posait ; je veux une chute avec impact net » : elle accélère jusqu'au sol, `h` en 1 − k², sa vitesse au plus fort à
       // l'impact, et ses traits de vitesse s'allongent avec elle)
@@ -21135,7 +21173,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const h = (1 - k * k) * 140
       const bx = ch.x
       const by = ch.y - h
-      for (let j = 1; j <= 3; j++) p.line(bx + (j - 2) * r * 0.5, by - r - 2, bx + (j - 2) * r * 0.5, by - r - 2 - (6 + 30 * k), ACIER[4], 0.5)
+      // (sa traînée, un flou de vitesse — Keko, 08/12 : « la traînée est bizarre (3 lignes) » : la boule répétée au-dessus
+      // d'elle, de plus en plus pâle, d'autant plus étirée qu'elle va vite)
+      for (let j = 5; j >= 1; j--) p.circle(bx, by - j * (1.5 + 4 * k), r * 0.85 * (1 - j * 0.06), ACIER[3], 0.45 * (1 - j / 6))
       if (glace) p.glow(bx, by, r * 1.6, GLACE[4], 0.35)
       // (DES PICS SUR TOUTE LA SPHÈRE — Keko : « visibles sur toute la sphère, pas juste autour » : seize pics répartis sur
       // une sphère qui tourne, projetés ; ceux de derrière avant la boule — seules leurs pointes dépassent —, ceux de
@@ -28098,6 +28138,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesEpines(p)
     dessinerLesFleaux(p)
     if ((m.phase === 'vol' && t - arriveA >= ARRIVE_A) || (m.phase === 'extrait' && t - perduA < TELEPORTE_A) || (m.phase === 'perdu' && m.fantome !== undefined)) dessinerLeVaisseau(p)
+    dessinerLesFleauxSurLeToit(p)
     dessinerLesEchardes(p)
     dessinerLesTirs(p)
     dessinerLesInterceptions(p)
