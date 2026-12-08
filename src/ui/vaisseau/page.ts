@@ -16241,13 +16241,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   function dessinerLesEntaillesDeLaScie(p: Peintre): void {
     const S = tonsDeLEntaille()
-    for (const s of m.scies) {
-      if (s.entailles === undefined) continue
-      for (const id of s.entailles) {
-        const e = m.ennemis.find((x) => x.id === id)
-        if (e === undefined) continue
-        const bat = 0.6 + 0.4 * Math.sin(t * 8 + id)
-        croixDEntaille(p, e.corps.x, e.corps.y, e.corps.cap, 2.5, S, 0.75 + 0.25 * bat, bat > 0.85 ? S[3] : S[2])
+    for (const e of m.ennemis) {
+      if (e.entaille !== true) continue
+      const bat = 0.6 + 0.4 * Math.sin(t * 8 + e.id)
+      croixDEntaille(p, e.corps.x, e.corps.y, e.corps.cap, 2.5, S, 0.75 + 0.25 * bat, bat > 0.85 ? S[3] : S[2])
+      // (DES PARTICULES QUI S'EN ÉCHAPPENT — Keko, 08/12 : « il manque un petit truc visuel, des petites particules qui
+      // sortent de l'entaille, un truc léger » : de loin en loin, une poussière à ses teintes part du bout d'un bras,
+      // dans son sens, ralentit et s'éteint)
+      const Re = new N.Rng((e.id * 7919 + Math.floor(t * 60)) | 0)
+      if (Re.next() < 0.12) {
+        const bras = e.corps.cap + Math.PI / 4 + Math.floor(Re.next() * 4) * (Math.PI / 2)
+        const v0 = Re.range(12, 24)
+        etincelles.ajouter('etincelle', e.corps.x + Math.cos(bras) * 2.5, e.corps.y + Math.sin(bras) * 2.5, Math.cos(bras) * v0 + e.corps.vx, Math.sin(bras) * v0 + e.corps.vy, Re.range(0.2, 0.4), Re.next() < 0.3 ? S[3] : S[2], 1, 1)
       }
     }
     // (rouverte : la croix claque en blanc, grandit et s'efface)
@@ -16340,7 +16345,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (let i = eclatsDePlasma.length - 1; i >= 0; i--) if (t - eclatsDePlasma[i].t0 > DUREE_DE_L_ECLAT) eclatsDePlasma.splice(i, 1)
     const orbes = m.obus.filter((o) => o.arme === 'plasma')
     // (… ET LES ENTAILLES DE LA SCIE — Keko, 08/12 : « je vois absolument rien » : oubliées ici, elles ne se dessinaient jamais)
-    if (orbes.length === 0 && foudresTesla.length === 0 && m.faisceaux.length === 0 && executions.length === 0 && entaillesOuvertes.length === 0 && !m.scies.some((s) => s.entailles !== undefined && s.entailles.length > 0) && impulsionsVertes.length === 0 && m.balisesLaser.length === 0 && dechargesDeBalise.length === 0 && m.harpons.length === 0 && cassuresDuHarpon.length === 0 && eclatsDePlasma.length === 0 && rubans.size === 0 && popsDEssaim.length === 0 && m.spheres.length === 0 && m.puits.length === 0 && effondrements.length === 0 && traitsDuRail.length === 0 && trainesDuRailgun.size === 0 && m.sillons.length === 0 && !m.obus.some((o) => o.arme === 'essaim' || o.arme === 'arcane' || o.arme === 'railgun')) return
+    if (orbes.length === 0 && foudresTesla.length === 0 && m.faisceaux.length === 0 && executions.length === 0 && entaillesOuvertes.length === 0 && !m.ennemis.some((e) => e.entaille === true) && impulsionsVertes.length === 0 && m.balisesLaser.length === 0 && dechargesDeBalise.length === 0 && m.harpons.length === 0 && cassuresDuHarpon.length === 0 && eclatsDePlasma.length === 0 && rubans.size === 0 && popsDEssaim.length === 0 && m.spheres.length === 0 && m.puits.length === 0 && effondrements.length === 0 && traitsDuRail.length === 0 && trainesDuRailgun.size === 0 && m.sillons.length === 0 && !m.obus.some((o) => o.arme === 'essaim' || o.arme === 'arcane' || o.arme === 'railgun')) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     dessinerLesSpheres(p)
     dessinerLesPuits(p)

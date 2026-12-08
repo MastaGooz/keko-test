@@ -13272,3 +13272,13 @@ le poison » ; « elle ne tourne pas avec [l'ennemi] dont elle est la cible ». 
 2,5) au centre de l'ennemi, tournée selon SON cap, qui palpite ; dorée (`OR_DE_L_ENTAILLE`), verte avec le Vitriol
 (`ECLABOUSSURE`, `tonsDeLEntaille`). Rouverte : elle claque en blanc, grandit jusqu'à 6 et s'efface en 0,25 s, cinq
 étincelles à ses teintes. Pas distinguée en capture (cuirassiers en charge par-dessus) : à juger en jeu.
+
+### L'Entaille commune à toutes les scies, et ses particules (08/12)
+
+Keko : « si un ennemi n'est pas touché par l'aller mais par le retour, la croix apparaît » — c'était l'aller d'une AUTRE
+scie (elles partent à leur cadence, plusieurs en vol), dont le retour de la première ne pouvait pas rouvrir la croix.
+« OK pour rendre l'entaille commune à toutes les scies » : elle est portée par l'ennemi (`Ennemi.entaille`, `Scie.entailles`
+retiré) — tout aller (et toute Toupie) l'entaille, tout retour (et toute fin de Toupie) la rouvre. Et « il manque un petit
+truc visuel, des petites particules qui sortent de l'entaille, un truc léger » : de loin en loin (12 % des images), une
+poussière à ses teintes part du bout d'un bras de la croix, dans son sens, avec l'élan de l'ennemi, et s'éteint en
+0,2 à 0,4 s.

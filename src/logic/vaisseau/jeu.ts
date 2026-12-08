@@ -2326,6 +2326,8 @@ export type Ennemi = {
   id: number
   corps: Vaisseau
   pv: number
+  /** ENTAILLÉ PAR UNE SCIE (voir `Arme.scie.entaille`) : COMMUNE À TOUTES LES SCIES — n'importe quel retour la rouvre (Keko, 08/12). */
+  entaille?: boolean
   /** (`marche` et `aggro` : un insecte de l'invasion — il marche vers le portail, ou il chasse le joueur) */
   fait: 'mine' | 'chasse' | 'fuit' | 'marche' | 'aggro'
   /** Un insecte : jusqu'à quand il ne se laisse plus distraire ; sa prochaine morsure ; il a traversé le portail. */
@@ -2741,7 +2743,7 @@ export const formeDuGivre = (g: Givre, ang: number): number => (g.irreguliere ==
 export type Balise = { id: number; x: number; y: number; nee: number; arme: number; /** Son rang dans son trio (0, 1, 2 : la troisième ferme le triangle), et son trio (l'id de sa première balise). */ rang: number; trio: number; /** Les balises auxquelles elle est reliée (posées avant elle), et pour chaque ligne les insectes qui sont dessus et l'instant de sa prochaine décharge s'ils y restent. */ liens: { vers: number; sur: number[]; dechargeA: number }[] }
 
 /** Une scie lancée (voir `Arme.scie`) : son arme, où, sa vitesse, sa direction de départ, quand, si elle revient, ceux qu'elle a touchés dans ce sens. */
-export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[]; /** LA TOUPIE : depuis quand elle tourne sur place, sa dernière frappe, ceux qu'elle a déjà meulés (pour l'Affûtage). */ toupie?: { depuis: number; ticA: number; meules: number[] }; /** UNE MINI-SCIE DU BOOMERANG (voir `Arme.scie.boomerang`) : la scie d'où elle part (elle y revient), son origine — celle de la scie, suivie tant qu'elle vole —, son cap de départ, son côté. */ mini?: { de: number; ox: number; oy: number; cap: number; cote: number }; /** L'ENTAILLE : les insectes qu'elle a entaillés dans ce lancer, pas encore rouverts (voir `Arme.scie.entaille`). */ entailles?: number[]; /** L'AFFÛTAGE : combien d'insectes elle a coupés dans ce lancer. */ affute?: number }
+export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[]; /** LA TOUPIE : depuis quand elle tourne sur place, sa dernière frappe, ceux qu'elle a déjà meulés (pour l'Affûtage). */ toupie?: { depuis: number; ticA: number; meules: number[] }; /** UNE MINI-SCIE DU BOOMERANG (voir `Arme.scie.boomerang`) : la scie d'où elle part (elle y revient), son origine — celle de la scie, suivie tant qu'elle vole —, son cap de départ, son côté. */ mini?: { de: number; ox: number; oy: number; cap: number; cote: number }; /** L'AFFÛTAGE : combien d'insectes elle a coupés dans ce lancer. */ affute?: number }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
 export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
@@ -6661,14 +6663,14 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     const coup = (): number => a.degats * (1 + (sc.affutage?.part ?? 0) * (s.affute ?? 0))
     // (L'ENTAILLE : marquer à l'aller et dans la Toupie ; rouvrir — une coupe de plus, une fois — au retour et à la fin de
     // la Toupie)
+    // (… COMMUNE À TOUTES LES SCIES — Keko, 08/12 : « ok pour rendre l'entaille commune » : portée par l'ennemi, tout
+    // aller l'entaille, tout retour la rouvre)
     const entailler = (e: Ennemi): void => {
-      if (sc.entaille === undefined) return
-      s.entailles ??= []
-      if (!s.entailles.includes(e.id)) s.entailles.push(e.id)
+      if (sc.entaille !== undefined) e.entaille = true
     }
     const rouvrir = (e: Ennemi): void => {
-      if (sc.entaille === undefined || s.entailles === undefined || !s.entailles.includes(e.id)) return
-      s.entailles = s.entailles.filter((x) => x !== e.id)
+      if (sc.entaille === undefined || e.entaille !== true) return
+      delete e.entaille
       e.pv -= coup() * sc.entaille.part
       ev.push({ type: 'entailleOuverte', id: e.id, x: e.corps.x, y: e.corps.y })
     }
