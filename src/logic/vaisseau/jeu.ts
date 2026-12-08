@@ -2012,8 +2012,10 @@ export type Arme = {
   // fois toutes les `rebond` secondes au plus — jamais au même pas qu'un coup de masse)
   // (… ET LE CONTREPOIDS — Keko, 08/12 : « j'aime bien l'idée » : la chaîne traverse le vaisseau et porte, à son autre
   // bout, une seconde masse plus petite, `taille` fois la première (sa taille et sa prise), qui frappe à `part` de ses
-  // dégâts ; elle tourne en miroir, à l'opposé exact de la grande ; la chaîne frappe sur toute sa longueur, des deux côtés)
-  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number } }
+  // dégâts ; elle tourne en miroir, à l'opposé de la grande, au bout d'un bras de `bras` fois la chaîne (Keko : « réduire
+  // un peu sa taille et sa longueur, histoire de mieux les différencier ») ; la chaîne frappe sur toute sa longueur, des
+  // deux côtés)
+  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number; bras: number } }
   /**
    * DES PARASITES (la troisième arme de la Vouivre, Keko, 16/11 : « ok pour le parasite, mais il ne saute que sur une
    * seule autre cible à sa mort ») : à sa cadence, un insecte à `portee` qui n'en porte pas (le verrouillé d'abord, sinon
@@ -8240,8 +8242,8 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     if (m.phase !== 'vol') return
     // (LE CONTREPOIDS, à l'opposé exact de la masse — voir `Arme.fleau.contrepoids`)
     const cp = fl.contrepoids
-    const cx = v.x - ux * fl.longueur
-    const cy = v.y - uy * fl.longueur
+    const cx = v.x - ux * fl.longueur * (cp?.bras ?? 1)
+    const cy = v.y - uy * fl.longueur * (cp?.bras ?? 1)
     for (const e of [...m.ennemis]) {
       if (cp !== undefined && Math.hypot(e.corps.x - cx, e.corps.y - cy) <= fl.prise * cp.taille + rayonDe(c, e)) {
         f.frappesContre ??= {}
@@ -8274,7 +8276,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       const ex = e.corps.x - v.x
       const ey = e.corps.y - v.y
       const le = ex * ux + ey * uy
-      if (le < (cp !== undefined ? -fl.longueur : 0) || le > fl.longueur || Math.abs(ex * uy - ey * ux) > fl.chaine.epaisseur + rayonDe(c, e)) continue
+      if (le < (cp !== undefined ? -fl.longueur * cp.bras : 0) || le > fl.longueur || Math.abs(ex * uy - ey * ux) > fl.chaine.epaisseur + rayonDe(c, e)) continue
       if (m.t - (f.frappesChaine[e.id] ?? -1e9) < fl.rebond) continue
       f.frappesChaine[e.id] = m.t
       const critique = critiqueTire(c, m, a, e)

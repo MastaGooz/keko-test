@@ -2327,15 +2327,15 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const sans = givres(false)
     verifier(`la Grêle : la masse givre (${avec[0]}), la chaîne aussi (${avec[1]}) ; sans elle, rien (${sans.join(', ')})`, avec[0] && avec[1] && !sans[0] && !sans[1])
   }
-  // (LE CONTREPOIDS — Keko, 08/12 : un insecte à l'opposé de la masse, de l'autre côté du vaisseau, que la grande masse
+  // (LE CONTREPOIDS — Keko, 08/12 : un insecte à l'opposé de la masse, de l'autre côté du vaisseau, au bout du bras (0,6 × 22), que la grande masse
   // frappe aussi en passant ; avec la carte, il prend en plus les coups du contrepoids, à 60 % — 8 → 4,8)
   {
     const frappe = (contre: boolean) => {
-      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(contre ? { contrepoids: { taille: 0.7, part: 0.6 } } : {}) } }] }
+      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(contre ? { contrepoids: { taille: 0.55, part: 0.6, bras: 0.6 } } : {}) } }] }
       const wg = nouveauMonde(cg, 3)
-      wg.ennemis.push(insecte(1, -22, 0))
+      wg.ennemis.push(insecte(1, -13.2, 0))
       for (let i = 0; i < 60 * 3; i++) {
-        wg.ennemis[0].corps = { ...wg.ennemis[0].corps, x: -22, y: 0, vx: 0, vy: 0 }
+        wg.ennemis[0].corps = { ...wg.ennemis[0].corps, x: -13.2, y: 0, vx: 0, vy: 0 }
         wg.vaisseau = { ...wg.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
         avancerLeMonde(cg, wg, 1 / 60, { x: 0, y: 0 })
       }

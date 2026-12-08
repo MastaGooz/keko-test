@@ -21028,8 +21028,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LE CONTREPOIDS : la chaîne traverse le vaisseau, une seconde masse plus petite à l'opposé exact — voir
       // `Arme.fleau.contrepoids`)
       const cp = fl.contrepoids
-      const ox = cp === undefined ? v0.x : 2 * v0.x - f.x
-      const oy = cp === undefined ? v0.y : 2 * v0.y - f.y
+      const ox = cp === undefined ? v0.x : v0.x - (f.x - v0.x) * cp.bras
+      const oy = cp === undefined ? v0.y : v0.y - (f.y - v0.y) * cp.bras
       const dx = f.x - ox
       const dy = f.y - oy
       const L = Math.hypot(dx, dy) || 1
@@ -21064,7 +21064,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // autre chose qu'un fléau » : la verge le long de la chaîne, son jas en travers près de l'organeau, et au bout, les
       // deux bras en croissant, leurs pattes tournées vers le vaisseau)
       if (cp !== undefined) {
-        const r = fl.rayon * cp.taille * 1.5
+        const r = fl.rayon * cp.taille * 1.3
         const ax = -dx / L
         const ay = -dy / L
         const nx = -ay

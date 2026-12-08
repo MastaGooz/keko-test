@@ -13387,3 +13387,16 @@ critique même n'est pas projeté (les moucherons, souvent). Chiffres de moi.
 un contrôle qui grandit avec le critique et la cadence (le fléau tourne plus vite) pouvait renvoyer le même ennemi à
 chaque tour — exactement ce que le crible des cartes refuse. Le code est dans `git log` (3acdf26f). La variation sur
 coup critique du fléau reste à trouver.
+
+### Le Contrepoids raccourci et rapetissé (08/12)
+
+Keko : « il a la même taille que la boule et il a la même longueur. Est-ce qu'on ne peut pas réduire un peu sa taille et
+sa longueur par rapport à la boule du fléau, histoire de mieux les différencier ? » — l'ancre se dessinait à 1,5 fois sa
+taille (0,7 × 5,5 × 1,5 ≈ 5,8, autant que la masse) et tournait à la même distance. Désormais :
+
+- **sa taille** : 0,55 de la masse (sa prise aussi, 0,55 × 7,5), dessinée à 1,3 — environ 3,9 contre 5,5 ;
+- **son bras** : `contrepoids.bras`, 0,6 de la chaîne — 20 au lieu de 34 ; la chaîne ne frappe, côté ancre, que
+  jusqu'à elle ;
+- ses dégâts ne bougent pas (60 % de la masse).
+
+Le test place l'insecte au bout du bras (0,6 × 22 = 13,2) : 36,4 en 3 s contre 22,0 sans la carte.

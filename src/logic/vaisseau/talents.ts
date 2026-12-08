@@ -1022,9 +1022,10 @@ export const MUTATIONS: Mutation[] = [
   // si on les ralentit, ça donne un peu plus de survivabilité ; et on a pas mal de feu dans l'Empire » : la masse et la
   // chaîne givrent ce qu'elles frappent ; à l'écran, une masse de glace qui sème du givre — nom de moi, voir `Arme.gel`)
   variation('fleau-grele', 'fleau', 'Grêle', 'La masse et la chaîne du fléau appliquent givre.', changerA('fleau', V.cryo)),
-  // (« CONTREPOIDS » — Keko, 08/12 : « implante le contrepoids, j'aime bien l'idée » : une seconde masse, 0,7 fois la
-  // première, à 60 % de ses dégâts, au bout opposé de la chaîne — voir `Arme.fleau.contrepoids`)
-  variation('fleau-contrepoids', 'fleau', 'Contrepoids', 'Une seconde masse, plus petite, tourne au bout opposé de la chaîne.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, contrepoids: { taille: 0.7, part: 0.6 } } }))),
+  // (« CONTREPOIDS » — Keko, 08/12 : « implante le contrepoids, j'aime bien l'idée » : une seconde masse, 0,55 fois la
+  // première, à 60 % de ses dégâts, au bout opposé de la chaîne, plus court : 0,6 fois — Keko, 08/12 : « réduire un peu
+  // sa taille et sa longueur » — voir `Arme.fleau.contrepoids`)
+  variation('fleau-contrepoids', 'fleau', 'Contrepoids', 'Une seconde masse, plus petite, tourne au bout opposé de la chaîne.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, contrepoids: { taille: 0.55, part: 0.6, bras: 0.6 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque
