@@ -13434,3 +13434,24 @@ Keko : « c'était une bonne idée sur le papier, mais en fait, non, je pense pa
 cette idée du pendule. » — retiré, code compris (la carte, `Arme.fleau.pendule`, `frappesPendule`, son dessin en boule
 de démolition et son test). Les deux sections du dessus restent pour l'histoire ; `git log` garde le code. Le nom
 « Pendule » redevient libre.
+
+### Le Bombardement du fléau (08/12)
+
+Keko : « une carte pour le fléau qui fait tomber du ciel des grosses boules à piques, une version un peu grossie du fléau
+avec des pics un peu plus épais, sur les ennemis aux alentours, régulièrement, avec une cadence assez lente, mais qui
+fait tomber une boule avec une petite zone, une petite onde de zone ».
+
+- `Arme.fleau.chute` : `{ tous: 3, rayon: 14, part: 2.5, vue: 110, delai: 0.7 }` — toutes les 3 s, une masse part du
+  ciel vers un ennemi TIRÉ AU HASARD à 110 du vaisseau (pas une roche) ; elle le suit pendant ses 0,7 s de chute et
+  frappe, au sol, tout ce qui est à 14 (roches comprises, comme toute arme), à 2,5 fois la masse (400 au vortex) ;
+  chaque coup tire son critique ; la Grêle la givre ; personne à portée, elle attend. `tous` et `rayon` sont des clés
+  des cartes : « Cadence / durée » la presse, « Zone / portée » l'élargit. `Monde.chutes`, `menerLesChutes`.
+- **le dessin** : au sol, l'ombre qui grandit et un cercle d'acier fin pour la zone (jamais rouge : la couleur des
+  ennemis) ; la masse tombe de 140 au-dessus, en grossissant, deux fois la taille du fléau, huit pics ÉPAIS (des
+  triangles cernés) qui tournent lentement, trois traits de vitesse au-dessus ; à l'impact, un anneau d'acier qui
+  s'ouvre, un nuage de poussière grise, des étincelles, le son de l'obus (`impactObus`, un son existant) et une secousse.
+- le texte : « Une grosse masse tombe du ciel sur un ennemi proche. » (avec « toutes les 3 s… et frappe autour
+  d'elle », huit lignes).
+
+Le test : deux insectes côte à côte à 80, hors de portée de la masse : en 4 s, une chute qui les frappe tous les deux
+(20 chacun, 2,5 × 8) ; sans la carte, rien.

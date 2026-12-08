@@ -21015,6 +21015,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * tournent avec elle ; derrière elle, un FLOU DE VITESSE — quelques traces qui pâlissent le long de sa course.
    */
   const ACIER_DU_FLEAU = ['#151520', '#2a2a3a', '#45455a', '#68687f', '#9797ad', '#d6d6e6'].map((c) => N.hex(c))
+  /** Les ondes d'acier des masses du Bombardement qui ont touché le sol (voir `Arme.fleau.chute`). */
+  let ondesDeChute: { x: number; y: number; t0: number; r: number }[] = []
   function dessinerLesFleaux(p: Peintre): void {
     if (m.fleaux.length === 0 || m.phase !== 'vol') return
     p.place(W / 2 - camera.x, centreY() - camera.y)
@@ -21113,6 +21115,44 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (glace && R.next() < 0.4) etincelles.ajouter('etincelle', ox + R.range(-r, r), oy + R.range(-r, r), rvx * 0.05 + R.range(-6, 6), rvy * 0.05 + R.range(-6, 6), R.range(0.3, 0.6), GLACE[R.next() < 0.5 ? 5 : 6], 1, 1)
       }
       masse(f.x, f.y, rvx, rvy, fl.rayon, sz)
+    }
+    // (LE BOMBARDEMENT — voir `Arme.fleau.chute` : au sol, l'ombre qui grandit sous la masse et un cercle d'acier, fin, qui
+    // dit la zone — jamais rouge, c'est la couleur des ennemis ; la masse tombe du haut de l'écran en grossissant, une
+    // version grossie du fléau aux pics épais, ses traits de vitesse au-dessus d'elle)
+    for (const ch of m.chutes ?? []) {
+      const fl = CONF.armes[ch.arme]?.fleau
+      const cf = fl?.chute
+      if (fl === undefined || cf === undefined) continue
+      const glace = CONF.armes[ch.arme]?.gel !== undefined
+      const ACIER = glace ? [GLACE[0], GLACE[1], GLACE[2], GLACE[3], GLACE[5], GLACE[7]] : ACIER_DU_FLEAU
+      const k = Math.min(1, (m.t - ch.nee) / cf.delai)
+      p.circle(ch.x, ch.y, cf.rayon * (0.3 + 0.7 * k), ACIER[0], 0.25 + 0.2 * k)
+      p.arc(ch.x, ch.y, cf.rayon, 1, 0, Math.PI * 2, ACIER[4], 0.35 + 0.4 * k)
+      const r = fl.rayon * 2 * (0.75 + 0.25 * k)
+      const h = (1 - k) * (1 - k) * 140
+      const bx = ch.x
+      const by = ch.y - h
+      for (let j = 1; j <= 3; j++) p.line(bx + (j - 2) * r * 0.5, by - r - 2, bx + (j - 2) * r * 0.5, by - r - 2 - (1 - k) * 22, ACIER[4], 0.5)
+      if (glace) p.glow(bx, by, r * 1.6, GLACE[4], 0.35)
+      const tourne = m.t * 3
+      for (let s = 0; s < 8; s++) {
+        const a = tourne + (s * Math.PI) / 4
+        const ca = Math.cos(a)
+        const sa = Math.sin(a)
+        const w = r * 0.4
+        p.poly([[bx + ca * r * 0.6 - sa * w, by + sa * r * 0.6 + ca * w], [bx + ca * r * 0.6 + sa * w, by + sa * r * 0.6 - ca * w], [bx + ca * (r + 7), by + sa * (r + 7)]], ACIER[0])
+        p.poly([[bx + ca * r * 0.6 - sa * w * 0.6, by + sa * r * 0.6 + ca * w * 0.6], [bx + ca * r * 0.6 + sa * w * 0.6, by + sa * r * 0.6 - ca * w * 0.6], [bx + ca * (r + 5.5), by + sa * (r + 5.5)]], ACIER[4])
+      }
+      p.circle(bx, by, r * 0.85 + 1, ACIER[0])
+      p.circle(bx, by, r * 0.85, ACIER[2])
+      p.circle(bx - r * 0.2, by - r * 0.2, r * 0.45, ACIER[4])
+      p.px(Math.round(bx - r * 0.35), Math.round(by - r * 0.35), ACIER[5])
+    }
+    // (… et l'onde de son impact : un anneau d'acier qui s'ouvre jusqu'à sa zone et s'éteint)
+    ondesDeChute = ondesDeChute.filter((o) => t - o.t0 < 0.35)
+    for (const o of ondesDeChute) {
+      const k = (t - o.t0) / 0.35
+      p.arc(o.x, o.y, o.r * (0.4 + 0.7 * k), 2 * (1 - k) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[5], 0.8 * (1 - k))
     }
     p.place(0, 0)
   }
@@ -25877,6 +25917,23 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           else jouer(sonDeLArme(ev.arme) as Son)
           crachats.push({ x: ev.x, y: ev.y, cap: ev.cap, cone: ev.cone, portee: ev.portee, t0: t, id: Math.round(t * 1000) })
           break
+        case 'chuteDeFleau': {
+          // (LE BOMBARDEMENT : la grosse masse touche le sol — l'onde d'acier qui s'ouvre, un nuage de poussière, des
+          // étincelles, le grondement de l'obus et une bonne secousse ; voir `Arme.fleau.chute`)
+          jouer('impactObus', { dx: ev.x - v.x, dy: ev.y - v.y })
+          ondesDeChute.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon })
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2 + R.range(-0.2, 0.2)
+            const vit = R.range(30, 55)
+            feuDesConsumes.spawn(N.P.SMOKE, ev.x + Math.cos(a) * ev.rayon * 0.3, ev.y + Math.sin(a) * ev.rayon * 0.3, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.5, 0.8), N.hex('#a8a8b4'), R.range(2, 3), R.range(0, 0.05))
+          }
+          for (let i = 0; i < 14; i++) {
+            const a = R.range(0, Math.PI * 2)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 110), Math.sin(a) * R.range(40, 110), R.range(0.15, 0.35), R.next() < 0.5 ? N.WHITE : PEPITE[2], 1, 1.5)
+          }
+          secousse = Math.max(secousse, 0.4)
+          break
+        }
         case 'fleauFrappe':
           // (la masse frappe : un choc sourd et métallique, des étincelles, une petite secousse)
           jouer('fleau', { dx: ev.x - v.x, dy: ev.y - v.y })

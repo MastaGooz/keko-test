@@ -2015,7 +2015,16 @@ export type Arme = {
   // dégâts ; elle tourne en miroir, à l'opposé de la grande, au bout d'un bras de `bras` fois la chaîne (Keko : « réduire
   // un peu sa taille et sa longueur, histoire de mieux les différencier ») ; la chaîne frappe sur toute sa longueur, des
   // deux côtés)
-  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number; bras: number } }
+  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number; bras: number }
+    /**
+     * LE BOMBARDEMENT (Keko, 08/12 : « faire tomber du ciel des grosses boules à piques, une version un peu grossie du
+     * fléau avec des pics plus épais, sur les ennemis aux alentours, régulièrement, avec une cadence assez lente… une
+     * petite onde de zone ») : toutes les `tous` secondes (la carte Cadence / durée les presse), une grosse masse tombe du
+     * ciel sur un ennemi tiré au hasard à `vue` du vaisseau ; elle le suit pendant sa chute (`delai` s) et frappe, en
+     * touchant le sol, tout ce qui est à `rayon` (la carte Zone / portée l'élargit), à `part` des dégâts de la masse ;
+     * la Grêle la givre. Personne à `vue` : elle attend.
+     */
+    chute?: { tous: number; rayon: number; part: number; vue: number; delai: number } }
   /**
    * DES PARASITES (la troisième arme de la Vouivre, Keko, 16/11 : « ok pour le parasite, mais il ne saute que sur une
    * seule autre cible à sa mort ») : à sa cadence, un insecte à `portee` qui n'en porte pas (le verrouillé d'abord, sinon
@@ -2662,7 +2671,9 @@ export type Monde = {
   /** LES MINES D'ACIDE (voir `Arme.mine`) : d'où elles partent, où elles tombent, quand elles ont été lancées. */
   mines: { id: number; arme: number; x0: number; y0: number; x: number; y: number; lancee: number }[]
   /** LES FLÉAUX (voir `Arme.fleau`) : un par arme — la masse, sa vitesse, quand elle a frappé chaque insecte. */
-  fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number>; /** Quand le CONTREPOIDS a frappé chaque insecte (voir `Arme.fleau.contrepoids`). */ frappesContre?: Record<number, number> }[]
+  fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number>; /** Quand le CONTREPOIDS a frappé chaque insecte (voir `Arme.fleau.contrepoids`). */ frappesContre?: Record<number, number>; /** Quand tombera la prochaine masse du BOMBARDEMENT (voir `Arme.fleau.chute`). */ chuteA?: number }[]
+  /** LES MASSES DU BOMBARDEMENT qui tombent (voir `Arme.fleau.chute`) : leur arme, où elles tomberont (sur `cible`, tant qu'elle vit), quand elles sont parties. */
+  chutes?: { arme: number; x: number; y: number; cible: number; nee: number }[]
   /** LES PARASITES (voir `Arme.parasite`) : en vol vers leur cible, ou accrochés à leur hôte ; où, leur vitesse, depuis quand. */
   // (`bond` : il saute d'un hôte mort au suivant — d'où, en combien de temps ; voir `menerLesParasites`)
   parasites: { id: number; arme: number; hote: number | null; cible: number | null; x: number; y: number; vx: number; vy: number; depuis: number; bond?: { x0: number; y0: number; duree: number } }[]
@@ -2996,6 +3007,8 @@ export type Evenement =
   | { type: 'mineFinie'; x: number; y: number }
   /** Le fléau frappe un insecte (voir `Arme.fleau`). */
   | { type: 'fleauFrappe'; x: number; y: number }
+  /** Une masse du Bombardement touche le sol (voir `Arme.fleau.chute`). */
+  | { type: 'chuteDeFleau'; x: number; y: number; rayon: number }
   | { type: 'chaineFrappe'; x: number; y: number }
   /** Un parasite est craché, s'accroche, saute à la mort de son hôte, meurt (voir `Arme.parasite`). */
   | { type: 'parasiteLance'; x: number; y: number; arme: string }
@@ -8203,6 +8216,28 @@ function menerLesParasites(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
   })
 }
 
+/** LES MASSES DU BOMBARDEMENT (voir `Arme.fleau.chute`) : elles suivent leur cible en tombant, puis frappent leur zone. */
+function menerLesChutes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  if (m.chutes === undefined || m.chutes.length === 0) return
+  m.chutes = m.chutes.filter((ch) => {
+    const a = c.armes[ch.arme]
+    const cf = a?.fleau?.chute
+    if (a === undefined || cf === undefined) return false
+    const cible = m.ennemis.find((e) => e.id === ch.cible)
+    if (cible !== undefined) (ch.x = cible.corps.x), (ch.y = cible.corps.y)
+    if (m.t - ch.nee < cf.delai) return true
+    ev.push({ type: 'chuteDeFleau', x: ch.x, y: ch.y, rayon: cf.rayon })
+    for (const e of [...m.ennemis]) {
+      if (Math.hypot(e.corps.x - ch.x, e.corps.y - ch.y) > cf.rayon + rayonDe(c, e)) continue
+      const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
+      e.pv -= a.degats * cf.part * (critique ? facteurSur(c, m, a, e) : 1)
+      if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
+      ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+      if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
+    }
+    return false
+  })
+}
 /** LES FLÉAUX (voir `Arme.fleau`) : la masse tourne au bout de sa chaîne, avec son inertie, et frappe ce qu'elle croise. */
 function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const v = m.vaisseau
@@ -8240,6 +8275,21 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     f.vx -= ux * vr
     f.vy -= uy * vr
     if (m.phase !== 'vol') return
+    // (LE BOMBARDEMENT : à son heure, une grosse masse part du ciel vers un ennemi tiré au hasard à sa vue — voir
+    // `Arme.fleau.chute`)
+    const ch = fl.chute
+    if (ch !== undefined) {
+      f.chuteA ??= m.t + ch.tous
+      if (m.t >= f.chuteA) {
+        const proches = m.ennemis.filter((e) => e.asteroide === undefined && Math.hypot(e.corps.x - v.x, e.corps.y - v.y) <= ch.vue)
+        if (proches.length > 0) {
+          const e = proches[Math.floor(tire(m.graine, m.prochainId++, 41) * proches.length)]
+          m.chutes ??= []
+          m.chutes.push({ arme: i, x: e.corps.x, y: e.corps.y, cible: e.id, nee: m.t })
+          f.chuteA = m.t + ch.tous
+        }
+      }
+    }
     // (LE CONTREPOIDS, à l'opposé exact de la masse — voir `Arme.fleau.contrepoids`)
     const cp = fl.contrepoids
     const cx = v.x - ux * fl.longueur * (cp?.bras ?? 1)
@@ -11549,6 +11599,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   cracherLAcide(c, m, dt, ev)
   menerLesMines(c, m, ev)
   menerLesFleaux(c, m, dt, ev)
+  menerLesChutes(c, m, ev)
   menerLesParasites(c, m, dt, ev)
   menerLeDrain(c, m, dt, ev)
   menerLesVrilles(c, m, dt, ev)
