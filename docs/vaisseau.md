@@ -13324,3 +13324,10 @@ courses, l'Entaille compte chaque course à part. À la relance, le son du lance
 (`frondeRelance`). Mesuré : un insecte derrière, jamais coupé sans elle, prend 14 (aller et retour) ; avec la Toupie,
 49 devant et 42 derrière. Vu en capture. LA SCIE A SES SIX CARTES : Vitriol, Toupie, Affûtage, Boomerang, Entaille,
 Fronde.
+
+### La Fronde en ligne droite (08/12)
+
+Keko : « la fronde ne fonctionne pas bien ; on veut vraiment qu'elle reparte en ligne droite dans le sens exactement
+opposé au sens qu'elle a quand elle revient au vaisseau ». Elle partait à l'opposé de son LANCER : dès que le vaisseau
+avait bougé, son retour arrivait en arc et la seconde course partait de travers. Elle traverse maintenant le vaisseau et
+ressort dans le prolongement exact de sa course de retour (sa vitesse à l'arrivée), de l'autre côté de la coque.
