@@ -2015,7 +2015,19 @@ export type Arme = {
   // dégâts ; elle tourne en miroir, à l'opposé de la grande, au bout d'un bras de `bras` fois la chaîne (Keko : « réduire
   // un peu sa taille et sa longueur, histoire de mieux les différencier ») ; la chaîne frappe sur toute sa longueur, des
   // deux côtés)
-  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number; bras: number }
+  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: {
+      degats: number
+      epaisseur: number
+      /** LA CHAÎNE LOURDE (Keko, 08/12 : « ok pour chaîne lourde ») : une chaîne d'ancre, plus épaisse (la carte double `epaisseur`), qui frappe à cette part des dégâts de la masse au lieu de `degats`. */
+      lourde?: number
+    }
+    /**
+     * L'ENCLUME (Keko, 08/12 : « ok pour enclume » — la carte contre les gros) : chaque coup de la MASSE sur un même ennemi
+     * frappe `pas` fois plus fort que le précédent (1,2 : +20 %), jusqu'à `max` (×3) ; la suite repart de zéro s'il n'a pas
+     * été frappé par elle depuis `oubli` s (voir `Fleau.enclume`).
+     */
+    enclume?: { pas: number; max: number; oubli: number }
+    contrepoids?: { taille: number; part: number; bras: number }
     /**
      * LE BOMBARDEMENT (Keko, 08/12 : « faire tomber du ciel des grosses boules à piques, une version un peu grossie du
      * fléau avec des pics plus épais, sur les ennemis aux alentours, régulièrement, avec une cadence assez lente… une
@@ -2678,7 +2690,7 @@ export type Monde = {
   /** LES MINES D'ACIDE (voir `Arme.mine`) : d'où elles partent, où elles tombent, quand elles ont été lancées. */
   mines: { id: number; arme: number; x0: number; y0: number; x: number; y: number; lancee: number }[]
   /** LES FLÉAUX (voir `Arme.fleau`) : un par arme — la masse, sa vitesse, quand elle a frappé chaque insecte. */
-  fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number>; /** Quand le CONTREPOIDS a frappé chaque insecte (voir `Arme.fleau.contrepoids`). */ frappesContre?: Record<number, number>; /** Quand tombera la prochaine masse du BOMBARDEMENT (voir `Arme.fleau.chute`). */ chuteA?: number }[]
+  fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number>; /** Quand le CONTREPOIDS a frappé chaque insecte (voir `Arme.fleau.contrepoids`). */ frappesContre?: Record<number, number>; /** Quand tombera la prochaine masse du BOMBARDEMENT (voir `Arme.fleau.chute`). */ chuteA?: number; /** L'ENCLUME (voir `Arme.fleau.enclume`) : par ennemi, combien de coups de la masse d'affilée, et le dernier. */ enclume?: Record<number, { n: number; a: number }> }[]
   /** LES MASSES DU BOMBARDEMENT qui tombent (voir `Arme.fleau.chute`) : leur arme, où elles tomberont (sur `cible`, tant qu'elle vit), quand elles sont parties. */
   chutes?: { arme: number; x: number; y: number; cible: number; nee: number; /** Sa zone, sa part des dégâts de la masse, sa durée de chute, sa taille dessinée (1 : la Massue ; l'Averse, plus petite). */ rayon: number; part: number; delai: number; taille: number }[]
   /** LES PARASITES (voir `Arme.parasite`) : en vol vers leur cible, ou accrochés à leur hôte ; où, leur vitesse, depuis quand. */
@@ -8332,7 +8344,16 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         f.frappes[e.id] = m.t
         f.frappesChaine[e.id] = m.t
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-        e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+        // (L'ENCLUME : sur le même ennemi, chaque coup plus fort que le précédent — voir `Arme.fleau.enclume`)
+        let forge = 1
+        if (fl.enclume !== undefined) {
+          f.enclume ??= {}
+          const prec = f.enclume[e.id]
+          const n = prec !== undefined && m.t - prec.a <= fl.enclume.oubli ? prec.n + 1 : 0
+          f.enclume[e.id] = { n, a: m.t }
+          forge = Math.min(fl.enclume.max, Math.pow(fl.enclume.pas, n))
+        }
+        e.pv -= a.degats * forge * (critique ? facteurSur(c, m, a, e) : 1)
         // (L'AVERSE : un critique appelle une petite masse du ciel sur lui — voir `Arme.fleau.averse`)
         if (critique) appelerLAverse(m, i, fl, e)
         // (LA GRÊLE : la masse givre — voir `Arme.gel`)
@@ -8350,7 +8371,8 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       if (m.t - (f.frappesChaine[e.id] ?? -1e9) < fl.rebond) continue
       f.frappesChaine[e.id] = m.t
       const critique = critiqueTire(c, m, a, e)
-      e.pv -= fl.chaine.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      // (LA CHAÎNE LOURDE frappe à une part de la masse — voir `Arme.fleau.chaine.lourde`)
+      e.pv -= (fl.chaine.lourde !== undefined ? a.degats * fl.chaine.lourde : fl.chaine.degats) * (critique ? facteurSur(c, m, a, e) : 1)
       // (… ET LA CHAÎNE AUSSI APPELLE L'AVERSE — Keko, 08/12 : « que l'effet critique se déclenche pour le fléau, pour la
       // chaîne et pour le contrepoids aussi »)
       if (critique) appelerLAverse(m, i, fl, e)

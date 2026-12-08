@@ -2386,6 +2386,48 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const sans = pluie(false)
     verifier(`l’Averse : ${avec.masses} critiques de la masse, ${avec.chutes} petites masses tombées ; sans elle, ${sans.chutes}`, avec.chutes > 0 && Math.abs(avec.chutes - avec.masses) <= 1 && sans.chutes === 0)
   }
+  // (LA CHAÎNE LOURDE — Keko, 08/12 : un insecte au milieu de la chaîne, que la masse ne touche pas : il prend autant de
+  // coups de chaîne à 60 % de la masse (4,8) au lieu de 3 — et un peu plus de coups : elle est plus épaisse)
+  {
+    const fouette = (lourde: boolean) => {
+      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, chaine: lourde ? { ...fleau.fleau.chaine, epaisseur: 5, lourde: 0.6 } : fleau.fleau.chaine } }] }
+      const wg = nouveauMonde(cg, 3)
+      wg.ennemis.push(insecte(1, 9, 0))
+      let n = 0
+      for (let i = 0; i < 60 * 3; i++) {
+        wg.ennemis[0].corps = { ...wg.ennemis[0].corps, x: 9, y: 0, vx: 0, vy: 0 }
+        wg.vaisseau = { ...wg.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+        n += avancerLeMonde(cg, wg, 1 / 60, { x: 0, y: 0 }).evenements.filter((e) => e.type === 'chaineFrappe').length
+      }
+      return { coup: (1000 - wg.ennemis[0].pv) / Math.max(1, n), n }
+    }
+    const lourde = fouette(true)
+    const fine = fouette(false)
+    verifier(`la Chaîne lourde : ${lourde.coup.toFixed(1)} par coup (${lourde.n} coups) au lieu de ${fine.coup.toFixed(1)} (${fine.n} coups)`, fine.n > 0 && Math.abs(lourde.coup - 4.8) < 1e-6 && Math.abs(fine.coup - 3) < 1e-6)
+  }
+  // (L'ENCLUME — Keko, 08/12 : un insecte sur la course de la masse, ses coups l'un après l'autre : 8, 9,6, 11,52… jusqu'à
+  // 24 (×3) ; sans la carte, 8 à chaque coup)
+  {
+    const coups = (avec: boolean) => {
+      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, chaine: { ...fleau.fleau.chaine, degats: 0 }, ...(avec ? { enclume: { pas: 1.2, max: 3, oubli: 2 } } : {}) } }] }
+      const wg = nouveauMonde(cg, 3)
+      wg.ennemis.push(insecte(1, 0, -22))
+      const vus: number[] = []
+      for (let i = 0; i < 60 * 14; i++) {
+        wg.ennemis[0].corps = { ...wg.ennemis[0].corps, x: 0, y: -22, vx: 0, vy: 0 }
+        wg.vaisseau = { ...wg.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+        const avant = wg.ennemis[0].pv
+        const evs = avancerLeMonde(cg, wg, 1 / 60, { x: 0, y: 0 }).evenements
+        if (evs.some((e) => e.type === 'fleauFrappe')) vus.push(Math.round((avant - wg.ennemis[0].pv) * 100) / 100)
+        wg.ennemis[0].pv = 1000
+      }
+      return vus
+    }
+    const avec = coups(true)
+    const sans = coups(false)
+    const attendu = avec.map((_, k) => Math.round(Math.min(3, Math.pow(1.2, k)) * 8 * 100) / 100)
+    verifier(`l’Enclume : les coups de la masse ${avec.join(', ')} ; sans elle, ${sans.join(', ')}`, avec.length >= 8 && avec.every((d, k) => Math.abs(d - attendu[k]) < 0.02) && sans.every((d) => d === 8))
+  }
   // (le vaisseau file à 60 : la masse continue de faire le tour autour de lui, tenue à 22 — à vitesse constante, une
   // masse au bout d'une chaîne tourne comme à l'arrêt ; elle ne traîne que quand il accélère ou vire)
   const w2 = nouveauMonde(cfg, 3)

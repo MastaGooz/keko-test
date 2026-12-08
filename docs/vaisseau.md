@@ -13533,3 +13533,22 @@ carte, aucune.
 Keko : « il faudrait que l'effet critique se déclenche pour le fléau, pour la chaîne et pour le contrepoids aussi » — un
 critique de la CHAÎNE appelle désormais l'Averse, comme la masse et le contrepoids (je l'avais écartée, de peur d'une
 pluie continue).
+
+### La Chaîne d'ancre et l'Enclume — les six cartes du fléau (08/12)
+
+Keko, entre Enclume, Moulinet, Inertie et Chaîne lourde : « ok pour chaîne lourde et enclume ». Le fléau a ses six :
+Grêle, Contrepoids, Massue, Averse, Chaîne d'ancre, Enclume.
+
+- **Chaîne d'ancre** (d'abord « Chaîne lourde » : la racine d'« Ogives lourdes », en réserve — `talents.verif`) —
+  `Arme.fleau.chaine.lourde` 0,6 : la chaîne frappe à 60 % de la masse (96 au vortex) au lieu de 6 (60), deux fois plus
+  épaisse (`epaisseur` ×2, la prise comme le dessin) ; dessinée en chaîne d'ancre (`chaineDuFleau`) : trois pixels, de
+  gros maillons tous les 4 qui alternent, à plat (un anneau, son jour sombre) et de chant (une barre claire) — sur le
+  toit aussi ; avec le Contrepoids, des deux côtés.
+- **Enclume** — `Arme.fleau.enclume` `{ pas: 1.2, max: 3, oubli: 2 }` : chaque coup de la MASSE (pas le contrepoids ni
+  la chaîne) sur un même ennemi frappe 1,2 fois le précédent, jusqu'à ×3 (au 7e) ; la suite de cet ennemi s'oublie
+  après 2 s sans coup (`Fleau.enclume`, par ennemi : un boss garde sa suite quand la masse frappe des petits entre
+  deux). La masse CHAUFFE avec le plus fort multiplicateur en cours : une lueur orange (`FEU[5]`, jamais rouge), puis
+  un cœur blanc-or au-delà de 60 %. Texte : « La masse frappe plus fort à chaque coup sur un même ennemi. »
+
+Les tests : la Chaîne d'ancre à 4,8 par coup au lieu de 3 (un coup de plus en 3 s : elle est plus épaisse) ; l'Enclume,
+coup après coup : 8, 9,6, 11,52, 13,82, 16,59, 19,91, 23,89, puis 24 ; sans elle, 8.

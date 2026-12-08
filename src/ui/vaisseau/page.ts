@@ -21019,6 +21019,43 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const ACIER_DU_FLEAU = ['#151520', '#2a2a3a', '#45455a', '#68687f', '#9797ad', '#d6d6e6'].map((c) => N.hex(c))
   /** Les ondes d'acier des masses du Bombardement qui ont touché le sol (voir `Arme.fleau.chute`). */
   let ondesDeChute: { x: number; y: number; t0: number; r: number; glace: boolean }[] = []
+  /**
+   * LA CHAÎNE DU FLÉAU de (x0, y0) à (x1, y1) : une ligne d'acier sur son ombre, un maillon clair tous les deux pixels ; LA
+   * CHAÎNE LOURDE (voir `Arme.fleau.chaine.lourde`), une chaîne d'ancre : trois pixels d'épaisseur, de gros maillons qui
+   * alternent, l'un à plat (un anneau, son jour au milieu), l'autre de chant (une barre claire en travers).
+   */
+  function chaineDuFleau(p: Peintre, x0: number, y0: number, x1: number, y1: number, ACIER: number[], lourde: boolean): void {
+    const dx = x1 - x0
+    const dy = y1 - y0
+    const L = Math.hypot(dx, dy) || 1
+    if (!lourde) {
+      p.line(x0 + 1, y0 + 1, x1 + 1, y1 + 1, ACIER[0])
+      p.line(x0, y0, x1, y1, ACIER[3])
+      const n = Math.floor(L / 2)
+      for (let k = 1; k < n; k += 2) p.px(Math.round(x0 + (dx * k) / n), Math.round(y0 + (dy * k) / n), ACIER[5])
+      return
+    }
+    const ux = dx / L
+    const uy = dy / L
+    const nx = -uy
+    const ny = ux
+    for (const o of [-1.4, 1.4]) p.line(x0 + nx * o + 1, y0 + ny * o + 1, x1 + nx * o + 1, y1 + ny * o + 1, ACIER[0])
+    for (const o of [-0.7, 0, 0.7]) p.line(x0 + nx * o, y0 + ny * o, x1 + nx * o, y1 + ny * o, ACIER[2])
+    const pas = 4
+    const n = Math.floor(L / pas)
+    for (let k = 0; k <= n; k++) {
+      const cx = x0 + ux * k * pas
+      const cy = y0 + uy * k * pas
+      if (k % 2 === 0) {
+        // (à plat : un anneau, son jour sombre au milieu)
+        for (const o of [-1.2, 1.2]) p.line(cx - ux * 1.6 + nx * o, cy - uy * 1.6 + ny * o, cx + ux * 1.6 + nx * o, cy + uy * 1.6 + ny * o, ACIER[4])
+        p.px(Math.round(cx), Math.round(cy), ACIER[0])
+      } else {
+        // (de chant : une barre claire en travers)
+        p.line(cx - nx * 1.6, cy - ny * 1.6, cx + nx * 1.6, cy + ny * 1.6, ACIER[5])
+      }
+    }
+  }
   function dessinerLesFleaux(p: Peintre): void {
     if (m.fleaux.length === 0 || m.phase !== 'vol') return
     p.place(W / 2 - camera.x, centreY() - camera.y)
@@ -21037,11 +21074,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const dx = f.x - ox
       const dy = f.y - oy
       const L = Math.hypot(dx, dy) || 1
-      // (la chaîne : une ligne d'acier sur son ombre, un maillon clair tous les deux pixels — fine et sombre, on la perdait)
-      p.line(ox + 1, oy + 1, f.x + 1, f.y + 1, ACIER[0])
-      p.line(ox, oy, f.x, f.y, ACIER[3])
-      const n = Math.floor(L / 2)
-      for (let k = 1; k < n; k += 2) p.px(Math.round(ox + (dx * k) / n), Math.round(oy + (dy * k) / n), ACIER[5])
+      // (la chaîne : une ligne d'acier sur son ombre, un maillon clair tous les deux pixels — fine et sombre, on la perdait ;
+      // lourde, une chaîne d'ancre — voir `chaineDuFleau`)
+      void L
+      chaineDuFleau(p, ox, oy, f.x, f.y, ACIER, fl.chaine.lourde !== undefined)
       const rvx = f.vx - v0.vx
       const rvy = f.vy - v0.vy
       // (ses pics et son reflet grandissent avec la masse — voir `zoneDeLArme`)
@@ -21116,6 +21152,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.px(Math.round(bx), Math.round(by), ACIER[5])
         if (glace && R.next() < 0.4) etincelles.ajouter('etincelle', ox + R.range(-r, r), oy + R.range(-r, r), rvx * 0.05 + R.range(-6, 6), rvy * 0.05 + R.range(-6, 6), R.range(0.3, 0.6), GLACE[R.next() < 0.5 ? 5 : 6], 1, 1)
       }
+      // (L'ENCLUME : la masse chauffe à mesure qu'elle cogne le même ennemi — une lueur orange, puis d'or, qui grandit
+      // avec le multiplicateur et retombe quand la suite s'oublie ; voir `Arme.fleau.enclume`)
+      const en = fl.enclume
+      if (en !== undefined && f.enclume !== undefined) {
+        let chaud = 0
+        for (const s of Object.values(f.enclume)) if (m.t - s.a <= en.oubli) chaud = Math.max(chaud, (Math.min(en.max, Math.pow(en.pas, s.n)) - 1) / (en.max - 1))
+        if (chaud > 0) {
+          p.glow(f.x, f.y, fl.rayon * (1.4 + chaud), FEU[5], 0.25 + 0.45 * chaud)
+          if (chaud > 0.6) p.glow(f.x, f.y, fl.rayon * 0.9, FEU[7], 0.3 * chaud)
+        }
+      }
       masse(f.x, f.y, rvx, rvy, fl.rayon, sz)
     }
     p.place(0, 0)
@@ -21146,10 +21193,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ay = v0.y - uy * arriere
       const bx = v0.x + ux * bord
       const by = v0.y + uy * bord
-      p.line(ax + 1, ay + 1, bx + 1, by + 1, ACIER[0])
-      p.line(ax, ay, bx, by, ACIER[3])
-      const n = Math.max(1, Math.floor((bord + arriere) / 2))
-      for (let q = 1; q < n; q += 2) p.px(Math.round(ax + ((bx - ax) * q) / n), Math.round(ay + ((by - ay) * q) / n), ACIER[5])
+      chaineDuFleau(p, ax, ay, bx, by, ACIER, fl.chaine.lourde !== undefined)
       // (le pivot sur le toit : un moyeu d'acier cerclé, qui tient la chaîne)
       p.circle(v0.x, v0.y, 3, ACIER[0])
       p.circle(v0.x, v0.y, 2.2, ACIER[3])

@@ -1035,6 +1035,12 @@ export const MUTATIONS: Mutation[] = [
   // ou du contrepoids appelle une petite Massue du ciel sur l'ennemi touché — moitié de sa zone (12,5) et de ses dégâts (1,25
   // fois la masse), moitié de sa taille, une chute plus courte (0,5 s) — voir `Arme.fleau.averse`)
   variation('fleau-averse', 'fleau', 'Averse', 'Un critique du fléau fait tomber une petite masse du ciel sur l’ennemi.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, averse: { rayon: 12.5, part: 1.25, delai: 0.5, taille: 0.5 } } }))),
+  // (« CHAÎNE D'ANCRE », d'abord « Chaîne lourde » (la racine d'« Ogives lourdes », en réserve) — Keko, 08/12 : « ok pour chaîne lourde » : une chaîne d'ancre à gros maillons, deux fois plus
+  // épaisse, qui frappe à 60 % de la masse au lieu de 6 — voir `Arme.fleau.chaine.lourde`)
+  variation('fleau-chaine-lourde', 'fleau', 'Chaîne d’ancre', 'La chaîne du fléau s’épaissit et frappe presque comme la masse.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, chaine: { ...a.fleau.chaine, epaisseur: a.fleau.chaine.epaisseur * 2, lourde: 0.6 } } }))),
+  // (« ENCLUME » — Keko, 08/12 : « ok pour enclume », la carte contre les gros : chaque coup de la masse sur un même ennemi
+  // +20 % sur le précédent, jusqu'à ×3, oublié après 2 s — voir `Arme.fleau.enclume`)
+  variation('fleau-enclume', 'fleau', 'Enclume', 'La masse frappe plus fort à chaque coup sur un même ennemi.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, enclume: { pas: 1.2, max: 3, oubli: 2 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque
