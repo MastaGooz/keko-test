@@ -1010,6 +1010,10 @@ export const MUTATIONS: Mutation[] = [
   // recoupe au retour un ennemi qu'elle a coupé à l'aller lui inflige une coupe bonus, à part, qui peut être critique —
   // voir `Arme.scie.entaille`)
   variation('scie-entaille', 'scie', 'Entaille', 'Coupé à l’aller puis au retour par la même scie : dégâts bonus.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, entaille: { part: 1 } } }))),
+  // (« FRONDE » — Keko, 08/12, son idée : « quand la scie revient, elle part dans le sens opposé, comme si le vaisseau la
+  // tirait de l'arrière, et elle revient » ; « ok pour fronde, avec la toupie sur les deux courses » — voir
+  // `Arme.scie.fronde`)
+  variation('scie-fronde', 'scie', 'Fronde', 'À son retour, la scie repart à l’opposé pour une seconde course.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, fronde: true } }))),
   // (« AFFÛTAGE » — Keko, 08/12 : « ok pour affûtage » : chaque ennemi coupé donne +15 % de dégâts à la scie jusqu'à son
   // retour ; la lame blanchit — voir `Arme.scie.affutage`)
   variation('scie-affutage', 'scie', 'Affûtage', 'Chaque ennemi coupé donne +15 % de dégâts à la scie jusqu’à son retour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, affutage: { part: 0.15 } } }))),

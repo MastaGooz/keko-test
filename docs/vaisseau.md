@@ -13311,3 +13311,16 @@ d'épaisseur 4,5 fois la zone de la scie (×1,3 sur un critique) ; rampe dorée 
 Keko : « on ne la voit pas… un peu plus grosse, toujours proportionnelle à la scie ». Rayon 15 et épaisseur 7 fois la
 zone de la scie (au lieu de 9 et 4,5), un peu plus long à passer, tenir et s'effacer (0,05 / 0,05 / 0,16 s) ; chaque
 entaille porte maintenant sa vie (`vie`), celles de la Lacération gardent la leur.
+
+### La scie : la Fronde, sa sixième carte (08/12)
+
+Après trois séries de propositions refusées (« ça manque d'originalité »), l'idée de Keko : « quand la scie revient à son
+retour, elle part dans le sens opposé, comme si le vaisseau la tirait de l'arrière, et elle revient » ; « ok pour
+fronde, avec la toupie sur les deux courses ». Carte « Fronde » : « À son retour, la scie repart à l'opposé pour une
+seconde course. » À son premier retour, au lieu d'être rattrapée, elle est relancée À L'OPPOSÉ DE SON LANCER (pas du nez
+du vaisseau : il ne regarde pas toujours sa cible), de l'autre côté de la coque, pour une seconde course entière — la
+Toupie au bout des deux —, puis rattrapée (`Arme.scie.fronde`, `Scie.relancee`) ; l'Affûtage court sur les deux
+courses, l'Entaille compte chaque course à part. À la relance, le son du lancer et six étincelles d'acier
+(`frondeRelance`). Mesuré : un insecte derrière, jamais coupé sans elle, prend 14 (aller et retour) ; avec la Toupie,
+49 devant et 42 derrière. Vu en capture. LA SCIE A SES SIX CARTES : Vitriol, Toupie, Affûtage, Boomerang, Entaille,
+Fronde.

@@ -25267,6 +25267,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           break
         }
+        case 'frondeRelance': {
+          // (LA FRONDE RELANCE LA SCIE de l'autre côté du vaisseau — voir `Arme.scie.fronde` : le son du lancer, une gerbe
+          // d'étincelles d'acier)
+          for (let i = 0; i < 6; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vit = R.range(40, 90)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.1, 0.25), i < 2 ? N.WHITE : FEU[6], 1, 1.5)
+          }
+          jouer('scie', { dx: ev.x - v.x, dy: ev.y - v.y })
+          break
+        }
         case 'boomerang': {
           // (UNE MINI-SCIE PART D'UN CRITIQUE — voir `Arme.scie.boomerang` : deux étincelles, le son de la scie, un par
           // dixième de seconde au plus — dans un tas, les critiques s'enchaînent)

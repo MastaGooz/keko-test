@@ -1536,7 +1536,7 @@ export type Arme = {
    * est à `rayon` d'elle toutes les `tic` secondes, puis revient. L'AFFÛTAGE (Keko, 08/12) : chaque insecte coupé dans ce
    * lancer — une fois par sens, une fois dans la Toupie — lui donne `part` de dégâts en plus, jusqu'à son retour.
    */
-  scie?: { aller: number; retour: number; virage: number; rayon: number; /** LE BOOMERANG (Keko, 08/12 : « une mini-scie fait un effet boomerang lorsque la scie fait un coup critique ») : chaque critique de la scie lance, de la scie, une mini-scie vers l'ennemi touché ; elle décrit UN CERCLE de diamètre `rayon` qui passe par le centre de la scie et la suit (Keko, 08/12 : « qu'elle suive la position de la scie principale, tout en décrivant un cercle… qui passe sur le milieu de la scie originelle »), en `duree` secondes, et revient au milieu de la scie, frappant à `part` ce qu'elle traverse, une fois par ennemi ; une mini-scie n'en lance pas. */ boomerang?: { part: number; rayon: number; duree: number }; /** L'ENTAILLE (Keko, 08/12 — refaite : « une seule scie inflige des dégâts bonus au retour si elle a touché le même ennemi à l'aller ; c'est la scie qui porte l'information ») : quand une scie recoupe au retour un ennemi qu'ELLE a coupé à l'aller (Toupie comprise), il prend en plus une coupe bonus de `part` — des dégâts à part, pas une majoration, qui ont leur propre critique. */ entaille?: { part: number }; toupie?: { duree: number; rayon: number; tic: number }; affutage?: { part: number } }
+  scie?: { aller: number; retour: number; virage: number; rayon: number; /** LE BOOMERANG (Keko, 08/12 : « une mini-scie fait un effet boomerang lorsque la scie fait un coup critique ») : chaque critique de la scie lance, de la scie, une mini-scie vers l'ennemi touché ; elle décrit UN CERCLE de diamètre `rayon` qui passe par le centre de la scie et la suit (Keko, 08/12 : « qu'elle suive la position de la scie principale, tout en décrivant un cercle… qui passe sur le milieu de la scie originelle »), en `duree` secondes, et revient au milieu de la scie, frappant à `part` ce qu'elle traverse, une fois par ennemi ; une mini-scie n'en lance pas. */ boomerang?: { part: number; rayon: number; duree: number }; /** LA FRONDE (Keko, 08/12 : « quand la scie revient, elle part dans le sens opposé, comme si le vaisseau la tirait de l'arrière ») : à son premier retour, au lieu d'être rattrapée, elle est relancée À L'OPPOSÉ DE SON LANCER, de l'autre côté du vaisseau, pour une seconde course entière — Toupie comprise (« avec la toupie sur les deux courses ») —, puis rattrapée ; l'Affûtage court sur les deux, l'Entaille compte chaque course à part. */ fronde?: boolean; /** L'ENTAILLE (Keko, 08/12 — refaite : « une seule scie inflige des dégâts bonus au retour si elle a touché le même ennemi à l'aller ; c'est la scie qui porte l'information ») : quand une scie recoupe au retour un ennemi qu'ELLE a coupé à l'aller (Toupie comprise), il prend en plus une coupe bonus de `part` — des dégâts à part, pas une majoration, qui ont leur propre critique. */ entaille?: { part: number }; toupie?: { duree: number; rayon: number; tic: number }; affutage?: { part: number } }
   /**
    * DES BALISES-PIÈGES (l'Ingénieur, Keko, 15/11 : « il pose des balises sur son passage ; quand un ennemi passe entre
    * deux balises, chaque balise tire vers celle d'en face — des espèces de clous, de rivets —, l'ennemi en reçoit un de
@@ -2741,7 +2741,7 @@ export const formeDuGivre = (g: Givre, ang: number): number => (g.irreguliere ==
 export type Balise = { id: number; x: number; y: number; nee: number; arme: number; /** Son rang dans son trio (0, 1, 2 : la troisième ferme le triangle), et son trio (l'id de sa première balise). */ rang: number; trio: number; /** Les balises auxquelles elle est reliée (posées avant elle), et pour chaque ligne les insectes qui sont dessus et l'instant de sa prochaine décharge s'ils y restent. */ liens: { vers: number; sur: number[]; dechargeA: number }[] }
 
 /** Une scie lancée (voir `Arme.scie`) : son arme, où, sa vitesse, sa direction de départ, quand, si elle revient, ceux qu'elle a touchés dans ce sens. */
-export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[]; /** LA TOUPIE : depuis quand elle tourne sur place, sa dernière frappe, ceux qu'elle a déjà meulés (pour l'Affûtage). */ toupie?: { depuis: number; ticA: number; meules: number[] }; /** UNE MINI-SCIE DU BOOMERANG (voir `Arme.scie.boomerang`) : la scie d'où elle part (elle y revient), son origine — celle de la scie, suivie tant qu'elle vole —, son cap de départ, son côté. */ mini?: { de: number; ox: number; oy: number; cap: number; cote: number }; /** L'ENTAILLE : ceux qu'elle a coupés à l'aller (Toupie comprise) dans ce lancer (voir `Arme.scie.entaille`). */ aller?: number[]; /** L'AFFÛTAGE : combien d'insectes elle a coupés dans ce lancer. */ affute?: number }
+export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[]; /** LA TOUPIE : depuis quand elle tourne sur place, sa dernière frappe, ceux qu'elle a déjà meulés (pour l'Affûtage). */ toupie?: { depuis: number; ticA: number; meules: number[] }; /** UNE MINI-SCIE DU BOOMERANG (voir `Arme.scie.boomerang`) : la scie d'où elle part (elle y revient), son origine — celle de la scie, suivie tant qu'elle vole —, son cap de départ, son côté. */ mini?: { de: number; ox: number; oy: number; cap: number; cote: number }; /** L'ENTAILLE : ceux qu'elle a coupés à l'aller (Toupie comprise) dans ce lancer (voir `Arme.scie.entaille`). */ aller?: number[]; /** LA FRONDE : elle a été relancée par l'arrière (sa seconde course). */ relancee?: boolean; /** L'AFFÛTAGE : combien d'insectes elle a coupés dans ce lancer. */ affute?: number }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
 export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
@@ -2801,6 +2801,8 @@ export type Evenement =
   | { type: 'volcan'; x: number; y: number; rayon: number }
   /** Une entaille de la scie se rouvre (voir `Arme.scie.entaille`). */
   | { type: 'entailleOuverte'; id: number; x: number; y: number; /** Le sens de la scie qui coupe. */ cap: number; critique: boolean }
+  /** Le vaisseau relance sa scie par l'arrière (voir `Arme.scie.fronde`). */
+  | { type: 'frondeRelance'; x: number; y: number }
   /** Un critique de la scie lance une mini-scie (voir `Arme.scie.boomerang`). */
   | { type: 'boomerang'; x: number; y: number }
   /** Une scie part ; le vaisseau la rattrape (voir `Arme.scie`). */
@@ -6733,7 +6735,22 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     // LA RÉCEPTION : au contact du vaisseau, au retour (ou, perdue trop longtemps, elle rentre d'elle-même)
     // (au lance-scie ; ou, si elle passe par la coque en venant de l'arrière, dans la coque)
     const bo = boucheDansLeMonde(v, a)
-    if ((s.revient && (Math.hypot(bo.x - s.x, bo.y - s.y) <= 6 || Math.hypot(v.x - s.x, v.y - s.y) <= c.rayon)) || age > sc.aller + (tp?.duree ?? 0) + 6) {
+    const rentree = s.revient && (Math.hypot(bo.x - s.x, bo.y - s.y) <= 6 || Math.hypot(v.x - s.x, v.y - s.y) <= c.rayon)
+    // (LA FRONDE : à son premier retour, le vaisseau la relance par l'arrière — une seconde course entière, sa Toupie
+    // comprise ; l'Entaille repart de zéro, l'Affûtage continue)
+    if (rentree && sc.fronde === true && s.relancee !== true) {
+      // (à l'opposé de son lancer, de l'autre côté du vaisseau)
+      const cap = s.cap0 + Math.PI
+      const v0 = (2 * (a.portee - c.rayon - 2)) / sc.aller
+      ;(s.x = v.x + Math.cos(cap) * (c.rayon + 2)), (s.y = v.y + Math.sin(cap) * (c.rayon + 2))
+      ;(s.vx = Math.cos(cap) * v0), (s.vy = Math.sin(cap) * v0), (s.cap0 = cap)
+      ;(s.lancee = m.t), (s.revient = false), (s.touches = []), (s.relancee = true)
+      delete s.toupie
+      delete s.aller
+      ev.push({ type: 'frondeRelance', x: s.x, y: s.y })
+      continue
+    }
+    if (rentree || age > sc.aller + (tp?.duree ?? 0) + 6) {
       m.scies.splice(k, 1)
       ev.push({ type: 'scieRattrapee', x: s.x, y: s.y })
     }

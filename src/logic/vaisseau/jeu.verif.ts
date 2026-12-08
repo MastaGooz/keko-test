@@ -1354,6 +1354,12 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const [en] = mesurer({ entaille: { part: 1 } }, [[50, 0]])
   const [enTp] = mesurer({ entaille: { part: 1 }, toupie: { duree: 1, rayon: 18, tic: 0.2 } }, [[75, 0]])
   verifier(`l’Entaille : à l’aller puis au retour, ${en} (sans elle, ${sansTp}) ; avec la Toupie, ${enTp} (sans elle, ${tp})`, en === sansTp + 7 && enTp === tp + 7)
+  // (LA FRONDE — Keko, 08/12 : un insecte devant, à 40, un derrière, à 50 ; sans elle, celui de derrière n'est jamais
+  // coupé ; avec elle, la scie repart par l'arrière et le coupe à l'aller et au retour — avec la Toupie, sur les deux courses)
+  const fr = mesurer({ fronde: true }, [[40, 0], [-50, 0]])
+  const sansFr = mesurer({}, [[40, 0], [-50, 0]])
+  const frTp = mesurer({ fronde: true, toupie: { duree: 1, rayon: 18, tic: 0.2 } }, [[75, 0], [-75, 0]])
+  verifier(`la Fronde : derrière, ${fr[1]} (sans elle, ${sansFr[1]}) ; devant, ${fr[0]} ; avec la Toupie, au bout des deux courses, ${frTp[0]} et ${frTp[1]}`, sansFr[1] === 0 && fr[1] === 14 && fr[0] === 14 && frTp[0] >= 42 && frTp[1] >= 42)
   // (L'AFFÛTAGE — cinq insectes en ligne : chacun coupé aiguise la lame pour les suivants)
   const ligne: [number, number][] = [[20, 0], [30, 0], [40, 0], [50, 0], [60, 0]]
   const af = mesurer({ affutage: { part: 0.15 } }, ligne)
