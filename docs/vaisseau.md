@@ -13381,3 +13381,9 @@ percute ce qu'il croise : 50 % du coup, et le percuté part à son tour, sans bl
 jauge de stagger prend 15 (`ebranler`) ; un projeté qui percute un grand lui donne le coup ENTIER. À l'écran : traits
 de vitesse derrière le projeté, gerbes aux chocs, grosse gerbe d'or sur un grand ébranlé. Un ennemi tué par le
 critique même n'est pas projeté (les moucherons, souvent). Chiffres de moi.
+
+**ABANDONNÉ, CODE COMPRIS (08/12).** Keko, « ça va pas rendre le vaisseau intouchable, avec beaucoup de crit ? », puis
+« laisser tomber l'idée, ça risque de causer un problème ; la règle des 2 secondes semble un pansement de fortune » :
+un contrôle qui grandit avec le critique et la cadence (le fléau tourne plus vite) pouvait renvoyer le même ennemi à
+chaque tour — exactement ce que le crible des cartes refuse. Le code est dans `git log` (3acdf26f). La variation sur
+coup critique du fléau reste à trouver.

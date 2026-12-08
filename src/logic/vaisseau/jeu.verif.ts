@@ -2346,36 +2346,6 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const sans = frappe(false)
     verifier(`le Contrepoids : l’insecte prend ${avec.pv.toFixed(1)} en 3 s (sans lui, ${sans.pv.toFixed(1)}) — des coups de 4,8 en plus`, avec.pv > sans.pv && Math.abs(((avec.pv - sans.pv) / 4.8) - Math.round((avec.pv - sans.pv) / 4.8)) < 1e-6)
   }
-  // (LA CARAMBOLE — Keko, 08/12 : critique certain ; l'insecte A sur la course de la masse part dans son sens et percute B,
-  // plus loin sur sa route — la masse le touche en arrivant, il part en biais —, qui perd la moitié du coup et part à son tour ; un grand, lui, ne part pas : sa jauge prend 15)
-  {
-    const ca = { vitesse: 220, duree: 0.45, part: 0.5, ebranle: 15 }
-    const cg = { ...cfg, passifs: { ...cfg.passifs, critique: 1000 }, armes: [{ ...fleau, fleau: { ...fleau.fleau, carambole: ca } }] }
-    const essai = (grand: boolean) => {
-      const wg = nouveauMonde(cg, 3)
-      wg.ennemis.push(insecte(1, 0, -22), insecte(2, 26, -38))
-      if (grand) wg.ennemis[0].grand = true
-      const ev: Evenement[] = []
-      let partiA: number | null = null
-      for (let i = 0; i < 60 * 2; i++) {
-        const [A, B] = [wg.ennemis.find((e) => e.id === 1), wg.ennemis.find((e) => e.id === 2)]
-        if (A !== undefined && A.carambole === undefined && partiA === null) A.corps = { ...A.corps, x: 0, y: -22, vx: 0, vy: 0 }
-        if (B !== undefined && B.carambole === undefined && B.pv === 1000) B.corps = { ...B.corps, x: 26, y: -38, vx: 0, vy: 0 }
-        wg.vaisseau = { ...wg.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-        ev.push(...avancerLeMonde(cg, wg, 1 / 60, { x: 0, y: 0 }).evenements)
-        if (partiA === null && A?.carambole !== undefined) partiA = A.corps.x
-      }
-      return { wg, ev, partiA }
-    }
-    const pa = essai(false)
-    const B = pa.wg.ennemis.find((e) => e.id === 2)!
-    const coupDeA = pa.ev.find((e) => e.type === 'carambole') !== undefined
-    const choc = pa.ev.filter((e) => e.type === 'caramboleChoc').length
-    verifier(`la Carambole : un critique projette l’insecte (${coupDeA}), qui percute son voisin (${choc} choc, il perd ${1000 - B.pv} hors des coups de la masse)`, coupDeA && choc >= 1 && B.pv < 1000)
-    const gr = essai(true)
-    const A = gr.wg.ennemis.find((e) => e.id === 1)!
-    verifier(`la Carambole sur un grand : il ne part pas (${A.carambole === undefined && gr.partiA === null}), il est ébranlé (${gr.ev.some((e) => e.type === 'caramboleEbranle')})`, A.carambole === undefined && gr.partiA === null && gr.ev.some((e) => e.type === 'caramboleEbranle'))
-  }
   // (le vaisseau file à 60 : la masse continue de faire le tour autour de lui, tenue à 22 — à vitesse constante, une
   // masse au bout d'une chaîne tourne comme à l'arrêt ; elle ne traîne que quand il accélère ou vire)
   const w2 = nouveauMonde(cfg, 3)

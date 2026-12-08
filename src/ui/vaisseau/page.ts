@@ -21014,30 +21014,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * sombre, du vaisseau à la masse ; LA MASSE, une boule d'acier cernée, éclairée d'un côté, hérissée de huit pics qui
    * tournent avec elle ; derrière elle, un FLOU DE VITESSE — quelques traces qui pâlissent le long de sa course.
    */
-  /** Le dernier choc de la Carambole qui a sonné (une pluie de chocs ne fait qu'un son par 0,06 s). */
-  let caramboleSonA = -10
   const ACIER_DU_FLEAU = ['#151520', '#2a2a3a', '#45455a', '#68687f', '#9797ad', '#d6d6e6'].map((c) => N.hex(c))
   function dessinerLesFleaux(p: Peintre): void {
     if (m.fleaux.length === 0 || m.phase !== 'vol') return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     const v0 = m.vaisseau
-    // (LES PROJETÉS DE LA CARAMBOLE : des traits de vitesse derrière eux, qui raccourcissent quand ils freinent — voir
-    // `Arme.fleau.carambole`)
-    for (const e of m.ennemis) {
-      const ca = e.carambole
-      if (ca === undefined) continue
-      const k = Math.max(0, 1 - (m.t - ca.depuis) / (ca.jusque - ca.depuis))
-      const sp = Math.hypot(ca.vx, ca.vy) || 1
-      const ux = ca.vx / sp
-      const uy = ca.vy / sp
-      const r = rayonDe(CONF, e)
-      const l = sp * k * 0.12 + r
-      for (const d of [-0.6, 0, 0.6]) {
-        const bx = e.corps.x - ux * r * 0.6 - uy * d * r
-        const by = e.corps.y - uy * r * 0.6 + ux * d * r
-        p.line(bx, by, bx - ux * l * (d === 0 ? 1 : 0.7), by - uy * l * (d === 0 ? 1 : 0.7), d === 0 ? N.WHITE : PEPITE[3])
-      }
-    }
     for (const f of m.fleaux) {
       const fl = CONF.armes[f.arme]?.fleau
       if (fl === undefined) continue
@@ -25904,37 +25885,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(30, 80), Math.sin(a) * R.range(30, 80), R.range(0.12, 0.3), R.next() < 0.5 ? N.WHITE : PEPITE[2], 1, 1.5)
           }
           secousse = Math.max(secousse, 0.15)
-          break
-        case 'carambole': {
-          // (LA CARAMBOLE : l'ennemi part — une gerbe derrière lui, à l'opposé de sa course, et un éclat blanc)
-          const sp = Math.hypot(ev.vx, ev.vy) || 1
-          for (let i = 0; i < 10; i++) {
-            const a = Math.atan2(-ev.vy, -ev.vx) + R.range(-0.7, 0.7)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 110), Math.sin(a) * R.range(40, 110), R.range(0.15, 0.35), R.next() < 0.5 ? N.WHITE : PEPITE[3], 1, 2)
-          }
-          for (let i = 0; i < 4; i++) etincelles.ajouter('etincelle', ev.x, ev.y, (ev.vx / sp) * R.range(60, 120), (ev.vy / sp) * R.range(60, 120), R.range(0.1, 0.2), N.WHITE, 1, 2)
-          secousse = Math.max(secousse, 0.25)
-          break
-        }
-        case 'caramboleChoc':
-          // (un projeté en percute un autre : un choc sec, des éclats ; sur un grand, plus fort)
-          if (t - caramboleSonA > 0.06) {
-            caramboleSonA = t
-            jouer('fleau', { dx: ev.x - v.x, dy: ev.y - v.y })
-          }
-          for (let i = 0; i < (ev.grand ? 14 : 6); i++) {
-            const a = R.range(0, Math.PI * 2)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(30, ev.grand ? 120 : 70), Math.sin(a) * R.range(30, ev.grand ? 120 : 70), R.range(0.12, 0.3), R.next() < 0.5 ? N.WHITE : PEPITE[2], 1, 1.5)
-          }
-          secousse = Math.max(secousse, ev.grand ? 0.3 : 0.18)
-          break
-        case 'caramboleEbranle':
-          // (un critique sur un grand : il ne part pas, il encaisse — une grosse gerbe d'or et une forte secousse)
-          for (let i = 0; i < 16; i++) {
-            const a = R.range(0, Math.PI * 2)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(50, 140), Math.sin(a) * R.range(50, 140), R.range(0.2, 0.45), R.next() < 0.4 ? N.WHITE : PEPITE[R.next() < 0.5 ? 2 : 3], 1, 2)
-          }
-          secousse = Math.max(secousse, 0.35)
           break
         case 'chaineFrappe':
           // (la chaîne fouette un insecte : un cliquetis sec, deux étincelles — moins que la masse)
