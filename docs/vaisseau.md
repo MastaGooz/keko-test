@@ -13507,3 +13507,9 @@ Keko : « la hitbox du contrepoids est mal gérée, il touche visuellement mais 
 `prise × taille` = 7,5 × 0,55 ≈ 4,1 (plus le rayon de l'ennemi), alors que l'ancre dessinée — verge, jas, bras en
 croissant et pattes — déborde de sa taille. La masse, elle, frappe à 7,5 pour une boule de 5,5. La prise de l'ancre est
 désormais une fois et demie sa taille (`PRISE_DE_L_ANCRE`, 1,5) : ≈ 6,2.
+
+### Le Bombardement s'appelle « Massue » (08/12)
+
+Keko : « plutôt que bombardement on peut écrire "massue" ? » — le nom de la carte seul ; son identifiant reste
+`fleau-bombardement` (les liens donnés marchent), et le code dit encore « chute » (`Arme.fleau.chute`). Aucune carte ne
+partageait sa racine (`talents.verif` passe).
