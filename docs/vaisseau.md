@@ -13255,3 +13255,12 @@ qui est encore dans sa zone. Les mini-scies du Boomerang n'entaillent pas. À l'
 plaie qui s'élargit, une gerbe rouge et le « shing » de l'Exécution (un par 0,08 s au plus). Mesuré : un insecte sur la
 course, 21 au lieu de 14 ; au bout de la course avec la Toupie, 56 au lieu de 49. Pas vu en capture (les scies du
 bestiaire passaient à côté) : à juger en jeu.
+
+### L'Entaille enfin visible, et incandescente (08/12)
+
+Keko : « Je vois absolument rien visuellement pour l'entaille. » La cause : `dessinerLePlasma`, qui appelle les
+dessins des faisceaux, des exécutions — et des entailles —, sort d'emblée quand rien des siens n'est à l'écran ; les
+entailles n'étaient pas dans sa liste : elles ne se dessinaient que par hasard, quand un orbe ou une exécution était là.
+Ajoutées. Et en capture, la plaie rouge se perdait dans les capteurs rouges des cuirassiers — LE ROUGE EST AUX
+TÉLÉGRAPHES DES ENNEMIS : elle est maintenant INCANDESCENTE (le `FEU` : orange, cœur blanc qui bat), plus longue
+(1,1 fois le rayon de l'ennemi + 3) et plus épaisse ; sa gerbe à l'ouverture aussi.

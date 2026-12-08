@@ -16219,27 +16219,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /**
-   * L'ENTAILLE DE LA SCIE (Keko, 08/12 — voir `Arme.scie.entaille` ; à ne pas confondre avec celles de la Lacération) : sur chaque ennemi entaillé, une plaie rouge en
+   * L'ENTAILLE DE LA SCIE (Keko, 08/12 — voir `Arme.scie.entaille` ; à ne pas confondre avec celles de la Lacération) :
+   * INCANDESCENTE, PAS ROUGE — le rouge est aux télégraphes des ennemis, et se perdait dans les capteurs des cuirassiers —,
+   * sur chaque ennemi entaillé, une coupe chauffée orange à cœur blanc en
    * travers de la course de la scie, qui palpite ; rouverte, elle s'ouvre en grand — un éclair blanc, la plaie qui
    * s'élargit et pâlit, une gerbe rouge (`entaillesOuvertes`).
    */
   const entaillesOuvertes: { x: number; y: number; r: number; t0: number; a: number }[] = []
   let entailleA = -10
   function dessinerLesEntaillesDeLaScie(p: Peintre): void {
-    const S = ROUGE_VOLT
+    const S = FEU
     for (const s of m.scies) {
       if (s.entailles === undefined) continue
       for (const id of s.entailles) {
         const e = m.ennemis.find((x) => x.id === id)
         if (e === undefined) continue
-        const L = rayonDe(CONF, e) * 0.9 + 2
+        const L = rayonDe(CONF, e) * 1.1 + 3
         const a = s.cap0 + Math.PI / 2 + (alea(id, 1, 7) - 0.5) * 0.6
         const ux = Math.cos(a)
         const uy = Math.sin(a)
         const bat = 0.6 + 0.4 * Math.sin(t * 10 + id)
-        p.glowLine(e.corps.x - ux * L, e.corps.y - uy * L, e.corps.x + ux * L, e.corps.y + uy * L, 3, S[3], 0.4 * bat)
-        p.line(e.corps.x - ux * L, e.corps.y - uy * L, e.corps.x + ux * L, e.corps.y + uy * L, S[4], 0.9)
-        p.line(e.corps.x - ux * L * 0.5, e.corps.y - uy * L * 0.5, e.corps.x + ux * L * 0.5, e.corps.y + uy * L * 0.5, S[6], bat)
+        p.glowLine(e.corps.x - ux * L, e.corps.y - uy * L, e.corps.x + ux * L, e.corps.y + uy * L, 5, S[4], 0.5 * bat)
+        for (const o of [-0.6, 0.6]) p.line(e.corps.x - ux * L - uy * o, e.corps.y - uy * L + ux * o, e.corps.x + ux * L - uy * o, e.corps.y + uy * L + ux * o, S[5], 0.95)
+        p.line(e.corps.x - ux * L * 0.7, e.corps.y - uy * L * 0.7, e.corps.x + ux * L * 0.7, e.corps.y + uy * L * 0.7, bat > 0.8 ? N.WHITE : S[7], 1)
       }
     }
     for (let i = entaillesOuvertes.length - 1; i >= 0; i--) {
@@ -16249,7 +16251,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         entaillesOuvertes.splice(i, 1)
         continue
       }
-      const L = (o.r * 0.9 + 2) * (1 + 0.6 * u)
+      const L = (o.r * 1.1 + 3) * (1 + 0.6 * u)
       const ux = Math.cos(o.a)
       const uy = Math.sin(o.a)
       if (u < 0.2) p.glow(o.x, o.y, o.r + 6, N.WHITE, 0.6 * (1 - u / 0.2))
@@ -16334,7 +16336,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLePlasma(p: Peintre): void {
     for (let i = eclatsDePlasma.length - 1; i >= 0; i--) if (t - eclatsDePlasma[i].t0 > DUREE_DE_L_ECLAT) eclatsDePlasma.splice(i, 1)
     const orbes = m.obus.filter((o) => o.arme === 'plasma')
-    if (orbes.length === 0 && foudresTesla.length === 0 && m.faisceaux.length === 0 && executions.length === 0 && impulsionsVertes.length === 0 && m.balisesLaser.length === 0 && dechargesDeBalise.length === 0 && m.harpons.length === 0 && cassuresDuHarpon.length === 0 && eclatsDePlasma.length === 0 && rubans.size === 0 && popsDEssaim.length === 0 && m.spheres.length === 0 && m.puits.length === 0 && effondrements.length === 0 && traitsDuRail.length === 0 && trainesDuRailgun.size === 0 && m.sillons.length === 0 && !m.obus.some((o) => o.arme === 'essaim' || o.arme === 'arcane' || o.arme === 'railgun')) return
+    // (… ET LES ENTAILLES DE LA SCIE — Keko, 08/12 : « je vois absolument rien » : oubliées ici, elles ne se dessinaient jamais)
+    if (orbes.length === 0 && foudresTesla.length === 0 && m.faisceaux.length === 0 && executions.length === 0 && entaillesOuvertes.length === 0 && !m.scies.some((s) => s.entailles !== undefined && s.entailles.length > 0) && impulsionsVertes.length === 0 && m.balisesLaser.length === 0 && dechargesDeBalise.length === 0 && m.harpons.length === 0 && cassuresDuHarpon.length === 0 && eclatsDePlasma.length === 0 && rubans.size === 0 && popsDEssaim.length === 0 && m.spheres.length === 0 && m.puits.length === 0 && effondrements.length === 0 && traitsDuRail.length === 0 && trainesDuRailgun.size === 0 && m.sillons.length === 0 && !m.obus.some((o) => o.arme === 'essaim' || o.arme === 'arcane' || o.arme === 'railgun')) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     dessinerLesSpheres(p)
     dessinerLesPuits(p)
@@ -25286,7 +25289,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           for (let i = 0; i < 8; i++) {
             const a = R.range(0, Math.PI * 2)
             const vit = R.range(40, 100)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.3), [N.WHITE, ROUGE_VOLT[5], ROUGE_VOLT[4]][Math.floor(R.next() * 3)], 1, 2)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.15, 0.3), [N.WHITE, FEU[6], FEU[5]][Math.floor(R.next() * 3)], 1, 2)
           }
           if (t - entailleA > 0.08) {
             entailleA = t
