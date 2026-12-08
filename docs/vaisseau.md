@@ -13486,3 +13486,5 @@ chaîne au-dessus du vaisseau comme si c'était attaché au toit ».
 Keko : « on peut rajouter une onde de choc à l'atterrissage ? Juste visuelle ». Un front d'air qui file de 0,6 à 3 fois
 la zone en 0,6 s, rapide au départ puis freiné (1 − (1 − k)³) : un bord blanc devant, une bande d'acier pâle derrière,
 qui s'amincissent et s'éteignent — sous l'éclair et l'anneau de l'impact, qui restent. Elle ne frappe rien.
+
+Keko : « moins grosse l'onde » — elle s'arrête à 1,8 fois la zone au lieu de 3, sa bande pâle plus fine (2,5 au lieu de 4).

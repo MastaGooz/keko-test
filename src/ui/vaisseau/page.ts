@@ -21222,12 +21222,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     ondesDeChute = ondesDeChute.filter((o) => t - o.t0 < 0.6)
     for (const o of ondesDeChute) {
       // (L'ONDE DE CHOC — Keko, 08/12 : « une onde de choc à l'atterrissage, juste visuelle » : un front d'air qui file
-      // jusqu'à trois fois la zone, rapide au départ puis freiné ; une bande pâle derrière lui, un bord clair devant, qui
+      // jusqu'à 1,8 fois la zone — « moins grosse », d'abord trois —, rapide au départ puis freiné ; une bande pâle derrière lui, un bord clair devant, qui
       // s'amincissent et s'éteignent ; elle ne frappe rien)
       const kc = (t - o.t0) / 0.6
       const e = 1 - (1 - kc) * (1 - kc) * (1 - kc)
-      const rc = o.r * (0.6 + 2.4 * e)
-      p.arc(o.x, o.y, rc - 2, 4 * (1 - kc) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[3], 0.35 * (1 - kc))
+      const rc = o.r * (0.6 + 1.2 * e)
+      p.arc(o.x, o.y, rc - 1.5, 2.5 * (1 - kc) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[3], 0.35 * (1 - kc))
       p.arc(o.x, o.y, rc, 1.5 * (1 - kc) + 1, 0, Math.PI * 2, N.WHITE, 0.7 * (1 - kc))
       if (t - o.t0 >= 0.35) continue
       const k = (t - o.t0) / 0.35
