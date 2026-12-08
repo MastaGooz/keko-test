@@ -2346,6 +2346,24 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const sans = frappe(false)
     verifier(`le Contrepoids : l’insecte prend ${avec.pv.toFixed(1)} en 3 s (sans lui, ${sans.pv.toFixed(1)}) — des coups de 4,8 en plus`, avec.pv > sans.pv && Math.abs(((avec.pv - sans.pv) / 4.8) - Math.round((avec.pv - sans.pv) / 4.8)) < 1e-6)
   }
+  // (LE PENDULE — Keko, 08/12 : un insecte à 38, hors de portée de la masse (22 + sa prise) ; avec la carte, la petite boule,
+  // à 11 d'elle, l'atteint)
+  {
+    const frappe = (avec: boolean) => {
+      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(avec ? { pendule: { taille: 0.45, part: 0.5, longueur: 0.5, vitesse: 7 } } : {}) } }] }
+      const wg = nouveauMonde(cg, 3)
+      wg.ennemis.push(insecte(1, 38, 0))
+      for (let i = 0; i < 60 * 3; i++) {
+        wg.ennemis[0].corps = { ...wg.ennemis[0].corps, x: 38, y: 0, vx: 0, vy: 0 }
+        wg.vaisseau = { ...wg.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+        avancerLeMonde(cg, wg, 1 / 60, { x: 0, y: 0 })
+      }
+      return 1000 - wg.ennemis[0].pv
+    }
+    const avec = frappe(true)
+    const sans = frappe(false)
+    verifier(`le Pendule : l’insecte à 38 prend ${avec.toFixed(1)} en 3 s (sans lui, ${sans.toFixed(1)})`, avec > 0 && sans === 0)
+  }
   // (le vaisseau file à 60 : la masse continue de faire le tour autour de lui, tenue à 22 — à vitesse constante, une
   // masse au bout d'une chaîne tourne comme à l'arrêt ; elle ne traîne que quand il accélère ou vire)
   const w2 = nouveauMonde(cfg, 3)

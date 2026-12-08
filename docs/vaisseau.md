@@ -13400,3 +13400,19 @@ taille (0,7 × 5,5 × 1,5 ≈ 5,8, autant que la masse) et tournait à la même 
 - ses dégâts ne bougent pas (60 % de la masse).
 
 Le test place l'insecte au bout du bras (0,6 × 22 = 13,2) : 36,4 en 3 s contre 22,0 sans la carte.
+
+### Le Pendule du fléau (08/12)
+
+Keko : « une carte où une boule reliée à une chaîne tourne autour de la boule du fléau… comme ces pendules avec deux
+poids… et qui rallonge un peu la portée » ; entre un vrai double pendule (sa propre inertie, il fouette) et une orbite
+régulière, il a choisi **l'orbite régulière**.
+
+- `Arme.fleau.pendule` : `{ taille: 0.45, part: 0.5, longueur: 0.5, vitesse: 7 }` — une petite boule de 0,45 fois la
+  masse (taille et prise), au bout d'une chaîne de la moitié de la grande (17 sur 34 ; la carte Zone / portée la grandit
+  avec), tourne autour de la masse à 7 rad/s, régulièrement (l'angle est une fonction de `m.t`) ;
+- elle frappe à 50 % de la masse, avec son propre rebond (`frappesPendule`) ; sa petite chaîne frappe comme la grande
+  (un seul rebond pour les deux chaînes) ; la Grêle la givre ; elle se cumule avec le Contrepoids ;
+- la portée monte d'environ 34 à 51 du côté où elle passe ;
+- dessinée avec la masse en petit (ses pics à moitié), sous elle, et sa chaînette aux maillons clairs.
+
+Le test : un insecte à 38, hors de portée de la masse (22 + sa prise), n'est touché qu'avec la carte.

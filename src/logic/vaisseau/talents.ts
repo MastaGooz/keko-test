@@ -1026,6 +1026,10 @@ export const MUTATIONS: Mutation[] = [
   // première, à 60 % de ses dégâts, au bout opposé de la chaîne, plus court : 0,6 fois — Keko, 08/12 : « réduire un peu
   // sa taille et sa longueur » — voir `Arme.fleau.contrepoids`)
   variation('fleau-contrepoids', 'fleau', 'Contrepoids', 'Une seconde masse, plus petite, tourne au bout opposé de la chaîne.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, contrepoids: { taille: 0.55, part: 0.6, bras: 0.6 } } }))),
+  // (« PENDULE » — Keko, 08/12 : « une boule reliée à une chaîne tourne autour de la boule du fléau », « plutôt une orbite
+  // régulière » : 0,45 de la masse, à 50 % de ses dégâts, au bout d'une chaîne moitié de la grande, deux tours par
+  // seconde — voir `Arme.fleau.pendule`)
+  variation('fleau-pendule', 'fleau', 'Pendule', 'Une petite boule tourne autour de la masse du fléau, au bout d’une chaîne.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, pendule: { taille: 0.45, part: 0.5, longueur: 0.5, vitesse: 7 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque

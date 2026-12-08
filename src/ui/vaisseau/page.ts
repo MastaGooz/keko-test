@@ -21112,6 +21112,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.px(Math.round(bx), Math.round(by), ACIER[5])
         if (glace && R.next() < 0.4) etincelles.ajouter('etincelle', ox + R.range(-r, r), oy + R.range(-r, r), rvx * 0.05 + R.range(-6, 6), rvy * 0.05 + R.range(-6, 6), R.range(0.3, 0.6), GLACE[R.next() < 0.5 ? 5 : 6], 1, 1)
       }
+      // (LE PENDULE : sa petite chaîne et sa petite boule, en orbite régulière autour de la masse, sous elle — voir
+      // `Arme.fleau.pendule`)
+      const pe = fl.pendule
+      if (pe !== undefined) {
+        const lp = fl.longueur * pe.longueur
+        const ap = m.t * pe.vitesse
+        const qx = f.x + Math.cos(ap) * lp
+        const qy = f.y + Math.sin(ap) * lp
+        p.line(f.x + 1, f.y + 1, qx + 1, qy + 1, ACIER[0])
+        p.line(f.x, f.y, qx, qy, ACIER[3])
+        const np = Math.floor(lp / 2)
+        for (let k = 1; k < np; k += 2) p.px(Math.round(f.x + ((qx - f.x) * k) / np), Math.round(f.y + ((qy - f.y) * k) / np), ACIER[5])
+        masse(qx, qy, rvx - Math.sin(ap) * lp * pe.vitesse, rvy + Math.cos(ap) * lp * pe.vitesse, fl.rayon * pe.taille, sz * 0.5)
+      }
       masse(f.x, f.y, rvx, rvy, fl.rayon, sz)
     }
     p.place(0, 0)
