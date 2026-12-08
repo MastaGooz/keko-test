@@ -1559,6 +1559,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * plus tard, en grandissant.
    */
   let sciePartieA = -1e9
+  let boomerangA = -10
   const PLAFOND_DE_LA_SCIE_MONTEE = 1.5
   const RETOUR_DE_LA_SCIE = { attente: 0.25, pousse: 0.15, approche: 24 }
   const scieMontee = (): number => Math.min(PLAFOND_DE_LA_SCIE_MONTEE, zoneDe('scie'))
@@ -21285,7 +21286,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ar = CONF.armes[s.arme]
       const bo = ar === undefined ? m.vaisseau : boucheDansLeMonde(m.vaisseau, ar)
       const rentre = s.revient ? Math.min(1, Math.hypot(bo.x - s.x, bo.y - s.y) / RETOUR_DE_LA_SCIE.approche) : 1
-      const sz = montee + (zs - montee) * Math.min(1, (m.t - s.lancee) / RETOUR_DE_LA_SCIE.pousse, rentre)
+      // (UNE MINI-SCIE DU BOOMERANG : la moitié de la scie, sans départ ni rentrée — voir `Arme.scie.boomerang`)
+      const sz = s.mini !== undefined ? zs * 0.5 : montee + (zs - montee) * Math.min(1, (m.t - s.lancee) / RETOUR_DE_LA_SCIE.pousse, rentre)
       const sx = s.x - camera.x + W / 2
       const sy = s.y - camera.y + centreY()
       const vit = Math.hypot(s.vx, s.vy)
@@ -25234,6 +25236,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'tourelleLancee':
           jouer('lance')
           break
+        case 'boomerang': {
+          // (UNE MINI-SCIE PART D'UN CRITIQUE — voir `Arme.scie.boomerang` : deux étincelles, le son de la scie, un par
+          // dixième de seconde au plus — dans un tas, les critiques s'enchaînent)
+          for (let i = 0; i < 3; i++) {
+            const a = R.range(0, Math.PI * 2)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * 50, Math.sin(a) * 50, R.range(0.1, 0.2), i === 0 ? N.WHITE : FEU[6], 1, 1.5)
+          }
+          if (t - boomerangA > 0.1) {
+            boomerangA = t
+            jouer('scie', { dx: ev.x - v.x, dy: ev.y - v.y })
+          }
+          break
+        }
         case 'scieLancee':
           // (UN LANCER ANNONCÉ EN AVANCE A DÉJÀ SONNÉ, comme un obus — Keko, 15/11 : relancée aussitôt rattrapée,
           // l'annonce de la latence jouait le son, puis le lancer le rejouait : « le son du tir se fait deux fois »)

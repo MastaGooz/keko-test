@@ -1536,7 +1536,7 @@ export type Arme = {
    * est à `rayon` d'elle toutes les `tic` secondes, puis revient. L'AFFÛTAGE (Keko, 08/12) : chaque insecte coupé dans ce
    * lancer — une fois par sens, une fois dans la Toupie — lui donne `part` de dégâts en plus, jusqu'à son retour.
    */
-  scie?: { aller: number; retour: number; virage: number; rayon: number; toupie?: { duree: number; rayon: number; tic: number }; affutage?: { part: number } }
+  scie?: { aller: number; retour: number; virage: number; rayon: number; /** LE BOOMERANG (Keko, 08/12 : « une mini-scie fait un effet boomerang lorsque la scie fait un coup critique ») : chaque critique de la scie lance, de la scie, une mini-scie vers l'ennemi touché ; elle décrit une boucle — `rayon` devant, `largeur` de côté, en `duree` secondes — et revient à la scie (là où elle est), frappant à `part` ce qu'elle traverse, une fois par ennemi ; une mini-scie n'en lance pas. */ boomerang?: { part: number; rayon: number; largeur: number; duree: number }; toupie?: { duree: number; rayon: number; tic: number }; affutage?: { part: number } }
   /**
    * DES BALISES-PIÈGES (l'Ingénieur, Keko, 15/11 : « il pose des balises sur son passage ; quand un ennemi passe entre
    * deux balises, chaque balise tire vers celle d'en face — des espèces de clous, de rivets —, l'ennemi en reçoit un de
@@ -2741,7 +2741,7 @@ export const formeDuGivre = (g: Givre, ang: number): number => (g.irreguliere ==
 export type Balise = { id: number; x: number; y: number; nee: number; arme: number; /** Son rang dans son trio (0, 1, 2 : la troisième ferme le triangle), et son trio (l'id de sa première balise). */ rang: number; trio: number; /** Les balises auxquelles elle est reliée (posées avant elle), et pour chaque ligne les insectes qui sont dessus et l'instant de sa prochaine décharge s'ils y restent. */ liens: { vers: number; sur: number[]; dechargeA: number }[] }
 
 /** Une scie lancée (voir `Arme.scie`) : son arme, où, sa vitesse, sa direction de départ, quand, si elle revient, ceux qu'elle a touchés dans ce sens. */
-export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[]; /** LA TOUPIE : depuis quand elle tourne sur place, sa dernière frappe, ceux qu'elle a déjà meulés (pour l'Affûtage). */ toupie?: { depuis: number; ticA: number; meules: number[] }; /** L'AFFÛTAGE : combien d'insectes elle a coupés dans ce lancer. */ affute?: number }
+export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[]; /** LA TOUPIE : depuis quand elle tourne sur place, sa dernière frappe, ceux qu'elle a déjà meulés (pour l'Affûtage). */ toupie?: { depuis: number; ticA: number; meules: number[] }; /** UNE MINI-SCIE DU BOOMERANG (voir `Arme.scie.boomerang`) : la scie d'où elle part (elle y revient), son origine — celle de la scie, suivie tant qu'elle vole —, son cap de départ, son côté. */ mini?: { de: number; ox: number; oy: number; cap: number; cote: number }; /** L'AFFÛTAGE : combien d'insectes elle a coupés dans ce lancer. */ affute?: number }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
 export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
@@ -2799,6 +2799,8 @@ export type Evenement =
   | { type: 'goutte'; x: number; y: number; touche: boolean }
   | { type: 'eruption'; x: number; y: number; rayon: number }
   | { type: 'volcan'; x: number; y: number; rayon: number }
+  /** Un critique de la scie lance une mini-scie (voir `Arme.scie.boomerang`). */
+  | { type: 'boomerang'; x: number; y: number }
   /** Une scie part ; le vaisseau la rattrape (voir `Arme.scie`). */
   | { type: 'scieLancee'; x: number; y: number; arme: string }
   | { type: 'scieRattrapee'; x: number; y: number }
@@ -6615,6 +6617,39 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       continue
     }
     const age = m.t - s.lancee
+    // LA MINI-SCIE DU BOOMERANG : sa boucle, comptée de la scie qui l'a lancée, et ses coupes ; finie, elle s'y range
+    const bm = sc.boomerang
+    if (s.mini !== undefined) {
+      if (bm === undefined || age >= bm.duree) {
+        m.scies.splice(k, 1)
+        continue
+      }
+      const mere = m.scies.find((x) => x.id === s.mini!.de)
+      if (mere !== undefined) (s.mini.ox = mere.x), (s.mini.oy = mere.y)
+      const u = age / bm.duree
+      const avant = bm.rayon * Math.sin(Math.PI * u)
+      const cote = s.mini.cote * bm.largeur * (1 - Math.cos(2 * Math.PI * u)) * 0.5
+      const nx = s.mini.ox + Math.cos(s.mini.cap) * avant - Math.sin(s.mini.cap) * cote
+      const ny = s.mini.oy + Math.sin(s.mini.cap) * avant + Math.cos(s.mini.cap) * cote
+      ;(s.vx = (nx - s.x) / Math.max(dt, 1e-6)), (s.vy = (ny - s.y) / Math.max(dt, 1e-6))
+      ;(s.x = nx), (s.y = ny)
+      for (const e of [...m.ennemis]) {
+        if (s.touches.includes(e.id) || Math.hypot(e.corps.x - s.x, e.corps.y - s.y) > sc.rayon * 0.5 + rayonDe(c, e)) continue
+        s.touches.push(e.id)
+        if (a.corrosif !== undefined) ronger(c, m, e, { ...a.corrosif, dps: 0 }, ev)
+        const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
+        e.pv -= a.degats * bm.part * (critique ? facteurSur(c, m, a, e) : 1)
+        ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+        if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
+      }
+      continue
+    }
+    const boomerang = (e: Ennemi): void => {
+      if (bm === undefined) return
+      const cap = Math.atan2(e.corps.y - s.y, e.corps.x - s.x)
+      m.scies.push({ id: m.prochainId++, arme: s.arme, x: s.x, y: s.y, vx: 0, vy: 0, cap0: cap, lancee: m.t, revient: false, touches: [], mini: { de: s.id, ox: s.x, oy: s.y, cap, cote: tire(m.graine, m.prochainId, 13) < 0.5 ? -1 : 1 } })
+      ev.push({ type: 'boomerang', x: s.x, y: s.y })
+    }
     const tp = sc.toupie
     // (L'AFFÛTAGE : ses dégâts, plus `part` par insecte coupé dans ce lancer)
     const coup = (): number => a.degats * (1 + (sc.affutage?.part ?? 0) * (s.affute ?? 0))
@@ -6635,6 +6670,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
               const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
               e.pv -= coup() * (critique ? facteurSur(c, m, a, e) : 1)
               ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+              if (critique) boomerang(e)
               if (!s.toupie.meules.includes(e.id)) s.toupie.meules.push(e.id), (s.affute = (s.affute ?? 0) + 1)
               if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
             }
@@ -6665,6 +6701,8 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       e.pv -= coup() * (critique ? facteurSur(c, m, a, e) : 1)
       s.affute = (s.affute ?? 0) + 1
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+      // (LE BOOMERANG : un critique lance une mini-scie vers lui)
+      if (critique) boomerang(e)
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
     // LA RÉCEPTION : au contact du vaisseau, au retour (ou, perdue trop longtemps, elle rentre d'elle-même)

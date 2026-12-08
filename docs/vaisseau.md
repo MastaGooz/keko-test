@@ -13219,3 +13219,15 @@ réduise au moment de rentrer sur le vaisseau » ; « qu'elle revienne à l'avan
   si elle y passe en venant de l'arrière. Vérifié : elle rentre à 4,4 du lance-scie.
 - LA RENTRÉE : sur ses 24 derniers pixels jusqu'au lance-scie, elle rapetisse jusqu'à la taille de la scie montée
   (`RETOUR_DE_LA_SCIE.approche`), le miroir du départ.
+
+### La scie : le Boomerang, sa variation sur coup critique (08/12)
+
+Keko : « en cas de coup critique, une scie plus petite est tirée par la grosse scie, elle dessine un cercle et revient
+à son origine, comme un boomerang… ça peut provoquer beaucoup de petites scies quand on tire dans un gros tas ». Carte
+« Boomerang » : « Un critique de la scie lance une mini-scie qui boucle et lui revient. » Chaque critique de la scie
+(à l'aller, au retour, dans la Toupie) lance de la scie une mini-scie vers l'ennemi touché : une boucle de 30 devant et
+14 de côté (le côté tiré), en 0,6 s, comptée de la scie qui l'a lancée et qu'elle suit — elle lui revient là où elle
+est ; elle frappe à 50 % ce qu'elle traverse, une fois par ennemi, ronge avec le Vitriol ; une mini-scie n'en lance pas
+(`Arme.scie.boomerang`, `Scie.mini`). « Zone / portée » agrandit la boucle et la mini-scie. Dessinée comme la scie, à
+la moitié ; à son départ, trois étincelles et le son de la scie (un par dixième de seconde au plus). Mesuré : critique
+certain, deux insectes — quatre mini-scies, jusqu'à 32 de la scie, toutes rangées. Chiffres de moi.

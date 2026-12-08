@@ -1367,6 +1367,23 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   const re6 = ev6.find((e) => e.type === 'scieRattrapee')
   const bo6 = { x: w6.vaisseau.x + Math.cos(w6.vaisseau.cap) * 10, y: w6.vaisseau.y + Math.sin(w6.vaisseau.cap) * 10 }
   verifier(`elle revient au lance-scie, à l’avant (à ${re6 === undefined ? '—' : Math.hypot(re6.x - bo6.x, re6.y - bo6.y).toFixed(1)} de lui)`, re6 !== undefined && Math.hypot(re6.x - bo6.x, re6.y - bo6.y) <= 7)
+  // (LE BOOMERANG — Keko, 08/12 : critique certain ; chaque coupe critique lance une mini-scie, qui boucle et lui revient)
+  const cfgM = { ...cfg, armes: [{ ...scie, cadence: 1e9, scie: { ...scie.scie, boomerang: { part: 0.5, rayon: 30, largeur: 14, duree: 0.6 } } }], passifs: { ...VAISSEAU.passifs, critique: 1000 } }
+  const w7 = nouveauMonde(cfgM, 3)
+  w7.ennemis.push(insecte(1, 40, 0), insecte(2, 55, 5))
+  let minis = 0
+  let loinMini = 0
+  const ev7: Evenement[] = []
+  for (let i = 0; i < 60 * 3; i++) {
+    w7.ennemis.forEach((e, k) => (e.corps = { ...e.corps, x: [40, 55][k], y: [0, 5][k], vx: 0, vy: 0 }))
+    ev7.push(...avancerLeMonde(cfgM, w7, 1 / 60, { x: 0, y: 0 }).evenements)
+    for (const sm of w7.scies) if (sm.mini !== undefined) {
+      const mere = w7.scies.find((x) => x.id === sm.mini!.de)
+      if (mere !== undefined) loinMini = Math.max(loinMini, Math.hypot(sm.x - mere.x, sm.y - mere.y))
+    }
+    minis = Math.max(minis, w7.scies.filter((x) => x.mini !== undefined).length)
+  }
+  verifier(`le Boomerang : ${ev7.filter((e) => e.type === 'boomerang').length} mini-scies lancées sur critique, jusqu’à ${minis} à la fois, à ${loinMini.toFixed(0)} de la scie au plus ; toutes rangées`, ev7.filter((e) => e.type === 'boomerang').length >= 2 && loinMini > 20 && loinMini < 40 && w7.scies.every((x) => x.mini === undefined))
   verifier('il se déplace : elle revient vers lui, là où il est, en arc', re !== undefined && re.type === 'scieRattrapee' && Math.hypot(re.x - w3.vaisseau.x, re.y - w3.vaisseau.y) < 12 && w3.vaisseau.x > 30)
 }
 // LES BALISES DE L'INGÉNIEUR (Keko, 15/11) : posées sur son passage, reliées deux à deux ; un insecte entre deux balises
