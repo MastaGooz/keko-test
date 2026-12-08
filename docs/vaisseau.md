@@ -13369,3 +13369,15 @@ Keko : « juste une version plus petite de la massue, c'est pas très lisible ; 
 contrepoids est dessiné en ANCRE (dans `dessinerLesFleaux`) : la verge le long de la chaîne, le jas en travers près de
 l'organeau, les deux bras en croissant au bout, leurs pattes tournées vers le vaisseau ; en glace avec la Grêle. La
 règle ne change pas (sa prise reste un cercle à l'opposé de la masse).
+
+### Le fléau : le Billard, sa variation sur coup critique (08/12)
+
+Proposée sous le nom « Carambole » ; renommée **« Billard »** (« Carambolage », la carte de la mitrailleuse en
+réserve, partage sa racine). Keko : « ok pour Carambole, mais contre les boss et les très gros ennemis, est-ce que ça va
+servir ? » — d'où trois règles (`Arme.fleau.carambole`, `caramboler`, `menerLesCaramboles`, `Ennemi.carambole`) :
+un critique de la masse ou du contrepoids PROJETTE l'ennemi qui survit dans le sens où elle tournait, à 220 × (rayon
+du petit / son rayon, 1,5 au plus), freiné jusqu'à l'arrêt en 0,45 s (une cinquantaine de pixels pour un petit) ; il
+percute ce qu'il croise : 50 % du coup, et le percuté part à son tour, sans blesser ; UN GRAND n'est pas projeté, sa
+jauge de stagger prend 15 (`ebranler`) ; un projeté qui percute un grand lui donne le coup ENTIER. À l'écran : traits
+de vitesse derrière le projeté, gerbes aux chocs, grosse gerbe d'or sur un grand ébranlé. Un ennemi tué par le
+critique même n'est pas projeté (les moucherons, souvent). Chiffres de moi.

@@ -2013,7 +2013,16 @@ export type Arme = {
   // (… ET LE CONTREPOIDS — Keko, 08/12 : « j'aime bien l'idée » : la chaîne traverse le vaisseau et porte, à son autre
   // bout, une seconde masse plus petite, `taille` fois la première (sa taille et sa prise), qui frappe à `part` de ses
   // dégâts ; elle tourne en miroir, à l'opposé exact de la grande ; la chaîne frappe sur toute sa longueur, des deux côtés)
-  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number } }
+  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number }
+    /**
+     * LA CARAMBOLE (Keko, 08/12 : sa variation sur coup critique ; « contre les boss et les très gros ennemis, est-ce que
+     * ça va servir ? ») : un critique de la masse (ou du contrepoids) PROJETTE l'ennemi dans le sens où elle allait, à
+     * `vitesse` — moins vite s'il est plus gros que le petit, plus vite s'il est plus petit, une fois et demie au plus —,
+     * freiné jusqu'à l'arrêt en `duree` ; il percute ce qu'il croise : `part` du coup, et le percuté est poussé à son tour
+     * (sans dégâts) ; UN GRAND n'est pas projeté, sa jauge de stagger prend `ebranle` ; un projeté qui percute un grand lui
+     * donne le coup entier — voir `menerLesCaramboles`.
+     */
+    carambole?: { vitesse: number; duree: number; part: number; ebranle: number } }
   /**
    * DES PARASITES (la troisième arme de la Vouivre, Keko, 16/11 : « ok pour le parasite, mais il ne saute que sur une
    * seule autre cible à sa mort ») : à sa cadence, un insecte à `portee` qui n'en porte pas (le verrouillé d'abord, sinon
@@ -2417,6 +2426,8 @@ export type Ennemi = {
   amorceA?: number
   /** UNE MORSURE CRITIQUE DE LA NUÉE A PONDU EN LUI (voir `Arme.eclosion`) : jusqu'à quand, et de quelle arme. */
   oeuf?: { jusque: number; arme: number }
+  /** PROJETÉ PAR LA CARAMBOLE (voir `Arme.fleau.carambole`) : depuis quand, jusqu'à quand, sa vitesse de départ, le coup qui l'a lancé (0 : poussé, il ne blesse pas), la part de ce coup, et ceux qu'il a déjà percutés. */
+  carambole?: { depuis: number; jusque: number; vx: number; vy: number; coup: number; part: number; deja: number[] }
   /** L'instant où un coup de l'Envergure peut le repousser à nouveau (voir `Arme.deploiement.recul`). */
   repousseA?: number
   /** SA SORTE, s'il n'est pas un petit : le cornu, le cuirassier (voir `invasion.cornu`, `invasion.cuirassier`). */
@@ -2995,6 +3006,10 @@ export type Evenement =
   /** Le fléau frappe un insecte (voir `Arme.fleau`). */
   | { type: 'fleauFrappe'; x: number; y: number }
   | { type: 'chaineFrappe'; x: number; y: number }
+  /** La Carambole (voir `Arme.fleau.carambole`) : un ennemi part, en percute un autre (`grand` : un grand, le coup entier), ou un grand est ébranlé. */
+  | { type: 'carambole'; x: number; y: number; vx: number; vy: number }
+  | { type: 'caramboleChoc'; x: number; y: number; grand: boolean }
+  | { type: 'caramboleEbranle'; x: number; y: number }
   /** Un parasite est craché, s'accroche, saute à la mort de son hôte, meurt (voir `Arme.parasite`). */
   | { type: 'parasiteLance'; x: number; y: number; arme: string }
   | { type: 'parasiteAccroche'; id: number; x: number; y: number }
@@ -6156,6 +6171,8 @@ function conduireLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev:
     if (e.averse === undefined) deriver(c, m, e, dt)
     return []
   }
+  // (PROJETÉ PAR LA CARAMBOLE, il vole sans rien faire d'autre — voir `menerLesCaramboles`)
+  if (e.carambole !== undefined) return []
   // (TENU PAR UNE VRILLE, un petit ne bouge plus, ne mord ni ne tire — voir `Arme.vrille`)
   if ((e.tenuA ?? -1) > m.t && e.grand !== true) {
     e.corps = { ...e.corps, vx: 0, vy: 0 }
@@ -8201,6 +8218,58 @@ function menerLesParasites(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
   })
 }
 
+/** LA CARAMBOLE (voir `Arme.fleau.carambole`) : `e` part dans le sens (`dx`, `dy`) — un grand, lui, est ébranlé. */
+function caramboler(c: ConfigVaisseau, m: Monde, e: Ennemi, dx: number, dy: number, coup: number, ca: { vitesse: number; duree: number; part: number; ebranle: number }, ev: Evenement[], deja: number[] = []): void {
+  if (e.asteroide !== undefined || e.segment !== undefined || e.invincible === true || sousSonBouclier(e)) return
+  if (e.grand === true) {
+    if (coup > 0) {
+      ebranler(c, m, e, ca.ebranle, ev)
+      ev.push({ type: 'caramboleEbranle', x: e.corps.x, y: e.corps.y })
+    }
+    return
+  }
+  // (le poids : plus il est gros, moins il part vite — et loin)
+  const vit = ca.vitesse * Math.min(1.5, c.ennemi.rayon / rayonDe(c, e)) * (coup > 0 ? 1 : 0.6)
+  e.carambole = { depuis: m.t, jusque: m.t + ca.duree, vx: dx * vit, vy: dy * vit, coup, part: ca.part, deja: [e.id, ...deja] }
+  e.corps = { ...e.corps, vx: 0, vy: 0 }
+  if (coup > 0) ev.push({ type: 'carambole', x: e.corps.x, y: e.corps.y, vx: dx * vit, vy: dy * vit })
+}
+/** LES PROJETÉS DE LA CARAMBOLE volent, freinés jusqu'à l'arrêt, et percutent ce qu'ils croisent (voir `Arme.fleau.carambole`). */
+function menerLesCaramboles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
+  for (const e of [...m.ennemis]) {
+    const ca = e.carambole
+    if (ca === undefined) continue
+    if (m.t >= ca.jusque || !m.ennemis.includes(e)) {
+      delete e.carambole
+      continue
+    }
+    const duree = ca.jusque - ca.depuis
+    const k = 1 - (m.t - ca.depuis) / duree
+    e.corps = { ...e.corps, x: e.corps.x + ca.vx * k * dt, y: e.corps.y + ca.vy * k * dt, vx: 0, vy: 0 }
+    const sp = Math.hypot(ca.vx, ca.vy) || 1
+    for (const o of [...m.ennemis]) {
+      if (o === e || o.asteroide !== undefined || ca.deja.includes(o.id)) continue
+      if (Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) > rayonDe(c, e) + rayonDe(c, o)) continue
+      ca.deja.push(o.id)
+      if (ca.coup > 0 && !sousSonBouclier(o) && o.invincible !== true) {
+        o.pv -= ca.coup * (o.grand === true ? 1 : ca.part)
+        ev.push({ type: 'caramboleChoc', x: o.corps.x, y: o.corps.y, grand: o.grand === true })
+        ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
+        if (o.pv <= 0) {
+          abattreLEnnemi(c, m, o, ev)
+          continue
+        }
+      }
+      // (le percuté part à son tour, dans le sens du choc, sans blesser — un grand encaisse)
+      if (o.grand !== true && o.carambole === undefined) {
+        const ux = (o.corps.x - e.corps.x) * 0.5 + (ca.vx / sp) * rayonDe(c, o)
+        const uy = (o.corps.y - e.corps.y) * 0.5 + (ca.vy / sp) * rayonDe(c, o)
+        const d = Math.hypot(ux, uy) || 1
+        caramboler(c, m, o, ux / d, uy / d, 0, { vitesse: sp * k, duree, part: 0, ebranle: 0 }, ev, ca.deja)
+      }
+    }
+  }
+}
 /** LES FLÉAUX (voir `Arme.fleau`) : la masse tourne au bout de sa chaîne, avec son inertie, et frappe ce qu'elle croise. */
 function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const v = m.vaisseau
@@ -8249,8 +8318,10 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         f.frappesContre[e.id] = m.t
         f.frappesChaine[e.id] = m.t
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-        e.pv -= a.degats * cp.part * (critique ? facteurSur(c, m, a, e) : 1)
+        const coup = a.degats * cp.part * (critique ? facteurSur(c, m, a, e) : 1)
+        e.pv -= coup
         if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
+        if (critique && fl.carambole !== undefined && e.pv > 0) caramboler(c, m, e, -tx, -ty, coup, fl.carambole, ev)
         ev.push({ type: 'fleauFrappe', x: e.corps.x, y: e.corps.y })
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -8262,9 +8333,12 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         f.frappes[e.id] = m.t
         f.frappesChaine[e.id] = m.t
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-        e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+        const coup = a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+        e.pv -= coup
         // (LA GRÊLE : la masse givre — voir `Arme.gel`)
         if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
+        // (LA CARAMBOLE : un critique le projette, dans le sens où elle tourne — voir `Arme.fleau.carambole`)
+        if (critique && fl.carambole !== undefined && e.pv > 0) caramboler(c, m, e, tx, ty, coup, fl.carambole, ev)
         ev.push({ type: 'fleauFrappe', x: e.corps.x, y: e.corps.y })
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -11547,6 +11621,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   cracherLAcide(c, m, dt, ev)
   menerLesMines(c, m, ev)
   menerLesFleaux(c, m, dt, ev)
+  menerLesCaramboles(c, m, dt, ev)
   menerLesParasites(c, m, dt, ev)
   menerLeDrain(c, m, dt, ev)
   menerLesVrilles(c, m, dt, ev)

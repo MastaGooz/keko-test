@@ -1025,6 +1025,11 @@ export const MUTATIONS: Mutation[] = [
   // (« CONTREPOIDS » — Keko, 08/12 : « implante le contrepoids, j'aime bien l'idée » : une seconde masse, 0,7 fois la
   // première, à 60 % de ses dégâts, au bout opposé de la chaîne — voir `Arme.fleau.contrepoids`)
   variation('fleau-contrepoids', 'fleau', 'Contrepoids', 'Une seconde masse, plus petite, tourne au bout opposé de la chaîne.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, contrepoids: { taille: 0.7, part: 0.6 } } }))),
+  // (« BILLARD », SA VARIATION SUR COUP CRITIQUE — Keko, 08/12 : « ok pour Carambole » — renommée, « Carambolage » est en
+  // réserve —, et contre les gros : le poids
+  // règle la distance, un grand n'est pas projeté mais ébranlé (15 sur 100), un projeté qui percute un grand lui donne le
+  // coup entier — voir `Arme.fleau.carambole`)
+  variation('fleau-carambole', 'fleau', 'Billard', 'Un critique du fléau projette l’ennemi, qui percute ceux sur sa route.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, carambole: { vitesse: 220, duree: 0.45, part: 0.5, ebranle: 15 } } }))),
   // LE RAYON THERMIQUE DE LA SALAMANDRE (Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses
   // cartes spéciales ») — pas de carte d'élément : il brûle d'office ; noms de moi
   // (« BRÛLIS » — « on enlève la ligne de feu de base et on en fait une carte spéciale » : la traînée d'avant, une flaque
