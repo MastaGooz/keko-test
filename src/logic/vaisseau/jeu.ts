@@ -8238,6 +8238,8 @@ function menerLesChutes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     return false
   })
 }
+/** La prise du Contrepoids, rapportée à sa taille : l'ancre dessinée déborde de sa boule (voir `Arme.fleau.contrepoids`). */
+const PRISE_DE_L_ANCRE = 1.5
 /** LES FLÉAUX (voir `Arme.fleau`) : la masse tourne au bout de sa chaîne, avec son inertie, et frappe ce qu'elle croise. */
 function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const v = m.vaisseau
@@ -8295,7 +8297,9 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     const cx = v.x - ux * fl.longueur * (cp?.bras ?? 1)
     const cy = v.y - uy * fl.longueur * (cp?.bras ?? 1)
     for (const e of [...m.ennemis]) {
-      if (cp !== undefined && Math.hypot(e.corps.x - cx, e.corps.y - cy) <= fl.prise * cp.taille + rayonDe(c, e)) {
+      // (SA PRISE COUVRE L'ANCRE DESSINÉE — Keko, 08/12 : « il touche visuellement mais ça fait pas de dégâts » : ses bras
+      // et ses pattes débordent de sa taille, une fois et demie, comme la prise de la masse déborde de sa boule)
+      if (cp !== undefined && Math.hypot(e.corps.x - cx, e.corps.y - cy) <= fl.prise * cp.taille * PRISE_DE_L_ANCRE + rayonDe(c, e)) {
         f.frappesContre ??= {}
         if (m.t - (f.frappesContre[e.id] ?? -1e9) < fl.rebond) continue
         f.frappesContre[e.id] = m.t

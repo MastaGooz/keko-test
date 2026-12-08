@@ -13500,3 +13500,10 @@ d'avant (0,4 et 0,55 de la nouvelle zone). Toujours 2,5 fois la masse, « Zone /
 Keko : « tu peux mettre l'onde en bleu pour la glace ? » — avec la Grêle, l'impact passe dans la rampe `GLACE` : la bande
 `GLACE[3]`, le bord `GLACE[5]`, l'éclair `GLACE[6]`, le petit anneau `GLACE[4]` (`ondesDeChute[].glace`, lu au moment de
 l'impact). Sans elle, l'acier et le blanc.
+
+### La prise du Contrepoids couvre l'ancre (08/12)
+
+Keko : « la hitbox du contrepoids est mal gérée, il touche visuellement mais ça fait pas de dégâts ». Elle était à
+`prise × taille` = 7,5 × 0,55 ≈ 4,1 (plus le rayon de l'ennemi), alors que l'ancre dessinée — verge, jas, bras en
+croissant et pattes — déborde de sa taille. La masse, elle, frappe à 7,5 pour une boule de 5,5. La prise de l'ancre est
+désormais une fois et demie sa taille (`PRISE_DE_L_ANCRE`, 1,5) : ≈ 6,2.
