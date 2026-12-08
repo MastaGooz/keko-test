@@ -13496,3 +13496,7 @@ La zone frappait déjà à 14, mais l'onde s'ouvrait jusqu'à 25 (1,8 × 14) : c
 on croyait qu'elle ne frappait que sa cible. Désormais **la zone est de 25**, et **l'onde s'arrête à son bord** (de
 0,35 à 1 fois la zone) : elle montre ce qui est frappé. L'éclair et le petit anneau de l'impact gardent leur taille
 d'avant (0,4 et 0,55 de la nouvelle zone). Toujours 2,5 fois la masse, « Zone / portée » l'élargit.
+
+Keko : « tu peux mettre l'onde en bleu pour la glace ? » — avec la Grêle, l'impact passe dans la rampe `GLACE` : la bande
+`GLACE[3]`, le bord `GLACE[5]`, l'éclair `GLACE[6]`, le petit anneau `GLACE[4]` (`ondesDeChute[].glace`, lu au moment de
+l'impact). Sans elle, l'acier et le blanc.

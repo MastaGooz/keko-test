@@ -21018,7 +21018,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   const ACIER_DU_FLEAU = ['#151520', '#2a2a3a', '#45455a', '#68687f', '#9797ad', '#d6d6e6'].map((c) => N.hex(c))
   /** Les ondes d'acier des masses du Bombardement qui ont touché le sol (voir `Arme.fleau.chute`). */
-  let ondesDeChute: { x: number; y: number; t0: number; r: number }[] = []
+  let ondesDeChute: { x: number; y: number; t0: number; r: number; glace: boolean }[] = []
   function dessinerLesFleaux(p: Peintre): void {
     if (m.fleaux.length === 0 || m.phase !== 'vol') return
     p.place(W / 2 - camera.x, centreY() - camera.y)
@@ -21227,13 +21227,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const kc = (t - o.t0) / 0.6
       const e = 1 - (1 - kc) * (1 - kc) * (1 - kc)
       const rc = o.r * (0.35 + 0.65 * e)
-      p.arc(o.x, o.y, rc - 1.5, 2.5 * (1 - kc) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[3], 0.35 * (1 - kc))
-      p.arc(o.x, o.y, rc, 1.5 * (1 - kc) + 1, 0, Math.PI * 2, N.WHITE, 0.7 * (1 - kc))
+      // (… BLEUE AVEC LA GRÊLE — Keko, 08/12 : « mettre l'onde en bleu pour la glace » : la bande, le bord, l'éclair et
+      // l'anneau de l'impact dans la rampe de la glace)
+      p.arc(o.x, o.y, rc - 1.5, 2.5 * (1 - kc) + 1, 0, Math.PI * 2, o.glace ? GLACE[3] : ACIER_DU_FLEAU[3], 0.35 * (1 - kc))
+      p.arc(o.x, o.y, rc, 1.5 * (1 - kc) + 1, 0, Math.PI * 2, o.glace ? GLACE[5] : N.WHITE, 0.7 * (1 - kc))
       if (t - o.t0 >= 0.35) continue
       const k = (t - o.t0) / 0.35
       // (l'impact net : un éclair blanc d'un instant, plein, là où elle a frappé)
-      if (k < 0.15) p.circle(o.x, o.y, o.r * 0.4 * (1 - k * 3), N.WHITE, 0.9)
-      p.arc(o.x, o.y, o.r * 0.55 * (0.4 + 0.7 * k), 2 * (1 - k) + 1, 0, Math.PI * 2, ACIER_DU_FLEAU[5], 0.8 * (1 - k))
+      if (k < 0.15) p.circle(o.x, o.y, o.r * 0.4 * (1 - k * 3), o.glace ? GLACE[6] : N.WHITE, 0.9)
+      p.arc(o.x, o.y, o.r * 0.55 * (0.4 + 0.7 * k), 2 * (1 - k) + 1, 0, Math.PI * 2, o.glace ? GLACE[4] : ACIER_DU_FLEAU[5], 0.8 * (1 - k))
     }
     p.place(0, 0)
   }
@@ -26002,7 +26004,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LE BOMBARDEMENT : la grosse masse touche le sol — l'onde d'acier qui s'ouvre, un nuage de poussière, des
           // étincelles, le grondement de l'obus et une bonne secousse ; voir `Arme.fleau.chute`)
           jouer('impactObus', { dx: ev.x - v.x, dy: ev.y - v.y })
-          ondesDeChute.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon })
+          ondesDeChute.push({ x: ev.x, y: ev.y, t0: t, r: ev.rayon, glace: CONF.armes.some((a) => a.fleau?.chute !== undefined && a.gel !== undefined) })
           for (let i = 0; i < 12; i++) {
             const a = (i / 12) * Math.PI * 2 + R.range(-0.2, 0.2)
             const vit = R.range(30, 55)
