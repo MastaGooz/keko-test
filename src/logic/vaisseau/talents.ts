@@ -1006,9 +1006,10 @@ export const MUTATIONS: Mutation[] = [
   variation('scie-boomerang', 'scie', 'Boomerang', 'Un critique de la scie lance une mini-scie qui boucle et lui revient.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, boomerang: { part: 0.5, rayon: 30, duree: 0.6 } } }))),
   // (« ENTAILLE » — Keko, 08/12 : « j'adore l'idée de l'entaille ; le fait d'être touché à l'aller et au retour, c'est
   // très intéressant » ; avec la Toupie, « l'entaille sur toute la trajectoire et tout le moment où elle tourne sur place,
-  // déclenchée uniquement à la fin de la rotation et au retour » : une coupe de plus, une fois ; commune à toutes les scies — voir
-  // `Arme.scie.entaille`)
-  variation('scie-entaille', 'scie', 'Entaille', 'Ce qu’elle coupe à l’aller, la scie le recoupe double au retour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, entaille: { part: 1 } } }))),
+  // déclenchée uniquement à la fin de la rotation et au retour » ; PUIS REFAITE, « un peu trop le bordel » : une scie qui
+  // recoupe au retour un ennemi qu'elle a coupé à l'aller lui inflige une coupe bonus, à part, qui peut être critique —
+  // voir `Arme.scie.entaille`)
+  variation('scie-entaille', 'scie', 'Entaille', 'Coupé à l’aller puis au retour par la même scie : dégâts bonus.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, entaille: { part: 1 } } }))),
   // (« AFFÛTAGE » — Keko, 08/12 : « ok pour affûtage » : chaque ennemi coupé donne +15 % de dégâts à la scie jusqu'à son
   // retour ; la lame blanchit — voir `Arme.scie.affutage`)
   variation('scie-affutage', 'scie', 'Affûtage', 'Chaque ennemi coupé donne +15 % de dégâts à la scie jusqu’à son retour.', changerA('scie', (a) => (a.scie === undefined ? a : { ...a, scie: { ...a.scie, affutage: { part: 0.15 } } }))),

@@ -13282,3 +13282,16 @@ retiré) — tout aller (et toute Toupie) l'entaille, tout retour (et toute fin 
 truc visuel, des petites particules qui sortent de l'entaille, un truc léger » : de loin en loin (12 % des images), une
 poussière à ses teintes part du bout d'un bras de la croix, dans son sens, avec l'élan de l'ennemi, et s'éteint en
 0,2 à 0,4 s.
+
+### L'Entaille refaite, plus simple (08/12)
+
+Keko : « c'est un peu trop le bordel. Une seule scie inflige des dégâts bonus au retour si elle a touché le même ennemi à
+l'aller ; c'est la scie qui porte l'information » ; « des dégâts en plus, pas une majoration des dégâts du retour, qui
+peuvent également critiquer » ; « une animation de coupure avec étincelles sur l'ennemi lors de son toucher au retour ».
+Carte : « Coupé à l'aller puis au retour par la même scie : dégâts bonus. » La scie retient qui elle a coupé à l'aller,
+Toupie comprise (`Scie.aller`) ; quand ELLE le recoupe au retour, il prend en plus une coupe bonus (`part` 1 : une coupe
+entière, Affûtage compris), à part, avec son propre critique (`ennemiTouche` à elle). Plus de marque sur l'ennemi
+(`Ennemi.entaille` retiré), plus de réouverture à la fin de la Toupie. À l'écran (`dessinerLesEntaillesDeLaScie`), au
+moment du retour : une coupure en travers de la course de la scie, tracée en 0,05 s, cœur blanc bordé d'or (de vert au
+Vitriol), qui s'efface en 0,28 s ; une gerbe d'étincelles le long d'elle ; plus grande sur un critique ; le « shing ».
+Mesuré : 21 au lieu de 14 sur la course ; 56 au lieu de 49 avec la Toupie.
