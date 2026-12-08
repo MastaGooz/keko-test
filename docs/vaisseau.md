@@ -13354,3 +13354,11 @@ ennemis ; si on les ralentit, ça donne un peu plus de survivabilité ; et on a 
 `geler(…, coup)` dans `menerLesFleaux`, donc Gel profond s'y accroche). À l'écran, la masse et la chaîne passent à la
 rampe `GLACE`, sous un halo bleu, et sèment des cristaux de givre derrière leur course. Les cinq autres cartes du fléau
 attendent le choix de Keko (Secousse, Fouetté, Moulinet, Contrepoids, Grande volée, Remorque, Pendule proposées).
+
+### Le fléau : le Contrepoids (08/12)
+
+Keko : « implante le contrepoids, j'aime bien l'idée ». **« Contrepoids »** : la chaîne traverse le vaisseau et porte, à
+son autre bout, une seconde masse, 0,7 fois la première (taille et prise), qui frappe à 60 % (`Arme.fleau.contrepoids`,
+`frappesContre` : son propre rebond par insecte). Elle est à l'opposé exact de la grande masse, donc garde son élan en
+miroir ; la chaîne frappe sur toute sa longueur, des deux côtés. Elle prend l'élément (la Grêle givre aussi). Chiffres
+de moi.

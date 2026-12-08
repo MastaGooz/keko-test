@@ -2010,7 +2010,10 @@ export type Arme = {
   // peu plus grosse, et que la chaîne fasse aussi des dégâts, moins forts que la boule ») : la masse touche à `prise` (sa
   // taille dessinée reste `rayon`) ; un insecte à moins de `chaine.epaisseur` de la chaîne prend `chaine.degats`, une
   // fois toutes les `rebond` secondes au plus — jamais au même pas qu'un coup de masse)
-  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number } }
+  // (… ET LE CONTREPOIDS — Keko, 08/12 : « j'aime bien l'idée » : la chaîne traverse le vaisseau et porte, à son autre
+  // bout, une seconde masse plus petite, `taille` fois la première (sa taille et sa prise), qui frappe à `part` de ses
+  // dégâts ; elle tourne en miroir, à l'opposé exact de la grande ; la chaîne frappe sur toute sa longueur, des deux côtés)
+  fleau?: { longueur: number; vitesse: number; rayon: number; prise: number; rebond: number; chaine: { degats: number; epaisseur: number }; contrepoids?: { taille: number; part: number } }
   /**
    * DES PARASITES (la troisième arme de la Vouivre, Keko, 16/11 : « ok pour le parasite, mais il ne saute que sur une
    * seule autre cible à sa mort ») : à sa cadence, un insecte à `portee` qui n'en porte pas (le verrouillé d'abord, sinon
@@ -2657,7 +2660,7 @@ export type Monde = {
   /** LES MINES D'ACIDE (voir `Arme.mine`) : d'où elles partent, où elles tombent, quand elles ont été lancées. */
   mines: { id: number; arme: number; x0: number; y0: number; x: number; y: number; lancee: number }[]
   /** LES FLÉAUX (voir `Arme.fleau`) : un par arme — la masse, sa vitesse, quand elle a frappé chaque insecte. */
-  fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number> }[]
+  fleaux: { arme: number; x: number; y: number; vx: number; vy: number; frappes: Record<number, number>; frappesChaine: Record<number, number>; /** Quand le CONTREPOIDS a frappé chaque insecte (voir `Arme.fleau.contrepoids`). */ frappesContre?: Record<number, number> }[]
   /** LES PARASITES (voir `Arme.parasite`) : en vol vers leur cible, ou accrochés à leur hôte ; où, leur vitesse, depuis quand. */
   // (`bond` : il saute d'un hôte mort au suivant — d'où, en combien de temps ; voir `menerLesParasites`)
   parasites: { id: number; arme: number; hote: number | null; cible: number | null; x: number; y: number; vx: number; vy: number; depuis: number; bond?: { x0: number; y0: number; duree: number } }[]
@@ -8235,7 +8238,24 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     f.vx -= ux * vr
     f.vy -= uy * vr
     if (m.phase !== 'vol') return
+    // (LE CONTREPOIDS, à l'opposé exact de la masse — voir `Arme.fleau.contrepoids`)
+    const cp = fl.contrepoids
+    const cx = v.x - ux * fl.longueur
+    const cy = v.y - uy * fl.longueur
     for (const e of [...m.ennemis]) {
+      if (cp !== undefined && Math.hypot(e.corps.x - cx, e.corps.y - cy) <= fl.prise * cp.taille + rayonDe(c, e)) {
+        f.frappesContre ??= {}
+        if (m.t - (f.frappesContre[e.id] ?? -1e9) < fl.rebond) continue
+        f.frappesContre[e.id] = m.t
+        f.frappesChaine[e.id] = m.t
+        const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
+        e.pv -= a.degats * cp.part * (critique ? facteurSur(c, m, a, e) : 1)
+        if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
+        ev.push({ type: 'fleauFrappe', x: e.corps.x, y: e.corps.y })
+        ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
+        if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
+        continue
+      }
       // (LA MASSE, à sa prise)
       if (Math.hypot(e.corps.x - f.x, e.corps.y - f.y) <= fl.prise + rayonDe(c, e)) {
         if (m.t - (f.frappes[e.id] ?? -1e9) < fl.rebond) continue
@@ -8254,7 +8274,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       const ex = e.corps.x - v.x
       const ey = e.corps.y - v.y
       const le = ex * ux + ey * uy
-      if (le < 0 || le > fl.longueur || Math.abs(ex * uy - ey * ux) > fl.chaine.epaisseur + rayonDe(c, e)) continue
+      if (le < (cp !== undefined ? -fl.longueur : 0) || le > fl.longueur || Math.abs(ex * uy - ey * ux) > fl.chaine.epaisseur + rayonDe(c, e)) continue
       if (m.t - (f.frappesChaine[e.id] ?? -1e9) < fl.rebond) continue
       f.frappesChaine[e.id] = m.t
       const critique = critiqueTire(c, m, a, e)

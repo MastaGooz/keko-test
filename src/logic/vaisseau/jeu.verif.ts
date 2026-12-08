@@ -2327,6 +2327,25 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
     const sans = givres(false)
     verifier(`la Grêle : la masse givre (${avec[0]}), la chaîne aussi (${avec[1]}) ; sans elle, rien (${sans.join(', ')})`, avec[0] && avec[1] && !sans[0] && !sans[1])
   }
+  // (LE CONTREPOIDS — Keko, 08/12 : un insecte à l'opposé de la masse, de l'autre côté du vaisseau, que la grande masse
+  // frappe aussi en passant ; avec la carte, il prend en plus les coups du contrepoids, à 60 % — 8 → 4,8)
+  {
+    const frappe = (contre: boolean) => {
+      const cg = { ...cfg, armes: [{ ...fleau, fleau: { ...fleau.fleau, ...(contre ? { contrepoids: { taille: 0.7, part: 0.6 } } : {}) } }] }
+      const wg = nouveauMonde(cg, 3)
+      wg.ennemis.push(insecte(1, -22, 0))
+      for (let i = 0; i < 60 * 3; i++) {
+        wg.ennemis[0].corps = { ...wg.ennemis[0].corps, x: -22, y: 0, vx: 0, vy: 0 }
+        wg.vaisseau = { ...wg.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+        avancerLeMonde(cg, wg, 1 / 60, { x: 0, y: 0 })
+      }
+      const f = wg.fleaux[0]
+      return { pv: 1000 - wg.ennemis[0].pv, f }
+    }
+    const avec = frappe(true)
+    const sans = frappe(false)
+    verifier(`le Contrepoids : l’insecte prend ${avec.pv.toFixed(1)} en 3 s (sans lui, ${sans.pv.toFixed(1)}) — des coups de 4,8 en plus`, avec.pv > sans.pv && Math.abs(((avec.pv - sans.pv) / 4.8) - Math.round((avec.pv - sans.pv) / 4.8)) < 1e-6)
+  }
   // (le vaisseau file à 60 : la masse continue de faire le tour autour de lui, tenue à 22 — à vitesse constante, une
   // masse au bout d'une chaîne tourne comme à l'arrêt ; elle ne traîne que quand il accélère ou vire)
   const w2 = nouveauMonde(cfg, 3)
