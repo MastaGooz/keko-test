@@ -13586,3 +13586,12 @@ au sol et des cliquetis, UN SERVO EN CINQ PAS qui monte de 150 à 420 Hz (le `mo
 durée : d'un seul tenant, il s'éteignait au bout de 0,1 s — MESURÉ, −48 à −66 dB au milieu ; en pas, −18 à −25) sous un
 cliquet, deux clacs de verrouillage, un petit bip de mise en marche. Trois prises (`public/lumina/tourelle-deploiement-0N.wav`),
 `NOUVEAUX_LUMINA.deploiement` (gain 0,5, plus bas au loin), joué à `tourellePosee` à la place du `pose` de `synthe.ts`.
+
+### La prise des crachats rouges, celle de leur dessin (09/12)
+
+Keko : « parfois mon vaisseau semble être touché visuellement par la balle, mais il subit rien ». Le crachat rouge (cracheurs,
+éclats du mortier, salves) est DESSINÉ d'un rayon de 3,3, mais ne touchait qu'à 1 (`tr.gros ?? 1`) : il passait jusqu'à
+2,3 pixels sur le bord de la coque sans rien faire. `rayonDuTir` : un crachat touche à son rayon dessiné (3,3, ou `gros`),
+qui rapetisse avec lui dans ses 0,35 dernières secondes, quand il se dissout (pas la bombe du mortier, qui éclate) ; les
+autres tirs gardent 1. Valable pour le vaisseau, les roches qui dérivent et l'interception. Le rayon du vaisseau, 4, ne
+bouge pas.

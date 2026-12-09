@@ -8036,6 +8036,13 @@ function propagerLElectrocution(c: ConfigVaisseau, m: Monde, ev: Evenement[]): v
 /** L'AILE QUI INTERCEPTE (voir `Arme.interception`) : la première arme qui la porte, hors armes ajoutées ; −1 sans elle. */
 export const intercepteur = (c: ConfigVaisseau): number => c.armes.findIndex((a) => a.interception !== undefined && a.ajoutee !== true)
 /**
+ * LA PRISE D'UN TIR ENNEMI : CELLE DE SON DESSIN (Keko, 09/12 : « parfois mon vaisseau semble être touché visuellement par la
+ * balle, mais il subit rien » : le crachat rouge est dessiné d'un rayon de 3,3 — `gros` pour une grosse boule —, il ne
+ * touchait qu'à 1 ; il passait sur le bord de la coque sans rien faire). Dans ses 0,35 dernières secondes, il rapetisse à
+ * l'œil en se dissolvant (voir le dessin des tirs) : sa prise aussi — pas la bombe du mortier, qui éclate. Les autres tirs — un trait, une balle — gardent 1.
+ */
+export const rayonDuTir = (tr: Tir): number => (tr.arme === 'crachat' ? (tr.gros ?? 3.3) * (tr.eclat !== undefined ? 1 : Math.min(1, Math.max(0, tr.vie) / 0.35)) : (tr.gros ?? 1))
+/**
  * LE PROJECTILE ENNEMI LE PLUS MENAÇANT, à `rayon` du vaisseau (voir `Arme.interception`) — Keko, 30/11 : « ceux qui
  * représentent particulièrement un danger » : seulement s'il VA TOUCHER (sa trajectoire, prolongée par rapport au vaisseau,
  * passe sur la coque — ou, une bombe de mortier, assez près pour qu'elle éclate) ; LES BOMBES D'ABORD (abattue avant, toute
@@ -8057,7 +8064,7 @@ export function menaceAIntercepter(c: ConfigVaisseau, m: Monde, rayon: number, c
     if (w2 < 1e-6) continue
     const ts = -(rx * wx + ry * wy) / w2
     if (ts <= 0 || ts > tr.vie + 0.05) continue
-    const marge = tr.eclat !== undefined ? tr.eclat.pres + 6 : c.rayon + (tr.gros ?? 1) + 4
+    const marge = tr.eclat !== undefined ? tr.eclat.pres + 6 : c.rayon + rayonDuTir(tr) + 4
     if (Math.hypot(rx + wx * ts, ry + wy * ts) > marge) continue
     const r: [number, number, number] = [tr.eclat !== undefined ? 0 : 1, ts, -(tr.degats ?? 0)]
     if (r[0] < rang[0] || (r[0] === rang[0] && (r[1] < rang[1] - 1e-6 || (Math.abs(r[1] - rang[1]) <= 1e-6 && r[2] < rang[2])))) {
@@ -12439,7 +12446,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     // s'arrête — la bombe du mortier y éclate)
     if (!fini && c.invasion.active)
       for (const o of [...m.ennemis]) {
-        if (o.asteroide === undefined || Math.hypot(tr.x - o.corps.x, tr.y - o.corps.y) > o.asteroide.rayon + (tr.gros ?? 1)) continue
+        if (o.asteroide === undefined || Math.hypot(tr.x - o.corps.x, tr.y - o.corps.y) > o.asteroide.rayon + rayonDuTir(tr)) continue
         // (… EN MORSURES, pas en points de vie du vaisseau — Keko, 29/11 : « les tirs et le kamikaze détruisent les rochers en
         // un seul coup ; j'ai vu du 6000 ou du 12000 » : au vortex, `degats` est multiplié par la vie des vaisseaux (fois
         // cinquante, `vieMultipliee`) ; et pas de chiffre — `horsArmeA` : ce n'est pas une de nos armes)
@@ -12451,7 +12458,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         fini = true
         break
       }
-    if (!fini && m.phase === 'vol' && Math.hypot(tr.x - v.x, tr.y - v.y) <= c.rayon + (tr.gros ?? 1)) {
+    if (!fini && m.phase === 'vol' && Math.hypot(tr.x - v.x, tr.y - v.y) <= c.rayon + rayonDuTir(tr)) {
       fini = true
       encaisser(c, m, tr.x, tr.y, tr.degats ?? 1, ev)
     }
