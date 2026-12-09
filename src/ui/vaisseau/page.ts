@@ -21502,9 +21502,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
         peindreFormes(p, formesDesPropulseurs(), sx, sy, k, { cap: route, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
       }
+      // (UN ANNEAU À L'ACCENT DU VAISSEAU, AU SOL — Keko, 09/12 : « se confondent un peu avec les ennemis » : un disque
+      // translucide et son cercle aux feux de position de l'apparence, qui respire ; aucun ennemi n'en porte — voir aussi la
+      // veilleuse, plus bas)
+      const accent = peauCourante().accent
+      if (socle > 0) {
+        const respire = 0.5 + 0.5 * Math.sin(m.t * 3 + tu.x * 0.1)
+        p.circle(sx, sy, 8.5 * k, accent[2], 0.22 * socle)
+        p.ring(sx, sy, 8.5 * k, 1, accent[4], (0.55 + 0.3 * respire) * socle)
+      }
       if (socle > 0) peindreFormes(p, SOCLE, sx, sy, k, { cap: -Math.PI / 2, lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
       // (la tête rentre : elle rapetisse en levant son canon vers le haut)
       if (tete > 0) peindreFormes(p, tu.lourde === true ? LOURDE : TETE, sx, sy, k * tete, { cap: tu.cap + (-Math.PI / 2 - tu.cap) * (1 - tete), lumiere: LUMIERE_DU_VOL, rampes: rampesDuJoueur(), reflet: REFLET_DU_VOL })
+      // (… ET LA VEILLEUSE DE LA TÊTE LUIT à l'accent, en battant)
+      if (tete > 0 && tu.lourde !== true) {
+        const capT = tu.cap + (-Math.PI / 2 - tu.cap) * (1 - tete)
+        const bat = Math.floor(m.t * 2.5 + tu.x) % 2 === 0
+        p.glow(sx - Math.cos(capT) * 1.7 * k * tete, sy - Math.sin(capT) * 1.7 * k * tete, 4 * k, accent[4], bat ? 0.7 : 0.35)
+      }
       // (… et le socle refermé, il ne reste que la capsule du lancer, qui s'éteint dans quelques étincelles)
       if (socle < 1) peindreFormes(p, CAPSULE, sx, sy, 1.1 * (1 - socle) * (tu.lourde === true ? 1.3 : 1), { cap: -Math.PI / 2, lumiere: LUMIERE_DU_VOL, reflet: REFLET_DU_VOL })
       // (plus de jauge de durée sous le socle — Keko, 17/11 : « inutile d'avoir une barre pour la durée de la tourelle »)

@@ -13595,3 +13595,16 @@ Keko : « parfois mon vaisseau semble être touché visuellement par la balle, m
 qui rapetisse avec lui dans ses 0,35 dernières secondes, quand il se dissout (pas la bombe du mortier, qui éclate) ; les
 autres tirs gardent 1. Valable pour le vaisseau, les roches qui dérivent et l'interception. Le rayon du vaisseau, 4, ne
 bouge pas.
+
+### Le télégraphe d'un tireur ne reste plus figé pendant la mort ; les tourelles aux couleurs du vaisseau (09/12)
+
+Keko : « quand je meurs alors qu'un rayonneur affiche son télégraphe, le télégraphe reste visible durant toute ma mort ; il
+ne peut pas le maintenir infiniment ». La visée (`viseA`) n'avançait que dans la poursuite ; le joueur abattu, les ennemis
+errent, et la bande restait ouverte. Dans l'errance, UN TIR DÉJÀ VISÉ PART À SON HEURE : le rayon du rayonneur dans sa
+bande figée, SANS DÉGÂTS (l'épave ne prend rien) ; un cracheur ravale son crachat (rien ne vole vers où l'on reviendra).
+
+Keko : « les tourelles de l'ingénieur se confondent un peu avec des ennemis, les mêmes tons, des machines également ; lui
+faire matcher le skin du vaisseau d'une manière plus visible et lisible ». Le plateau octogonal du socle passe au KAKI de
+l'Ingénieur (`formesDuSocleDeTourelle`), que son apparence repeint (jaune de chantier, blanc de secours…), l'acier réduit au
+centre ; dessous, UN ANNEAU AU SOL À L'ACCENT de l'apparence (ses feux de position) — un disque translucide et son cercle qui
+respire —, et la veilleuse de la tête luit à l'accent en battant. Aucun ennemi ne porte d'anneau. Vu en capture.

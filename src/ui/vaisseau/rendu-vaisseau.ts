@@ -1286,8 +1286,12 @@ export function formesDuSocleDeTourelle(): Forme[] {
     f.push({ pts: ovale(dx * 4.1, dy * 4.1, 1.2, 1.2, 10), mat: 'acier', relief: 'dome', dome: { x: dx * 4.1, y: dy * 4.1, rx: 1.2, ry: 1.2 } })
   }
   const octo = (r: number): [number, number][] => Array.from({ length: 8 }, (_, k) => [Math.cos(Math.PI / 8 + (k * Math.PI) / 4) * r, Math.sin(Math.PI / 8 + (k * Math.PI) / 4) * r])
+  // (LE PLATEAU À LA COULEUR DU VAISSEAU — Keko, 09/12 : « les tourelles se confondent un peu avec les ennemis, les mêmes
+  // tons, des machines également ; lui faire matcher le skin du vaisseau d'une manière plus visible » : l'octogone est au
+  // kaki de l'Ingénieur, que son apparence repeint — jaune de chantier, blanc de secours… ; d'abord en graphite gris)
   f.push({ pts: octo(4.4), mat: 'graphite', relief: 'plat' })
-  f.push({ pts: octo(3.6), mat: 'acier', relief: 'plat' })
+  f.push({ pts: octo(3.9), mat: 'kaki', relief: 'plat' })
+  f.push({ pts: octo(2.4), mat: 'acier', relief: 'plat' })
   for (let k = 0; k < 4; k++) {
     const a = (k * Math.PI) / 2
     f.push({ pts: ovale(Math.cos(a) * 3.9, Math.sin(a) * 3.9, 0.5, 0.5, 8), mat: 'or', relief: 'dome', dome: { x: Math.cos(a) * 3.9, y: Math.sin(a) * 3.9, rx: 0.5, ry: 0.5 } })

@@ -4735,6 +4735,24 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     // l'épave, de biais d'un angle tiré de son identité, une fois pour toutes — loin d'elle, ce cap ne bouge plus)
     e.errance ??= Math.atan2(b.y - v.y, b.x - v.x) + (tire(m.graine, e.id, 61) * 2 - 1) * 0.9
     direction = { x: Math.cos(e.errance) * I.errance, y: Math.sin(e.errance) * I.errance }
+    // (UN TIR DÉJÀ VISÉ PART QUAND MÊME, À SON HEURE — Keko, 09/12 : « quand je meurs alors qu'un rayonneur affiche son
+    // télégraphe, le télégraphe reste visible durant toute ma mort ; il ne peut pas le maintenir infiniment » : la visée
+    // n'avançait que dans la poursuite. Le rayon du rayonneur part dans sa bande figée, SANS DÉGÂTS — l'épave ne prend rien ;
+    // un cracheur, lui, ravale son crachat : rien ne vole vers l'endroit où l'on reviendra)
+    if (e.viseA !== undefined) {
+      if (fige) e.viseA += dt
+      else if (m.t >= e.viseA) {
+        const tr = tirDuCracheur(c, e)
+        e.viseA = undefined
+        e.tirA = m.t + (tr?.cadence ?? 0)
+        if (e.sorte === 'rayonneur') {
+          const r0 = rayonDe(c, e)
+          const d = e.rayonVise ?? { dx: Math.cos(b.cap), dy: Math.sin(b.cap) }
+          ev.push({ type: 'rayonTire', id: e.id, x: b.x + Math.cos(b.cap) * r0, y: b.y + Math.sin(b.cap) * r0, dx: d.dx, dy: d.dy, longueur: I.rayonneur.tir.longueur })
+        }
+        e.rayonVise = undefined
+      }
+    }
   } else if (e.fait === 'aggro') {
     e.errance = undefined
     direction = { x: (v.x - b.x) / dj, y: (v.y - b.y) / dj }
