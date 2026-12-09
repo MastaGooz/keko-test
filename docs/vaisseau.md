@@ -13571,3 +13571,18 @@ mini-boss et des boss s'adaptent au nombre de joueurs — il me semblait que c'�
   ennemi — le colosse, le spectre, le Léviathan, les nids, les géantes comprises — naît avec sa vie × le nombre de joueurs,
   plus 10 % de synergie par joueur en plus : ×2,2 à deux, ×3,6 à trois, ×5,2 à quatre ; un joueur parti en gardant sa
   place compte toujours. La barre du grand lit le même facteur. Rien n'a changé.
+
+### Le Chasseur moins maniable, l'Ingénieur plus ; le déploiement des tourelles en Lumina (09/12)
+
+Keko : « diminuer un peu la maniabilité du chasseur et augmenter beaucoup celle de l'ingénieur » : `REGLAGES_DU_VORTEX`,
+le Chasseur 9 → 8,5 (son virage, qui suit le carré de l'agilité, perd environ 11 %), l'Ingénieur 7 → 8,3 (environ 60 →
+85 % du virage de référence), juste sous le Chasseur.
+
+Keko : « le bruit de déploiement des tourelles… un truc un petit peu plus mécanique ; là, ça fait juste un petit clic ».
+Rien dans le catalogue de Lumina ne tenait seul (« Drone Landing Gear Deploy » 1,28 s, trop long pour une pose toutes les
+2,5 s) : NOTRE RECETTE `scripts/lumina/tourelle-deploiement.ts`, faite des scènes de matières de Lumina
+(`recipes/_shared/material-scenes.ts` — elle se recopie dans `recipes/` du clone pour se rendre), 0,8 s : le choc de fer
+au sol et des cliquetis, UN SERVO EN CINQ PAS qui monte de 150 à 420 Hz (le `motor` de Lumina retombe en 13 % de sa
+durée : d'un seul tenant, il s'éteignait au bout de 0,1 s — MESURÉ, −48 à −66 dB au milieu ; en pas, −18 à −25) sous un
+cliquet, deux clacs de verrouillage, un petit bip de mise en marche. Trois prises (`public/lumina/tourelle-deploiement-0N.wav`),
+`NOUVEAUX_LUMINA.deploiement` (gain 0,5, plus bas au loin), joué à `tourellePosee` à la place du `pose` de `synthe.ts`.

@@ -25604,8 +25604,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           break
         case 'tourellePosee':
-          // (une tourelle posée : son clac, un peu de poussière)
-          jouer('pose', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (une tourelle posée : son déploiement, un peu de poussière)
+          // (… UN DÉPLOIEMENT MÉCANIQUE, EN LUMINA — Keko, 09/12 : « un truc un petit peu plus mécanique » : le choc, le servo,
+          // le verrouillage, à la place du clac de `synthe.ts` ; plus bas s'il est loin, comme l'implosion)
+          jouerUnNouveau('deploiement', Math.max(0.25, 1 - Math.hypot(ev.x - v.x, ev.y - v.y) / 260))
           for (let i = 0; i < 8; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(15, 40), Math.sin(a) * R.range(15, 40), R.range(0.2, 0.4), R.next() < 0.5 ? N.hex('#8a8a96') : PEPITE[2], 1, 2)

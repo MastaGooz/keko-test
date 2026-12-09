@@ -277,7 +277,11 @@ const NOUVEAUX_LUMINA = {
   // (… ET L'ASPIRATION DE L'IMPLOSION — Keko, 08/12 : « fais le son d'implosion » : notre recette
   // `scripts/lumina/implosion-aspiration.ts`, 0,3 s, un souffle à l'envers qui enfle et s'arrête net quand l'obus explose)
   implosion: { fichiers: ['implosion-aspiration.wav'], gain: 0.55 },
-} as Record<'reanimation' | 'coupeDeScie' | 'implosion', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
+  // (… ET LE DÉPLOIEMENT D'UNE TOURELLE — Keko, 09/12 : « un truc un petit peu plus mécanique ; là, ça fait juste un petit
+  // clic » : notre recette `scripts/lumina/tourelle-deploiement.ts`, 0,8 s — le choc au sol, un servo en cinq pas sous un
+  // cliquet, deux clacs de verrouillage, un petit bip ; trois prises, jouées tour à tour)
+  deploiement: { fichiers: ['tourelle-deploiement-01.wav', 'tourelle-deploiement-02.wav', 'tourelle-deploiement-03.wav'], gain: 0.5 },
+} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {
