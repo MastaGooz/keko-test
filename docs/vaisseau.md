@@ -13625,3 +13625,17 @@ Grêle). Chaque segment avait SA jauge : le givre remplissait celle de la queue,
 tête — invincible tant qu'il reste des segments — refusait tout. **Le Léviathan n'a plus qu'une jauge, celle de sa
 tête** (`ebranler`) : un contrôle sur le segment vulnérable la remplit, l'étourdissement fige la tête, qui mène tout le
 corps. Un segment PROTÉGÉ ne remplit rien, comme il ne perd pas de vie.
+
+### L'équilibrage des armes de l'Empire avec leurs cartes spéciales (10/12)
+
+Keko : « fais une analyse de l'équilibrage entre toutes les armes de l'Empire, en prenant en compte les cartes
+spéciales ». Mesuré par la règle, sur les bancs de `npm run equilibrage` (états du vortex, critique 1 % puis 25 %, le
+boss verrouillé) : chaque arme seule, avec chacune de ses cartes, ses trois meilleures, ses six. Avec trois cartes,
+de 2,3 (Obusier, Railgun, Scie) à 6,35 (Escorte). **Deux réglages tranchés par Keko** : **la Massue frappe à 1,5
+fois la masse** (d'abord 2,5 ; « diminuer les dégâts, c'est mieux que baisser sa fréquence » — ×7,7 sur un groupe
+serré, la plus forte), **la Cadence montante plafonne à ×2** (d'abord ×3 ; l'Escorte, avec l'Escadrille et les
+Mini-missiles, se multipliait) : l'Escorte à 4,7, le Fléau à 3,5. *Ce que les bancs ne voient pas* (Keko) : le Silo
+TOUCHE À COUP SÛR un ennemi verrouillé à 200, par-dessus tout ce qui est entre lui et le vaisseau — très fort contre
+un boss ; le Railgun est aussi une arme de ligne. La Gatling mesure −7 % : sur le papier +11 % (×3,3 la cadence,
+×0,36 les dégâts), perdus à l'arrondi des dégâts (5,4 → 5) et parce qu'un tir attend la fin d'une image (la cadence
+repart de l'instant du tir, sans report).

@@ -430,7 +430,7 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const [c1, c2] = [prendre(['arme-escorte', 'escorte-chasse', 'escorte-plus']), prendre(['arme-escorte', 'escorte-plus', 'escorte-chasse'])]
   verifier(`la chasse de l'escorte : ${chassent(c1)} et ${chassent(c2)} (CCCC) ; plus de Ricochet (${MUTATIONS.some((x) => x.id === 'escorte-ricochet')})`, chassent(c1) === 'CCCC' && chassent(c2) === 'CCCC' && !MUTATIONS.some((x) => x.id === 'escorte-ricochet'))
   // (LA CADENCE MONTANTE, à la place du Kamikaze — Keko, 25/11 : les quatre avions de l'Escadrille l'ont, dans les deux ordres)
-  const montent = (c: ConfigVaisseau): string => c.armes.filter((a) => a.id === 'escorte').map((a) => (a.montee?.max === 3 && a.montee.duree === 3 ? 'C' : '-')).join('')
+  const montent = (c: ConfigVaisseau): string => c.armes.filter((a) => a.id === 'escorte').map((a) => (a.montee?.max === 2 && a.montee.duree === 3 ? 'C' : '-')).join('')
   const [k1, k2] = [prendre(['arme-escorte', 'escorte-montee', 'escorte-plus']), prendre(['arme-escorte', 'escorte-plus', 'escorte-montee'])]
   verifier(`la cadence montante de l'escorte : ${montent(k1)} et ${montent(k2)} (CCCC) ; plus de Kamikaze ni de Perforantes (${MUTATIONS.some((x) => x.id === 'escorte-kamikaze' || x.id === 'escorte-perforantes')})`, montent(k1) === 'CCCC' && montent(k2) === 'CCCC' && !MUTATIONS.some((x) => x.id === 'escorte-kamikaze' || x.id === 'escorte-perforantes'))
 }

@@ -841,7 +841,9 @@ export const MUTATIONS: Mutation[] = [
   // (LA CADENCE MONTANTE, à la place des Perforantes puis du Kamikaze — Keko, 25/11 : « le tir qui traverse, je suis pas
   // fan », puis du Kamikaze « toutes les 8 secondes, ça fait long » : sur la cible qu'il garde, chaque avion tire de plus
   // en plus vite, ×3 en 3 s, balles ou missiles — voir `Arme.montee` ; chiffres de moi)
-  variation('escorte-montee', 'escorte', 'Cadence montante', 'Sur la même cible, les mini-avions tirent de plus en plus vite.', changerA('escorte', (a) => ({ ...a, montee: { max: 3, duree: 3 } }))),
+  // (… ×2 EN 3 S — Keko, 10/12 : « freiner l'escorte » : avec l'Escadrille et les Mini-missiles, elle se multipliait, mesurée
+  // à deux fois les autres armes)
+  variation('escorte-montee', 'escorte', 'Cadence montante', 'Sur la même cible, les mini-avions tirent de plus en plus vite.', changerA('escorte', (a) => ({ ...a, montee: { max: 2, duree: 3 } }))),
   // (« BALLES ACIDES », SON ÉLÉMENT, À LA PLACE D'INCENDIAIRES ET DE CRYOGÉNIQUES — Keko, 24/11 : la corrosion, proposée — le
   // feu est à l'obusier, le givre aux grenades, l'électricité au railgun et à la bobine ; l'escorte devient un soutien qui
   // ronge de loin, et tout ce qu'elle touche prend 20 % de plus des autres armes ; la corrosion du laser acide, aux
@@ -1030,7 +1032,9 @@ export const MUTATIONS: Mutation[] = [
   // reste `fleau-bombardement`) — Keko, 08/12 : « des grosses boules à piques qui tombent du ciel sur les ennemis aux alentours,
   // régulièrement, avec une cadence assez lente… une petite onde de zone » : toutes les 3 s, sur un ennemi à 110, 2,5 fois
   // la masse sur 25 (d'abord 14 ; « une petite zone d'effet, de la taille de l'onde de choc ») — voir `Arme.fleau.chute`)
-  variation('fleau-bombardement', 'fleau', 'Massue', 'Une grosse masse tombe du ciel sur un ennemi proche.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, chute: { tous: 3, rayon: 25, part: 2.5, vue: 110, delai: 0.7 } } }))),
+  // (… 1,5 FOIS LA MASSE, d'abord 2,5 — Keko, 10/12 : « diminuer les dégâts, c'est mieux que baisser sa fréquence » ; mesurée
+  // ×7,7 sur un groupe serré, la plus forte des cartes spéciales de l'Empire)
+  variation('fleau-bombardement', 'fleau', 'Massue', 'Une grosse masse tombe du ciel sur un ennemi proche.', changerA('fleau', (a) => (a.fleau === undefined ? a : { ...a, fleau: { ...a.fleau, chute: { tous: 3, rayon: 25, part: 1.5, vue: 110, delai: 0.7 } } }))),
   // (« AVERSE », SA VARIATION SUR COUP CRITIQUE — Keko, 08/12 : « ok pour Averse » : un critique de la masse, de la chaîne
   // ou du contrepoids appelle une petite Massue du ciel sur l'ennemi touché — moitié de sa zone (12,5) et de ses dégâts (1,25
   // fois la masse), moitié de sa taille, une chute plus courte (0,5 s) — voir `Arme.fleau.averse`)
