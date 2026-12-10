@@ -567,7 +567,10 @@ export const ARMES_DE_FACTION: ArmeDeFaction[] = [
   // « trois petites grenades qui clignotent en rouge pour indiquer le timer, et leur clignotement s'intensifie jusqu'à
   // exploser ; la taille de l'explosion entre le missile et l'obus » : trois en éventail, elles s'arrêtent là où sera
   // la cible et explosent au bout de 1,2 s, sur 28 — le missile 18, l'obus 40 ; voir `Arme.minuterie`)
-  { id: 'grenades', nom: 'Lance-grenades', dit: 'Trois grenades à retardement, qui explosent au bout d’un instant.', race: 'humains', icone: 'imp-grenades', armes: () => [nouvelle({ id: 'grenades', cadence: 1.5, degats: 34, portee: 110, vitesse: 150, vie: 1.2, dispersion: 0.08, zone: { rayon: 28 }, gerbe: { nombre: 3, ecart: 0.3 }, minuterie: { duree: 1.2, frein: 3 }, sansCible: SANS_CIBLE })] },
+  // (… 51 PAR GRENADE, d'abord 34 — Keko, 10/12 : « on va augmenter massivement les dégâts des grenades pour les remonter » :
+  // mesurée la plus faible de l'Empire, partout — 14ᵉ sur un boss qui suit, 15ᵉ immobile, 3,1 avec ses trois meilleures
+  // cartes ; à ×1,5, 4,35 — ×2 la faisait la plus forte des armes seules)
+  { id: 'grenades', nom: 'Lance-grenades', dit: 'Trois grenades à retardement, qui explosent au bout d’un instant.', race: 'humains', icone: 'imp-grenades', armes: () => [nouvelle({ id: 'grenades', cadence: 1.5, degats: 51, portee: 110, vitesse: 150, vie: 1.2, dispersion: 0.08, zone: { rayon: 28 }, gerbe: { nombre: 3, ecart: 0.3 }, minuterie: { duree: 1.2, frein: 3 }, sansCible: SANS_CIBLE })] },
   // (DES MINI-AVIONS, PAS DES DRONES — Keko, 22/11 : « on a déjà les drones de la Sentinelle » : l'orbite des drones, plus
   // large et plus vive ; la page les dessine en petits chasseurs)
   { id: 'escorte', nom: 'Escorte', dit: 'Deux mini-avions en formation, qui mitraillent les ennemis de loin.', race: 'humains', icone: 'imp-escorte', armes: () => [0, 1].map((k) => ({ ...nouvelle({ id: 'escorte', cadence: 0.45, degats: 24, portee: 110, vitesse: 320, vie: 0.5, dispersion: 0.05 }), place: 20 + k, orbite: { ...ORBITE_DES_DRONES, rayon: 30, vitesse: 2.6, vol: 230, braquage: 9, autour: 34, phase: k * Math.PI, formation: { x: -5, y: k === 0 ? -16 : 16 }, ailier: true } })) },

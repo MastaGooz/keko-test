@@ -13678,3 +13678,8 @@ l'explosion frappe le reste ; **le Souffle du Silo est une couronne tout autour*
 la longueur du cône — la page sème sa matière sur tout le tour. *La Toupie n'annule pas l'Entaille ni l'Affûtage* :
 c'était un banc trop court (10 s, le boss collé au vaisseau) ; mesurées proprement, l'Entaille garde son gain avec la
 Toupie (+40 par seconde sur un boss immobile) et l'Affûtage aussi (+72 sur un boss immobile à 75).
+
+**Le Lance-grenades relevé (10/12)** — Keko : « augmenter massivement les dégâts des grenades pour les remonter ». La
+plus faible de l'Empire partout (14ᵉ sur un boss qui suit, 15ᵉ sur un boss immobile, 3,1 avec Mines, Téléguidage et
+Barrage). **51 par grenade** (34) : seule 0,95 → 1,66, avec ses trois cartes 3,1 → 4,35, sur un boss qui suit 101 → 151
+par seconde. ×2 (68) la faisait la plus forte des armes seules (2,0).
