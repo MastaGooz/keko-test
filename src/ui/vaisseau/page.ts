@@ -4189,16 +4189,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** LES ICÔNES DU TRI, sept pixels de côté : la relance (une flèche qui tourne), le bannissement (une croix), le verrou (un cadenas). */
   function iconeDuTri(p: Peintre, geste: 'relance' | 'bannir' | 'verrou', x: number, y: number, c: number): void {
     if (geste === 'relance') {
-      p.rect(x + 2, y, 3, 1, c)
-      p.rect(x + 1, y + 1, 1, 1, c)
-      p.rect(x, y + 2, 1, 3, c)
-      p.rect(x + 1, y + 5, 1, 1, c)
-      p.rect(x + 2, y + 6, 3, 1, c)
-      p.rect(x + 5, y + 5, 1, 1, c)
-      p.rect(x + 6, y + 3, 1, 2, c)
-      // (la pointe de la flèche, en haut à droite)
-      p.rect(x + 5, y, 2, 1, c)
-      p.rect(x + 6, y + 1, 1, 2, c)
+      // (UNE FLÈCHE QUI TOURNE EN ROND — Keko, 10/12 : la première « inappropriée » : un cercle ouvert à droite, la pointe
+      // en haut à droite)
+      const FLECHE = ['..###.#', '.#...##', '#...###', '#......', '#.....#', '.#...#.', '..###..']
+      FLECHE.forEach((ligne, j) => [...ligne].forEach((ch, i) => ch === '#' && p.rect(x + i, y + j, 1, 1, c)))
     } else if (geste === 'bannir') {
       for (let k = 0; k < 7; k++) {
         p.rect(x + k, y + k, 1, 1, c)
