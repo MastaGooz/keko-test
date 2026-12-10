@@ -603,7 +603,9 @@ export const MUTATIONS: Mutation[] = [
   // grossir le projectile jusqu'à un maximum » : chaque tir sur la même cible que le précédent +20 %, jusqu'à +200 % —
   // la carte qui manquait au laser contre ce qui résiste ; voir `Arme.surchauffe`. La règle de l'Impulsion, `Arme.zone`, reste)
   // (… NOMMÉE « COHÉRENCE » : « Surchauffe », trop proche de « Surcharge » de la balise — voir `talents.verif.ts`)
-  variation('laser-surchauffe', 'laser', 'Cohérence', 'Chaque tir sur la même cible inflige plus de dégâts.', changerA('laser', (a) => ({ ...a, surchauffe: { pas: 0.2, max: 2 } }))),
+  // (… ×2,5 AU PLUS, EN 15 TIRS — Keko, 10/12 : « passe le plafond à 2,5 et une montée plus lente » : d'abord +20 % par tir
+  // jusqu'à ×3 au 10ᵉ ; avec le Double laser, les deux se multipliaient — le Laser mesuré 9,7 en fin de partie, la 2ᵉ arme 7,9)
+  variation('laser-surchauffe', 'laser', 'Cohérence', 'Chaque tir sur la même cible inflige plus de dégâts.', changerA('laser', (a) => ({ ...a, surchauffe: { pas: 0.1, max: 1.5 } }))),
   // (LA DÉTONATION, À LA PLACE DES DRONES — Keko, 23/11 : « pas fan du drone » ; « dans chaque variation d'armes, une qui se
   // déclenche en cas de coup critique : une explosion dans la zone, 200 % des dégâts du critique, qui peut elle aussi être
   // critique » : 24 de rayon, la carte « Portée » l'agrandit — voir `Arme.detonation`)

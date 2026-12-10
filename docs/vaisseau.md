@@ -13697,3 +13697,8 @@ l'électricité ») (`sphere.poursuite` : `vue` 80,
 `force` 4) : la boule vire vers l'ennemi verrouillé s'il est à 80 d'elle, sinon vers le plus proche, et ralentit sur lui
 pour s'y poser. Mesuré : l'Orage ×2,05 (l'ancien ×1,43, la Conduction ×1,93), la Polarité 46 → 112 par seconde sur un boss
 qui bouge ; la bobine avec ses trois meilleures cartes 3,1 → 3,5.
+
+**La Cohérence calmée (10/12)** — le Laser décrochait en fin de partie (9,7 avec trois cartes à 25 % de critique, la 2ᵉ
+arme 7,9) : la Cohérence et le Double laser se multiplient (×2,1 et ×2,0 seuls, ×5,2 ensemble). Keko : « passe le plafond
+à 2,5 et une montée plus lente ». `surchauffe` : `pas` 0,1, `max` 1,5 (d'abord 0,2 et 2) — +10 % par tir sur la même
+cible, ×2,5 au 15ᵉ (×3 au 10ᵉ). Le Laser avec trois cartes 5,2 → 4,35, en fin de partie 9,7 → 8,0, avec six 8,6 → 7,0.
