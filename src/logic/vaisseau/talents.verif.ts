@@ -555,3 +555,9 @@ console.log('Tout passe.')
   const mal = [...Object.entries(zoneOk).filter(([, ok]) => !ok).map(([k]) => `zone:${k}`), ...Object.entries(cadenceOk).filter(([, ok]) => !ok).map(([k]) => `cadence:${k}`)]
   verifier(`les six cartes du rayon sous « Zone / portée » et « Cadence / durée » : ${mal.length === 0 ? 'toutes justes' : `fausses — ${mal.join(', ')}`} (zone +100 % : trait ${z.longueur.toFixed(0)} de portée, ${z.trace!.rayon.toFixed(1)} d'impact, Déchirure ${z.trainee!.rayon.toFixed(1)}, Rayon orbital ${z.pilier!.rayon.toFixed(1)}, miroir à ${z.miroir!.distance} ; cadence +100 % : tous les ${d.tous} s, tracé en ${d.duree} s, Déchirure ${d.trainee!.duree} s, Rayon orbital tous les ${d.pilier!.tous} s pendant ${d.pilier!.duree} s, Étincelle ${d.etincelle!.duree} s)`, mal.length === 0)
 }
+
+// LA CARTE « AIMANT » VAUT DEUX FOIS SA RARETÉ (Keko, 10/12 : « pas compétitif avec les autres statistiques »)
+{
+  const ok = RARETES.filter((r) => r.id !== 'speciale').every((r) => Math.abs(carte({ sorte: 'faction', race: 'humains' }, 'aimant', r.id).bonus - 2 * carte({ sorte: 'faction', race: 'humains' }, 'blindage', r.id).bonus) < 1e-9)
+  verifier(`la carte Aimant vaut le double de sa rareté : ${RARETES.filter((r) => r.id !== 'speciale').map((r) => Math.round(carte({ sorte: 'faction', race: 'humains' }, 'aimant', r.id).bonus * 100) + ' %').join(' / ')}`, ok)
+}

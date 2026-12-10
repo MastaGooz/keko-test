@@ -382,8 +382,9 @@ export const VAISSEAU = {
      * LA RECHARGE D'UNE VIE, À PLUSIEURS, À ZÉRO VIE (Keko, 05/12 : « la recharge des vies en multijoueur quand on est à 0 ;
      * on commence avec 60 secondes et on ajoute 20 secondes à chaque fois que le compteur est consommé et qu'on perd à
      * nouveau la vie » — l'idée de Spell Brigade) : l'équipage sans vie, une jauge se remplit en `premiere` secondes de
-     * monde (figée en pause et aux choix de cartes) et rend UNE vie ; la suivante demande `enPlus` secondes de plus. Seul,
-     * jamais. Voir `menerLaRechargeDesVies`.
+     * monde (figée en pause et aux choix de cartes) et rend UNE vie ; la suivante demande `enPlus` secondes de plus. SEUL
+     * AUSSI (Keko, 10/12 : « il faudrait que ce soit aussi le cas en solo ») : on vole à zéro vie, la jauge court, et
+     * l'abattu ne finit la partie que si elle n'a pas rendu la vie à temps. Voir `menerLaRechargeDesVies`.
      */
     recharge: { premiere: 60, enPlus: 20 },
     /** La part de leur poussée avec laquelle les insectes errent, le joueur abattu (voir `conduireLInsecte`). *De moi.* */
@@ -12800,10 +12801,10 @@ export const aPlusieurs = (m: Monde): boolean => m.equipage !== undefined && m.e
 /** LA DURÉE DE LA RECHARGE EN COURS (voir `invasion.recharge`) : `premiere`, puis `enPlus` de plus à chaque vie rendue. */
 export const dureeDeLaRecharge = (c: ConfigVaisseau, m: Monde): number => c.invasion.recharge.premiere + c.invasion.recharge.enPlus * (m.invasion.recharges ?? 0)
 
-/** LA RECHARGE D'UNE VIE (voir `invasion.recharge`) : à plusieurs, l'équipage à zéro vie, la jauge court ; pleine, une vie. */
+/** LA RECHARGE D'UNE VIE (voir `invasion.recharge`) : l'équipage à zéro vie — seul ou à plusieurs —, la jauge court ; pleine, une vie. */
 function menerLaRechargeDesVies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   const I = m.invasion
-  if (c.invasion.vies <= 0 || !aPlusieurs(m) || I.finie || I.vies > 0) {
+  if (c.invasion.vies <= 0 || I.finie || I.vies > 0) {
     delete I.recharge
     return
   }

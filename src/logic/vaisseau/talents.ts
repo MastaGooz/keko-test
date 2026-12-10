@@ -464,13 +464,16 @@ export function factionAmelioree(c: ConfigVaisseau, stat: StatDeFaction, k: numb
  * chance. Proposée dès le début, sans seuil de chance (Keko).
  */
 export const FOIS_DES_CRITIQUES = 3
+/** LA CARTE « AIMANT » VAUT DEUX FOIS LE BONUS DE SA RARETÉ (Keko, 10/12 : « je les trouve un peu faibles… peut-être même doubler le pourcentage par carte ; actuellement, c'est pas compétitif avec les autres statistiques »). */
+export const FOIS_DE_L_AIMANT = 2
 /** Une carte : sa cible, sa stat, sa rareté. */
 export function carte(cible: Cible, stat: StatDArme | StatDeFaction, rarete: Rarete): Talent {
   // (une chance, des points à l'échelle ; le reste, le bonus de la rareté)
   // (toutes les armes : la moitié)
   // (un état : le bonus entier — voir `ETATS`)
   // (les dégâts critiques : trois fois — voir `FOIS_DES_CRITIQUES`)
-  const fois = stat === 'critiques' ? FOIS_DES_CRITIQUES : 1
+  // (l'aimant : deux fois — voir `FOIS_DE_L_AIMANT`)
+  const fois = stat === 'critiques' ? FOIS_DES_CRITIQUES : stat === 'aimant' ? FOIS_DE_L_AIMANT : 1
   const bonus = fois * (cible.sorte === 'armes' ? (stat === 'critique' ? POINTS_DE_CHANCE[rarete] : rareteDe(rarete).bonus) * (ETATS.has(stat as StatDArme) ? 1 : PART_GLOBALE) : EN_POINTS.has(stat) ? POINTS_DE_CHANCE[rarete] : rareteDe(rarete).bonus)
   return { id: `${cible.sorte === 'arme' ? `arme-${cible.arme}` : cible.sorte === 'armes' ? 'armes' : cible.race}:${stat}`, cible, stat, rarete, bonus }
 }

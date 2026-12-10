@@ -7441,6 +7441,14 @@ for (const vortex of [true, false]) {
   const evs: string[] = []
   for (let i = 0; i < 60; i++) for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) evs.push(e.type)
   verifier(`seul : ${cfg.invasion.vies} vies au départ, un retour en prend une (${apres1}) ; abattu sans vie, la partie est finie (${evs.join(', ')})`, cfg.invasion.vies === 5 && apres1 === 4 && w.phase === 'perdu' && w.invasion.finie && evs.join() === 'fin')
+  // (SEUL AUSSI, LA RECHARGE D'UNE VIE — Keko, 10/12 : en vol à zéro vie, la jauge court et rend une vie)
+  const z = nouveauMonde(cfg, 4)
+  z.invasion.prochainA = 1e9
+  z.invasion.vies = 0
+  const evz: string[] = []
+  const pasZ = Math.ceil(60 * (cfg.invasion.recharge.premiere + 0.5))
+  for (let i = 0; i < pasZ; i++) for (const e of avancerLeMonde(cfg, z, 1 / 60, { x: 0, y: 0 }).evenements) evz.push(e.type)
+  verifier(`seul, en vol à zéro vie : ${cfg.invasion.recharge.premiere} s plus tard, une vie rendue (${z.invasion.vies}, ${evz.filter((e) => e === 'vieRechargee').length} recharge)`, z.phase === 'vol' && z.invasion.vies === 1 && evz.filter((e) => e === 'vieRechargee').length === 1)
   // (à deux : le second abattu à 300 du premier ne revient pas ; le premier dans son cercle cinq secondes, puis dehors
   // cinq secondes, puis dedans : le compte s'est arrêté dehors et reprend où il était)
   const q = nouveauMonde(cfg, 4)

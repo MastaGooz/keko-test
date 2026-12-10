@@ -13708,3 +13708,14 @@ lancer au plus sur une cible (aucune carte ne multiplie ce plafond), une course 
 lame de 5 qui ne coupe que sa ligne dans une foule. **Une coupe de 7** (5 ; le dessin d'autant, `LAME_DE_LA_SCIE`),
 **sa course en 0,55 s** (0,7), **8 points** (7). Mesurée : seule 1,23 → 1,58, avec trois cartes 2,4 → 3,7, sur un boss
 qui suit 110 → 149, immobile 341 → 418.
+
+### La recharge d'une vie en solo, l'aimant doublé (10/12)
+
+- **Seul aussi, la recharge d'une vie** (Keko : « quand on est en mode multijoueur et qu'on n'a plus de vie, on a un petit
+  compteur qui redonne une vie ; il faudrait que ce soit aussi le cas en solo ») : `menerLaRechargeDesVies` ne demande plus
+  d'être à plusieurs. En vol à zéro vie, la jauge d'or court (60 s, puis 20 de plus à chaque vie rendue) et rend une vie ;
+  abattu avant qu'elle soit pleine, c'est la fin, comme avant.
+- **La carte Aimant vaut le double de sa rareté** (`FOIS_DE_L_AIMANT`, Keko : « pas compétitif avec les autres
+  statistiques… peut-être même doubler le pourcentage par carte ») : 10 / 16 / 24 / 36 / 50 %.
+- Le futur arbre du hangar s'inspire des « Enchantments » de The Spell Brigade (20 améliorations, 5 niveaux et une
+  maîtrise chacune) ; la Relance, le Bannissement et le Verrou des choix sont à implanter (Keko).

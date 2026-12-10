@@ -2329,7 +2329,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     else motEnRelief(p, dit, nx, Math.round(ny - 5.5) + decalage(GRAS), blanc ? 'ivoire' : true, GRAS)
     // (UNE VIE RECHARGÉE : un éclat d'or qui s'ouvre autour)
     if (ur < 0.6) p.glow(x0 + wi / 2, y + 3.5 * G, (7 + 14 * ur) * G, PEPITE[3], 0.8 * (1 - ur / 0.6))
-    // LA JAUGE DE LA RECHARGE (Keko, 05/12 — voir `invasion.recharge`) : à zéro vie, à plusieurs, une jauge d'or qui se
+    // LA JAUGE DE LA RECHARGE (Keko, 05/12 — voir `invasion.recharge`) : à zéro vie, seul aussi depuis le 10/12, une jauge d'or qui se
     // remplit, SANS CHIFFRE (Keko : « juste la jauge qui se remplit ») ; EN PORTRAIT, DEBOUT À GAUCHE DU VAISSEAU, de sa
     // hauteur, remplie du bas (Keko : « verticalement, dans la hauteur de l'icône ») ; couché, en travers sous le chiffre
     const rc = m.invasion.recharge
