@@ -26765,22 +26765,25 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // (… SES PARTICULES SUIVENT LA RACINE DE LA ZONE — Keko, 07/12 : « le Souffle envoie toujours beaucoup trop de
             // particules quand sa zone est trop grande » : leur nombre, et la portée des étincelles de sa gerbe ; les flammes
             // grossissent toujours avec lui, et ses étincelles courent toujours jusqu'à sa pointe)
-            const sr = Math.sqrt(sz)
+            // (… EN COURONNE AU SILO — Keko, 10/12, voir `souffler` : tout autour, un peu plus de matière pour faire le tour)
+            const anneau = ev.ouverture >= Math.PI - 1e-3
+            const sr = Math.sqrt(sz) * (anneau ? 1.5 : 1)
+            const angle = (f: number): number => (anneau ? R.range(-Math.PI, Math.PI) : ev.cap + R.range(-f, f) * ev.ouverture)
             for (let i = 0; i < Math.round(40 * sr); i++) {
               // (au hasard sur la surface du cône : la racine carrée y répartit également)
               const f = 0.06 + 0.9 * Math.sqrt(R.next())
-              const a = ev.cap + R.range(-0.85, 0.85) * ev.ouverture
+              const a = angle(0.85)
               const d = ev.longueur * f
               const vit = R.range(15, 45) * sz
               feuDesConsumes.spawn(N.P.FIRE, ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, Math.cos(a) * vit, Math.sin(a) * vit - 8, R.range(0.25, 0.45), 0, (1.6 + 2.4 * f) * R.range(0.8, 1.2) * (0.5 + 0.5 * sz), 0.1 * f, R.next() < 0.5 ? 1 : 0)
             }
             for (let i = 0; i < Math.round(8 * sr); i++) {
-              const a = ev.cap + R.range(-1, 1) * ev.ouverture
+              const a = angle(1)
               const vit = R.range(80, 160) * sr
               feuDesConsumes.spawn(N.P.EMBER, ev.x, ev.y, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.3, 0.6), 0, 1)
             }
             for (let i = 0; i < Math.round(3 * sr); i++) {
-              const a = ev.cap + R.range(-0.6, 0.6) * ev.ouverture
+              const a = angle(0.6)
               const d = ev.longueur * R.range(0.55, 0.95)
               feuDesConsumes.spawn(N.P.SMOKE, ev.x + Math.cos(a) * d, ev.y + Math.sin(a) * d, Math.cos(a) * 6, Math.sin(a) * 6 - 4, R.range(0.6, 1), FUMEE_DU_FEU, R.range(2.5, 3.5) * sz, 0.1)
             }
@@ -26790,7 +26793,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // étincelles décrivent aussi la trajectoire du cône » : peu freinées, lancées pour courir jusqu'à sa pointe ;
             // les unes partent de l'impact, les autres naissent dans le cône avec le front de la déflagration)
             for (let i = 0; i < Math.round(36 * sr); i++) {
-              const a = ev.cap + R.range(-0.9, 0.9) * ev.ouverture
+              const a = angle(0.9)
               const depuis = i % 3 === 0 ? R.range(0.15, 0.6) : 0
               const vit = ev.longueur * (1 - depuis) * R.range(2.6, 4.4)
               const d = ev.longueur * depuis

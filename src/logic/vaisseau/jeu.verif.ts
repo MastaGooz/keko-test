@@ -4386,6 +4386,35 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`le Silo sur le verrou : verrouillé à 160, ${avec.silos} missiles par le haut en 3 s, la cible perd ${avec.loin}, celui de devant ${avec.devant} (0) ; sans verrou, ${sans.silos} par le haut, la cible lointaine perd ${sans.loin} (0), celui de devant ${sans.devant}`, avec.silos >= 4 && avec.loin > 0 && avec.devant === 0 && sans.silos === 0 && sans.loin === 0 && sans.devant > 0)
 }
 
+// LE SILO FRAPPE COMME UN MISSILE (Keko, 10/12 : « on va lui donner les mêmes choses qu'un missile direct… et transformer
+// son souffle en une zone à 360 » — voir `souffler`, `SOUFFLE_DU_SILO`) : le coup direct sur sa cible, la Ventouse sur
+// un critique, et le Souffle tout autour — un insecte de chaque côté de la cible, hors de l'explosion, est pris
+{
+  const arme = { id: 'minimissile', cadence: 0.5, degats: 50, portee: 120, vitesse: 300, vie: 2, dispersion: 0, guide: true, zone: { rayon: 6, degats: 20 }, parLeHaut: { portee: 200, montee: 0.45, chute: 0.75 }, souffle: { allonge: 2.8, ouverture: 0.45, part: 0.6 }, ventouse: { delai: 1, rayon: 14, part: 0.75 } } as Arme
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e9, armes: [arme], passifs: { ...VAISSEAU.passifs, critique: 10 }, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 9)
+  w.invasion.prochainA = 1e9
+  w.armesA = [0]
+  const ins = (id: number, x: number, y: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
+  const cible = ins(9311, 160, 0)
+  const avant = ins(9312, 148.5, 0)
+  const apres = ins(9313, 171.5, 0)
+  w.ennemis.push(cible, avant, apres)
+  w.verrou = cible.id
+  let couronnes = 0
+  let collees = 0
+  let parSouffle = [0, 0]
+  for (let i = 0; i < 60 * 1.5; i++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    const pv0 = [avant.pv, apres.pv]
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'souffle' && ev.ouverture >= Math.PI - 1e-9) couronnes++
+    // (ce que les voisins perdent à l'image de la couronne — la Ventouse explose plus tard)
+    if (couronnes === 1 && parSouffle[0] === 0) parSouffle = [pv0[0] - avant.pv, pv0[1] - apres.pv]
+    collees = Math.max(collees, w.obus.filter((o) => o.collee !== undefined).length)
+  }
+  verifier(`le Silo frappe comme un missile : la cible perd ${Math.round(1e6 - cible.pv)} (au moins son coup direct, 50), une Ventouse collée (${collees}), ${couronnes} souffle en couronne ; à la couronne, l'insecte devant elle perd ${Math.round(parSouffle[0])}, celui derrière ${Math.round(parSouffle[1])}`, 1e6 - cible.pv >= 50 && collees > 0 && couronnes > 0 && parSouffle[0] > 0 && parSouffle[1] > 0)
+}
+
 // L'EMBALLEMENT (Keko, 26/11 — voir `Arme.emballement`) : à tirer sans s'arrêter, la cadence double en 4 s ; un arrêt de
 // plus de 0,5 s, et elle repart de la base
 {

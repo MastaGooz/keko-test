@@ -10717,6 +10717,8 @@ function lePlusGrosGroupe(c: ConfigVaisseau, m: Monde, candidats: Ennemi[], rayo
   const moy = (f: (e: Ennemi) => number): number => meilleur.reduce((s, e) => s + f(e), 0) / n
   return { id: -1, corps: { ...meilleur[0].corps, x: moy((e) => e.corps.x), y: moy((e) => e.corps.y), vx: moy((e) => e.corps.vx), vy: moy((e) => e.corps.vy) } } as Ennemi
 }
+/** La profondeur du Souffle en couronne du Silo, en part de la longueur de son cône (voir `souffler`). */
+export const SOUFFLE_DU_SILO = 0.5
 /**
  * LE SOUFFLE (voir `Arme.souffle`) : `o` vient d'exploser en (x, y) — sa déflagration part dans le sens de sa course et
  * frappe ce qu'elle couvre, `touche` excepté ; ce qui est collé à l'impact (à son propre rayon) est dedans quel que soit
@@ -10724,10 +10726,15 @@ function lePlusGrosGroupe(c: ConfigVaisseau, m: Monde, candidats: Ennemi[], rayo
  */
 function souffler(c: ConfigVaisseau, m: Monde, o: Obus, x: number, y: number, touche: Ennemi | null, ev: Evenement[]): void {
   const so = o.souffle
-  if (so === undefined || o.zone === undefined || Math.hypot(o.vx, o.vy) < 1e-6) return
-  const cap = Math.atan2(o.vy, o.vx)
-  const longueur = o.zone.rayon * so.allonge
-  ev.push({ type: 'souffle', x, y, cap, longueur, ouverture: so.ouverture, arme: o.arme })
+  // (AU SILO, UNE COURONNE — Keko, 10/12 : « transformer son souffle en une zone à 360 plutôt qu'un cône, qui va un peu
+  // moins loin, mais qui fait le tour » : le missile tombe du ciel, il n'a pas de sens de course ; tout autour, sur
+  // `SOUFFLE_DU_SILO` de la longueur du cône)
+  const autour = o.silo?.leger === true
+  if (so === undefined || o.zone === undefined || (!autour && Math.hypot(o.vx, o.vy) < 1e-6)) return
+  const cap = autour ? 0 : Math.atan2(o.vy, o.vx)
+  const longueur = o.zone.rayon * so.allonge * (autour ? SOUFFLE_DU_SILO : 1)
+  const ouverture = autour ? Math.PI : so.ouverture
+  ev.push({ type: 'souffle', x, y, cap, longueur, ouverture, arme: o.arme })
   const a = c.armes.find((z) => z.id === o.arme)
   const degats = Math.max(1, Math.round(o.zone.degats * so.part))
   for (const e of [...m.ennemis]) {
@@ -10742,7 +10749,7 @@ function souffler(c: ConfigVaisseau, m: Monde, o: Obus, x: number, y: number, to
     let ecart = Math.abs(Math.atan2(dy, dx) - cap) % (Math.PI * 2)
     if (ecart > Math.PI) ecart = Math.PI * 2 - ecart
     // (le bord de l'insecte compte : un gros dépasse dans le cône même si son centre est à côté)
-    if (d > r && ecart > so.ouverture + Math.asin(Math.min(1, r / d))) continue
+    if (d > r && ecart > ouverture + Math.asin(Math.min(1, r / d))) continue
     if (o.gel !== undefined) geler(c, m, e, o.gel.duree, o.gel.ralenti, ev, true)
     if (o.brule !== undefined) enflammer(c, m, e, o.brule)
     if (o.electrocution !== undefined) electrocuter(c, m, e, o.electrocution, ev, true)
@@ -11874,7 +11881,11 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       const ecart = rayonDe(c, cibleDuTir) * 0.4 * cote
       const dx = (-ay / la) * ecart
       const dy = (ax / la) * ecart
-      m.obus.push({ id: m.prochainId++, x: bx, y: by, vx: v.vx, vy: v.vy, vie, vie0: vie, degats: 0, guide: false, arme: arme.id, ...effetsDuTir(arme), silo: { cible: cibleDuTir.id, montee: ph.montee, tx: cibleDuTir.corps.x + dx, ty: cibleDuTir.corps.y + dy, leger: true, dx, dy } })
+      // (… ET IL FRAPPE COMME UN MISSILE — Keko, 10/12 : « on va lui donner les mêmes choses qu'un missile direct » : il
+      // tombait sans coup direct — ni ses dégâts, ni la Ventouse, ni le Souffle ; il porte ses dégâts et son critique,
+      // tirés au départ comme ceux d'un missile — voir l'impact, plus bas)
+      const critiqueDuSilo = chanceDeCritique(c, arme) > 0 && tire(m.graine, m.prochainId, 12) < probaDeCritique(chanceDeCritique(c, arme))
+      m.obus.push({ id: m.prochainId++, x: bx, y: by, vx: v.vx, vy: v.vy, vie, vie0: vie, degats: arme.degats * (critiqueDuSilo ? facteurDeCritique(c, arme) : 1), brut: arme.degats, critique: critiqueDuSilo, guide: false, arme: arme.id, ...effetsDuTir(arme), silo: { cible: cibleDuTir.id, montee: ph.montee, tx: cibleDuTir.corps.x + dx, ty: cibleDuTir.corps.y + dy, leger: true, dx, dy } })
       ev.push({ type: 'silo', x: bx, y: by, cible: cibleDuTir.id, arme: arme.id })
       return
     }
@@ -12348,11 +12359,23 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       // (UN TIR QUI NE TOUCHE RIEN EN VOL — l'obus en cloche, la grenade à retardement — enflamme et gèle TOUTE SA ZONE :
       // sans contact, le feu et le gel de ses cartes ne prendraient nulle part)
       if (o.cloche === true || o.minuterie !== undefined || o.embrase === true || o.collee !== undefined || o.silo !== undefined) elementsDansLaZone(c, m, o, o.x, o.y, o.zone.rayon, ev)
-      const critiques = exploser(c, m, o.x, o.y, o.zone, null, ev, o.arme)
+      // (LE MISSILE DU SILO FRAPPE SA CIBLE D'UN COUP DIRECT, comme un missile qui la touche — Keko, 10/12 — : ses dégâts, son
+      // critique, la Ventouse, la Détonation ; puis l'explosion, sans elle, comme au contact)
+      const visee = o.silo?.leger === true ? m.ennemis.find((e) => e.id === o.silo!.cible && e.pv > 0 && Math.hypot(e.corps.x - o.x, e.corps.y - o.y) <= rayonDe(c, e) + 1.5) : undefined
+      if (visee !== undefined) {
+        const coup = coupDObus(c, m, o, visee)
+        visee.pv -= coup.degats
+        if (coup.critique) designer(m, visee, o.designation, ev)
+        ev.push({ type: 'ennemiTouche', id: visee.id, x: o.x, y: o.y, critique: coup.critique })
+        if (coup.critique) coller(c, m, o, visee)
+        if (coup.critique && o.detonation !== undefined) exploser(c, m, visee.corps.x, visee.corps.y, { rayon: o.detonation.rayon, degats: coup.degats * o.detonation.part }, visee, ev, o.arme, true)
+        if (visee.pv <= 0) abattreLEnnemi(c, m, visee, ev)
+      }
+      const critiques = exploser(c, m, o.x, o.y, o.zone, visee ?? null, ev, o.arme)
       // (LE SILO FRAPPE PLUS FORT QU'UN MISSILE, ET ÇA SE VOIT — Keko, 27/11 : son impact a son événement, que la page
       // ajoute à l'explosion du missile)
       if (o.silo !== undefined && o.silo.leger !== true) ev.push({ type: 'impactDuSilo', x: o.x, y: o.y, rayon: o.zone.rayon })
-      souffler(c, m, o, o.x, o.y, null, ev)
+      souffler(c, m, o, o.x, o.y, visee ?? null, ev)
       // (L'ÉTOURDISSEMENT : les critiques de l'explosion seule — pas ses éclats — voir `Arme.etourdissement`)
       const et = o.etourdissement
       if (et !== undefined) for (const e of critiques) if (m.ennemis.includes(e)) figer(c, m, e, et.duree, 'etourdi', ev)

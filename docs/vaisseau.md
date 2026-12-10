@@ -13666,3 +13666,15 @@ pourcentage les dégâts des balles provoquées par l'effet des critiques… tou
 élégantes ». `Arme.pose.coordination` devient `{ part: 0.5 }` : chaque balle coordonnée, sa zone comprise, porte la
 moitié. Mesuré à 25 % de critique : la Coordination seule ×2,14 → ×1,6, les Tourelles avec trois cartes 11,0 → 7,9
 (derrière le Laser, 9,7), sur un boss qui suit 1 483 → 996 par seconde. À 1 % de critique, rien ne bouge.
+
+### Le Silo frappe comme un missile, son Souffle en couronne (10/12)
+
+Trouvé en testant les cartes deux à deux : avec le Silo, sur l'ennemi verrouillé, le missile tombait sans coup direct
+(`degats: 0`, l'explosion seule) — la Ventouse (un coup direct critique) ne prenait jamais, le Souffle (un cône dans le
+sens de la course) n'avait pas de sens. Keko : « on va lui donner les mêmes choses qu'un missile direct, et transformer
+son souffle en une zone à 360 plutôt qu'un cône, qui va un peu moins loin ». Le missile du Silo porte ses dégâts et son
+critique, tirés au départ ; à l'impact, il frappe sa cible d'un coup direct (dégâts, Ventouse, Détonation), puis
+l'explosion frappe le reste ; **le Souffle du Silo est une couronne tout autour**, à `SOUFFLE_DU_SILO` (la moitié) de
+la longueur du cône — la page sème sa matière sur tout le tour. *La Toupie n'annule pas l'Entaille ni l'Affûtage* :
+c'était un banc trop court (10 s, le boss collé au vaisseau) ; mesurées proprement, l'Entaille garde son gain avec la
+Toupie (+40 par seconde sur un boss immobile) et l'Affûtage aussi (+72 sur un boss immobile à 75).
