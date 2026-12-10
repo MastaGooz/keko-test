@@ -1122,10 +1122,13 @@ console.log(echecs === 0 ? 'Tout passe.' : `${echecs} echec(s).`)
   verifier(`la Fusillade : ${fu.obus.length} balles en 4,5 s (sans elle, ${sansFu.obus.length})`, fu.obus.length === sansFu.obus.length + 8)
   // (COORDINATION : critique certain ; trois tourelles à portée de l'insecte : chaque critique fait tirer les deux autres
   // une balle de plus, qui n'en relance pas)
-  const co = essai({ coordination: true }, {}, [[0, 0], [0, 30], [0, -30]], [[40, 0]], 1, true, 1000)
+  const co = essai({ coordination: { part: 0.5 } }, {}, [[0, 0], [0, 30], [0, -30]], [[40, 0]], 1, true, 1000)
   const sansCo = essai({}, {}, [[0, 0], [0, 30], [0, -30]], [[40, 0]], 1, true, 1000)
   const coordonnees = co.obus.filter((o) => o.coordonne === true).length
-  verifier(`la Coordination : ${co.obus.length} balles en 1 s, dont ${coordonnees} coordonnées (sans elle, ${sansCo.obus.length})`, coordonnees > 0 && co.obus.length > sansCo.obus.length && co.evs.some((e) => e.type === 'coordination'))
+  // (… À LA MOITIÉ DES DÉGÂTS — Keko, 10/12 — voir `Arme.pose.coordination`)
+  const plein = co.obus.find((o) => o.coordonne !== true)!.degats
+  const moitie = co.obus.find((o) => o.coordonne === true)?.degats ?? 0
+  verifier(`la Coordination : ${co.obus.length} balles en 1 s, dont ${coordonnees} coordonnées (sans elle, ${sansCo.obus.length}), à ${moitie} au lieu de ${plein}`, coordonnees > 0 && co.obus.length > sansCo.obus.length && co.evs.some((e) => e.type === 'coordination') && Math.abs(moitie - plein / 2) < 1e-9)
 }
 // LES MINI-MISSILES (Keko, 15/11) : à l'impact, ils explosent et touchent aussi les ennemis aux alentours
 {

@@ -982,7 +982,7 @@ export const MUTATIONS: Mutation[] = [
   variation('tourelles-dynamo', 'tourelle', 'Dynamo', 'Les balles des tourelles appliquent électrocution.', changerA('tourelle', (a) => ({ ...a, electrocution: { ...ELECTROCUTION_DU_VORTEX } }))),
   // (« COORDINATION », SA VARIATION SUR COUP CRITIQUE — « dès qu'une tour critique, toutes les autres tourelles à portée
   // tirent sur le même ennemi, une balle » — voir `Arme.pose.coordination`)
-  variation('tourelles-coordination', 'tourelle', 'Coordination', 'Un critique d’une tourelle fait tirer les autres à portée sur l’ennemi.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, coordination: true } }))),
+  variation('tourelles-coordination', 'tourelle', 'Coordination', 'Un critique d’une tourelle fait tirer les autres à portée sur l’ennemi.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, coordination: { part: 0.5 } } }))),
   // (« BASTION », SA CARTE CONTRE LES BOSS — une sur quatre, deux fois moins vite, six fois plus fort : trois fois ses dégâts
   // par seconde, sur le plus résistant — voir `Arme.pose.bastion`)
   variation('tourelles-bastion', 'tourelle', 'Bastion', 'Une tourelle sur quatre est un canon lourd qui vise l’ennemi le plus résistant.', changerA('tourelle', (a) => (a.pose === undefined ? a : { ...a, pose: { ...a.pose, bastion: { chaque: 4, facteur: 6, lenteur: 2, ampleur: 1.4 } } }))),

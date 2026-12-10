@@ -13657,3 +13657,12 @@ compte maintenant avant le rayon, qui la porte : 239 ensemble ; le Laser avec se
 meilleures. **La Gatling affaiblissait la Mitrailleuse** (−7 %) : ×0,36 par balle faisait +11 % sur le papier, perdus à
 l'arrondi (5,4 → 5) et parce qu'un tir attend la fin d'une image (0,108 s → 7 images). **×0,53 par balle** (8) : +47 %
 mesuré (120 par seconde sur un boss, 82 sans elle). Exécution reste telle quelle (Keko).
+
+### La Coordination à moitié des dégâts (10/12)
+
+Keko, après la mesure des Tourelles (11 avec trois cartes et 25 % de critique, la 2ᵉ arme à 9,7) : « diminuer en
+pourcentage les dégâts des balles provoquées par l'effet des critiques… toutes les tourelles à portée tirent une balle
+égale à 50 % des dégâts » — mes pistes (le canon lourd qui ne répond pas, un nombre de tourelles, un délai) « pas très
+élégantes ». `Arme.pose.coordination` devient `{ part: 0.5 }` : chaque balle coordonnée, sa zone comprise, porte la
+moitié. Mesuré à 25 % de critique : la Coordination seule ×2,14 → ×1,6, les Tourelles avec trois cartes 11,0 → 7,9
+(derrière le Laser, 9,7), sur un boss qui suit 1 483 → 996 par seconde. À 1 % de critique, rien ne bouge.

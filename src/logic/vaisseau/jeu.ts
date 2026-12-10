@@ -1160,7 +1160,8 @@ export type Arme = {
    */
   pose?: { tous: number; ecart: number; /** Combien à la fois, au plus (plus de plafond aux Tourelles de l'Ingénieur — Keko, 07/12 : « la limite devient une limite due à la cadence » : leur durée ÷ leur délai de pose). */ max?: number; duree: number; pivot: number; /** (LANCÉE — Keko, 15/11) : à quelle distance, et en combien de temps de vol. */ jet: number; vol: number
     /** LA COORDINATION, SA VARIATION SUR COUP CRITIQUE (Keko, 07/12 : « dès qu'une tour critique, toutes les autres tourelles à portée tirent sur le même ennemi, une balle ») : voir `coordonner`. */
-    coordination?: boolean
+    /** (… À `part` DES DÉGÂTS — Keko, 10/12 : « diminuer en pourcentage les dégâts des balles provoquées par l'effet des critiques… une balle égale à 50 % des dégâts » : avec 25 % de critique et le canon lourd du Bastion, elle doublait les Tourelles) */
+    coordination?: { part: number }
     /** LE BASTION, SA CARTE CONTRE LES BOSS (Keko, 07/12 : « il faut que visuellement la tour soit différente aussi ») : une tourelle lancée sur `chaque` est un canon lourd — `lenteur` fois moins vite, `facteur` fois plus fort — qui vise l'ennemi le plus résistant à sa portée, le verrouillé d'abord. */
     bastion?: { chaque: number; facteur: number; lenteur: number; /** Ses explosions (Shrapnel, Autodestruction) ont un rayon `ampleur` fois plus grand (Keko, 07/12 : « un petit peu plus grosse qu'une tourelle de base »). */ ampleur: number }
     /** LES PROPULSEURS (Keko, 07/12 : « très bonne idée » ; d'abord « Chenilles ») : sans ennemi à sa portée, une tourelle file à `vitesse` vers l'insecte le plus proche à `vue`. */
@@ -10960,7 +10961,8 @@ function coordonner(c: ConfigVaisseau, m: Monde, o: Obus, e: Ennemi, ev: Eveneme
   if (o.tourelle === undefined || o.coordonne === true || e.pv <= 0) return
   const i = c.armes.findIndex((x) => x.id === o.arme)
   const a = c.armes[i]
-  if (a?.pose?.coordination !== true) return
+  const part = a?.pose?.coordination?.part
+  if (part === undefined) return
   const de: Vecteur[] = []
   for (const tu of m.tourelles) {
     if (tu.arme !== i || tu.id === o.tourelle || !tu.deployee || Math.hypot(e.corps.x - tu.x, e.corps.y - tu.y) > a.portee) continue
@@ -10969,7 +10971,9 @@ function coordonner(c: ConfigVaisseau, m: Monde, o: Obus, e: Ennemi, ev: Eveneme
     const critique = critiqueTire(c, m, a, e)
     const x0 = tu.x + Math.cos(cap) * 4
     const y0 = tu.y + Math.sin(cap) * 4
-    m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(cap) * a.vitesse, vy: Math.sin(cap) * a.vitesse, vie: 2, guide: false, arme: a.id, critique, ...tirDeTourelle(c, a, tu, critique), verrou: e.id, coordonne: true })
+    // (… à `part` de ses dégâts, sa zone comprise)
+    const tir = tirDeTourelle(c, a, tu, critique)
+    m.obus.push({ id: m.prochainId++, x: x0, y: y0, vx: Math.cos(cap) * a.vitesse, vy: Math.sin(cap) * a.vitesse, vie: 2, guide: false, arme: a.id, critique, ...tir, degats: tir.degats * part, ...(tir.brut === undefined ? {} : { brut: tir.brut * part }), ...(tir.zone === undefined ? {} : { zone: { ...tir.zone, degats: tir.zone.degats * part } }), verrou: e.id, coordonne: true })
     de.push({ x: tu.x, y: tu.y })
   }
   if (de.length > 0) ev.push({ type: 'coordination', x: e.corps.x, y: e.corps.y, de })
