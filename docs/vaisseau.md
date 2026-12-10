@@ -13702,3 +13702,9 @@ qui bouge ; la bobine avec ses trois meilleures cartes 3,1 → 3,5.
 arme 7,9) : la Cohérence et le Double laser se multiplient (×2,1 et ×2,0 seuls, ×5,2 ensemble). Keko : « passe le plafond
 à 2,5 et une montée plus lente ». `surchauffe` : `pas` 0,1, `max` 1,5 (d'abord 0,2 et 2) — +10 % par tir sur la même
 cible, ×2,5 au 15ᵉ (×3 au 10ᵉ). Le Laser avec trois cartes 5,2 → 4,35, en fin de partie 9,7 → 8,0, avec six 8,6 → 7,0.
+
+**La Scie relevée, « un peu des trois » (10/12)** — la plus basse de l'Empire avec ses cartes (2,4) : deux coupes par
+lancer au plus sur une cible (aucune carte ne multiplie ce plafond), une course qui ralentit et rate ce qui bouge, une
+lame de 5 qui ne coupe que sa ligne dans une foule. **Une coupe de 7** (5 ; le dessin d'autant, `LAME_DE_LA_SCIE`),
+**sa course en 0,55 s** (0,7), **8 points** (7). Mesurée : seule 1,23 → 1,58, avec trois cartes 2,4 → 3,7, sur un boss
+qui suit 110 → 149, immobile 341 → 418.

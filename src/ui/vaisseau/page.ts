@@ -21536,6 +21536,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * d'acier sur le bord de sa zone, qui crache des étincelles. L'AFFÛTAGE (Keko, 08/12) : la lame BLANCHIT à chaque
    * ennemi coupé, sous un reflet qui tourne avec elle.
    */
+  /** La lame qui file, rapportée à celle d'avant le 10/12 (une coupe de 5) : sa coupe est à 7 (voir `arme-scie`). */
+  const LAME_DE_LA_SCIE = 7 / 5
   function dessinerLesScies(p: Peintre): void {
     if (m.scies.length === 0) return
     const SCIE = formesDeLaScie()
@@ -21543,7 +21545,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (plus grande, elle qui tranche plus large — par SES cartes de zone seules, voir `zoneDeLArme`)
       // (… ET ELLE PART À LA TAILLE DE LA SCIE MONTÉE — Keko, 08/12 : pas de saut entre la lame qu'on voyait sur la proue et
       // celle qui file : elle grandit jusqu'à la sienne en `RETOUR_DE_LA_SCIE.pousse` secondes, en filant)
-      const zs = zoneDeLArme(CONF.armes[s.arme]?.id ?? 'scie')
+      // (… ET SA LAME ÉLARGIE — Keko, 10/12 : « un peu des trois » : la coupe à 7 au lieu de 5, le dessin d'autant)
+      const zs = zoneDeLArme(CONF.armes[s.arme]?.id ?? 'scie') * LAME_DE_LA_SCIE
       const montee = (0.68 * echelleVue() * tailleDe(monteeA(hangar, 'coque').cran) * scieMontee()) / 1.1
       // (… ET ELLE RENTRE À SA TAILLE — Keko, 08/12 : « le processus inverse quand elle retourne au vaisseau » : sur ses
       // `RETOUR_DE_LA_SCIE.approche` derniers pixels jusqu'au lance-scie, elle rapetisse jusqu'à la scie montée)
