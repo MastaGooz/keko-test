@@ -1716,7 +1716,7 @@ export type Arme = {
   // ennemi foudroyé par la boule lance `n` arcs, à pleins dégâts, sur les `n` autres ennemis les plus proches DE LUI à `saut`
   // au plus — hors de la zone de la boule s'il le faut, et même sur un ennemi qu'elle a déjà foudroyé : A frappe B, B frappe
   // A ; un arc n'en relance pas)
-  // (`poursuite` : TRAQUE — Keko, 10/12 : « une carte qui fait que la bobine poursuit les cibles proches ; sur un boss mobile,
+  // (`poursuite` : POLARITÉ (d'abord « Traque ») — Keko, 10/12 : « une carte qui fait que la bobine poursuit les cibles proches ; sur un boss mobile,
   // elle le suit plus ou moins » : la boule vire vers l'ennemi verrouillé s'il est à `vue` d'elle, sinon vers le plus proche
   // d'elle à `vue`, à sa vitesse, et ralentit sur lui — `force` dit à quelle vitesse elle tourne)
   // (`magnetisme` : MAGNÉTISME — Keko, 24/11 : « attire les ennemis ET les pépites » — les cristaux : les insectes à `rayon` de
@@ -7260,7 +7260,7 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     }
     const x0 = s.x
     const y0 = s.y
-    // (TRAQUE : elle vire vers sa proie — voir `Arme.sphere.poursuite`)
+    // (POLARITÉ : elle vire vers sa proie — voir `Arme.sphere.poursuite`)
     const po = sp.poursuite
     if (po !== undefined && m.phase === 'vol') {
       const ve = ennemiVerrouille(m)

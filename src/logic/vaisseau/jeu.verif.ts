@@ -5960,7 +5960,7 @@ for (const vortex of [true, false]) {
   verifier(`court-circuit : l'insecte à 25 perd ${1e6 - pres.pv} (150), celui à 50 ${1e6 - loin.pv} (0) ; la boule est finie (${w.spheres.length === 0})`, 1e6 - pres.pv === 150 && loin.pv === 1e6 && w.spheres.length === 0)
 }
 
-// L'ORAGE ET LA TRAQUE DE LA BOBINE (Keko, 10/12 — voir `Arme.sphere.foudre.eventail`, `Arme.sphere.poursuite`) : chaque
+// L'ORAGE ET LA POLARITÉ DE LA BOBINE (Keko, 10/12 — voir `Arme.sphere.foudre.eventail`, `Arme.sphere.poursuite`) : chaque
 // ennemi foudroyé lance un arc sur ses deux plus proches, à pleins dégâts, hors de la zone s'il le faut, déjà foudroyé ou
 // non (A frappe B, B frappe A) ; la boule qui traque vire vers l'ennemi et se pose sur lui
 {
@@ -5989,7 +5989,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 2.5; i++) avancerLeMonde(t.cfg, t.w, 1 / 60, { x: 0, y: 0 })
   const sp = t.w.spheres[0]
   const d = sp === undefined ? Infinity : Math.hypot(sp.x - 100, sp.y - 50)
-  verifier(`la Traque : lancée de travers, la boule est à ${d.toFixed(1)} de sa proie après 2,5 s (moins de 6)`, d < 6)
+  verifier(`la Polarité : lancée de travers, la boule est à ${d.toFixed(1)} de sa proie après 2,5 s (moins de 6)`, d < 6)
 }
 
 // LE RAILGUN ÉLECTRIQUE (Keko, 24/11 : la carte Cryogénique « applique l'état d'électricité » à la place) : la balle

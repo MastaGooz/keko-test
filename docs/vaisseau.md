@@ -13684,7 +13684,7 @@ plus faible de l'Empire partout (14ᵉ sur un boss qui suit, 15ᵉ sur un boss i
 Barrage). **51 par grenade** (34) : seule 0,95 → 1,66, avec ses trois cartes 3,1 → 4,35, sur un boss qui suit 101 → 151
 par seconde. ×2 (68) la faisait la plus forte des armes seules (2,0).
 
-### La Bobine tesla : l'Orage fusionné avec la Conduction, la Traque (10/12)
+### La Bobine tesla : l'Orage fusionné avec la Conduction, la Polarité (10/12)
 
 La mesure : la bobine, dernière sur un boss qui bouge (55 par seconde, la 14ᵉ arme à 101), sa boule trop lente ; aucune
 de ses cartes ne l'aidait. Keko : « fusionner Orage et Conduction, qui ont finalement le même rôle, augmenter le nombre
@@ -13692,7 +13692,8 @@ de cibles touchées… chaque éclair rebondit sur deux autres ennemis proches, 
 de la zone, du moment qu'ils sont à portée de l'arc… et l'arc peut rebondir sur une cible déjà touchée : A touche B, B
 touche A » ; « on enlève Conduction et on remplace par une carte qui fait que la bobine poursuit les cibles proches ».
 **L'Orage** (`foudre.eventail` : `n` 2, `saut` 45, que « Zone / portée » grandit) : chaque ennemi foudroyé lance deux arcs
-à pleins dégâts sur ses deux plus proches ; un arc n'en relance pas. **La Traque** (`sphere.poursuite` : `vue` 80,
+à pleins dégâts sur ses deux plus proches ; un arc n'en relance pas. **La Polarité** (d'abord « la Traque » ; Keko : « un meilleur nom, un truc avec
+l'électricité ») (`sphere.poursuite` : `vue` 80,
 `force` 4) : la boule vire vers l'ennemi verrouillé s'il est à 80 d'elle, sinon vers le plus proche, et ralentit sur lui
-pour s'y poser. Mesuré : l'Orage ×2,05 (l'ancien ×1,43, la Conduction ×1,93), la Traque 46 → 112 par seconde sur un boss
+pour s'y poser. Mesuré : l'Orage ×2,05 (l'ancien ×1,43, la Conduction ×1,93), la Polarité 46 → 112 par seconde sur un boss
 qui bouge ; la bobine avec ses trois meilleures cartes 3,1 → 3,5.
