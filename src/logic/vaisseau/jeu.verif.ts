@@ -8334,6 +8334,29 @@ for (const vortex of [true, false]) {
   verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true}) ; ${charges} charges d'affilée (3), puis la salve (${salves > 0})`, charges === 3 && salves > 0 && dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
 }
 
+// LA JAUGE DU LÉVIATHAN EST CELLE DE SA TÊTE (Keko, 10/12 : « quand je tapais sur les segments du boss, je ne faisais pas
+// du tout monter la barre de stagger ») : le fléau givrant sur la queue, seule vulnérable, remplit la jauge de la tête
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 } } as ConfigVaisseau
+  // (le cas de Keko : le fléau et sa carte de givre, la Grêle — il frappe tout ce qu'il croise, les segments se chevauchent)
+  const fleau = { id: 'fleau', cadence: 1, degats: 16, portee: 42, vitesse: 0, vie: 0, dispersion: 0, guide: false, gel: { duree: 2, ralenti: 0.5 }, fleau: { longueur: 34, vitesse: 4.5, rayon: 5.5, prise: 9.5, rebond: 0.5, chaine: { degats: 6, epaisseur: 2.5 } } } as Arme
+  const cg = { ...cfg, armes: [fleau] }
+  const w = nouveauMonde(cg, 83)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const ids = faireNaitreLeSerpent(cg, w, [])
+  for (let k = 0; k < 60 * 2; k++) {
+    // (le vaisseau sur la queue : la chaîne et la masse la balaient)
+    const q = w.ennemis.find((e) => e.id === ids.at(-1))!.corps
+    w.vaisseau = { ...w.vaisseau, x: q.x, y: q.y, vx: 0, vy: 0 }
+    avancerLeMonde(cg, w, 1 / 60, { x: 0, y: 0 })
+  }
+  const tete = w.ennemis.find((e) => e.id === ids[0])!
+  const queue = w.ennemis.find((e) => e.id === ids.at(-1))
+  verifier(`la jauge du Léviathan : le fléau givrant sur sa queue remplit celle de sa tête (${(tete.stagger ?? 0).toFixed(0)}, ou étourdie : ${(tete.stunA ?? 0) > w.t}), pas celle de la queue (${queue?.stagger ?? 0})`, ((tete.stagger ?? 0) > 0 || (tete.stunA ?? 0) > w.t) && (queue?.stagger ?? 0) === 0)
+}
+
 // LE BOULET DU LÉVIATHAN (Keko, 03/12 — voir `serpent.attaques.boulet`) : sa quatrième attaque, après le souffle ; une
 // seule boule, très grosse, tirée de sa queue
 {

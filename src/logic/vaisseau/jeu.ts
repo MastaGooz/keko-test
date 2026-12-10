@@ -6148,9 +6148,15 @@ function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
  * UN CONTRÔLE SUR UN GRAND (voir `invasion.colosse`) : il ne le contrôle pas, il remplit sa jauge de `quantite` ; pleine,
  * le grand est étourdi `duree` secondes et elle repart de zéro. Étourdi, rien ne la remplit.
  */
-function ebranler(c: ConfigVaisseau, m: Monde, e: Ennemi, quantite: number, ev: Evenement[]): void {
+function ebranler(c: ConfigVaisseau, m: Monde, e0: Ennemi, quantite: number, ev: Evenement[]): void {
   const st = c.invasion.colosse.stagger
-  if (e.grand !== true || (e.figeA ?? -1) > m.t || sousSonBouclier(e)) return
+  if (e0.grand !== true || sousSonBouclier(e0)) return
+  // (LE LÉVIATHAN N'A QU'UNE JAUGE, CELLE DE SA TÊTE — Keko, 10/12 : « quand je tapais sur les segments du boss, je ne
+  // faisais pas du tout monter la barre de stagger » : chaque segment remplissait la sienne, que rien ne montrait, et la
+  // tête, invincible tant qu'il reste des segments, refusait tout. Un segment vulnérable touché remplit la jauge de la
+  // tête — c'est elle qui nage et attaque, c'est elle que l'étourdissement fige ; sans tête, le premier segment en vie)
+  const e = e0.sorte === 'serpent' && m.serpent !== undefined ? (m.serpent.ids.map((id) => m.ennemis.find((x) => x.id === id)).find((x) => x !== undefined) ?? e0) : e0
+  if ((e.figeA ?? -1) > m.t) return
   e.stagger = (e.stagger ?? 0) + quantite
   e.staggerA = m.t
   if (e.stagger < st.max) return

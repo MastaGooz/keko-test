@@ -2158,7 +2158,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LE LÉVIATHAN : sa barre, c'est tout lui — la vie de ses segments en vie, sur celle de tous)
     const S_ = CONF.invasion.serpent
     const serpent = e0.sorte === 'serpent' && m.serpent !== undefined
-    const e = serpent ? { ...e0, id: m.serpent!.ids[0], pv: m.ennemis.filter((x) => x.sorte === 'serpent').reduce((s, x) => s + (x.invincible === true ? x.segment!.pvMax : x.pv), 0) } : e0
+    // (… SA JAUGE DE STAGGER EST CELLE DE SA TÊTE — voir `ebranler` ; sans tête, celle du premier segment en vie)
+    const tete = serpent ? (m.serpent!.ids.map((id) => m.ennemis.find((x) => x.id === id)).find((x) => x !== undefined) ?? e0) : e0
+    const e = serpent ? { ...tete, id: m.serpent!.ids[0], pv: m.ennemis.filter((x) => x.sorte === 'serpent').reduce((s, x) => s + (x.invincible === true ? x.segment!.pvMax : x.pv), 0) } : e0
     // (… fois les joueurs — voir `vieAPlusieurs`)
     const pvMax = (serpent ? CONF.ennemi.pv * (S_.vieTete + S_.vie * S_.anneaux) : CONF.ennemi.pv * CONF.invasion[e.sorte!].vie) * vieAPlusieurs(CONF, m)
     if (grandVu === null || grandVu.id !== e.id) grandVu = { id: e.id, pv: e.pv, depuis: t, traine: e.pv }

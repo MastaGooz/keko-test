@@ -13617,3 +13617,11 @@ mais deux variations l'ignoraient : **le Bombardement** du fléau (un ennemi au 
 (le plus proche). Les deux prennent maintenant le verrouillé d'abord, à leur portée. **Les coins sont rouges** dès
 qu'UNE arme l'atteint — c'était déjà le cas pour une seconde arme (le Railgun) ; `porteeDuVerrou` y ajoute la portée
 des variations (Silo, Bombardement, Rayon orbital).
+
+### La jauge de stagger du Léviathan (10/12)
+
+Keko : « quand je tapais sur les segments du boss, je ne faisais pas du tout monter la barre de stagger » (fléau et
+Grêle). Chaque segment avait SA jauge : le givre remplissait celle de la queue, que la barre ne montrait pas, et la
+tête — invincible tant qu'il reste des segments — refusait tout. **Le Léviathan n'a plus qu'une jauge, celle de sa
+tête** (`ebranler`) : un contrôle sur le segment vulnérable la remplit, l'étourdissement fige la tête, qui mène tout le
+corps. Un segment PROTÉGÉ ne remplit rien, comme il ne perd pas de vie.
