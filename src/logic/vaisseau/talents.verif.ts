@@ -182,12 +182,12 @@ verifier('le délai passé, ce qui restait à choisir part en réserve', reserve
   const tesla = armeDeFaction('tesla')!.armes()[0]
   const td = armeAmelioree(tesla, 'cadence', 0.25)
   verifier(`la bobine tesla (${statsDeLArme(tesla).join(', ')}) : « Cadence et durée » +25 %, sa boule dure ${td.sphere?.duree} s (3)`, statsDeLArme(tesla).includes('cadence') && td.sphere?.duree === 3.75)
-  // (« ZONE ET PORTÉE » SUR LES VARIATIONS DE LA BOBINE — Keko, 26/11 : le saut de la Conduction, l'anneau du Magnétisme,
+  // (« ZONE ET PORTÉE » SUR LES VARIATIONS DE LA BOBINE — Keko, 26/11 : le saut des arcs de l'Orage (d'abord la Conduction), l'anneau du Magnétisme,
   // l'explosion du Court-circuit, qui vaut `taille` fois la boule)
   const cfgT: ConfigVaisseau = { ...C, armes: [{ ...tesla, place: 0 }] }
-  const bT = ['tesla-conduction', 'tesla-magnetisme', 'tesla-court-circuit'].reduce<Bonus>((b, id) => ajouterLeBonus(b, spe(id)), ajouterLeBonus([], carte({ sorte: 'arme', arme: 'tesla' }, 'portee', 'legendaire')))
+  const bT = ['tesla-rebonds', 'tesla-magnetisme', 'tesla-court-circuit'].reduce<Bonus>((b, id) => ajouterLeBonus(b, spe(id)), ajouterLeBonus([], carte({ sorte: 'arme', arme: 'tesla' }, 'portee', 'legendaire')))
   const tz = avecLesBonus(cfgT, bT).armes[0].sphere!
-  verifier(`« Zone et portée » légendaire sur la bobine : la boule ${tz.rayon} (42), le saut de la Conduction ${tz.foudre?.rebonds?.saut} (45), l'anneau du Magnétisme ${tz.magnetisme?.rayon} (60), l'explosion du Court-circuit ${tz.rayon * tz.court!.taille} (63)`, proche(tz.rayon, P(42, 0.25)) && proche(tz.foudre?.rebonds?.saut, P(45, 0.25)) && proche(tz.magnetisme?.rayon, P(60, 0.25)) && proche(tz.rayon * tz.court!.taille, P(63, 0.25)))
+  verifier(`« Zone et portée » légendaire sur la bobine : la boule ${tz.rayon} (42), le saut de l'Orage ${tz.foudre?.eventail?.saut} (45), l'anneau du Magnétisme ${tz.magnetisme?.rayon} (60), l'explosion du Court-circuit ${tz.rayon * tz.court!.taille} (63)`, proche(tz.rayon, P(42, 0.25)) && proche(tz.foudre?.eventail?.saut, P(45, 0.25)) && proche(tz.magnetisme?.rayon, P(60, 0.25)) && proche(tz.rayon * tz.court!.taille, P(63, 0.25)))
   // (LES MINES DURENT PLUS LONGTEMPS AVEC « CADENCE / DURÉE » — Keko, 01/12 : « évidemment sensible aux cartes qui
   // modifient la durée des effets »)
   const gr = armeDeFaction('grenades')!.armes()[0]

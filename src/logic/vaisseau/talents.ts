@@ -369,7 +369,10 @@ export function armeAmelioree(a: Arme, stat: StatDArme, k: number): Arme {
       const z1 = z0.ricochet === undefined ? z0 : { ...z0, ricochet: { ...z0.ricochet, portee: z0.ricochet.portee * g } }
       // (… ET L'ÉCLAIR DE LA CONDUCTION SAUTE PLUS LOIN — Keko, 26/11 ; il restait à 45)
       const rb = z1.sphere?.foudre?.rebonds
-      const z2 = rb === undefined ? z1 : { ...z1, sphere: { ...z1.sphere!, foudre: { ...z1.sphere!.foudre!, rebonds: { ...rb, saut: rb.saut * g } } } }
+      const z2a = rb === undefined ? z1 : { ...z1, sphere: { ...z1.sphere!, foudre: { ...z1.sphere!.foudre!, rebonds: { ...rb, saut: rb.saut * g } } } }
+      // (… ET LES ARCS DE L'ORAGE AUSSI — voir `Arme.sphere.foudre.eventail`)
+      const ea = z2a.sphere?.foudre?.eventail
+      const z2 = ea === undefined ? z2a : { ...z2a, sphere: { ...z2a.sphere!, foudre: { ...z2a.sphere!.foudre!, eventail: { ...ea, saut: ea.saut * g } } } }
       // (… ET LES ÉCLATS D'UNE EXPLOSION VONT PLUS LOIN — la Fragmentation des grenades, Keko, 26/11 : l'explosion grandissait,
       // ses éclats restaient à 40, 160 × 0,25 ; leur vie s'allonge, leur vitesse ne change pas)
       const z3 = z2.fragments === undefined ? z2 : { ...z2, fragments: { ...z2.fragments, vie: z2.fragments.vie * g } }
@@ -771,10 +774,14 @@ export const MUTATIONS: Mutation[] = [
   // trop vite ; deux fois moins vite »)
   variation('obusier-onde', 'obusier', 'Onde de choc', 'Chaque explosion libère une large onde de choc.', changerA('obusier', (a) => ({ ...a, onde: { portee: 3, part: 0.3, duree: 1 } }))),
   // L'ARC TESLA
-  variation('tesla-rebonds', 'tesla', 'Orage', 'La bobine foudroie trois ennemis de plus à chaque décharge.', changerA('tesla', (a) => ({ ...a, sphere: a.sphere === undefined ? undefined : { ...a.sphere, foudre: { ...a.sphere.foudre, cibles: (a.sphere.foudre?.cibles ?? 3) + 3 } } }))),
-  // (« CONDUCTION », À LA PLACE D'« INCENDIAIRE » — Keko, 24/11 : « l'arc rebondit sur 2 autres cibles, en mode chaîne
-  // d'éclair » ; −20 % par bond, comme la chaîne de la Sentinelle ; la bobine n'a plus qu'un élément — voir `Arme.sphere`)
-  variation('tesla-conduction', 'tesla', 'Conduction', 'Chaque éclair rebondit sur deux autres ennemis.', changerA('tesla', (a) => ({ ...a, sphere: a.sphere === undefined ? undefined : { ...a.sphere, foudre: { cibles: a.sphere.foudre?.cibles ?? 3, ...a.sphere.foudre, rebonds: { n: 2, saut: 45, attenuation: 0.8 } } } }))),
+  // (… ORAGE ET CONDUCTION FUSIONNÉES — Keko, 10/12 : « elles ont finalement le même rôle, augmenter le nombre de cibles
+  // touchées » : plus de trois ennemis de plus ; chaque ennemi foudroyé lance un arc sur deux autres près de lui, sans
+  // perte, hors de la zone s'il le faut, déjà foudroyé ou non — voir `Arme.sphere.foudre.eventail`)
+  variation('tesla-rebonds', 'tesla', 'Orage', 'Chaque ennemi foudroyé lance un arc sur deux autres ennemis proches.', changerA('tesla', (a) => ({ ...a, sphere: a.sphere === undefined ? undefined : { ...a.sphere, foudre: { cibles: a.sphere.foudre?.cibles ?? 3, ...a.sphere.foudre, eventail: { n: 2, saut: 45 } } } }))),
+  // (« TRAQUE », À LA PLACE DE « CONDUCTION » — Keko, 10/12 : « on enlève Conduction et on remplace par une carte qui fait
+  // que la bobine poursuit les cibles proches ; sur un boss mobile, elle le suit plus ou moins » : la boule vire vers
+  // l'ennemi verrouillé, sinon le plus proche d'elle, à 80 ; Conduction fusionnée dans l'Orage — voir `Arme.sphere.poursuite`)
+  variation('tesla-traque', 'tesla', 'Traque', 'La boule poursuit l’ennemi le plus proche, ou l’ennemi verrouillé.', changerA('tesla', (a) => ({ ...a, sphere: a.sphere === undefined ? undefined : { ...a.sphere, poursuite: { vue: 80, force: 4 } } }))),
   // (« ACCUMULATEUR », SA VARIATION SUR COUP CRITIQUE, À LA PLACE DE « CRYOGÉNIQUE » — Keko, 24/11 : « les coups critiques de la
   // bobine augmentent ses dégâts de X % pour toute sa durée restante » ; +20 %, cumulable — voir `Arme.sphere.accumulateur`)
   variation('tesla-accumulateur', 'tesla', 'Accumulateur', 'Chaque critique augmente les dégâts pour la durée de la bobine.', changerA('tesla', (a) => ({ ...a, sphere: a.sphere === undefined ? undefined : { ...a.sphere, accumulateur: 0.2 } }))),

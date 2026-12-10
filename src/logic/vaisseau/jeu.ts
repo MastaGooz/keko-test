@@ -1712,6 +1712,13 @@ export type Arme = {
   // (`foudre.rebonds` : CONDUCTION — Keko, 24/11 : « l'arc rebondit sur 2 autres cibles, en mode chaîne d'éclair » : chaque
   // éclair saute ensuite `n` fois d'ennemi en ennemi, à `saut` au plus, perdant `attenuation` à chaque bond, jamais deux fois
   // sur le même dans sa chaîne)
+  // (`foudre.eventail` : ORAGE — Keko, 10/12 : « fusionner Orage et Conduction, qui ont finalement le même rôle » : chaque
+  // ennemi foudroyé par la boule lance `n` arcs, à pleins dégâts, sur les `n` autres ennemis les plus proches DE LUI à `saut`
+  // au plus — hors de la zone de la boule s'il le faut, et même sur un ennemi qu'elle a déjà foudroyé : A frappe B, B frappe
+  // A ; un arc n'en relance pas)
+  // (`poursuite` : TRAQUE — Keko, 10/12 : « une carte qui fait que la bobine poursuit les cibles proches ; sur un boss mobile,
+  // elle le suit plus ou moins » : la boule vire vers l'ennemi verrouillé s'il est à `vue` d'elle, sinon vers le plus proche
+  // d'elle à `vue`, à sa vitesse, et ralentit sur lui — `force` dit à quelle vitesse elle tourne)
   // (`magnetisme` : MAGNÉTISME — Keko, 24/11 : « attire les ennemis ET les pépites » — les cristaux : les insectes à `rayon` de
   // la boule glissent vers elle à `vitesse`, sans s'y coller ; les cristaux à `rayon` d'elle volent vers elle à `cristaux`
   // et comptent dès qu'ils l'atteignent ; ni les plaques, ni les soins, ni l'aimant)
@@ -1726,7 +1733,7 @@ export type Arme = {
   // à `taille` fois son rayon prend `part` fois ses dégâts — un coup électrique, avec son critique et sa charge)
   // (`accumulateur` : ACCUMULATEUR — Keko, 24/11 : « les coups critiques de la bobine augmentent ses dégâts de X % pour toute
   // sa durée restante » : chaque critique d'une boule lui ajoute cette part de dégâts, jusqu'à sa fin — +20 %, cumulable)
-  sphere?: { vitesse: number; duree: number; rayon: number; periode: number; vitesseTir: number; foudre?: { cibles: number; rebonds?: { n: number; saut: number; attenuation: number } }; accumulateur?: number; magnetisme?: { rayon: number; periode: number; impulsion: number }; trainee?: { duree: number; dps: number; largeur: number }; court?: { part: number; taille: number } }
+  sphere?: { vitesse: number; duree: number; rayon: number; periode: number; vitesseTir: number; foudre?: { cibles: number; rebonds?: { n: number; saut: number; attenuation: number }; eventail?: { n: number; saut: number } }; accumulateur?: number; poursuite?: { vue: number; force: number }; magnetisme?: { rayon: number; periode: number; impulsion: number }; trainee?: { duree: number; dps: number; largeur: number }; court?: { part: number; taille: number } }
   /**
    * UN PUITS DE PLASMA (la troisième arme du Pulsar, Keko, 16/11 : « on va tenter le puits » — une petite singularité lancée
    * au milieu de la nuée, qui aspire les insectes vers son centre puis éclate) : à la cadence, un insecte à portée, il part
@@ -7253,6 +7260,29 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     }
     const x0 = s.x
     const y0 = s.y
+    // (TRAQUE : elle vire vers sa proie — voir `Arme.sphere.poursuite`)
+    const po = sp.poursuite
+    if (po !== undefined && m.phase === 'vol') {
+      const ve = ennemiVerrouille(m)
+      let proie: Ennemi | undefined = ve !== null && Math.hypot(ve.corps.x - s.x, ve.corps.y - s.y) <= po.vue + rayonDe(c, ve) ? ve : undefined
+      if (proie === undefined) {
+        let dc = Infinity
+        for (const e of m.ennemis) {
+          const d = Math.hypot(e.corps.x - s.x, e.corps.y - s.y)
+          if (choisissable(m, e) && d <= po.vue + rayonDe(c, e) && d < dc) (dc = d), (proie = e)
+        }
+      }
+      if (proie !== undefined) {
+        const dx = proie.corps.x - s.x
+        const dy = proie.corps.y - s.y
+        const d = Math.hypot(dx, dy) || 1
+        // (sur elle, elle ralentit : elle s'y pose au lieu de la dépasser et de tourner autour)
+        const voulue = sp.vitesse * Math.min(1, d / 12)
+        const k = Math.min(1, po.force * dt)
+        s.vx += ((dx / d) * voulue - s.vx) * k
+        s.vy += ((dy / d) * voulue - s.vy) * k
+      }
+    }
     s.x += s.vx * dt
     s.y += s.vy * dt
     // (HAUTE TENSION : sa course laisse une traînée électrique — voir `Arme.sphere.trainee` ; un bout tous les 4 au moins,
@@ -7341,8 +7371,19 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
       }
       const rb = sp.foudre.rebonds
+      const ev2 = sp.foudre.eventail
       for (const e of proches) {
         frapper(e, s, 1)
+        // (ORAGE : il lance ses arcs sur les plus proches de lui — voir `Arme.sphere.foudre.eventail`)
+        if (ev2 !== undefined) {
+          const voisins = m.ennemis
+            .filter((o) => o !== e && o.pv > 0 && Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) <= ev2.saut + rayonDe(c, o))
+            // (les insectes d'abord, puis les roches masquées — voir `choisissable`)
+            .sort((p, q) => Number(!choisissable(m, p)) - Number(!choisissable(m, q)) || Math.hypot(p.corps.x - e.corps.x, p.corps.y - e.corps.y) - Math.hypot(q.corps.x - e.corps.x, q.corps.y - e.corps.y))
+            .slice(0, ev2.n)
+          const de = { x: e.corps.x, y: e.corps.y }
+          for (const o of voisins) if (o.pv > 0 && m.ennemis.includes(o)) frapper(o, de, 1)
+        }
         // (CONDUCTION : puis il saute d'ennemi en ennemi — voir `Arme.sphere.foudre.rebonds`)
         if (rb === undefined) continue
         const chaine = new Set<Ennemi>([e])

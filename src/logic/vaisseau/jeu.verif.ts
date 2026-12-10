@@ -5960,6 +5960,38 @@ for (const vortex of [true, false]) {
   verifier(`court-circuit : l'insecte à 25 perd ${1e6 - pres.pv} (150), celui à 50 ${1e6 - loin.pv} (0) ; la boule est finie (${w.spheres.length === 0})`, 1e6 - pres.pv === 150 && loin.pv === 1e6 && w.spheres.length === 0)
 }
 
+// L'ORAGE ET LA TRAQUE DE LA BOBINE (Keko, 10/12 — voir `Arme.sphere.foudre.eventail`, `Arme.sphere.poursuite`) : chaque
+// ennemi foudroyé lance un arc sur ses deux plus proches, à pleins dégâts, hors de la zone s'il le faut, déjà foudroyé ou
+// non (A frappe B, B frappe A) ; la boule qui traque vire vers l'ennemi et se pose sur lui
+{
+  const base = { id: 'tesla', cadence: 2.6, degats: 60, portee: 120, vitesse: 0, vie: 0, dispersion: 0, guide: false }
+  const monde = (arme: object): { cfg: ConfigVaisseau; w: ReturnType<typeof nouveauMonde> } => {
+    const cfg = { ...VAISSEAU, coque: 1e9, armes: [arme], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false }, passifs: { ...VAISSEAU.passifs, critique: 0 } } as ConfigVaisseau
+    const w = nouveauMonde(cfg, 5)
+    w.invasion.prochainA = 1e9
+    w.t = 2
+    w.armesA = [1e9]
+    return { cfg, w }
+  }
+  const ins = (id: number, x: number, y: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 })
+  const o = monde({ ...base, sphere: { vitesse: 0, duree: 1, rayon: 20, periode: 99, vitesseTir: 0, foudre: { cibles: 2, eventail: { n: 2, saut: 45 } } } })
+  const A = ins(3610, 110, 0)
+  const B = ins(3611, 115, 0)
+  const Cx = ins(3612, 150, 0)
+  o.w.ennemis.push(A, B, Cx)
+  o.w.spheres.push({ id: 3613, arme: 0, x: 100, y: 0, vx: 0, vy: 0, nee: o.w.t, tirA: o.w.t })
+  avancerLeMonde(o.cfg, o.w, 1 / 60, { x: 0, y: 0 })
+  verifier(`l'Orage : A et B dans la zone, foudroyés et chacun frappé par l'arc de l'autre — ${1e6 - A.pv} et ${1e6 - B.pv} (120) ; C, hors de la zone, par leurs deux arcs — ${1e6 - Cx.pv} (120)`, 1e6 - A.pv === 120 && 1e6 - B.pv === 120 && 1e6 - Cx.pv === 120)
+  const t = monde({ ...base, sphere: { vitesse: 45, duree: 5, rayon: 20, periode: 99, vitesseTir: 0, foudre: { cibles: 0 }, poursuite: { vue: 80, force: 4 } } })
+  const proie = ins(3620, 100, 50)
+  t.w.ennemis.push(proie)
+  t.w.spheres.push({ id: 3621, arme: 0, x: 100, y: 0, vx: 45, vy: 0, nee: t.w.t, tirA: 1e9 })
+  for (let i = 0; i < 60 * 2.5; i++) avancerLeMonde(t.cfg, t.w, 1 / 60, { x: 0, y: 0 })
+  const sp = t.w.spheres[0]
+  const d = sp === undefined ? Infinity : Math.hypot(sp.x - 100, sp.y - 50)
+  verifier(`la Traque : lancée de travers, la boule est à ${d.toFixed(1)} de sa proie après 2,5 s (moins de 6)`, d < 6)
+}
+
 // LE RAILGUN ÉLECTRIQUE (Keko, 24/11 : la carte Cryogénique « applique l'état d'électricité » à la place) : la balle
 // électrocute ce qu'elle traverse, et son sillon ce qui y passe
 {
