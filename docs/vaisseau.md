@@ -13719,3 +13719,28 @@ qui suit 110 → 149, immobile 341 → 418.
   statistiques… peut-être même doubler le pourcentage par carte ») : 10 / 16 / 24 / 36 / 50 %.
 - Le futur arbre du hangar s'inspire des « Enchantments » de The Spell Brigade (20 améliorations, 5 niveaux et une
   maîtrise chacune) ; la Relance, le Bannissement et le Verrou des choix sont à implanter (Keko).
+
+### Le tri des cartes : relance, bannissement, verrou ; la réanimation à 50 % (10/12)
+
+Keko, d'après les « Enchantments » de The Spell Brigade : « la relance, le bannissement et le verrouillage, on ne l'a
+pas, mais on va l'implanter ; il nous le faut absolument » — puis « on va faire tout d'un coup ».
+
+- **Par partie et par pilote** (`ConfigVaisseau.tri`, **deux de chaque, de moi**, en attendant l'arbre du hangar qui les
+  donnera ; `Tri` et ses fonctions dans `talents.ts`, `trisDuVol` dans `page.ts`).
+- **Relance** : un autre tirage des cartes du choix (un sel de la graine, `tirage`) ; les verrouillées restent.
+- **Bannissement** : la carte (sa stat pour sa cible, à toutes les raretés, ou la spéciale) ne paraît plus de la partie
+  (`proposer(…, exclus)`) ; une autre prend sa place, LES DEUX AUTRES NE BOUGENT PAS (toutes les cartes affichées sont
+  « posées » avant le geste — sans ça, changer le pool changeait le tirage des autres). Une verrouillée ne se bannit pas.
+- **Verrou** : la carte reste à sa place, relances comprises, et revient au choix suivant à la même place, une dernière
+  fois (« jusqu'au prochain niveau ») ; une tape sur une verrouillée la libère et rend le verrou.
+- **À l'écran** : trois petits boutons, une icône et ce qu'il reste — sous les cartes à gauche de « Stats » debout, en
+  colonne à gauche des cartes couché. La relance agit tout de suite ; le bannissement et le verrou prennent l'outil en
+  main (le bouton s'allume, rouge ou or, les cartes battent à sa couleur, « Touchez la carte à… ») et une TAPE sur une
+  carte l'emploie — on ne maintient pas ; une tape ailleurs le repose. La carte verrouillée porte un cadenas d'or. Une
+  carte neuve à sa place remonte sur son ressort. À distance, l'invité demande son geste à l'hôte, qui tient son tri.
+- **La réanimation rend la moitié du blindage** (`invasion.retour.vie` 0,5 ; d'abord tout) ; le bouclier et les plaques
+  reviennent pleins. Le futur talent « Réanimation » de l'arbre la remontera.
+- L'arbre du hangar, décidé avec Keko : la grille de Spell Brigade, quatre lignes de cinq, avec UNE CASE « DÉFENSE DE LA
+  RACE » (la régénération des Xénoïdes, le déphasage des Yhg'tharr, le bouclier des Vectrans, la récupération de
+  l'Empire) à la place de la Régénération et de l'Esquive, et une ARMURE en talent (−5 à −25 % de dégâts subis, sa
+  maîtrise allonge l'invulnérabilité après un coup).

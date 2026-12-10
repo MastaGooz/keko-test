@@ -50,7 +50,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent } from '../../logic/vaisseau/talents.ts'
+import { corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -1278,6 +1278,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (un vol neuf : plus aucun bonus de talent, pas encore de récompense)
     confSansTalents = null
     bonusDuVol = []
+    trisDuVol = new Map()
     recompense = null
     finDEssaiFaite = false
     // `&zero` (Keko, 13/11 : « la coque et le propulseur de base avec un poids de 0 et toutes ces statistiques à 0 : voir,
@@ -1807,6 +1808,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** LE CHOIX D'UN TALENT en cours (null : on joue), ceux gardés en réserve, la fin du délai, l'instant de l'ouverture. */
   let choixDeTalent: Choix | null = null
   let reserveDeTalents = 0
+  /** LE TRI DES CARTES DE CHAQUE PILOTE, pour ce vol (voir `ConfigVaisseau.tri`) : par sa place, 0 ici. */
+  let trisDuVol = new Map<number, Tri>()
+  /** L'OUTIL DU TRI EN MAIN : une tape sur une carte la bannit, ou la verrouille ; null, on la maintient pour la prendre. */
+  let outilDuChoix: 'bannir' | 'verrou' | null = null
+  /** Les cartes vues à chaque place (identifiant et rareté) et l'instant où chacune y est arrivée : une carte neuve remonte sur son ressort. */
+  let cartesVues: string[] = []
+  let arriveesDesCartes: number[] = []
   /** La configuration d'avant le premier talent du vol, et les bonus pris depuis (voir `avecLesBonus`). */
   let confSansTalents: ConfigVaisseau | null = null
   let bonusDuVol: Bonus = []
@@ -1915,7 +1923,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * pour chacun ce qu'il lui reste à prendre (et ses cartes). Qui a fini attend les autres : `choixDeTalent` vaut alors
    * `{ aFaire: 0 }` (le monde reste figé, l'écran dit qui on attend).
    */
-  type ChoixDistant = { reste: number; enCours: { k: number; pseudo: string; aFaire: number; cartes: Talent[]; rang: number }[] }
+  type ChoixDistant = { reste: number; enCours: { k: number; pseudo: string; aFaire: number; cartes: Talent[]; rang: number; /** Son tri (voir `trisDuVol`) : ce qui lui reste, ses places verrouillées. */ tri?: { relances: number; bannissements: number; verrous: number; verrouillees: boolean[] } }[] }
   const distant: { recu: boolean; enVol: boolean; n: number; dirs: Vecteur[]; fige: boolean; choix: ChoixDistant | null; envoye: { aFaire: number; a: number } | null } = { recu: false, enVol: false, n: 0, dirs: [], fige: false, choix: null, envoye: null }
   /** Le choix de talent en cours est celui du second (à l'écran partagé). */
   let choixDuSecond = false
@@ -3059,11 +3067,44 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const niveau = parametres.has('speciale') ? Math.max(m.invasion.niveau, NIVEAU_SPECIAL * (prises.length + 1)) : m.invasion.niveau
     // (toutes les armes portées : chaque nouvelle arme a ses cartes)
     // (… ET UNE DE PLUS PAR ÉVÉNEMENT RÉUSSI — voir `invasion.progression`)
-    const tirees = proposer(graineDuVol + 7919 * (autre?.k ?? 0), niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie)
+    // (LE TRI DU PILOTE : son tirage sale la graine, ses bannies et ses cartes posées sont exclues, puis posées à leur place)
+    const tri = triDe(autre?.k ?? 0, conf)
+    const tirees = cartesDuTri(tri, proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie, exclusDuTri(tri)))
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
     return rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, rareteForcee)))
   }
+  /** LE TRI D'UN PILOTE (voir `trisDuVol`) : neuf au premier regard, de ce que sa configuration lui donne. */
+  function triDe(k: number, conf: ConfigVaisseau): Tri {
+    let tri = trisDuVol.get(k)
+    if (tri === undefined) trisDuVol.set(k, (tri = triNeuf(conf.tri)))
+    return tri
+  }
+  /**
+   * UN GESTE DU TRI sur le choix en cours de celui qui choisit ici (le second à l'écran partagé) : relancer, bannir ou
+   * verrouiller la carte `i`. L'invité le demande à l'hôte, qui tient son tri.
+   */
+  function agirSurLeTri(geste: 'relance' | 'bannir' | 'verrou', i = -1): void {
+    const ch = choixDeTalent
+    if (ch === null || ch.aFaire === 0) return
+    if (estInvite) {
+      liaison?.envoyer({ tri: { geste, i } })
+      return
+    }
+    const autre = choixDuSecond ? (autres[0] ?? null) : null
+    appliquerLeTri(autre?.k ?? 0, autre !== null ? autre.ecran.CONF : CONF, cartesDuChoix(ch, autre), geste, i)
+  }
+  function appliquerLeTri(k: number, conf: ConfigVaisseau, affichees: Talent[], geste: 'relance' | 'bannir' | 'verrou', i: number): void {
+    const tri = triDe(k, conf)
+    trisDuVol.set(k, geste === 'relance' ? relancer(tri) : geste === 'bannir' ? bannir(tri, affichees, i) : verrouillerLaCarte(tri, affichees, i))
+  }
+  /** CE QUE MONTRE LE TRI de celui qui choisit ici : ce qui lui reste, ses places verrouillées (chez l'invité, ce que l'hôte en dit). */
+  function triVu(): { relances: number; bannissements: number; verrous: number; verrouillees: boolean[] } {
+    if (estInvite) return distant.choix?.enCours.find((x) => x.k === maPlace)?.tri ?? { relances: 0, bannissements: 0, verrous: 0, verrouillees: [] }
+    const autre = choixDuSecond ? (autres[0] ?? null) : null
+    return resumeDuTri(triDe(autre?.k ?? 0, autre !== null ? autre.ecran.CONF : CONF))
+  }
+  const resumeDuTri = (tri: Tri): { relances: number; bannissements: number; verrous: number; verrouillees: boolean[] } => ({ relances: tri.relances, bannissements: tri.bannissements, verrous: tri.verrous, verrouillees: tri.posees.map((x) => x?.verrou === true) })
 
   // ---------------------------------------------------------------- le jeu à distance (voir `estHote`, `estInvite`)
   /** Un mot en haut de l'écran (le salon, qui arrive, qui part). */
@@ -3380,7 +3421,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function recevoirDeLInvite(msg: unknown, de: string): void {
     const mb = membres.get(de)
     if (mb === undefined) return
-    const o = msg as { bonjour?: { pseudo: string; cle?: string }; pret?: boolean; vaisseau?: { modele: string; arme: string; peau: string; conf: string }; talent?: Talent; quitte?: boolean }
+    const o = msg as { bonjour?: { pseudo: string; cle?: string }; pret?: boolean; vaisseau?: { modele: string; arme: string; peau: string; conf: string }; talent?: Talent; /** La place de la carte prise (voir `apresLaPrise`). */ place?: number; /** Un geste du tri (voir `agirSurLeTri`). */ tri?: { geste: 'relance' | 'bannir' | 'verrou'; i: number }; quitte?: boolean }
     if (o.bonjour !== undefined) {
       mb.pseudo = pseudoPropre(o.bonjour.pseudo) || 'Invité'
       if (typeof o.bonjour.cle === 'string' && o.bonjour.cle.length <= 40) mb.cle = o.bonjour.cle
@@ -3415,11 +3456,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (a !== undefined && a.choix !== null) {
         const ta = o.talent
         avecLAutre(j, () => prendreLeTalent(ta))
+        trisDuVol.set(a.k, apresLaPrise(triDe(a.k, a.ecran.CONF), o.place ?? -1))
         a.choix = apresUnChoix(a.choix)
         // (tous ont fini : on rejoue)
         if (choixDeTalent?.aFaire === 0 && !autres.some((x) => x.choix !== null)) choixDeTalent = null
         envoyerLesPilotes()
       }
+    }
+    if (o.tri !== undefined) {
+      const a = autres.find((x) => x.id === de)
+      if (a !== undefined && a.choix !== null) appliquerLeTri(a.k, a.ecran.CONF, cartesDuChoix(a.choix, a), o.tri.geste, o.tri.i)
     }
     if (o.quitte === true) {
       mb.pret = false
@@ -3445,7 +3491,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     envoyeA = tReel
     const ch = choixDeTalent
     const choisit = ch !== null || autres.some((a) => a.choix !== null)
-    const choix: ChoixDistant | null = !choisit ? null : { reste: talentFinA - tReel, enCours: [{ k: 0, pseudo, aFaire: ch?.aFaire ?? 0, cartes: [], rang: 0 }, ...autres.map((a) => ({ k: a.k, pseudo: a.pseudo, aFaire: a.choix?.aFaire ?? 0, cartes: a.choix === null ? [] : cartesDuChoix(a.choix, a), rang: a.choix?.rang ?? 0 }))] }
+    const choix: ChoixDistant | null = !choisit ? null : { reste: talentFinA - tReel, enCours: [{ k: 0, pseudo, aFaire: ch?.aFaire ?? 0, cartes: [], rang: 0 }, ...autres.map((a) => ({ k: a.k, pseudo: a.pseudo, aFaire: a.choix?.aFaire ?? 0, cartes: a.choix === null ? [] : cartesDuChoix(a.choix, a), rang: a.choix?.rang ?? 0, tri: resumeDuTri(triDe(a.k, a.ecran.CONF)) }))] }
     const dirs = [t - arriveA < ARRIVE_A ? { x: 0, y: 0 } : directionVoulue(), ...autres.map((a) => a.manche?.d ?? { x: 0, y: 0 })]
     const etat = { n: ++envois, ev: evenementsAEnvoyer, dirs, fige: pauseOuverte || souteOuverte || choisit, choix, enVol: enJeu }
     evenementsAEnvoyer = []
@@ -3919,6 +3965,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const ch = choixDeTalent
     if (ch === null) {
       arsenal = null
+      outilDuChoix = null
+      cartesVues = []
       return
     }
     const u0 = sortie((tReel - talentA) / 0.2)
@@ -3937,14 +3985,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     const cartes = cartesDuChoix(ch, choixDuSecond ? (autres[0] ?? null) : null)
+    // (UNE CARTE NEUVE À SA PLACE — relancée, ou à la place d'une bannie — remonte sur son ressort ; les autres ne bougent pas)
+    cartes.forEach((ta, i) => {
+      const cle = `${ta.id}|${ta.rarete}`
+      if (cartesVues[i] !== undefined && cartesVues[i] !== cle) arriveesDesCartes[i] = tReel
+      cartesVues[i] = cle
+    })
+    const tri = triVu()
     // (LA PRISE MENÉE À SON TERME : le talent s'applique quand l'éclat est fini — voir `talentPris`)
     const pris = talentPris
     if (pris !== null && tReel - pris.t0 >= DUREE_DE_LA_PRISE) {
       const ta = pris.ta
       talentPris = null
       // (L'INVITÉ ENVOIE SON TALENT : c'est l'hôte qui le donne, et dit la suite)
+      outilDuChoix = null
       if (estInvite) {
-        liaison?.envoyer({ talent: ta })
+        liaison?.envoyer({ talent: ta, place: pris.i })
         distant.envoye = { aFaire: ch.aFaire, a: tReel }
         // (le suivant, s'il y en a, ou l'attente : c'est l'état de l'hôte qui le dira)
         choixDeTalent = { aFaire: 0, rang: ch.rang }
@@ -3955,6 +4011,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (LE TALENT DU SECOND EST À LUI : sa configuration, son vaisseau — voir `avecLAutre`)
       if (choixDuSecond) avecLAutre(0, () => prendreLeTalent(ta))
       else prendreLeTalent(ta)
+      // (son tri : au choix suivant, seules les verrouillées restent — voir `apresLaPrise`)
+      const kTri = choixDuSecond ? (autres[0]?.k ?? 1) : 0
+      trisDuVol.set(kTri, apresLaPrise(triDe(kTri, choixDuSecond ? (autres[0]?.ecran.CONF ?? CONF) : CONF), pris.i))
       jouer('equipe')
       choixDeTalent = apresUnChoix(ch)
       // (À DISTANCE, le compte est à tous : il ne repart pas ; fini, on attend l'invité s'il choisit encore)
@@ -3983,7 +4042,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const reste = Math.max(0, talentFinA - tReel)
     // (à l'équipage, à qui est le choix)
     // (à l'écran partagé, à qui est le choix ; à distance, chacun le sien chez lui)
-    const consigne = arsenal !== null ? '' : COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez une amélioration${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : largeurDe('Maintenez une amélioration pour la choisir') <= W - 8 ? 'Maintenez une amélioration pour la choisir' : 'Maintenez une amélioration'
+    const consigne = arsenal !== null ? '' : outilDuChoix === 'bannir' ? 'Touchez la carte à bannir' : outilDuChoix === 'verrou' ? 'Touchez la carte à verrouiller' : COOP ? `Joueur ${choixDuSecond ? 2 : 1} : maintenez une amélioration${ch.aFaire > 1 ? ` (${ch.aFaire})` : ''}` : ch.aFaire > 1 ? `Maintenez pour choisir (${ch.aFaire} à choisir)` : largeurDe('Maintenez une amélioration pour la choisir') <= W - 8 ? 'Maintenez une amélioration pour la choisir' : 'Maintenez une amélioration'
     // (« AMÉLIORATION », PLUS « TALENT » — Keko, 07/12 : « remplace le mot talent par amélioration » ; le code dit encore talent)
     // (CERNÉE D'ENCRE, comme les stats — Keko, 07/12 : « écrit en blanc, on ne le voit pas très bien parfois »)
     ecrire(p, consigne, W / 2, y0 + 16, COQUE[5], { align: 'center', contour: MATIERES.encre.contour })
@@ -4003,7 +4062,35 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const largeurDesCartes = enLigne ? 3 * CARTE_DE_TALENT.w + 2 * CARTE_DE_TALENT.ecart : 2 * CARTE_DE_TALENT.w + CARTE_DE_TALENT.ecart
     const dessous = y0 + hautTotal + 6 + 15 <= H - 12
     const bx = dessous ? Math.round(W / 2 - 25) : Math.round(W / 2 + largeurDesCartes / 2) - 50
-    if (pris === null) bouton(p, bx, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'STATS', true, () => ((arsenal = arsenal !== null ? null : { arme: null }), (defilArsenal = 0)), arsenal !== null ? 'retour' : 'clic')
+    // (LE TRI — Keko, 10/12 : la relance, le bannissement, le verrou — trois petits boutons, une icône et ce qu'il en reste :
+    // sous les cartes, à gauche des stats, quand ils y tiennent ; sinon EN COLONNE À GAUCHE DES CARTES (couché : sur la
+    // ligne du titre, ils mordaient « Niveau »). La relance agit tout de suite ; les deux autres prennent l'outil en main, et
+    // une tape sur une carte l'emploie)
+    const LT = 28
+    const enColonne = !dessous
+    const xTri = dessous ? Math.round(W / 2 - (3 * LT + 3 * 4 + 50) / 2) : Math.max(2, Math.round(W / 2 - largeurDesCartes / 2) - LT - 6)
+    const bxStats = dessous ? xTri + 3 * (LT + 4) : bx
+    if (pris === null) bouton(p, bxStats, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'STATS', true, () => ((arsenal = arsenal !== null ? null : { arme: null }), (defilArsenal = 0), (outilDuChoix = null)), arsenal !== null ? 'retour' : 'clic')
+    if (pris === null && arsenal === null) {
+      const outils: ['relance' | 'bannir' | 'verrou', number][] = [['relance', tri.relances], ['bannir', tri.bannissements], ['verrou', tri.verrous]]
+      outils.forEach(([geste, reste], j) => {
+        const x = enColonne ? xTri : xTri + j * (LT + 4)
+        const yTri = enColonne ? y0 + 40 + j * 19 : y0 + hautTotal + 6
+        const enMain = outilDuChoix === geste
+        // (le verrou reste vif tant qu'une carte est verrouillée : une tape sur elle le rend)
+        const vif = enMain || reste > 0 || (geste === 'verrou' && tri.verrouillees.some((v) => v))
+        boutonBase(p, x, yTri, LT, 15, vif, () => {
+          if (geste === 'relance') {
+            outilDuChoix = null
+            agirSurLeTri('relance')
+          } else outilDuChoix = enMain ? null : geste
+        }, (dx, dy) => {
+          const c = vif ? (enMain ? N.hex('#ffffff') : COQUE[6]) : COQUE[3]
+          iconeDuTri(p, geste, x + 4 + dx, yTri + 4 + dy, c)
+          ecrire(p, String(reste), x + 19 + dx, yTri + dy + 4, c, { align: 'center', police: GRAS })
+        }, geste === 'relance' ? 'achat' : 'clic', { matiere: enMain ? (geste === 'bannir' ? 'rouge' : 'or') : 'acier' })
+      })
+    }
     zoneDeLArsenal = null
     if (arsenal !== null) {
       dessinerLArsenal(p, y0 + (dessous ? 44 : 39), dessous ? y0 + hautTotal + 2 : H - 16)
@@ -4013,7 +4100,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     const { w: CW, h: CH, ecart: GAP } = CARTE_DE_TALENT
     cartes.forEach((ta, i) => {
-      const age = tReel - talentA - 0.08 * i
+      const age = tReel - Math.max(talentA + 0.08 * i, arriveesDesCartes[i] ?? -1)
       if (age < 0) return
       const x = enLigne ? Math.round(W / 2 - (3 * CW + 2 * GAP) / 2) + i * (CW + GAP) : i < 2 ? Math.round(W / 2 - (2 * CW + GAP) / 2) + i * (CW + GAP) : Math.round(W / 2 - CW / 2)
       const y = y0 + 40 + (enLigne || i < 2 ? 0 : CH + GAP)
@@ -4041,11 +4128,35 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (tenue, elle tremble de plus en plus près du but)
       const tremble = tient > 0.5 ? Math.round(Math.sin(tReel * 75 + i) * (tient - 0.5) * 3) : 0
       dessinerUneCarteDeTalent(p, ta, x + tremble, y + dy, i, { survole, tient, blanc, eteinte: tombe })
+      // (VERROUILLÉE : un cadenas d'or sur son coin haut droit, et un liseré d'or)
+      const verrouillee = tri.verrouillees[i] === true
+      if (verrouillee && !tombe) {
+        const OR = N.hex('#ffd24a')
+        contourDuTri(p, x + tremble, y + dy, CW, CH, OR, 0.8)
+        const lx = x + tremble + CW - 14
+        const ly = y + dy - 4
+        p.rect(lx - 1, ly - 1, 13, 13, MATIERES.encre.contour)
+        p.rect(lx, ly, 11, 11, OR)
+        iconeDuTri(p, 'verrou', lx + 2, ly + 2, N.hex('#4a3008'))
+      }
+      // (L'OUTIL EN MAIN : les cartes qu'il peut toucher battent à sa couleur — rouge pour bannir, or pour verrouiller)
+      if (pris === null && outilDuChoix !== null && !(outilDuChoix === 'bannir' && verrouillee)) contourDuTri(p, x, y + dy, CW, CH, outilDuChoix === 'bannir' ? ROUGE[4] : N.hex('#ffd24a'), 0.5 + 0.5 * Math.sin(tReel * 8))
       if (pris === null) {
-        zone(x, y, CW, CH, () => {
-          if (talentPris === null) talentPris = { i, ta, t0: tReel }
-        }, 'achat')
-        zones[zones.length - 1].tenir = TENIR_LE_TALENT
+        const outil = outilDuChoix
+        if (outil !== null) {
+          // (une verrouillée ne se bannit pas)
+          if (outil === 'bannir' && verrouillee) zoneDeRefus(x, y, CW, CH)
+          else
+            zone(x, y, CW, CH, () => {
+              agirSurLeTri(outil, i)
+              outilDuChoix = null
+            }, outil === 'bannir' ? 'retour' : 'achat')
+        } else {
+          zone(x, y, CW, CH, () => {
+            if (talentPris === null) talentPris = { i, ta, t0: tReel }
+          }, 'achat')
+          zones[zones.length - 1].tenir = TENIR_LE_TALENT
+        }
       }
       // L'ÉCLAT DE LA PRISE : un anneau, une gerbe d'étincelles aux teintes de la famille, qui partent du médaillon
       if (pris !== null && pris.i === i) {
@@ -4065,8 +4176,44 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
       }
     })
-    // (rien d'autre ne répond pendant le choix)
-    zone(0, 0, W, H, () => {}, null)
+    // (rien d'autre ne répond pendant le choix ; une tape ailleurs repose l'outil du tri)
+    zone(0, 0, W, H, () => (outilDuChoix = null), null)
+  }
+  /** Un liseré d'un pixel autour d'une carte, à la couleur d'un outil du tri. */
+  function contourDuTri(p: Peintre, x: number, y: number, w: number, h: number, c: number, a: number): void {
+    p.rect(x - 2, y - 2, w + 4, 1, c, a)
+    p.rect(x - 2, y + h + 1, w + 4, 1, c, a)
+    p.rect(x - 2, y - 1, 1, h + 2, c, a)
+    p.rect(x + w + 1, y - 1, 1, h + 2, c, a)
+  }
+  /** LES ICÔNES DU TRI, sept pixels de côté : la relance (une flèche qui tourne), le bannissement (une croix), le verrou (un cadenas). */
+  function iconeDuTri(p: Peintre, geste: 'relance' | 'bannir' | 'verrou', x: number, y: number, c: number): void {
+    if (geste === 'relance') {
+      p.rect(x + 2, y, 3, 1, c)
+      p.rect(x + 1, y + 1, 1, 1, c)
+      p.rect(x, y + 2, 1, 3, c)
+      p.rect(x + 1, y + 5, 1, 1, c)
+      p.rect(x + 2, y + 6, 3, 1, c)
+      p.rect(x + 5, y + 5, 1, 1, c)
+      p.rect(x + 6, y + 3, 1, 2, c)
+      // (la pointe de la flèche, en haut à droite)
+      p.rect(x + 5, y, 2, 1, c)
+      p.rect(x + 6, y + 1, 1, 2, c)
+    } else if (geste === 'bannir') {
+      for (let k = 0; k < 7; k++) {
+        p.rect(x + k, y + k, 1, 1, c)
+        p.rect(x + 6 - k, y + k, 1, 1, c)
+        if (k < 6) {
+          p.rect(x + k + 1, y + k, 1, 1, c)
+          p.rect(x + 5 - k, y + k, 1, 1, c)
+        }
+      }
+    } else {
+      p.rect(x + 2, y, 3, 1, c)
+      p.rect(x + 1, y + 1, 1, 2, c)
+      p.rect(x + 5, y + 1, 1, 2, c)
+      p.rect(x, y + 3, 7, 4, c)
+    }
   }
   /**
    * L'ARSENAL (voir `arsenal`) : les armes portées en icônes, chacune son nombre de cartes propres en bas à droite (ses

@@ -1,7 +1,7 @@
 /**
  * Vérifications des talents du jeu du vortex, sans navigateur.
  */
-import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, armeDeFaction, ARMES_DE_FACTION, type Mutation, NIVEAU_SPECIAL, carteSpeciale, MUTATIONS, mutationsPrises, ajouterLeBonus, apresUnChoix, armeAmelioree, avecLesBonus, carte, factionAmelioree, type Bonus, ouvrirLeChoix, proposer, RARETES, rareteTiree, reserveApresLeDelai, STATS_DE_FACTION, statsDeLArme, ARMES_EN_RESERVE, VARIATIONS_EN_RESERVE, bilanDesArmes } from './talents.ts'
+import { aUneZone, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, armeDeFaction, ARMES_DE_FACTION, type Mutation, NIVEAU_SPECIAL, carteSpeciale, MUTATIONS, mutationsPrises, ajouterLeBonus, apresUnChoix, armeAmelioree, avecLesBonus, carte, factionAmelioree, type Bonus, ouvrirLeChoix, proposer, RARETES, rareteTiree, reserveApresLeDelai, STATS_DE_FACTION, statsDeLArme, ARMES_EN_RESERVE, VARIATIONS_EN_RESERVE, bilanDesArmes, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller, apresLaPrise } from './talents.ts'
 import { VAISSEAU as C, type Arme, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
@@ -560,4 +560,30 @@ console.log('Tout passe.')
 {
   const ok = RARETES.filter((r) => r.id !== 'speciale').every((r) => Math.abs(carte({ sorte: 'faction', race: 'humains' }, 'aimant', r.id).bonus - 2 * carte({ sorte: 'faction', race: 'humains' }, 'blindage', r.id).bonus) < 1e-9)
   verifier(`la carte Aimant vaut le double de sa rareté : ${RARETES.filter((r) => r.id !== 'speciale').map((r) => Math.round(carte({ sorte: 'faction', race: 'humains' }, 'aimant', r.id).bonus * 100) + ' %').join(' / ')}`, ok)
+}
+
+// LE TRI DES CARTES (Keko, 10/12 — la relance, le bannissement, le verrou de The Spell Brigade)
+{
+  const canonT = canon
+  const tirer = (tri: Tri, niveau = 2): Talent[] => cartesDuTri(tri, proposer(7 + 104729 * tri.tirage, niveau, 0, canonT, 'essaim', [], [canonT], 0, 0, exclusDuTri(tri)))
+  const t0 = triNeuf({ relances: 1, bannissements: 1, verrous: 1 })
+  const a0 = tirer(t0)
+  // (verrouiller la deuxième, puis relancer : elle reste à sa place, les deux autres changent, il n'en reste plus)
+  const t1 = relancer(verrouiller(t0, a0, 1))
+  const a1 = tirer(t1)
+  verifier(`le verrou tient la carte à sa place sous la relance (${a0[1].id} → ${a1[1].id}), les autres changent (${a0[0].id}, ${a0[2].id} → ${a1[0].id}, ${a1[2].id}) ; plus de relance ni de verrou (${t1.relances}, ${t1.verrous}) ; une relance de plus ne fait rien`,
+    a1[1].id === a0[1].id && a1[1].rarete === a0[1].rarete && (a1[0].id !== a0[0].id || a1[2].id !== a0[2].id) && t1.relances === 0 && t1.verrous === 0 && relancer(t1) === t1)
+  // (bannir la première : elle est remplacée, les deux autres ne bougent pas ; elle ne paraît plus jamais)
+  const t2 = bannir(t0, a0, 0)
+  const a2 = tirer(t2)
+  let jamais = true
+  for (let n = 1; n < 300; n++) for (const ta of cartesDuTri({ ...t2, posees: [] }, proposer(n, n, 0, canonT, 'essaim', [], [canonT], 0, 0, exclusDuTri({ ...t2, posees: [] })))) if (ta.id === a0[0].id) jamais = false
+  verifier(`le bannissement remplace la carte (${a0[0].id} → ${a2[0].id}) sans toucher aux autres (${a2[1].id}, ${a2[2].id}) ; elle ne paraît plus de la partie (${jamais})`, a2[0].id !== a0[0].id && a2[1].id === a0[1].id && a2[2].id === a0[2].id && jamais && t2.bannissements === 0)
+  // (une verrouillée ne se bannit pas ; déverrouillée, le verrou est rendu)
+  const t3 = verrouiller(t0, a0, 2)
+  verifier('une carte verrouillée ne se bannit pas ; une tape la libère et rend le verrou', bannir(t3, a0, 2) === t3 && verrouiller(t3, a0, 2).verrous === 1)
+  // (la prise : au choix suivant, la verrouillée paraît à sa place, une dernière fois, sans verrou)
+  const t4 = apresLaPrise(t3, 0)
+  const a4 = tirer(t4, 3)
+  verifier(`après la prise, au choix suivant, la verrouillée est encore là (${a4[2].id}), sans verrou ; les autres sont tirées`, a4[2].id === a0[2].id && t4.posees[2]?.verrou === false && t4.posees[0] === null && new Set(a4.map((x) => x.id)).size === a4.length)
 }

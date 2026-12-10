@@ -154,6 +154,14 @@ export const VAISSEAU = {
    */
   invulnerabilite: 1,
   /**
+   * LE TRI DES CARTES, PAR PARTIE (Keko, 10/12 : « la relance, le bannissement et le verrouillage, on ne l'a pas, mais on
+   * va l'implanter ; il nous le faut absolument » — les « Reroll », « Banish » et « Lock » de The Spell Brigade) :
+   * `relances` retirages des cartes d'un choix (les verrouillées restent), `bannissements` cartes retirées du reste de la
+   * partie (une autre prend sa place), `verrous` cartes gardées à leur place jusqu'au choix suivant. *Deux de chaque, de
+   * moi, en attendant l'arbre du hangar, qui les donnera.* Voir `relancer`, `bannir`, `verrouiller` dans `talents.ts`.
+   */
+  tri: { relances: 2, bannissements: 2, verrous: 2 },
+  /**
    * L'UNITÉ DE VIE : ce que vaut « un point » de blindage ou de bouclier (1 ; au vortex, `vieMultipliee` la pose — Keko,
    * 20/11 : « 9 points de vie, c'est beaucoup trop faible, ça laisse trop peu de marge pour les échelles de dégâts ») :
    * ce qu'ajoute un talent « un point de plus », ce qu'il faut de bouclier pour qu'il soit levé.
@@ -367,7 +375,9 @@ export const VAISSEAU = {
     // aimants ; aucune interaction avec les joueurs ni les ennemis ; il traverse tout ; bloqué par le vortex comme les
     // joueurs » : `vitesse` sa pointe, `reactivite` à quelle allure sa vitesse rejoint le manche (par seconde), `aimant`
     // d'où il attire un cristal, `ramassage` où il le prend — voir `menerLeFantome`)
-    retour: { rayon: 110, invincible: 2, marge: 60, vitesse: 85, charge: 4, fantome: { vitesse: 100, reactivite: 3, /** (FIXE, SANS LES CARTES — Keko, 05/12 : « très important » ; d'abord l'aimant de base du vaisseau, 40 ; puis « on va augmenter un peu l'aimant du fantôme à 45 ») */ aimant: 45, ramassage: 8, /** Le fantôme MÊME SEUL — l'essai `&fantome` (Keko, 05/12) : le compte de 10 s fait l'allié qui relève. */ seul: false as boolean }, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
+    // (`vie` : LA PART DU BLINDAGE RENDUE AU RETOUR — Keko, 10/12 : « la réanimation à 50 % » ; d'abord tout ; le futur
+    // talent « Réanimation » de l'arbre du hangar la remontera — le bouclier et les plaques reviennent pleins)
+    retour: { vie: 0.5, rayon: 110, invincible: 2, marge: 60, vitesse: 85, charge: 4, fantome: { vitesse: 100, reactivite: 3, /** (FIXE, SANS LES CARTES — Keko, 05/12 : « très important » ; d'abord l'aimant de base du vaisseau, 40 ; puis « on va augmenter un peu l'aimant du fantôme à 45 ») */ aimant: 45, ramassage: 8, /** Le fantôme MÊME SEUL — l'essai `&fantome` (Keko, 05/12) : le compte de 10 s fait l'allié qui relève. */ seul: false as boolean }, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
     /**
      * LES VIES (Keko, 22/11 : « on a 5 vies au départ d'une partie, et à chaque fois qu'on est ressuscité, on consomme une
      * vie ; quand toutes les vies ont été épuisées, c'est game over ») : COMMUNES À L'ÉQUIPAGE (Keko) — chaque retour, de
@@ -11415,7 +11425,8 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     }
     ev.push({ type: 'deflagration', x: o.x, y: o.y, rayon: I.retour.rayon })
   } else m.vaisseau = nouveauVaisseau()
-  m.coque = c.coque
+  // (LA MOITIÉ DU BLINDAGE AU RETOUR — voir `retour.vie` ; le bouclier et les plaques, pleins)
+  m.coque = I.sansPortail ? Math.max(1, Math.round(c.coque * I.retour.vie)) : c.coque
   m.bouclier = c.bouclier.points
   m.plaques = Array.from({ length: c.plaques }, () => true)
   m.intouchableJusque = m.t + c.invulnerabilite // (il revient en clignotant : rien ne le touche le temps d'un souffle)

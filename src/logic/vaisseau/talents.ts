@@ -1305,19 +1305,22 @@ function proposerLesSpeciales(graine: number, niveau: number, k: number, princip
 // `invasion.progression` dans `jeu.ts`)
 // (`technologie` : en points, elle DÉPLACE LES CHANCES DES RARETÉS des cartes ordinaires proposées — voir `rareteTiree`,
 // `ConfigVaisseau.technologie`)
-export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme], enPlus = 0, technologie = 0): Talent[] {
+// (`exclus` : les identifiants de cartes à ne pas tirer — les bannies et celles déjà posées, voir `Tri`)
+export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme], enPlus = 0, technologie = 0, exclus: ReadonlySet<string> = new Set()): Talent[] {
   const portees = armesPortees(armes.length > 0 ? armes : arme === undefined ? [] : [arme])
+  const libre = (cible: Cible, stat: StatDArme | StatDeFaction): boolean => !exclus.has(carte(cible, stat, 'commune').id)
+  const mutationsExclues = [...exclus].filter((id) => id.startsWith('mutation:')).map((id) => id.slice('mutation:'.length))
   // (AU CHOIX OÙ ELLE EST DUE, quel que soit son rang : plusieurs dues à la fois — un banc au niveau 60 —, elles se suivent ;
   // prise, la suivante n'est plus due et le choix d'après est ordinaire)
   let speciales: Talent[] = []
   if (arme !== undefined && Math.floor(niveau / NIVEAU_SPECIAL) + enPlus > prises.length) {
-    speciales = proposerLesSpeciales(graine, niveau, prises.length + 1, arme.id, portees, race, prises)
+    speciales = proposerLesSpeciales(graine, niveau, prises.length + 1, arme.id, portees, race, [...prises, ...mutationsExclues])
     if (speciales.length >= 3) return speciales
     // (PLUS ASSEZ DE SPÉCIALES — Keko, 02/12 : « si je ne prends que les cartes spéciales de mon arme de base, sans nouvelle
     // arme, je n'ai vite plus de cartes spéciales ; dans ce cas, on lui propose uniquement des cartes légendaires des armes
     // qu'il a — pas des légendaires hors armement » : des légendaires des armes portées complètent, chacune tient lieu de
     // la spéciale due, `tientLieu`)
-    const legendaires = portees.flatMap((a) => statsDeLArme(a).filter((stat) => !ETATS.has(stat) && (SEULEMENT_EN[stat] === undefined || SEULEMENT_EN[stat] === 'legendaire')).map((stat) => ({ cible: { sorte: 'arme', arme: a.id } as Cible, stat })))
+    const legendaires = portees.flatMap((a) => statsDeLArme(a).filter((stat) => !ETATS.has(stat) && (SEULEMENT_EN[stat] === undefined || SEULEMENT_EN[stat] === 'legendaire')).map((stat) => ({ cible: { sorte: 'arme', arme: a.id } as Cible, stat }))).filter((x) => libre(x.cible, x.stat))
     const completees = [...speciales]
     for (let k = 0; completees.length < 3 && legendaires.length > 0; k++) {
       const x = legendaires.splice(hache(hache(graine, niveau, 53), hache(rang, k)) % legendaires.length, 1)[0]
@@ -1332,7 +1335,7 @@ export function proposer(graine: number, niveau: number, rang: number, arme: Arm
     ...STATS_DE_FACTION[race].map((stat) => ({ cible: { sorte: 'faction', race } as Cible, stat })),
     // (toutes les armes : une stat qu'une arme portée au moins a)
     ...STATS_GLOBALES.filter((stat) => portees.some((a) => statsDeLArme(a).includes(stat))).map((stat) => ({ cible: { sorte: 'armes' } as Cible, stat })),
-  ]
+  ].filter((x) => libre(x.cible, x.stat))
   const choisies: Talent[] = []
   for (let k = 0; k < 3 && pool.length > 0; k++) {
     // (la rareté d'abord : une carte qui n'est que d'une rareté n'est tirée qu'à elle — voir `SEULEMENT_EN`)
@@ -1367,3 +1370,61 @@ export const ouvrirLeChoix = (reserve: number): Choix => ({ aFaire: 1 + Math.max
 export const apresUnChoix = (ch: Choix): Choix | null => (ch.aFaire <= 1 ? null : { aFaire: ch.aFaire - 1, rang: ch.rang + 1 })
 /** Le temps écoulé : ce qui reste à choisir part en réserve. */
 export const reserveApresLeDelai = (ch: Choix): number => ch.aFaire
+
+/**
+ * LE TRI DES CARTES D'UN PILOTE, POUR LA PARTIE (voir `ConfigVaisseau.tri` — la Relance, le Bannissement et le Verrou de
+ * The Spell Brigade) : ce qui lui reste de chacun, les cartes bannies (leurs identifiants, sans la rareté : une stat
+ * bannie l'est à toutes les raretés), le TIRAGE (un sel de la graine : chaque relance en tire d'autres) et LES CARTES
+ * POSÉES du choix en cours, place par place — une verrouillée, ou une gardée telle quelle pendant qu'on touche aux autres
+ * (sans elles, bannir une carte changeait le tirage des deux autres). Les places vides se remplissent du tirage
+ * (`cartesDuTri`).
+ */
+export type PoseeDuTri = { ta: Talent; verrou: boolean } | null
+export type Tri = { relances: number; bannissements: number; verrous: number; bannies: string[]; tirage: number; posees: PoseeDuTri[] }
+export const triNeuf = (c: { relances: number; bannissements: number; verrous: number }): Tri => ({ relances: c.relances, bannissements: c.bannissements, verrous: c.verrous, bannies: [], tirage: 0, posees: [] })
+/** Ce que le tirage ne doit pas donner : les bannies, et les cartes déjà posées. */
+export const exclusDuTri = (tri: Tri): Set<string> => new Set([...tri.bannies, ...tri.posees.flatMap((x) => (x === null ? [] : [x.ta.id]))])
+/** LES CARTES AFFICHÉES : les posées à leur place, les autres places prises dans l'ordre du tirage (`tirees`, fait sans `exclusDuTri`). */
+export function cartesDuTri(tri: Tri, tirees: Talent[]): Talent[] {
+  const n = Math.max(3, tri.posees.length)
+  const reste = [...tirees]
+  const out: Talent[] = []
+  for (let i = 0; i < n; i++) {
+    const x = tri.posees[i] ?? null
+    const ta = x !== null ? x.ta : reste.shift()
+    if (ta !== undefined) out.push(ta)
+  }
+  return out
+}
+/** Toutes les cartes affichées deviennent posées (celles qui ne l'étaient pas, sans verrou). */
+const figer = (tri: Tri, affichees: Talent[]): PoseeDuTri[] => affichees.map((ta, j) => tri.posees[j] ?? { ta, verrou: false })
+/** LA RELANCE : un autre tirage ; les cartes verrouillées restent à leur place. */
+export function relancer(tri: Tri): Tri {
+  if (tri.relances <= 0) return tri
+  return { ...tri, relances: tri.relances - 1, tirage: tri.tirage + 1, posees: tri.posees.map((x) => (x?.verrou === true ? x : null)) }
+}
+/** LE BANNISSEMENT de la carte `i` : elle ne paraîtra plus de la partie ; une autre prend sa place, les autres restent. Une verrouillée ne se bannit pas. */
+export function bannir(tri: Tri, affichees: Talent[], i: number): Tri {
+  const ta = affichees[i]
+  if (tri.bannissements <= 0 || ta === undefined || tri.posees[i]?.verrou === true) return tri
+  const posees = figer(tri, affichees)
+  posees[i] = null
+  return { ...tri, bannissements: tri.bannissements - 1, bannies: [...tri.bannies, ta.id], tirage: tri.tirage + 1, posees }
+}
+/** LE VERROU de la carte `i` : elle reste à sa place, relances comprises, jusqu'au choix suivant ; verrouillée, une tape la libère (et rend le verrou). */
+export function verrouiller(tri: Tri, affichees: Talent[], i: number): Tri {
+  const ta = affichees[i]
+  if (ta === undefined) return tri
+  const posees = figer(tri, affichees)
+  if (posees[i]?.verrou === true) {
+    posees[i] = { ta, verrou: false }
+    return { ...tri, verrous: tri.verrous + 1, posees }
+  }
+  if (tri.verrous <= 0) return tri
+  posees[i] = { ta, verrou: true }
+  return { ...tri, verrous: tri.verrous - 1, posees }
+}
+/** UNE CARTE PRISE (la place `i`) : au choix suivant, seules les verrouillées restent à leur place — une dernière fois, sans verrou (« jusqu'au prochain niveau »). */
+export function apresLaPrise(tri: Tri, i: number): Tri {
+  return { ...tri, tirage: tri.tirage + 1, posees: tri.posees.map((x, j) => (x?.verrou === true && j !== i ? { ta: x.ta, verrou: false } : null)) }
+}

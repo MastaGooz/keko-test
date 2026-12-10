@@ -7436,6 +7436,8 @@ for (const vortex of [true, false]) {
   abattre(w)
   for (let i = 0; i < 60 * (cfg.invasion.penalite + cfg.invasion.retour.charge + 0.5); i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const apres1 = w.invasion.vies
+  // (LA MOITIÉ DU BLINDAGE AU RETOUR — Keko, 10/12 : « la réanimation à 50 % »)
+  verifier(`revenu, la moitié du blindage : ${w.coque} / ${cfg.coque}`, w.phase === 'vol' && w.coque === Math.round(cfg.coque * 0.5))
   w.invasion.vies = 0
   abattre(w)
   const evs: string[] = []
