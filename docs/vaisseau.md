@@ -13639,3 +13639,11 @@ TOUCHE À COUP SÛR un ennemi verrouillé à 200, par-dessus tout ce qui est ent
 un boss ; le Railgun est aussi une arme de ligne. La Gatling mesure −7 % : sur le papier +11 % (×3,3 la cadence,
 ×0,36 les dégâts), perdus à l'arrondi des dégâts (5,4 → 5) et parce qu'un tir attend la fin d'une image (la cadence
 repart de l'instant du tir, sans report).
+
+**Le Railgun et le Mortier relevés (10/12)** — Keko : « s'il est faible en ayant pris en compte son côté dégâts de
+zone, il faut l'augmenter » ; le Mortier, « diminuer le temps qu'il reste en l'air, un projectile un peu plus rapide,
+plus de dégâts ». Le Railgun 230 par balle (160 avant) : seul 0,97 → 1,37, avec Sillon, Amplification et Triple rail
+2,3 → 3,2. Le Mortier 0,4 s de vol en plus (0,8), 160 de vitesse (110), 110 points (86) : seul 1,0 → 1,34, avec Onde
+de choc, Incendiaires et Épicentre 2,3 → 3,0. **La Toupie de la scie**, mesurée sur une cible IMMOBILE (Keko : « si tu
+la places sur un boss au moment où il est immobile ») : la scie s'arrête au bout de sa course (~70) ; une cible de 70
+à 100 y prend 300 par seconde au lieu de 90 (×3,4) — les bancs, où la cible défile ou colle au vaisseau, ne la voyaient pas.

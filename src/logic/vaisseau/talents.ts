@@ -546,12 +546,18 @@ export const ARMES_DE_FACTION: ArmeDeFaction[] = [
   // bobine foudroie moins souvent, plus fort)
   // (UNE BALLE, PLUS UN TRAIT — Keko, 22/11 : « un projectile très rapide qui laisse une traînée, juste visuelle, et qui perd
   // en dégâts à chaque cible traversée » ; un quart à chaque insecte — voir `Arme.balle`)
-  { id: 'railgun', nom: 'Railgun', dit: 'Une balle très rapide qui transperce, un peu moins forte à chaque ennemi.', race: 'humains', icone: 'imp-railgun', armes: () => [nouvelle({ id: 'railgun', cadence: 3, degats: 160, portee: 190, vitesse: 900, vie: 190 / 900, perforant: true, balle: { part: 0.75, calibre: 2 } })] },
+  // (… 230 PAR BALLE, d'abord 160 — Keko, 10/12 : « s'il est faible en ayant pris en compte son côté dégâts de zone, il faut
+  // l'augmenter » : mesuré à 0,97 seul et 2,3 avec ses trois meilleures cartes, le plus bas de l'Empire avec le Mortier ;
+  // maintenant 1,37 et 3,2)
+  { id: 'railgun', nom: 'Railgun', dit: 'Une balle très rapide qui transperce, un peu moins forte à chaque ennemi.', race: 'humains', icone: 'imp-railgun', armes: () => [nouvelle({ id: 'railgun', cadence: 3, degats: 230, portee: 190, vitesse: 900, vie: 190 / 900, perforant: true, balle: { part: 0.75, calibre: 2 } })] },
   // (TIRÉ EN CLOCHE — Keko, 23/11 : « pour le distinguer un peu des missiles » : il passe au-dessus des insectes et
   // explose en retombant, là où sera sa cible — voir `Arme.cloche`)
   // (NOMMÉ « MORTIER », plus « Obusier » — Keko, 30/11 : « on devrait pas renommer obusier mortier ? » : un mortier tire en
   // cloche, très haut — c'est le sien ; l'ennemi qui portait ce nom devient le Bombardier ; l'identifiant reste `obusier`)
-  { id: 'obusier', nom: 'Mortier', dit: 'De lourds obus tirés en cloche, qui explosent en retombant sur une large zone.', race: 'humains', icone: 'imp-obusier', armes: () => [nouvelle({ id: 'obusier', cadence: 2.4, degats: 86, portee: 150, vitesse: 110, vie: 2.2, dispersion: 0.05, zone: { rayon: 40 }, cloche: { vol: 0.8 }, sansCible: SANS_CIBLE })] },
+  // (… PLUS VIF ET PLUS FORT — Keko, 10/12 : « diminuer le temps qu'il reste en l'air, rendre le projectile un petit peu
+  // plus rapide et augmenter ses dégâts ; le up un peu » : 0,4 s de vol en plus au lieu de 0,8, 160 au lieu de 110, 110
+  // points au lieu de 86 — mesuré à 1,0 seul et 2,3 avec ses trois meilleures cartes ; maintenant 1,34 et 3,0)
+  { id: 'obusier', nom: 'Mortier', dit: 'De lourds obus tirés en cloche, qui explosent en retombant sur une large zone.', race: 'humains', icone: 'imp-obusier', armes: () => [nouvelle({ id: 'obusier', cadence: 2.4, degats: 110, portee: 150, vitesse: 160, vie: 2.2, dispersion: 0.05, zone: { rayon: 40 }, cloche: { vol: 0.4 }, sansCible: SANS_CIBLE })] },
   // (LA BOBINE TESLA — Keko, 22/11 : « l'arc tesla, c'est une chaîne d'éclair bis » : une boule de foudre lente qui
   // traverse la mêlée en foudroyant les trois insectes les plus proches toutes les 0,6 s ; l'identifiant reste `tesla`)
   { id: 'tesla', nom: 'Bobine tesla', dit: 'Une boule de foudre lente qui foudroie les ennemis autour d’elle.', race: 'humains', icone: 'imp-tesla', armes: () => [nouvelle({ id: 'tesla', cadence: 2.6, degats: 58, portee: 120, sphere: { vitesse: 45, duree: 3, rayon: 42, periode: 0.6, vitesseTir: 0, foudre: { cibles: 3 } }, electrocution: { ...ELECTROCUTION_DU_VORTEX }, sansCible: SANS_CIBLE })] },
