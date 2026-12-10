@@ -13608,3 +13608,12 @@ faire matcher le skin du vaisseau d'une manière plus visible et lisible ». Le 
 l'Ingénieur (`formesDuSocleDeTourelle`), que son apparence repeint (jaune de chantier, blanc de secours…), l'acier réduit au
 centre ; dessous, UN ANNEAU AU SOL À L'ACCENT de l'apparence (ses feux de position) — un disque translucide et son cercle qui
 respire —, et la veilleuse de la tête luit à l'accent en battant. Aucun ennemi ne porte d'anneau. Vu en capture.
+
+### Le verrou et les variations qui portent plus loin (10/12)
+
+Keko : « le verrouillage ne force pas la boule de pique qui tombe à cibler l'ennemi verrouillé » ; et la couleur du
+verrou. Chaque arme prenait déjà le verrouillé **à SA portée** (`ennemiLePlusProche`), pas à celle de l'arme de base ;
+mais deux variations l'ignoraient : **le Bombardement** du fléau (un ennemi au hasard à `vue`) et **le Rayon orbital**
+(le plus proche). Les deux prennent maintenant le verrouillé d'abord, à leur portée. **Les coins sont rouges** dès
+qu'UNE arme l'atteint — c'était déjà le cas pour une seconde arme (le Railgun) ; `porteeDuVerrou` y ajoute la portée
+des variations (Silo, Bombardement, Rayon orbital).

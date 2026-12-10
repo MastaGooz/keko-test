@@ -8334,8 +8334,12 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       f.chuteA ??= m.t + ch.tous
       if (m.t >= f.chuteA) {
         const proches = m.ennemis.filter((e) => e.asteroide === undefined && Math.hypot(e.corps.x - v.x, e.corps.y - v.y) <= ch.vue)
-        if (proches.length > 0) {
-          const e = proches[Math.floor(tire(m.graine, m.prochainId++, 41) * proches.length)]
+        // (… LE VERROUILLÉ D'ABORD, à sa vue — Keko, 10/12 : « le verrouillage ne force pas la boule de pique qui tombe à
+        // cibler l'ennemi verrouillé » ; une roche verrouillée aussi)
+        const ve = ennemiVerrouille(m)
+        const verrouille = ve !== null && Math.hypot(ve.corps.x - v.x, ve.corps.y - v.y) <= ch.vue ? ve : null
+        if (verrouille !== null || proches.length > 0) {
+          const e = verrouille ?? proches[Math.floor(tire(m.graine, m.prochainId++, 41) * proches.length)]
           m.chutes ??= []
           m.chutes.push({ arme: i, x: e.corps.x, y: e.corps.y, cible: e.id, nee: m.t, rayon: ch.rayon, part: ch.part, delai: ch.delai, taille: 1 })
           f.chuteA = m.t + ch.tous
@@ -10258,8 +10262,10 @@ function menerLesPiliers(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
   if (bl === undefined || pi === undefined) return void (m.piliers = [])
   m.piliers = m.piliers.filter((p) => m.t - p.nee < pi.duree)
   if (m.t >= (m.pilierA ?? 0)) {
-    let proche: Ennemi | undefined
-    for (const e of m.ennemis) if (e.pv > 0 && choisissable(m, e) && Math.hypot(e.corps.x - v.x, e.corps.y - v.y) <= pi.portee + rayonDe(c, e) && (proche === undefined || Math.hypot(e.corps.x - v.x, e.corps.y - v.y) < Math.hypot(proche.corps.x - v.x, proche.corps.y - v.y))) proche = e
+    // (le verrouillé d'abord, à sa portée — Keko, 10/12, comme le Bombardement du fléau)
+    const ve = ennemiVerrouille(m)
+    let proche: Ennemi | undefined = ve !== null && ve.pv > 0 && Math.hypot(ve.corps.x - v.x, ve.corps.y - v.y) <= pi.portee + rayonDe(c, ve) ? ve : undefined
+    if (proche === undefined) for (const e of m.ennemis) if (e.pv > 0 && choisissable(m, e) && Math.hypot(e.corps.x - v.x, e.corps.y - v.y) <= pi.portee + rayonDe(c, e) && (proche === undefined || Math.hypot(e.corps.x - v.x, e.corps.y - v.y) < Math.hypot(proche.corps.x - v.x, proche.corps.y - v.y))) proche = e
     if (proche !== undefined) {
       m.piliers.push({ id: m.prochainId++, arme: i, x: proche.corps.x, y: proche.corps.y, nee: m.t, ticA: m.t })
       m.pilierA = m.t + pi.tous
@@ -11159,6 +11165,15 @@ export function verrouiller(m: Monde, id: number): void {
   // même s'il n'est pas vulnérable ; il peut tirer dessus et il voit bien que le bouclier réagit » ; le 29/11, on ne
   // pouvait pas : sans bouclier, « ça induisait en erreur »)
   else if (m.ennemis.some((e) => e.id === id)) m.verrou = id
+}
+
+/**
+ * LA PORTÉE DU VERROU : la plus longue des armes portées, CELLE DE LEURS VARIATIONS COMPRISE (Keko, 10/12 : la masse du
+ * Bombardement tombe plus loin que le fléau ne frappe — le verrou restait gris alors qu'elle allait sur lui). Les coins
+ * sont rouges en deçà. Une variation qui porte plus loin que son arme et prend le verrouillé l'ajoute ici.
+ */
+export function porteeDuVerrou(c: ConfigVaisseau): number {
+  return Math.max(0, ...c.armes.map((a) => Math.max(a.portee, a.parLeHaut?.portee ?? 0, a.fleau?.chute?.vue ?? 0, a.balayage?.pilier?.portee ?? 0)))
 }
 
 /** L'ennemi verrouillé, s'il est encore là. */
