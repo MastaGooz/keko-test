@@ -11874,16 +11874,28 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       ev.push({ type: 'silo', x: bx, y: by, cible: cibleDuTir.id, arme: arme.id })
       return
     }
+    // (LA SURCHAUFFE : un tir de plus sur la même cible, ou la première — voir `Arme.surchauffe` ; comptée AVANT le rayon
+    // concentré, qui la porte aussi — Keko, 10/12 : « il faut absolument corriger que Concentration annule Cohérence » :
+    // le rayon partait avant elle, la Cohérence ne grandissait plus rien)
+    let chauffe = 0
+    if (arme.surchauffe !== undefined && cibleDuTir !== null) {
+      const S = (m.surchauffes ??= {})
+      const avant = S[arme.id]
+      const n = avant !== undefined && avant.cible === cibleDuTir.id ? avant.n + 1 : 0
+      S[arme.id] = { cible: cibleDuTir.id, n }
+      chauffe = Math.min(1, (n * arme.surchauffe.pas) / arme.surchauffe.max)
+    }
     // (UN LASER CONCENTRÉ : pas d'obus, un rayon accroché à la cible — voir `Arme.concentre`)
     if (arme.concentre !== undefined) {
       if (cibleDuTir === null) return
       const critique = critiqueSur(c, m, arme, cibleDuTir, () => tire(m.graine, m.prochainId, 12))
       m.prochainId++
       m.faisceaux = m.faisceaux.filter((f) => f.arme !== i)
-      m.faisceaux.push({ arme: i, cible: cibleDuTir.id, nee: m.t, dps: (arme.degats * (critique ? facteurSur(c, m, arme, cibleDuTir) : 1)) / arme.concentre.duree })
+      const chauffeDuRayon = arme.surchauffe === undefined ? 1 : 1 + chauffe * arme.surchauffe.max
+      m.faisceaux.push({ arme: i, cible: cibleDuTir.id, nee: m.t, dps: (arme.degats * chauffeDuRayon * (critique ? facteurSur(c, m, arme, cibleDuTir) : 1)) / arme.concentre.duree })
       // (UN RAYON CRITIQUE DÉTONE à son départ, de `part` fois tout ce qu'il ronge — voir `Arme.detonation`)
       if (critique && arme.detonation !== undefined) exploser(c, m, cibleDuTir.corps.x, cibleDuTir.corps.y, { rayon: arme.detonation.rayon, degats: arme.degats * facteurSur(c, m, arme, cibleDuTir) * arme.detonation.part }, cibleDuTir, ev, arme.id, true)
-      ev.push({ type: 'obus', x: bx, y: by, arme: arme.id, rayonVers: { x: cibleDuTir.corps.x, y: cibleDuTir.corps.y } })
+      ev.push({ type: 'obus', x: bx, y: by, arme: arme.id, rayonVers: { x: cibleDuTir.corps.x, y: cibleDuTir.corps.y }, ...(chauffe > 0 ? { chauffe } : {}) })
       return
     }
     // (UNE TRAÇANTE TOUS LES `tous` TIRS — voir `Arme.tracante`)
@@ -11894,15 +11906,6 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       const n = (m.tracantes[arme.id] ?? 0) + 1
       trace = n > tr.tous - ailes
       m.tracantes[arme.id] = n >= tr.tous ? 0 : n
-    }
-    // (LA SURCHAUFFE : un tir de plus sur la même cible, ou la première — voir `Arme.surchauffe`)
-    let chauffe = 0
-    if (arme.surchauffe !== undefined && cibleDuTir !== null) {
-      const S = (m.surchauffes ??= {})
-      const avant = S[arme.id]
-      const n = avant !== undefined && avant.cible === cibleDuTir.id ? avant.n + 1 : 0
-      S[arme.id] = { cible: cibleDuTir.id, n }
-      chauffe = Math.min(1, (n * arme.surchauffe.pas) / arme.surchauffe.max)
     }
     const degatsDuTir = arme.degats * (trace ? tr!.facteur : 1)
     const surchauffe = arme.surchauffe === undefined ? 1 : 1 + chauffe * arme.surchauffe.max

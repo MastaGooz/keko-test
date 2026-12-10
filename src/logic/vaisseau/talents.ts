@@ -627,7 +627,10 @@ export const MUTATIONS: Mutation[] = [
   // réduit un peu les dégâts de chaque balle ; un nouveau bruit, comme deux canons Gatling sur les ailes qui feraient
   // presque des hit scans » : trois fois et un tiers plus vite (0,3 de la cadence), 0,36 des dégâts — un cinquième de
   // dégâts par seconde en plus —, cinq fois et un tiers plus rapide (1 600 au lieu de 300), la même portée — voir `Arme.gatling`)
-  variation('mitraille-gatling', 'mitraille', 'Gatling', 'Des canons rotatifs : un tir bien plus rapide, des balles plus légères.', changerA('mitraille', (a) => ({ ...a, gatling: true, cadence: a.cadence * 0.3, degats: fois(a, 0.36), vie: (a.vie * a.vitesse) / 1600, vitesse: 1600 }))),
+  // (… ET NETTEMENT PLUS FORTE — Keko, 10/12 : « il faut absolument pas qu'elle diminue les dégâts de la mitrailleuse, il
+  // faut qu'elle les augmente nettement, c'est le principe de la carte » : à ×0,36 par balle, +11 % sur le papier, elle
+  // mesurait −7 % — l'arrondi (5,4 → 5) et un tir qui attend la fin d'une image (0,108 s → 7 images) ; ×0,53, 8 par balle)
+  variation('mitraille-gatling', 'mitraille', 'Gatling', 'Des canons rotatifs : un tir bien plus rapide, des balles plus légères.', changerA('mitraille', (a) => ({ ...a, gatling: true, cadence: a.cadence * 0.3, degats: fois(a, 0.53), vie: (a.vie * a.vitesse) / 1600, vitesse: 1600 }))),
   // (LA REVUE DE LA MITRAILLEUSE — Keko, 26/11 : Canons jumelés et Perforantes validées ; « le drone, la tourelle, on le met
   // de côté pour l'instant », la Percussion aussi — « les balles transperçantes permettent déjà de faire l'équivalent de
   // dégâts sur des groupes » : dans `VARIATIONS_EN_RESERVE` ; la variation sur coup critique est à venir)

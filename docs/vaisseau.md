@@ -13647,3 +13647,13 @@ plus de dégâts ». Le Railgun 230 par balle (160 avant) : seul 0,97 → 1,37, 
 de choc, Incendiaires et Épicentre 2,3 → 3,0. **La Toupie de la scie**, mesurée sur une cible IMMOBILE (Keko : « si tu
 la places sur un boss au moment où il est immobile ») : la scie s'arrête au bout de sa course (~70) ; une cible de 70
 à 100 y prend 300 par seconde au lieu de 90 (×3,4) — les bancs, où la cible défile ou colle au vaisseau, ne la voyaient pas.
+
+### La Concentration garde la Cohérence ; la Gatling renforce la Mitrailleuse (10/12)
+
+Deux défauts trouvés par la mesure des cartes de l'Empire (Keko : « il faut absolument corriger »). **La Concentration
+annulait la Cohérence** : le rayon concentré partait avant que la surchauffe soit comptée — ensemble, elles faisaient
+les dégâts de la Concentration seule (111 par seconde sur une cible seule, la Cohérence seule 180). La surchauffe se
+compte maintenant avant le rayon, qui la porte : 239 ensemble ; le Laser avec ses six cartes n'est plus sous ses trois
+meilleures. **La Gatling affaiblissait la Mitrailleuse** (−7 %) : ×0,36 par balle faisait +11 % sur le papier, perdus à
+l'arrondi (5,4 → 5) et parce qu'un tir attend la fin d'une image (0,108 s → 7 images). **×0,53 par balle** (8) : +47 %
+mesuré (120 par seconde sur un boss, 82 sans elle). Exécution reste telle quelle (Keko).

@@ -5108,6 +5108,23 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   verifier(`le laser concentré : à mi-course ${pvMi.toFixed(0)} rongés (~61), en tout ${(1e6 - e.pv).toFixed(0)} (122), aucun obus (${w.obus.length}) ; il s'éteint seul (${fin > 0})`, Math.abs(1e6 - e.pv - 122) < 0.5 && pvMi > 50 && pvMi < 72 && w.obus.length === 0 && fin > 0)
 }
 
+// LA COHÉRENCE GRANDIT AUSSI LE RAYON CONCENTRÉ (Keko, 10/12 : « il faut absolument corriger que Concentration annule
+// Cohérence » — voir `Arme.surchauffe`) : sur la même cible, chaque rayon ronge plus que le précédent
+{
+  const laser = { id: 'laser', cadence: 0.6, degats: 100, portee: 120, vitesse: 420, vie: 0.7, dispersion: 0, guide: false, tousSens: true, concentre: { duree: 0.5 }, surchauffe: { pas: 0.2, max: 2 } }
+  const cfg = { ...VAISSEAU, coque: 1e9, armes: [laser], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9, poussee: 0, vitesseMax: 0 } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 5)
+  w.invasion.prochainA = 1e9
+  const e: Ennemi = { id: 991, corps: { ...nouveauVaisseau(), x: 60, y: 0 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
+  w.ennemis.push(e)
+  const dps: number[] = []
+  for (let i = 0; i < 60 * 5; i++) {
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    for (const f of w.faisceaux) if (!dps.includes(Math.round(f.dps))) dps.push(Math.round(f.dps))
+  }
+  verifier(`la Cohérence et la Concentration : les rayons successifs rongent ${dps.join(', ')} par seconde (de plus en plus)`, dps.length >= 4 && dps.every((x, k) => k === 0 || x > dps[k - 1]) && dps[0] === 200)
+}
+
 // LE LASER CONCENTRÉ QUI RICOCHE (Keko, 23/11 : « les deux améliorations ensemble » — voir `Arme.concentre`) : trois
 // insectes en ligne, le rayon tient sur le premier et rebondit sur le deuxième (70 %), puis sur le troisième (49 %) — le
 // troisième plus près du deuxième que le premier
