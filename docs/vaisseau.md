@@ -13878,3 +13878,23 @@ configuration (`ConfigVaisseau.maitrises`, `maitrise(c, id)` dans `jeu.ts`) :
 - **L'ordre des cases, revu** (Keko, 11/12) : Héritage en bout de la ligne Survie (« tout à droite ») ; Précision juste avant Létalité. Les prix suivent la colonne (50 → 150) : Attaque — Puissance de feu 50, Précision 75, Létalité 100, Surrégime 125, Rayon d'action 150 ; Survie — Coque renforcée 50, Résilience 75, Propulsion 100, Pilotage 125, Héritage 150. **L'icône de Pilotage, un demi-tour** (Keko : l'ancienne, une trajectoire en biais, « moche »).
 - **Rembourser n'affiche plus deux fois son « +X »** (Keko, 11/12) : le compteur des crédits montre déjà le sien à chaque changement ; celui du bouton est retiré.
 - **RÉPARATION REMPLACE HÉRITAGE** (Keko, 11/12 : « ça me plaît pas de dépendre du vaisseau sélectionné » ; « on doit garder les passifs propres » — pas de surblindage pour toutes les races) : en bout de la ligne Survie, au prix d'Héritage ; ses rangs grandissent les soins ramassés, +10 → 50 % (un soin rend 25 % du blindage de base, 37,5 % au rang 5 — `invasion.soin.part`) ; sa maîtrise : **chaque niveau gagné répare 20 % du blindage** (Keko : « 2 %, complètement anecdotique ») — seul dans `gagnerLaPepite`, à plusieurs chacun le sien dans `avancerLEquipage` (`reparerAuNiveau`). Icône : une clé. Une sauvegarde d'avant garde ses niveaux d'Héritage sur Réparation (`lireArbre`). `DEFENSE_DE_LA_RACE` et `valeurDeLaDefense` sont retirés ; les passifs de race restent aux cartes de faction. Toutes les maîtrises sont prêtes.
+
+### L'annonce d'un événement, d'un mini-boss, du boss (11/12)
+
+Keko : « quand un événement, un mini-boss ou le boss apparaît, c'est pas hyper lisible que ça vient de commencer ; souvent
+je m'en rends compte plusieurs dizaines de secondes après ». Le petit panneau du haut (`annoncer`, le toast « Mission
+réussie ») ne restait que 2,4 s. Retenus : 1, 2 et 4 (pas la flèche vers l'événement : « il y a déjà une flèche, et parfois
+on ne veut pas indiquer sa position »).
+
+- **LA GRANDE ANNONCE** (`lancerLaGrandeAnnonce`, `dessinerLaGrandeAnnonce`) : son nom frappe au milieu de l'écran
+  (`motFrappe` : énorme, il retombe sur un ressort, blanchi un instant ; l'écran tremble), tient, puis remonte en
+  rapetissant — 1,9 s. En or pour un événement, en ROUGE pour un mini-boss ou le boss (`ROUGE_DE_L_ANNONCE`).
+- **LE LISERÉ** : trois battements sur les bords de l'écran, une bande pleine qui s'épaissit jusqu'à 7 px et s'amincit, du
+  plus clair au bord au plus sombre vers l'intérieur (une transparence se tramait en pointillés).
+- **LE PANNEAU DU HAUT RESTE ~5 S** (`toastsLongs` : sa pose court 3,3 fois moins vite ; l'arrivée et le départ gardent
+  leur allure).
+- **DEUX SONS, NOS RECETTES LUMINA** (`scripts/lumina/annonce-evenement.ts`, `annonce-grand.ts` ; `public/lumina/`) :
+  l'événement, un coup sourd puis deux cloches FM à la quinte (do, sol) et un scintillement qui monte, 1,8 s ; un grand,
+  un impact profond (90 → 28 Hz), un cuivre grave dissonant (la et si♭ graves, saturés) qui enfle sous un filtre qui s'ouvre,
+  un grondement brun, 2,6 s. Mesurés : sans écrêtage, −21 et −17 dB RMS. Ils remplacent le son « designe ».
+- `&annonce=evenement` ou `&annonce=grand` : la grande annonce 4 s après le décollage, sans événement.

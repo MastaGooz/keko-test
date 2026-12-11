@@ -281,7 +281,13 @@ const NOUVEAUX_LUMINA = {
   // clic » : notre recette `scripts/lumina/tourelle-deploiement.ts`, 0,8 s — le choc au sol, un servo en cinq pas sous un
   // cliquet, deux clacs de verrouillage, un petit bip ; trois prises, jouées tour à tour)
   deploiement: { fichiers: ['tourelle-deploiement-01.wav', 'tourelle-deploiement-02.wav', 'tourelle-deploiement-03.wav'], gain: 0.5 },
-} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
+  // (… ET L'ANNONCE D'UN ÉVÉNEMENT, ET CELLE D'UN GRAND — Keko, 11/12 : « un son bien fait pour les événements, un autre pour
+  // boss et mini-boss, deux sons différents » : nos recettes `scripts/lumina/annonce-evenement.ts` — un coup sourd, deux
+  // cloches à la quinte, un scintillement, 1,8 s — et `annonce-grand.ts` — un impact profond, un cuivre grave dissonant qui
+  // enfle, un grondement, 2,6 s)
+  annonceEvenement: { fichiers: ['annonce-evenement.wav'], gain: 0.8 },
+  annonceGrand: { fichiers: ['annonce-grand.wav'], gain: 0.9 },
+} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {

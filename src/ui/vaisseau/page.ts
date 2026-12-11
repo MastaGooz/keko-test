@@ -421,6 +421,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const etapeFaiteA: Record<string, number> = {}
   /** Les toasts en cours (une quête terminée), au-dessus de tout, en vol comme à la base ; empilés s'il y en a plusieurs. */
   let toasts: Instance[] = []
+  /** Les toasts qui restent plus longtemps (l'annonce d'un événement, voir `dessinerLesToasts`). */
+  const toastsLongs = new WeakSet<Instance>()
   function dessinerLesToasts(dt: number): void {
     if (toasts.length === 0) return
     // (EN VOL COUCHÉ, TOUT EN HAUT — Keko, 13/11 : « presque au milieu de l'écran, ça cache l'écran » : il se rangeait
@@ -429,7 +431,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // celui du texte, qui attend qu'il soit reparti — voir `dessinerLAvanceeDeLEvenement`)
     const y0 = enJeu && !ecranVisible() ? hautDesTextes() + 17 : HAUT_BARRE + 6 + 18
     toasts.forEach((fx, i) => {
-      fx.update(dt)
+      // (L'ANNONCE D'UN ÉVÉNEMENT RESTE ~5 S — Keko, 11/12 : « il disparaît trop vite » : sa pose, de 0,7 à 1,85 s de son
+      // animation, court 3,3 fois moins vite ; l'arrivée et le départ gardent leur allure)
+      fx.update(toastsLongs.has(fx) && fx.t > 0.7 && fx.t < 1.85 ? dt / 3.3 : dt)
       fx.options.x = W / 2
       fx.options.y = y0 + i * 38
       fx.draw(frame)
@@ -3173,6 +3177,58 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     toasts.push(fx)
     return fx
   }
+  /**
+   * LA GRANDE ANNONCE D'UN ÉVÉNEMENT, D'UN MINI-BOSS, DU BOSS (Keko, 11/12 : « c'est pas hyper lisible que ça vient de
+   * commencer ; souvent je m'en rends compte plusieurs dizaines de secondes après » — le petit panneau du haut seul) : SON
+   * NOM FRAPPE AU MILIEU DE L'ÉCRAN — il arrive énorme, retombe sur un ressort, blanchi un instant, l'écran tremble —, tient,
+   * puis remonte en rapetissant ; et UN LISERÉ LUMINEUX bat trois fois sur les bords de l'écran. En or pour un événement, en
+   * rouge pour un grand ; chacun son son (`annonceEvenement`, `annonceGrand`, nos recettes Lumina).
+   */
+  let grandeAnnonce: { titre: string; grand: boolean; t0: number } | null = null
+  const DUREE_DE_LA_GRANDE_ANNONCE = 1.9
+  const ROUGE_DE_L_ANNONCE = { pied: N.hex('#7a1418'), milieu: N.hex('#e03a40'), haut: N.hex('#ff8a80'), bord: N.hex('#ffd6d0'), dessous: N.hex('#4a0a0e'), cerne: N.hex('#1a0406'), trait: 2 }
+  function lancerLaGrandeAnnonce(titre: string, grand: boolean): void {
+    grandeAnnonce = { titre: titre.toUpperCase(), grand, t0: t }
+    secouer(grand ? 2.2 : 1.4)
+    jouerUnNouveau(grand ? 'annonceGrand' : 'annonceEvenement')
+    if (typeof navigator.vibrate === 'function') vibrer(grand ? 60 : 30)
+  }
+  // (`&annonce=grand` ou `&annonce=evenement` : la grande annonce 4 s après le décollage, sans événement — pour la juger d'un lien)
+  let annonceDEssai: number | null = parametres.has('annonce') ? 4 : null
+  function dessinerLaGrandeAnnonce(p: Peintre): void {
+    if (annonceDEssai !== null && m.t >= annonceDEssai) {
+      annonceDEssai = null
+      const grand = parametres.get('annonce') === 'grand'
+      lancerLaGrandeAnnonce(grand ? 'Mini-boss' : 'Événement 1', grand)
+    }
+    const a = grandeAnnonce
+    if (a === null) return
+    const u = t - a.t0
+    if (u > DUREE_DE_LA_GRANDE_ANNONCE) {
+      grandeAnnonce = null
+      return
+    }
+    // LE LISERÉ : trois battements, de plus en plus faibles — UNE BANDE PLEINE qui s'épaissit et s'amincit, du plus clair au
+    // bord au plus sombre vers l'intérieur (une transparence se tramait en pointillés)
+    const TONS = a.grand ? [N.hex('#ffb0a8'), N.hex('#ff4a4a'), N.hex('#b01c24'), N.hex('#5a0a10')] : [PEPITE[3], PEPITE[2], N.hex('#b8860b'), N.hex('#5a3e08')]
+    const bat = Math.max(0, Math.cos(((u % 0.6) / 0.6) * Math.PI * 2) * 0.5 + 0.5) * Math.max(0, 1 - u / DUREE_DE_LA_GRANDE_ANNONCE)
+    const n = Math.round(7 * bat)
+    for (let i = 0; i < n; i++) {
+      const C = TONS[Math.min(TONS.length - 1, Math.floor((i / n) * TONS.length))]
+      p.rect(0, i, W, 1, C)
+      p.rect(0, H - 1 - i, W, 1, C)
+      p.rect(i, 0, 1, H, C)
+      p.rect(W - 1 - i, 0, 1, H, C)
+    }
+    // LE NOM : il frappe énorme, retombe à sa taille sur un ressort, puis, la dernière demi-seconde, remonte en rapetissant
+    const largeur = largeurDe(a.titre, GRAS)
+    const taille = Math.min(3, (W - 20) / Math.max(1, largeur))
+    const part = Math.max(0, (u - (DUREE_DE_LA_GRANDE_ANNONCE - 0.45)) / 0.45)
+    const e = (taille + taille * 1.2 * Math.exp(-u * 18) * Math.cos(u * 30)) * (1 - 0.7 * part * part)
+    if (e < 0.3) return
+    const y = centreY() - 48 - 70 * part * part
+    motFrappe(p, a.titre, W / 2, y, e, u < 0.08 ? 1 : 0, a.grand ? ROUGE_DE_L_ANNONCE : undefined)
+  }
   /** L'or d'une annonce qui ouvre quelque chose (un événement de la partie commence) : ni le vert du validé, ni le rouge de l'annulé. */
   const PALETTE_D_ALERTE = ['#2a1c06', '#4a3008', '#6a4810', '#b07c14', '#d4a020', '#ffd24a', '#fff2b8', '#ffffff']
   const PALETTE_D_ANNULATION = ['#2a0608', '#4a0c10', '#7a141a', '#b02028', '#e03a40', '#ff6a66', '#ffc4bc', '#ffffff']
@@ -5695,12 +5751,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * cernée de deux pixels ; `flash` la blanchit.
    */
   // (`or` : un or plus doux — voir `OR_DES_VIES`)
-  function motFrappe(p: Peintre, s: string, cx: number, cy: number, e: number, flash: number, or?: { pied: number; dessous: number; cerne: number; trait: number }): void {
+  function motFrappe(p: Peintre, s: string, cx: number, cy: number, e: number, flash: number, or?: { pied: number; dessous: number; cerne: number; trait: number; milieu?: number; haut?: number; bord?: number }): void {
     const mot = spell(s, GRAS) as { letters: { g: unknown; x: number }[]; w: number }
     const x0 = cx - (mot.w * e) / 2
     const y0 = cy - 5.5 * e // (les capitales tiennent sur les rangées 2 à 8 de la boîte de 11)
     const items = mot.letters.filter((L) => L.g).map((L) => ({ g: L.g, x: x0 + L.x * e, y: y0, sx: e, sy: e, flash }))
-    drawWord(p, items, { fill: [or?.pied ?? N.hex('#a8650f'), PEPITE[2], N.hex('#ffe68a')], edge: N.hex('#fff7d6'), under: or?.dessous ?? N.hex('#6b3a0c'), outline: or?.cerne ?? N.hex('#1e0e03'), ow: or?.trait ?? 2, shadow: or === undefined ? N.hex('#0a0408') : undefined })
+    drawWord(p, items, { fill: [or?.pied ?? N.hex('#a8650f'), or?.milieu ?? PEPITE[2], or?.haut ?? N.hex('#ffe68a')], edge: or?.bord ?? N.hex('#fff7d6'), under: or?.dessous ?? N.hex('#6b3a0c'), outline: or?.cerne ?? N.hex('#1e0e03'), ow: or?.trait ?? 2, shadow: or === undefined ? N.hex('#0a0408') : undefined })
   }
   /** Un texte replié à `largeur`, ligne par ligne, dans sa police (les petites capitales passent sans accents). */
   function replier(s: string, largeur: number, f: Police | 'mini' = TEXTE): string[] {
@@ -26396,7 +26452,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           if (ev.sorte !== 'boss' && m.progression?.enCours != null)
             for (const l of lieuxDeLEvenement(m.progression.enCours)) effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: l.x - camera.x + W / 2, y: l.y - camera.y + centreY(), rayon: 14, seed: 4 }), x: l.x, y: l.y })
           annonceDeLEvenement = annoncer(ev.sorte === 'boss' ? 'Boss' : ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'zone' ? 'Tuez des ennemis dans la zone' : ev.sorte === 'defense' ? 'Protégez le satellite' : ev.sorte === 'portails' ? 'Activez les portails' : ev.sorte === 'couveuse' ? 'Amenez les œufs à la couveuse' : ev.sorte === 'nids' ? 'Détruisez les tourelles' : ev.sorte === 'or' ? 'Récoltez l’or' : ev.sorte === 'capsules' ? 'Récupérez les capsules' : ev.sorte === 'anneaux' ? 'Passez les portes dans l’ordre' : 'Abattez-le', false, true)
-          jouer('designe')
+          toastsLongs.add(annonceDeLEvenement)
+          // (… ET LA GRANDE ANNONCE, son nom au milieu de l'écran, le liseré, son son — voir `lancerLaGrandeAnnonce` ; d'abord le
+          // son « designe » seul)
+          lancerLaGrandeAnnonce(ev.sorte === 'boss' ? 'Boss' : ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'boss' || ev.sorte === 'miniBoss')
           break
         case 'evenementReussi':
           // (RÉUSSI : une carte spéciale à choisir, comme à un niveau — elle est due en plus, voir `proposer`)
@@ -28813,6 +28872,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       manche2 = manche
       manche = m1
     }
+    if (VORTEX) dessinerLaGrandeAnnonce(p)
     dessinerLesToasts(dt)
     if (VORTEX) dessinerLeChoixDeTalent(p)
     if (VORTEX) dessinerLaFin(p)
