@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { boucheDansLeMonde, remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, porteeDuVerrou, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { maitrise, boucheDansLeMonde, remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, porteeDuVerrou, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -52,7 +52,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
+import { unCranPlusRare, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -239,6 +239,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let { flotte, tresor, credits, labo, marche, quetes } = chargerHangar(heureDuMarche())
   /** L'ARBRE DU HANGAR du jeu du vortex (Keko, 11/12 — voir `logic/vaisseau/arbre.ts`) : les niveaux pris, achetés en crédits. */
   let arbre: Arbre = parametres.has('vortex') ? chargerArbre() : {}
+  // (`&arbre=N` : TOUT L'ARBRE AU NIVEAU N sur cet appareil — 6, maîtrisé ; la Défense de la race s'arrête à 5 —, pour l'essayer d'un lien)
+  if (parametres.has('vortex') && parametres.has('arbre')) {
+    const n = Math.max(0, Math.min(MAITRISE, Math.floor(Number(parametres.get('arbre')) || MAITRISE)))
+    arbre = Object.fromEntries(CASES.map((c) => [c.id, MAITRISES_PRETES.has(c.id) ? n : Math.min(NIVEAUX, n)]))
+    sauverArbre(arbre)
+  }
   // (LA SALAMANDRE EST DONNÉE D'OFFICE dans le jeu du vortex, pour l'essai — Keko, 15/11)
   // (et la Sentinelle, puis l'Ingénieur, puis le Frimas, dès le début — Keko, 15/11 ; puis le Pulsar, le Kraken, la Vouivre
   // et le Prisme, 16/11)
@@ -1283,6 +1289,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     confSansTalents = null
     bonusDuVol = []
     trisDuVol = new Map()
+    maitrisesDuMoment = ''
     // L'ARBRE DU HANGAR (Keko, 11/12) : le tri, la réanimation, l'armure, les crédits dans la configuration ; ses talents de
     // cartes comme des cartes déjà prises, auxquelles celles de la partie s'additionnent (voir `bonusDeLArbre`)
     if (parametres.has('vortex')) {
@@ -3083,10 +3090,34 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… ET UNE DE PLUS PAR ÉVÉNEMENT RÉUSSI — voir `invasion.progression`)
     // (LE TRI DU PILOTE : son tirage sale la graine, ses bannies et ses cartes posées sont exclues, puis posées à leur place)
     const tri = triDe(autre?.k ?? 0, conf)
-    const tirees = cartesDuTri(tri, proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie, exclusDuTri(tri)))
+    // (LA MAÎTRISE « TECHNOLOGIE » : au premier choix de la partie, les communes montent d'un cran)
+    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie, exclusDuTri(tri))
+    const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map((ta) => (ta.rarete === 'commune' ? unCranPlusRare(ta) : ta)) : proposees)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
     return rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, rareteForcee)))
+  }
+  /**
+   * LES MAÎTRISES DU MOMENT (l'arbre du hangar) : « Cadence » — +20 % de cadence sous 20 % de blindage — et « Moteur » — +30 %
+   * de vitesse et de poussée 2 s après un coup —, des bonus du vol qui vont et viennent (`maitrise:…`), la configuration
+   * refaite seulement quand l'un d'eux change.
+   */
+  let maitrisesDuMoment = ''
+  function appliquerLesMaitrisesDuMoment(): void {
+    const enVol = m.phase === 'vol'
+    const bas = enVol && maitrise(CONF, 'cadence') && m.coque < 0.2 * CONF.coque
+    const touche = enVol && maitrise(CONF, 'moteur') && m.t - m.toucheA < 2
+    const cle = `${bas ? 'c' : ''}${touche ? 'm' : ''}`
+    if (cle === maitrisesDuMoment) return
+    maitrisesDuMoment = cle
+    const race = modeleDeVaisseau(flotte.actif).race
+    const plus: Bonus = [
+      ...(bas ? [{ id: 'maitrise:cadence', cible: { sorte: 'armes' as const }, stat: 'cadence' as const, somme: 0.2, n: 0 }] : []),
+      ...(touche ? [{ id: 'maitrise:moteur', cible: { sorte: 'faction' as const, race }, stat: 'moteur' as const, somme: 0.3, n: 0 }] : []),
+    ]
+    bonusDuVol = [...bonusDuVol.filter((b) => !b.id.startsWith('maitrise:')), ...plus]
+    if (confSansTalents === null) confSansTalents = CONF
+    CONF = avecLesBonus(confSansTalents, bonusDuVol)
   }
   /** LE TRI D'UN PILOTE (voir `trisDuVol`) : neuf au premier regard, de ce que sa configuration lui donne. */
   function triDe(k: number, conf: ConfigVaisseau): Tri {
@@ -3110,8 +3141,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   function appliquerLeTri(k: number, conf: ConfigVaisseau, affichees: Talent[], geste: 'relance' | 'bannir' | 'verrou', i: number): void {
     const tri = triDe(k, conf)
-    trisDuVol.set(k, geste === 'relance' ? relancer(tri) : geste === 'bannir' ? bannir(tri, affichees, i) : verrouillerLaCarte(tri, affichees, i))
+    // (LA MAÎTRISE « RELANCE » : sans relance, on en paie une de 10 % du blindage — ici, celui du pilote de l'appareil)
+    if (geste === 'relance' && tri.relances <= 0 && peutPayerLaRelance(k, conf)) {
+      m.coque -= 0.1 * conf.coque
+      trisDuVol.set(k, relancer({ ...tri, relances: 1 }))
+      return
+    }
+    trisDuVol.set(k, geste === 'relance' ? relancer(tri) : geste === 'bannir' ? bannir(tri, affichees, i, maitrise(conf, 'bannissement')) : verrouillerLaCarte(tri, affichees, i))
   }
+  /** La relance payée en blindage (la maîtrise « Relance ») : le pilote de l'appareil, s'il lui reste plus de 10 % de son blindage. */
+  const peutPayerLaRelance = (k: number, conf: ConfigVaisseau): boolean => k === 0 && !estInvite && maitrise(conf, 'relance') && m.coque > 0.1 * conf.coque
   /** CE QUE MONTRE LE TRI de celui qui choisit ici : ce qui lui reste, ses places verrouillées (chez l'invité, ce que l'hôte en dit). */
   function triVu(): { relances: number; bannissements: number; verrous: number; verrouillees: boolean[] } {
     if (estInvite) return distant.choix?.enCours.find((x) => x.k === maPlace)?.tri ?? { relances: 0, bannissements: 0, verrous: 0, verrouillees: [] }
@@ -3470,7 +3509,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (a !== undefined && a.choix !== null) {
         const ta = o.talent
         avecLAutre(j, () => prendreLeTalent(ta))
-        trisDuVol.set(a.k, apresLaPrise(triDe(a.k, a.ecran.CONF), o.place ?? -1))
+        trisDuVol.set(a.k, apresLaPrise(triDe(a.k, a.ecran.CONF), o.place ?? -1, maitrise(a.ecran.CONF, 'verrou')))
         a.choix = apresUnChoix(a.choix)
         // (tous ont fini : on rejoue)
         if (choixDeTalent?.aFaire === 0 && !autres.some((x) => x.choix !== null)) choixDeTalent = null
@@ -4027,7 +4066,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       else prendreLeTalent(ta)
       // (son tri : au choix suivant, seules les verrouillées restent — voir `apresLaPrise`)
       const kTri = choixDuSecond ? (autres[0]?.k ?? 1) : 0
-      trisDuVol.set(kTri, apresLaPrise(triDe(kTri, choixDuSecond ? (autres[0]?.ecran.CONF ?? CONF) : CONF), pris.i))
+      const confTri = choixDuSecond ? (autres[0]?.ecran.CONF ?? CONF) : CONF
+      trisDuVol.set(kTri, apresLaPrise(triDe(kTri, confTri), pris.i, maitrise(confTri, 'verrou')))
       jouer('equipe')
       choixDeTalent = apresUnChoix(ch)
       // (À DISTANCE, le compte est à tous : il ne repart pas ; fini, on attend l'invité s'il choisit encore)
@@ -4092,7 +4132,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const yTri = enColonne ? y0 + 40 + j * 19 : y0 + hautTotal + 6
         const enMain = outilDuChoix === geste
         // (le verrou reste vif tant qu'une carte est verrouillée : une tape sur elle le rend)
-        const vif = enMain || reste > 0 || (geste === 'verrou' && tri.verrouillees.some((v) => v))
+        const vif = enMain || reste > 0 || (geste === 'verrou' && tri.verrouillees.some((v) => v)) || (geste === 'relance' && !choixDuSecond && peutPayerLaRelance(0, CONF))
         // (CHACUN SA COULEUR — Keko, 11/12 : « annuler en rouge, verrouiller en jaune, la relance en gris… ça manque un peu
         // de vie » : le métal clair, le rubis, l'or, l'encre sombre dessus ou claire sur le rubis ; EN MAIN, un liseré blanc
         // qui bat autour)
@@ -26249,6 +26289,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         case 'retour': {
           // LE JOUEUR REVIENT (au portail ; sans portail, là où il est tombé) : la matérialisation du départ, et son son
+          // (LA MAÎTRISE « BLINDAGE » : chaque retour, +5 % de blindage max, pour la partie)
+          if (maitrise(CONF, 'blindage') && !dessinDuSecond) {
+            if (confSansTalents === null) confSansTalents = CONF
+            confSansTalents = { ...confSansTalents, coque: confSansTalents.coque * 1.05 }
+            CONF = avecLesBonus(confSansTalents, bonusDuVol)
+          }
           arriveA = t
           jouer('arrive', undefined, Math.max(0, ARRIVE_A - ECLOSION_DE_L_ARRIVEE))
           const ou = CONF.invasion.sansPortail ? { x: m.vaisseau.x, y: m.vaisseau.y } : { x: 0, y: 0 }
@@ -28018,6 +28064,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
         } else if (estInvite) r = { chocs: [], evenements: [] }
         else r = avancerLeMonde(CONF, m, PAS, direction, ouRegarder, false)
+        if (VORTEX && !estInvite) appliquerLesMaitrisesDuMoment()
         // (`&fin=N` : la partie finit une seconde après le décollage, au niveau N — 20 sans nombre —, avec un tableau fait
         // pour lui : pour juger l'écran de fin et sa récompense d'un lien ; les crédits gagnés vont au trésor)
         if (VORTEX && parametres.has('fin') && !finDEssaiFaite && m.t > 1 && !m.invasion.finie) {

@@ -13807,3 +13807,36 @@ dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes t
   peut pas afficher les icônes texturées comme on le fait avec les titres ? ») : plus d'ombre portée noire, de cerne
   d'encre ni de biseau sombre — la manière de `motEnRelief` : un dégradé de la teinte (sombre en bas, clair en haut), une
   arête claire en haut de chaque forme, un dessous d'un ton plus sombre de la teinte, un cerne fin teinté ; l'éclat reste.
+
+### Les maîtrises de l'arbre du hangar (11/12)
+
+Keko : « tu peux implanter les maîtrises ? ». DIX-NEUF SUR VINGT, achetables au niveau 5 (base × 16) ; celle de la
+DÉFENSE DE LA RACE attend que Keko choisisse celle de chaque race (`MAITRISES_PRETES`). Acquises, elles passent à la
+configuration (`ConfigVaisseau.maitrises`, `maitrise(c, id)` dans `jeu.ts`) :
+
+- **Dégâts** : +10 % sur ce qui a plus de 70 % de sa vie — majoré comme l'acide, dans le pas (`avantLAcide`) ; la vie pleine
+  est la vie au premier regard (`Ennemi.pv0`).
+- **Dégâts critiques** : chaque coup non critique ajoute 1 point aux dégâts critiques, **100 au plus (de moi)**, que le
+  critique suivant emporte (`critiqueSur`, `facteurSur`, `Monde.elanCritique`) ; les quelques armes qui tirent leur critique
+  à part (huit endroits de `jeu.ts`) ne l'amassent pas.
+- **Cadence** : +20 % sous 20 % de blindage ; **Moteur** : +30 % de vitesse et de poussée 2 s après un coup — des bonus du vol
+  qui vont et viennent (`maitrise:…`, `appliquerLesMaitrisesDuMoment` dans `page.ts`).
+- **Zone / portée** : 15 % DES EXPLOSIONS à 140 % de leur rayon (`exploser`) — pas « des tirs » : seules les explosions ont
+  un rayon commun à toutes les armes.
+- **Chance de critique** : ce qui passe sous 10 % de sa vie pendant un pas est achevé, sauf les grands et les roches, avec la
+  croix de l'Exécution (`achever`).
+- **Aimant** : −20 % de dégâts subis tant qu'un aimant attire les cristaux (`encaisser`).
+- **Expérience** : les cristaux de 10 points et plus valent 50 % de plus.
+- **Crédits** : les mini-boss et les boss paient double à la fin.
+- **Relance** : sans relance, le bouton reste vif et en paie une de 10 % du blindage (le pilote de l'appareil seul).
+- **Bannissement** : la carte qui remplace la bannie monte d'un cran (`Tri.plusRares`, `unCranPlusRare`).
+- **Vitesse de réanimation** : à zéro vie, chaque coup avance de 3 s la recharge d'une vie (**3 s de moi**).
+- **Cercle de réanimation** : dans le cercle d'un allié abattu, le blindage revient de 2 % par seconde (**de moi**).
+- **Réanimation** : la bulle d'or du retour dure 2 s de plus ; **Armure** : l'invulnérabilité après un coup, 1 s → 1,5 s.
+- **Technologie** : au premier choix de la partie, les communes montent d'un cran (`Tri.choixFaits`).
+- **Verrou** : la verrouillée revient un cran plus rare (`apresLaPrise`).
+- **Blindage** : chaque retour, +5 % de blindage max pour la partie.
+- **Maniabilité** : les roches qui dérivent ne le blessent plus — il rebondit encore sur elles.
+- `&arbre=N` met tout l'arbre au niveau N sur l'appareil (6 : maîtrisé). Vu à la capture : l'arbre maîtrisé, et une partie
+  maîtrisée sous des coups répétés (`&coup=1`), sans erreur dans la page. Les vérifications de `arbre.verif.ts` couvrent
+  l'Armure, la Réanimation, l'Aimant, les Crédits, le Bannissement, le Verrou ; les autres ne sont pas mesurées.

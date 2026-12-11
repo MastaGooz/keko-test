@@ -166,6 +166,8 @@ export const VAISSEAU = {
   armure: 0 as number,
   /** LA PRIME DE CRÉDITS (le talent « Crédits » de l'arbre du hangar) : les crédits de fin de partie en plus, en part (0,25 : +25 %). */
   primeDeCredits: 0 as number,
+  /** LES MAÎTRISES ACQUISES de l'arbre du hangar (leurs identifiants, ceux des cases — voir `logic/vaisseau/arbre.ts`, `maitrise`). */
+  maitrises: [] as string[],
   /**
    * L'UNITÉ DE VIE : ce que vaut « un point » de blindage ou de bouclier (1 ; au vortex, `vieMultipliee` la pose — Keko,
    * 20/11 : « 9 points de vie, c'est beaucoup trop faible, ça laisse trop peu de marge pour les échelles de dégâts ») :
@@ -1098,6 +1100,8 @@ export const VAISSEAU = {
 /** La configuration, les nombres élargis : une page peut en passer une variante (`&ennemi` fait naître l'ennemi tout de suite). */
 type Large<T> = { [K in keyof T]: T[K] extends number ? number : T[K] extends object ? Large<T[K]> : T[K] }
 export type ConfigVaisseau = Large<typeof VAISSEAU>
+/** UNE MAÎTRISE DE L'ARBRE DU HANGAR est-elle acquise ? (voir `ConfigVaisseau.maitrises`, `logic/vaisseau/arbre.ts`) */
+export const maitrise = (c: ConfigVaisseau, id: string): boolean => c.maitrises.includes(id)
 /** Le manche du vaisseau dans la langue du survivor (sa vitesse et sa réponse n'y servent pas). */
 export const MANCHE: ConfigSurvivor = { vitesse: 0, reponse: 0, manche: VAISSEAU.manche }
 
@@ -2383,6 +2387,8 @@ export type Ennemi = {
   id: number
   corps: Vaisseau
   pv: number
+  /** SA VIE QUAND ON L'A VU LA PREMIÈRE FOIS (sa vie pleine, à peu près) : les maîtrises Dégâts et Chance de critique s'y mesurent. */
+  pv0?: number
   /** (`marche` et `aggro` : un insecte de l'invasion — il marche vers le portail, ou il chasse le joueur) */
   fait: 'mine' | 'chasse' | 'fuit' | 'marche' | 'aggro'
   /** Un insecte : jusqu'à quand il ne se laisse plus distraire ; sa prochaine morsure ; il a traversé le portail. */
@@ -2505,6 +2511,9 @@ export type Ennemi = {
 
 /** Tout le monde : le joueur, les ennemis, ce que les lasers ont creusé, les roches parties, les pépites, les traits, le minerai. */
 export type Monde = {
+  /** LA MAÎTRISE « DÉGÂTS CRITIQUES » (voir `critiqueSur`) : l'élan amassé par les coups non critiques, et celui que le dernier critique emporte. */
+  elanCritique?: number
+  elanDuCritique?: number
   t: number
   /** En vol ; perdu (la coque percée) ; extrait (resté à quai jusqu'au bout du compte : la partie est finie, gagnée). */
   phase: 'vol' | 'perdu' | 'extrait'
@@ -3546,8 +3555,9 @@ export function recompenseDeFin(c: ConfigVaisseau, niveau: number, tableau: Tabl
     { quoi: 'niveau', nombre: niveau, credits: Math.round(R.parNiveau * niveau + R.carreNiveau * n * n) },
     { quoi: 'insectes', nombre: tableau.insectes, credits: Math.round(tableau.points * R.parPoint) },
     { quoi: 'roches', nombre: tableau.roches, credits: Math.round(tableau.pointsDeRoches * R.parPointDeRoche) },
-    { quoi: 'miniBoss', nombre: equipe.miniBoss, credits: equipe.miniBoss * R.miniBoss },
-    { quoi: 'boss', nombre: equipe.boss, credits: equipe.boss * R.boss },
+    // (LA MAÎTRISE « CRÉDITS » de l'arbre du hangar : les grands paient double)
+    { quoi: 'miniBoss', nombre: equipe.miniBoss, credits: equipe.miniBoss * R.miniBoss * (maitrise(c, 'credits') ? 2 : 1) },
+    { quoi: 'boss', nombre: equipe.boss, credits: equipe.boss * R.boss * (maitrise(c, 'credits') ? 2 : 1) },
   ] as LigneDeRecompense[]).map((l): LigneDeRecompense => ({ ...l, credits: Math.round(l.credits * (1 + c.primeDeCredits)) })) // (la prime de l'arbre du hangar, ligne par ligne)
   return { lignes, total: lignes.reduce((s, l) => s + l.credits, 0) }
 }
@@ -4338,10 +4348,18 @@ function designer(m: Monde, e: Ennemi, d: { duree: number; bonus: number } | und
 /** UN COUP CRITIQUE SUR `e` ? Sa chance, celle de l'arme et du vaisseau, et de `e` s'il est vulnérable ou désigné ; `u` n'est tiré que si elle n'est pas nulle. */
 const critiqueSur = (c: ConfigVaisseau, m: Monde, a: Arme | undefined, e: Ennemi | undefined, u: () => number): boolean => {
   const ch = chanceDeCritique(c, a) + (vulnerable(c, m, e) ? ELEMENTAIRES.vulnerabilite.chance * (1 + c.renforts.corrosion) : 0) + designe(m, e, a?.designation !== undefined)
-  return ch > 0 && u() < probaDeCritique(ch)
+  const critique = ch > 0 && u() < probaDeCritique(ch)
+  // (LA MAÎTRISE « DÉGÂTS CRITIQUES » : chaque coup non critique ajoute 1 point aux dégâts critiques — 100 au plus, de moi —,
+  // que le critique suivant emporte ; voir `facteurSur`)
+  if (maitrise(c, 'critiques')) {
+    if (critique) ((m.elanDuCritique = m.elanCritique ?? 0), (m.elanCritique = 0))
+    else ((m.elanCritique = Math.min(ELAN_CRITIQUE_MAX, (m.elanCritique ?? 0) + 0.01)), (m.elanDuCritique = 0))
+  }
+  return critique
 }
+const ELAN_CRITIQUE_MAX = 1
 /** Le facteur d'un coup critique sur `e` (voir `critiqueSur`). */
-const facteurSur = (c: ConfigVaisseau, m: Monde, a: Arme | undefined, e: Ennemi | undefined): number => facteurDeCritique(c, a) + (vulnerable(c, m, e) ? ELEMENTAIRES.vulnerabilite.facteur * (1 + c.renforts.corrosion) : 0)
+const facteurSur = (c: ConfigVaisseau, m: Monde, a: Arme | undefined, e: Ennemi | undefined): number => facteurDeCritique(c, a) + (maitrise(c, 'critiques') ? (m.elanDuCritique ?? 0) : 0) + (vulnerable(c, m, e) ? ELEMENTAIRES.vulnerabilite.facteur * (1 + c.renforts.corrosion) : 0)
 const critiqueTire = (c: ConfigVaisseau, m: Monde, a: Arme | undefined, e?: Ennemi): boolean => critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
 
 /**
@@ -6409,7 +6427,8 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
       if (vn < 0) {
         v.vx += (1 + c.rebond) * vn * nx
         v.vy += (1 + c.rebond) * vn * ny
-        if (-vn >= c.seuilChoc) encaisser(c, m, v.x + nx * c.rayon, v.y + ny * c.rayon, c.derive.choc * c.uniteDeVie, ev)
+        // (LA MAÎTRISE « MANIABILITÉ » : elles ne le heurtent plus — il rebondit sans dommage)
+        if (-vn >= c.seuilChoc && !maitrise(c, 'maniabilite')) encaisser(c, m, v.x + nx * c.rayon, v.y + ny * c.rayon, c.derive.choc * c.uniteDeVie, ev)
         if (m.phase !== 'vol') return false
       }
       continue
@@ -6453,10 +6472,14 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
  * dégâts vident d'abord ce qu'il en reste, même une fraction en pleine recharge, et LE RESTE passe à la coque ; percée,
  * la partie est perdue. (Avant : un point entier de bouclier par coup, quel que soit le coup, et rien sous un point.)
  */
-export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, degats: number, ev: Evenement[]): void {
+export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, degats0: number, ev: Evenement[]): void {
   // (encore intouchable depuis le dernier coup : celui-ci ne compte pas)
   if (m.t < m.intouchableJusque) return
   m.toucheA = m.t
+  // (LA MAÎTRISE « AIMANT » : −20 % tant qu'un aimant attire les cristaux)
+  const degats = maitrise(c, 'aimant') && m.pepites.some((q) => q.aimanteeA !== undefined) ? degats0 * 0.8 : degats0
+  // (LA MAÎTRISE « VITESSE DE RÉANIMATION » : touché, la recharge d'une vie avance de 3 s — voir `invasion.recharge`)
+  if (maitrise(c, 'vitesseReanimation') && m.invasion.vies <= 0 && m.invasion.recharge !== undefined) m.invasion.recharge += 3
   // (UN COUP, BOUCLIER COMPRIS, ROMPT SES TENTACULES — voir `lacherLesOeufs`)
   lacherLesOeufs(c, m, m.equipage?.actif ?? 0, ev)
   let reste = degats
@@ -8543,6 +8566,20 @@ function majorerParLAcide(c: ConfigVaisseau, m: Monde, avant: Map<Ennemi, [numbe
     if (perdu <= 0) continue
     e.pv -= perdu * bonus
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
+  }
+}
+
+/**
+ * LA MAÎTRISE « CHANCE DE CRITIQUE » de l'arbre du hangar : ce qui a perdu de la vie pendant ce pas et passe sous 10 % de
+ * sa vie pleine (`pv0`) est achevé — pas un grand (mini-boss, boss), ni une roche. La croix de l'Exécution du railgun.
+ */
+function achever(c: ConfigVaisseau, m: Monde, avant: Map<Ennemi, number>, ev: Evenement[]): void {
+  for (const [e, pv] of avant) {
+    if (!m.ennemis.includes(e) || e.pv >= pv || e.pv <= 0 || e.grand === true || e.asteroide !== undefined) continue
+    if (e.pv >= 0.1 * (e.pv0 ?? pv)) continue
+    ev.push({ type: 'execution', x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e) })
+    e.pv = 0
+    abattreLEnnemi(c, m, e, ev)
   }
 }
 
@@ -10820,7 +10857,9 @@ function souffler(c: ConfigVaisseau, m: Monde, o: Obus, x: number, y: number, to
   }
 }
 /** Une explosion de zone ; elle rend les insectes qu'elle a frappés d'un coup critique (voir `Arme.replique`). */
-function exploser(c: ConfigVaisseau, m: Monde, x: number, y: number, zone: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }, touche: Ennemi | null, ev: Evenement[], arme?: string, detonation = false): Ennemi[] {
+function exploser(c: ConfigVaisseau, m: Monde, x: number, y: number, zone0: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }, touche: Ennemi | null, ev: Evenement[], arme?: string, detonation = false): Ennemi[] {
+  // (LA MAÎTRISE « ZONE / PORTÉE » : 15 % des explosions à 140 % de leur rayon)
+  const zone = maitrise(c, 'portee') && tire(m.graine, m.prochainId++, 61) < 0.15 ? { ...zone0, rayon: zone0.rayon * 1.4 } : zone0
   // (une détonation sur coup critique a son événement à elle — voir `Arme.detonation`)
   ev.push(detonation ? { type: 'detonation', x, y, rayon: zone.rayon, ...(arme === undefined ? {} : { arme }) } : { type: 'explosionDeZone', x, y, rayon: zone.rayon, ...(arme === undefined ? {} : { arme }), ...(zone.coeur === undefined ? {} : { coeur: zone.coeur.rayon }) })
   const a = c.armes.find((x) => x.id === arme)
@@ -11319,7 +11358,8 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     ev.push({ type: 'aimant', x: p.x, y: p.y })
     return
   }
-  m.invasion.xp += (p.valeur ?? 1) * (c.invasion.gainXp ?? 1)
+  // (LA MAÎTRISE « EXPÉRIENCE » : les gros cristaux, dix points et plus, valent 50 % de plus)
+  m.invasion.xp += (p.valeur ?? 1) * (maitrise(c, 'experience') && (p.valeur ?? 1) >= 10 ? 1.5 : 1) * (c.invasion.gainXp ?? 1)
   while (m.invasion.xp >= xpDuNiveau(c, m.invasion.niveau)) {
     m.invasion.xp -= xpDuNiveau(c, m.invasion.niveau)
     m.invasion.niveau += 1
@@ -11641,10 +11681,23 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // (jamais tant que le joueur est dans la zone calme de la base)
   // (L'ACIDE : ce que les insectes rongés perdent pendant ce pas — de toutes les sources — sera majoré, voir `majorerParLAcide`)
   const avantLAcide = new Map<Ennemi, [number, number]>()
+  // (LES MAÎTRISES « DÉGÂTS » — +10 % sur ce qui a plus de 70 % de sa vie, majoré comme l'acide — ET « CHANCE DE CRITIQUE »
+  // — ce qui passe sous 10 % de sa vie pendant ce pas est achevé, sauf les grands ; voir `achever`)
+  const fortSurLesPleins = maitrise(c, 'degats')
+  const avantLAchevement = maitrise(c, 'critique') ? new Map<Ennemi, number>() : null
   for (const e of m.ennemis) {
+    e.pv0 ??= e.pv
     const acide = e.acide !== undefined && e.acide.jusque > m.t ? e.acide.bonus : 0
     const fonte = e.fonte !== undefined && e.fonte.jusque > m.t ? e.fonte.bonus : 0
-    if (acide > 0 || fonte > 0) avantLAcide.set(e, [e.pv, (1 + acide) * (1 + fonte) - 1])
+    const plein = fortSurLesPleins && e.asteroide === undefined && e.pv > 0.7 * e.pv0 ? 0.1 : 0
+    if (acide > 0 || fonte > 0 || plein > 0) avantLAcide.set(e, [e.pv, (1 + acide) * (1 + fonte) * (1 + plein) - 1])
+    avantLAchevement?.set(e, e.pv)
+  }
+  // (LA MAÎTRISE « CERCLE DE RÉANIMATION » : dans le cercle d'un allié abattu, le blindage revient de 2 % par seconde)
+  if (maitrise(c, 'cercle') && m.phase === 'vol' && m.equipage !== undefined && m.coque < c.coque) {
+    const eq = m.equipage
+    const dans = eq.pilotes.some((p, k) => k !== eq.actif && p.phase !== 'vol' && Math.hypot(p.vaisseau.x - m.vaisseau.x, p.vaisseau.y - m.vaisseau.y) <= c.invasion.retour.rayon)
+    if (dans) m.coque = Math.min(c.coque, m.coque + 0.02 * c.coque * dt)
   }
   if (!seul) {
     if (c.invasion.active) menerLInvasion(c, m, ev)
@@ -12504,6 +12557,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   propagerLeFeu(c, m, dt, ev)
   menerLAuraGlaciale(c, m, ev)
   majorerParLAcide(c, m, avantLAcide, ev)
+  if (avantLAchevement !== null) achever(c, m, avantLAchevement, ev)
   delete m.masquees
   for (const [e, pv] of vieDesProteges) if (e.invincible === true) (e.pv = pv), dissiperLesEtats(e)
   if (intangibles.length > 0) m.ennemis.push(...intangibles)

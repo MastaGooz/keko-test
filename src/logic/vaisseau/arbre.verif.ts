@@ -2,7 +2,7 @@
  * Vérifications de l'arbre du hangar (le jeu du vortex), sans navigateur.
  */
 import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, type Arbre } from './arbre.ts'
-import { avecLesBonus, ajouterLeBonus, carte } from './talents.ts'
+import { avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
 import { encaisser, nouveauMonde, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
@@ -17,7 +17,7 @@ verifier('les prix : la base × 1, 2, 4, 7, 11, la maîtrise × 16', [1, 2, 3, 4
 const a1 = ameliorer({}, 150, 'degats')
 verifier('améliorer paie le prix du niveau ; sans les crédits, refusé', a1 !== null && a1.credits === 50 && a1.arbre.degats === 1 && ameliorer({}, 99, 'degats') === null)
 const plein: Arbre = { degats: 5 }
-verifier('au niveau 5, la maîtrise pas encore prête ne s’achète pas, même riche', ameliorer(plein, 1e9, 'degats') === null)
+verifier('au niveau 5, la maîtrise s’achète (×16) ; celle de la Défense de la race, pas encore prête, non', ameliorer(plein, 1600, 'degats')?.arbre.degats === MAITRISE && ameliorer({ defense: 5 }, 1e9, 'defense') === null)
 verifier('le remboursement rend tout ce que l’arbre a coûté', rembourser({ degats: 2, aimant: 1 }).rendu === 100 + 200 + 100 && depenseDeLArbre({}) === 0)
 verifier('relu sans confiance : les inconnues tombent, les niveaux bornés à la maîtrise', JSON.stringify(lireArbre({ degats: 9, zut: 3, aimant: -1, cadence: '2' })) === JSON.stringify({ degats: MAITRISE }))
 verifier('la valeur d’une case est celle de son niveau', valeurDe({ degats: 3 }, 'degats') === 0.15 && valeurDe({}, 'degats') === 0)
@@ -45,6 +45,28 @@ encaisser(cA, m2, 0, 0, 100, [])
 verifier('l’armure (−25 %) retire sa part du coup qui passe au blindage', 1000 - m.coque === 100 && Math.abs(1000 - m2.coque - 75) < 1e-9)
 const tableau = { insectes: 10, points: 1000, roches: 0, pointsDeRoches: 0 } as Parameters<typeof recompenseDeFin>[2]
 verifier('la prime de crédits grandit la récompense de fin (+20 %)', Math.abs(recompenseDeFin(cA, 10, tableau, { miniBoss: 0, boss: 0 }).total - recompenseDeFin(C0, 10, tableau, { miniBoss: 0, boss: 0 }).total * 1.2) <= 2)
+
+// LES MAÎTRISES
+const cM = configAvecLArbre(C0, { armure: 6, reanimation: 6, degats: 6, aimant: 6, maniabilite: 5 })
+verifier('acquises, elles passent à la configuration ; au niveau 5, non', cM.maitrises.includes('degats') && cM.maitrises.includes('aimant') && !cM.maitrises.includes('maniabilite'))
+verifier('l’Armure maîtrisée : l’invulnérabilité après un coup passe à 1,5 s ; la Réanimation : la bulle du retour, 2 s de plus', cM.invulnerabilite === C0.invulnerabilite + 0.5 && cM.invasion.retour.invincible === C0.invasion.retour.invincible + 2)
+const mA = nouveauMonde(cM, 1)
+mA.coque = 1000
+mA.bouclier = 0
+mA.plaques = []
+mA.pepites.push({ aimanteeA: 0 } as (typeof mA.pepites)[number])
+encaisser({ ...cM, armure: 0 }, mA, 0, 0, 100, [])
+verifier('l’Aimant maîtrisé : −20 % tant qu’un aimant attire les cristaux', Math.abs(1000 - mA.coque - 80) < 1e-9)
+const cC = configAvecLArbre(C0, { credits: 6 })
+verifier('les Crédits maîtrisés : les mini-boss et les boss paient double', recompenseDeFin(cC, 1, tableau, { miniBoss: 1, boss: 1 }).total - recompenseDeFin(cC, 1, tableau, { miniBoss: 0, boss: 0 }).total === Math.round(2 * (C0.invasion.recompense.miniBoss + C0.invasion.recompense.boss) * (1 + cC.primeDeCredits)))
+const commune = carte({ sorte: 'armes' }, 'degats', 'commune')
+verifier('un cran plus rare : commune → peu commune ; la légendaire reste', unCranPlusRare(commune).rarete === 'peuCommune' && unCranPlusRare(carte({ sorte: 'armes' }, 'degats', 'legendaire')).rarete === 'legendaire')
+const t0 = { ...triNeuf({ relances: 1, bannissements: 1, verrous: 1 }) }
+const trois = [carte({ sorte: 'armes' }, 'degats', 'commune'), carte({ sorte: 'armes' }, 'cadence', 'commune'), carte({ sorte: 'armes' }, 'portee', 'commune')]
+const t1 = bannir(t0, trois, 1, true)
+verifier('le Bannissement maîtrisé : la carte qui remplace la bannie monte d’un cran, les autres non', cartesDuTri(t1, [carte({ sorte: 'armes' }, 'critique', 'commune')])[1].rarete === 'peuCommune' && cartesDuTri(t1, [carte({ sorte: 'armes' }, 'critique', 'commune')])[0].rarete === 'commune')
+const t2 = apresLaPrise(verrouiller(t0, trois, 2), 0, true)
+verifier('le Verrou maîtrisé : la verrouillée revient un cran plus rare ; un choix de plus compté', t2.posees[2]?.ta.rarete === 'peuCommune' && t2.choixFaits === 1)
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')

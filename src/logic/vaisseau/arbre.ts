@@ -46,9 +46,9 @@ const P5 = (a: number, b: number, c: number, d: number, e: number): [number, num
 /** LES VINGT CASES, ligne par ligne, du moins cher au plus cher. */
 export const CASES: CaseDeLArbre[] = [
   { id: 'degats', nom: 'Dégâts', ligne: 'attaque', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de dégâts de toutes les armes', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de vie.' },
-  { id: 'critiques', nom: 'Dégâts critiques', ligne: 'attaque', base: 150, valeurs: P5(0.07, 0.12, 0.18, 0.25, 0.32), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque coup non critique ajoute +1 % aux dégâts critiques, remis à zéro au prochain critique.' },
+  { id: 'critiques', nom: 'Dégâts critiques', ligne: 'attaque', base: 150, valeurs: P5(0.07, 0.12, 0.18, 0.25, 0.32), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque coup non critique ajoute +1 % aux dégâts critiques (100 % au plus), remis à zéro au prochain critique.' },
   { id: 'cadence', nom: 'Cadence / durée', ligne: 'attaque', base: 200, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'de cadence et de durée de toutes les armes', maitrise: '+20 % de cadence sous 20 % de blindage.' },
-  { id: 'portee', nom: 'Zone / portée', ligne: 'attaque', base: 250, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de zone et de portée de toutes les armes', maitrise: '15 % des tirs ont 140 % de zone.' },
+  { id: 'portee', nom: 'Zone / portée', ligne: 'attaque', base: 250, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de zone et de portée de toutes les armes', maitrise: '15 % des explosions ont 140 % de zone.' },
   { id: 'critique', nom: 'Chance de critique', ligne: 'attaque', base: 300, valeurs: P5(0.04, 0.06, 0.08, 0.12, 0.16), unite: 'points', dit: 'de chance de critique', maitrise: 'Achève les ennemis sous 10 % de vie, sauf les grands.' },
   { id: 'aimant', nom: 'Aimant', ligne: 'ressources', base: 100, valeurs: P5(0.2, 0.4, 0.6, 0.8, 1), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '−20 % de dégâts subis pendant qu’un aimant attire les cristaux.' },
   { id: 'experience', nom: 'Expérience', ligne: 'ressources', base: 150, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'd’expérience', maitrise: 'Les gros cristaux valent 50 % de plus.' },
@@ -62,7 +62,7 @@ export const CASES: CaseDeLArbre[] = [
   { id: 'verrou', nom: 'Verrou', ligne: 'tirage', base: 300, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare.' },
   { id: 'blindage', nom: 'Blindage', ligne: 'survie', base: 100, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque retour au combat ajoute +5 % de blindage max.' },
   { id: 'armure', nom: 'Armure', ligne: 'survie', base: 150, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invulnérabilité après un coup passe de 1 s à 1,5 s.' },
-  { id: 'defense', nom: 'Défense de la race', ligne: 'survie', base: 200, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race (à venir).' },
+  { id: 'defense', nom: 'Défense de la race', ligne: 'survie', base: 200, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race, à décider.' },
   { id: 'moteur', nom: 'Moteur', ligne: 'survie', base: 250, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de vitesse et de poussée', maitrise: 'Touché, +30 % de vitesse pendant 2 s.' },
   { id: 'maniabilite', nom: 'Maniabilité', ligne: 'survie', base: 300, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les roches qui dérivent ne vous heurtent plus.' },
 ]
@@ -94,8 +94,12 @@ export const depenseDeLaCase = (c: CaseDeLArbre, niveau: number): number => FACT
 /** Tout ce que l'arbre a coûté : ce que rend le remboursement. */
 export const depenseDeLArbre = (a: Arbre): number => CASES.reduce((s, c) => s + depenseDeLaCase(c, niveauDe(a, c.id)), 0)
 export const niveauDe = (a: Arbre, id: string): number => Math.max(0, Math.min(MAITRISE, Math.floor(a[id] ?? 0)))
-/** LES MAÎTRISES QUI MARCHENT : les autres attendent leur tour (Keko : « d'abord la grille, puis les maîtrises une par une »). */
-export const MAITRISES_PRETES: ReadonlySet<string> = new Set<string>()
+/**
+ * LES MAÎTRISES QUI MARCHENT (Keko, 11/12 : « tu peux implanter les maîtrises ? ») : toutes, sauf celle de la Défense de la
+ * race, qui attend que Keko choisisse celle de chaque race.
+ */
+export const MAITRISES_PRETES: ReadonlySet<string> = new Set<string>(CASES.map((c) => c.id).filter((id) => id !== 'defense'))
+export const estMaitrisee = (a: Arbre, id: string): boolean => niveauDe(a, id) >= MAITRISE
 
 /**
  * MONTER UNE CASE D'UN NIVEAU : refusé (null) si elle est au bout, si la maîtrise n'est pas encore prête, ou s'il manque
@@ -165,10 +169,14 @@ export function configAvecLArbre(c: ConfigVaisseau, a: Arbre): ConfigVaisseau {
     tri: { relances: c.tri.relances + valeurDe(a, 'relance'), bannissements: c.tri.bannissements + valeurDe(a, 'bannissement'), verrous: c.tri.verrous + valeurDe(a, 'verrou') },
     armure: c.armure + valeurDe(a, 'armure'),
     primeDeCredits: c.primeDeCredits + valeurDe(a, 'credits'),
+    // LES MAÎTRISES : celles que la règle lit (voir `maitrise` dans `jeu.ts`), plus celles qui ne sont qu'un chiffre — l'Armure
+    // (l'invulnérabilité après un coup, 1 s → 1,5 s), la Réanimation (la bulle d'or du retour, 2 s de plus)
+    maitrises: [...c.maitrises, ...CASES.filter((x) => MAITRISES_PRETES.has(x.id) && estMaitrisee(a, x.id)).map((x) => x.id)],
+    invulnerabilite: c.invulnerabilite + (estMaitrisee(a, 'armure') ? 0.5 : 0),
     invasion: {
       ...I,
       penalite: I.penalite / (1 + valeurDe(a, 'vitesseReanimation')),
-      retour: { ...I.retour, rayon: I.retour.rayon * (1 + valeurDe(a, 'cercle')), vie: Math.max(I.retour.vie, valeurDe(a, 'reanimation')) },
+      retour: { ...I.retour, rayon: I.retour.rayon * (1 + valeurDe(a, 'cercle')), vie: Math.max(I.retour.vie, valeurDe(a, 'reanimation')), invincible: I.retour.invincible + (estMaitrisee(a, 'reanimation') ? 2 : 0) },
     },
   }
 }

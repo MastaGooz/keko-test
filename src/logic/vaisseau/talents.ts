@@ -1380,8 +1380,15 @@ export const reserveApresLeDelai = (ch: Choix): number => ch.aFaire
  * (`cartesDuTri`).
  */
 export type PoseeDuTri = { ta: Talent; verrou: boolean } | null
-export type Tri = { relances: number; bannissements: number; verrous: number; bannies: string[]; tirage: number; posees: PoseeDuTri[] }
-export const triNeuf = (c: { relances: number; bannissements: number; verrous: number }): Tri => ({ relances: c.relances, bannissements: c.bannissements, verrous: c.verrous, bannies: [], tirage: 0, posees: [] })
+// (`plusRares` : les places où la carte tirée monte d'un cran — la maîtrise « Bannissement » ; `choixFaits` : les choix déjà faits de la partie — la maîtrise « Technologie »)
+export type Tri = { relances: number; bannissements: number; verrous: number; bannies: string[]; tirage: number; posees: PoseeDuTri[]; plusRares: number[]; choixFaits: number }
+export const triNeuf = (c: { relances: number; bannissements: number; verrous: number }): Tri => ({ relances: c.relances, bannissements: c.bannissements, verrous: c.verrous, bannies: [], tirage: 0, posees: [], plusRares: [], choixFaits: 0 })
+/** UNE CARTE UN CRAN PLUS RARE (les maîtrises du Bannissement et du Verrou) : la spéciale, la légendaire et celle qui tient lieu de spéciale restent. */
+export function unCranPlusRare(ta: Talent): Talent {
+  if (ta.stat === 'mutation' || ta.tientLieu === true || ta.rarete === 'speciale' || ta.rarete === 'legendaire') return ta
+  const ordre: Rarete[] = ['commune', 'peuCommune', 'rare', 'epique', 'legendaire']
+  return carte(ta.cible, ta.stat, ordre[ordre.indexOf(ta.rarete) + 1] ?? ta.rarete)
+}
 /** Ce que le tirage ne doit pas donner : les bannies, et les cartes déjà posées. */
 export const exclusDuTri = (tri: Tri): Set<string> => new Set([...tri.bannies, ...tri.posees.flatMap((x) => (x === null ? [] : [x.ta.id]))])
 /** LES CARTES AFFICHÉES : les posées à leur place, les autres places prises dans l'ordre du tirage (`tirees`, fait sans `exclusDuTri`). */
@@ -1391,7 +1398,8 @@ export function cartesDuTri(tri: Tri, tirees: Talent[]): Talent[] {
   const out: Talent[] = []
   for (let i = 0; i < n; i++) {
     const x = tri.posees[i] ?? null
-    const ta = x !== null ? x.ta : reste.shift()
+    const tiree = x !== null ? undefined : reste.shift()
+    const ta = x !== null ? x.ta : tiree !== undefined && tri.plusRares.includes(i) ? unCranPlusRare(tiree) : tiree
     if (ta !== undefined) out.push(ta)
   }
   return out
@@ -1401,15 +1409,16 @@ const figer = (tri: Tri, affichees: Talent[]): PoseeDuTri[] => affichees.map((ta
 /** LA RELANCE : un autre tirage ; les cartes verrouillées restent à leur place. */
 export function relancer(tri: Tri): Tri {
   if (tri.relances <= 0) return tri
-  return { ...tri, relances: tri.relances - 1, tirage: tri.tirage + 1, posees: tri.posees.map((x) => (x?.verrou === true ? x : null)) }
+  return { ...tri, relances: tri.relances - 1, tirage: tri.tirage + 1, posees: tri.posees.map((x) => (x?.verrou === true ? x : null)), plusRares: [] }
 }
 /** LE BANNISSEMENT de la carte `i` : elle ne paraîtra plus de la partie ; une autre prend sa place, les autres restent. Une verrouillée ne se bannit pas. */
-export function bannir(tri: Tri, affichees: Talent[], i: number): Tri {
+// (`plusRare` : la maîtrise « Bannissement » — la carte qui la remplace monte d'un cran)
+export function bannir(tri: Tri, affichees: Talent[], i: number, plusRare = false): Tri {
   const ta = affichees[i]
   if (tri.bannissements <= 0 || ta === undefined || tri.posees[i]?.verrou === true) return tri
   const posees = figer(tri, affichees)
   posees[i] = null
-  return { ...tri, bannissements: tri.bannissements - 1, bannies: [...tri.bannies, ta.id], tirage: tri.tirage + 1, posees }
+  return { ...tri, bannissements: tri.bannissements - 1, bannies: [...tri.bannies, ta.id], tirage: tri.tirage + 1, posees, plusRares: plusRare ? [...tri.plusRares.filter((j) => j !== i), i] : tri.plusRares.filter((j) => j !== i) }
 }
 /** LE VERROU de la carte `i` : elle reste à sa place, relances comprises, jusqu'au choix suivant ; verrouillée, une tape la libère (et rend le verrou). */
 export function verrouiller(tri: Tri, affichees: Talent[], i: number): Tri {
@@ -1425,6 +1434,7 @@ export function verrouiller(tri: Tri, affichees: Talent[], i: number): Tri {
   return { ...tri, verrous: tri.verrous - 1, posees }
 }
 /** UNE CARTE PRISE (la place `i`) : au choix suivant, seules les verrouillées restent à leur place — une dernière fois, sans verrou (« jusqu'au prochain niveau »). */
-export function apresLaPrise(tri: Tri, i: number): Tri {
-  return { ...tri, tirage: tri.tirage + 1, posees: tri.posees.map((x, j) => (x?.verrou === true && j !== i ? { ta: x.ta, verrou: false } : null)) }
+// (`plusRare` : la maîtrise « Verrou » — la verrouillée revient un cran plus rare)
+export function apresLaPrise(tri: Tri, i: number, plusRare = false): Tri {
+  return { ...tri, tirage: tri.tirage + 1, posees: tri.posees.map((x, j) => (x?.verrou === true && j !== i ? { ta: plusRare ? unCranPlusRare(x.ta) : x.ta, verrou: false } : null)), plusRares: [], choixFaits: tri.choixFaits + 1 }
 }
