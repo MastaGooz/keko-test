@@ -9244,7 +9244,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * d'encre et une ombre portée, un dégradé du haut vers le bas, un biseau — clair là où le dessin s'arrête en haut et à
    * gauche, sombre en bas et à droite —, et, allumé, UN ÉCLAT qui le traverse en diagonale de temps en temps.
    */
-  function dessinerLeDessinDeLaCase(p: Peintre, id: string, ix: number, iy: number, C: number, S: number, allume: boolean, rang: number): void {
+  function dessinerLeDessinDeLaCase(p: Peintre, id: string, ix: number, iy: number, C: number, S: number, allume: boolean, rang: number, brille = allume): void {
     const g = DESSINS_DES_CASES[id] ?? []
     const plein = (ii: number, jj: number): boolean => g[jj]?.[ii] === '#'
     const encre = MATIERES.encre.contour
@@ -9257,7 +9257,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     g.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && p.rect(ix + ii * 2 - 1, iy + jj * 2 - 1, 4, 4, encre)))
     // (l'éclat : une diagonale qui passe, décalée d'une case à l'autre)
     const u = (t * 0.35 + rang * 0.137) % 1
-    const eclat = allume && u < 0.12 ? Math.round(-2 + (u / 0.12) * 20) : 99
+    const eclat = brille && u < 0.12 ? Math.round(-2 + (u / 0.12) * 20) : 99
     g.forEach((li, jj) =>
       [...li].forEach((ch, ii) => {
         if (ch !== '#') return
@@ -9315,8 +9315,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (!e.enfonce) ombrePortee(p, x, y, s, s)
         plaque(p, x, y + e.dy, s, s, n > 0 ? 'acier' : 'creux', { enfonce: e.enfonce, survole: e.survole, flash: e.flash || saute > 0.6 })
         // (le dessin, à la couleur de sa ligne ; sans niveau, éteint)
-        dessinerLeDessinDeLaCase(p, c.id, x + Math.round((s - 18) / 2), y + e.dy + Math.round((s - 18) / 2), n > 0 ? C : meler(S, C, 0.45), S, n > 0, i + 5 * j)
-        if (n > 0) p.glow(x + s / 2, y + e.dy + s / 2, s * 0.7, C, 0.12 + 0.3 * saute)
+        // (LE DESSIN EST TOUJOURS ALLUMÉ — Keko, 11/12 : « les icônes grises, on dirait qu'elles ne sont pas disponibles » ;
+        // L'ACHAT SE DIT AUTREMENT : un liseré à la couleur de la ligne autour de la plaque, sa lueur, l'éclat qui passe —
+        // et les crans dessous)
+        if (n > 0) {
+          const a = 0.75 + 0.25 * Math.sin(t * 3 + i + j)
+          p.rect(x + 1, y + e.dy + 1, s - 2, 1, C, a)
+          p.rect(x + 1, y + e.dy + s - 2, s - 2, 1, C, a)
+          p.rect(x + 1, y + e.dy + 2, 1, s - 4, C, a)
+          p.rect(x + s - 2, y + e.dy + 2, 1, s - 4, C, a)
+          p.glow(x + s / 2, y + e.dy + s / 2, s * 0.7, C, 0.15 + 0.3 * saute)
+        }
+        dessinerLeDessinDeLaCase(p, c.id, x + Math.round((s - 18) / 2), y + e.dy + Math.round((s - 18) / 2), C, S, true, i + 5 * j, n > 0)
         if (choisie) {
           const a = 0.7 + 0.3 * Math.sin(t * 6)
           p.rect(x - 2, y - 2 + e.dy, s + 4, 1, PEPITE[3], a)

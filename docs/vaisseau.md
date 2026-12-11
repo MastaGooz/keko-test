@@ -13795,3 +13795,6 @@ dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes t
   texture ») — un cerne d'encre et une ombre portée, un dégradé du haut vers le bas, un biseau clair en haut et à gauche,
   sombre en bas et à droite, et, allumés, un éclat qui les traverse (`dessinerLeDessinDeLaCase`) ; le Cercle et la
   Maniabilité épaissis.
+- **Les dessins toujours allumés** (Keko, 11/12 : « les icônes grises, on dirait qu'elles ne sont pas disponibles ») :
+  à pleine couleur, achetées ou non ; L'ACHAT SE DIT par la plaque d'acier (creuse sans achat), un liseré à la couleur
+  de la ligne qui bat autour, sa lueur, l'éclat qui passe sur le dessin — et les crans.
