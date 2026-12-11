@@ -33,7 +33,7 @@ verifier('la défense de la race va au trait de la race : le déphasage des Yhg�
 // CE QUI N'EST PAS UNE CARTE
 const cA = configAvecLArbre(C0, { relance: 2, bannissement: 1, verrou: 5, armure: 5, credits: 4, reanimation: 1, cercle: 5, vitesseReanimation: 5 })
 verifier('le tri : aucun de base, rien que la case', cA.tri.relances === C0.tri.relances + 2 && cA.tri.bannissements === C0.tri.bannissements + 1 && cA.tri.verrous === C0.tri.verrous + 5 && C0.tri.relances === 0 && C0.tri.bannissements === 0 && C0.tri.verrous === 0)
-verifier('la réanimation : 60 % au niveau 1, le cercle +50 %, le compte 45 % plus rapide', cA.invasion.retour.vie === 0.6 && Math.abs(cA.invasion.retour.rayon - C0.invasion.retour.rayon * 1.5) < 1e-9 && Math.abs(cA.invasion.penalite - C0.invasion.penalite / 1.45) < 1e-9)
+verifier('la réanimation : 55 % au niveau 1, le cercle +50 %, le compte 45 % plus rapide', cA.invasion.retour.vie === 0.55 && Math.abs(cA.invasion.retour.rayon - C0.invasion.retour.rayon * 1.5) < 1e-9 && Math.abs(cA.invasion.penalite - C0.invasion.penalite / 1.45) < 1e-9)
 const m = nouveauMonde(C0, 1)
 const m2 = nouveauMonde(cA, 1)
 m.coque = m2.coque = 1000
