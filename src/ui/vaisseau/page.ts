@@ -9446,7 +9446,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     let yl = y + 28
     const ligne = (texte: string, couleur: number): void => {
       // (UNE MARGE DE 8 DE CHAQUE CÔTÉ DE LA PLAQUE — Keko, 11/12 : le texte touchait parfois ses bords)
-      for (const li of replier(texte, W - 24).slice(0, 3)) {
+      // (UN NOMBRE NE QUITTE PAS SON UNITÉ — Keko, 11/12 : « 5 / % », « 5 / s » tombaient sur deux lignes : l'espace entre eux
+      // est insécable le temps de replier)
+      const lie = texte.replace(/(\d) (%|s\b|points?\b)/g, '$1 $2')
+      for (const li of replier(lie, W - 24).slice(0, 3).map((x) => x.replace(/ /g, ' '))) {
         ecrire(p, li, W / 2, yl, couleur, { align: 'center' })
         yl += 10 // (un pixel entre deux lignes — Keko, 11/12 : « les lignes se touchent »)
       }
