@@ -72,7 +72,7 @@ export const CASES: CaseDeLArbre[] = [
   { id: 'bannissement', nom: 'Purge', ligne: 'ressources', base: 150, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'bannissement par partie', maitrise: 'La carte qui remplace la bannie est un cran plus rare' },
   { id: 'vitesseReanimation', nom: 'Ténacité', ligne: 'tirage', base: 50, valeurs: P5(0.1, 0.16, 0.25, 0.35, 0.45), unite: 'pourcent', dit: 'de vitesse de réanimation', maitrise: 'La recharge d’une vie avance plus vite quand on est touché' },
   { id: 'cercle', nom: 'Sauvetage', ligne: 'tirage', base: 75, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de taille du cercle de réanimation', maitrise: 'Dans votre cercle, les alliés regagnent 2 % de blindage par seconde' },
-  { id: 'reanimation', nom: 'Renaissance', ligne: 'tirage', base: 100, valeurs: P5(0.6, 0.7, 0.8, 0.9, 1), unite: 'rendu', dit: 'du blindage rendu au retour', maitrise: 'L’invincibilité après une réanimation passe de 2 s à 4 s' },
+  { id: 'reanimation', nom: 'Renaissance', ligne: 'tirage', base: 100, valeurs: P5(0.6, 0.7, 0.8, 0.9, 1), unite: 'rendu', dit: 'du blindage rendu au retour', maitrise: 'L’invincibilité après une réanimation dure deux fois plus longtemps' },
   { id: 'technologie', nom: 'Ingénierie', ligne: 'tirage', base: 125, valeurs: commeLaCarte(FACTION, 'technologie'), unite: 'points', dit: 'de technologie', maitrise: 'Le premier choix de la partie ne propose que des cartes peu communes ou mieux' },
   { id: 'verrou', nom: 'Ancrage', ligne: 'tirage', base: 150, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare' },
   { id: 'blindage', nom: 'Coque renforcée', ligne: 'survie', base: 50, valeurs: commeLaCarte(FACTION, 'blindage'), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque retour au combat ajoute +5 % de blindage max' },
@@ -185,13 +185,13 @@ export function configAvecLArbre(c: ConfigVaisseau, a: Arbre): ConfigVaisseau {
     armure: c.armure + valeurDe(a, 'armure'),
     primeDeCredits: c.primeDeCredits + valeurDe(a, 'credits'),
     // LES MAÎTRISES : celles que la règle lit (voir `maitrise` dans `jeu.ts`), plus celles qui ne sont qu'un chiffre — l'Armure
-    // (l'invulnérabilité après un coup, 1 s → 1,5 s), la Réanimation (la bulle d'or du retour, 2 s de plus)
+    // (l'invulnérabilité après un coup, 1 s → 1,5 s), la Réanimation (l'invincibilité du retour, doublée)
     maitrises: [...c.maitrises, ...CASES.filter((x) => MAITRISES_PRETES.has(x.id) && estMaitrisee(a, x.id)).map((x) => x.id)],
     invulnerabilite: c.invulnerabilite + (estMaitrisee(a, 'armure') ? 0.5 : 0),
     invasion: {
       ...I,
       penalite: I.penalite / (1 + valeurDe(a, 'vitesseReanimation')),
-      retour: { ...I.retour, rayon: I.retour.rayon * (1 + valeurDe(a, 'cercle')), vie: Math.max(I.retour.vie, valeurDe(a, 'reanimation')), invincible: I.retour.invincible + (estMaitrisee(a, 'reanimation') ? 2 : 0) },
+      retour: { ...I.retour, rayon: I.retour.rayon * (1 + valeurDe(a, 'cercle')), vie: Math.max(I.retour.vie, valeurDe(a, 'reanimation')), invincible: I.retour.invincible * (estMaitrisee(a, 'reanimation') ? 2 : 1) },
     },
   }
 }

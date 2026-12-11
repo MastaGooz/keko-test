@@ -49,7 +49,7 @@ verifier('la prime de crédits grandit la récompense de fin (+20 %)', Math.abs(
 // LES MAÎTRISES
 const cM = configAvecLArbre(C0, { armure: 6, reanimation: 6, degats: 6, aimant: 6, maniabilite: 5 })
 verifier('acquises, elles passent à la configuration ; au niveau 5, non', cM.maitrises.includes('degats') && cM.maitrises.includes('aimant') && !cM.maitrises.includes('maniabilite'))
-verifier('l’Armure maîtrisée : l’invulnérabilité après un coup passe à 1,5 s ; la Réanimation : la bulle du retour, 2 s de plus', cM.invulnerabilite === C0.invulnerabilite + 0.5 && cM.invasion.retour.invincible === C0.invasion.retour.invincible + 2)
+verifier('l’Armure maîtrisée : l’invulnérabilité après un coup passe à 1,5 s ; la Réanimation : l’invincibilité du retour, doublée', cM.invulnerabilite === C0.invulnerabilite + 0.5 && cM.invasion.retour.invincible === 2 * C0.invasion.retour.invincible)
 const mA = nouveauMonde(cM, 1)
 mA.coque = 1000
 mA.bouclier = 0
