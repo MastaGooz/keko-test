@@ -1,0 +1,174 @@
+/**
+ * L'ARBRE DU HANGAR (Keko, 11/12 : « on va réafficher l'onglet recherche du hangar et on va s'en servir pour faire notre
+ * panneau de talents comme dans Spell Brigade ») : les « Enchantments » de The Spell Brigade à notre sauce — VINGT TALENTS
+ * EN QUATRE LIGNES DE CINQ, chacun CINQ NIVEAUX et UNE MAÎTRISE, achetés en CRÉDITS, remboursables à tout moment.
+ *
+ * La grille, décidée avec Keko le 10/12 : la régénération et l'esquive de Spell Brigade restent aux races qui les ont (les
+ * Xénoïdes, les Yhg'tharr) — à leur place, UNE CASE « DÉFENSE DE LA RACE », qui grandit le trait du vaisseau piloté ; le
+ * « Gain de mana » est l'expérience, la « Prime » les crédits, la « Chance » la technologie, la « Vie max » le blindage.
+ * Les prix, les valeurs et les maîtrises sont de moi, validés par Keko le 11/12.
+ *
+ * LES TALENTS DES CARTES S'AJOUTENT À CEUX DES CARTES (`bonusDeLArbre`) : ils entrent dans les bonus du vol comme une carte
+ * déjà prise, sous l'identifiant de la carte qui fait la même chose — une carte « Dégâts » prise en partie s'additionne
+ * à eux, jamais ne se multiplie (Keko, 04/12). Les autres (le tri, la réanimation, l'armure, les crédits) changent la
+ * configuration du décollage (`configAvecLArbre`).
+ *
+ * PUR : ni stockage ni dessin (`ui/vaisseau/hangar.ts` garde les niveaux, `page.ts` les dessine).
+ */
+import type { ConfigVaisseau } from './jeu.ts'
+import type { Race } from './flotte.ts'
+import { STATS_DE_FACTION, type Bonus, type StatDArme, type StatDeFaction } from './talents.ts'
+
+export type LigneDeLArbre = 'attaque' | 'ressources' | 'tirage' | 'survie'
+export const LIGNES: { id: LigneDeLArbre; nom: string }[] = [
+  { id: 'attaque', nom: 'Attaque' },
+  { id: 'ressources', nom: 'Ressources' },
+  { id: 'tirage', nom: 'Équipe et tirage' },
+  { id: 'survie', nom: 'Survie' },
+]
+/** Ce que vaut un niveau : un pourcentage (+12 %), des points (+4 points), un nombre (+2), une part de blindage rendue (60 %). */
+export type Unite = 'pourcent' | 'points' | 'nombre' | 'rendu' | 'moins'
+export type CaseDeLArbre = {
+  id: string
+  nom: string
+  ligne: LigneDeLArbre
+  /** Le prix du premier niveau, en crédits (voir `prixDuNiveau`). */
+  base: number
+  /** La valeur aux niveaux 1 à 5 (une part : 0,12 = 12 % ; des points : 0,04 = 4 points ; un nombre : 2). */
+  valeurs: [number, number, number, number, number]
+  unite: Unite
+  /** Ce que la valeur grandit, en bas de casse (« de dégâts de toutes les armes »). */
+  dit: string
+  /** LA MAÎTRISE : ce qu'elle fait, au-delà du niveau 5. */
+  maitrise: string
+}
+const P5 = (a: number, b: number, c: number, d: number, e: number): [number, number, number, number, number] => [a, b, c, d, e]
+/** LES VINGT CASES, ligne par ligne, du moins cher au plus cher. */
+export const CASES: CaseDeLArbre[] = [
+  { id: 'degats', nom: 'Dégâts', ligne: 'attaque', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de dégâts de toutes les armes', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de vie.' },
+  { id: 'critiques', nom: 'Dégâts critiques', ligne: 'attaque', base: 150, valeurs: P5(0.07, 0.12, 0.18, 0.25, 0.32), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque coup non critique ajoute +1 % aux dégâts critiques, remis à zéro au prochain critique.' },
+  { id: 'cadence', nom: 'Cadence / durée', ligne: 'attaque', base: 200, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'de cadence et de durée de toutes les armes', maitrise: '+20 % de cadence sous 20 % de blindage.' },
+  { id: 'portee', nom: 'Zone / portée', ligne: 'attaque', base: 250, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de zone et de portée de toutes les armes', maitrise: '15 % des tirs ont 140 % de zone.' },
+  { id: 'critique', nom: 'Chance de critique', ligne: 'attaque', base: 300, valeurs: P5(0.04, 0.06, 0.08, 0.12, 0.16), unite: 'points', dit: 'de chance de critique', maitrise: 'Achève les ennemis sous 10 % de vie, sauf les grands.' },
+  { id: 'aimant', nom: 'Aimant', ligne: 'ressources', base: 100, valeurs: P5(0.2, 0.4, 0.6, 0.8, 1), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '−20 % de dégâts subis pendant qu’un aimant attire les cristaux.' },
+  { id: 'experience', nom: 'Expérience', ligne: 'ressources', base: 150, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'd’expérience', maitrise: 'Les gros cristaux valent 50 % de plus.' },
+  { id: 'credits', nom: 'Crédits', ligne: 'ressources', base: 200, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés.' },
+  { id: 'relance', nom: 'Relance', ligne: 'ressources', base: 250, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'relance par partie', maitrise: 'Sans relance restante, on peut en payer une avec 10 % du blindage.' },
+  { id: 'bannissement', nom: 'Bannissement', ligne: 'ressources', base: 300, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'bannissement par partie', maitrise: 'La carte qui remplace la bannie est un cran plus rare.' },
+  { id: 'vitesseReanimation', nom: 'Vitesse de réanimation', ligne: 'tirage', base: 100, valeurs: P5(0.1, 0.16, 0.25, 0.35, 0.45), unite: 'pourcent', dit: 'de vitesse de réanimation', maitrise: 'La recharge d’une vie avance plus vite quand on est touché.' },
+  { id: 'cercle', nom: 'Cercle de réanimation', ligne: 'tirage', base: 150, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de taille du cercle de réanimation', maitrise: 'Dans le cercle, le blindage se régénère doucement.' },
+  { id: 'reanimation', nom: 'Réanimation', ligne: 'tirage', base: 200, valeurs: P5(0.6, 0.7, 0.8, 0.9, 1), unite: 'rendu', dit: 'du blindage rendu au retour', maitrise: 'La bulle d’or du retour dure 2 s de plus.' },
+  { id: 'technologie', nom: 'Technologie', ligne: 'tirage', base: 250, valeurs: P5(0.02, 0.04, 0.06, 0.08, 0.1), unite: 'points', dit: 'de technologie', maitrise: 'Le premier choix de la partie ne propose que des cartes peu communes ou mieux.' },
+  { id: 'verrou', nom: 'Verrou', ligne: 'tirage', base: 300, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare.' },
+  { id: 'blindage', nom: 'Blindage', ligne: 'survie', base: 100, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque retour au combat ajoute +5 % de blindage max.' },
+  { id: 'armure', nom: 'Armure', ligne: 'survie', base: 150, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invulnérabilité après un coup passe de 1 s à 1,5 s.' },
+  { id: 'defense', nom: 'Défense de la race', ligne: 'survie', base: 200, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race (à venir).' },
+  { id: 'moteur', nom: 'Moteur', ligne: 'survie', base: 250, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de vitesse et de poussée', maitrise: 'Touché, +30 % de vitesse pendant 2 s.' },
+  { id: 'maniabilite', nom: 'Maniabilité', ligne: 'survie', base: 300, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les roches qui dérivent ne vous heurtent plus.' },
+]
+export const caseDe = (id: string): CaseDeLArbre | undefined => CASES.find((c) => c.id === id)
+
+/**
+ * LE TRAIT DE CHAQUE RACE, que la case « Défense de la race » grandit (Keko, 10/12) : la récupération des plaques de
+ * l'Empire, la régénération des Xénoïdes, le bouclier des Vectrans, le déphasage des Yhg'tharr — en points pour lui
+ * (un point par niveau : 1 à 5), en pourcentage pour les autres.
+ */
+export const DEFENSE_DE_LA_RACE: Record<Race, { stat: StatDeFaction; nom: string }> = {
+  humains: { stat: 'recuperation', nom: 'de récupération des plaques' },
+  essaim: { stat: 'regeneration', nom: 'de régénération' },
+  etheres: { stat: 'bouclier', nom: 'de bouclier' },
+  innommes: { stat: 'dephasage', nom: 'de déphasage' },
+}
+/** La valeur de la défense de la race au niveau `n` : le déphasage en points (0,01 par niveau), les autres comme la case. */
+export const valeurDeLaDefense = (race: Race, n: number): number => (n <= 0 ? 0 : DEFENSE_DE_LA_RACE[race].stat === 'dephasage' ? 0.01 * Math.min(5, n) : CASES.find((c) => c.id === 'defense')!.valeurs[Math.min(5, n) - 1])
+
+/** Les niveaux pris : par case, 0 à 6 (6 : la maîtrise). */
+export type Arbre = Record<string, number>
+export const NIVEAUX = 5
+export const MAITRISE = 6
+/** CE QUE COÛTE LE NIVEAU `n` (1 à 5, 6 la maîtrise) : le prix de base × 1, 2, 4, 7, 11, puis × 16 pour la maîtrise. */
+export const FACTEURS_DE_PRIX = [1, 2, 4, 7, 11, 16]
+export const prixDuNiveau = (c: CaseDeLArbre, n: number): number => c.base * (FACTEURS_DE_PRIX[n - 1] ?? 0)
+/** Ce qu'une case a coûté jusqu'à son niveau. */
+export const depenseDeLaCase = (c: CaseDeLArbre, niveau: number): number => FACTEURS_DE_PRIX.slice(0, niveau).reduce((s, f) => s + c.base * f, 0)
+/** Tout ce que l'arbre a coûté : ce que rend le remboursement. */
+export const depenseDeLArbre = (a: Arbre): number => CASES.reduce((s, c) => s + depenseDeLaCase(c, niveauDe(a, c.id)), 0)
+export const niveauDe = (a: Arbre, id: string): number => Math.max(0, Math.min(MAITRISE, Math.floor(a[id] ?? 0)))
+/** LES MAÎTRISES QUI MARCHENT : les autres attendent leur tour (Keko : « d'abord la grille, puis les maîtrises une par une »). */
+export const MAITRISES_PRETES: ReadonlySet<string> = new Set<string>()
+
+/**
+ * MONTER UNE CASE D'UN NIVEAU : refusé (null) si elle est au bout, si la maîtrise n'est pas encore prête, ou s'il manque
+ * des crédits ; sinon l'arbre et ce qui reste de crédits.
+ */
+export function ameliorer(a: Arbre, credits: number, id: string): { arbre: Arbre; credits: number } | null {
+  const c = caseDe(id)
+  if (c === undefined) return null
+  const n = niveauDe(a, id) + 1
+  if (n > MAITRISE || (n === MAITRISE && !MAITRISES_PRETES.has(id))) return null
+  const prix = prixDuNiveau(c, n)
+  if (credits < prix) return null
+  return { arbre: { ...a, [id]: n }, credits: credits - prix }
+}
+/** LE REMBOURSEMENT (comme Spell Brigade : à tout moment, sans perte) : l'arbre vide et ce qu'il avait coûté. */
+export const rembourser = (a: Arbre): { arbre: Arbre; rendu: number } => ({ arbre: {}, rendu: depenseDeLArbre(a) })
+
+/** Relire sans confiance les niveaux gardés. */
+export function lireArbre(brut: unknown): Arbre {
+  const a: Arbre = {}
+  if (brut === null || typeof brut !== 'object') return a
+  for (const c of CASES) {
+    const v = (brut as Record<string, unknown>)[c.id]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) a[c.id] = Math.min(MAITRISE, Math.floor(v))
+  }
+  return a
+}
+
+/** La valeur d'une case au niveau qu'elle a (0 sans niveau ; la maîtrise garde celle du niveau 5). */
+export const valeurDe = (a: Arbre, id: string): number => {
+  const n = Math.min(NIVEAUX, niveauDe(a, id))
+  return n === 0 ? 0 : (caseDe(id)?.valeurs[n - 1] ?? 0)
+}
+
+/** LES CASES QUI SONT DES CARTES : celles de toutes les armes, puis celles de la faction. */
+const DES_ARMES: [string, StatDArme][] = [['degats', 'degats'], ['critiques', 'critiques'], ['cadence', 'cadence'], ['portee', 'portee'], ['critique', 'critique']]
+const DE_LA_FACTION: [string, StatDeFaction][] = [['aimant', 'aimant'], ['experience', 'experience'], ['technologie', 'technologie'], ['blindage', 'blindage'], ['moteur', 'moteur'], ['maniabilite', 'maniabilite']]
+/**
+ * LES BONUS DE L'ARBRE, comme des cartes déjà prises (voir `avecLesBonus`) : sous l'identifiant de la carte du même nom
+ * (`armes:degats`, `humains:aimant`…), pour qu'une carte prise en partie s'y ajoute ; `n: 0`, ils ne comptent pour
+ * aucune carte. La défense de la race va à la stat de son trait.
+ */
+export function bonusDeLArbre(a: Arbre, race: Race): Bonus {
+  const b: Bonus = []
+  for (const [id, stat] of DES_ARMES) {
+    const v = valeurDe(a, id)
+    if (v > 0) b.push({ id: `armes:${stat}`, cible: { sorte: 'armes' }, stat, somme: v, n: 0 })
+  }
+  const faction = new Map<StatDeFaction, number>()
+  for (const [id, stat] of DE_LA_FACTION) faction.set(stat, (faction.get(stat) ?? 0) + valeurDe(a, id))
+  const d = DEFENSE_DE_LA_RACE[race].stat
+  faction.set(d, (faction.get(d) ?? 0) + valeurDeLaDefense(race, niveauDe(a, 'defense')))
+  for (const [stat, v] of faction) if (v > 0) b.push({ id: `${race}:${stat}`, cible: { sorte: 'faction', race }, stat, somme: v, n: 0 })
+  return b
+}
+/** Les stats de faction qu'une race a dans ses cartes (pour savoir si la défense de la race lui en ajoute une). */
+export const statsDeLaRace = (race: Race): StatDeFaction[] => STATS_DE_FACTION[race]
+
+/**
+ * LA CONFIGURATION DU DÉCOLLAGE AVEC L'ARBRE, pour ce qui n'est pas une carte : le tri (un de chaque, plus la case), la
+ * réanimation (la vitesse du compte, la taille du cercle, la part du blindage rendue), l'armure, la prime de crédits.
+ */
+export function configAvecLArbre(c: ConfigVaisseau, a: Arbre): ConfigVaisseau {
+  const I = c.invasion
+  return {
+    ...c,
+    tri: { relances: c.tri.relances + valeurDe(a, 'relance'), bannissements: c.tri.bannissements + valeurDe(a, 'bannissement'), verrous: c.tri.verrous + valeurDe(a, 'verrou') },
+    armure: c.armure + valeurDe(a, 'armure'),
+    primeDeCredits: c.primeDeCredits + valeurDe(a, 'credits'),
+    invasion: {
+      ...I,
+      penalite: I.penalite / (1 + valeurDe(a, 'vitesseReanimation')),
+      retour: { ...I.retour, rayon: I.retour.rayon * (1 + valeurDe(a, 'cercle')), vie: Math.max(I.retour.vie, valeurDe(a, 'reanimation')) },
+    },
+  }
+}

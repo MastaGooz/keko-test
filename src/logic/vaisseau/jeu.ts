@@ -159,8 +159,13 @@ export const VAISSEAU = {
    * `relances` retirages des cartes d'un choix (les verrouillées restent), `bannissements` cartes retirées du reste de la
    * partie (une autre prend sa place), `verrous` cartes gardées à leur place jusqu'au choix suivant. *Deux de chaque, de
    * moi, en attendant l'arbre du hangar, qui les donnera.* Voir `relancer`, `bannir`, `verrouiller` dans `talents.ts`.
+   * (UN DE CHAQUE, l'arbre du hangar en ajoute jusqu'à cinq — Keko, 11/12 ; voir `arbre.ts`)
    */
-  tri: { relances: 2, bannissements: 2, verrous: 2 },
+  tri: { relances: 1, bannissements: 1, verrous: 1 },
+  /** L'ARMURE (le talent de l'arbre du hangar, Keko, 11/12) : la part des dégâts qui passent au blindage qu'elle retire (0,25 : −25 %). Le bouclier n'en profite pas. */
+  armure: 0 as number,
+  /** LA PRIME DE CRÉDITS (le talent « Crédits » de l'arbre du hangar) : les crédits de fin de partie en plus, en part (0,25 : +25 %). */
+  primeDeCredits: 0 as number,
   /**
    * L'UNITÉ DE VIE : ce que vaut « un point » de blindage ou de bouclier (1 ; au vortex, `vieMultipliee` la pose — Keko,
    * 20/11 : « 9 points de vie, c'est beaucoup trop faible, ça laisse trop peu de marge pour les échelles de dégâts ») :
@@ -3537,13 +3542,13 @@ export type LigneDeRecompense = { quoi: 'niveau' | 'insectes' | 'roches' | 'mini
 export function recompenseDeFin(c: ConfigVaisseau, niveau: number, tableau: Tableau, equipe: { miniBoss: number; boss: number }): { lignes: LigneDeRecompense[]; total: number } {
   const R = c.invasion.recompense
   const n = Math.max(0, niveau - 1)
-  const lignes: LigneDeRecompense[] = [
+  const lignes: LigneDeRecompense[] = ([
     { quoi: 'niveau', nombre: niveau, credits: Math.round(R.parNiveau * niveau + R.carreNiveau * n * n) },
     { quoi: 'insectes', nombre: tableau.insectes, credits: Math.round(tableau.points * R.parPoint) },
     { quoi: 'roches', nombre: tableau.roches, credits: Math.round(tableau.pointsDeRoches * R.parPointDeRoche) },
     { quoi: 'miniBoss', nombre: equipe.miniBoss, credits: equipe.miniBoss * R.miniBoss },
     { quoi: 'boss', nombre: equipe.boss, credits: equipe.boss * R.boss },
-  ]
+  ] as LigneDeRecompense[]).map((l): LigneDeRecompense => ({ ...l, credits: Math.round(l.credits * (1 + c.primeDeCredits)) })) // (la prime de l'arbre du hangar, ligne par ligne)
   return { lignes, total: lignes.reduce((s, l) => s + l.credits, 0) }
 }
 
@@ -6474,6 +6479,8 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
     ev.push({ type: 'dephase', x, y })
     return
   }
+  // (L'ARMURE de l'arbre du hangar : le coup qui passe au blindage en perd sa part)
+  if (c.armure > 0) reste *= 1 - Math.min(0.9, c.armure)
   // (le coup passe au blindage — plaques, corruption, coque : l'invincibilité s'ouvre, il clignote)
   m.intouchableJusque = m.t + c.invulnerabilite
   // LES PLAQUES (voir la configuration) : la première encore debout prend le coup tout entier

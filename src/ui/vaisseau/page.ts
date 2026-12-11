@@ -29,6 +29,8 @@ import { descriptionDeLaPeau, peauDe, peauxDe, rampesDeLaPeau, tonsDeLaPeau, typ
 import { boiteDe } from './rendu-vaisseau.ts'
 import { dessinerLAireDuHangar, dessinerLeSolDuHangar, dessinerLesLampesDuHangar } from './hangars.ts'
 import { dessinerLeBouclier } from './bouclier.ts'
+import { chargerArbre, sauverArbre } from './hangar.ts'
+import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, DEFENSE_DE_LA_RACE, depenseDeLArbre, LIGNES, MAITRISE, MAITRISES_PRETES, niveauDe, NIVEAUX, prixDuNiveau, rembourser, valeurDeLaDefense, type Arbre, type CaseDeLArbre } from '../../logic/vaisseau/arbre.ts'
 import { sauvegardeDe, chargerArme, sauverArme, chargerConnues, chargerHangar, chargerLivree, chargerReglages, sauverConnues, sauverHangar, sauverLivree, sauverReglages } from './hangar.ts'
 import { estTerminee, etapesFaites, modeleDe, noter, ongletOuvert, quetesNeuves, quetesSansTutoriel, reclamer, tutorielFini, TUTORIEL, type Activite, type Compteur, type Modele, type Quete } from '../../logic/vaisseau/quetes.ts'
 import { ajouterLeVaisseau, avecLeHangar, choisirLeVaisseau, coutEnMinerai, estDuModele, flotteNeuve, hangarActif, missionDe, aLeVaisseau, modeleDeVaisseau, MODELES, NOMS_CLASSE, noterEnVol, pieceOuverteSur, RACES, reclamerLaMission, vaisseauxDe, vieSelonLaRace, type Race } from '../../logic/vaisseau/flotte.ts'
@@ -235,6 +237,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (le jeu du vortex a sa sauvegarde à lui)
   if (parametres.has('vortex')) sauvegardeDe('vortex')
   let { flotte, tresor, credits, labo, marche, quetes } = chargerHangar(heureDuMarche())
+  /** L'ARBRE DU HANGAR du jeu du vortex (Keko, 11/12 — voir `logic/vaisseau/arbre.ts`) : les niveaux pris, achetés en crédits. */
+  let arbre: Arbre = parametres.has('vortex') ? chargerArbre() : {}
   // (LA SALAMANDRE EST DONNÉE D'OFFICE dans le jeu du vortex, pour l'essai — Keko, 15/11)
   // (et la Sentinelle, puis l'Ingénieur, puis le Frimas, dès le début — Keko, 15/11 ; puis le Pulsar, le Kraken, la Vouivre
   // et le Prisme, 16/11)
@@ -1279,6 +1283,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     confSansTalents = null
     bonusDuVol = []
     trisDuVol = new Map()
+    // L'ARBRE DU HANGAR (Keko, 11/12) : le tri, la réanimation, l'armure, les crédits dans la configuration ; ses talents de
+    // cartes comme des cartes déjà prises, auxquelles celles de la partie s'additionnent (voir `bonusDeLArbre`)
+    if (parametres.has('vortex')) {
+      CONF = configAvecLArbre(CONF, arbre)
+      bonusDuVol = bonusDeLArbre(arbre, modeleDeVaisseau(flotte.actif).race)
+      if (bonusDuVol.length > 0) {
+        confSansTalents = CONF
+        CONF = avecLesBonus(CONF, bonusDuVol)
+      }
+    }
     recompense = null
     finDEssaiFaite = false
     // `&zero` (Keko, 13/11 : « la coque et le propulseur de base avec un poids de 0 et toutes ces statistiques à 0 : voir,
@@ -1309,9 +1323,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (`&zone=N` : décoller avec N % de portée — elle fait la zone — sur l'arme montée — voir `zoneDeLArme` — pour juger ses dessins agrandis d'un lien)
     if (parametres.has('zone') && CONF.armes[0] !== undefined) {
       const a = CONF.armes[0]
-      confSansTalents = CONF
-      bonusDuVol = [{ id: `arme-${a.id}:portee`, cible: { sorte: 'arme', arme: a.id }, stat: 'portee', somme: (Number(parametres.get('zone')) || 100) / 100 }]
-      CONF = avecLesBonus(CONF, bonusDuVol)
+      if (confSansTalents === null) confSansTalents = CONF
+      bonusDuVol = [...bonusDuVol, { id: `arme-${a.id}:portee`, cible: { sorte: 'arme', arme: a.id }, stat: 'portee', somme: (Number(parametres.get('zone')) || 100) / 100 }]
+      CONF = avecLesBonus(confSansTalents, bonusDuVol)
     }
     // (`&cadence=N` : de même, N % de « Cadence / durée » sur l'arme montée — pour mesurer un build poussé d'un lien)
     if (parametres.has('cadence') && CONF.armes[0] !== undefined) {
@@ -5292,7 +5306,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   // (… PUIS LE HANGAR SEUL, la recherche et les missions masquées — Keko, 22/11 : « masquer les onglets recherche et
   // missions pour l'instant, vu qu'elles ne sont pas encore retravaillées » ; leur code reste, il suffit de les remettre ici)
-  const VUES: string[] = parametres.has('vortex') ? ['hangar'] : ['hangar', 'labo', 'entrepot', 'quetes', 'reglages', ...ESSAIS.slice(0, Math.max(0, Math.min(ESSAIS.length, Number(parametres.get('onglets') ?? 0) - 4)))]
+  // (… PUIS LA RECHERCHE REVIENT, EN ARBRE DU HANGAR — Keko, 11/12 : « on va réafficher l'onglet recherche du hangar et on va
+  // s'en servir pour faire notre panneau de talents comme dans Spell Brigade » — voir `dessinerLesTalents`)
+  const VUES: string[] = parametres.has('vortex') ? ['hangar', 'labo'] : ['hangar', 'labo', 'entrepot', 'quetes', 'reglages', ...ESSAIS.slice(0, Math.max(0, Math.min(ESSAIS.length, Number(parametres.get('onglets') ?? 0) - 4)))]
   const estEssai = (vv: string): boolean => ESSAIS.includes(vv)
   const NOMS_VUE: Record<string, string> = { hangar: 'Hangar', labo: 'Recherche', entrepot: 'Commerce', quetes: 'Missions', reglages: 'Paramètres', carte: 'Carte', atelier: 'Atelier', marche: 'Marché', equipage: 'Équipage', missions: 'Missions', journal: 'Journal', trophees: 'Trophées', radio: 'Radio', forge: 'Forge', ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`essai-${i + 1}`, `Essai ${i + 1}`])) }
   /** LE BOUTON DE TEST en haut à droite (Keko : « reset toute progression ») : une première tape le fait demander « SUR ? » deux secondes, la seconde efface le hangar et le trésor de l'appareil. */
@@ -6304,7 +6320,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       eteindre(-1000, -1000, 2000, y0)
       eteindre(-1000, y1, 2000, 2000)
     } else if (vue === 'entrepot') dessinerLInventaire(p, y0)
-    else if (vue === 'labo') dessinerLArbre(p, y0)
+    else if (vue === 'labo') {
+      if (VORTEX) dessinerLesTalents(p, y0)
+      else dessinerLArbre(p, y0)
+    }
     // LA VIGNETTE : les bords s'assombrissent, en trame de plus en plus serrée
     for (let k = 0; k < 4; k++) {
       const a = 0.55 - k * 0.13
@@ -8512,7 +8531,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     else if (vue === 'reglages') dessinerLesReglages(p, y)
     else if (vue === 'labo') {
       // (debout, rien : l'arbre et sa fiche tiennent toute la scène ; couchée, la fiche du nœud est ici)
-      if (paysage) dessinerLInfoDuNoeud(p, y)
+      if (paysage) {
+        if (VORTEX) dessinerLInfoDuTalent(p, y, H - HAUT_NAV - y - 4)
+        else dessinerLInfoDuNoeud(p, y)
+      }
     } else if (etape === 'vaisseau') {
       if (vue === 'hangar' && !equipementOuvert) {
         dessinerLApercu(p, y)
@@ -9178,6 +9200,195 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     eteindre(0, y1 - hi - 2, W, y1)
     p.rect(0, y1 - hi - 2, W, hi + 2, N.hex('#0a1626'))
     dessinerLInfoDuNoeud(p, y1 - hi)
+  }
+  // ---------------------------------------------------------------- L'ARBRE DU HANGAR (le jeu du vortex)
+  /**
+   * L'ARBRE DU HANGAR, à la place de la recherche dans le jeu du vortex (Keko, 11/12 : « notre panneau de talents comme
+   * dans Spell Brigade » — voir `logic/vaisseau/arbre.ts`) : LA GRILLE DE SPELL BRIGADE, quatre lignes de cinq, une
+   * couleur par ligne (l'attaque rouge, les ressources d'or, l'équipe et le tirage violets, la survie bleue) ; chaque case,
+   * son dessin sur une plaque, cinq crans dessous et un losange pour la maîtrise ; une tape la choisit, et SA FICHE, en bas
+   * (couché : dans la colonne de droite), dit sa valeur, la suivante, sa maîtrise, et l'améliore. *Les dessins sont de moi.*
+   */
+  let caseChoisie = 'degats'
+  /** L'instant de la première tape sur « Rembourser » : une seconde, dans les 3 s, rembourse (voir `dessinerLInfoDuTalent`). */
+  let remboursementA = -10
+  /** L'instant et la case de la dernière amélioration : sa plaque saute et s'éclaire. */
+  let amelioreA = -10
+  let amelioreId = ''
+  const TEINTES_DES_LIGNES: Record<string, [string, string]> = { attaque: ['#ff7a4a', '#5a2414'], ressources: ['#ffd24a', '#5a4410'], tirage: ['#c09cff', '#3c2a60'], survie: ['#5ac8ff', '#163c5a'] }
+  /** LES DESSINS DES CASES, neuf pixels de côté, peints en double. */
+  const DESSINS_DES_CASES: Record<string, string[]> = {
+    degats: ['......###', '.....####', '....####.', '#..####..', '##.###...', '.####....', '..##.....', '.####....', '##..#....'],
+    critiques: ['....#....', '#...#...#', '.#.###.#.', '..#####..', '#########', '..#####..', '.#.###.#.', '#...#...#', '....#....'],
+    cadence: ['##...##..', '.##...##.', '..##...##', '...##...#', '...##...#', '..##...##', '.##...##.', '##...##..', '.........'],
+    portee: ['..#####..', '.#.....#.', '#..###..#', '#.#...#.#', '#.#.#.#.#', '#.#...#.#', '#..###..#', '.#.....#.', '..#####..'],
+    critique: ['....#....', '..#####..', '.#..#..#.', '.#.....#.', '###.#.###', '.#.....#.', '.#..#..#.', '..#####..', '....#....'],
+    aimant: ['.........', '##.....##', '##.....##', '##.....##', '##.....##', '##.....##', '.##...##.', '..#####..', '...###...'],
+    experience: ['...###...', '..#####..', '.##.####.', '#########', '.#######.', '..#####..', '...###...', '....#....', '.........'],
+    credits: ['..#####..', '.##...##.', '##..#..##', '#..###..#', '#..#....#', '#..###..#', '##..#..##', '.##...##.', '..#####..'],
+    relance: ['.........', '..###.#..', '.#...##..', '#...###..', '#........', '#.....#..', '.#...#...', '..###....', '.........'],
+    bannissement: ['##.....##', '###...###', '.###.###.', '..#####..', '...###...', '..#####..', '.###.###.', '###...###', '##.....##'],
+    vitesseReanimation: ['#########', '.#.....#.', '..#...#..', '...#.#...', '....#....', '...#.#...', '..#.#.#..', '.#.###.#.', '#########'],
+    cercle: ['..#.#.#..', '.#.....#.', '#.......#', '.........', '#...#...#', '.........', '#.......#', '.#.....#.', '..#.#.#..'],
+    reanimation: ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....', '.........'],
+    technologie: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '#.......#'],
+    verrou: ['...###...', '..#...#..', '..#...#..', '.#######.', '.#######.', '.###.###.', '.###.###.', '.#######.', '.........'],
+    blindage: ['#########', '#########', '#########', '#########', '.#######.', '.#######.', '..#####..', '...###...', '....#....'],
+    armure: ['#########', '#.......#', '#.#####.#', '#.......#', '.#.###.#.', '.#.....#.', '..#...#..', '...#.#...', '....#....'],
+    defense: ['....#....', '..#####..', '.#.....#.', '#...#...#', '#..###..#', '#...#...#', '.#.....#.', '..#####..', '....#....'],
+    moteur: ['....#....', '...##....', '...###...', '..####...', '..#####..', '.###.##..', '.##..###.', '.##...##.', '..#####..'],
+    maniabilite: ['.......#.', '......###', '.......#.', '....###..', '...#.....', '..#......', '.#.......', '#........', '.........'],
+  }
+  /** Un nombre en pour cent, à la française (12 ; 2,5). */
+  const enPourCent = (v: number): string => String(Math.round(v * 1000) / 10).replace('.', ',')
+  /** CE QUE VAUT UNE CASE à son niveau `n` : « +15 % de dégâts de toutes les armes », « +2 relances par partie »… */
+  function texteDeLaCase(c: CaseDeLArbre, n: number): string {
+    if (n <= 0) return ''
+    if (c.id === 'defense') {
+      const race = raceDuHangar()
+      const v = valeurDeLaDefense(race, n)
+      return DEFENSE_DE_LA_RACE[race].stat === 'dephasage' ? `+${Math.round(v * 100)} point${v > 0.015 ? 's' : ''} de déphasage` : `+${enPourCent(v)} % ${DEFENSE_DE_LA_RACE[race].nom}`
+    }
+    const v = c.valeurs[Math.min(NIVEAUX, n) - 1]
+    // (au pluriel, le premier mot prend son s : « relances par partie »)
+    if (c.unite === 'nombre') return `+${v} ${v > 1 ? c.dit.replace(/^(\S+)/, '$1s') : c.dit}`
+    if (c.unite === 'points') return `+${Math.round(v * 100)} points ${c.dit}`
+    if (c.unite === 'rendu') return `${enPourCent(v)} % ${c.dit}`
+    if (c.unite === 'moins') return `−${enPourCent(v)} % ${c.dit}`
+    return `+${enPourCent(v)} % ${c.dit}`
+  }
+  function dessinerLesTalents(p: Peintre, y0: number): void {
+    const y1 = y0 + hautScene
+    const hi = paysage ? -2 : H_INFO + 6
+    const pas = Math.floor((W - 8) / 5)
+    // (« Rembourser » en haut à droite de la grille : la fiche garde toute sa largeur pour « Améliorer »)
+    dessinerLeRemboursement(p, y0 + 5)
+    const hautDispo = y1 - Math.max(0, hi) - y0 - 30
+    const s = Math.max(16, Math.min(26, pas - 8, Math.floor(hautDispo / 4) - 10))
+    const pasY = Math.max(s + 9, Math.min(s + 18, Math.floor(hautDispo / 4)))
+    const x0 = Math.round(W / 2 - (5 * pas) / 2)
+    const yg = y0 + 28 + Math.max(0, Math.floor((hautDispo - 4 * pasY) / 2))
+    LIGNES.forEach((ligne, j) => {
+      const [clair, sombre] = TEINTES_DES_LIGNES[ligne.id]
+      const C = N.hex(clair)
+      const S = N.hex(sombre)
+      CASES.filter((c) => c.ligne === ligne.id).forEach((c, i) => {
+        const n = niveauDe(arbre, c.id)
+        const x = x0 + i * pas + Math.round((pas - s) / 2)
+        const saute = c.id === amelioreId ? Math.max(0, 1 - (t - amelioreA) / 0.35) : 0
+        const y = yg + j * pasY - Math.round(3 * Math.sin(Math.PI * Math.min(1, saute * 1.2)))
+        const choisie = caseChoisie === c.id
+        const e = etatDuBouton(x, y, s, s)
+        if (!e.enfonce) ombrePortee(p, x, y, s, s)
+        plaque(p, x, y + e.dy, s, s, n > 0 ? 'acier' : 'creux', { enfonce: e.enfonce, survole: e.survole, flash: e.flash || saute > 0.6 })
+        // (le dessin, à la couleur de sa ligne ; sans niveau, éteint)
+        const dessin = DESSINS_DES_CASES[c.id] ?? []
+        const ix = x + Math.round((s - 18) / 2)
+        const iy = y + e.dy + Math.round((s - 18) / 2)
+        const ci = n > 0 ? C : meler(S, C, 0.35)
+        dessin.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && p.rect(ix + ii * 2, iy + jj * 2, 2, 2, ci)))
+        if (n > 0) p.glow(x + s / 2, y + e.dy + s / 2, s * 0.7, C, 0.12 + 0.3 * saute)
+        if (choisie) {
+          const a = 0.7 + 0.3 * Math.sin(t * 6)
+          p.rect(x - 2, y - 2 + e.dy, s + 4, 1, PEPITE[3], a)
+          p.rect(x - 2, y + s + 1 + e.dy, s + 4, 1, PEPITE[3], a)
+          p.rect(x - 2, y - 1 + e.dy, 1, s + 2, PEPITE[3], a)
+          p.rect(x + s + 1, y - 1 + e.dy, 1, s + 2, PEPITE[3], a)
+        }
+        // LES CRANS : cinq carrés, puis le losange de la maîtrise
+        const yc = y + s + 3
+        const xc = Math.round(x + s / 2 - (5 * 4 + 4) / 2)
+        for (let k = 0; k < NIVEAUX; k++) {
+          p.rect(xc + k * 4 - 1, yc - 1, 5, 5, MATIERES.encre.contour)
+          p.rect(xc + k * 4, yc, 3, 3, k < n ? C : COQUE[1])
+        }
+        const mx = xc + 5 * 4 + 2
+        const maitrisee = n >= MAITRISE
+        p.rect(mx, yc - 1, 1, 1, MATIERES.encre.contour)
+        p.rect(mx - 1, yc, 3, 3, MATIERES.encre.contour)
+        p.rect(mx, yc + 1, 1, 1, maitrisee ? N.hex('#fff2a8') : COQUE[1])
+        if (maitrisee) p.glow(mx, yc + 1, 4, PEPITE[2], 0.5)
+        zone(x - 2, y - 2, s + 4, s + 10, () => {
+          caseChoisie = c.id
+          remboursementA = -10
+        }, 'clic')
+      })
+    })
+    if (paysage) return
+    eteindre(0, y1 - hi, W, y1)
+    p.rect(0, y1 - hi, W, hi, N.hex('#0a1626'))
+    dessinerLInfoDuTalent(p, y1 - hi + 2, hi - 4)
+  }
+  /** « REMBOURSER » (comme Spell Brigade : tout, à tout moment, sans perte) : une seconde tape dans les 3 s le confirme. */
+  function dessinerLeRemboursement(p: Peintre, y: number): void {
+    const depense = depenseDeLArbre(arbre)
+    const confirme = t - remboursementA < 3
+    const mot = confirme ? 'Confirmer ?' : 'Rembourser'
+    const lr = largeurDe(mot, GRAS) + 14
+    bouton(p, W - 8 - lr, y, lr, 15, mot, depense > 0, () => {
+      if (!confirme) {
+        remboursementA = t
+        return
+      }
+      const r = rembourser(arbre)
+      arbre = r.arbre
+      credits += r.rendu
+      sauverArbre(arbre)
+      sauver()
+      remboursementA = -10
+      flottants.push({ texte: `+${r.rendu}`, x: W - 8 - lr / 2, y: y + 20, t0: t, c: RUNE[3] })
+    }, confirme ? 'achat' : 'clic', confirme ? 'rubis' : 'acier')
+  }
+  /** LA FICHE DE LA CASE CHOISIE : son nom, son niveau, sa valeur et la suivante, sa maîtrise ; « Améliorer » et son prix. */
+  function dessinerLInfoDuTalent(p: Peintre, y: number, h: number): void {
+    const c = CASES.find((x) => x.id === caseChoisie) ?? CASES[0]
+    const n = niveauDe(arbre, c.id)
+    const [clair] = TEINTES_DES_LIGNES[c.ligne]
+    plaque(p, 4, y, W - 8, h, 'encre')
+    motEnRelief(p, c.nom, W / 2, y + 5, n > 0)
+    ecrire(p, n >= MAITRISE ? 'Maîtrisé' : `Niveau ${n} / ${NIVEAUX}`, W / 2, y + 17, n > 0 ? N.hex(clair) : COQUE[4], { align: 'center', police: GRAS })
+    let yl = y + 28
+    const ligne = (texte: string, couleur: number): void => {
+      for (const li of replier(texte, W - 16).slice(0, 2)) {
+        ecrire(p, li, W / 2, yl, couleur, { align: 'center' })
+        yl += 9
+      }
+    }
+    if (n > 0) ligne(texteDeLaCase(c, n), COQUE[6])
+    if (n < NIVEAUX) ligne(`${n === 0 ? 'Niveau 1' : 'Suivant'} : ${texteDeLaCase(c, n + 1)}`, n === 0 ? COQUE[5] : RUNE[3])
+    else ligne(`Maîtrise : ${c.maitrise}`, n >= MAITRISE ? PEPITE[3] : COQUE[4])
+    // LE PIED : « Améliorer » et son prix, au milieu
+    const yb = y + h - 19
+    const suivant = n + 1
+    const la = Math.min(W - 16, largeurDe(suivant === MAITRISE ? 'Maîtriser' : 'Améliorer', GRAS) + largeurDe(String(prixDuNiveau(c, Math.min(MAITRISE, suivant))), GRAS) + 34)
+    const xa = Math.round(W / 2 - la / 2)
+    if (suivant > MAITRISE) ecrire(p, 'Au maximum', xa + la / 2, yb + 4, PEPITE[3], { align: 'center', police: GRAS })
+    else if (suivant === MAITRISE && !MAITRISES_PRETES.has(c.id)) ecrire(p, 'Maîtrise : bientôt', xa + la / 2, yb + 4, COQUE[4], { align: 'center', police: GRAS })
+    else {
+      const prix = prixDuNiveau(c, suivant)
+      const assez = credits >= prix
+      boutonBase(p, xa, yb, la, 15, assez, () => {
+        const r = ameliorer(arbre, credits, c.id)
+        if (r === null) return
+        arbre = r.arbre
+        credits = r.credits
+        sauverArbre(arbre)
+        sauver()
+        amelioreA = t
+        amelioreId = c.id
+        remboursementA = -10
+        secouer(0.8)
+        flottants.push({ texte: suivant === MAITRISE ? 'Maîtrise !' : `Niveau ${suivant}`, x: W / 2, y: y - 4, t0: t, c: N.hex(clair) })
+      }, (dx, dy) => {
+        const mot = suivant === MAITRISE ? 'Maîtriser' : 'Améliorer'
+        const lm = largeurDe(mot, GRAS)
+        const lp = largeurDe(String(prix), GRAS)
+        const x1 = Math.round(xa + la / 2 - (lm + 6 + lp + 12) / 2) + dx
+        ecrire(p, mot, x1, yb + 4 + dy, assez ? N.hex('#3a1c04') : COQUE[3], { police: GRAS })
+        ecrire(p, String(prix), x1 + lm + 6, yb + 4 + dy, assez ? N.hex('#3a1c04') : ROUGE[4], { police: GRAS })
+        dessinerUnCredit(p, x1 + lm + 6 + lp + 7, yb + 7 + dy)
+      }, 'achat', { matiere: 'or' })
+    }
   }
   /** Le dessin de chaque branche, sur son onglet. */
   const ICONE_DE_BRANCHE: Record<Branche, string> = { minage: 'forage', combat: 'combat', exploration: 'exploration', commerce: 'commerce' }

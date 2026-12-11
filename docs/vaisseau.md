@@ -13754,3 +13754,38 @@ pas, mais on va l'implanter ; il nous le faut absolument » — puis « on va fa
   ça manque un peu de vie ») : la Relance en MÉTAL CLAIR, le Bannissement en RUBIS (une matière neuve, `rubis`, plus vive
   que le `rouge` d'« Annuler l'ordre »), le Verrou en OR ; l'icône et le compte à l'encre sombre, clairs sur le rubis ;
   l'outil en main, un liseré blanc bat autour de son bouton.
+
+### L'arbre du hangar, dans l'onglet Recherche (11/12)
+
+Keko : « on va réafficher l'onglet recherche du hangar et on va s'en servir pour faire notre panneau de talents comme
+dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes tes propositions, vas-y »).
+
+- **L'onglet Recherche revient** au vortex (`VUES` : hangar, labo) ; il montre L'ARBRE DU HANGAR à la place de l'ancien
+  arbre des recherches (vaisseaux, passifs), dont le code reste.
+- **La grille** (`logic/vaisseau/arbre.ts`, `CASES`) : quatre lignes de cinq, prix de base 100 à 300 par colonne —
+  Attaque (Dégâts, Dégâts critiques, Cadence / durée, Zone / portée, Chance de critique), Ressources (Aimant, Expérience,
+  Crédits, Relance, Bannissement), Équipe et tirage (Vitesse de réanimation, Cercle de réanimation, Réanimation,
+  Technologie, Verrou), Survie (Blindage, Armure, Défense de la race, Moteur, Maniabilité).
+- **Les prix** : le niveau N coûte la base × 1 / 2 / 4 / 7 / 11, la maîtrise × 16 (une case de base 100 : 2 500 jusqu'au
+  niveau 5, 1 600 de maîtrise ; tout l'arbre ≈ 164 000). Payés en crédits ; **« Rembourser »** rend tout, à tout moment
+  (une seconde tape dans les 3 s confirme).
+- **Les valeurs** (niveaux 1 → 5) : Dégâts +5 → 25 %, Dégâts critiques +7 / 12 / 18 / 25 / 32 %, Cadence +3 → 15 %, Zone
+  +4 → 20 %, Chance de critique +4 / 6 / 8 / 12 / 16 points ; Aimant +20 → 100 %, Expérience +3 → 15 %, Crédits +5 → 25 % ;
+  Relance, Bannissement, Verrou +1 → +5 ; Vitesse de réanimation +10 / 16 / 25 / 35 / 45 % (le compte de 10 s), Cercle
+  +10 → 50 %, Réanimation 60 → 100 % du blindage rendu, Technologie +2 → 10 points ; Blindage +4 → 20 %, Armure −5 → −25 %
+  des dégâts qui passent au blindage (pas le bouclier), Défense de la race +10 → 50 % (récupération de l'Empire,
+  régénération des Xénoïdes, bouclier des Vectrans) ou +1 → 5 points de déphasage (Yhg'tharr), Moteur +5 → 25 %,
+  Maniabilité +5 → 25 %.
+- **Le tri sans talent : un de chaque** (relance, bannissement, verrou ; d'abord deux).
+- **LES TALENTS DE CARTES S'ADDITIONNENT AUX CARTES** (`bonusDeLArbre`) : ils entrent dans les bonus du vol comme une carte
+  déjà prise, sous l'identifiant de la carte qui fait la même chose (`armes:degats`, `humains:blindage`…, `n: 0`) — une
+  carte prise en partie s'y ajoute, jamais ne se multiplie. Les autres changent la configuration du décollage
+  (`configAvecLArbre` : le tri, la réanimation, `armure`, `primeDeCredits`). Au vortex, pour le joueur de l'appareil ; les
+  invités à distance n'ont pas encore leur arbre en partie.
+- **Les maîtrises sont écrites et affichées, PAS ENCORE ACHETABLES** (`MAITRISES_PRETES` vide ; « Maîtrise : bientôt ») :
+  c'est l'étape deux, une par une.
+- **À l'écran** : une plaque par case, son dessin en pixels à la couleur de sa ligne (l'attaque rouge, les ressources
+  d'or, le tirage violet, la survie bleue — *dessins de moi*), cinq crans et le losange de la maîtrise dessous ; une tape
+  la choisit (liseré d'or) ; sa fiche en bas (couché : dans la colonne de droite) dit le niveau, la valeur, la suivante,
+  et « Améliorer » avec son prix. Gardé sur l'appareil (`keko-vaisseau-arbre`). `&credits=N` pose les crédits pour
+  l'essayer. Vu à la capture, debout et couché, deux niveaux achetés.

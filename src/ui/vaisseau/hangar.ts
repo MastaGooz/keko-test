@@ -13,6 +13,7 @@ import { aLaMecanique, laboNeuf, lireLabo, noeudsBruts, passifsDe, vaisseauxDebl
 import { lireMarche, marcheNeuf, type Marche } from '../../logic/vaisseau/marche.ts'
 import { lireQuetes, quetesNeuves, type EtatQuetes } from '../../logic/vaisseau/quetes.ts'
 import { cargaisonVide, type Cargaison } from '../../logic/vaisseau/jeu.ts'
+import { lireArbre, type Arbre } from '../../logic/vaisseau/arbre.ts'
 
 /**
  * UNE SAUVEGARDE PAR JEU (15/11) : le jeu du vortex a son hangar, sa recherche et ses missions à lui — ses clés portent
@@ -139,5 +140,23 @@ export function sauverConnues(ids: string[]): void {
     localStorage.setItem(cle(CLE_CONNUES), JSON.stringify(ids))
   } catch {
     // Sans stockage, elles vivent le temps de la page.
+  }
+}
+
+/** L'ARBRE DU HANGAR du jeu du vortex (voir `logic/vaisseau/arbre.ts`) : les niveaux pris, gardés sur l'appareil. */
+const CLE_ARBRE = 'keko-vaisseau-arbre'
+export function chargerArbre(): Arbre {
+  try {
+    const brut = localStorage.getItem(cle(CLE_ARBRE))
+    return brut === null ? {} : lireArbre(JSON.parse(brut))
+  } catch {
+    return {}
+  }
+}
+export function sauverArbre(a: Arbre): void {
+  try {
+    localStorage.setItem(cle(CLE_ARBRE), JSON.stringify(a))
+  } catch {
+    // Sans stockage, l'arbre vit le temps de la page.
   }
 }
