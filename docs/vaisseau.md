@@ -13803,3 +13803,7 @@ dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes t
   sombre de sa ligne sous le liseré.
 - **« Niveau N / 5 » en beige** (Keko, 11/12), achetée ou non — d'abord à la couleur de la ligne, gris sans achat.
 - **Les crans vides en gris-bleu clair** (`#5a6890`, Keko, 11/12 : « trop foncés »), le losange de la maîtrise aussi.
+- **Les dessins en relief comme les titres** (Keko, 11/12 : « les ombres noires sur les dessins d'icônes sont moches, on
+  peut pas afficher les icônes texturées comme on le fait avec les titres ? ») : plus d'ombre portée noire, de cerne
+  d'encre ni de biseau sombre — la manière de `motEnRelief` : un dégradé de la teinte (sombre en bas, clair en haut), une
+  arête claire en haut de chaque forme, un dessous d'un ton plus sombre de la teinte, un cerne fin teinté ; l'éclat reste.

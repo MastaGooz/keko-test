@@ -9243,21 +9243,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     maniabilite: ['......##.', '.....####', '......##.', '...####..', '..##.....', '.##......', '##.......', '#........', '.........'],
   }
   /**
-   * LE DESSIN D'UNE CASE, EN MATIÈRE (Keko, 11/12 : « les icônes sont pas mal, mais elles manquent de texture ») : un cerne
-   * d'encre et une ombre portée, un dégradé du haut vers le bas, un biseau — clair là où le dessin s'arrête en haut et à
-   * gauche, sombre en bas et à droite —, et, allumé, UN ÉCLAT qui le traverse en diagonale de temps en temps.
+   * LE DESSIN D'UNE CASE, EN RELIEF COMME LES TITRES (Keko, 11/12 : « les ombres noires sur les dessins d'icônes sont
+   * moches, on peut pas afficher les icônes texturées comme on le fait avec les titres ? » — d'abord un cerne d'encre, une
+   * ombre portée noire et un biseau sombre) : la manière de `motEnRelief` — un dégradé de la teinte, du plus sombre en bas
+   * au plus clair en haut, une arête claire sur le haut de chaque forme, un dessous d'un ton plus sombre de la teinte
+   * sous chacune (l'épaisseur), un cerne fin teinté, jamais noir —, et, acheté, UN ÉCLAT qui le traverse de temps en temps.
    */
   function dessinerLeDessinDeLaCase(p: Peintre, id: string, ix: number, iy: number, C: number, S: number, allume: boolean, rang: number, brille = allume): void {
     const g = DESSINS_DES_CASES[id] ?? []
     const plein = (ii: number, jj: number): boolean => g[jj]?.[ii] === '#'
-    const encre = MATIERES.encre.contour
-    const haut = meler(C, N.WHITE, allume ? 0.3 : 0.1)
-    const bas = meler(C, S, 0.5)
-    const clair = meler(C, N.WHITE, allume ? 0.65 : 0.25)
-    const sombre = meler(S, encre, 0.4)
-    // l'ombre portée, puis le cerne
-    g.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && p.rect(ix + ii * 2 + 1, iy + jj * 2 + 2, 2, 2, encre, 0.55)))
-    g.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && p.rect(ix + ii * 2 - 1, iy + jj * 2 - 1, 4, 4, encre)))
+    const pied = meler(C, S, 0.4)
+    const sommet = meler(C, N.WHITE, allume ? 0.4 : 0.15)
+    const arete = meler(C, N.WHITE, allume ? 0.75 : 0.3)
+    const dessous = meler(C, S, 0.75)
+    const cerne = meler(S, MATIERES.encre.contour, 0.35)
+    const ton = (jj: number): number => (jj < 4 ? meler(sommet, C, jj / 4) : meler(C, pied, (jj - 4) / 4))
+    // le cerne fin, teinté ; puis le dessous, un pixel sous chaque bas de forme
+    g.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && p.rect(ix + ii * 2 - 1, iy + jj * 2 - 1, 4, 4, cerne)))
+    g.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && !plein(ii, jj + 1) && p.rect(ix + ii * 2, iy + jj * 2 + 2, 2, 1, dessous)))
     // (l'éclat : une diagonale qui passe, décalée d'une case à l'autre)
     const u = (t * 0.35 + rang * 0.137) % 1
     const eclat = brille && u < 0.12 ? Math.round(-2 + (u / 0.12) * 20) : 99
@@ -9266,12 +9269,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (ch !== '#') return
         const px = ix + ii * 2
         const py = iy + jj * 2
-        p.rect(px, py, 2, 2, meler(haut, bas, jj / 8))
-        if (!plein(ii, jj - 1)) p.rect(px, py, 2, 1, clair)
-        if (!plein(ii - 1, jj)) p.rect(px, py, 1, 2, clair)
-        if (!plein(ii, jj + 1)) p.rect(px, py + 1, 2, 1, sombre)
-        if (!plein(ii + 1, jj)) p.rect(px + 1, py, 1, 2, sombre)
-        if (Math.abs(ii + jj - eclat) <= 0) p.rect(px, py, 2, 2, N.WHITE, 0.85)
+        p.rect(px, py, 2, 2, ton(jj))
+        if (!plein(ii, jj - 1)) p.rect(px, py, 2, 1, arete)
+        if (ii + jj === eclat) p.rect(px, py, 2, 2, N.WHITE, 0.85)
       }),
     )
   }
