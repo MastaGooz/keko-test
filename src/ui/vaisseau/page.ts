@@ -9442,7 +9442,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (UNE MARGE DE 8 DE CHAQUE CÔTÉ DE LA PLAQUE — Keko, 11/12 : le texte touchait parfois ses bords)
       for (const li of replier(texte, W - 24).slice(0, 3)) {
         ecrire(p, li, W / 2, yl, couleur, { align: 'center' })
-        yl += 9
+        yl += 10 // (un pixel entre deux lignes — Keko, 11/12 : « les lignes se touchent »)
       }
     }
     if (n > 0) ligne(texteDeLaCase(c, n), COQUE[6])
