@@ -13746,3 +13746,10 @@ pas, mais on va l'implanter ; il nous le faut absolument » — puis « on va fa
   maîtrise allonge l'invulnérabilité après un coup).
 - **La carte verrouillée revient à la même rareté** (le Verrou de base de Spell Brigade). LA HAUSSE D'UN CRAN AU CHOIX
   SUIVANT sera LA MAÎTRISE DU VERROU, dans l'arbre du hangar (Keko, 11/12 : « on le fera dans l'arbre du hangar »).
+- **LA SÉLECTION EN DEUX TAPES, comme The Spell Brigade** (Keko, 11/12 : « plutôt que de laisser enfoncer, on fait un
+  premier clic pour sélectionner… un deuxième clic permet de confirmer ») : une tape SÉLECTIONNE une carte (elle se
+  soulève, un liseré blanc bat, « Touchez-la encore pour la prendre ») et montre DANS SES COINS HAUTS ses deux boutons,
+  Bannir (rouge, à gauche) et Verrouiller (à droite, d'or quand elle l'est), avec ce qu'il en reste ; une seconde tape
+  la prend ; une tape sur une autre carte la sélectionne, ailleurs ne sélectionne rien (`carteChoisie` dans `page.ts`).
+  LA RELANCE RESTE UN BOUTON GÉNÉRAL, à gauche de « Stats ». On ne maintient plus une carte (`TENIR_LE_TALENT` parti) ;
+  la garde de 0,45 s à l'ouverture du choix reste. Vu à la capture : sélection, verrou, bannissement, prise.
