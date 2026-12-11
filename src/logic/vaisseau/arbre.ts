@@ -61,10 +61,10 @@ const FACTION: Cible = { sorte: 'faction', race: 'humains' }
  */
 export const CASES: CaseDeLArbre[] = [
   { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: 50, valeurs: commeLaCarte(ARMES, 'degats'), unite: 'pourcent', dit: 'de dégâts', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de blindage' },
-  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 75, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique (max 100 %)' },
-  { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 100, valeurs: commeLaCarte(ARMES, 'cadence'), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence et de durée des attaques quand vous avez moins de 20 % de blindage' },
-  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 125, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: 'En stationnaire, la zone et la portée montent en 5 s jusqu’à +30 %' },
-  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: 150, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'pourcent', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis sous 10 % de blindage (hors boss)' },
+  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: 75, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'pourcent', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis sous 10 % de blindage (hors boss)' },
+  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 100, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique (max 100 %)' },
+  { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 125, valeurs: commeLaCarte(ARMES, 'cadence'), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence et de durée des attaques quand vous avez moins de 20 % de blindage' },
+  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 150, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: 'En stationnaire, la zone et la portée montent en 5 s jusqu’à +30 %' },
   { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: 50, valeurs: commeLaCarte(FACTION, 'aimant'), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '-20 % de dégâts subis pendant qu’un aimant attire les cristaux' },
   { id: 'experience', nom: 'Analyse', ligne: 'ressources', base: 75, valeurs: commeLaCarte(FACTION, 'experience'), unite: 'pourcent', dit: 'de cristaux récoltés', maitrise: 'Les cristaux violets valent 100 % de plus' },
   { id: 'credits', nom: 'Butin', ligne: 'ressources', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés' },
@@ -77,9 +77,9 @@ export const CASES: CaseDeLArbre[] = [
   { id: 'verrou', nom: 'Ancrage', ligne: 'tirage', base: 150, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare' },
   { id: 'blindage', nom: 'Coque renforcée', ligne: 'survie', base: 50, valeurs: commeLaCarte(FACTION, 'blindage'), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque réanimation ajoute +5 % de blindage max' },
   { id: 'armure', nom: 'Résilience', ligne: 'survie', base: 75, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invincibilité après avoir subi des dégâts dure deux fois plus longtemps' },
-  { id: 'defense', nom: 'Héritage', ligne: 'survie', base: 100, valeurs: commeLaCarte(FACTION, 'regeneration'), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race, à décider' },
-  { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: 125, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse', maitrise: 'Augmente brièvement la vitesse après avoir subi des dégâts' },
-  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: 150, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les astéroïdes qui dérivent lentement ne vous blessent plus' },
+  { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: 100, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse', maitrise: 'Augmente brièvement la vitesse après avoir subi des dégâts' },
+  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: 125, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les astéroïdes qui dérivent lentement ne vous blessent plus' },
+  { id: 'defense', nom: 'Héritage', ligne: 'survie', base: 150, valeurs: commeLaCarte(FACTION, 'regeneration'), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race, à décider' },
 ]
 export const caseDe = (id: string): CaseDeLArbre | undefined => CASES.find((c) => c.id === id)
 
