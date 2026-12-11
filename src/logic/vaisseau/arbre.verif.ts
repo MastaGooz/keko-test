@@ -12,13 +12,13 @@ function verifier(quoi: string, vrai: boolean): void {
 }
 
 console.log('arbre du hangar')
-verifier('vingt cases, quatre lignes de cinq, des identifiants uniques, les prix de 100 à 300 dans chaque ligne', CASES.length === 20 && new Set(CASES.map((c) => c.id)).size === 20 && LIGNES.every((l) => CASES.filter((c) => c.ligne === l.id).map((c) => c.base).join() === '100,150,200,250,300'))
-verifier('les prix : la base × 1, 2, 4, 7, 11, la maîtrise × 16', [1, 2, 3, 4, 5, 6].map((n) => prixDuNiveau(CASES[0], n)).join() === '100,200,400,700,1100,1600')
-const a1 = ameliorer({}, 150, 'degats')
-verifier('améliorer paie le prix du niveau ; sans les crédits, refusé', a1 !== null && a1.credits === 50 && a1.arbre.degats === 1 && ameliorer({}, 99, 'degats') === null)
+verifier('vingt cases, quatre lignes de cinq, des identifiants uniques, les prix de 50 à 150 dans chaque ligne (la moitié de l’arbre d’abord, l’option A de Keko)', CASES.length === 20 && new Set(CASES.map((c) => c.id)).size === 20 && LIGNES.every((l) => CASES.filter((c) => c.ligne === l.id).map((c) => c.base).join() === '50,75,100,125,150'))
+verifier('les prix : la base × 1, 2, 4, 7, 11, la maîtrise × 16', [1, 2, 3, 4, 5, 6].map((n) => prixDuNiveau(CASES[0], n)).join() === '50,100,200,350,550,800')
+const a1 = ameliorer({}, 75, 'degats')
+verifier('améliorer paie le prix du niveau ; sans les crédits, refusé', a1 !== null && a1.credits === 25 && a1.arbre.degats === 1 && ameliorer({}, 49, 'degats') === null)
 const plein: Arbre = { degats: 5 }
-verifier('au niveau 5, la maîtrise s’achète (×16) ; celle de la Défense de la race, pas encore prête, non', ameliorer(plein, 1600, 'degats')?.arbre.degats === MAITRISE && ameliorer({ defense: 5 }, 1e9, 'defense') === null)
-verifier('le remboursement rend tout ce que l’arbre a coûté', rembourser({ degats: 2, aimant: 1 }).rendu === 100 + 200 + 100 && depenseDeLArbre({}) === 0)
+verifier('au niveau 5, la maîtrise s’achète (×16) ; celle de la Défense de la race, pas encore prête, non', ameliorer(plein, 800, 'degats')?.arbre.degats === MAITRISE && ameliorer({ defense: 5 }, 1e9, 'defense') === null)
+verifier('le remboursement rend tout ce que l’arbre a coûté', rembourser({ degats: 2, aimant: 1 }).rendu === 50 + 100 + 50 && depenseDeLArbre({}) === 0)
 verifier('relu sans confiance : les inconnues tombent, les niveaux bornés à la maîtrise', JSON.stringify(lireArbre({ degats: 9, zut: 3, aimant: -1, cadence: '2' })) === JSON.stringify({ degats: MAITRISE }))
 verifier('la valeur d’une case est celle de son niveau', valeurDe({ degats: 3 }, 'degats') === FOIS_LA_CARTE * carte({ sorte: 'armes' }, 'degats', 'rare').bonus && valeurDe({}, 'degats') === 0)
 

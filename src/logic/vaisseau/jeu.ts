@@ -780,7 +780,7 @@ export const VAISSEAU = {
      * les arrêtent à l'infini pour gagner la prime ») : une partie vide ne rapporte que son niveau 1 ; `parPoint` crédit par point d'insecte ;
      * `parPointDeRoche` par point de roche ; `miniBoss` et `boss` chacun, à toute l'équipe. *De moi, à rejuger.*
      */
-    recompense: { parNiveau: 10, carreNiveau: 0.25, parPoint: 0.1, parPointDeRoche: 0.5, miniBoss: 100, boss: 400 },
+    /** (DIVISÉE PAR VINGT — Keko, 11/12, l'option A : le gain d'une partie de Spell Brigade, ~500 contre ~10 000 ; d'abord parNiveau 10, carreNiveau 0,25, parPoint 0,1, parPointDeRoche 0,5, miniBoss 100, boss 400) */ recompense: { parNiveau: 0.5, carreNiveau: 0.0125, parPoint: 0.005, parPointDeRoche: 0.025, miniBoss: 5, boss: 20 },
     /**
      * LA VIE DU PORTAIL (Keko, 14/11 : « elle s'exprime en pourcentage : il commence à 100 %, et s'il atteint 0 c'est
      * la fin de la partie ; pour l'instant les ennemis lui enlèvent 1 % à chaque fois qu'ils passent ») : `viePortail`
