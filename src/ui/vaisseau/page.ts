@@ -9229,7 +9229,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     relance: ['.........', '..###.#..', '.#...##..', '#...###..', '#........', '#.....#..', '.#...#...', '..###....', '.........'],
     bannissement: ['##.....##', '###...###', '.###.###.', '..#####..', '...###...', '..#####..', '.###.###.', '###...###', '##.....##'],
     vitesseReanimation: ['#########', '.#.....#.', '..#...#..', '...#.#...', '....#....', '...#.#...', '..#.#.#..', '.#.###.#.', '#########'],
-    cercle: ['..#.#.#..', '.#.....#.', '#.......#', '.........', '#...#...#', '.........', '#.......#', '.#.....#.', '..#.#.#..'],
+    cercle: ['..##.##..', '.#.....#.', '#.......#', '...###...', '#..###..#', '...###...', '#.......#', '.#.....#.', '..##.##..'],
     reanimation: ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....', '.........'],
     technologie: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '#.......#'],
     verrou: ['...###...', '..#...#..', '..#...#..', '.#######.', '.#######.', '.###.###.', '.###.###.', '.#######.', '.........'],
@@ -9237,7 +9237,40 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     armure: ['#########', '#.......#', '#.#####.#', '#.......#', '.#.###.#.', '.#.....#.', '..#...#..', '...#.#...', '....#....'],
     defense: ['....#....', '..#####..', '.#.....#.', '#...#...#', '#..###..#', '#...#...#', '.#.....#.', '..#####..', '....#....'],
     moteur: ['....#....', '...##....', '...###...', '..####...', '..#####..', '.###.##..', '.##..###.', '.##...##.', '..#####..'],
-    maniabilite: ['.......#.', '......###', '.......#.', '....###..', '...#.....', '..#......', '.#.......', '#........', '.........'],
+    maniabilite: ['......##.', '.....####', '......##.', '...####..', '..##.....', '.##......', '##.......', '#........', '.........'],
+  }
+  /**
+   * LE DESSIN D'UNE CASE, EN MATIÈRE (Keko, 11/12 : « les icônes sont pas mal, mais elles manquent de texture ») : un cerne
+   * d'encre et une ombre portée, un dégradé du haut vers le bas, un biseau — clair là où le dessin s'arrête en haut et à
+   * gauche, sombre en bas et à droite —, et, allumé, UN ÉCLAT qui le traverse en diagonale de temps en temps.
+   */
+  function dessinerLeDessinDeLaCase(p: Peintre, id: string, ix: number, iy: number, C: number, S: number, allume: boolean, rang: number): void {
+    const g = DESSINS_DES_CASES[id] ?? []
+    const plein = (ii: number, jj: number): boolean => g[jj]?.[ii] === '#'
+    const encre = MATIERES.encre.contour
+    const haut = meler(C, N.WHITE, allume ? 0.3 : 0.1)
+    const bas = meler(C, S, 0.5)
+    const clair = meler(C, N.WHITE, allume ? 0.65 : 0.25)
+    const sombre = meler(S, encre, 0.4)
+    // l'ombre portée, puis le cerne
+    g.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && p.rect(ix + ii * 2 + 1, iy + jj * 2 + 2, 2, 2, encre, 0.55)))
+    g.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && p.rect(ix + ii * 2 - 1, iy + jj * 2 - 1, 4, 4, encre)))
+    // (l'éclat : une diagonale qui passe, décalée d'une case à l'autre)
+    const u = (t * 0.35 + rang * 0.137) % 1
+    const eclat = allume && u < 0.12 ? Math.round(-2 + (u / 0.12) * 20) : 99
+    g.forEach((li, jj) =>
+      [...li].forEach((ch, ii) => {
+        if (ch !== '#') return
+        const px = ix + ii * 2
+        const py = iy + jj * 2
+        p.rect(px, py, 2, 2, meler(haut, bas, jj / 8))
+        if (!plein(ii, jj - 1)) p.rect(px, py, 2, 1, clair)
+        if (!plein(ii - 1, jj)) p.rect(px, py, 1, 2, clair)
+        if (!plein(ii, jj + 1)) p.rect(px, py + 1, 2, 1, sombre)
+        if (!plein(ii + 1, jj)) p.rect(px + 1, py, 1, 2, sombre)
+        if (Math.abs(ii + jj - eclat) <= 0) p.rect(px, py, 2, 2, N.WHITE, 0.85)
+      }),
+    )
   }
   /** Un nombre en pour cent, à la française (12 ; 2,5). */
   const enPourCent = (v: number): string => String(Math.round(v * 1000) / 10).replace('.', ',')
@@ -9282,11 +9315,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (!e.enfonce) ombrePortee(p, x, y, s, s)
         plaque(p, x, y + e.dy, s, s, n > 0 ? 'acier' : 'creux', { enfonce: e.enfonce, survole: e.survole, flash: e.flash || saute > 0.6 })
         // (le dessin, à la couleur de sa ligne ; sans niveau, éteint)
-        const dessin = DESSINS_DES_CASES[c.id] ?? []
-        const ix = x + Math.round((s - 18) / 2)
-        const iy = y + e.dy + Math.round((s - 18) / 2)
-        const ci = n > 0 ? C : meler(S, C, 0.35)
-        dessin.forEach((li, jj) => [...li].forEach((ch, ii) => ch === '#' && p.rect(ix + ii * 2, iy + jj * 2, 2, 2, ci)))
+        dessinerLeDessinDeLaCase(p, c.id, x + Math.round((s - 18) / 2), y + e.dy + Math.round((s - 18) / 2), n > 0 ? C : meler(S, C, 0.45), S, n > 0, i + 5 * j)
         if (n > 0) p.glow(x + s / 2, y + e.dy + s / 2, s * 0.7, C, 0.12 + 0.3 * saute)
         if (choisie) {
           const a = 0.7 + 0.3 * Math.sin(t * 6)
@@ -9345,7 +9374,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const n = niveauDe(arbre, c.id)
     const [clair] = TEINTES_DES_LIGNES[c.ligne]
     plaque(p, 4, y, W - 8, h, 'encre')
-    motEnRelief(p, c.nom, W / 2, y + 5, n > 0)
+    // (EN OR, toujours — Keko, 11/12 : « en jaune plutôt qu'en gris, pour le distinguer un peu plus »)
+    motEnRelief(p, c.nom, W / 2, y + 5, true)
     ecrire(p, n >= MAITRISE ? 'Maîtrisé' : `Niveau ${n} / ${NIVEAUX}`, W / 2, y + 17, n > 0 ? N.hex(clair) : COQUE[4], { align: 'center', police: GRAS })
     let yl = y + 28
     const ligne = (texte: string, couleur: number): void => {
@@ -9384,10 +9414,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const lm = largeurDe(mot, GRAS)
         const lp = largeurDe(String(prix), GRAS)
         const x1 = Math.round(xa + la / 2 - (lm + 6 + lp + 12) / 2) + dx
-        ecrire(p, mot, x1, yb + 4 + dy, assez ? N.hex('#3a1c04') : COQUE[3], { police: GRAS })
-        ecrire(p, String(prix), x1 + lm + 6, yb + 4 + dy, assez ? N.hex('#3a1c04') : ROUGE[4], { police: GRAS })
+        ecrire(p, mot, x1, yb + 4 + dy, assez ? N.WHITE : COQUE[3], { police: GRAS })
+        ecrire(p, String(prix), x1 + lm + 6, yb + 4 + dy, assez ? RUNE[3] : ROUGE[4], { police: GRAS })
         dessinerUnCredit(p, x1 + lm + 6 + lp + 7, yb + 7 + dy)
-      }, 'achat', { matiere: 'or' })
+        // (EN VERT, comme « Vendre » et tout ce qui dépense des crédits — Keko, 11/12)
+      }, 'achat', { matiere: 'vert' })
     }
   }
   /** Le dessin de chaque branche, sur son onglet. */

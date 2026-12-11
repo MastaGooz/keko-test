@@ -13789,3 +13789,9 @@ dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes t
   la choisit (liseré d'or) ; sa fiche en bas (couché : dans la colonne de droite) dit le niveau, la valeur, la suivante,
   et « Améliorer » avec son prix. Gardé sur l'appareil (`keko-vaisseau-arbre`). `&credits=N` pose les crédits pour
   l'essayer. Vu à la capture, debout et couché, deux niveaux achetés.
+
+- **Retouches** (Keko, 11/12) : « Améliorer » EN VERT, le prix en vert clair (une dépense de crédits, comme « Vendre ») ;
+  le titre de la fiche TOUJOURS EN OR (« en jaune plutôt qu'en gris ») ; LES DESSINS EN MATIÈRE (« ils manquent de
+  texture ») — un cerne d'encre et une ombre portée, un dégradé du haut vers le bas, un biseau clair en haut et à gauche,
+  sombre en bas et à droite, et, allumés, un éclat qui les traverse () ; le Cercle et la
+  Maniabilité épaissis.
