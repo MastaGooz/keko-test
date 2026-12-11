@@ -2691,6 +2691,8 @@ export type Monde = {
   nueesFilles: { arme: number; x: number; y: number; nee: number; jusque: number; mordA: number }[]
   /** LE DÉPLOIEMENT DES TENTACULES (voir `Arme.deploiement`), de 0 (repliées) à 1 (à leur envergure). */
   deploiement: number
+  /** EN STATIONNAIRE (la maîtrise du Rayon d'action — voir `STATIONNAIRE`), de 0 (il accélère) à 1 (5 s sans accélérer). */
+  stationnaire?: number
   /** LES NUAGES D'INSECTES (voir `Arme.nuee`) : un par arme, où (sur le vaisseau), la dernière morsure signalée, ses bras — leur insecte, leur allongement (0 à 1), le dernier point où il était. */
   nuees: { arme: number; x: number; y: number; mordA: number; bras: { cible: number; u: number; tx: number; ty: number }[]; /** Ce qu'elle a mangé : la part de dégâts qu'elle a gagnée (0 à `festin.max`). */ croissance: number; /** Les morsures comptées depuis le dernier essaimage (voir `Arme.essaimage`). */ repue?: number; /** Quand la dernière couvée est née (voir `Arme.couvee`). */ couveeA?: number; /** Sa reine (voir `Arme.reine`) : où, son cap, sa proie, posée dessus ou non, sa dernière morsure signalée. */ reine?: { x: number; y: number; cap: number; cible?: number; pose: boolean; mordA: number } }[]
   /** LES REJETONS (voir `Arme.rejeton`). */
@@ -7644,6 +7646,22 @@ function deployerLesTentacules(c: ConfigVaisseau, m: Monde, dt: number): void {
   const lache = m.vaisseau.poussee < d.seuil
   m.deploiement = lache ? Math.min(1, m.deploiement + dt / d.montee) : Math.max(0, m.deploiement - dt / d.descente)
 }
+/**
+ * LA MAÎTRISE « RAYON D'ACTION » de l'arbre du hangar (Keko, 11/12 : « augmenter la zone et la portée progressivement
+ * jusqu'à un maximum tant que le vaisseau n'accélère plus ; pas forcément immobile, il y a une petite inertie » ; le mot,
+ * « en stationnaire ») : la détection de l'Envergure du Kraken — le vaisseau ne pousse plus —, qui monte en `montee`
+ * secondes et retombe en `descente` ; la page en fait un bonus de zone et de portée de toutes les armes, jusqu'à `max`
+ * (d'abord 15 % des explosions à 140 % de zone : ne valait que pour la zone).
+ */
+export const STATIONNAIRE = { max: 0.3, montee: 5, descente: 0.5, seuil: 0.05 }
+function tenirLeStationnaire(c: ConfigVaisseau, m: Monde, dt: number): void {
+  if (!maitrise(c, 'portee') || m.phase !== 'vol') {
+    m.stationnaire = 0
+    return
+  }
+  const s = m.stationnaire ?? 0
+  m.stationnaire = m.vaisseau.poussee < STATIONNAIRE.seuil ? Math.min(1, s + dt / STATIONNAIRE.montee) : Math.max(0, s - dt / STATIONNAIRE.descente)
+}
 function menerLesTentacules(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   const v = m.vaisseau
   c.armes.forEach((a, i) => {
@@ -10857,9 +10875,7 @@ function souffler(c: ConfigVaisseau, m: Monde, o: Obus, x: number, y: number, to
   }
 }
 /** Une explosion de zone ; elle rend les insectes qu'elle a frappés d'un coup critique (voir `Arme.replique`). */
-function exploser(c: ConfigVaisseau, m: Monde, x: number, y: number, zone0: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }, touche: Ennemi | null, ev: Evenement[], arme?: string, detonation = false): Ennemi[] {
-  // (LA MAÎTRISE « ZONE / PORTÉE » : 15 % des explosions à 140 % de leur rayon)
-  const zone = maitrise(c, 'portee') && tire(m.graine, m.prochainId++, 61) < 0.15 ? { ...zone0, rayon: zone0.rayon * 1.4 } : zone0
+function exploser(c: ConfigVaisseau, m: Monde, x: number, y: number, zone: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }, touche: Ennemi | null, ev: Evenement[], arme?: string, detonation = false): Ennemi[] {
   // (une détonation sur coup critique a son événement à elle — voir `Arme.detonation`)
   ev.push(detonation ? { type: 'detonation', x, y, rayon: zone.rayon, ...(arme === undefined ? {} : { arme }) } : { type: 'explosionDeZone', x, y, rayon: zone.rayon, ...(arme === undefined ? {} : { arme }), ...(zone.coeur === undefined ? {} : { coeur: zone.coeur.rayon }) })
   const a = c.armes.find((x) => x.id === arme)
@@ -11804,6 +11820,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   menerLesMeteores(c, m, ev)
   tirerLesRails(c, m, ev)
   deployerLesTentacules(c, m, dt)
+  tenirLeStationnaire(c, m, dt)
   menerLesTentacules(c, m, ev)
   menerLesFouets(c, m, ev)
   menerLesBoutures(c, m, ev)

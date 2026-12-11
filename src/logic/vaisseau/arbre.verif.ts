@@ -3,7 +3,7 @@
  */
 import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, valeurDeLaDefense, FOIS_LA_CARTE, type Arbre } from './arbre.ts'
 import { avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
-import { encaisser, nouveauMonde, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
+import { avancerLeMonde, encaisser, nouveauMonde, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
 function verifier(quoi: string, vrai: boolean): void {
@@ -69,6 +69,18 @@ const t2 = apresLaPrise(verrouiller(t0, trois, 2), 0, true)
 verifier('le Verrou maîtrisé : la verrouillée revient un cran plus rare ; un choix de plus compté', t2.posees[2]?.ta.rarete === 'peuCommune' && t2.choixFaits === 1)
 
 verifier('les rangs 1 à 5 valent deux fois les cartes commune à légendaire : le blindage de faction, la chance de critique en points', valeurDe({ blindage: 1 }, 'blindage') === FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune').bonus && valeurDe({ critique: 5 }, 'critique') === FOIS_LA_CARTE * carte({ sorte: 'armes' }, 'critique', 'legendaire').bonus && valeurDeLaDefense('innommes', 5) === FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'innommes' }, 'dephasage', 'legendaire').bonus)
+
+// LE RAYON D'ACTION MAÎTRISÉ : en stationnaire, monte en 5 s ; il accélère, retombe
+const cS = configAvecLArbre(C0, { portee: 6 })
+const mS = nouveauMonde(cS, 1)
+for (let k = 0; k < 150; k++) avancerLeMonde(cS, mS, 1 / 60, { x: 0, y: 0 })
+const mi = mS.stationnaire ?? 0
+for (let k = 0; k < 200; k++) avancerLeMonde(cS, mS, 1 / 60, { x: 0, y: 0 })
+const pleinS = mS.stationnaire ?? 0
+for (let k = 0; k < 40; k++) avancerLeMonde(cS, mS, 1 / 60, { x: 1, y: 0 })
+const mN = nouveauMonde(C0, 1)
+for (let k = 0; k < 60; k++) avancerLeMonde(C0, mN, 1 / 60, { x: 0, y: 0 })
+verifier('le Rayon d’action maîtrisé : en stationnaire, à mi-course en 2,5 s, plein en 5 s ; il accélère, il retombe ; sans la maîtrise, rien', Math.abs(mi - 0.5) < 0.02 && pleinS === 1 && (mS.stationnaire ?? 0) < 0.1 && (mN.stationnaire ?? 0) === 0)
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')
