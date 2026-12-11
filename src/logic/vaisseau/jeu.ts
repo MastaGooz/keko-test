@@ -11374,8 +11374,9 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     ev.push({ type: 'aimant', x: p.x, y: p.y })
     return
   }
-  // (LA MAÎTRISE « EXPÉRIENCE » : les gros cristaux, dix points et plus, valent 50 % de plus)
-  m.invasion.xp += (p.valeur ?? 1) * (maitrise(c, 'experience') && (p.valeur ?? 1) >= 10 ? 1.5 : 1) * (c.invasion.gainXp ?? 1)
+  // (LA MAÎTRISE « ANALYSE » — la case `experience` : les cristaux violets valent 100 % de plus — Keko, 11/12 ; d'abord les
+  // cristaux de dix points et plus, +50 %)
+  m.invasion.xp += (p.valeur ?? 1) * (maitrise(c, 'experience') && p.super === true ? 2 : 1) * (c.invasion.gainXp ?? 1)
   while (m.invasion.xp >= xpDuNiveau(c, m.invasion.niveau)) {
     m.invasion.xp -= xpDuNiveau(c, m.invasion.niveau)
     m.invasion.niveau += 1
