@@ -44,13 +44,15 @@ export type CaseDeLArbre = {
 }
 const P5 = (a: number, b: number, c: number, d: number, e: number): [number, number, number, number, number] => [a, b, c, d, e]
 /**
- * LES RANGS 1 À 5 VALENT LES CARTES COMMUNE, PEU COMMUNE, RARE, ÉPIQUE ET LÉGENDAIRE (Keko, 11/12 : « est-ce qu'on ne peut
+ * LES RANGS 1 À 5 VALENT DEUX FOIS LES CARTES COMMUNE, PEU COMMUNE, RARE, ÉPIQUE ET LÉGENDAIRE (Keko, 11/12 : « est-ce qu'on ne peut
  * pas faire tout simplement en sorte que les rangs correspondent aux cartes ? » — d'abord des valeurs de moi, aux rapports
  * de Spell Brigade, qui ne suivaient pas ceux des cartes) : la carte « toutes les armes » pour l'attaque, celle de la
  * faction pour le reste — lues dans `carte`, elles suivent tout réglage des cartes.
  */
 const RANGS: Rarete[] = ['commune', 'peuCommune', 'rare', 'epique', 'legendaire']
-const commeLaCarte = (cible: Cible, stat: StatDArme | StatDeFaction): [number, number, number, number, number] => RANGS.map((r) => carte(cible, stat, r).bonus) as [number, number, number, number, number]
+// (DEUX FOIS LA CARTE — Keko, 11/12 : « je voulais dire 2 fois le montant des cartes de chaque rareté ; pour les dégâts, on commence à 5 % »)
+export const FOIS_LA_CARTE = 2
+const commeLaCarte = (cible: Cible, stat: StatDArme | StatDeFaction): [number, number, number, number, number] => RANGS.map((r) => FOIS_LA_CARTE * carte(cible, stat, r).bonus) as [number, number, number, number, number]
 const ARMES: Cible = { sorte: 'armes' }
 const FACTION: Cible = { sorte: 'faction', race: 'humains' }
 /**
@@ -92,8 +94,8 @@ export const DEFENSE_DE_LA_RACE: Record<Race, { stat: StatDeFaction; nom: string
   etheres: { stat: 'bouclier', nom: 'de bouclier' },
   innommes: { stat: 'dephasage', nom: 'de déphasage' },
 }
-/** La valeur de la défense de la race au niveau `n` : la carte de son trait à la rareté du rang (le déphasage en points). */
-export const valeurDeLaDefense = (race: Race, n: number): number => (n <= 0 ? 0 : carte({ sorte: 'faction', race }, DEFENSE_DE_LA_RACE[race].stat, RANGS[Math.min(5, n) - 1]).bonus)
+/** La valeur de la défense de la race au niveau `n` : deux fois la carte de son trait à la rareté du rang (le déphasage en points). */
+export const valeurDeLaDefense = (race: Race, n: number): number => (n <= 0 ? 0 : FOIS_LA_CARTE * carte({ sorte: 'faction', race }, DEFENSE_DE_LA_RACE[race].stat, RANGS[Math.min(5, n) - 1]).bonus)
 
 /** Les niveaux pris : par case, 0 à 6 (6 : la maîtrise). */
 export type Arbre = Record<string, number>

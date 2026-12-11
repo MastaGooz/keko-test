@@ -1,7 +1,7 @@
 /**
  * Vérifications de l'arbre du hangar (le jeu du vortex), sans navigateur.
  */
-import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, valeurDeLaDefense, type Arbre } from './arbre.ts'
+import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, valeurDeLaDefense, FOIS_LA_CARTE, type Arbre } from './arbre.ts'
 import { avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
 import { encaisser, nouveauMonde, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
 
@@ -20,7 +20,7 @@ const plein: Arbre = { degats: 5 }
 verifier('au niveau 5, la maîtrise s’achète (×16) ; celle de la Défense de la race, pas encore prête, non', ameliorer(plein, 1600, 'degats')?.arbre.degats === MAITRISE && ameliorer({ defense: 5 }, 1e9, 'defense') === null)
 verifier('le remboursement rend tout ce que l’arbre a coûté', rembourser({ degats: 2, aimant: 1 }).rendu === 100 + 200 + 100 && depenseDeLArbre({}) === 0)
 verifier('relu sans confiance : les inconnues tombent, les niveaux bornés à la maîtrise', JSON.stringify(lireArbre({ degats: 9, zut: 3, aimant: -1, cadence: '2' })) === JSON.stringify({ degats: MAITRISE }))
-verifier('la valeur d’une case est celle de son niveau', valeurDe({ degats: 3 }, 'degats') === carte({ sorte: 'armes' }, 'degats', 'rare').bonus && valeurDe({}, 'degats') === 0)
+verifier('la valeur d’une case est celle de son niveau', valeurDe({ degats: 3 }, 'degats') === FOIS_LA_CARTE * carte({ sorte: 'armes' }, 'degats', 'rare').bonus && valeurDe({}, 'degats') === 0)
 
 // LES CARTES S'ADDITIONNENT À L'ARBRE, sans se multiplier
 const C0 = VAISSEAU as ConfigVaisseau
@@ -28,7 +28,7 @@ const b0 = bonusDeLArbre({ blindage: 5 }, 'humains')
 const avecCarte = ajouterLeBonus(b0, carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune'))
 const bonusCarte = carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune').bonus
 verifier('le blindage de l’arbre et une carte Blindage s’additionnent (une seule entrée, une seule carte comptée)', avecCarte.length === 1 && avecCarte[0].n === 1 && Math.abs(avecLesBonus(C0, avecCarte).coque - C0.coque * (1 + valeurDe({ blindage: 5 }, 'blindage') + bonusCarte)) < 1e-9)
-verifier('la défense de la race va au trait de la race : le déphasage des Yhg’tharr en points', bonusDeLArbre({ defense: 3 }, 'innommes').some((x) => x.stat === 'dephasage' && Math.abs(x.somme - carte({ sorte: 'faction', race: 'innommes' }, 'dephasage', 'rare').bonus) < 1e-9) && bonusDeLArbre({ defense: 3 }, 'essaim').some((x) => x.stat === 'regeneration' && Math.abs(x.somme - carte({ sorte: 'faction', race: 'essaim' }, 'regeneration', 'rare').bonus) < 1e-9))
+verifier('la défense de la race va au trait de la race : le déphasage des Yhg’tharr en points', bonusDeLArbre({ defense: 3 }, 'innommes').some((x) => x.stat === 'dephasage' && Math.abs(x.somme - FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'innommes' }, 'dephasage', 'rare').bonus) < 1e-9) && bonusDeLArbre({ defense: 3 }, 'essaim').some((x) => x.stat === 'regeneration' && Math.abs(x.somme - FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'essaim' }, 'regeneration', 'rare').bonus) < 1e-9))
 
 // CE QUI N'EST PAS UNE CARTE
 const cA = configAvecLArbre(C0, { relance: 2, bannissement: 1, verrou: 5, armure: 5, credits: 4, reanimation: 1, cercle: 5, vitesseReanimation: 5 })
@@ -68,7 +68,7 @@ verifier('le Bannissement maîtrisé : la carte qui remplace la bannie monte d�
 const t2 = apresLaPrise(verrouiller(t0, trois, 2), 0, true)
 verifier('le Verrou maîtrisé : la verrouillée revient un cran plus rare ; un choix de plus compté', t2.posees[2]?.ta.rarete === 'peuCommune' && t2.choixFaits === 1)
 
-verifier('les rangs 1 à 5 valent les cartes commune à légendaire : le blindage de faction, la chance de critique en points', valeurDe({ blindage: 1 }, 'blindage') === carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune').bonus && valeurDe({ critique: 5 }, 'critique') === carte({ sorte: 'armes' }, 'critique', 'legendaire').bonus && valeurDeLaDefense('innommes', 5) === carte({ sorte: 'faction', race: 'innommes' }, 'dephasage', 'legendaire').bonus)
+verifier('les rangs 1 à 5 valent deux fois les cartes commune à légendaire : le blindage de faction, la chance de critique en points', valeurDe({ blindage: 1 }, 'blindage') === FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune').bonus && valeurDe({ critique: 5 }, 'critique') === FOIS_LA_CARTE * carte({ sorte: 'armes' }, 'critique', 'legendaire').bonus && valeurDeLaDefense('innommes', 5) === FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'innommes' }, 'dephasage', 'legendaire').bonus)
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')
