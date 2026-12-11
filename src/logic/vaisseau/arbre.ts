@@ -48,10 +48,10 @@ const P5 = (a: number, b: number, c: number, d: number, e: number): [number, num
  * pas très fun » ; d'abord Dégâts, Chance de critique…) : la description dit toujours ce que fait la case.
  */
 export const CASES: CaseDeLArbre[] = [
-  { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de dégâts de toutes les armes', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de vie' },
+  { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de dégâts', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de vie' },
   { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 150, valeurs: P5(0.07, 0.12, 0.18, 0.25, 0.32), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque coup non critique ajoute +1 % aux dégâts critiques (100 % au plus), remis à zéro au prochain critique' },
-  { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 200, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'de cadence et de durée de toutes les armes', maitrise: '+20 % de cadence sous 20 % de blindage' },
-  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 250, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de zone et de portée de toutes les armes', maitrise: '15 % des explosions ont 140 % de zone' },
+  { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 200, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence sous 20 % de blindage' },
+  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 250, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de zone et de portée', maitrise: '15 % des explosions ont 140 % de zone' },
   { id: 'critique', nom: 'Précision', ligne: 'attaque', base: 300, valeurs: P5(0.04, 0.06, 0.08, 0.12, 0.16), unite: 'points', dit: 'de chance de critique', maitrise: 'Achève les ennemis sous 10 % de vie, sauf les grands' },
   { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: 100, valeurs: P5(0.2, 0.4, 0.6, 0.8, 1), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '−20 % de dégâts subis pendant qu’un aimant attire les cristaux' },
   { id: 'experience', nom: 'Analyse', ligne: 'ressources', base: 150, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'd’expérience', maitrise: 'Les gros cristaux valent 50 % de plus' },
