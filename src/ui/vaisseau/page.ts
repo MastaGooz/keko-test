@@ -608,7 +608,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (le jeu du vortex : les deux canons tirent À TOUR DE RÔLE — le second part une demi-cadence après le premier)
     if (parametres.has('vortex') && CONF.armes.length === 2) monde.armesA = [0, CONF.armes[0].cadence / 2]
     // (`&sauvetage` : un cercle de Sauvetage autour de lui, une minute, le blindage à moitié — pour juger la maîtrise d'un lien)
-    if (parametres.has('sauvetage')) ((monde.cerclesDeSauvetage = [{ x: monde.vaisseau.x, y: monde.vaisseau.y, rayon: CONF.invasion.retour.rayon, jusque: monde.t + 60 }]), (monde.coque = 0.5 * CONF.coque))
+    if (parametres.has('sauvetage')) ((monde.cerclesDeSauvetage = [{ x: monde.vaisseau.x, y: monde.vaisseau.y, rayon: CONF.invasion.retour.rayon, nee: monde.t, jusque: monde.t + 60 }]), (monde.coque = 0.5 * CONF.coque))
     // (`&vitrine` : les trois gemmes, trois fois, l'aimant, une plaque et un soin, posés en couronne autour de lui, hors
     // de son aimant — pour les juger d'un lien ; l'aimant est au nord, la plaque et le soin juste après, la couronne
     // s'ouvre de la petite à la grosse)
@@ -18604,18 +18604,43 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (place) p.place(0, 0)
   }
   /**
-   * LES CERCLES DE SAUVETAGE (la maîtrise — voir `SAUVETAGE`) : le cercle d'or du retour qui reste, un disque translucide
-   * où montent des ondes vers le bord, son trait qui bat doucement ; la dernière seconde, il s'efface.
+   * LES CERCLES DE SAUVETAGE (la maîtrise — voir `SAUVETAGE`) : UNE EAU D'OR, à la manière de la flaque toxique (Keko,
+   * 11/12 : « la texture un peu moche ; un truc doré avec des ondes, un peu comme de l'eau, comme la texture du poison » —
+   * d'abord un disque translucide rayé d'anneaux) : des VEINES de lumière qui ondulent comme les reflets au fond d'une
+   * piscine, des ONDES qui partent du centre, un bord qui luit et se fond ; la dernière seconde, tout s'efface.
    */
+  const EAU_D_OR = ['#2a1c04', '#5a3e08', '#9a6c10', '#d49a1c', '#ffc83a', '#ffe68a', '#fff8d8'].map((c) => N.hex(c))
   function dessinerLesCerclesDeSauvetage(p: Peintre): void {
     const C = (m.cerclesDeSauvetage ?? []).filter((o) => o.jusque > m.t)
     if (C.length === 0) return
     p.place(W / 2 - camera.x, centreY() - camera.y)
     for (const o of C) {
+      const R = o.rayon
       const fin = Math.min(1, o.jusque - m.t)
-      const bat = 0.5 + 0.5 * Math.sin(m.t * 4)
-      p.disc(o.x, o.y, o.rayon, () => PEPITE[2], (d) => fin * (0.08 + 0.1 * Math.max(0, Math.sin(d * o.rayon * 0.5 - m.t * 5)) ** 6))
-      p.ring(o.x, o.y, o.rayon, 1, PEPITE[2], fin * (0.55 + 0.35 * bat))
+      const ouvre = 1 - (1 - Math.min(1, Math.max(0, m.t - o.nee) / 0.3)) ** 3
+      const graine = o.x * 0.013 + o.y * 0.007
+      const eau = (d: number, ang: number): { veine: number; onde: number } => {
+        const px = Math.cos(ang) * d * R
+        const py = Math.sin(ang) * d * R
+        // (les caustiques : deux ondulations croisées dont on garde le creux — un réseau de fils clairs qui bouge)
+        const veine = Math.abs(Math.sin(px * 0.21 + Math.sin(py * 0.17 + m.t * 1.1 + graine) * 1.8) + Math.sin(py * 0.19 - px * 0.09 - m.t * 0.9))
+        // (les ondes qui partent du centre, de plus en plus faibles vers le bord)
+        const onde = Math.max(0, Math.sin(d * R * 0.32 - m.t * 4)) ** 8 * (1 - d * 0.6)
+        return { veine, onde }
+      }
+      p.disc(o.x, o.y, R * ouvre, (d, ang) => {
+        if (d > 0.94) return EAU_D_OR[5]
+        const { veine, onde } = eau(d, ang)
+        if (veine < 0.06 || onde > 0.7) return EAU_D_OR[6]
+        if (veine < 0.16 || onde > 0.35) return EAU_D_OR[5]
+        return veine < 0.45 ? EAU_D_OR[4] : veine < 0.9 ? EAU_D_OR[3] : EAU_D_OR[2]
+      }, (d, ang) => {
+        if (d > 0.94) return 0.75 * fin * (1 - (d - 0.94) / 0.06)
+        const { veine, onde } = eau(d, ang)
+        const bord = Math.min(1, (0.94 - d) / 0.25)
+        return fin * (0.12 + 0.1 * bord + (veine < 0.16 ? 0.35 : 0) + 0.3 * onde)
+      })
+      p.glow(o.x, o.y, R * 0.8, EAU_D_OR[4], 0.12 * fin)
     }
     p.place(0, 0)
   }

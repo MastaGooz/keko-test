@@ -87,7 +87,7 @@ const cV: ConfigVaisseau = { ...C0, champ: { ...C0.champ, densite: 0 }, station:
 const soin = (dx: number, depuis: number): number => {
   const w = nouveauMonde(cV, 3)
   w.coque = 0.5 * cV.coque
-  w.cerclesDeSauvetage = [{ x: w.vaisseau.x + dx, y: w.vaisseau.y, rayon: 60, jusque: w.t + SAUVETAGE.duree - depuis }]
+  w.cerclesDeSauvetage = [{ x: w.vaisseau.x + dx, y: w.vaisseau.y, rayon: 60, nee: w.t, jusque: w.t + SAUVETAGE.duree - depuis }]
   for (let k = 0; k < 60; k++) avancerLeMonde(cV, w, 1 / 60, { x: 0, y: 0 })
   return w.coque / cV.coque
 }

@@ -2698,7 +2698,7 @@ export type Monde = {
   /** LE DÉPLOIEMENT DES TENTACULES (voir `Arme.deploiement`), de 0 (repliées) à 1 (à leur envergure). */
   deploiement: number
   /** LES CERCLES DE SAUVETAGE (la maîtrise — voir `SAUVETAGE`) : où, de quel rayon, jusqu'à quand ; à tout l'équipage. */
-  cerclesDeSauvetage?: { x: number; y: number; rayon: number; jusque: number }[]
+  cerclesDeSauvetage?: { x: number; y: number; rayon: number; nee: number; jusque: number }[]
   /** EN STATIONNAIRE (la maîtrise du Rayon d'action — voir `STATIONNAIRE`), de 0 (il accélère) à 1 (5 s sans accélérer). */
   stationnaire?: number
   /** LES NUAGES D'INSECTES (voir `Arme.nuee`) : un par arme, où (sur le vaisseau), la dernière morsure signalée, ses bras — leur insecte, leur allongement (0 à 1), le dernier point où il était. */
@@ -11500,7 +11500,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     }
     ev.push({ type: 'deflagration', x: o.x, y: o.y, rayon: I.retour.rayon })
     // (LA MAÎTRISE « SAUVETAGE » : le cercle reste — voir `SAUVETAGE`)
-    if (maitrise(c, 'cercle')) (m.cerclesDeSauvetage ??= []).push({ x: o.x, y: o.y, rayon: I.retour.rayon, jusque: m.t + SAUVETAGE.duree })
+    if (maitrise(c, 'cercle')) (m.cerclesDeSauvetage ??= []).push({ x: o.x, y: o.y, rayon: I.retour.rayon, nee: m.t, jusque: m.t + SAUVETAGE.duree })
   } else m.vaisseau = nouveauVaisseau()
   // (LA MOITIÉ DU BLINDAGE AU RETOUR — voir `retour.vie` ; le bouclier et les plaques, pleins)
   m.coque = I.sansPortail ? Math.max(1, Math.round(c.coque * I.retour.vie)) : c.coque
