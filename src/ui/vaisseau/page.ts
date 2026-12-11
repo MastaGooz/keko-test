@@ -36,7 +36,7 @@ import { estTerminee, etapesFaites, modeleDe, noter, ongletOuvert, quetesNeuves,
 import { ajouterLeVaisseau, avecLeHangar, choisirLeVaisseau, coutEnMinerai, estDuModele, flotteNeuve, hangarActif, missionDe, aLeVaisseau, modeleDeVaisseau, MODELES, NOMS_CLASSE, noterEnVol, pieceOuverteSur, RACES, reclamerLaMission, vaisseauxDe, vieSelonLaRace, type Race } from '../../logic/vaisseau/flotte.ts'
 import { annulerLOrdre, coursA, gainDe, historiqueDe, marcheNeuf, ordreNumero, ordresDe, poserUnOrdre, previsionDe, prixPlafond, reglerLeMarche, tendanceDe, vendreAuCours } from '../../logic/vaisseau/marche.ts'
 import { aLaMecanique, BRANCHES, configDuLabo, coutDe, debloquer, estDebloque, laboNeuf, noeudDe, noeudsDe, NOMS_BRANCHE, passifsDe, peutDebloquer, rangOuvert, RANGS, type Branche, type Mecanique, type Noeud } from '../../logic/vaisseau/labo.ts'
-import { ECLOSION_DE_L_ARRIVEE, jouer as jouerLeSon, jouerUnNouveau, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
+import { ECLOSION_DE_L_ARRIVEE, jouer as jouerLeSon, jouerUnNouveau as jouerUnNouveauSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
 import { dessinerAimant, dessinerPlaqueTombee, dessinerSoin, dessinerAsteroide, dessinerPepite, dessinerPepiteDuVortex, dessinerRocheDuVortex, LUMIERE, PIERRE_VIOLETTE, rocheDe, TEINTES_MINERAI } from './asteroide.ts'
 import { dessinerBase, dessinerStation, ENVERGURE_BASE, RECUL_DE_LA_BASE } from './station.ts'
 import { animerAstre, astresVisibles, demiTailleDeLAstre, peindreAstre, rayonQuiCache, voilerLAstre, type Astre, type PeintreCeleste } from './celeste.ts'
@@ -201,6 +201,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let enApercu = false
   const jouer = (son: Son, ou?: { dx: number; dy: number }, dans = 0, variante?: number): void => {
     if (!enApercu) jouerLeSon(son, ou, dans, variante)
+  }
+  // (… LES SONS LUMINA AUSSI — Keko, 11/12 : « dans l'aperçu des armes, les tourelles font leur bruit » : le déploiement, la
+  // scie, l'implosion passaient à côté de `enApercu`)
+  const jouerUnNouveau = (...a: Parameters<typeof jouerUnNouveauSon>): void => {
+    if (!enApercu) jouerUnNouveauSon(...a)
   }
   const vibrer = (motif: number | number[]): void => {
     if (!enApercu) navigator.vibrate(motif)
