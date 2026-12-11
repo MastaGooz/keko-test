@@ -9432,7 +9432,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       sauverArbre(arbre)
       sauver()
       remboursementA = -10
-      flottants.push({ texte: `+${r.rendu}`, x: W - 8 - lr / 2, y: y + 20, t0: t, c: RUNE[3] })
+      // (pas de « +X » ici : le compteur des crédits montre déjà le sien — Keko, 11/12 : « deux fois le chiffre »)
     }, confirme ? 'achat' : 'clic', confirme ? 'rubis' : 'acier')
   }
   /** LA FICHE DE LA CASE CHOISIE : son nom, son niveau, sa valeur et la suivante, sa maîtrise ; « Améliorer » et son prix. */
