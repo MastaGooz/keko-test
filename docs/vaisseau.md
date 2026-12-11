@@ -13928,7 +13928,8 @@ désaccordées, rugueuses, saturées, sous un filtre formant —, un SOUFFLE, un
 | `grand-prepare-tir` | le télégraphe d'un tir (salve du colosse ; rayon, rafale et téléportation du spectre ; souffle, salve et boulet du Léviathan) | un bourdon qui monte d'une quinte et bat de plus en plus vite, un souffle, un sifflement qui se tend, 1,1 s |
 | `grand-charge` | la charge (colosse, Léviathan) | un rugissement bref sur un coup sourd et un grand souffle qui passe, 1 s |
 | `grand-salve` | la salve du colosse | un claquement mouillé, douze éclats de bile, un fond grave, 0,7 s |
-| `spectre-rayon` | le rayon du spectre | un claquement, un bourdon creux à la quarte, un chœur voilé, 1,1 s |
+| `spectre-rayon` | les trois rayons de la rafale du spectre | un claquement, un bourdon creux à la quarte, un chœur voilé, 1,1 s |
+| `spectre-grand-rayon` | son grand rayon, 40 de large (Keko : « pas le même bruit que les trois petits ») | un coup de tonnerre sourd, puis le rayon TENU — trois voix spectrales qui battent lentement, un chœur qui gonfle, un sub — qui se vide au lieu de couper, 1,9 s |
 | `spectre-teleport` | sa téléportation | une aspiration qui coupe net, un pop grave, une traîne ondulante, 0,9 s |
 | `leviathan-cri` | la sortie du Léviathan (`serpentSort`) | UN SEUL CRI TENU : il monte, éclate en hurlement rauque à deux voix à la quinte, tient en ondulant, se brise en deux reprises, finit en râle ; un sub dessous, 8 s |
 | `grand-mort` | la mort du colosse, du spectre, de la tête du Léviathan | un dernier rugissement qui s'étrangle d'une octave, un gros impact, une déchirure, 2,2 s |

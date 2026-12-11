@@ -27124,7 +27124,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           rayonsEnnemis.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t, largeur: ev.largeur ?? 12 })
           // (… UN GROS LASER — Keko, 29/11 : « un son plus grave ; là on dirait un bébé laser » : d'abord le son du rail)
           // (… LE SPECTRE, SON RAYON SPECTRAL — Keko, 11/12, en Lumina ; le rayonneur garde le gros laser)
-          if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'spectre')) jouerUnNouveau('spectreRayon', volumeDUnGrand(undefined, ev.x, ev.y))
+          // (… LE GRAND, 40 de large, son son à lui, plus lourd et tenu — Keko, 11/12 ; les trois de la rafale, 12, le leur)
+          if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'spectre')) jouerUnNouveau((ev.largeur ?? 0) >= 30 ? 'spectreGrandRayon' : 'spectreRayon', volumeDUnGrand(undefined, ev.x, ev.y))
           else jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
           secouer(0.6)
           break
