@@ -3193,13 +3193,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     jouerUnNouveau(grand ? 'annonceGrand' : 'annonceEvenement')
     if (typeof navigator.vibrate === 'function') vibrer(grand ? 60 : 30)
   }
-  // (`&annonce=grand` ou `&annonce=evenement` : la grande annonce 4 s après le décollage, sans événement — pour la juger d'un lien)
-  let annonceDEssai: number | null = parametres.has('annonce') ? 4 : null
+  // (`&annonce=evenement`, `&annonce=grand` (le mini-boss), `&annonce=boss` : la grande annonce 4 s après le décollage, sans
+  // événement ; `&annonce=tout` : les trois à la suite, toutes les 4 s, puis encore — pour les juger d'un lien)
+  const ANNONCES_D_ESSAI: Record<string, [string, boolean][]> = {
+    evenement: [['Événement 1', false]],
+    grand: [['Mini-boss', true]],
+    boss: [['Boss', true]],
+    tout: [['Événement 1', false], ['Mini-boss', true], ['Boss', true]],
+  }
+  const annoncesDEssai = ANNONCES_D_ESSAI[parametres.get('annonce') ?? ''] ?? (parametres.has('annonce') ? ANNONCES_D_ESSAI.evenement : [])
+  let annonceDEssai = 0
   function dessinerLaGrandeAnnonce(p: Peintre): void {
-    if (annonceDEssai !== null && m.t >= annonceDEssai) {
-      annonceDEssai = null
-      const grand = parametres.get('annonce') === 'grand'
-      lancerLaGrandeAnnonce(grand ? 'Mini-boss' : 'Événement 1', grand)
+    const nEssais = annoncesDEssai.length
+    if (nEssais > 0 && m.t >= 4 + 4 * annonceDEssai && (parametres.get('annonce') === 'tout' || annonceDEssai < nEssais)) {
+      const [titre, grand] = annoncesDEssai[annonceDEssai % nEssais]
+      annonceDEssai += 1
+      lancerLaGrandeAnnonce(titre, grand)
     }
     const a = grandeAnnonce
     if (a === null) return

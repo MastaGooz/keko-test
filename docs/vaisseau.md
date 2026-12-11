@@ -13898,4 +13898,4 @@ on ne veut pas indiquer sa position »).
   l'événement, un coup sourd puis deux cloches FM à la quinte (do, sol) et un scintillement qui monte, 1,8 s ; un grand,
   un impact profond (90 → 28 Hz), un cuivre grave dissonant (la et si♭ graves, saturés) qui enfle sous un filtre qui s'ouvre,
   un grondement brun, 2,6 s. Mesurés : sans écrêtage, −21 et −17 dB RMS. Ils remplacent le son « designe ».
-- `&annonce=evenement` ou `&annonce=grand` : la grande annonce 4 s après le décollage, sans événement.
+- `&annonce=evenement`, `&annonce=grand` (le mini-boss), `&annonce=boss` : la grande annonce 4 s après le décollage, sans événement ; `&annonce=tout` : les trois à la suite, toutes les 4 s, en boucle.
