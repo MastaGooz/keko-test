@@ -6936,7 +6936,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         livree = livreeDuVaisseau()
         hangar = hangarActif(flotte)
         labo = laboNeuf()
-        quetes = quetesNeuves()
+        // (… SANS TUTORIEL LÀ OÙ IL N'Y EN A PAS — Keko, 11/12 : « la remise à zéro fait disparaître le menu Recherche » : le
+        // vortex et `&tuto=0` passent le tutoriel au chargement, la remise à zéro le rendait — et, avec lui, les onglets fermés)
+        quetes = parametres.get('tuto') === '0' || parametres.has('vortex') ? quetesSansTutoriel(1, (x) => aLaMecanique(labo, x as Mecanique)) : quetesNeuves()
         marche = marcheNeuf(heureDuMarche())
         tresor = cargaisonVide()
         connues.clear()
@@ -6944,6 +6946,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         credits = 0
         creditsVus = 0
         creditsConnus = 0
+        // (… ET L'ARBRE DU HANGAR : les crédits repartaient à zéro, ses talents restaient — Keko, 11/12)
+        arbre = {}
+        sauverArbre(arbre)
         sauver()
         ouvrirLeHangar()
       }, demande ? 'refus' : 'clic', demande ? 'or' : 'acier')
