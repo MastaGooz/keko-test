@@ -9330,7 +9330,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (c.unite === 'nombre') return `+${v} ${v > 1 ? c.dit.replace(/^(\S+)/, '$1s') : c.dit}`
     if (c.unite === 'points') return `+${Math.round(v * 100)} points ${c.dit}`
     if (c.unite === 'rendu') return `${enPourCent(v)} % ${c.dit}`
-    if (c.unite === 'moins') return `−${enPourCent(v)} % ${c.dit}`
+    if (c.unite === 'moins') return `-${enPourCent(v)} % ${c.dit}` // (le tiret : la police n’a pas le signe moins, qui ne s’affichait pas)
     return `+${enPourCent(v)} % ${c.dit}`
   }
   function dessinerLesTalents(p: Peintre, y0: number): void {
@@ -9448,8 +9448,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (n > 0) ligne(texteDeLaCase(c, n), COQUE[6])
     if (n < NIVEAUX) ligne(`${n === 0 ? 'Niveau 1' : 'Suivant'} : ${texteDeLaCase(c, n + 1)}`, COQUE[4])
     // (CE QUI EST À VENIR — le rang suivant, la maîtrise pas encore achetée — EN GRIS : Keko, 11/12, en vert d'abord, « trop
-    // tape-à-l'œil » ; acquise, la maîtrise en or)
-    else ligne(`Maîtrise : ${c.maitrise}`, n >= MAITRISE ? PEPITE[3] : COQUE[4])
+    // tape-à-l'œil » ; acquise, la maîtrise À LA COULEUR DE SA LIGNE, comme son losange — Keko, 11/12 : en or, elle se
+    // confondait avec le beige du niveau)
+    else ligne(`Maîtrise : ${c.maitrise}`, n >= MAITRISE ? N.hex(clair) : COQUE[4])
     // LE PIED : « Améliorer » et son prix, au milieu
     const yb = y + h - 19
     const suivant = n + 1
