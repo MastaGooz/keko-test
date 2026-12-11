@@ -61,7 +61,7 @@ const FACTION: Cible = { sorte: 'faction', race: 'humains' }
  */
 export const CASES: CaseDeLArbre[] = [
   { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: 100, valeurs: commeLaCarte(ARMES, 'degats'), unite: 'pourcent', dit: 'de dégâts', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de vie' },
-  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 150, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Les attaques non critiques augmentent de 1 % les dégâts de votre prochain critique' },
+  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 150, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique, 100 % au plus' },
   { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 200, valeurs: commeLaCarte(ARMES, 'cadence'), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence et de durée des attaques quand vous avez moins de 20 % de blindage' },
   { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 250, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: '15 % des explosions ont 140 % de zone' },
   { id: 'critique', nom: 'Précision', ligne: 'attaque', base: 300, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'points', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis faibles sous 10 % de vie' },
