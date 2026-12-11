@@ -160,8 +160,10 @@ export const VAISSEAU = {
    * partie (une autre prend sa place), `verrous` cartes gardées à leur place jusqu'au choix suivant. *Deux de chaque, de
    * moi, en attendant l'arbre du hangar, qui les donnera.* Voir `relancer`, `bannir`, `verrouiller` dans `talents.ts`.
    * (UN DE CHAQUE, l'arbre du hangar en ajoute jusqu'à cinq — Keko, 11/12 ; voir `arbre.ts`)
+   * (PUIS AUCUN DE BASE — Keko, 11/12 : « 0 bannissement, 0 reroll et 0 verrouillage de base ; on les obtient uniquement
+   * par les améliorations »)
    */
-  tri: { relances: 1, bannissements: 1, verrous: 1 },
+  tri: { relances: 0, bannissements: 0, verrous: 0 },
   /** L'ARMURE (le talent de l'arbre du hangar, Keko, 11/12) : la part des dégâts qui passent au blindage qu'elle retire (0,25 : −25 %). Le bouclier n'en profite pas. */
   armure: 0 as number,
   /** LA PRIME DE CRÉDITS (le talent « Crédits » de l'arbre du hangar) : les crédits de fin de partie en plus, en part (0,25 : +25 %). */
