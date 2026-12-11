@@ -3,7 +3,7 @@
  */
 import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, valeurDeLaDefense, FOIS_LA_CARTE, type Arbre } from './arbre.ts'
 import { avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
-import { avancerLeMonde, encaisser, nouveauMonde, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
+import { ajouterUnPilote, avancerLEquipage, avancerLeMonde, encaisser, etatDuPilote, nouveauMonde, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
 function verifier(quoi: string, vrai: boolean): void {
@@ -81,6 +81,21 @@ for (let k = 0; k < 40; k++) avancerLeMonde(cS, mS, 1 / 60, { x: 1, y: 0 })
 const mN = nouveauMonde(C0, 1)
 for (let k = 0; k < 60; k++) avancerLeMonde(C0, mN, 1 / 60, { x: 0, y: 0 })
 verifier('le Rayon d’action maîtrisé : en stationnaire, à mi-course en 2,5 s, plein en 5 s ; il accélère, il retombe ; sans la maîtrise, rien', Math.abs(mi - 0.5) < 0.02 && pleinS === 1 && (mS.stationnaire ?? 0) < 0.1 && (mN.stationnaire ?? 0) === 0)
+
+// SAUVETAGE MAÎTRISÉ : le cercle de l'abattu QUI L'A régénère l'allié qui y entre ; l'allié qui l'a, dans le cercle d'un autre, non
+const sauvetage = (avec: 0 | 1): number => {
+  const base: ConfigVaisseau = { ...C0, champ: { ...C0.champ, densite: 0 }, station: { ...C0.station, portee: -1 }, derive: { ...C0.derive, premier: 1e9 }, ennemi: { ...C0.ennemi, apparait: 1e9 } }
+  const cs = [0, 1].map((k) => configAvecLArbre(base, k === avec ? { cercle: 6 } : {}))
+  const w = nouveauMonde(cs[0], 3)
+  ajouterUnPilote(cs[0], w, 30, 0)
+  etatDuPilote(w, 1).phase = 'perdu'
+  w.coque = 0.5 * cs[0].coque
+  for (let k = 0; k < 60; k++) avancerLEquipage(cs, w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+  return etatDuPilote(w, 0).coque / cs[0].coque
+}
+const parLAbattu = sauvetage(1)
+const parLuiMeme = sauvetage(0)
+verifier(`Sauvetage maîtrisé : dans le cercle de l’abattu qui l’a, +2 % en 1 s (${(parLAbattu * 100).toFixed(1)} %) ; avec la sienne seule, rien (${(parLuiMeme * 100).toFixed(1)} %)`, Math.abs(parLAbattu - 0.52) < 0.002 && Math.abs(parLuiMeme - 0.5) < 1e-9)
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')

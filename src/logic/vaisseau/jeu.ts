@@ -11712,12 +11712,6 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     if (acide > 0 || fonte > 0 || plein > 0) avantLAcide.set(e, [e.pv, (1 + acide) * (1 + fonte) * (1 + plein) - 1])
     avantLAchevement?.set(e, e.pv)
   }
-  // (LA MAÎTRISE « CERCLE DE RÉANIMATION » : dans le cercle d'un allié abattu, le blindage revient de 2 % par seconde)
-  if (maitrise(c, 'cercle') && m.phase === 'vol' && m.equipage !== undefined && m.coque < c.coque) {
-    const eq = m.equipage
-    const dans = eq.pilotes.some((p, k) => k !== eq.actif && p.phase !== 'vol' && Math.hypot(p.vaisseau.x - m.vaisseau.x, p.vaisseau.y - m.vaisseau.y) <= c.invasion.retour.rayon)
-    if (dans) m.coque = Math.min(c.coque, m.coque + 0.02 * c.coque * dt)
-  }
   if (!seul) {
     if (c.invasion.active) menerLInvasion(c, m, ev)
     else if (m.ennemis.length === 0 && m.t >= m.prochainEnnemiA && Math.hypot(v.x, v.y) >= c.base.calme) faireNaitreUnEnnemi(c, m, ev)
@@ -12908,6 +12902,30 @@ function menerLaRechargeDesVies(c: ConfigVaisseau, m: Monde, dt: number, ev: Eve
   ev.push({ type: 'vieRechargee' })
 }
 
+/**
+ * LA MAÎTRISE « SAUVETAGE » (la case `cercle`) : le cercle d'un pilote abattu QUI L'A régénère de 2 % de blindage par seconde
+ * les alliés en vol qui y entrent — sa taille à lui (Keko, 11/12 : « si un allié vient dans mon cercle alors que j'ai
+ * Sauvetage, il n'est pas régénéré » ; d'abord la maîtrise de celui qui entrait, au rayon de son propre cercle).
+ */
+function soignerDansLesCercles(cs: ConfigVaisseau[], m: Monde, dt: number): void {
+  const eq = m.equipage
+  if (eq === undefined) return
+  const cercles: { k: number; x: number; y: number; r: number }[] = []
+  for (let k = 0; k < eq.pilotes.length; k++) {
+    const c = cs[k] ?? cs[0]
+    prendreLaMain(m, k)
+    if (m.phase !== 'vol' && maitrise(c, 'cercle')) cercles.push({ k, x: m.vaisseau.x, y: m.vaisseau.y, r: c.invasion.retour.rayon })
+  }
+  if (cercles.length > 0)
+    for (let j = 0; j < eq.pilotes.length; j++) {
+      const c = cs[j] ?? cs[0]
+      prendreLaMain(m, j)
+      if (m.phase !== 'vol' || m.coque >= c.coque) continue
+      if (cercles.some((o) => o.k !== j && Math.hypot(o.x - m.vaisseau.x, o.y - m.vaisseau.y) <= o.r)) m.coque = Math.min(c.coque, m.coque + 0.02 * c.coque * dt)
+    }
+  prendreLaMain(m, 0)
+}
+
 /** Combien d'AUTRES pilotes en vol sont dans le cercle du retour de celui dont c'est le tour (voir `invasion.vies`). */
 export function alliesAuRetour(c: ConfigVaisseau, m: Monde): number {
   const eq = m.equipage
@@ -12998,6 +13016,7 @@ export function avancerLEquipage(cs: ConfigVaisseau[], m: Monde, dt: number, dir
   }
   tour(chef, false)
   for (let k = 0; k < n; k++) if (k !== chef) tour(k, true)
+  soignerDansLesCercles(cs, m, dt)
   // (CE QUI EST RAMASSÉ AU TOUR DU MONDE — un œuf, l'or, une capsule — VA À CELUI QUI L'A RAMASSÉ, Keko, 05/12 : son
   // effet se joue sur son vaisseau, pas sur celui dont c'était le tour)
   for (let i = 0; i < n; i++)
