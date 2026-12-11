@@ -76,7 +76,7 @@ export const CASES: CaseDeLArbre[] = [
   { id: 'technologie', nom: 'Ingénierie', ligne: 'tirage', base: 125, valeurs: commeLaCarte(FACTION, 'technologie'), unite: 'pourcent', dit: 'de chance d’avoir de meilleures améliorations', maitrise: 'Le premier choix de la partie ne propose que des cartes peu communes ou mieux' },
   { id: 'verrou', nom: 'Ancrage', ligne: 'tirage', base: 150, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare' },
   { id: 'blindage', nom: 'Coque renforcée', ligne: 'survie', base: 50, valeurs: commeLaCarte(FACTION, 'blindage'), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque réanimation ajoute +5 % de blindage max' },
-  { id: 'armure', nom: 'Résilience', ligne: 'survie', base: 75, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invulnérabilité après un coup passe de 1 s à 1,5 s' },
+  { id: 'armure', nom: 'Résilience', ligne: 'survie', base: 75, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invincibilité après avoir subi des dégâts dure deux fois plus longtemps' },
   { id: 'defense', nom: 'Héritage', ligne: 'survie', base: 100, valeurs: commeLaCarte(FACTION, 'regeneration'), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race, à décider' },
   { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: 125, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse et de poussée', maitrise: 'Touché, +30 % de vitesse pendant 2 s' },
   { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: 150, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les roches qui dérivent ne vous heurtent plus' },
@@ -185,9 +185,9 @@ export function configAvecLArbre(c: ConfigVaisseau, a: Arbre): ConfigVaisseau {
     armure: c.armure + valeurDe(a, 'armure'),
     primeDeCredits: c.primeDeCredits + valeurDe(a, 'credits'),
     // LES MAÎTRISES : celles que la règle lit (voir `maitrise` dans `jeu.ts`), plus celles qui ne sont qu'un chiffre — l'Armure
-    // (l'invulnérabilité après un coup, 1 s → 1,5 s), la Réanimation (l'invincibilité du retour, doublée)
+    // (l'invincibilité après un coup, doublée — d'abord +0,5 s), la Réanimation (l'invincibilité du retour, doublée)
     maitrises: [...c.maitrises, ...CASES.filter((x) => MAITRISES_PRETES.has(x.id) && estMaitrisee(a, x.id)).map((x) => x.id)],
-    invulnerabilite: c.invulnerabilite + (estMaitrisee(a, 'armure') ? 0.5 : 0),
+    invulnerabilite: c.invulnerabilite * (estMaitrisee(a, 'armure') ? 2 : 1),
     invasion: {
       ...I,
       penalite: I.penalite / (1 + valeurDe(a, 'vitesseReanimation')),
