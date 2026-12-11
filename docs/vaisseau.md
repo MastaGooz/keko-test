@@ -13840,3 +13840,5 @@ configuration (`ConfigVaisseau.maitrises`, `maitrise(c, id)` dans `jeu.ts`) :
 - `&arbre=N` met tout l'arbre au niveau N sur l'appareil (6 : maîtrisé). Vu à la capture : l'arbre maîtrisé, et une partie
   maîtrisée sous des coups répétés (`&coup=1`), sans erreur dans la page. Les vérifications de `arbre.verif.ts` couvrent
   l'Armure, la Réanimation, l'Aimant, les Crédits, le Bannissement, le Verrou ; les autres ne sont pas mesurées.
+- **Le losange de la maîtrise agrandi** (Keko, 11/12 : « très peu visible ») : cinq pixels de haut, cerné, gris-bleu des
+  crans vides ; maîtrisé, d'or clair en haut et qui luit.

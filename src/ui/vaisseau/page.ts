@@ -9383,17 +9383,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // LES CRANS : cinq carrés, puis le losange de la maîtrise ; VIDES, D'UN GRIS-BLEU CLAIR (Keko, 11/12 : « trop foncés »)
         const VIDE = N.hex('#5a6890')
         const yc = y + s + 3
-        const xc = Math.round(x + s / 2 - (5 * 4 + 4) / 2)
+        const xc = Math.round(x + s / 2 - (5 * 4 + 7) / 2)
         for (let k = 0; k < NIVEAUX; k++) {
           p.rect(xc + k * 4 - 1, yc - 1, 5, 5, MATIERES.encre.contour)
           p.rect(xc + k * 4, yc, 3, 3, k < n ? C : VIDE)
         }
-        const mx = xc + 5 * 4 + 2
+        // (LE LOSANGE DE LA MAÎTRISE, PLUS GRAND — Keko, 11/12 : « très peu visible » : cinq pixels de haut au lieu d'un, cerné,
+        // d'or et qui luit une fois maîtrisé)
+        const mx = xc + 5 * 4 + 3
         const maitrisee = n >= MAITRISE
-        p.rect(mx, yc - 1, 1, 1, MATIERES.encre.contour)
-        p.rect(mx - 1, yc, 3, 3, MATIERES.encre.contour)
-        p.rect(mx, yc + 1, 1, 1, maitrisee ? N.hex('#fff2a8') : VIDE)
-        if (maitrisee) p.glow(mx, yc + 1, 4, PEPITE[2], 0.5)
+        const LOSANGE = [[0, -2, 1], [-1, -1, 3], [-2, 0, 5], [-1, 1, 3], [0, 2, 1]]
+        for (const [dx, dy, l] of LOSANGE) p.rect(mx + dx - 1, yc + 1 + dy - 1, l + 2, 3, MATIERES.encre.contour)
+        for (const [dx, dy, l] of LOSANGE) p.rect(mx + dx, yc + 1 + dy, l, 1, maitrisee ? (dy < 0 ? N.hex('#fff2a8') : PEPITE[2]) : VIDE)
+        if (maitrisee) p.glow(mx, yc + 1, 6, PEPITE[2], 0.45 + 0.15 * Math.sin(t * 4 + i + j))
         zone(x - 2, y - 2, s + 4, s + 10, () => {
           caseChoisie = c.id
           remboursementA = -10
