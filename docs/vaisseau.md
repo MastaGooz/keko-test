@@ -13905,3 +13905,6 @@ on ne veut pas indiquer sa position »).
   en FM douce (modulante à 2, un timbre de vibraphone), sans octave doublée, un souffle d'air de 600 à 1 600 Hz au lieu du
   scintillement de 3 à 9 kHz, sous un passe-bas à 2 800 Hz. MESURÉ : son centroïde passe de 993 à 241 Hz, l'énergie
   au-dessus de 2 kHz de 16 % à presque rien. Celui des grands ne change pas.
+- **ENCORE PLUS DISCRET** (Keko, 11/12 : « un contour un peu moins opaque ; diminue un peu le volume des sons ») : la couleur
+  du trait mêlée à 40 % du noir de l'espace (une vraie transparence, essayée à 60 %, se tramait en tirets) ; les deux sons
+  moins forts, 0,55 et 0,6 (d'abord 0,8 et 0,9).

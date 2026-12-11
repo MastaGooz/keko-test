@@ -3224,7 +3224,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const bat = Math.max(0, Math.cos(((u % 0.6) / 0.6) * Math.PI * 2) * 0.5 + 0.5) * Math.max(0, 1 - u / DUREE_DE_LA_GRANDE_ANNONCE)
     const k = Math.round(bat * (TONS.length - 1))
     if (k > 0)
-      for (const [i, C] of [[0, TONS[k]], [1, TONS[k - 1]]] as [number, number][]) {
+      // (UN PEU MOINS OPAQUE — Keko, 11/12 : la couleur mêlée à 40 % du noir de l'espace ; une vraie transparence se tramait
+      // en tirets)
+      for (const [i, C0] of [[0, TONS[k]], [1, TONS[k - 1]]] as [number, number][]) {
+        const C = meler(C0, NUIT, 0.4)
         p.rect(0, i, W, 1, C)
         p.rect(0, H - 1 - i, W, 1, C)
         p.rect(i, 0, 1, H, C)
