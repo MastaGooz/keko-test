@@ -13798,3 +13798,6 @@ dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes t
 - **Les dessins toujours allumés** (Keko, 11/12 : « les icônes grises, on dirait qu'elles ne sont pas disponibles ») :
   à pleine couleur, achetées ou non ; L'ACHAT SE DIT par la plaque d'acier (creuse sans achat), un liseré à la couleur
   de la ligne qui bat autour, sa lueur, l'éclat qui passe sur le dessin — et les crans.
+- **Les plaques en ardoise** (Keko, 11/12 : « le fond des boutons sombre et peu distinguable de l'écran ») : une matière
+  neuve, `ardoise`, un acier plus clair que celui des boutons, pour toutes les cases ; achetée, l'ardoise prend la teinte
+  sombre de sa ligne sous le liseré.

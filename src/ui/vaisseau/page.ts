@@ -5479,7 +5479,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * semés, toujours les mêmes) ; l'OR a sa ligne spéculaire et son reflet qui passe. Les teintes glissent : les ombres
    * vers le violet et le brun, les lumières vers le chaud. Aucun noir pur : le contour est l'encre la plus sombre.
    */
-  type Matiere = 'encre' | 'or' | 'creux' | 'eteint' | 'acier' | 'vert' | 'rouge' | 'clair' | 'metal' | 'rubis'
+  type Matiere = 'encre' | 'or' | 'creux' | 'eteint' | 'acier' | 'vert' | 'rouge' | 'clair' | 'metal' | 'rubis' | 'ardoise'
   type Teintes = { contour: number; ombre: number; corps: number; haut: number; lumiere: number; lumiere2: number; grain: number; spec?: number }
   const MATIERES: Record<Matiere, Teintes> = {
     encre: { contour: N.hex('#07050d'), ombre: N.hex('#110d1a'), corps: N.hex('#1b1626'), haut: N.hex('#231d31'), lumiere: N.hex('#463b61'), lumiere2: N.hex('#342b4a'), grain: N.hex('#2a2339') },
@@ -5498,6 +5498,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     rouge: { contour: N.hex('#12040a'), ombre: N.hex('#2c0a14'), corps: N.hex('#3e0f1c'), haut: N.hex('#4e1424'), lumiere: N.hex('#f0707a'), lumiere2: N.hex('#a8323e'), grain: N.hex('#5a1828') },
     // (LE ROUGE VIF du Bannissement — Keko, 11/12 : « mettre de la couleur… ça manque un peu de vie » : un rubis franc,
     // à côté de l'or du Verrou et du métal clair de la Relance)
+    // (L'ARDOISE des cases de l'arbre du hangar — Keko, 11/12 : « le fond des boutons sombre et peu distinguable de l'écran » :
+    // un acier plus clair, qui se détache du plan bleu de la recherche sans éteindre les dessins)
+    ardoise: { contour: N.hex('#07070d'), ombre: N.hex('#232b40'), corps: N.hex('#36415e'), haut: N.hex('#414d6e'), lumiere: N.hex('#8a9cc8'), lumiere2: N.hex('#66779f'), grain: N.hex('#3c4766') },
     rubis: { contour: N.hex('#1a0408'), ombre: N.hex('#6a1420'), corps: N.hex('#b02a36'), haut: N.hex('#cc3c48'), lumiere: N.hex('#ffb4b4'), lumiere2: N.hex('#ec6a70'), grain: N.hex('#bc323e'), spec: N.hex('#ffe4e4') },
   }
   /** Un petit hachage de position, pour le grain (toujours le même au même pixel). */
@@ -9313,7 +9316,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const choisie = caseChoisie === c.id
         const e = etatDuBouton(x, y, s, s)
         if (!e.enfonce) ombrePortee(p, x, y, s, s)
-        plaque(p, x, y + e.dy, s, s, n > 0 ? 'acier' : 'creux', { enfonce: e.enfonce, survole: e.survole, flash: e.flash || saute > 0.6 })
+        // (UNE PLAQUE D'ACIER POUR TOUTES — Keko, 11/12 : « le fond des boutons sombre et peu distinguable de l'écran » ; d'abord
+        // creuse sans achat, puis l'acier ; une ardoise plus claire ; achetée, elle prend la teinte de sa ligne)
+        plaque(p, x, y + e.dy, s, s, 'ardoise', { enfonce: e.enfonce, survole: e.survole, flash: e.flash || saute > 0.6 })
+        if (n > 0) p.rect(x + 2, y + e.dy + 2, s - 4, s - 4, S, 0.55)
         // (le dessin, à la couleur de sa ligne ; sans niveau, éteint)
         // (LE DESSIN EST TOUJOURS ALLUMÉ — Keko, 11/12 : « les icônes grises, on dirait qu'elles ne sont pas disponibles » ;
         // L'ACHAT SE DIT AUTREMENT : un liseré à la couleur de la ligne autour de la plaque, sa lueur, l'éclat qui passe —
