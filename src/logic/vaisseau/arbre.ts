@@ -79,23 +79,11 @@ export const CASES: CaseDeLArbre[] = [
   { id: 'armure', nom: 'Résilience', ligne: 'survie', base: 75, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invincibilité après avoir subi des dégâts dure deux fois plus longtemps' },
   { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: 100, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse', maitrise: 'Augmente brièvement la vitesse après avoir subi des dégâts' },
   { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: 125, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les astéroïdes qui dérivent lentement ne vous blessent plus' },
-  { id: 'defense', nom: 'Héritage', ligne: 'survie', base: 150, valeurs: commeLaCarte(FACTION, 'regeneration'), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race, à décider' },
+  // (RÉPARATION, À LA PLACE D'HÉRITAGE — Keko, 11/12 : « ça me plaît pas de dépendre du vaisseau sélectionné », « on doit garder
+  // les passifs propres » ; les rangs grandissent les soins, la maîtrise répare à chaque niveau, « 20 % »)
+  { id: 'reparation', nom: 'Réparation', ligne: 'survie', base: 150, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de blindage rendu par les soins', maitrise: 'Chaque niveau gagné répare 20 % du blindage' },
 ]
 export const caseDe = (id: string): CaseDeLArbre | undefined => CASES.find((c) => c.id === id)
-
-/**
- * LE TRAIT DE CHAQUE RACE, que la case « Défense de la race » grandit (Keko, 10/12) : la récupération des plaques de
- * l'Empire, la régénération des Xénoïdes, le bouclier des Vectrans, le déphasage des Yhg'tharr — en points pour lui
- * (un point par niveau : 1 à 5), en pourcentage pour les autres.
- */
-export const DEFENSE_DE_LA_RACE: Record<Race, { stat: StatDeFaction; nom: string }> = {
-  humains: { stat: 'recuperation', nom: 'de récupération des plaques' },
-  essaim: { stat: 'regeneration', nom: 'de régénération' },
-  etheres: { stat: 'bouclier', nom: 'de bouclier' },
-  innommes: { stat: 'dephasage', nom: 'de déphasage' },
-}
-/** La valeur de la défense de la race au niveau `n` : deux fois la carte de son trait à la rareté du rang (le déphasage en points). */
-export const valeurDeLaDefense = (race: Race, n: number): number => (n <= 0 ? 0 : FOIS_LA_CARTE * carte({ sorte: 'faction', race }, DEFENSE_DE_LA_RACE[race].stat, RANGS[Math.min(5, n) - 1]).bonus)
 
 /** Les niveaux pris : par case, 0 à 6 (6 : la maîtrise). */
 export type Arbre = Record<string, number>
@@ -109,11 +97,8 @@ export const depenseDeLaCase = (c: CaseDeLArbre, niveau: number): number => FACT
 /** Tout ce que l'arbre a coûté : ce que rend le remboursement. */
 export const depenseDeLArbre = (a: Arbre): number => CASES.reduce((s, c) => s + depenseDeLaCase(c, niveauDe(a, c.id)), 0)
 export const niveauDe = (a: Arbre, id: string): number => Math.max(0, Math.min(MAITRISE, Math.floor(a[id] ?? 0)))
-/**
- * LES MAÎTRISES QUI MARCHENT (Keko, 11/12 : « tu peux implanter les maîtrises ? ») : toutes, sauf celle de la Défense de la
- * race, qui attend que Keko choisisse celle de chaque race.
- */
-export const MAITRISES_PRETES: ReadonlySet<string> = new Set<string>(CASES.map((c) => c.id).filter((id) => id !== 'defense'))
+/** LES MAÎTRISES QUI MARCHENT (Keko, 11/12 : « tu peux implanter les maîtrises ? ») : toutes, depuis que Réparation a pris la place d'Héritage. */
+export const MAITRISES_PRETES: ReadonlySet<string> = new Set<string>(CASES.map((c) => c.id))
 export const estMaitrisee = (a: Arbre, id: string): boolean => niveauDe(a, id) >= MAITRISE
 
 /**
@@ -137,7 +122,8 @@ export function lireArbre(brut: unknown): Arbre {
   const a: Arbre = {}
   if (brut === null || typeof brut !== 'object') return a
   for (const c of CASES) {
-    const v = (brut as Record<string, unknown>)[c.id]
+    // (une sauvegarde d'avant Réparation : les niveaux d'Héritage, `defense`, à la même place et au même prix, lui reviennent)
+    const v = (brut as Record<string, unknown>)[c.id] ?? (c.id === 'reparation' ? (brut as Record<string, unknown>).defense : undefined)
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) a[c.id] = Math.min(MAITRISE, Math.floor(v))
   }
   return a
@@ -165,8 +151,6 @@ export function bonusDeLArbre(a: Arbre, race: Race): Bonus {
   }
   const faction = new Map<StatDeFaction, number>()
   for (const [id, stat] of DE_LA_FACTION) faction.set(stat, (faction.get(stat) ?? 0) + valeurDe(a, id))
-  const d = DEFENSE_DE_LA_RACE[race].stat
-  faction.set(d, (faction.get(d) ?? 0) + valeurDeLaDefense(race, niveauDe(a, 'defense')))
   for (const [stat, v] of faction) if (v > 0) b.push({ id: `${race}:${stat}`, cible: { sorte: 'faction', race }, stat, somme: v, n: 0 })
   return b
 }
@@ -191,6 +175,8 @@ export function configAvecLArbre(c: ConfigVaisseau, a: Arbre): ConfigVaisseau {
     invasion: {
       ...I,
       penalite: I.penalite / (1 + valeurDe(a, 'vitesseReanimation')),
+      // (RÉPARATION : les soins ramassés rendent plus — 25 % du blindage de base)
+      soin: { ...I.soin, part: I.soin.part * (1 + valeurDe(a, 'reparation')) },
       retour: { ...I.retour, rayon: I.retour.rayon * (1 + valeurDe(a, 'cercle')), vie: Math.max(I.retour.vie, valeurDe(a, 'reanimation')), invincible: I.retour.invincible * (estMaitrisee(a, 'reanimation') ? 2 : 1) },
     },
   }

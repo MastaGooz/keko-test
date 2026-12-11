@@ -11389,7 +11389,15 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     m.invasion.xp -= xpDuNiveau(c, m.invasion.niveau)
     m.invasion.niveau += 1
     ev.push({ type: 'niveau', niveau: m.invasion.niveau })
+    // (LA MAÎTRISE « RÉPARATION » : chaque niveau gagné répare 20 % du blindage — seul ici ; à plusieurs, chacun la sienne,
+    // voir `avancerLEquipage`)
+    if (m.equipage === undefined) reparerAuNiveau(c, m)
   }
+}
+/** LA MAÎTRISE « RÉPARATION » (Keko, 11/12 : « 20 % du blindage à chaque niveau ») : sur le pilote dont c'est le tour, en vol. */
+export const REPARATION_AU_NIVEAU = 0.2
+function reparerAuNiveau(c: ConfigVaisseau, m: Monde): void {
+  if (maitrise(c, 'reparation') && m.phase === 'vol') m.coque = Math.min(c.coque, m.coque + REPARATION_AU_NIVEAU * c.coque)
 }
 export const xpDuNiveau = (c: ConfigVaisseau, n: number): number => c.invasion.xpBase + Math.round(c.invasion.xpCourbe.facteur * ((1 + c.invasion.xpCourbe.taux) ** (Math.max(1, n) - 1) - 1))
 /** COMBIEN DE JOUEURS DANS LA PARTIE (l'équipage, abattus compris ; seul, 1) — voir `invasion.multijoueur`. */
@@ -13019,6 +13027,13 @@ export function avancerLEquipage(cs: ConfigVaisseau[], m: Monde, dt: number, dir
   }
   tour(chef, false)
   for (let k = 0; k < n; k++) if (k !== chef) tour(k, true)
+  // (LE NIVEAU EST COMMUN : chacun répare son blindage s'il a la maîtrise « Réparation » — voir `reparerAuNiveau`)
+  const niveaux = evenements.reduce((s, evs) => s + evs.filter((e) => e.type === 'niveau').length, 0)
+  for (let i = 0; i < niveaux; i++)
+    for (let k = 0; k < n; k++) {
+      prendreLaMain(m, k)
+      reparerAuNiveau(cs[k] ?? cs[0], m)
+    }
   // (CE QUI EST RAMASSÉ AU TOUR DU MONDE — un œuf, l'or, une capsule — VA À CELUI QUI L'A RAMASSÉ, Keko, 05/12 : son
   // effet se joue sur son vaisseau, pas sur celui dont c'était le tour)
   for (let i = 0; i < n; i++)

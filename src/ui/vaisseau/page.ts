@@ -30,7 +30,7 @@ import { boiteDe } from './rendu-vaisseau.ts'
 import { dessinerLAireDuHangar, dessinerLeSolDuHangar, dessinerLesLampesDuHangar } from './hangars.ts'
 import { dessinerLeBouclier } from './bouclier.ts'
 import { chargerArbre, sauverArbre } from './hangar.ts'
-import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, DEFENSE_DE_LA_RACE, depenseDeLArbre, LIGNES, MAITRISE, MAITRISES_PRETES, niveauDe, NIVEAUX, prixDuNiveau, rembourser, valeurDeLaDefense, type Arbre, type CaseDeLArbre } from '../../logic/vaisseau/arbre.ts'
+import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, MAITRISE, MAITRISES_PRETES, niveauDe, NIVEAUX, prixDuNiveau, rembourser, type Arbre, type CaseDeLArbre } from '../../logic/vaisseau/arbre.ts'
 import { sauvegardeDe, chargerArme, sauverArme, chargerConnues, chargerHangar, chargerLivree, chargerReglages, sauverConnues, sauverHangar, sauverLivree, sauverReglages } from './hangar.ts'
 import { estTerminee, etapesFaites, modeleDe, noter, ongletOuvert, quetesNeuves, quetesSansTutoriel, reclamer, tutorielFini, TUTORIEL, type Activite, type Compteur, type Modele, type Quete } from '../../logic/vaisseau/quetes.ts'
 import { ajouterLeVaisseau, avecLeHangar, choisirLeVaisseau, coutEnMinerai, estDuModele, flotteNeuve, hangarActif, missionDe, aLeVaisseau, modeleDeVaisseau, MODELES, NOMS_CLASSE, noterEnVol, pieceOuverteSur, RACES, reclamerLaMission, vaisseauxDe, vieSelonLaRace, type Race } from '../../logic/vaisseau/flotte.ts'
@@ -9284,7 +9284,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     verrou: ['...###...', '..#...#..', '..#...#..', '.#######.', '.#######.', '.###.###.', '.###.###.', '.#######.', '.........'],
     blindage: ['#########', '#########', '#########', '#########', '.#######.', '.#######.', '..#####..', '...###...', '....#....'],
     armure: ['#########', '#.......#', '#.#####.#', '#.......#', '.#.###.#.', '.#.....#.', '..#...#..', '...#.#...', '....#....'],
-    defense: ['....#....', '..#####..', '.#.....#.', '#...#...#', '#..###..#', '#...#...#', '.#.....#.', '..#####..', '....#....'],
+    // (une clé à molette — Réparation, à la place d'Héritage)
+    reparation: ['......#.#', '......###', '.....###.', '....###..', '...###...', '..###....', '.###.....', '###......', '##.......'],
     moteur: ['....#....', '...##....', '...###...', '..####...', '..#####..', '.###.##..', '.##..###.', '.##...##.', '..#####..'],
     // (UN DEMI-TOUR, la flèche qui vire — Keko, 11/12 : l'ancien, une trajectoire en biais, « moche »)
     maniabilite: ['..####...', '.##..##..', '##....##.', '##....##.', '##..#####', '##...###.', '##....#..', '##.......', '##.......'],
@@ -9327,11 +9328,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** CE QUE VAUT UNE CASE à son niveau `n` : « +15 % de dégâts de toutes les armes », « +2 relances par partie »… */
   function texteDeLaCase(c: CaseDeLArbre, n: number): string {
     if (n <= 0) return ''
-    if (c.id === 'defense') {
-      const race = raceDuHangar()
-      const v = valeurDeLaDefense(race, n)
-      return DEFENSE_DE_LA_RACE[race].stat === 'dephasage' ? `+${Math.round(v * 100)} point${v > 0.015 ? 's' : ''} de déphasage` : `+${enPourCent(v)} % ${DEFENSE_DE_LA_RACE[race].nom}`
-    }
     const v = c.valeurs[Math.min(NIVEAUX, n) - 1]
     // (au pluriel, le premier mot prend son s : « relances par partie »)
     if (c.unite === 'nombre') return `+${v} ${v > 1 ? c.dit.replace(/^(\S+)/, '$1s') : c.dit}`

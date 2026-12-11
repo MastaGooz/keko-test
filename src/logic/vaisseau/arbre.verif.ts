@@ -1,7 +1,7 @@
 /**
  * Vérifications de l'arbre du hangar (le jeu du vortex), sans navigateur.
  */
-import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, valeurDeLaDefense, FOIS_LA_CARTE, type Arbre } from './arbre.ts'
+import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, FOIS_LA_CARTE, type Arbre } from './arbre.ts'
 import { avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
 import { avancerLeMonde, encaisser, nouveauMonde, SAUVETAGE, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
 
@@ -17,7 +17,7 @@ verifier('les prix : la base × 1, 2, 4, 7, 11, la maîtrise × 16', [1, 2, 3, 4
 const a1 = ameliorer({}, 75, 'degats')
 verifier('améliorer paie le prix du niveau ; sans les crédits, refusé', a1 !== null && a1.credits === 25 && a1.arbre.degats === 1 && ameliorer({}, 49, 'degats') === null)
 const plein: Arbre = { degats: 5 }
-verifier('au niveau 5, la maîtrise s’achète (×16) ; celle de la Défense de la race, pas encore prête, non', ameliorer(plein, 800, 'degats')?.arbre.degats === MAITRISE && ameliorer({ defense: 5 }, 1e9, 'defense') === null)
+verifier('au niveau 5, la maîtrise s’achète (×16)', ameliorer(plein, 800, 'degats')?.arbre.degats === MAITRISE)
 verifier('le remboursement rend tout ce que l’arbre a coûté', rembourser({ degats: 2, aimant: 1 }).rendu === 50 + 100 + 50 && depenseDeLArbre({}) === 0)
 verifier('relu sans confiance : les inconnues tombent, les niveaux bornés à la maîtrise', JSON.stringify(lireArbre({ degats: 9, zut: 3, aimant: -1, cadence: '2' })) === JSON.stringify({ degats: MAITRISE }))
 verifier('la valeur d’une case est celle de son niveau', valeurDe({ degats: 3 }, 'degats') === FOIS_LA_CARTE * carte({ sorte: 'armes' }, 'degats', 'rare').bonus && valeurDe({}, 'degats') === 0)
@@ -28,7 +28,7 @@ const b0 = bonusDeLArbre({ blindage: 5 }, 'humains')
 const avecCarte = ajouterLeBonus(b0, carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune'))
 const bonusCarte = carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune').bonus
 verifier('le blindage de l’arbre et une carte Blindage s’additionnent (une seule entrée, une seule carte comptée)', avecCarte.length === 1 && avecCarte[0].n === 1 && Math.abs(avecLesBonus(C0, avecCarte).coque - C0.coque * (1 + valeurDe({ blindage: 5 }, 'blindage') + bonusCarte)) < 1e-9)
-verifier('la défense de la race va au trait de la race : le déphasage des Yhg’tharr en points', bonusDeLArbre({ defense: 3 }, 'innommes').some((x) => x.stat === 'dephasage' && Math.abs(x.somme - FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'innommes' }, 'dephasage', 'rare').bonus) < 1e-9) && bonusDeLArbre({ defense: 3 }, 'essaim').some((x) => x.stat === 'regeneration' && Math.abs(x.somme - FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'essaim' }, 'regeneration', 'rare').bonus) < 1e-9))
+verifier('Réparation : les soins rendent plus (25 % → 37,5 % au rang 5) ; une sauvegarde d’avant garde ses niveaux d’Héritage sur elle', Math.abs(configAvecLArbre(C0, { reparation: 5 }).invasion.soin.part - C0.invasion.soin.part * 1.5) < 1e-9 && lireArbre({ defense: 3 }).reparation === 3)
 
 // CE QUI N'EST PAS UNE CARTE
 const cA = configAvecLArbre(C0, { relance: 2, bannissement: 1, verrou: 5, armure: 5, credits: 4, reanimation: 1, cercle: 5, vitesseReanimation: 5 })
@@ -68,7 +68,7 @@ verifier('le Bannissement maîtrisé : la carte qui remplace la bannie monte d�
 const t2 = apresLaPrise(verrouiller(t0, trois, 2), 0, true)
 verifier('le Verrou maîtrisé : la verrouillée revient un cran plus rare ; un choix de plus compté', t2.posees[2]?.ta.rarete === 'peuCommune' && t2.choixFaits === 1)
 
-verifier('les rangs 1 à 5 valent deux fois les cartes commune à légendaire : le blindage de faction, la chance de critique en points', valeurDe({ blindage: 1 }, 'blindage') === FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune').bonus && valeurDe({ critique: 5 }, 'critique') === FOIS_LA_CARTE * carte({ sorte: 'armes' }, 'critique', 'legendaire').bonus && valeurDeLaDefense('innommes', 5) === FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'innommes' }, 'dephasage', 'legendaire').bonus)
+verifier('les rangs 1 à 5 valent deux fois les cartes commune à légendaire : le blindage de faction, la chance de critique en points', valeurDe({ blindage: 1 }, 'blindage') === FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune').bonus && valeurDe({ critique: 5 }, 'critique') === FOIS_LA_CARTE * carte({ sorte: 'armes' }, 'critique', 'legendaire').bonus)
 
 // LE RAYON D'ACTION MAÎTRISÉ : en stationnaire, monte en 5 s ; il accélère, retombe
 const cS = configAvecLArbre(C0, { portee: 6 })
@@ -92,6 +92,19 @@ const soin = (dx: number, depuis: number): number => {
   return w.coque / cV.coque
 }
 verifier(`Sauvetage maîtrisé : dans le cercle, +5 % en 1 s (${(soin(0, 0) * 100).toFixed(1)} %) ; hors du cercle ou cercle éteint, rien`, Math.abs(soin(0, 0) - 0.55) < 0.002 && soin(200, 0) === 0.5 && soin(0, 6) === 0.5)
+
+// RÉPARATION MAÎTRISÉE : un niveau gagné répare 20 % du blindage ; sans la maîtrise, rien
+const auNiveau = (arbre: Arbre): [number, number] => {
+  const c = configAvecLArbre({ ...cV, invasion: { ...cV.invasion, active: true, sansPortail: true, premiere: 1e9 } }, arbre)
+  const w = nouveauMonde(c, 5)
+  w.coque = 0.5 * c.coque
+  w.pepites.push({ id: 9999, x: w.vaisseau.x, y: w.vaisseau.y, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 6 } as (typeof w.pepites)[number])
+  for (let k = 0; k < 30; k++) avancerLeMonde(c, w, 1 / 60, { x: 0, y: 0 })
+  return [w.invasion.niveau, w.coque / c.coque]
+}
+const [nR, coqueR] = auNiveau({ reparation: 6 })
+const [nS, coqueS] = auNiveau({})
+verifier(`Réparation maîtrisée : niveau ${nR}, blindage ${(coqueR * 100).toFixed(0)} % ; sans elle, niveau ${nS}, ${(coqueS * 100).toFixed(0)} %`, nR === 2 && nS === 2 && Math.abs(coqueR - 0.7) < 0.005 && Math.abs(coqueS - 0.5) < 0.005)
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')
