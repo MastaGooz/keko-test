@@ -9340,18 +9340,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.rect(x - 2, y - 1 + e.dy, 1, s + 2, PEPITE[3], a)
           p.rect(x + s + 1, y - 1 + e.dy, 1, s + 2, PEPITE[3], a)
         }
-        // LES CRANS : cinq carrés, puis le losange de la maîtrise
+        // LES CRANS : cinq carrés, puis le losange de la maîtrise ; VIDES, D'UN GRIS-BLEU CLAIR (Keko, 11/12 : « trop foncés »)
+        const VIDE = N.hex('#5a6890')
         const yc = y + s + 3
         const xc = Math.round(x + s / 2 - (5 * 4 + 4) / 2)
         for (let k = 0; k < NIVEAUX; k++) {
           p.rect(xc + k * 4 - 1, yc - 1, 5, 5, MATIERES.encre.contour)
-          p.rect(xc + k * 4, yc, 3, 3, k < n ? C : COQUE[1])
+          p.rect(xc + k * 4, yc, 3, 3, k < n ? C : VIDE)
         }
         const mx = xc + 5 * 4 + 2
         const maitrisee = n >= MAITRISE
         p.rect(mx, yc - 1, 1, 1, MATIERES.encre.contour)
         p.rect(mx - 1, yc, 3, 3, MATIERES.encre.contour)
-        p.rect(mx, yc + 1, 1, 1, maitrisee ? N.hex('#fff2a8') : COQUE[1])
+        p.rect(mx, yc + 1, 1, 1, maitrisee ? N.hex('#fff2a8') : VIDE)
         if (maitrisee) p.glow(mx, yc + 1, 4, PEPITE[2], 0.5)
         zone(x - 2, y - 2, s + 4, s + 10, () => {
           caseChoisie = c.id

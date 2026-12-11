@@ -13802,3 +13802,4 @@ dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes t
   neuve, `ardoise`, un acier plus clair que celui des boutons, pour toutes les cases ; achetée, l'ardoise prend la teinte
   sombre de sa ligne sous le liseré.
 - **« Niveau N / 5 » en beige** (Keko, 11/12), achetée ou non — d'abord à la couleur de la ligne, gris sans achat.
+- **Les crans vides en gris-bleu clair** (`#5a6890`, Keko, 11/12 : « trop foncés »), le losange de la maîtrise aussi.
