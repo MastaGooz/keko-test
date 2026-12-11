@@ -13899,3 +13899,9 @@ on ne veut pas indiquer sa position »).
   un impact profond (90 → 28 Hz), un cuivre grave dissonant (la et si♭ graves, saturés) qui enfle sous un filtre qui s'ouvre,
   un grondement brun, 2,6 s. Mesurés : sans écrêtage, −21 et −17 dB RMS. Ils remplacent le son « designe ».
 - `&annonce=evenement`, `&annonce=grand` (le mini-boss), `&annonce=boss` : la grande annonce 4 s après le décollage, sans événement ; `&annonce=tout` : les trois à la suite, toutes les 4 s, en boucle.
+- **PUIS PLUS DISCRET** (Keko, 11/12 : « les contours trop gros et pleins ; un truc plus discret » ; « le son des événements
+  trop criard et aigu ») : le liseré devient un trait de 2 px — le bord passe du sombre au clair au rythme du battement, un
+  second plus sombre dessous —, d'abord une bande jusqu'à 7 px. Le son de l'événement redescend d'une octave : do4 et sol4
+  en FM douce (modulante à 2, un timbre de vibraphone), sans octave doublée, un souffle d'air de 600 à 1 600 Hz au lieu du
+  scintillement de 3 à 9 kHz, sous un passe-bas à 2 800 Hz. MESURÉ : son centroïde passe de 993 à 241 Hz, l'énergie
+  au-dessus de 2 kHz de 16 % à presque rien. Celui des grands ne change pas.

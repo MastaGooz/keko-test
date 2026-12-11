@@ -3217,18 +3217,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       grandeAnnonce = null
       return
     }
-    // LE LISERÉ : trois battements, de plus en plus faibles — UNE BANDE PLEINE qui s'épaissit et s'amincit, du plus clair au
-    // bord au plus sombre vers l'intérieur (une transparence se tramait en pointillés)
-    const TONS = a.grand ? [N.hex('#ffb0a8'), N.hex('#ff4a4a'), N.hex('#b01c24'), N.hex('#5a0a10')] : [PEPITE[3], PEPITE[2], N.hex('#b8860b'), N.hex('#5a3e08')]
+    // LE LISERÉ : trois battements, de plus en plus faibles — UN TRAIT FIN de 2 px, plus discret (Keko, 11/12 : « trop gros et
+    // pleins » — d'abord une bande jusqu'à 7 px) : le trait du bord passe du sombre au clair au rythme du battement, un
+    // second, plus sombre, dessous ; aucune transparence (elle se tramait en pointillés)
+    const TONS = a.grand ? [N.hex('#3a0a0e'), N.hex('#7a141a'), N.hex('#c02a30'), N.hex('#ff5a5a')] : [N.hex('#3a2806'), N.hex('#7a5410'), N.hex('#c89418'), PEPITE[2]]
     const bat = Math.max(0, Math.cos(((u % 0.6) / 0.6) * Math.PI * 2) * 0.5 + 0.5) * Math.max(0, 1 - u / DUREE_DE_LA_GRANDE_ANNONCE)
-    const n = Math.round(7 * bat)
-    for (let i = 0; i < n; i++) {
-      const C = TONS[Math.min(TONS.length - 1, Math.floor((i / n) * TONS.length))]
-      p.rect(0, i, W, 1, C)
-      p.rect(0, H - 1 - i, W, 1, C)
-      p.rect(i, 0, 1, H, C)
-      p.rect(W - 1 - i, 0, 1, H, C)
-    }
+    const k = Math.round(bat * (TONS.length - 1))
+    if (k > 0)
+      for (const [i, C] of [[0, TONS[k]], [1, TONS[k - 1]]] as [number, number][]) {
+        p.rect(0, i, W, 1, C)
+        p.rect(0, H - 1 - i, W, 1, C)
+        p.rect(i, 0, 1, H, C)
+        p.rect(W - 1 - i, 0, 1, H, C)
+      }
     // LE NOM : il frappe énorme, retombe à sa taille sur un ressort, puis, la dernière demi-seconde, remonte en rapetissant
     const largeur = largeurDe(a.titre, GRAS)
     const taille = Math.min(3, (W - 20) / Math.max(1, largeur))
