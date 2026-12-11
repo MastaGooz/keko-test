@@ -6486,8 +6486,7 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
   // (encore intouchable depuis le dernier coup : celui-ci ne compte pas)
   if (m.t < m.intouchableJusque) return
   m.toucheA = m.t
-  // (LA MAÎTRISE « AIMANT » : −20 % tant qu'un aimant attire les cristaux)
-  const degats = maitrise(c, 'aimant') && m.pepites.some((q) => q.aimanteeA !== undefined) ? degats0 * 0.8 : degats0
+  const degats = degats0
   // (LA MAÎTRISE « VITESSE DE RÉANIMATION » : touché, la recharge d'une vie avance de 3 s — voir `invasion.recharge`)
   if (maitrise(c, 'vitesseReanimation') && m.invasion.vies <= 0 && m.invasion.recharge !== undefined) m.invasion.recharge += 3
   // (UN COUP, BOUCLIER COMPRIS, ROMPT SES TENTACULES — voir `lacherLesOeufs`)

@@ -50,13 +50,7 @@ verifier('la prime de crédits grandit la récompense de fin (+20 %)', Math.abs(
 const cM = configAvecLArbre(C0, { armure: 6, reanimation: 6, degats: 6, aimant: 6, maniabilite: 5 })
 verifier('acquises, elles passent à la configuration ; au niveau 5, non', cM.maitrises.includes('degats') && cM.maitrises.includes('aimant') && !cM.maitrises.includes('maniabilite'))
 verifier('l’Armure maîtrisée : l’invincibilité après un coup, doublée ; la Réanimation : l’invincibilité du retour, doublée', cM.invulnerabilite === 2 * C0.invulnerabilite && cM.invasion.retour.invincible === 2 * C0.invasion.retour.invincible)
-const mA = nouveauMonde(cM, 1)
-mA.coque = 1000
-mA.bouclier = 0
-mA.plaques = []
-mA.pepites.push({ aimanteeA: 0 } as (typeof mA.pepites)[number])
-encaisser({ ...cM, armure: 0 }, mA, 0, 0, 100, [])
-verifier('l’Aimant maîtrisé : −20 % tant qu’un aimant attire les cristaux', Math.abs(1000 - mA.coque - 80) < 1e-9)
+verifier('Attraction maîtrisée : les aimants tombent deux fois plus souvent', cM.invasion.aimant === 2 * C0.invasion.aimant && configAvecLArbre(C0, { aimant: 5 }).invasion.aimant === C0.invasion.aimant)
 const cC = configAvecLArbre(C0, { credits: 6 })
 verifier('les Crédits maîtrisés : les mini-boss et les boss paient double', recompenseDeFin(cC, 1, tableau, { miniBoss: 1, boss: 1 }).total - recompenseDeFin(cC, 1, tableau, { miniBoss: 0, boss: 0 }).total === Math.round(2 * (C0.invasion.recompense.miniBoss + C0.invasion.recompense.boss) * (1 + cC.primeDeCredits)))
 const commune = carte({ sorte: 'armes' }, 'degats', 'commune')

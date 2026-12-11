@@ -65,7 +65,7 @@ export const CASES: CaseDeLArbre[] = [
   { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 100, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique (max 100 %)' },
   { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 125, valeurs: commeLaCarte(ARMES, 'cadence'), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence et de durée des attaques quand vous avez moins de 20 % de blindage' },
   { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 150, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: 'En stationnaire, la zone et la portée montent en 5 s jusqu’à +30 %' },
-  { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: 50, valeurs: commeLaCarte(FACTION, 'aimant'), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '-20 % de dégâts subis pendant qu’un aimant attire les cristaux' },
+  { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: 50, valeurs: commeLaCarte(FACTION, 'aimant'), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: 'Les aimants apparaissent deux fois plus souvent' },
   { id: 'experience', nom: 'Analyse', ligne: 'ressources', base: 75, valeurs: commeLaCarte(FACTION, 'experience'), unite: 'pourcent', dit: 'de cristaux récoltés', maitrise: 'Les cristaux violets valent 100 % de plus' },
   { id: 'credits', nom: 'Butin', ligne: 'ressources', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés' },
   { id: 'relance', nom: 'Nouvelle donne', ligne: 'ressources', base: 125, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'relance par partie', maitrise: 'Sans relance restante, on peut en payer une avec 10 % du blindage' },
@@ -175,6 +175,9 @@ export function configAvecLArbre(c: ConfigVaisseau, a: Arbre): ConfigVaisseau {
     invasion: {
       ...I,
       penalite: I.penalite / (1 + valeurDe(a, 'vitesseReanimation')),
+      // (LA MAÎTRISE « ATTRACTION » : les aimants tombent deux fois plus souvent — Keko, 11/12 ; d'abord −20 % de dégâts subis
+      // pendant qu'un aimant attire les cristaux)
+      aimant: I.aimant * (estMaitrisee(a, 'aimant') ? 2 : 1),
       // (RÉPARATION : les soins ramassés rendent plus — 25 % du blindage de base)
       soin: { ...I.soin, part: I.soin.part * (1 + valeurDe(a, 'reparation')) },
       retour: { ...I.retour, rayon: I.retour.rayon * (1 + valeurDe(a, 'cercle')), vie: Math.max(I.retour.vie, valeurDe(a, 'reanimation')), invincible: I.retour.invincible * (estMaitrisee(a, 'reanimation') ? 2 : 1) },
