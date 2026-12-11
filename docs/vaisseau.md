@@ -13801,3 +13801,4 @@ dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes t
 - **Les plaques en ardoise** (Keko, 11/12 : « le fond des boutons sombre et peu distinguable de l'écran ») : une matière
   neuve, `ardoise`, un acier plus clair que celui des boutons, pour toutes les cases ; achetée, l'ardoise prend la teinte
   sombre de sa ligne sous le liseré.
+- **« Niveau N / 5 » en beige** (Keko, 11/12), achetée ou non — d'abord à la couleur de la ligne, gris sans achat.

@@ -9392,7 +9392,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     plaque(p, 4, y, W - 8, h, 'encre')
     // (EN OR, toujours — Keko, 11/12 : « en jaune plutôt qu'en gris, pour le distinguer un peu plus »)
     motEnRelief(p, c.nom, W / 2, y + 5, true)
-    ecrire(p, n >= MAITRISE ? 'Maîtrisé' : `Niveau ${n} / ${NIVEAUX}`, W / 2, y + 17, n > 0 ? N.hex(clair) : COQUE[4], { align: 'center', police: GRAS })
+    ecrire(p, n >= MAITRISE ? 'Maîtrisé' : `Niveau ${n} / ${NIVEAUX}`, W / 2, y + 17, N.hex('#e8d6ae'), { align: 'center', police: GRAS })
     let yl = y + 28
     const ligne = (texte: string, couleur: number): void => {
       for (const li of replier(texte, W - 16).slice(0, 2)) {
