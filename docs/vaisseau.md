@@ -13744,3 +13744,5 @@ pas, mais on va l'implanter ; il nous le faut absolument » — puis « on va fa
   RACE » (la régénération des Xénoïdes, le déphasage des Yhg'tharr, le bouclier des Vectrans, la récupération de
   l'Empire) à la place de la Régénération et de l'Esquive, et une ARMURE en talent (−5 à −25 % de dégâts subis, sa
   maîtrise allonge l'invulnérabilité après un coup).
+- **La carte verrouillée revient à la même rareté** (le Verrou de base de Spell Brigade). LA HAUSSE D'UN CRAN AU CHOIX
+  SUIVANT sera LA MAÎTRISE DU VERROU, dans l'arbre du hangar (Keko, 11/12 : « on le fera dans l'arbre du hangar »).
