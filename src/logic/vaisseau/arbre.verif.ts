@@ -3,7 +3,7 @@
  */
 import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, valeurDeLaDefense, FOIS_LA_CARTE, type Arbre } from './arbre.ts'
 import { avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
-import { ajouterUnPilote, avancerLEquipage, avancerLeMonde, encaisser, etatDuPilote, nouveauMonde, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
+import { avancerLeMonde, encaisser, nouveauMonde, SAUVETAGE, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
 function verifier(quoi: string, vrai: boolean): void {
@@ -82,20 +82,16 @@ const mN = nouveauMonde(C0, 1)
 for (let k = 0; k < 60; k++) avancerLeMonde(C0, mN, 1 / 60, { x: 0, y: 0 })
 verifier('le Rayon d’action maîtrisé : en stationnaire, à mi-course en 2,5 s, plein en 5 s ; il accélère, il retombe ; sans la maîtrise, rien', Math.abs(mi - 0.5) < 0.02 && pleinS === 1 && (mS.stationnaire ?? 0) < 0.1 && (mN.stationnaire ?? 0) === 0)
 
-// SAUVETAGE MAÎTRISÉ : le cercle de l'abattu QUI L'A régénère l'allié qui y entre ; l'allié qui l'a, dans le cercle d'un autre, non
-const sauvetage = (avec: 0 | 1): number => {
-  const base: ConfigVaisseau = { ...C0, champ: { ...C0.champ, densite: 0 }, station: { ...C0.station, portee: -1 }, derive: { ...C0.derive, premier: 1e9 }, ennemi: { ...C0.ennemi, apparait: 1e9 } }
-  const cs = [0, 1].map((k) => configAvecLArbre(base, k === avec ? { cercle: 6 } : {}))
-  const w = nouveauMonde(cs[0], 3)
-  ajouterUnPilote(cs[0], w, 30, 0)
-  etatDuPilote(w, 1).phase = 'perdu'
-  w.coque = 0.5 * cs[0].coque
-  for (let k = 0; k < 60; k++) avancerLEquipage(cs, w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
-  return etatDuPilote(w, 0).coque / cs[0].coque
+// SAUVETAGE MAÎTRISÉ : le cercle laissé au retour rend 5 % de blindage par seconde à qui y vole, 5 s ; dehors ou après, rien
+const cV: ConfigVaisseau = { ...C0, champ: { ...C0.champ, densite: 0 }, station: { ...C0.station, portee: -1 }, derive: { ...C0.derive, premier: 1e9 }, ennemi: { ...C0.ennemi, apparait: 1e9 } }
+const soin = (dx: number, depuis: number): number => {
+  const w = nouveauMonde(cV, 3)
+  w.coque = 0.5 * cV.coque
+  w.cerclesDeSauvetage = [{ x: w.vaisseau.x + dx, y: w.vaisseau.y, rayon: 60, jusque: w.t + SAUVETAGE.duree - depuis }]
+  for (let k = 0; k < 60; k++) avancerLeMonde(cV, w, 1 / 60, { x: 0, y: 0 })
+  return w.coque / cV.coque
 }
-const parLAbattu = sauvetage(1)
-const parLuiMeme = sauvetage(0)
-verifier(`Sauvetage maîtrisé : dans le cercle de l’abattu qui l’a, +2 % en 1 s (${(parLAbattu * 100).toFixed(1)} %) ; avec la sienne seule, rien (${(parLuiMeme * 100).toFixed(1)} %)`, Math.abs(parLAbattu - 0.52) < 0.002 && Math.abs(parLuiMeme - 0.5) < 1e-9)
+verifier(`Sauvetage maîtrisé : dans le cercle, +5 % en 1 s (${(soin(0, 0) * 100).toFixed(1)} %) ; hors du cercle ou cercle éteint, rien`, Math.abs(soin(0, 0) - 0.55) < 0.002 && soin(200, 0) === 0.5 && soin(0, 6) === 0.5)
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')

@@ -607,6 +607,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (parametres.has('bord') && CONF.arene.active) monde.vaisseau = { ...monde.vaisseau, x: CONF.arene.rayon - 90 }
     // (le jeu du vortex : les deux canons tirent À TOUR DE RÔLE — le second part une demi-cadence après le premier)
     if (parametres.has('vortex') && CONF.armes.length === 2) monde.armesA = [0, CONF.armes[0].cadence / 2]
+    // (`&sauvetage` : un cercle de Sauvetage autour de lui, une minute, le blindage à moitié — pour juger la maîtrise d'un lien)
+    if (parametres.has('sauvetage')) ((monde.cerclesDeSauvetage = [{ x: monde.vaisseau.x, y: monde.vaisseau.y, rayon: CONF.invasion.retour.rayon, jusque: monde.t + 60 }]), (monde.coque = 0.5 * CONF.coque))
     // (`&vitrine` : les trois gemmes, trois fois, l'aimant, une plaque et un soin, posés en couronne autour de lui, hors
     // de son aimant — pour les juger d'un lien ; l'aimant est au nord, la plaque et le soin juste après, la couronne
     // s'ouvre de la petite à la grosse)
@@ -18599,6 +18601,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (place) p.place(0, 0)
   }
   /**
+   * LES CERCLES DE SAUVETAGE (la maîtrise — voir `SAUVETAGE`) : le cercle d'or du retour qui reste, un disque translucide
+   * où montent des ondes vers le bord, son trait qui bat doucement ; la dernière seconde, il s'efface.
+   */
+  function dessinerLesCerclesDeSauvetage(p: Peintre): void {
+    const C = (m.cerclesDeSauvetage ?? []).filter((o) => o.jusque > m.t)
+    if (C.length === 0) return
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (const o of C) {
+      const fin = Math.min(1, o.jusque - m.t)
+      const bat = 0.5 + 0.5 * Math.sin(m.t * 4)
+      p.disc(o.x, o.y, o.rayon, () => PEPITE[2], (d) => fin * (0.08 + 0.1 * Math.max(0, Math.sin(d * o.rayon * 0.5 - m.t * 5)) ** 6))
+      p.ring(o.x, o.y, o.rayon, 1, PEPITE[2], fin * (0.55 + 0.35 * bat))
+    }
+    p.place(0, 0)
+  }
+  /**
    * LES TÉLÉGRAPHES DU COLOSSE (Keko, 28/11 — voir `invasion.colosse.attaques`), rouges et sobres comme celui de la larve :
    * LA CHARGE, son couloir — deux bords fins, large comme lui, de sa longueur — qui se remplit de lui vers son bout, des
    * chevrons qui y courent dans son sens ; LA SALVE, une couronne de traits
@@ -28654,6 +28672,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesMeteoresAuSol(p)
     dessinerLesFlaquesAcides(p)
     dessinerLesAmorces(p)
+    dessinerLesCerclesDeSauvetage(p)
     dessinerLesTelegraphesDuColosse(p)
     dessinerLesTelegraphesDesAverses(p)
     dessinerLesTelegraphesDuSpectre(p)

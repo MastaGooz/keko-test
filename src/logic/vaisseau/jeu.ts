@@ -386,7 +386,11 @@ export const VAISSEAU = {
     // d'où il attire un cristal, `ramassage` où il le prend — voir `menerLeFantome`)
     // (`vie` : LA PART DU BLINDAGE RENDUE AU RETOUR — Keko, 10/12 : « la réanimation à 50 % » ; d'abord tout ; le futur
     // talent « Réanimation » de l'arbre du hangar la remontera — le bouclier et les plaques reviennent pleins)
-    retour: { vie: 0.5, rayon: 110, invincible: 2, marge: 60, vitesse: 85, charge: 4, fantome: { vitesse: 100, reactivite: 3, /** (FIXE, SANS LES CARTES — Keko, 05/12 : « très important » ; d'abord l'aimant de base du vaisseau, 40 ; puis « on va augmenter un peu l'aimant du fantôme à 45 ») */ aimant: 45, ramassage: 8, /** Le fantôme MÊME SEUL — l'essai `&fantome` (Keko, 05/12) : le compte de 10 s fait l'allié qui relève. */ seul: false as boolean }, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
+    // (`degats` : L'EXPLOSION DU RETOUR, en vies d'un petit — Keko, 11/12 : « de gros dégâts, mais pas tuer net ; assez pour
+    // tuer net la plupart des ennemis, mais pas les plus costauds, ni les boss et les mini-boss, qui prennent quand même les
+    // dégâts de base » ; 30 abat jusqu'à l'éventreur (24), pas le rayonneur (64), le mortier (70), le cuirassier (75) ni le
+    // gardien (96) ; d'abord tout ce qui n'était pas un grand, net)
+    retour: { vie: 0.5, rayon: 110, degats: 30, invincible: 2, marge: 60, vitesse: 85, charge: 4, fantome: { vitesse: 100, reactivite: 3, /** (FIXE, SANS LES CARTES — Keko, 05/12 : « très important » ; d'abord l'aimant de base du vaisseau, 40 ; puis « on va augmenter un peu l'aimant du fantôme à 45 ») */ aimant: 45, ramassage: 8, /** Le fantôme MÊME SEUL — l'essai `&fantome` (Keko, 05/12) : le compte de 10 s fait l'allié qui relève. */ seul: false as boolean }, aimante: 1, /** LA BULLE D'OR APRÈS UNE CARTE (Keko, 03/12 : « à la sortie d'une carte, si on est en plein milieu des ennemis, ça peut être chiant ») : la carte prise — niveau ou événement —, le même bouclier d'or que le retour, tant de secondes (voir `prendreLeTalent` dans `page.ts`). */ apresUneCarte: 1 },
     /**
      * LES VIES (Keko, 22/11 : « on a 5 vies au départ d'une partie, et à chaque fois qu'on est ressuscité, on consomme une
      * vie ; quand toutes les vies ont été épuisées, c'est game over ») : COMMUNES À L'ÉQUIPAGE (Keko) — chaque retour, de
@@ -2693,6 +2697,8 @@ export type Monde = {
   nueesFilles: { arme: number; x: number; y: number; nee: number; jusque: number; mordA: number }[]
   /** LE DÉPLOIEMENT DES TENTACULES (voir `Arme.deploiement`), de 0 (repliées) à 1 (à leur envergure). */
   deploiement: number
+  /** LES CERCLES DE SAUVETAGE (la maîtrise — voir `SAUVETAGE`) : où, de quel rayon, jusqu'à quand ; à tout l'équipage. */
+  cerclesDeSauvetage?: { x: number; y: number; rayon: number; jusque: number }[]
   /** EN STATIONNAIRE (la maîtrise du Rayon d'action — voir `STATIONNAIRE`), de 0 (il accélère) à 1 (5 s sans accélérer). */
   stationnaire?: number
   /** LES NUAGES D'INSECTES (voir `Arme.nuee`) : un par arme, où (sur le vaisseau), la dernière morsure signalée, ses bras — leur insecte, leur allongement (0 à 1), le dernier point où il était. */
@@ -11482,14 +11488,19 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     // IL REVIENT LÀ OÙ IL EST TOMBÉ, dans une explosion de lumière qui abat ce qui l'entoure
     const o = pointDeRetour(c, m)
     m.vaisseau = { ...nouveauVaisseau(), x: o.x, y: o.y }
+    const degats = c.ennemi.pv * I.retour.degats * vieAPlusieurs(c, m)
     for (const e of [...m.ennemis]) {
-      if (e.grand === true || Math.hypot(e.corps.x - o.x, e.corps.y - o.y) > I.retour.rayon + rayonDe(c, e)) continue
+      if (e.asteroide !== undefined || Math.hypot(e.corps.x - o.x, e.corps.y - o.y) > I.retour.rayon + rayonDe(c, e)) continue // (les roches, épargnées comme avant)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: false })
-      e.horsArmeA = m.t
-      e.pv = 0
-      abattreLEnnemi(c, m, e, ev)
+      e.pv -= degats
+      if (e.pv <= 0) {
+        e.horsArmeA = m.t
+        abattreLEnnemi(c, m, e, ev)
+      }
     }
     ev.push({ type: 'deflagration', x: o.x, y: o.y, rayon: I.retour.rayon })
+    // (LA MAÎTRISE « SAUVETAGE » : le cercle reste — voir `SAUVETAGE`)
+    if (maitrise(c, 'cercle')) (m.cerclesDeSauvetage ??= []).push({ x: o.x, y: o.y, rayon: I.retour.rayon, jusque: m.t + SAUVETAGE.duree })
   } else m.vaisseau = nouveauVaisseau()
   // (LA MOITIÉ DU BLINDAGE AU RETOUR — voir `retour.vie` ; le bouclier et les plaques, pleins)
   m.coque = I.sansPortail ? Math.max(1, Math.round(c.coque * I.retour.vie)) : c.coque
@@ -11818,6 +11829,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   tirerLesRails(c, m, ev)
   deployerLesTentacules(c, m, dt)
   tenirLeStationnaire(c, m, dt)
+  soignerDansLesCercles(c, m, dt)
   menerLesTentacules(c, m, ev)
   menerLesFouets(c, m, ev)
   menerLesBoutures(c, m, ev)
@@ -12903,27 +12915,18 @@ function menerLaRechargeDesVies(c: ConfigVaisseau, m: Monde, dt: number, ev: Eve
 }
 
 /**
- * LA MAÎTRISE « SAUVETAGE » (la case `cercle`) : le cercle d'un pilote abattu QUI L'A régénère de 2 % de blindage par seconde
- * les alliés en vol qui y entrent — sa taille à lui (Keko, 11/12 : « si un allié vient dans mon cercle alors que j'ai
- * Sauvetage, il n'est pas régénéré » ; d'abord la maîtrise de celui qui entrait, au rayon de son propre cercle).
+ * LA MAÎTRISE « SAUVETAGE » (la case `cercle`) : à son retour, le cercle de celui qui l'a RESTE `duree` secondes là où il
+ * revient, et rend `parSeconde` du blindage à quiconque y vole — lui compris, ses alliés aussi (Keko, 11/12 : « c'est utile
+ * uniquement en multijoueur et pas du tout en solo » ; « au moins 5 % par seconde pendant 5 secondes » ; d'abord, le cercle
+ * d'un pilote encore abattu régénérait de 2 % les alliés qui y entraient).
  */
-function soignerDansLesCercles(cs: ConfigVaisseau[], m: Monde, dt: number): void {
-  const eq = m.equipage
-  if (eq === undefined) return
-  const cercles: { k: number; x: number; y: number; r: number }[] = []
-  for (let k = 0; k < eq.pilotes.length; k++) {
-    const c = cs[k] ?? cs[0]
-    prendreLaMain(m, k)
-    if (m.phase !== 'vol' && maitrise(c, 'cercle')) cercles.push({ k, x: m.vaisseau.x, y: m.vaisseau.y, r: c.invasion.retour.rayon })
-  }
-  if (cercles.length > 0)
-    for (let j = 0; j < eq.pilotes.length; j++) {
-      const c = cs[j] ?? cs[0]
-      prendreLaMain(m, j)
-      if (m.phase !== 'vol' || m.coque >= c.coque) continue
-      if (cercles.some((o) => o.k !== j && Math.hypot(o.x - m.vaisseau.x, o.y - m.vaisseau.y) <= o.r)) m.coque = Math.min(c.coque, m.coque + 0.02 * c.coque * dt)
-    }
-  prendreLaMain(m, 0)
+export const SAUVETAGE = { duree: 5, parSeconde: 0.05 }
+function soignerDansLesCercles(c: ConfigVaisseau, m: Monde, dt: number): void {
+  const C = m.cerclesDeSauvetage
+  if (C === undefined || C.length === 0) return
+  if (m.equipage === undefined || m.equipage.actif === 0) m.cerclesDeSauvetage = C.filter((o) => o.jusque > m.t)
+  if (m.phase !== 'vol' || m.coque >= c.coque) return
+  if (C.some((o) => o.jusque > m.t && Math.hypot(o.x - m.vaisseau.x, o.y - m.vaisseau.y) <= o.rayon)) m.coque = Math.min(c.coque, m.coque + SAUVETAGE.parSeconde * c.coque * dt)
 }
 
 /** Combien d'AUTRES pilotes en vol sont dans le cercle du retour de celui dont c'est le tour (voir `invasion.vies`). */
@@ -13016,7 +13019,6 @@ export function avancerLEquipage(cs: ConfigVaisseau[], m: Monde, dt: number, dir
   }
   tour(chef, false)
   for (let k = 0; k < n; k++) if (k !== chef) tour(k, true)
-  soignerDansLesCercles(cs, m, dt)
   // (CE QUI EST RAMASSÉ AU TOUR DU MONDE — un œuf, l'or, une capsule — VA À CELUI QUI L'A RAMASSÉ, Keko, 05/12 : son
   // effet se joue sur son vaisseau, pas sur celui dont c'était le tour)
   for (let i = 0; i < n; i++)
