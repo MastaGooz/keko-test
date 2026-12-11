@@ -13750,3 +13750,7 @@ pas, mais on va l'implanter ; il nous le faut absolument » — puis « on va fa
   une seconde la prend, la Relance seule sur le côté) a été ESSAYÉE PUIS RETIRÉE le 11/12 (Keko : « je préférais l'ancien
   système, avec le maintien pour valider et les 3 boutons sur le côté ») : on MAINTIENT une carte pour la prendre, et les
   trois boutons du tri restent sur le côté. Le code est dans `git log` (ed5a5ad2).
+- **Les trois boutons du tri en couleur** (Keko, 11/12 : « annuler en rouge, verrouiller en jaune, la relance en gris…
+  ça manque un peu de vie ») : la Relance en MÉTAL CLAIR, le Bannissement en RUBIS (une matière neuve, `rubis`, plus vive
+  que le `rouge` d'« Annuler l'ordre »), le Verrou en OR ; l'icône et le compte à l'encre sombre, clairs sur le rubis ;
+  l'outil en main, un liseré blanc bat autour de son bouton.

@@ -4079,16 +4079,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const enMain = outilDuChoix === geste
         // (le verrou reste vif tant qu'une carte est verrouillée : une tape sur elle le rend)
         const vif = enMain || reste > 0 || (geste === 'verrou' && tri.verrouillees.some((v) => v))
+        // (CHACUN SA COULEUR — Keko, 11/12 : « annuler en rouge, verrouiller en jaune, la relance en gris… ça manque un peu
+        // de vie » : le métal clair, le rubis, l'or, l'encre sombre dessus ou claire sur le rubis ; EN MAIN, un liseré blanc
+        // qui bat autour)
+        const matiere: Matiere = geste === 'relance' ? 'metal' : geste === 'bannir' ? 'rubis' : 'or'
+        const encre = geste === 'relance' ? N.hex('#23262e') : geste === 'bannir' ? N.hex('#fff1f1') : N.hex('#3a1c04')
+        if (enMain) contourDuTri(p, x, yTri, LT, 15, N.WHITE, 0.6 + 0.4 * Math.sin(tReel * 8))
         boutonBase(p, x, yTri, LT, 15, vif, () => {
           if (geste === 'relance') {
             outilDuChoix = null
             agirSurLeTri('relance')
           } else outilDuChoix = enMain ? null : geste
         }, (dx, dy) => {
-          const c = vif ? (enMain ? N.hex('#ffffff') : COQUE[6]) : COQUE[3]
+          const c = vif ? encre : COQUE[3]
           iconeDuTri(p, geste, x + 4 + dx, yTri + 4 + dy, c)
           ecrire(p, String(reste), x + 19 + dx, yTri + dy + 4, c, { align: 'center', police: GRAS })
-        }, geste === 'relance' ? 'achat' : 'clic', { matiere: enMain ? (geste === 'bannir' ? 'rouge' : 'or') : 'acier' })
+        }, geste === 'relance' ? 'achat' : 'clic', { matiere })
       })
     }
     zoneDeLArsenal = null
@@ -5457,7 +5463,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * semés, toujours les mêmes) ; l'OR a sa ligne spéculaire et son reflet qui passe. Les teintes glissent : les ombres
    * vers le violet et le brun, les lumières vers le chaud. Aucun noir pur : le contour est l'encre la plus sombre.
    */
-  type Matiere = 'encre' | 'or' | 'creux' | 'eteint' | 'acier' | 'vert' | 'rouge' | 'clair' | 'metal'
+  type Matiere = 'encre' | 'or' | 'creux' | 'eteint' | 'acier' | 'vert' | 'rouge' | 'clair' | 'metal' | 'rubis'
   type Teintes = { contour: number; ombre: number; corps: number; haut: number; lumiere: number; lumiere2: number; grain: number; spec?: number }
   const MATIERES: Record<Matiere, Teintes> = {
     encre: { contour: N.hex('#07050d'), ombre: N.hex('#110d1a'), corps: N.hex('#1b1626'), haut: N.hex('#231d31'), lumiere: N.hex('#463b61'), lumiere2: N.hex('#342b4a'), grain: N.hex('#2a2339') },
@@ -5474,6 +5480,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // genre de gris clair, avec des reflets, pour bien le distinguer » : un gris neutre, sans le bleu de l'acier clair)
     metal: { contour: N.hex('#08080c'), ombre: N.hex('#4c505c'), corps: N.hex('#9ba1ad'), haut: N.hex('#b8bdc8'), lumiere: N.hex('#ffffff'), lumiere2: N.hex('#e4e7ee'), grain: N.hex('#a7adb8'), spec: N.hex('#ffffff') },
     rouge: { contour: N.hex('#12040a'), ombre: N.hex('#2c0a14'), corps: N.hex('#3e0f1c'), haut: N.hex('#4e1424'), lumiere: N.hex('#f0707a'), lumiere2: N.hex('#a8323e'), grain: N.hex('#5a1828') },
+    // (LE ROUGE VIF du Bannissement — Keko, 11/12 : « mettre de la couleur… ça manque un peu de vie » : un rubis franc,
+    // à côté de l'or du Verrou et du métal clair de la Relance)
+    rubis: { contour: N.hex('#1a0408'), ombre: N.hex('#6a1420'), corps: N.hex('#b02a36'), haut: N.hex('#cc3c48'), lumiere: N.hex('#ffb4b4'), lumiere2: N.hex('#ec6a70'), grain: N.hex('#bc323e'), spec: N.hex('#ffe4e4') },
   }
   /** Un petit hachage de position, pour le grain (toujours le même au même pixel). */
   const grainA = (x: number, y: number): number => {
