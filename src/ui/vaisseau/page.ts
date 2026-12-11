@@ -9389,13 +9389,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           p.rect(xc + k * 4, yc, 3, 3, k < n ? C : VIDE)
         }
         // (LE LOSANGE DE LA MAÎTRISE, PLUS GRAND — Keko, 11/12 : « très peu visible » : cinq pixels de haut au lieu d'un, cerné,
-        // d'or et qui luit une fois maîtrisé)
+        // à la couleur de sa ligne et qui luit une fois maîtrisé — Keko, 11/12 ; d'abord d'or)
         const mx = xc + 5 * 4 + 3
         const maitrisee = n >= MAITRISE
         const LOSANGE = [[0, -2, 1], [-1, -1, 3], [-2, 0, 5], [-1, 1, 3], [0, 2, 1]]
         for (const [dx, dy, l] of LOSANGE) p.rect(mx + dx - 1, yc + 1 + dy - 1, l + 2, 3, MATIERES.encre.contour)
-        for (const [dx, dy, l] of LOSANGE) p.rect(mx + dx, yc + 1 + dy, l, 1, maitrisee ? (dy < 0 ? N.hex('#fff2a8') : PEPITE[2]) : VIDE)
-        if (maitrisee) p.glow(mx, yc + 1, 6, PEPITE[2], 0.45 + 0.15 * Math.sin(t * 4 + i + j))
+        for (const [dx, dy, l] of LOSANGE) p.rect(mx + dx, yc + 1 + dy, l, 1, maitrisee ? (dy < 0 ? meler(C, N.WHITE, 0.5) : C) : VIDE)
+        if (maitrisee) p.glow(mx, yc + 1, 6, C, 0.45 + 0.15 * Math.sin(t * 4 + i + j))
         zone(x - 2, y - 2, s + 4, s + 10, () => {
           caseChoisie = c.id
           remboursementA = -10

@@ -13842,3 +13842,4 @@ configuration (`ConfigVaisseau.maitrises`, `maitrise(c, id)` dans `jeu.ts`) :
   l'Armure, la Réanimation, l'Aimant, les Crédits, le Bannissement, le Verrou ; les autres ne sont pas mesurées.
 - **Le losange de la maîtrise agrandi** (Keko, 11/12 : « très peu visible ») : cinq pixels de haut, cerné, gris-bleu des
   crans vides ; maîtrisé, d'or clair en haut et qui luit.
+- **Le losange maîtrisé à la couleur de sa ligne** (Keko, 11/12), le haut éclairci, sa lueur aussi ; d'abord d'or.
