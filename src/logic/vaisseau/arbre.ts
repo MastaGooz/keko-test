@@ -43,28 +43,31 @@ export type CaseDeLArbre = {
   maitrise: string
 }
 const P5 = (a: number, b: number, c: number, d: number, e: number): [number, number, number, number, number] => [a, b, c, d, e]
-/** LES VINGT CASES, ligne par ligne, du moins cher au plus cher. */
+/**
+ * LES VINGT CASES, ligne par ligne, du moins cher au plus cher. DES NOMS THÉMATIQUES (Keko, 11/12 : « trop littéraux, c'est
+ * pas très fun » ; d'abord Dégâts, Chance de critique…) : la description dit toujours ce que fait la case.
+ */
 export const CASES: CaseDeLArbre[] = [
-  { id: 'degats', nom: 'Dégâts', ligne: 'attaque', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de dégâts de toutes les armes', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de vie' },
-  { id: 'critiques', nom: 'Dégâts critiques', ligne: 'attaque', base: 150, valeurs: P5(0.07, 0.12, 0.18, 0.25, 0.32), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque coup non critique ajoute +1 % aux dégâts critiques (100 % au plus), remis à zéro au prochain critique' },
-  { id: 'cadence', nom: 'Cadence / durée', ligne: 'attaque', base: 200, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'de cadence et de durée de toutes les armes', maitrise: '+20 % de cadence sous 20 % de blindage' },
-  { id: 'portee', nom: 'Zone / portée', ligne: 'attaque', base: 250, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de zone et de portée de toutes les armes', maitrise: '15 % des explosions ont 140 % de zone' },
-  { id: 'critique', nom: 'Chance de critique', ligne: 'attaque', base: 300, valeurs: P5(0.04, 0.06, 0.08, 0.12, 0.16), unite: 'points', dit: 'de chance de critique', maitrise: 'Achève les ennemis sous 10 % de vie, sauf les grands' },
-  { id: 'aimant', nom: 'Aimant', ligne: 'ressources', base: 100, valeurs: P5(0.2, 0.4, 0.6, 0.8, 1), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '−20 % de dégâts subis pendant qu’un aimant attire les cristaux' },
-  { id: 'experience', nom: 'Expérience', ligne: 'ressources', base: 150, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'd’expérience', maitrise: 'Les gros cristaux valent 50 % de plus' },
-  { id: 'credits', nom: 'Crédits', ligne: 'ressources', base: 200, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés' },
-  { id: 'relance', nom: 'Relance', ligne: 'ressources', base: 250, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'relance par partie', maitrise: 'Sans relance restante, on peut en payer une avec 10 % du blindage' },
-  { id: 'bannissement', nom: 'Bannissement', ligne: 'ressources', base: 300, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'bannissement par partie', maitrise: 'La carte qui remplace la bannie est un cran plus rare' },
-  { id: 'vitesseReanimation', nom: 'Vitesse de réanimation', ligne: 'tirage', base: 100, valeurs: P5(0.1, 0.16, 0.25, 0.35, 0.45), unite: 'pourcent', dit: 'de vitesse de réanimation', maitrise: 'La recharge d’une vie avance plus vite quand on est touché' },
-  { id: 'cercle', nom: 'Cercle de réanimation', ligne: 'tirage', base: 150, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de taille du cercle de réanimation', maitrise: 'Dans le cercle, le blindage se régénère doucement' },
-  { id: 'reanimation', nom: 'Réanimation', ligne: 'tirage', base: 200, valeurs: P5(0.6, 0.7, 0.8, 0.9, 1), unite: 'rendu', dit: 'du blindage rendu au retour', maitrise: 'La bulle d’or du retour dure 2 s de plus' },
-  { id: 'technologie', nom: 'Technologie', ligne: 'tirage', base: 250, valeurs: P5(0.02, 0.04, 0.06, 0.08, 0.1), unite: 'points', dit: 'de technologie', maitrise: 'Le premier choix de la partie ne propose que des cartes peu communes ou mieux' },
-  { id: 'verrou', nom: 'Verrou', ligne: 'tirage', base: 300, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare' },
-  { id: 'blindage', nom: 'Blindage', ligne: 'survie', base: 100, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque retour au combat ajoute +5 % de blindage max' },
-  { id: 'armure', nom: 'Armure', ligne: 'survie', base: 150, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invulnérabilité après un coup passe de 1 s à 1,5 s' },
-  { id: 'defense', nom: 'Défense de la race', ligne: 'survie', base: 200, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race, à décider' },
-  { id: 'moteur', nom: 'Moteur', ligne: 'survie', base: 250, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de vitesse et de poussée', maitrise: 'Touché, +30 % de vitesse pendant 2 s' },
-  { id: 'maniabilite', nom: 'Maniabilité', ligne: 'survie', base: 300, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les roches qui dérivent ne vous heurtent plus' },
+  { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de dégâts de toutes les armes', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de vie' },
+  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 150, valeurs: P5(0.07, 0.12, 0.18, 0.25, 0.32), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque coup non critique ajoute +1 % aux dégâts critiques (100 % au plus), remis à zéro au prochain critique' },
+  { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 200, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'de cadence et de durée de toutes les armes', maitrise: '+20 % de cadence sous 20 % de blindage' },
+  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 250, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de zone et de portée de toutes les armes', maitrise: '15 % des explosions ont 140 % de zone' },
+  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: 300, valeurs: P5(0.04, 0.06, 0.08, 0.12, 0.16), unite: 'points', dit: 'de chance de critique', maitrise: 'Achève les ennemis sous 10 % de vie, sauf les grands' },
+  { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: 100, valeurs: P5(0.2, 0.4, 0.6, 0.8, 1), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '−20 % de dégâts subis pendant qu’un aimant attire les cristaux' },
+  { id: 'experience', nom: 'Analyse', ligne: 'ressources', base: 150, valeurs: P5(0.03, 0.06, 0.09, 0.12, 0.15), unite: 'pourcent', dit: 'd’expérience', maitrise: 'Les gros cristaux valent 50 % de plus' },
+  { id: 'credits', nom: 'Butin', ligne: 'ressources', base: 200, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés' },
+  { id: 'relance', nom: 'Nouvelle donne', ligne: 'ressources', base: 250, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'relance par partie', maitrise: 'Sans relance restante, on peut en payer une avec 10 % du blindage' },
+  { id: 'bannissement', nom: 'Purge', ligne: 'ressources', base: 300, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'bannissement par partie', maitrise: 'La carte qui remplace la bannie est un cran plus rare' },
+  { id: 'vitesseReanimation', nom: 'Ténacité', ligne: 'tirage', base: 100, valeurs: P5(0.1, 0.16, 0.25, 0.35, 0.45), unite: 'pourcent', dit: 'de vitesse de réanimation', maitrise: 'La recharge d’une vie avance plus vite quand on est touché' },
+  { id: 'cercle', nom: 'Sauvetage', ligne: 'tirage', base: 150, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de taille du cercle de réanimation', maitrise: 'Dans le cercle, le blindage se régénère doucement' },
+  { id: 'reanimation', nom: 'Renaissance', ligne: 'tirage', base: 200, valeurs: P5(0.6, 0.7, 0.8, 0.9, 1), unite: 'rendu', dit: 'du blindage rendu au retour', maitrise: 'La bulle d’or du retour dure 2 s de plus' },
+  { id: 'technologie', nom: 'Ingénierie', ligne: 'tirage', base: 250, valeurs: P5(0.02, 0.04, 0.06, 0.08, 0.1), unite: 'points', dit: 'de technologie', maitrise: 'Le premier choix de la partie ne propose que des cartes peu communes ou mieux' },
+  { id: 'verrou', nom: 'Ancrage', ligne: 'tirage', base: 300, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare' },
+  { id: 'blindage', nom: 'Coque renforcée', ligne: 'survie', base: 100, valeurs: P5(0.04, 0.08, 0.12, 0.16, 0.2), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque retour au combat ajoute +5 % de blindage max' },
+  { id: 'armure', nom: 'Résilience', ligne: 'survie', base: 150, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invulnérabilité après un coup passe de 1 s à 1,5 s' },
+  { id: 'defense', nom: 'Héritage', ligne: 'survie', base: 200, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race, à décider' },
+  { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: 250, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de vitesse et de poussée', maitrise: 'Touché, +30 % de vitesse pendant 2 s' },
+  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: 300, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les roches qui dérivent ne vous heurtent plus' },
 ]
 export const caseDe = (id: string): CaseDeLArbre | undefined => CASES.find((c) => c.id === id)
 
