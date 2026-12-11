@@ -13843,3 +13843,5 @@ configuration (`ConfigVaisseau.maitrises`, `maitrise(c, id)` dans `jeu.ts`) :
 - **Le losange de la maîtrise agrandi** (Keko, 11/12 : « très peu visible ») : cinq pixels de haut, cerné, gris-bleu des
   crans vides ; maîtrisé, d'or clair en haut et qui luit.
 - **Le losange maîtrisé à la couleur de sa ligne** (Keko, 11/12), le haut éclairci, sa lueur aussi ; d'abord d'or.
+- **Plus de point final dans la fiche** (Keko, 11/12 : « pourquoi un point à la fin de certaines phrases et pas d'autres ») :
+  les maîtrises s'écrivent sans point, comme les valeurs et le texte des cartes.
