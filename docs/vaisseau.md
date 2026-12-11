@@ -13845,3 +13845,4 @@ configuration (`ConfigVaisseau.maitrises`, `maitrise(c, id)` dans `jeu.ts`) :
 - **Le losange maîtrisé à la couleur de sa ligne** (Keko, 11/12), le haut éclairci, sa lueur aussi ; d'abord d'or.
 - **Plus de point final dans la fiche** (Keko, 11/12 : « pourquoi un point à la fin de certaines phrases et pas d'autres ») :
   les maîtrises s'écrivent sans point, comme les valeurs et le texte des cartes.
+- **La maîtrise pas encore achetée en vert**, comme la ligne « Suivant » (Keko, 11/12 : elle était grise) ; acquise, en or.

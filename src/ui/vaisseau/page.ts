@@ -9445,7 +9445,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     if (n > 0) ligne(texteDeLaCase(c, n), COQUE[6])
     if (n < NIVEAUX) ligne(`${n === 0 ? 'Niveau 1' : 'Suivant'} : ${texteDeLaCase(c, n + 1)}`, n === 0 ? COQUE[5] : RUNE[3])
-    else ligne(`Maîtrise : ${c.maitrise}`, n >= MAITRISE ? PEPITE[3] : COQUE[4])
+    // (PAS ENCORE ACHETÉE, EN VERT comme « Suivant » — Keko, 11/12 : d'abord en gris ; acquise, en or)
+    else ligne(`Maîtrise : ${c.maitrise}`, n >= MAITRISE ? PEPITE[3] : RUNE[3])
     // LE PIED : « Améliorer » et son prix, au milieu
     const yb = y + h - 19
     const suivant = n + 1
