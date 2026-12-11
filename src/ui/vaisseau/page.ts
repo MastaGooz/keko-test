@@ -3192,6 +3192,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let grandeAnnonce: { titre: string; grand: boolean; t0: number } | null = null
   const DUREE_DE_LA_GRANDE_ANNONCE = 1.9
   const ROUGE_DE_L_ANNONCE = { pied: N.hex('#7a1418'), milieu: N.hex('#e03a40'), haut: N.hex('#ff8a80'), bord: N.hex('#ffd6d0'), dessous: N.hex('#4a0a0e'), cerne: N.hex('#1a0406'), trait: 2 }
+  /** LE VOLUME D'UN SON DE GRAND (Lumina ne place pas ses sons) : plein à moins de 160 du vaisseau, puis il baisse, jamais sous 40 % ; le Léviathan, toujours plein — il emplit l'écran. */
+  function volumeDUnGrand(e: Ennemi | undefined, x: number, y: number): number {
+    if (e?.sorte === 'serpent') return 1
+    const d = Math.hypot(x - m.vaisseau.x, y - m.vaisseau.y)
+    return Math.max(0.4, Math.min(1, 1 - (d - 160) / 400))
+  }
   function lancerLaGrandeAnnonce(titre: string, grand: boolean): void {
     grandeAnnonce = { titre: titre.toUpperCase(), grand, t0: t }
     secouer(grand ? 2.2 : 1.4)
@@ -27029,17 +27035,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'cracheurVise':
           break
-        case 'colossePrepare':
-          jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
+        case 'colossePrepare': {
+          // (UN GRAND TÉLÉGRAPHIE — Keko, 11/12 : ses sons à lui, en Lumina — le grognement avant une charge, l'énergie qui se
+          // ramasse avant un tir ; le cuirassier garde le bip « designe »)
+          const e = m.ennemis.find((x) => x.id === ev.id)
+          if (e?.grand === true) jouerUnNouveau(ev.sorte === 'charge' && (ev.attaque ?? 'charge') === 'charge' ? 'grandPrepareCharge' : 'grandPrepareTir', volumeDUnGrand(e, ev.x, ev.y))
+          else jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
+        }
         case 'colosseCharge':
           // (IL CHARGE : son élan, une secousse, une gerbe d'étincelles rouges et d'acier derrière lui — le cuirassier, en
           // plus petit)
           {
-            const petit = m.ennemis.find((e) => e.id === ev.id)?.sorte === 'cuirassier'
-            // (… LE LÉVIATHAN CRIE — Keko, 29/11 : une machine qui grince, un grondement dessous)
-            if (m.ennemis.find((e) => e.id === ev.id)?.sorte === 'serpent') jouer('criDuLeviathan', depuisLeBoss(ev.x))
-            jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
+            const qui = m.ennemis.find((e) => e.id === ev.id)
+            const petit = qui?.sorte === 'cuirassier'
+            // (… UN GRAND RUGIT EN CHARGEANT — Keko, 11/12, en Lumina : `grandCharge` ; d'abord, le Léviathan criait 3,2 s
+            // — « criDuLeviathan », qui se chevauchait aux charges enchaînées — et le colosse prenait le coup de propulseur)
+            if (qui?.grand === true) jouerUnNouveau('grandCharge', volumeDUnGrand(qui, ev.x, ev.y))
+            else jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
             secouer(petit ? 0.8 : 1.5)
             for (let i = 0; i < (petit ? 6 : 10); i++) {
               const a = R.range(0, Math.PI * 2)
@@ -27048,7 +27061,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           break
         case 'colosseSalve':
-          jouer('crachat', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (… SA SALVE, UNE DÉCHARGE GRASSE — Keko, 11/12, en Lumina ; d'abord le crachat d'un seul)
+          {
+            const qui = m.ennemis.find((e) => e.id === ev.id)
+            if (qui?.grand === true) jouerUnNouveau('grandSalve', volumeDUnGrand(qui, ev.x, ev.y))
+            else jouer('crachat', { dx: ev.x - v.x, dy: ev.y - v.y })
+          }
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 10 })
           break
         case 'stagger':
@@ -27080,13 +27098,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // soufflent en continu, voir `rocheQuiSouffle`)
           break
         case 'spectrePrepare':
-          jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (… L'ÉNERGIE QUI SE RAMASSE — Keko, 11/12, en Lumina ; d'abord « designe »)
+          jouerUnNouveau('grandPrepareTir', volumeDUnGrand(undefined, ev.x, ev.y))
           break
         case 'spectreTeleporte':
           // (IL SE TÉLÉPORTE : un éclair à son départ et à son arrivée, le son du déphasage, des étincelles)
           flashs.push({ x: ev.x0, y: ev.y0, t0: t, r: 16 })
           flashs.push({ x: ev.x, y: ev.y, t0: t, r: 20 })
-          jouer('dephase', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (… SON SON À LUI — Keko, 11/12, en Lumina ; d'abord « dephase », celui du déphasage du joueur)
+          jouerUnNouveau('spectreTeleport', volumeDUnGrand(undefined, ev.x, ev.y))
           for (let i = 0; i < 12; i++) {
             const a = R.range(0, Math.PI * 2)
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.15, 0.3), i % 3 === 0 ? N.WHITE : METAL_DES_TIREURS[6], 1, 1.5)
@@ -27103,7 +27123,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           rayonsEnnemis.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t, largeur: ev.largeur ?? 12 })
           // (… UN GROS LASER — Keko, 29/11 : « un son plus grave ; là on dirait un bébé laser » : d'abord le son du rail)
-          jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (… LE SPECTRE, SON RAYON SPECTRAL — Keko, 11/12, en Lumina ; le rayonneur garde le gros laser)
+          if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'spectre')) jouerUnNouveau('spectreRayon', volumeDUnGrand(undefined, ev.x, ev.y))
+          else jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
           secouer(0.6)
           break
         case 'interception':
@@ -27160,7 +27182,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'serpentSort':
           // (… TENU TOUTE LA SORTIE — Keko, 30/11 : voir `criDeSortie`)
-          jouer('criDeSortie', depuisLeBoss(ev.x))
+          // (… UN SEUL CRI TENU, EN LUMINA — Keko, 11/12 : « un cri sur la durée » : `leviathan-cri`, 8 s ; d'abord cinq vagues)
+          jouerUnNouveau('leviathanCri')
           break
         case 'trouNoirEffondre': {
           // (LE TROU S'EFFONDRE, le Léviathan né : son vrombissement qui s'écrase, un éclair violet, une gerbe d'éclats,
@@ -27549,7 +27572,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (UN SEGMENT DU LÉVIATHAN EXPLOSE — Keko, 29/11 : « une animation de destruction des segments, et surtout une
           // animation finale de destruction de la tête » : l'obus, des éclats d'acier rouille, une gerbe ; LA TÊTE, une
           // chaîne d'explosions qui court sur elle et grossit, puis la grande — voir `menerLaFinDuLeviathan`)
-          if (ev.tete) finDuLeviathan = { x: ev.x, y: ev.y, rayon: ev.rayon, cap: ev.cap, t0: t, prochaine: t, fini: false }
+          // (… ET SON DERNIER CRI — Keko, 11/12, en Lumina, sous la chaîne d'explosions)
+          if (ev.tete) {
+            finDuLeviathan = { x: ev.x, y: ev.y, rayon: ev.rayon, cap: ev.cap, t0: t, prochaine: t, fini: false }
+            jouerUnNouveau('grandMort')
+          }
           else exploserUnSegment(ev.x, ev.y, ev.rayon, 1, 6)
           break
         }
@@ -27886,7 +27913,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // résidus rouges ; surprends-moi » : ses capteurs lâchent dans un éclair blanc-cyan qui vire au rouge ; quelques
             // éclats d'acier sombre qui tournent ; une giclée de fluide rouge, des braises de métal chauffé qui dérivent ;
             // une scorie au sol, ses grains qui refroidissent — voir `dessinerLesTaches` ; un grésillement, un tintement de tôle)
-            jouer('courtCircuit', { dx: ev.x - v.x, dy: ev.y - v.y })
+            // (… UN GRAND MEURT EN RUGISSANT — Keko, 11/12, en Lumina ; d'abord le court-circuit de n'importe quelle machine)
+            if (ev.sorte === 'colosse' || ev.sorte === 'spectre') jouerUnNouveau('grandMort', volumeDUnGrand(undefined, ev.x, ev.y))
+            else jouer('courtCircuit', { dx: ev.x - v.x, dy: ev.y - v.y })
             compter('rivaux', 1)
             // (… JUSTE DES DÉBRIS — Keko, 30/11 : « ça fait trop penser à du sang, trop biologique » : plus de fluide rouge,
             // de braises rouges ni de scorie ; l'éclair des capteurs, les débris de sa coque, quelques étincelles électriques)

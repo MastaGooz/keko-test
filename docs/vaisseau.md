@@ -13910,3 +13910,31 @@ on ne veut pas indiquer sa position »).
 - **ENCORE PLUS DISCRET** (Keko, 11/12 : « un contour un peu moins opaque ; diminue un peu le volume des sons ») : la couleur
   du trait mêlée à 40 % du noir de l'espace (une vraie transparence, essayée à 60 %, se tramait en tirets) ; les deux sons
   moins forts, 0,55 et 0,6 (d'abord 0,8 et 0,9).
+
+### Les sons des mini-boss et du boss, en Lumina (11/12)
+
+Keko : « rework les sons des mini-boss / boss avec Lumina ; des sons pour les différentes attaques, et le son du boss quand
+il spawn, un cri sur la durée ». Inventaire d'abord : tous les télégraphes des trois grands jouaient le même bip
+(« designe », 0,3 s, très bas) ; le colosse chargeait au coup de propulseur du vaisseau ; le spectre se téléportait au son
+du déphasage du joueur ; les deux mouraient au court-circuit de n'importe quelle machine ; le cri de sortie du Léviathan
+(`criDeSortie`, 8,6 s) était cinq vagues ; son cri de charge (3,2 s) se chevauchait aux charges enchaînées.
+
+Huit recettes (`scripts/lumina/`), sur des briques communes (`grands.ts` : une GORGE de bête — deux dents de scie
+désaccordées, rugueuses, saturées, sous un filtre formant —, un SOUFFLE, un IMPACT) :
+
+| son | quand | ce que c'est |
+|---|---|---|
+| `grand-prepare-charge` | le télégraphe d'une charge (colosse, Léviathan) | un grognement qui monte et s'ouvre, une aspiration, un raclement au bout, 1,2 s |
+| `grand-prepare-tir` | le télégraphe d'un tir (salve du colosse ; rayon, rafale et téléportation du spectre ; souffle, salve et boulet du Léviathan) | un bourdon qui monte d'une quinte et bat de plus en plus vite, un souffle, un sifflement qui se tend, 1,1 s |
+| `grand-charge` | la charge (colosse, Léviathan) | un rugissement bref sur un coup sourd et un grand souffle qui passe, 1 s |
+| `grand-salve` | la salve du colosse | un claquement mouillé, douze éclats de bile, un fond grave, 0,7 s |
+| `spectre-rayon` | le rayon du spectre | un claquement, un bourdon creux à la quarte, un chœur voilé, 1,1 s |
+| `spectre-teleport` | sa téléportation | une aspiration qui coupe net, un pop grave, une traîne ondulante, 0,9 s |
+| `leviathan-cri` | la sortie du Léviathan (`serpentSort`) | UN SEUL CRI TENU : il monte, éclate en hurlement rauque à deux voix à la quinte, tient en ondulant, se brise en deux reprises, finit en râle ; un sub dessous, 8 s |
+| `grand-mort` | la mort du colosse, du spectre, de la tête du Léviathan | un dernier rugissement qui s'étrangle d'une octave, un gros impact, une déchirure, 2,2 s |
+
+Mesurés : aucun écrêtage, de −22 à −17 dB RMS. Le cuirassier (qui passe par `menerLeColosse`) et le rayonneur gardent
+leurs sons ; le souffle et la salve dorsale du Léviathan, déjà à lui, ne changent pas ; la chaîne d'explosions de sa tête
+reste, son dernier cri dessous. Lumina ne place pas ses sons : `volumeDUnGrand` (plein à moins de 160, jamais sous 40 % ; le
+Léviathan toujours plein). `colossePrepare` porte maintenant l'`attaque` du Léviathan (charge, souffle, boulet se
+télégraphiaient tous en « charge »). Pour les entendre : `&colosse`, `&spectre`, `&serpent`.

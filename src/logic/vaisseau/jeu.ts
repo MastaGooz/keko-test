@@ -2978,7 +2978,8 @@ export type Evenement =
   /** La jauge d'un grand est pleine : il est étourdi (voir `ebranler`). */
   | { type: 'stagger'; id: number; x: number; y: number }
   /** Le colosse prépare une attaque, charge, crache une couronne (voir `menerLeColosse`). */
-  | { type: 'colossePrepare'; id: number; sorte: 'charge' | 'salve'; x: number; y: number }
+  // (`attaque` : celle du Léviathan, dont la charge, le souffle et le boulet se télégraphient tous en « charge » — pour son son)
+  | { type: 'colossePrepare'; id: number; sorte: 'charge' | 'salve'; x: number; y: number; attaque?: string }
   | { type: 'colosseCharge'; id: number; x: number; y: number }
   | { type: 'colosseSalve'; id: number; x: number; y: number }
   | { type: 'cracheurCrache'; id: number; x: number; y: number }
@@ -6044,7 +6045,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         const sorte = (['charge', 'salve', 'large', 'boulet'] as const)[n % 4]
         tete.coups = n + 1
         tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep: sorte === 'charge' ? A.charge.prepare : sorte === 'salve' ? A.salve.prepare : sorte === 'boulet' ? A.boulet.prepare : A.souffle.prepare }
-        ev.push({ type: 'colossePrepare', id: tete.id, sorte: sorte === 'salve' ? 'salve' : 'charge', x: b.x, y: b.y })
+        ev.push({ type: 'colossePrepare', id: tete.id, sorte: sorte === 'salve' ? 'salve' : 'charge', x: b.x, y: b.y, attaque: sorte })
       }
     } else {
       const age = m.t - at.depuis

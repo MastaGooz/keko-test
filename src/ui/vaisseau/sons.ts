@@ -288,7 +288,18 @@ const NOUVEAUX_LUMINA = {
   // (UN PEU MOINS FORTS — Keko, 11/12 : d'abord 0,8 et 0,9)
   annonceEvenement: { fichiers: ['annonce-evenement.wav'], gain: 0.55 },
   annonceGrand: { fichiers: ['annonce-grand.wav'], gain: 0.6 },
-} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
+  // (… ET LES SONS DES GRANDS — Keko, 11/12 : « rework les sons des mini-boss et du boss avec Lumina, des sons pour leurs
+  // attaques, et le cri du boss quand il spawn, sur la durée » : nos recettes `scripts/lumina/grand-*.ts`, `spectre-*.ts`,
+  // `leviathan-cri.ts`, sur les briques de `grands.ts` — une gorge de bête, un souffle, un impact)
+  grandPrepareCharge: { fichiers: ['grand-prepare-charge.wav'], gain: 0.55 },
+  grandPrepareTir: { fichiers: ['grand-prepare-tir.wav'], gain: 0.5 },
+  grandCharge: { fichiers: ['grand-charge.wav'], gain: 0.6 },
+  grandSalve: { fichiers: ['grand-salve.wav'], gain: 0.55 },
+  spectreRayon: { fichiers: ['spectre-rayon.wav'], gain: 0.6 },
+  spectreTeleport: { fichiers: ['spectre-teleport.wav'], gain: 0.55 },
+  leviathanCri: { fichiers: ['leviathan-cri.wav'], gain: 0.7 },
+  grandMort: { fichiers: ['grand-mort.wav'], gain: 0.7 },
+} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'grandSalve' | 'spectreRayon' | 'spectreTeleport' | 'leviathanCri' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {
