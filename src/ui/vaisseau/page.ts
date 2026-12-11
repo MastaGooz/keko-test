@@ -9335,7 +9335,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   function dessinerLesTalents(p: Peintre, y0: number): void {
     const y1 = y0 + hautScene
-    const hi = paysage ? -2 : H_INFO + 6
+    // (UNE LIGNE DE PLUS QUE LA FICHE DU HANGAR : la marge du texte le fait passer à cinq lignes au plus)
+    const hi = paysage ? -2 : H_INFO + 15
     const pas = Math.floor((W - 8) / 5)
     // (« Rembourser » en haut à droite de la grille : la fiche garde toute sa largeur pour « Améliorer »)
     dessinerLeRemboursement(p, y0 + 5)
@@ -9438,7 +9439,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     ecrire(p, n >= MAITRISE ? 'Maîtrisé' : `Niveau ${n} / ${NIVEAUX}`, W / 2, y + 17, N.hex('#e8d6ae'), { align: 'center', police: GRAS })
     let yl = y + 28
     const ligne = (texte: string, couleur: number): void => {
-      for (const li of replier(texte, W - 16).slice(0, 2)) {
+      // (UNE MARGE DE 8 DE CHAQUE CÔTÉ DE LA PLAQUE — Keko, 11/12 : le texte touchait parfois ses bords)
+      for (const li of replier(texte, W - 24).slice(0, 3)) {
         ecrire(p, li, W / 2, yl, couleur, { align: 'center' })
         yl += 9
       }

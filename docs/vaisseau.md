@@ -13846,3 +13846,4 @@ configuration (`ConfigVaisseau.maitrises`, `maitrise(c, id)` dans `jeu.ts`) :
 - **Plus de point final dans la fiche** (Keko, 11/12 : « pourquoi un point à la fin de certaines phrases et pas d'autres ») :
   les maîtrises s'écrivent sans point, comme les valeurs et le texte des cartes.
 - **La maîtrise pas encore achetée en vert**, comme la ligne « Suivant » (Keko, 11/12 : elle était grise) ; acquise, en or.
+- **Une marge pour le texte de la fiche** (Keko, 11/12 : il touchait parfois les bords du cadre) : replié à `W - 24` au lieu de `W - 16`, 8 px de chaque côté dans la plaque au lieu de 4 ; trois lignes par bloc au lieu de deux, et la fiche de l'arbre grandit d'une ligne (`H_INFO + 15`) pour que la Technologie, plus longue, ne soit pas coupée.
