@@ -78,8 +78,8 @@ export const CASES: CaseDeLArbre[] = [
   { id: 'blindage', nom: 'Coque renforcée', ligne: 'survie', base: 50, valeurs: commeLaCarte(FACTION, 'blindage'), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque réanimation ajoute +5 % de blindage max' },
   { id: 'armure', nom: 'Résilience', ligne: 'survie', base: 75, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invincibilité après avoir subi des dégâts dure deux fois plus longtemps' },
   { id: 'defense', nom: 'Héritage', ligne: 'survie', base: 100, valeurs: commeLaCarte(FACTION, 'regeneration'), unite: 'pourcent', dit: 'au trait de la race', maitrise: 'Une maîtrise par race, à décider' },
-  { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: 125, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse et de poussée', maitrise: 'Touché, +30 % de vitesse pendant 2 s' },
-  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: 150, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les roches qui dérivent ne vous heurtent plus' },
+  { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: 125, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse', maitrise: 'Augmente brièvement la vitesse après avoir subi des dégâts' },
+  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: 150, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les astéroïdes qui dérivent lentement ne vous blessent plus' },
 ]
 export const caseDe = (id: string): CaseDeLArbre | undefined => CASES.find((c) => c.id === id)
 
