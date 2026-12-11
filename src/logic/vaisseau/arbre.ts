@@ -60,11 +60,11 @@ const FACTION: Cible = { sorte: 'faction', race: 'humains' }
  * pas très fun » ; d'abord Dégâts, Chance de critique…) : la description dit toujours ce que fait la case.
  */
 export const CASES: CaseDeLArbre[] = [
-  { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: 100, valeurs: commeLaCarte(ARMES, 'degats'), unite: 'pourcent', dit: 'de dégâts', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de vie' },
-  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 150, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique, 100 % au plus' },
+  { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: 100, valeurs: commeLaCarte(ARMES, 'degats'), unite: 'pourcent', dit: 'de dégâts', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de blindage' },
+  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 150, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique (max 100 %)' },
   { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 200, valeurs: commeLaCarte(ARMES, 'cadence'), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence et de durée des attaques quand vous avez moins de 20 % de blindage' },
   { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 250, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: 'En stationnaire, la zone et la portée montent en 5 s jusqu’à +30 %' },
-  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: 300, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'points', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis faibles sous 10 % de vie' },
+  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: 300, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'points', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis (hors boss) sous 10 % de blindage' },
   { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: 100, valeurs: commeLaCarte(FACTION, 'aimant'), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '-20 % de dégâts subis pendant qu’un aimant attire les cristaux' },
   { id: 'experience', nom: 'Analyse', ligne: 'ressources', base: 150, valeurs: commeLaCarte(FACTION, 'experience'), unite: 'pourcent', dit: 'd’expérience', maitrise: 'Les gros cristaux valent 50 % de plus' },
   { id: 'credits', nom: 'Butin', ligne: 'ressources', base: 200, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés' },
