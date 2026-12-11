@@ -13793,5 +13793,5 @@ dans Spell Brigade » ; toutes mes propositions validées (« je valide toutes t
 - **Retouches** (Keko, 11/12) : « Améliorer » EN VERT, le prix en vert clair (une dépense de crédits, comme « Vendre ») ;
   le titre de la fiche TOUJOURS EN OR (« en jaune plutôt qu'en gris ») ; LES DESSINS EN MATIÈRE (« ils manquent de
   texture ») — un cerne d'encre et une ombre portée, un dégradé du haut vers le bas, un biseau clair en haut et à gauche,
-  sombre en bas et à droite, et, allumés, un éclat qui les traverse () ; le Cercle et la
+  sombre en bas et à droite, et, allumés, un éclat qui les traverse (`dessinerLeDessinDeLaCase`) ; le Cercle et la
   Maniabilité épaissis.
