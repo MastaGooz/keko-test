@@ -14097,3 +14097,7 @@ haut à l'écran, les ailes repliées, son ombre au sol ; ni morsure ni heurt (`
 dans le cercle (rayon 46, 5 morsures) et les roches dessous comme sa charge. Le disque remplit le cercle du centre vers le
 bord et bat en clair sur la fin ; l'atterrissage : un écrasement en Lumina (`colosse-atterrit`), l'écran qui tremble, un
 éclair, une onde jusqu'au bord, des éclats. *Chiffres de moi.*
+Keko : « pas hyper lisible que le boss ne touche pas quand il est en l'air, son image est la même » — en vol, il monte plus
+haut à l'écran, grandit, et devient TRANSLUCIDE (tramé par `fade`, dès l'envol et jusqu'à l'impact), au-dessus de son OMBRE
+noire cernée de rouge (noire seule, elle se perdait sur l'espace). Mesuré à la capture : le colosse est peint par
+`dessinerUnTraqueur` (sa coque gardée), pas par `peindreLeColosse` — c'est là que l'effet est posé.

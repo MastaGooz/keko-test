@@ -12531,6 +12531,28 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const morsure = t * 18 + phase
     // (LES TRAQUEURS DE LA TRAME, les drones du corps à corps — voir `TRAQUEURS`, `dessinerUnTraqueur`)
     const tq = segmentDuDessin?.rang === 0 ? TETE_DU_SERPENT : TRAQUEURS[sorte ?? 'petit']
+    // (LE COLOSSE EN L'AIR, DANS SON BOND — Keko, 12/12 : « pas hyper lisible que le boss ne touche pas quand il est en l'air,
+    // son image est la même » ; voir `colosse.attaques.bond`) : il se ramasse un peu ; en vol, il monte plus haut à l'écran,
+    // grandit, devient TRANSLUCIDE — tramé, comme un fantôme — dès l'envol et jusqu'à l'impact, au-dessus de SON OMBRE,
+    // noire et cernée de rouge (noire seule, elle se perdait sur l'espace) : c'est elle qui retombe dans le cercle
+    if (tq !== undefined && deforme === undefined && sorte === 'colosse') {
+      const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
+      const BD = CONF.invasion.colosse.attaques.bond
+      if (at?.sorte === 'bond' && at.phase === 'agit') {
+        const h = Math.sin(Math.PI * Math.min(1, (m.t - at.depuis) / BD.vol))
+        const plein = Math.min(1, 4 * h)
+        const ro = taille * tq.vue * 5 * (1 - 0.2 * h)
+        p.disc(x, y, ro, N.hex('#020106'), 0.9)
+        p.ring(x, y, ro, 1, TOILE[3], 0.9)
+        const pf = p as unknown as { fade: number }
+        const avant = pf.fade
+        pf.fade = avant * (1 - 0.6 * plein)
+        dessinerUnTraqueur(p, x, y - 26 * h, cap, phase, tq, taille * tq.vue * (1 + 0.3 * h), blanchi, ronge, gele, sorte)
+        pf.fade = avant
+        return
+      }
+      if (at?.sorte === 'bond' && at.phase === 'prepare') return dessinerUnTraqueur(p, x, y, cap, phase, tq, taille * tq.vue * (1 - 0.08 * Math.min(1, (m.t - at.depuis) / BD.prepare)), blanchi, ronge, gele, sorte)
+    }
     if (tq !== undefined && deforme === undefined) return dessinerUnTraqueur(p, x, y, cap, phase, tq, taille * tq.vue * echelleDuDessin, blanchi, ronge, gele, sorte)
     // (UNE IMAGE PAR POSE — Keko, 21/11, les FPS dézoomé au plus : MESURÉ, cent vingt insectes peints polygone par polygone
     // prenaient un quart de l'image. Un insecte ni blanchi ni pris par le portail est peint une fois par pose — son cap
@@ -13956,24 +13978,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function peindreLeColosse(p: Peintre, x: number, y: number, cap: number, blanchi: boolean): void {
     const rouge = rougeDuColosse()
     const serre = serreDuColosse()
-    // (SON BOND — Keko, 12/12, voir `colosse.attaques.bond` : il se ramasse un peu, puis s'élève — plus grand, plus haut à
-    // l'écran — au-dessus de SON OMBRE, qui court au sol sous lui ; il retombe dessus)
-    const co = m.ennemis.find((e) => e.sorte === 'colosse')
-    const at = co?.attaque
-    let taille = CONF.invasion.colosse.taille
-    let haut = 0
-    if (co !== undefined && at?.sorte === 'bond') {
-      const BD = CONF.invasion.colosse.attaques.bond
-      const age = m.t - at.depuis
-      if (at.phase === 'prepare') taille *= 1 - 0.08 * Math.min(1, age / BD.prepare)
-      else if (at.phase === 'agit') {
-        const h = Math.sin(Math.PI * Math.min(1, age / BD.vol))
-        taille *= 1 + 0.35 * h
-        haut = 16 * h
-        p.disc(x, y, rayonDe(CONF, co) * (1 - 0.25 * h), N.hex('#05030a'), 0.55 - 0.2 * h)
-      }
-    }
-    peindreUneRaie(p, x, y - haut, cap, RAIES.colosse!, taille, t, t * 5, blanchi, serre, rouge)
+    peindreUneRaie(p, x, y, cap, RAIES.colosse!, CONF.invasion.colosse.taille, t, t * 5, blanchi, serre, rouge)
   }
   const POSES_DU_CAP = 48
   const POSES_DE_LA_MARCHE = 8
