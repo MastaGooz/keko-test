@@ -14294,3 +14294,9 @@ LES NOMS LOGENT DANS LEURS TUILES (Keko, 12/12 : « les titres des boutons doive
 même en petites capitales, touchait les bords d'une tuile de quatre par rangée ; dès qu'un nom ne loge pas (3 pixels d'air de
 chaque côté), la feuille passe à trois tuiles par rangée, plus larges.
 « INVITER » SUR UN FOND VERT (Keko, 12/12 : « une couleur un peu différente des autres, car il est quand même particulier »).
+
+**`&mission[=N]`, LE BANC DES MISSIONS (12/12).** Keko : « ouvre une partie avec une run en cours et valide-moi la quête comme si
+je l'avais validée en run, pour que j'aie vraiment tout le déroulé ». En vol, N secondes après le décollage (5 par défaut), puis
+toutes les trois secondes, la mission active d'une branche (celles du vaisseau piloté et les déblocages) s'accomplit comme si son
+objectif venait d'être atteint — par `noterUneMission`, son toast, sa pastille ; la fin de partie, l'onglet et « Réclamer » sont
+ceux du jeu. Elle écrit dans la vraie sauvegarde des missions de l'appareil.

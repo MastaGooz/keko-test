@@ -478,6 +478,28 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       jouer('achat')
     }
   }
+  /**
+   * `&mission[=N]` — LE BANC DES MISSIONS (Keko, 12/12 : « ouvre une partie avec une run en cours et valide-moi la quête comme
+   * si je l'avais validée en run, pour que j'aie vraiment tout le déroulé ») : en vol, N secondes après le décollage (5 par
+   * défaut), puis toutes les trois secondes, la mission active d'une branche s'accomplit comme si son objectif venait d'être
+   * atteint — par le même `noterUneMission` que le jeu, son toast, sa pastille ; la fin de la partie, l'onglet et « Réclamer »
+   * restent ceux du jeu.
+   */
+  const BANC_DES_MISSIONS = parametres.has('mission') ? Math.max(0, Number(parametres.get('mission') || 5) || 5) : null
+  let bancDesMissionsA = Infinity
+  function avancerLeBancDesMissions(): void {
+    if (BANC_DES_MISSIONS === null || !enJeu || t < bancDesMissionsA) return
+    bancDesMissionsA = t + 3
+    for (const b of BRANCHES_DES_MISSIONS) {
+      if (!brancheVisible(missions, b) || (b.vaisseau !== undefined && b.vaisseau !== flotte.actif)) continue
+      const mi = missionActive(missions, b, pretPourLesMissions)
+      if (mi === null || estAccomplie(missions, mi)) continue
+      if (mi.compteur === 'miniBossDifferents' || mi.compteur === 'typesDEvenements') {
+        for (let k = 0; k < mi.cible; k++) noterUneMission(mi.compteur, 0, `banc-${k}`)
+      } else noterUneMission(mi.compteur, mi.cible)
+      return
+    }
+  }
   /** CE QUI SE PASSE EN VOL, pour les missions (le pilote de cet écran seul — pas l'allié prêté). */
   function noterLesEvenementsDeMission(ev: Evenement): void {
     const P = partiePourLesMissions
@@ -1540,6 +1562,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     distanceComptee = 0
     compter('vols', 1)
     partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false }
+    if (BANC_DES_MISSIONS !== null) bancDesMissionsA = t + BANC_DES_MISSIONS
     sauver()
     // L'ARRIVÉE (Keko : « une animation de téléportation aussi au début, comme si le vaisseau était téléporté sur
     // l'extracteur ») : la matérialisation à la place du vaisseau, qui n'apparaît qu'à son ouverture
@@ -26685,6 +26708,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * et les compteurs des missions.
    */
   function celebrer(r: ReturnType<typeof avancerLeMonde>): void {
+    if (VORTEX_ && !dessinDuSecond && !enApercu) avancerLeBancDesMissions()
     for (const ev of r.evenements) {
       // (LES MISSIONS DU VORTEX : ce que fait le pilote de cet écran — voir `noterLesEvenementsDeMission`)
       if (VORTEX_ && !dessinDuSecond && !enApercu) noterLesEvenementsDeMission(ev)
