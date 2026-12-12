@@ -53,7 +53,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { unCranPlusRare, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
+import { auMoinsEpique, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -3240,9 +3240,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… ET UNE DE PLUS PAR ÉVÉNEMENT RÉUSSI — voir `invasion.progression`)
     // (LE TRI DU PILOTE : son tirage sale la graine, ses bannies et ses cartes posées sont exclues, puis posées à leur place)
     const tri = triDe(autre?.k ?? 0, conf)
-    // (LA MAÎTRISE « TECHNOLOGIE » : au premier choix de la partie, les communes montent d'un cran)
+    // (LA MAÎTRISE « TECHNOLOGIE » — Ingénierie : au premier choix de la partie, des cartes épiques ou mieux — Keko, 12/12 ;
+    // d'abord, les communes y montaient d'un cran)
     const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie, exclusDuTri(tri))
-    const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map((ta) => (ta.rarete === 'commune' ? unCranPlusRare(ta) : ta)) : proposees)
+    const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map(auMoinsEpique) : proposees)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
     return rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, rareteForcee)))

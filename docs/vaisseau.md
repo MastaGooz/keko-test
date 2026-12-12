@@ -14200,3 +14200,6 @@ les crédits des grands triplés (« +25 % sur tous les crédits, c'est déjà c
 petit truc en plus ») ; COQUE RENFORCÉE inchangée (+5 % par réanimation, +25 % en fin de partie) ; PILOTAGE, les collisions avec
 les astéroïdes — qui dérivent, des vagues, de la tempête — font 75 % de dégâts en moins (`chocDesRoches`) ; RAYON D'ACTION, la
 montée en 2 s (d'abord 5). Ingénierie : en question.
+INGÉNIERIE (Keko, 12/12 : « pourquoi ne pas faire tout simplement : la première amélioration de la partie est de qualité épique
+ou supérieure ? ») : « La première amélioration de la partie est épique ou mieux » — au premier choix, les cartes sous épique
+passent épiques (`auMoinsEpique`), les spéciales restent ; d'abord, les communes y montaient d'un cran.

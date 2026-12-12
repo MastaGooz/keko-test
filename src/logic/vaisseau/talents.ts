@@ -1389,6 +1389,11 @@ export function unCranPlusRare(ta: Talent): Talent {
   const ordre: Rarete[] = ['commune', 'peuCommune', 'rare', 'epique', 'legendaire']
   return carte(ta.cible, ta.stat, ordre[ordre.indexOf(ta.rarete) + 1] ?? ta.rarete)
 }
+/** UNE CARTE AU MOINS ÉPIQUE (la maîtrise « Ingénierie » — Keko, 12/12) : en dessous, elle passe épique ; les spéciales restent. */
+export function auMoinsEpique(ta: Talent): Talent {
+  if (ta.stat === 'mutation' || ta.tientLieu === true || ta.rarete === 'speciale' || ta.rarete === 'epique' || ta.rarete === 'legendaire') return ta
+  return carte(ta.cible, ta.stat, 'epique')
+}
 /** Ce que le tirage ne doit pas donner : les bannies, et les cartes déjà posées. */
 export const exclusDuTri = (tri: Tri): Set<string> => new Set([...tri.bannies, ...tri.posees.flatMap((x) => (x === null ? [] : [x.ta.id]))])
 /** LES CARTES AFFICHÉES : les posées à leur place, les autres places prises dans l'ordre du tirage (`tirees`, fait sans `exclusDuTri`). */

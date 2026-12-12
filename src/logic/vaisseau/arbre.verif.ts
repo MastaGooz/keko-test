@@ -2,7 +2,7 @@
  * Vérifications de l'arbre du hangar (le jeu du vortex), sans navigateur.
  */
 import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, FOIS_LA_CARTE, type Arbre } from './arbre.ts'
-import { avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
+import { auMoinsEpique, avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
 import { avancerLeMonde, encaisser, nouveauMonde, SAUVETAGE, TENACITE, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
@@ -114,6 +114,8 @@ verifier(`Réparation maîtrisée : niveau ${nR}, blindage ${(coqueR * 100).toFi
   encaisser(configAvecLArbre({ ...C0, coque: 100 } as ConfigVaisseau, {}), w2, 0, 0, 1e6, [])
   verifier(`Ténacité maîtrisée : le premier coup fatal laisse ${TENACITE.blindage * 100} % du blindage (${sauve}), le second abat (${w.phase}) ; sans elle, abattu (${w2.phase})`, sauve && w.phase === 'perdu' && w2.phase === 'perdu')
 }
+
+verifier('Ingénierie maîtrisée : la première amélioration est épique ou mieux — une commune, une rare passent épiques, une légendaire reste', auMoinsEpique(carte({ sorte: 'armes' }, 'degats', 'commune')).rarete === 'epique' && auMoinsEpique(carte({ sorte: 'armes' }, 'degats', 'rare')).rarete === 'epique' && auMoinsEpique(carte({ sorte: 'armes' }, 'degats', 'legendaire')).rarete === 'legendaire')
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')
