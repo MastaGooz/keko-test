@@ -6193,7 +6193,10 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   // (NÉ DU TROU NOIR : chacun garde la plus grande taille qu'il a eue — voir `croissanceDuSegment`)
   if (se.naissance !== undefined) for (const e of vivants) e.segment!.croissance = croissanceDuSegment(c, m, e)
   // SON CORPS MORD AU CONTACT, une fois par `cadenceMorsure` par segment
-  if (enVol)
+  // (… PAS TANT QU'IL SORT DU TROU NOIR — Keko, 12/12 : « que le boss et le trou noir ne blessent pas le joueur tant que
+  // l'animation n'est pas finie, la hitbox est bizarre pendant » : un anneau sorti mordait déjà pendant que les autres
+  // grandissaient encore ; le trou, lui, ne blesse pas)
+  if (enVol && se.naissance === undefined)
     for (const e of vivants)
       if (croissanceDuSegment(c, m, e) >= 1 && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) + c.rayon && m.t >= (e.mordA ?? 0)) {
         e.mordA = m.t + c.invasion.cadenceMorsure
@@ -6441,6 +6444,9 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
   const traverse = c.invasion.active && m.t < m.intouchableJusque
   for (const e of [...m.ennemis]) {
     if (traverse && e.asteroide === undefined) continue
+    // (LE LÉVIATHAN QUI SORT DU TROU NOIR ne heurte pas — Keko, 12/12 : « la hitbox est bizarre pendant l'animation » : ses
+    // anneaux, encore petits, heurtaient de toute leur taille)
+    if (e.segment !== undefined && m.serpent?.naissance !== undefined) continue
     const b = e.corps
     const dx = b.x - v.x
     const dy = b.y - v.y

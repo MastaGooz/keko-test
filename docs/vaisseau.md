@@ -14072,3 +14072,9 @@ pas sont sautés ; ses deux grandes lueurs (rayon 224) parcouraient 450 × 450 p
 lumière écrite à même le tampon (`grandeLueur`). Le même dessin. LES BOUCLIERS de ses segments ne se dessinent plus pendant
 qu'il naît (tout entier invincible, encore petit). LA PEINTURE D'AVANCE : 1 ms par image une fois le boss là (3 pendant le
 trou), ce qui lui manque passe toujours d'abord. Résultat : 70 à 75 images/s pendant qu'il sort.
+
+**RIEN NE BLESSE TANT QU'IL SORT DU TROU NOIR (12/12).** Keko : « que le boss et le trou noir ne blessent pas le joueur tant que
+l'animation n'est pas finie, la hitbox est bizarre pendant ». Le trou ne blessait pas ; c'étaient ses anneaux : un anneau
+sorti MORDAIT pendant que les autres grandissaient, et LE HEURT physique du vaisseau contre un anneau prenait SA TAILLE
+ENTIÈRE même quand il n'était encore qu'un point (il cognait sans contact visible, et poussait la tête). Tant que
+`serpent.naissance` dure : ni morsure, ni heurt.
