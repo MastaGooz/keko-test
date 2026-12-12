@@ -57,7 +57,30 @@ function hole(p, C, t, pulse, s, bord, rs, lum) {
   // (PAR BLOCS — Keko, 30/11, agrandi presque trois fois : MESURÉ, 5 ms par image à le calculer pixel par pixel ; un bloc
   // de `B` × `B` pixels prend la couleur de son coin — la finesse du dépôt, en gros pixels, quatre fois moins de calcul)
   const B = Math.max(1, Math.round(s / 1.4)), nx = Math.ceil((2 * W) / B) + 2;
-  const vu = new Uint8Array(nx * (Math.ceil((2 * H) / B) + 2)), coul = new Int32Array(vu.length), lum_ = new Float32Array(vu.length);
+  const ny = Math.ceil((2 * H) / B) + 2;
+  // (… BLOC PAR BLOC, SANS RAPPEL PAR PIXEL, ET RIEN HORS DE L'ÉCRAN — Keko, 12/12 : « toujours une baisse de FPS à
+  // l'apparition du boss » : MESURÉ, un quart de l'image à cette ombre ; `shade` rappelait la fonction pour chacun des
+  // 80 000 pixels du carré, même hors de l'écran, pour relire le bloc déjà calculé ; on remplit maintenant chaque bloc
+  // d'un coup, et on saute ceux qui ne se voient pas — le même dessin, au pixel près, sans rotation ni miroir)
+  if (p.sn === 0 && p.fx === 1) {
+    const X0 = p.toX(-W, -H), Y0 = p.toY(-W, -H);
+    for (let by = 0; by < ny; by++)
+      for (let bx = 0; bx < nx; bx++) {
+        // (le bloc couvre les pixels dont le centre tombe dans [bx·B, bx·B + B[ du carré, comme `shade` les visitait)
+        const xa = Math.ceil(X0 + bx * B - 0.5), xb = Math.ceil(X0 + bx * B + B - 0.5), ya = Math.ceil(Y0 + by * B - 0.5), yb = Math.ceil(Y0 + by * B + B - 0.5);
+        if (xb <= p.ox || xa >= p.ox + p.w || yb <= p.oy || ya >= p.oy + p.h) continue;
+        const o2 = {};
+        const c = une(bx * B - W, by * B - H, o2);
+        if (c === undefined) continue;
+        for (let y = Math.max(ya, Math.ceil(Y0 - 0.5)); y < Math.min(yb, Math.ceil(Y0 + 2 * H - 0.5) + 1); y++)
+          for (let x = Math.max(xa, Math.ceil(X0 - 0.5)); x < Math.min(xb, Math.ceil(X0 + 2 * W - 0.5) + 1); x++) {
+            p.put(x, y, c, 1);
+            if (o2.k > 0) p.add(x, y, c, o2.k);
+          }
+      }
+    return;
+  }
+  const vu = new Uint8Array(nx * ny), coul = new Int32Array(vu.length), lum_ = new Float32Array(vu.length);
   p.shade(-W, -H, W, H, (x0, y0, out) => {
     const bx = Math.floor((x0 + W) / B), by = Math.floor((y0 + H) / B), j = by * nx + bx;
     if (vu[j] !== 0) {
@@ -107,11 +130,46 @@ function ouverture(o) {
   return { rs: RS * smooth(0, 0.35, k), bord: RS + (ROUT + 6 - RS) * smooth(0.15, 1, k), lum: smooth(0.1, 0.7, k) };
 }
 
+/**
+ * UNE GRANDE LUEUR, BORNÉE À L'ÉCRAN ET PAR BLOCS DE DEUX (Keko, 12/12, les FPS — voir `hole`) : `glow` parcourt tout son
+ * carré, hors de l'écran compris — 450 × 450 pour la grande, à chaque image ; une lueur est douce, un bloc de deux pixels ne
+ * s'y voit pas.
+ */
+function grandeLueur(p, x, y, r, c, k) {
+  if (p.sn !== 0 || p.fx !== 1 || r < 40) return p.glow(x, y, r, c, k);
+  if (r < 1 || k <= 0.004) return;
+  const cx = p.toX(x, y), cy = p.toY(x, y);
+  const x0 = Math.max(Math.floor(cx - r), p.ox), x1 = Math.min(Math.ceil(cx + r), p.ox + p.w - 1);
+  const y0 = Math.max(Math.floor(cy - r), p.oy), y1 = Math.min(Math.ceil(cy + r), p.oy + p.h - 1);
+  // (la lumière écrite à même le tampon, comme `add` la mêle — sans un appel par pixel)
+  const L = p.L, w = p.w, K = k * p.fade * p.lightK, cr = c & 255, cg = (c >>> 8) & 255, cb = (c >>> 16) & 255;
+  if (K <= 0.004) return;
+  for (let sy = y0; sy <= y1; sy += 2) {
+    const dy = (sy + 1 - cy) / r;
+    for (let sx = x0; sx <= x1; sx += 2) {
+      const dx = (sx + 1 - cx) / r, d = dx * dx + dy * dy;
+      if (d >= 1) continue;
+      const f = 1 - Math.sqrt(d), v = f * f * K;
+      if (v <= 0.004) continue;
+      for (let j = 0; j < 2; j++) {
+        const y = sy + j - p.oy;
+        if (y >= p.h) break;
+        for (let i = 0; i < 2; i++) {
+          const x = sx + i - p.ox;
+          if (x >= w) break;
+          const q = y * w + x, dd = L[q];
+          L[q] = (255 << 24) | (Math.min(255, ((dd >>> 16) & 255) + cb * v) << 16) | (Math.min(255, ((dd >>> 8) & 255) + cg * v) << 8) | Math.min(255, (dd & 255) + cr * v)
+        }
+      }
+    }
+  }
+}
+
 export function drawBack(p, t, o) {
   const C = fit(o.palette, 8), s = o.size ?? 1, { lum } = ouverture(o);
   if (lum <= 0) return;
-  p.glow(0, 0, 80 * s, C[4], 0.32 * lum);
-  p.glow(0, 0, 46 * s, mix(C[6], C[5], 0.5), 0.45 * lum);
+  grandeLueur(p, 0, 0, 80 * s, C[4], 0.32 * lum);
+  grandeLueur(p, 0, 0, 46 * s, mix(C[6], C[5], 0.5), 0.45 * lum);
 }
 
 export function draw(p, t, o) {

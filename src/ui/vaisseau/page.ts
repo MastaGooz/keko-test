@@ -23005,7 +23005,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             continue
           }
         }
-        if ((e.segment !== undefined || e.protegePar !== undefined) && e.invincible === true)
+        // (… PAS PENDANT QU'IL NAÎT DU TROU NOIR — Keko, 12/12, les FPS à son apparition : MESURÉ, ses seize boucliers, un
+        // cinquième de l'image ; il est tout entier invincible et encore petit, ils paraissent quand il est sorti)
+        if ((e.segment !== undefined || e.protegePar !== undefined) && e.invincible === true && !(e.segment !== undefined && m.serpent?.naissance !== undefined))
           bouclierAutour(p, sx, sy, Math.round(rayonDe(CONF, e) * 1.9 * echelleDuDessin + 8), e.id, (q) => dessinerUnInsecte(q, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t))
         else dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
         // (LE GARDIEN : son cœur bat en rouge, le générateur de ses boucliers)
@@ -29141,7 +29143,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLaCibleDuSerpent(p)
     // (… PLUS DE BUDGET quand le trou est ouvert : ses crans de naissance se peignent d'abord — voir `demanderLesCrans`)
     demanderLesCrans()
-    if (CONF.invasion.active && m.phase === 'vol') peindreDAvanceLeLeviathan(m.trouNoir !== undefined ? 4 : 2)
+    // (… ET PLUS QUE 1 MS UNE FOIS LE BOSS LÀ — Keko, 12/12 : « toujours une baisse de FPS à l'apparition du boss » : MESURÉ,
+    // 4 ms par image prises tant qu'il restait des poses, jusqu'en plein combat ; ce qui lui manque se peint d'abord, voir
+    // `coquesDemandees` — le reste n'est plus pressé)
+    if (CONF.invasion.active && m.phase === 'vol') peindreDAvanceLeLeviathan(m.serpent !== undefined ? 1 : m.trouNoir !== undefined ? 3 : 2)
     dessinerLesMines(p)
     dessinerLesOmbresDesHypercubes(p)
     dessinerLesDesAuSol(p)

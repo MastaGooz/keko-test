@@ -14062,3 +14062,13 @@ matière sans rampe dans l'apparence (`cuivre`, `perle` chez l'Ingénieur) sort 
 Keko : « les skins du Kraken ont l'air plus maigres dans la prévisualisation (ce n'est pas le cas en vrai) » — la case
 d'une apparence s'ajustait à tout son dessin, et ce qui dépasse (une couronne de cornes, un halo) rétrécissait le vaisseau :
 toutes les cases d'un vaisseau prennent maintenant le même cadre, celui de son origine élargi de 12 % (`cadreDesPeaux`).
+
+**LES FPS À SA SORTIE, SECONDE PASSE (12/12).** Keko : « j'ai toujours une baisse de FPS à l'apparition du boss, avec
+l'animation de trou noir ». MESURÉ (profil, `&serpent&paix`, Chrome sans tête) : 41 à 51 images/s pendant qu'il sort, 85
+d'ordinaire ; le trou noir un quart de l'image, les boucliers un cinquième, la peinture d'avance de ses poses un sixième.
+LE TROU NOIR (`keko/trou-noir.js`) : son disque se calculait déjà par blocs de 2 × 2, mais `shade` rappelait la fonction pour
+chacun des 80 000 pixels du carré, hors de l'écran compris — chaque bloc se remplit maintenant d'un coup, ceux qui ne se voient
+pas sont sautés ; ses deux grandes lueurs (rayon 224) parcouraient 450 × 450 pixels — bornées à l'écran, par blocs de 2, la
+lumière écrite à même le tampon (`grandeLueur`). Le même dessin. LES BOUCLIERS de ses segments ne se dessinent plus pendant
+qu'il naît (tout entier invincible, encore petit). LA PEINTURE D'AVANCE : 1 ms par image une fois le boss là (3 pendant le
+trou), ce qui lui manque passe toujours d'abord. Résultat : 70 à 75 images/s pendant qu'il sort.
