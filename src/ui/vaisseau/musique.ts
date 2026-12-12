@@ -2,11 +2,15 @@
  * LA MUSIQUE DU HANGAR (Keko, 12/12 : « commence par une petite musique pour le hangar, tu as champ libre sur le style ») :
  * composée ici, note par note, et calculée d'un bloc dans un Worker (`musique.worker.ts`) — sans DOM, sans fichier.
  *
- * Une ambiance de synthwave lente et spatiale, en ré mineur, à 84 battements par minute, seize mesures (45,7 s) qui
- * bouclent : quatre accords de deux mesures, joués deux fois — Ré m9, Si♭ maj7, Sol m9, La m7.
- * - mesures 1 à 8 : la nappe (trois scies désaccordées sous un passe-bas qui respire), la basse, l'arpège en écho ; les
- *   charlestons à partir de la cinquième ;
- * - mesures 9 à 16 : la grosse caisse et la voix de la mélodie s'y ajoutent, puis tout retombe à la boucle — un souffle.
+ * PLUS SF QUE FANTASY (Keko, 12/12 : « un peu trop fantasy et pas assez SF ») : une ambiance de film de science-fiction
+ * des années 80, lente, en ré mineur, à 84 battements par minute, seize mesures (45,7 s) qui bouclent : quatre accords de
+ * deux mesures, joués deux fois — Ré m9, Si♭ maj7, Sol m9, LA MAJEUR (froid, la tension avant chaque retour).
+ * - mesures 1 à 8 : la nappe sombre, une sous-basse au premier temps, LE SÉQUENCEUR — une basse en doubles croches sous un
+ *   filtre résonant qui balaie d'un seul souffle sur la boucle —, et de petits bips d'ordinateur en écho ; les charlestons
+ *   à partir de la cinquième ;
+ * - mesures 9 à 16 : la grosse caisse et une mélodie de longues notes, une scie dont le filtre s'ouvre lentement, puis tout
+ *   retombe à la boucle — un souffle.
+ * (D'abord une synthwave plus chaude : un arpège pincé, une voix douce, et La m7 au bout.)
  * La réverbération déborde de la fin : sa queue est reportée sur le début, la boucle ne se voit pas.
  */
 export type Stereo = { g: Float32Array; d: Float32Array }
@@ -28,16 +32,17 @@ const ACCORDS: { basse: number; nappe: number[] }[] = [
   // (PLUS SOMBRE — Keko, 12/12 : « une ambiance plus sombre, mais pas trop » : la seconde moitié de la grille passe en mineur ;
   // d'abord Fa maj7 et Do sus2)
   { basse: 31, nappe: [50, 53, 55, 57, 58] }, // Sol m9 : ré fa sol la si♭
-  { basse: 33, nappe: [48, 52, 55, 57, 60] }, // La m7 : do mi sol la do
+  // (… ET LE DERNIER EN LA MAJEUR — Keko, 12/12 : « pas assez SF » : d'abord La m7)
+  { basse: 33, nappe: [49, 52, 57, 61, 64] }, // La : do♯ mi la do♯ mi
 ]
 const accordDe = (mesure: number): (typeof ACCORDS)[number] => ACCORDS[Math.floor(mesure / 2) % 4]
 
-/** La mélodie des mesures 9 à 16 : [mesure (0 = la première), temps, note MIDI, durée en temps]. */
+/** La mélodie des mesures 9 à 16, de longues notes : [mesure (0 = la première), temps, note MIDI, durée en temps]. */
 const MELODIE: [number, number, number, number][] = [
-  [8, 0, 69, 1.5], [8, 2, 72, 1], [8, 3, 74, 1], [9, 0, 77, 2], [9, 2.5, 76, 1.5],
-  [10, 0, 74, 1.5], [10, 2, 72, 1], [10, 3, 69, 1], [11, 0, 70, 3],
-  [12, 0, 67, 1.5], [12, 2, 70, 1], [12, 3, 74, 1], [13, 0, 72, 2], [13, 2.5, 70, 1.5],
-  [14, 0, 69, 1.5], [14, 2, 72, 1], [14, 3, 76, 1], [15, 0, 76, 4],
+  [8, 0, 69, 3], [8, 3, 72, 1], [9, 0, 74, 4],
+  [10, 0, 77, 3], [10, 3, 76, 1], [11, 0, 74, 4],
+  [12, 0, 70, 3], [12, 3, 74, 1], [13, 0, 79, 4],
+  [14, 0, 76, 3], [14, 3, 73, 1], [15, 0, 76, 4],
 ]
 
 /** Un hasard seedé (mulberry32) : la même musique à chaque calcul. */
@@ -123,19 +128,6 @@ function nappe(sr: number, f: number, duree: number, t0: number, alea: () => num
   return x
 }
 
-/** La basse : un sinus et son octave, un peu de saturation douce, une attaque nette. */
-function basse(sr: number, f: number, duree: number): Float32Array {
-  const n = Math.round((duree + 0.25) * sr)
-  const x = new Float32Array(n)
-  for (let i = 0; i < n; i++) {
-    const t = i / sr
-    const s = Math.sin(TAU * f * t) + 0.35 * Math.sin(TAU * 2 * f * t) + 0.12 * Math.sin(TAU * 3 * f * t)
-    const env = Math.min(1, t / 0.008) * (t < duree ? 0.75 + 0.25 * Math.exp(-t / 0.15) : 0.75 * Math.exp(-(t - duree) / 0.06))
-    x[i] = Math.tanh(1.4 * s * env) / Math.tanh(1.4)
-  }
-  return x
-}
-
 /** L'arpège : une impulsion à 25 %, pincée, sous un passe-bas (`eclat` : ce que l'attaque ouvre au-dessus de `base`). */
 function pincee(sr: number, f: number, base = 700, eclat = 1800, declin = 0.16): Float32Array {
   const n = Math.round(0.6 * sr)
@@ -155,33 +147,82 @@ function pincee(sr: number, f: number, base = 700, eclat = 1800, declin = 0.16):
 }
 
 /**
- * LA VOIX DE LA MÉLODIE (Keko, 12/12 : « le carillon ne va pas du tout avec la musique, et il est trop fort » : d'abord une
- * cloche en modulation de fréquence) : un synthé doux, de la famille de la nappe — deux scies à peine désaccordées sous un
- * passe-bas bas, une attaque lente, un vibrato qui vient après la note.
+ * Un filtre d'état variable (Chamberlin), passe-bas résonant : `coupure` en Hz, `resonance` de 0 (aucune) à 1 (au bord de
+ * l'auto-oscillation). Rend une fonction qui filtre un échantillon.
  */
-function voix(sr: number, f: number, duree: number, alea: () => number): Float32Array {
-  const lache = 0.9
-  const n = Math.round((duree + lache) * sr)
+function filtreResonant(sr: number): (x: number, coupure: number, resonance: number) => number {
+  let bas = 0
+  let bande = 0
+  return (x, coupure, resonance) => {
+    const f = 2 * Math.sin((Math.PI * Math.min(coupure, sr / 7)) / sr)
+    const q = 2 - 1.85 * resonance
+    // (deux demi-pas : stable plus haut)
+    for (let k = 0; k < 2; k++) {
+      bas += (f / 2) * bande
+      const haut = x - bas - q * bande
+      bande += (f / 2) * haut
+    }
+    return bas
+  }
+}
+
+/** LE SÉQUENCEUR : une scie pincée sous un filtre résonant dont la coupure est donnée (elle balaie sur la boucle). */
+function sequence(sr: number, f: number, coupure: number): Float32Array {
+  const n = Math.round(0.2 * sr)
   const x = new Float32Array(n)
-  const phases = [alea(), alea()]
-  let y1 = 0
-  let y2 = 0
-  const a = 1 - Math.exp((-TAU * Math.min(1400, 2.2 * f)) / sr)
+  const filtre = filtreResonant(sr)
+  let phase = 0
+  const dt = f / sr
   for (let i = 0; i < n; i++) {
     const t = i / sr
-    const vibrato = 1 + 0.004 * Math.min(1, Math.max(0, (t - 0.35) / 0.5)) * Math.sin(TAU * 5 * t)
-    const dt0 = (f * 0.997 * vibrato) / sr
-    const dt1 = (f * 1.003 * vibrato) / sr
-    phases[0] += dt0
-    phases[1] += dt1
-    phases[0] -= Math.floor(phases[0])
-    phases[1] -= Math.floor(phases[1])
+    phase = (phase + dt) % 1
+    const env = Math.min(1, t / 0.002) * Math.exp(-t / 0.07)
+    x[i] = filtre(scie(phase, dt), coupure * (0.6 + 0.8 * Math.exp(-t / 0.03)), 0.72) * env
+  }
+  return x
+}
+
+/** La sous-basse : un sinus pur, long, sous tout le reste. */
+function sousBasse(sr: number, f: number, duree: number): Float32Array {
+  const n = Math.round((duree + 0.3) * sr)
+  const x = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    x[i] = Math.sin(TAU * f * t) * Math.min(1, t / 0.02) * (t < duree ? 1 : Math.exp(-(t - duree) / 0.08))
+  }
+  return x
+}
+
+/** Un bip d'ordinateur : un sinus modulé en fréquence à un rapport inharmonique, très court. */
+function bip(sr: number, f: number): Float32Array {
+  const n = Math.round(0.14 * sr)
+  const x = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    x[i] = Math.sin(TAU * f * t + 1.2 * Math.exp(-t / 0.03) * Math.sin(TAU * 2.76 * f * t)) * Math.min(1, t / 0.002) * Math.exp(-t / 0.04)
+  }
+  return x
+}
+
+/** La mélodie SF : deux scies désaccordées sous un filtre résonant qui s'ouvre lentement sur la note, un vibrato tardif. */
+function leadSF(sr: number, f: number, duree: number): Float32Array {
+  const lache = 1.2
+  const n = Math.round((duree + lache) * sr)
+  const x = new Float32Array(n)
+  const filtre = filtreResonant(sr)
+  const phases = [0, 0.3]
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    const vibrato = 1 + 0.005 * Math.min(1, Math.max(0, (t - 0.6) / 0.8)) * Math.sin(TAU * 4.5 * t)
+    const dt0 = (f * 0.995 * vibrato) / sr
+    const dt1 = (f * 1.005 * vibrato) / sr
+    phases[0] = (phases[0] + dt0) % 1
+    phases[1] = (phases[1] + dt1) % 1
     const s = 0.5 * (scie(phases[0], dt0) + scie(phases[1], dt1))
-    y1 += a * (s - y1)
-    y2 += a * (y1 - y2)
-    const montee = Math.min(1, t / 0.12)
-    const fin = t < duree ? 1 : Math.exp((-4.6 * (t - duree)) / lache)
-    x[i] = y2 * montee * fin
+    const ouverture = 1 - Math.exp(-t / 0.9)
+    const y = filtre(s, f * (1.2 + 3.5 * ouverture), 0.45)
+    const env = Math.min(1, t / 0.25) * (t < duree ? 1 : Math.exp((-4.6 * (t - duree)) / lache))
+    x[i] = y * env
   }
   return x
 }
@@ -298,14 +339,24 @@ export function composerLeHangar(sr: number): Stereo {
   }
   for (let m = 0; m < MESURES; m++) {
     const a = accordDe(m)
-    // (la basse : la fondamentale au premier temps, puis un rebond sur le « et » du deux, l'octave au quatre)
-    poser(secG, secD, basse(sr, hz(a.basse), 1.4 * TEMPS), at(m, 0), 0.3, 0)
-    poser(secG, secD, basse(sr, hz(a.basse), 0.9 * TEMPS), at(m, 2.5), 0.24, 0)
-    poser(secG, secD, basse(sr, hz(a.basse + 12), 0.8 * TEMPS), at(m, 3), 0.16, 0)
-    // (l'arpège en croches : les notes de la nappe montées d'une octave, montant puis descendant)
-    const notes = a.nappe.map((x) => x + 12)
-    const ordre = [0, 1, 2, 3, 4, 3, 2, 1]
-    ordre.forEach((k, c) => poser(arpG, arpD, pincee(sr, hz(notes[k])), at(m, c / 2), c % 2 === 0 ? 0.1 : 0.075, c % 2 === 0 ? -0.25 : 0.25))
+    // (la sous-basse, au premier temps, toute la mesure)
+    poser(secG, secD, sousBasse(sr, hz(a.basse), 3.6 * TEMPS), at(m, 0), 0.22, 0)
+    // (LE SÉQUENCEUR en doubles croches : la fondamentale, l'octave, la quinte ; son filtre balaie d'un seul souffle sur la
+    // boucle, de 350 à 1 900 Hz — il s'ouvre jusqu'au milieu, se referme à la fin)
+    const motif = [0, 12, 0, 7, 0, 12, 0, 7, 0, 12, 0, 7, 12, 7, 0, 12]
+    motif.forEach((o, c) => {
+      const tb = (m * MESURE + (c / 4) * TEMPS) / DUREE_DE_LA_BOUCLE
+      const coupure = 350 + 1550 * (0.5 - 0.5 * Math.cos(TAU * tb))
+      poser(arpG, arpD, sequence(sr, hz(a.basse + 12 + o), coupure), at(m, c / 4), c % 4 === 0 ? 0.13 : 0.1, c % 2 === 0 ? -0.15 : 0.15)
+    })
+    // (LES BIPS D'ORDINATEUR, de la troisième mesure : deux par mesure, à une double croche tirée au hasard — seedé —, sur
+    // une note de l'accord, trois octaves plus haut)
+    if (m >= 2)
+      for (let k = 0; k < 2; k++) {
+        const c = Math.floor(alea() * 16)
+        const note = a.nappe[Math.floor(alea() * a.nappe.length)] + 24
+        poser(arpG, arpD, bip(sr, hz(note)), at(m, c / 4), 0.035, alea() * 1.6 - 0.8)
+      }
     // (les charlestons sur les contretemps, de la cinquième mesure)
     if (m >= 4) for (let c = 0; c < 4; c++) poser(secG, secD, charleston(sr, alea), at(m, c + 0.5), c % 2 === 0 ? 0.035 : 0.05, 0.35)
     // (la grosse caisse, de la neuvième)
@@ -317,7 +368,7 @@ export function composerLeHangar(sr: number): Stereo {
   echo(arpG, arpD, Math.round(0.75 * TEMPS * sr), 0.38)
   const cloG = new Float32Array(n)
   const cloD = new Float32Array(n)
-  for (const [m, temps, note, duree] of MELODIE) poser(cloG, cloD, voix(sr, hz(note), duree * TEMPS, alea), at(m, temps), 0.06, 0.1)
+  for (const [m, temps, note, duree] of MELODIE) poser(cloG, cloD, leadSF(sr, hz(note), duree * TEMPS), at(m, temps), 0.07, 0.1)
   // (la réverbération sur la nappe, l'arpège et la mélodie ; la basse, la batterie restent sèches)
   const revG = new Float32Array(n)
   const revD = new Float32Array(n)

@@ -14259,3 +14259,9 @@ LA CAISSE CLAIRE (Keko, 12/12 : « un peu forte et criarde ») : son bruit entre
 (185 Hz), un tiers plus bas dans le mélange.
 ELLE S'ARRÊTE À LA TAPE (Keko, 12/12 : « arrêter la musique de l'écran intro dès qu'on clique pour continuer ») : effacée en
 0,25 s dès « Toucher pour commencer », plus à l'ouverture du hangar.
+PLUS SF QUE FANTASY (Keko, 12/12 : « celle du hangar fait un peu trop fantasy et pas assez SF ») : ce qui faisait fantasy —
+l'arpège pincé, la voix douce, La m7 — remplacé par les marques du film de SF des années 80 : UN SÉQUENCEUR de basse en
+doubles croches (fondamentale, octave, quinte) sous un filtre résonant (Chamberlin, `filtreResonant`) qui balaie de 350 à
+1 900 Hz d'un seul souffle sur la boucle, une sous-basse au premier temps, des BIPS D'ORDINATEUR (FM inharmonique, deux par
+mesure, placés au hasard seedé, en écho), une mélodie de longues notes en scies dont le filtre s'ouvre lentement, et le
+dernier accord en LA MAJEUR, froid. La nappe, les charlestons, la grosse caisse restent.
