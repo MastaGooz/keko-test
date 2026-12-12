@@ -27216,10 +27216,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (UN ANNEAU DU LÉVIATHAN TIRE — Keko, 29/11 : « une petite animation à la naissance de chaque projectile, comme une
           // petite onde, et un petit bruit de tir énergétique » : une onde rouge qui s'ouvre, un éclair, trois étincelles
           // vers l'avant)
-          jouer('tirDuLeviathan', depuisLeBoss(ev.x))
-          // (LE BOULET part : le tonnerre du mortier, une grande lueur, une secousse — voir `serpent.attaques.boulet`)
-          if (ev.gros === true) {
-            jouer('impactObus', { dx: ev.x - v.x, dy: ev.y - v.y })
+          // (LE BOULET part : un coup de canon étouffé, une grande lueur, une secousse — voir `serpent.attaques.boulet` ; Keko,
+          // 12/12 : « plus sourd et puissant » — d'abord le tir d'anneau et le tonnerre de l'obus)
+          if (ev.gros !== true) jouer('tirDuLeviathan', depuisLeBoss(ev.x))
+          else {
+            jouerUnNouveau('leviathanBoulet')
             flashs.push({ x: ev.x, y: ev.y, t0: t, r: 30, c: [N.WHITE, N.WHITE, ROUGE_PLASMA[5], ROUGE_PLASMA[4], ROUGE_PLASMA[3]] })
             secouer(1.2)
           }
