@@ -14407,3 +14407,6 @@ l'Ingénierie, `technologie`, d'abord du critique) ; TROPHÉE, l'ennemi tué d'u
 « un petit cristal de plus, c'est pas fou ; ça dépend de l'ennemi ? » — `ennemiDetruit.butin`) ; SURCHAUFFE, « Ramasser des
 cristaux augmente les dégâts, jusqu'à +20 % » ; DOS AU MUR, « +40 % de dégâts quand le blindage est sous 20 % » (un seuil,
 `dosAuMurSous`, plus de progression).
+LEURS TEXTES TIENNENT (12/12, vérifié en capture par `&choix&montrer=relique-…` — `&montrer` connaît maintenant les reliques) :
+Patience, « +2 % d'améliorations plus rares par relance en stock » (six lignes, coupée) ; Surchauffe, « Ramasser des cristaux
+augmente les dégâts (+20 % max) » (au bord).

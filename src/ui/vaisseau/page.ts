@@ -1526,7 +1526,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // bobine tesla pour la tester » ; retirées de la configuration de base, elles ne reviennent pas avec les talents)
       if (parametres.has('seule')) confSansTalents = { ...confSansTalents, armes: [] }
       for (const id of (parametres.get('spe') ?? '').split(',')) {
-        const mu = MUTATIONS.find((x) => x.id === id.trim())
+        const mu = [...MUTATIONS, ...RELIQUES, ...RELIQUES_COMMUNES].find((x) => x.id === id.trim())
         if (mu !== undefined) bonusDuVol = ajouterLeBonus(bonusDuVol, carteSpeciale(mu))
       }
       CONF = avecLesBonus(confSansTalents, bonusDuVol)
@@ -3325,7 +3325,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // sur les cartes ? »)
     // (… et `armes:<stat>`, une carte de toutes les armes, rare — ou à `&rarete=R`)
     const montrees = (parametres.get('montrer') ?? '').split(',').map((id): Talent | undefined => {
-      const mu = MUTATIONS.find((x) => x.id === id.trim())
+      const mu = [...MUTATIONS, ...RELIQUES, ...RELIQUES_COMMUNES].find((x) => x.id === id.trim())
       if (mu !== undefined) return carteSpeciale(mu)
       const stat = /^armes:(\w+)$/.exec(id.trim())?.[1]
       return stat === undefined ? undefined : carte({ sorte: 'armes' }, stat as StatDArme, RARETES.find((r) => r.id === parametres.get('rarete'))?.id ?? 'rare')
