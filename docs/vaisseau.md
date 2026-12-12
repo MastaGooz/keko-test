@@ -14265,3 +14265,8 @@ doubles croches (fondamentale, octave, quinte) sous un filtre résonant (Chamber
 1 900 Hz d'un seul souffle sur la boucle, une sous-basse au premier temps, des BIPS D'ORDINATEUR (FM inharmonique, deux par
 mesure, placés au hasard seedé, en écho), une mélodie de longues notes en scies dont le filtre s'ouvre lentement, et le
 dernier accord en LA MAJEUR, froid. La nappe, les charlestons, la grosse caisse restent.
+UN HANGAR MILITAIRE (Keko, 12/12 : « un truc plus sombre, plus ambiance hangar militaire ») : Ré m, MI♭ maj7, SI♭ m, La (le
+phrygien et l'emprunt mineur) ; LE GRONDEMENT du hangar (du bruit sous 150 Hz, trois pôles, bouclé par un fondu d'une demi-
+seconde — un seul pôle laissait un souffle aigu, mesuré) ; des COUPS DE MÉTAL (quatre partiels inharmoniques) à la place des
+bips ; des TOMS de marche et une CAISSE CLAIRE ÉTOUFFÉE à la place des charlestons ; le séquenceur à l'octave seule, son
+filtre de 250 à 1 100 Hz ; la nappe et la mélodie plus sourdes.
