@@ -2022,7 +2022,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * leur apparence ; leurs choix de talent (`aFaire`, `reserve` à l'écran partagé ; `choix`, à distance, chez l'hôte) ;
    * chez l'hôte, leur dernier manche ; `k`, leur place dans l'équipage DE L'HÔTE.
    */
-  type MancheDistant = { n: number; d: Vecteur; v: { x: number; y: number; vx: number; vy: number; cap: number; poussee: number } | null; a: number; /** Son verrou (voir `dessinerLeVerrou`). */ l?: number | null }
+  type MancheDistant = { n: number; d: Vecteur; v: { x: number; y: number; vx: number; vy: number; cap: number; poussee: number } | null; a: number; /** Son verrou (voir `dessinerLeVerrou`). */ l?: number | null; /** SON MENU PAUSE EST OUVERT (voir `quiEstEnPause`). */ p?: boolean }
   type Autre = { id: string; pseudo: string; ecran: EcranDuPilote; peau: string; modele: string; arme: string; aFaire: number; reserve: number; choix: Choix | null; manche: MancheDistant | null; k: number }
   let autres: Autre[] = []
   /** L'autre dont l'écran est prêté (voir `avecLAutre`), ou null. */
@@ -2078,7 +2078,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * `{ aFaire: 0 }` (le monde reste figé, l'écran dit qui on attend).
    */
   type ChoixDistant = { reste: number; enCours: { k: number; pseudo: string; aFaire: number; cartes: Talent[]; rang: number; /** Son tri (voir `trisDuVol`) : ce qui lui reste, ses places verrouillées. */ tri?: { relances: number; bannissements: number; verrous: number; verrouillees: boolean[] } }[] }
-  const distant: { recu: boolean; enVol: boolean; n: number; dirs: Vecteur[]; fige: boolean; choix: ChoixDistant | null; envoye: { aFaire: number; a: number } | null } = { recu: false, enVol: false, n: 0, dirs: [], fige: false, choix: null, envoye: null }
+  const distant: { recu: boolean; enVol: boolean; n: number; dirs: Vecteur[]; fige: boolean; choix: ChoixDistant | null; envoye: { aFaire: number; a: number } | null; /** Les pseudos de ceux qui sont en pause (voir `quiEstEnPause`). */ pauses: string[] } = { recu: false, enVol: false, n: 0, dirs: [], fige: false, choix: null, envoye: null, pauses: [] }
+  /**
+   * LA PAUSE À PLUSIEURS (Keko, 12/12 : « j'ai mis le jeu en pause en multi, ça a figé l'écran de mon pote ; s'il met en pause
+   * de son côté, ça me fige aussi ? » — non : l'hôte, qui fait tourner le monde, le figeait pour tous ; l'invité ouvrait son
+   * menu sans rien figer, son vaisseau à la merci des insectes. Choisi par Keko : « la pause de n'importe qui fige tout le
+   * monde ; on indique le ou les joueurs qui ont mis en pause ; on peut ouvrir le menu pause pendant la pause des autres, on
+   * est alors ajouté au message ») : l'invité dit à l'hôte si son menu est ouvert (`MancheDistant.p`), l'hôte fige le monde
+   * tant qu'un seul l'est, et dit à tous qui (`pauses`).
+   */
+  const pauseDUnInvite = (): boolean => estHote && autres.some((a) => a.manche?.p === true)
+  const quiEstEnPause = (): string[] => (estInvite ? distant.pauses : [...(pauseOuverte ? [pseudo || 'Hôte'] : []), ...autres.filter((a) => a.manche?.p === true).map((a) => a.pseudo)])
   /** Le choix de talent en cours est celui du second (à l'écran partagé). */
   let choixDuSecond = false
   let talentFinA = 0
@@ -3742,7 +3752,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (typeof d !== 'string') return
     const a = autres.find((x) => x.id === de)
     if (a === undefined) return
-    const o = JSON.parse(d) as { n: number; d: Vecteur; v: MancheDistant['v']; l?: number | null }
+    const o = JSON.parse(d) as { n: number; d: Vecteur; v: MancheDistant['v']; l?: number | null; p?: boolean }
     if (a.manche !== null && o.n <= a.manche.n) return
     a.manche = { ...o, a: performance.now() }
   }
@@ -3757,7 +3767,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const choisit = ch !== null || autres.some((a) => a.choix !== null)
     const choix: ChoixDistant | null = !choisit ? null : { reste: talentFinA - tReel, enCours: [{ k: 0, pseudo, aFaire: ch?.aFaire ?? 0, cartes: [], rang: 0 }, ...autres.map((a) => ({ k: a.k, pseudo: a.pseudo, aFaire: a.choix?.aFaire ?? 0, cartes: a.choix === null ? [] : cartesDuChoix(a.choix, a), rang: a.choix?.rang ?? 0, tri: resumeDuTri(triDe(a.k, a.ecran.CONF)) }))] }
     const dirs = [t - arriveA < ARRIVE_A ? { x: 0, y: 0 } : directionVoulue(), ...autres.map((a) => a.manche?.d ?? { x: 0, y: 0 })]
-    const etat = { n: ++envois, ev: evenementsAEnvoyer, dirs, fige: pauseOuverte || souteOuverte || choisit, choix, enVol: enJeu }
+    const etat = { n: ++envois, ev: evenementsAEnvoyer, dirs, fige: pauseOuverte || souteOuverte || choisit || pauseDUnInvite(), choix, enVol: enJeu, pauses: quiEstEnPause() }
     evenementsAEnvoyer = []
     for (const a of autres) {
       const sien = m.equipage?.pilotes[a.k]?.vaisseau ?? m.vaisseau
@@ -3820,11 +3830,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   async function recevoirUnEtat(d: string | ArrayBuffer): Promise<void> {
     if (!estInvite || !enJeu) return
-    const s = depuisTexte<{ n: number; monde: Monde; ev: Evenement[][]; dirs: Vecteur[]; fige: boolean; choix: ChoixDistant | null; enVol: boolean }>(await decompresser(d))
+    const s = depuisTexte<{ n: number; monde: Monde; ev: Evenement[][]; dirs: Vecteur[]; fige: boolean; choix: ChoixDistant | null; enVol: boolean; pauses?: string[] }>(await decompresser(d))
     if (s.n <= distant.n && distant.recu) return
     distant.n = s.n
     distant.enVol = s.enVol
     distant.fige = s.fige
+    distant.pauses = s.pauses ?? []
     const W2 = s.monde
     // (ses ennemis, allégés par l'hôte : leurs valeurs par défaut remises — voir `restaurerLEnnemi`)
     W2.ennemis = (W2.ennemis as unknown as Record<string, unknown>[]).map(restaurerLEnnemi)
@@ -5088,6 +5099,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       colonne(choisie === undefined ? 'VARIATIONS' : `VARIATIONS : ${choisie.nom}`, couche ? x0 + lc + 6 : x0, couche ? y : y1 + 4, variations)
     }
     zone(0, 0, W, H, () => {}, null)
+  }
+  /** LE BANDEAU DE LA PAUSE À PLUSIEURS (voir `quiEstEnPause`) : « En pause : Keko, Bob », en haut, au-dessus de tout — menu compris. */
+  function dessinerQuiEstEnPause(p: Peintre): void {
+    if (!estHote && !estInvite) return
+    const noms = quiEstEnPause()
+    if (noms.length === 0) return
+    const mot = `En pause : ${noms.join(', ')}`
+    const w = Math.min(W - 16, largeurDe(mot, GRAS) + 20)
+    // (sous les jauges du haut, au-dessus du milieu, où ne tombe ni le menu ni l'annonce)
+    const y = Math.round(H * 0.24)
+    plaque(p, Math.round(W / 2 - w / 2), y, w, 17, 'encre', { bord: PEPITE[2] })
+    ecrire(p, mot, W / 2, y + 5, N.hex('#fff2a8'), { align: 'center', police: GRAS })
   }
   function dessinerLaPause(p: Peintre): void {
     if (pauseOuverte && (!enJeu || m.invasion.finie)) pauseOuverte = false
@@ -28518,7 +28541,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (z !== undefined) appuyer(z)
     }
     // (chez l'invité, c'est l'hôte qui fige le monde — et rien ne bouge avant son premier état)
-    const figee = enJeu && (estInvite ? !distant.recu || !distant.enVol || distant.fige || choixDeTalent !== null : pauseOuverte || choixDeTalent !== null || souteOuverte)
+    const figee = enJeu && (estInvite ? !distant.recu || !distant.enVol || distant.fige || choixDeTalent !== null : pauseOuverte || choixDeTalent !== null || souteOuverte || pauseDUnInvite())
     if (enJeu !== enJeuVu) {
       enJeuVu = enJeu
       if (!enJeu) quitterLeVol()
@@ -28607,8 +28630,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // passait ici à l'hôte, avec les cartes de l'allié)
       if (COOP) passerAuSecond()
     }
-    if (enJeu && (souteOuverte || choixDeTalent !== null || pauseOuverte)) regler(0, false, 0, false)
-    if (enJeu && !souteOuverte && choixDeTalent === null && (estInvite ? distant.recu && distant.enVol && !distant.fige && reconnexionDepuis === null : !pauseOuverte)) {
+    if (enJeu && (souteOuverte || choixDeTalent !== null || pauseOuverte || pauseDUnInvite())) regler(0, false, 0, false)
+    if (enJeu && !souteOuverte && choixDeTalent === null && (estInvite ? distant.recu && distant.enVol && !distant.fige && reconnexionDepuis === null : !pauseOuverte && !pauseDUnInvite())) {
       // (AU PLUS TROIS PAS PAR IMAGE — Keko, 04/12, le banc à quatre vaisseaux sur téléphone : une image lente en appelait
       // jusqu'à quinze pour rattraper le temps, chacun pour tous les pilotes, et la suivante était plus lente encore ; sous la
       // charge, le jeu ralentit un peu au lieu de geler)
@@ -29052,7 +29075,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (estInvite && enJeu && distant.recu && tReel - envoyeA >= 1 / 30) {
       envoyeA = tReel
       const dir = t - arriveA < ARRIVE_A ? { x: 0, y: 0 } : directionVoulue()
-      liaison?.envoyerVite(JSON.stringify({ n: ++envois, d: dir, v: m.phase === 'vol' ? { x: v.x, y: v.y, vx: v.vx, vy: v.vy, cap: v.cap, poussee: v.poussee } : null, l: m.verrou }))
+      liaison?.envoyerVite(JSON.stringify({ n: ++envois, d: dir, v: m.phase === 'vol' ? { x: v.x, y: v.y, vx: v.vx, vy: v.vy, cap: v.cap, poussee: v.poussee } : null, l: m.verrou, p: pauseOuverte }))
     }
     // LA CAMÉRA REGARDE DEVANT (Keko, 12/11 : « quand le vaisseau avance dans une direction, avancer la caméra vers
     // l'avant pour voir plus loin devant — souvent je me prends des astéroïdes parce que je n'ai pas une portée de vue
@@ -29395,6 +29418,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX) dessinerLeChoixDeTalent(p)
     if (VORTEX) dessinerLaFin(p)
     if (VORTEX) dessinerLaPause(p)
+    if (VORTEX && enJeu) dessinerQuiEstEnPause(p)
     // (séparée du monde, l'interface est transparente là où elle ne peint rien : le monde est dessous)
     if (separe) N.composite(frame, img.data, null)
     else N.composite(frame, img.data, cuireLeCiel())

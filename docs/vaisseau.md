@@ -14128,3 +14128,11 @@ sans raison chez nous ; puis « c'est pas trop cher ? 700, ça fait beaucoup de 
 haute) : ~50 crédits morte à 5 min, ~100 à 10 min, ~160 entière, ~180 avec le boss. Parmi deux options, Keko a pris « diviser
 par quatre » : `PRIX_DE_BASE` 25 pour toutes les cases, les facteurs inchangés — 25, 50, 100, 175, 275, la maîtrise 400 ;
 1 025 la case, 20 500 l'arbre (d'abord 82 000), une case complète en ~6 à 10 parties.
+
+**LA PAUSE À PLUSIEURS (12/12).** Keko : « j'ai mis le jeu en pause en multi, ça a figé l'écran de mon pote ; s'il met en
+pause de son côté, ça me fige aussi ? » — non : l'hôte, qui fait tourner le monde, le figeait pour tous ; l'invité ouvrait son
+menu sans rien figer. Choisi par Keko parmi trois : « la pause de n'importe qui fige tout le monde ; on indique le ou les
+joueurs qui ont mis en pause ; on peut ouvrir le menu pause pendant la pause des autres, on est alors ajouté au message ».
+L'invité dit à l'hôte si son menu est ouvert (`MancheDistant.p`, dans son message de manche) ; l'hôte fige le monde tant
+qu'un seul l'est (`pauseDUnInvite`) et dit à tous qui (`pauses` dans l'état) ; un bandeau « En pause : Keko, Bob »
+(`dessinerQuiEstEnPause`), au quart de la hauteur, au-dessus de tout, menu compris. Pas vérifié à deux appareils.
