@@ -10409,7 +10409,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * LES CARTES DES MISSIONS DU VORTEX, REPENSÉES (Keko, 12/12 : « les polices de la récompense et de l'objectif de la même
    * taille, il manque une hiérarchie ; l'objectif n'est pas centré verticalement ; repense-moi tout ça ») : la police n'a
    * qu'une taille hors des titres, LA HIÉRARCHIE VIENT DE LA GRAISSE, DE LA COULEUR ET DE LA PLACE —
-   *   1. L'OBJECTIF, en gras ivoire, CENTRÉ SUR LE PUITS de son vaisseau (le châssis), à gauche ;
+   *   1. L'OBJECTIF, en gras blanc froid (l'ivoire faisait trop de beige avec le bandeau), CENTRÉ SUR LE PUITS de son vaisseau (le châssis), à gauche ;
    *   2. ce qu'il faut savoir de plus (« Pilotez … », « À venir : … »), en texte éteint, dessous ;
    *   3. LA JAUGE et son compte (ou « Réclamer », accomplie) ;
    *   4. LA RÉCOMPENSE, dans un BAC CREUSÉ au pied de la carte, plus sombre : un petit dessin, son nom en or, en texte
@@ -10479,7 +10479,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (le haut des capitales ; une ligne fait 7 de haut, deux font 17 : centrées sur le puits)
       const ht = lignes.length * 10 - 3
       const yt = y + 6 + Math.round((hh - ht) / 2)
-      lignes.forEach((li, k) => ecrire(p, li, 38, yt + k * 10, enAttente ? COQUE[4] : N.hex('#f6ecd2'), { police: GRAS }))
+      // (… EN BLANC FROID, PAS EN IVOIRE — Keko, 12/12 : « trop de beige : le titre de la progression, les titres de quête »)
+      lignes.forEach((li, k) => ecrire(p, li, 38, yt + k * 10, enAttente ? COQUE[4] : N.hex('#e6ebf5'), { police: GRAS }))
       let yy = y + 6 + hh
       // 2. CE QU'IL FAUT SAVOIR DE PLUS, éteint
       if (mo.dit !== '') {
