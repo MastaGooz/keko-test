@@ -14170,3 +14170,9 @@ Liaison coupée (host, srflx) », trois essais, MÊME SUR LE MÊME WI-FI — le 
 a donc un secours sans liaison : « Copier ma sauvegarde » met un code dans le presse-papier (la sauvegarde en JSON, gzip,
 base64, préfixée `ND1:` ; `ND0:` sans compression) ; « Coller une sauvegarde » le lit (le presse-papier, sinon une invite où
 le coller) et la même confirmation la pose. Le diagnostic de la liaison est affiché sous le panneau, et un conseil passé 20 s.
+
+**LE TRANSFERT : LE COPIER-COLLER SEUL (12/12).** Keko : « ça fonctionne, mais le code est super long » — parmi les autres
+voies (QR code, fichier, code raccourci aux seules données du vortex), aucune retenue : « on va laisser comme ça ; par contre,
+supprime l'ancienne méthode avec le code » — le pair à pair (« Envoyer / Recevoir ma sauvegarde », le salon PeerJS, le code de
+quatre lettres, son champ, son diagnostic) est retiré : chez Keko, il ne passait jamais. Restent « Copier ma sauvegarde » et
+« Coller une sauvegarde ».

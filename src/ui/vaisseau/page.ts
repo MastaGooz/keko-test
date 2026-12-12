@@ -3942,18 +3942,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // ---------------------------------------------------------------- le transfert de la sauvegarde
   /**
    * LE TRANSFERT DE LA SAUVEGARDE (Keko, 12/12 : « la même sauvegarde en passant du PC au téléphone, sans passer par un
-   * serveur » ; parmi trois propositions — le lien de pair à pair, le QR code, le code texte —, Keko a choisi la première, dans
-   * « Autres onglets ») : l'appareil qui ENVOIE ouvre un salon de PeerJS (comme le jeu à plusieurs : son serveur public ne sert
-   * qu'à se trouver, la sauvegarde passe d'un appareil à l'autre) et montre son code ; celui qui REÇOIT tape le code, reçoit la
-   * sauvegarde, CONFIRME — elle remplace la sienne — et la page se recharge. Une copie, pas une synchronisation. La sauvegarde :
-   * toutes les clés `keko-vaisseau-…-vortex` de l'appareil, et le pseudo.
+   * serveur », dans « Autres onglets ») : UN CODE À COPIER-COLLER — « Copier ma sauvegarde » le met dans le presse-papier, on
+   * se l'envoie comme on veut ; « Coller une sauvegarde » le lit sur l'autre appareil, qui CONFIRME — elle remplace la sienne —
+   * et la page se recharge. Une copie, pas une synchronisation. La sauvegarde : toutes les clés `keko-vaisseau-…-vortex` de
+   * l'appareil, et le pseudo.
+   * (D'abord aussi de pair à pair, par un salon de PeerJS et un code de quatre lettres — retiré, Keko : « supprime l'ancienne
+   * méthode avec le code » : chez lui, PC et téléphone, la liaison directe ne s'établissait jamais, même sur un seul Wi-Fi —
+   * « serveur joint, liaison coupée (host, srflx) ».)
    */
-  let panneauTransfert: 'ferme' | 'choix' | 'envoi' | 'reception' | 'confirmer' = 'ferme'
+  let panneauTransfert: 'ferme' | 'choix' | 'confirmer' = 'ferme'
   let transfertA = -10
-  let liaisonDuTransfert: Liaison | null = null
-  let etatDuTransfert = ''
-  /** Quand la réception a commencé à chercher l'autre appareil (voir `dessinerLeTransfert` : passé 20 s, un conseil). */
-  let transfertCherche = -10
   let sauvegardeRecue: Record<string, string> | null = null
   const estUneCleDeLaSauvegarde = (k: string): boolean => (k.startsWith('keko-vaisseau-') && k.endsWith('-vortex')) || k === 'nova-pseudo'
   function laSauvegarde(): Record<string, string> {
@@ -3964,7 +3962,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (k !== null && estUneCleDeLaSauvegarde(k)) o[k] = localStorage.getItem(k) ?? ''
       }
     } catch {
-      // (sans stockage, rien à envoyer)
+      // (sans stockage, rien à copier)
     }
     return o
   }
@@ -3982,10 +3980,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   function fermerLeTransfert(): void {
-    liaisonDuTransfert?.fermer()
-    liaisonDuTransfert = null
     sauvegardeRecue = null
-    champDuCode.blur()
     panneauTransfert = 'ferme'
   }
   function ouvrirLeTransfert(): void {
@@ -3993,58 +3988,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     panneauTransfert = 'choix'
     transfertA = tReel
   }
-  function envoyerLaSauvegarde(): void {
-    if (liaison !== null) {
-      annoncer('Transfert', 'Quittez d’abord le salon', true)
-      return
-    }
-    panneauTransfert = 'envoi'
-    transfertA = tReel
-    etatDuTransfert = 'Ouverture…'
-    const l = (liaisonDuTransfert = ouvrirLeSalon({
-      message: (msg) => {
-        if ((msg as { recu?: boolean }).recu === true) etatDuTransfert = 'Reçue sur l’autre appareil'
-      },
-      vite: () => {},
-      etat: (e) => {
-        if (liaisonDuTransfert !== l) return
-        // (reçue, elle le reste : l'autre parti, le salon repasse en attente)
-        if (etatDuTransfert === 'Reçue sur l’autre appareil') return
-        etatDuTransfert = e === 'attente' ? 'Tapez ce code sur l’autre appareil' : e === 'erreur' ? 'Serveur injoignable' : etatDuTransfert
-      },
-      arrivee: (id) => {
-        l.envoyer({ sauvegarde: laSauvegarde() }, id)
-        etatDuTransfert = 'Sauvegarde envoyée…'
-      },
-    }))
-  }
-  function recevoirLaSauvegarde(): void {
-    const code = champDuCode.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
-    if (code.length < 3) return
-    champDuCode.blur()
-    etatDuTransfert = 'Connexion…'
-    transfertCherche = tReel
-    const l = (liaisonDuTransfert = rejoindreLeSalon(code, {
-      message: (msg) => {
-        const o = (msg as { sauvegarde?: unknown }).sauvegarde
-        if (o === null || typeof o !== 'object') return
-        sauvegardeRecue = Object.fromEntries(Object.entries(o as Record<string, unknown>).filter(([k, v]) => estUneCleDeLaSauvegarde(k) && typeof v === 'string')) as Record<string, string>
-        panneauTransfert = 'confirmer'
-        transfertA = tReel
-      },
-      vite: () => {},
-      etat: (e) => {
-        if (liaisonDuTransfert !== l) return
-        etatDuTransfert = e === 'connecte' ? 'Connecté, la sauvegarde arrive…' : e === 'introuvable' ? 'Code introuvable' : e === 'erreur' || e === 'perdu' ? 'Connexion impossible' : etatDuTransfert
-      },
-    }))
-  }
   /**
-   * LE CODE TEXTE, EN SECOURS (Keko, 12/12 : la liaison directe ne s'établissait pas — « serveur joint, liaison coupée (host,
-   * srflx) », même sur un seul Wi-Fi : le navigateur masque l'adresse locale, la box ne se rejoint pas elle-même) : « Copier ma
-   * sauvegarde » met dans le presse-papier un code — la sauvegarde en JSON, compressée (gzip), en base64, préfixée `ND1:` (`ND0:`
-   * sans compression) — qu'on s'envoie comme on veut ; « Coller une sauvegarde » le lit (le presse-papier, ou une invite où le
-   * coller), et la même confirmation la pose. Aucune liaison entre les appareils.
+   * LE CODE : la sauvegarde en JSON, compressée (gzip), en base64, préfixée `ND1:` (`ND0:` sans compression) ; « Coller » le lit
+   * dans le presse-papier, ou dans une invite où le coller.
    */
   async function codeDeLaSauvegarde(): Promise<string> {
     const json = JSON.stringify(laSauvegarde())
@@ -4104,43 +4050,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function remplacerParLaSauvegardeRecue(): void {
     if (sauvegardeRecue === null) return
     poserLaSauvegarde(sauvegardeRecue)
-    liaisonDuTransfert?.envoyer({ recu: true })
-    // (le temps que l'accusé parte, puis la page repart sur la nouvelle sauvegarde)
-    setTimeout(() => location.reload(), 600)
+    location.reload()
   }
-  /** LE CHAMP DU CODE : un vrai champ, transparent, posé sur son dessin — comme celui du pseudo (voir `champDuPseudo`). */
-  const champDuCode = document.createElement('input')
-  champDuCode.type = 'text'
-  champDuCode.maxLength = 6
-  champDuCode.autocomplete = 'off'
-  champDuCode.setAttribute('autocapitalize', 'characters')
-  champDuCode.setAttribute('aria-label', 'Code')
-  champDuCode.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;display:none;z-index:5;margin:0;border:0;padding:0;outline:none;background:transparent;color:transparent;caret-color:transparent;font-size:16px'
-  racine.append(champDuCode)
-  champDuCode.addEventListener('input', () => (champDuCode.value = champDuCode.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)))
-  champDuCode.addEventListener('keydown', (ev) => {
-    ev.stopPropagation()
-    if (ev.key === 'Enter') recevoirLaSauvegarde()
-  })
-  let placeDuCode: { x: number; y: number; w: number; h: number } | null = null
-  const suivreLeChampDuCode = (): void => {
-    const pl = panneauTransfert === 'reception' && !accueil && ecranVisible() ? placeDuCode : null
-    if (pl === null) {
-      if (champDuCode.style.display !== 'none') {
-        champDuCode.blur()
-        champDuCode.style.display = 'none'
-      }
-    } else {
-      const r = canvas.getBoundingClientRect()
-      champDuCode.style.display = 'block'
-      champDuCode.style.left = `${r.left + pl.x * zoom}px`
-      champDuCode.style.top = `${r.top + pl.y * zoom}px`
-      champDuCode.style.width = `${pl.w * zoom}px`
-      champDuCode.style.height = `${pl.h * zoom}px`
-    }
-    requestAnimationFrame(suivreLeChampDuCode)
-  }
-  requestAnimationFrame(suivreLeChampDuCode)
   function dessinerLeTransfert(p: Peintre): void {
     if (panneauTransfert === 'ferme') return
     p.place(0, 0)
@@ -4156,93 +4067,28 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const u = sortie((tReel - transfertA) / 0.2)
     p.rect(0, 0, W, H, NUIT, 0.78 * u)
     // (LES BOUTONS À LA TAILLE DE LEURS MOTS — Keko, 12/12 : « trop petits pour le texte » ; le panneau s'élargit avec eux)
-    const wMots = Math.max(largeurDe('Envoyer ma sauvegarde', GRAS), largeurDe('Recevoir une sauvegarde', GRAS)) + 24
+    const wMots = Math.max(largeurDe('Copier ma sauvegarde', GRAS), largeurDe('Coller une sauvegarde', GRAS)) + 24
     const lw = Math.min(W - 16, Math.max(210, wMots + 24))
     const x0 = Math.round(W / 2 - lw / 2)
     const centre = (h: number): number => Math.round(H / 2 - h / 2) + Math.round((1 - u) * 8)
     const bw = Math.round((lw - 30) / 2)
     if (panneauTransfert === 'choix') {
-      const dit = replier('Copier votre sauvegarde sur un autre appareil : les deux doivent être ouverts.', lw - 20)
+      const dit = replier('Copiez votre sauvegarde ici, envoyez-vous le code, collez-le sur l’autre appareil.', lw - 24)
       const yb = 22 + dit.length * 9 + 6
-      const dit2 = replier('Ou, sans connexion entre eux : un code à vous envoyer.', lw - 20)
-      const yc = yb + 44
-      const h = yc + dit2.length * 9 + 4 + 40 + 26
+      const h = yb + 40 + 26
       const y0 = centre(h)
       plaque(p, x0, y0, lw, h, 'encre')
       motEnRelief(p, 'Transfert', W / 2, y0 + 7, true)
       dit.forEach((li, k) => ecrire(p, li, W / 2, y0 + 22 + k * 9, COQUE[4], { align: 'center' }))
       const wb = Math.min(lw - 12, wMots)
       const xb = Math.round(W / 2 - wb / 2)
-      bouton(p, xb, y0 + yb, wb, 16, 'Envoyer ma sauvegarde', true, envoyerLaSauvegarde, 'achat')
-      bouton(p, xb, y0 + yb + 20, wb, 16, 'Recevoir une sauvegarde', true, () => {
-        panneauTransfert = 'reception'
-        transfertA = tReel
-        champDuCode.value = ''
-        etatDuTransfert = ''
-      }, 'clic', 'acier')
-      dit2.forEach((li, k) => ecrire(p, li, W / 2, y0 + yc + k * 9, COQUE[4], { align: 'center' }))
-      const yd = y0 + yc + dit2.length * 9 + 4
-      bouton(p, xb, yd, wb, 16, 'Copier ma sauvegarde', true, () => void copierLaSauvegarde(), 'achat', 'acier')
-      bouton(p, xb, yd + 20, wb, 16, 'Coller une sauvegarde', true, () => void collerUneSauvegarde(), 'clic', 'acier')
+      bouton(p, xb, y0 + yb, wb, 16, 'Copier ma sauvegarde', true, () => void copierLaSauvegarde(), 'achat')
+      bouton(p, xb, y0 + yb + 20, wb, 16, 'Coller une sauvegarde', true, () => void collerUneSauvegarde(), 'clic', 'acier')
       bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, fermerLeTransfert, 'retour', 'acier')
-      return
-    }
-    // (LES TEXTES REPLIÉS DANS LE CADRE — Keko, 12/12 : « ils débordent du cadre, ou le touchent sur les bords ; sur deux lignes »)
-    const lignes = (mot: string): string[] => (mot === '' ? [] : replier(mot, lw - 28))
-    // (LE DIAGNOSTIC, sous le panneau — Keko, 12/12 : « ça met Connexion et ça reste là » : le serveur, la liaison directe et ses
-    // chemins, comme au salon — voir `Liaison.detail` ; il dit où ça bloque)
-    const diagnostic = (y: number): void => {
-      const d = liaisonDuTransfert?.detail()
-      if (d === undefined) return
-      d.split('\n').forEach((l, i) => ecrire(p, l, W / 2, y + 10 * i, COQUE[3], { align: 'center' }))
-    }
-    if (panneauTransfert === 'envoi') {
-      const dit = lignes(etatDuTransfert)
-      const h = 80 + 9 * Math.max(1, dit.length)
-      const y0 = centre(h)
-      plaque(p, x0, y0, lw, h, 'encre')
-      motEnRelief(p, 'Envoyer', W / 2, y0 + 7, true)
-      const code = liaisonDuTransfert?.code() ?? ''
-      // (LE CODE EN LETTRES SOBRES — Keko, 12/12 : la lettre en relief « pas forcément hyper lisible » : la grande, à plat,
-      // blanche, les lettres espacées)
-      if (code !== '') ecrire(p, [...code].join(' '), W / 2, y0 + 26, N.WHITE, { align: 'center', police: TITRE })
-      dit.forEach((li, k) => ecrire(p, li, W / 2, y0 + 52 + k * 9, COQUE[5], { align: 'center' }))
-      diagnostic(y0 + h + 4)
-      bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, fermerLeTransfert, 'retour', 'acier')
-      return
-    }
-    if (panneauTransfert === 'reception') {
-      const consigne = lignes('Le code affiché sur l’autre appareil')
-      // (passé 20 s sans liaison : ce qu'on peut vérifier)
-      const bloque = liaisonDuTransfert !== null && etatDuTransfert === 'Connexion…' && tReel - transfertCherche > 20
-      const etat = lignes(bloque ? 'Toujours rien : vérifiez le code, et que l’autre appareil l’affiche encore' : etatDuTransfert)
-      const fy0 = 24 + consigne.length * 9 + 3
-      const h = fy0 + 15 + 6 + 9 * Math.max(1, etat.length) + 28
-      const y0 = centre(h)
-      plaque(p, x0, y0, lw, h, 'encre')
-      motEnRelief(p, 'Recevoir', W / 2, y0 + 7, true)
-      consigne.forEach((li, k) => ecrire(p, li, W / 2, y0 + 22 + k * 9, COQUE[4], { align: 'center' }))
-      const fw = 80
-      const fx = Math.round(W / 2 - fw / 2)
-      const fy = y0 + fy0
-      const actif = document.activeElement === champDuCode
-      p.rect(fx - 1, fy - 1, fw + 2, 17, actif ? PEPITE[2] : MATIERES.encre.contour)
-      p.rect(fx, fy, fw, 15, N.hex('#0b0912'))
-      const dit = champDuCode.value
-      ecrire(p, dit === '' && !actif ? 'Toucher' : dit, W / 2, fy + 4, dit === '' ? COQUE[3] : N.WHITE, { align: 'center', police: GRAS })
-      placeDuCode = { x: fx + ORIGINE.x, y: fy + ORIGINE.y, w: fw, h: 15 }
-      etat.forEach((li, k) => ecrire(p, li, W / 2, fy + 21 + k * 9, COQUE[5], { align: 'center' }))
-      diagnostic(y0 + h + 4)
-      bouton(p, x0 + 10, y0 + h - 22, bw, 16, 'Retour', true, () => {
-        liaisonDuTransfert?.fermer()
-        liaisonDuTransfert = null
-        panneauTransfert = 'choix'
-      }, 'retour', 'acier')
-      bouton(p, x0 + lw - 10 - bw, y0 + h - 22, bw, 16, 'Recevoir', champDuCode.value.length >= 3 && liaisonDuTransfert === null, recevoirLaSauvegarde, 'achat')
       return
     }
     // (CONFIRMER : elle remplace celle de cet appareil)
-    const dit = replier('Elle remplacera la sauvegarde de cet appareil : crédits, recherche, missions, vaisseaux.', lw - 20)
+    const dit = replier('Elle remplacera la sauvegarde de cet appareil : crédits, recherche, missions, vaisseaux.', lw - 24)
     const h = 24 + dit.length * 9 + 34
     const y0 = centre(h)
     plaque(p, x0, y0, lw, h, 'encre')
