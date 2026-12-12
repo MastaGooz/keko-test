@@ -367,6 +367,25 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
 // (L'ACCUEIL 0,18 → 0,15 quand sa caisse claire, qui faisait la crête, a baissé : le reste remontait de 18 %)
 const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 0.15 }
 const morceaux = new Map<Morceau, AudioBuffer>()
+/**
+ * SON PROPRE CONTEXTE, RÉGLÉ POUR LA LECTURE (Keko, 12/12 : « toujours des crépitements, comme une enceinte assez moche ») :
+ * celui des bruitages demande la latence la plus courte (voir plus haut) — sa marge est si mince qu'une image lourde du
+ * hangar le laisse sans échantillons un instant, un craquement ; sur un bruitage court, rien ne s'entend, sur une musique
+ * continue, si. La musique n'a pas besoin de répondre au doigt : `playback`, la plus grande marge.
+ */
+let contexteDeLaMusique: AudioContext | null = null
+function ctxDeLaMusique(): AudioContext {
+  if (contexteDeLaMusique === null) {
+    try {
+      contexteDeLaMusique = new AudioContext({ latencyHint: 'playback' })
+    } catch {
+      contexteDeLaMusique = ZZFX.audioContext
+    }
+  }
+  return contexteDeLaMusique
+}
+/** La latence de sortie d'un contexte (s), ce que le navigateur en dit. */
+const latenceDe = (c: AudioContext): number => (c.baseLatency ?? 0) + (c.outputLatency ?? 0)
 let musiqueDemandee = false
 let musiqueJoue: { nom: Morceau; source: AudioBufferSourceNode; gain: GainNode } | null = null
 /**
@@ -375,7 +394,7 @@ let musiqueJoue: { nom: Morceau; source: AudioBufferSourceNode; gain: GainNode }
  */
 export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
   try {
-    const ctx = ZZFX.audioContext
+    const ctx = ctxDeLaMusique()
     if (!musiqueDemandee) {
       musiqueDemandee = true
       const travailleur = new Worker(new URL('./musique.worker.ts', import.meta.url), { type: 'module' })
@@ -402,12 +421,15 @@ export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
       source.stop(ctx.currentTime + fondu + 0.1)
     }
     const b = nom === null ? undefined : morceaux.get(nom)
+    // (le contexte des bruitages tourne : le geste a eu lieu, celui de la musique peut repartir)
+    if (ctx.state !== 'running' && ZZFX.audioContext.state === 'running') void ctx.resume()
     if (nom !== null && musiqueJoue === null && b !== undefined && ctx.state === 'running') {
       const source = ctx.createBufferSource()
       source.buffer = b
       source.loop = true
       const gain = ctx.createGain()
-      const depart = ctx.currentTime + Math.max(0, dans)
+      // (sa marge plus grande retarde le son : le départ est avancé d'autant, le premier temps reste sur la frappe)
+      const depart = ctx.currentTime + Math.max(0, dans - Math.max(0, latenceDe(ctx) - latenceDe(ZZFX.audioContext)))
       if (nom === 'hangar') {
         gain.gain.setValueAtTime(0, ctx.currentTime)
         gain.gain.linearRampToValueAtTime(VOLUMES_DE_LA_MUSIQUE[nom], ctx.currentTime + 2.5)
@@ -434,6 +456,7 @@ if (LUMINA) {
 export function reveiller(): void {
   try {
     if (ZZFX.audioContext.state !== 'running') void ZZFX.audioContext.resume()
+    if (contexteDeLaMusique !== null && contexteDeLaMusique.state !== 'running') void contexteDeLaMusique.resume()
     // les sons de ZzFX : tous les tampons d'un coup, au premier geste (quelques millisecondes)
     if (ARCADE && !prepares) {
       prepares = true
@@ -1307,8 +1330,11 @@ function taireLesVoix(): void {
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) taireLesVoix()
-    else reveiller()
+    if (document.hidden) {
+      taireLesVoix()
+      // (la musique se tait aussi, page cachée ; `reveiller` la reprend)
+      if (contexteDeLaMusique !== null && contexteDeLaMusique !== ZZFX.audioContext) void contexteDeLaMusique.suspend()
+    } else reveiller()
   })
   window.addEventListener('pagehide', taireLesVoix)
 }

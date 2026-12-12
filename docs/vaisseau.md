@@ -14274,3 +14274,8 @@ ENCORE DES GRÉSILLEMENTS, ET LES CARILLONS (Keko, 12/12) : les coups de métal 
 des toms passées sous deux pôles de passe-bas de plus (`adoucir`) — mesuré : leurs crêtes d'aigus, sur le deux, divisées par
 douze ; plus rien ne ressort d'un temps à l'autre. LA LEÇON : un bruit sous un seul pôle de passe-bas garde un grain
 aigu qui s'entend comme un grésillement ; trois pôles au moins.
+TOUJOURS DES CRÉPITEMENTS (Keko, 12/12 : « comme une enceinte assez moche ») : la composition mesurée propre, LA LECTURE en
+cause — la musique passait par le contexte des bruitages, réglé à la latence la plus courte (`latencyHint: 0`) : une image
+lourde du hangar le laisse sans échantillons un instant, un craquement, inaudible sur un bruitage court, criant sur une
+musique continue. Elle a SON contexte, `latencyHint: 'playback'` (`ctxDeLaMusique`), repris avec l'autre, suspendu page cachée ;
+le départ de l'accueil est avancé de la différence de latence, son premier temps reste sur la frappe.
