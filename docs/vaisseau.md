@@ -13928,14 +13928,21 @@ désaccordées, rugueuses, saturées, sous un filtre formant —, un SOUFFLE, un
 | `grand-prepare-tir` | le télégraphe d'un tir (salve du colosse ; rayon, rafale et téléportation du spectre ; souffle, salve et boulet du Léviathan) | un bourdon qui monte d'une quinte et bat de plus en plus vite, un souffle, un sifflement qui se tend, 1,1 s |
 | `grand-charge` | la charge (colosse, Léviathan) | un rugissement bref sur un coup sourd et un grand souffle qui passe, 1 s |
 | `grand-salve` | la salve du colosse | un claquement mouillé, douze éclats de bile, un fond grave, 0,7 s |
-| `spectre-rayon` | les trois rayons de la rafale du spectre | un claquement, un bourdon creux à la quarte, un chœur voilé, 1,1 s |
-| `spectre-grand-rayon` | son grand rayon, 40 de large (Keko : « pas le même bruit que les trois petits ») | un coup de tonnerre sourd, puis le rayon TENU — trois voix spectrales qui battent lentement, un chœur qui gonfle, un sub — qui se vide au lieu de couper, 1,9 s |
+| `spectre-rayon` | les trois rayons de la rafale du spectre | UN TIR SEC (12/12) : un claquement, un zap — deux dents de scie qui plongent de 1 800 à 160 Hz en 0,05 s —, un coup grave, un grésillement bref, 0,55 s |
+| `spectre-grand-rayon` | son grand rayon, 40 de large (Keko : « pas le même bruit que les trois petits ») | UNE DÉFLAGRATION puis le rayon tenu (12/12) : claquement, zap de 2 400 Hz, gros coup sub, puis un bourdon de dents de scie graves qui grésille à 24 Hz, qui se coupe à 1,4 s ; l'attaque 9 dB au-dessus de la tenue, 1,5 s |
+| `leviathan-souffle` | le souffle du Léviathan, son rayon (12/12 ; d'abord `souffleDuLeviathan` de `synthe.ts`) | le grand rayon en plus bas et en bête : un zap qui plonge à 80 Hz, un coup sub, le bourdon tenu sous une gorge et un souffle, 1,7 s |
 | `spectre-teleport` | sa téléportation | une aspiration qui coupe net, un pop grave, une traîne ondulante, 0,9 s |
 | `leviathan-cri` | la sortie du Léviathan (`serpentSort`) | UN SEUL CRI TENU : il monte, éclate en hurlement rauque à deux voix à la quinte, tient en ondulant, se brise en deux reprises, finit en râle ; un sub dessous, 8 s |
 | `grand-mort` | la mort du colosse, du spectre, de la tête du Léviathan | un dernier rugissement qui s'étrangle d'une octave, un gros impact, une déchirure, 2,2 s |
 
-Mesurés : aucun écrêtage, de −22 à −17 dB RMS. Le cuirassier (qui passe par `menerLeColosse`) et le rayonneur gardent
-leurs sons ; le souffle et la salve dorsale du Léviathan, déjà à lui, ne changent pas ; la chaîne d'explosions de sa tête
+**LES LASERS REFAITS, PLUS PERCUTANTS (Keko, 12/12 : « un peu mous… un petit son de cloche bizarre qu'il faudrait
+enlever ») :** la cloche était dans les petits rayons — trois voix tenues à la quarte qui s'éteignaient doucement, le timbre
+même d'une cloche. *Un laser percutant n'a rien qui sonne et s'éteint* : des dents de scie qui plongent (`zap` dans
+`grands.ts`), un coup sub, du bruit. ET L'ÉCRAN TREMBLE : `secouer(force, duree)` a pris une durée — le grand rayon du
+spectre 2 px sur 0,6 s, le souffle du Léviathan 2,5 px sur 0,8 s (d'abord 1,2 px sur 0,22 s), les petits 0,8 (0,6).
+
+Mesurés : aucun écrêtage, de −22 à −15 dB RMS. Le cuirassier (qui passe par `menerLeColosse`) et le rayonneur gardent
+leurs sons ; la salve dorsale du Léviathan, déjà à lui, ne change pas (son souffle, si : 12/12) ; la chaîne d'explosions de sa tête
 reste, son dernier cri dessous. Lumina ne place pas ses sons : `volumeDUnGrand` (plein à moins de 160, jamais sous 40 % ; le
 Léviathan toujours plein). `colossePrepare` porte maintenant l'`attaque` du Léviathan (charge, souffle, boulet se
 télégraphiaient tous en « charge »). Pour les entendre : `&colosse`, `&spectre`, `&serpent`.

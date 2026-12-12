@@ -6027,13 +6027,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** LA SECOUSSE de l'écran (un achat, un décollage) : sa force et son départ. */
   let secousseBaseA = -10
   let secousseBase = 0
-  const secouer = (f: number): void => {
+  let secousseDuree = 0.22
+  /** `duree` : un tremblement plus long que le coup sec (les grands rayons — Keko, 12/12). */
+  const secouer = (f: number, duree = 0.22): void => {
     secousseBaseA = t
     secousseBase = f
+    secousseDuree = duree
   }
   /** Le décalage de l'écran secoué, en pixels CSS (un pixel du tampon vaut `zoom`). */
   function transformDeLaBase(): string {
-    const u = (t - secousseBaseA) / 0.22
+    const u = (t - secousseBaseA) / secousseDuree
     if (u >= 1) return ''
     const a = secousseBase * (1 - u) * zoom
     return `translate(${Math.round(Math.sin(t * 90) * a)}px, ${Math.round(Math.cos(t * 77) * a)}px)`
@@ -27117,17 +27120,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (LE SOUFFLE DU LÉVIATHAN a son dessin à lui — voir `dessinerLesSouffles`)
           if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'serpent')) {
             souffles.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t, largeur: ev.largeur ?? 40 })
-            jouer('souffleDuLeviathan', depuisLeBoss(ev.x))
-            secouer(1.2)
+            // (… EN LUMINA, PLUS PERCUTANT, ET L'ÉCRAN TREMBLE LE TEMPS DU RAYON — Keko, 12/12 : « un peu mou » ; d'abord
+            // « souffleDuLeviathan » et une secousse brève)
+            jouerUnNouveau('leviathanSouffle')
+            secouer(2.5, 0.8)
             break
           }
           rayonsEnnemis.push({ x: ev.x, y: ev.y, dx: ev.dx, dy: ev.dy, L: ev.longueur, t0: t, largeur: ev.largeur ?? 12 })
           // (… UN GROS LASER — Keko, 29/11 : « un son plus grave ; là on dirait un bébé laser » : d'abord le son du rail)
           // (… LE SPECTRE, SON RAYON SPECTRAL — Keko, 11/12, en Lumina ; le rayonneur garde le gros laser)
           // (… LE GRAND, 40 de large, son son à lui, plus lourd et tenu — Keko, 11/12 ; les trois de la rafale, 12, le leur)
-          if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'spectre')) jouerUnNouveau((ev.largeur ?? 0) >= 30 ? 'spectreGrandRayon' : 'spectreRayon', volumeDUnGrand(undefined, ev.x, ev.y))
+          // (… LES DEUX REFAITS SECS, SANS LA PETITE CLOCHE, ET LE GRAND FAIT TREMBLER L'ÉCRAN — Keko, 12/12 : « un peu mous »)
+          const grandRayon = (ev.largeur ?? 0) >= 30
+          if (m.ennemis.some((e) => e.id === ev.id && e.sorte === 'spectre')) jouerUnNouveau(grandRayon ? 'spectreGrandRayon' : 'spectreRayon', volumeDUnGrand(undefined, ev.x, ev.y))
           else jouer('grosLaser', { dx: ev.x - v.x, dy: ev.y - v.y })
-          secouer(0.6)
+          if (grandRayon) secouer(2, 0.6)
+          else secouer(0.8)
           break
         case 'interception':
           // (UNE INTERCEPTION PART — voir `dessinerLesInterceptions` ; sur une bombe, trois balles serrées)

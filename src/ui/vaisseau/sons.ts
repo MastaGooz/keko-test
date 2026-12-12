@@ -298,10 +298,12 @@ const NOUVEAUX_LUMINA = {
   spectreRayon: { fichiers: ['spectre-rayon.wav'], gain: 0.6 },
   // (… ET SON GRAND RAYON, à part — Keko, 11/12 : « pas le même bruit que les trois petits »)
   spectreGrandRayon: { fichiers: ['spectre-grand-rayon.wav'], gain: 0.65 },
+  // (… ET LE SOUFFLE DU LÉVIATHAN, son rayon — Keko, 12/12 : « les lasers des grands un peu mous… plus percutant »)
+  leviathanSouffle: { fichiers: ['leviathan-souffle.wav'], gain: 0.7 },
   spectreTeleport: { fichiers: ['spectre-teleport.wav'], gain: 0.55 },
   leviathanCri: { fichiers: ['leviathan-cri.wav'], gain: 0.7 },
   grandMort: { fichiers: ['grand-mort.wav'], gain: 0.7 },
-} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'grandSalve' | 'spectreRayon' | 'spectreGrandRayon' | 'spectreTeleport' | 'leviathanCri' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
+} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'grandSalve' | 'spectreRayon' | 'spectreGrandRayon' | 'leviathanSouffle' | 'spectreTeleport' | 'leviathanCri' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {

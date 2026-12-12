@@ -39,3 +39,17 @@ export function impact(sr: number, haut: number, bas: number, chute: number): (t
     return Math.sin(ph) * Math.exp(-t / chute) * Math.min(1, t / 0.003)
   }
 }
+/**
+ * Un ZAP de laser (Keko, 12/12 : « les lasers des grands sont un peu mous… plus percutant ») : deux dents de scie désaccordées
+ * qui plongent de `haut` à `bas` Hz en `plonge` s, saturées — pas de sinus qui sonne et s'éteint : c'était la petite cloche.
+ */
+export function zap(sr: number, haut: number, bas: number, plonge: number): (t: number) => number {
+  let pa = 0
+  let pb = 0
+  return (t) => {
+    const f = bas + (haut - bas) * Math.exp(-t / plonge)
+    pa = (pa + f / sr) % 1
+    pb = (pb + (f * 1.02) / sr) % 1
+    return waveshape((pa * 2 - 1 + (pb * 2 - 1) * 0.8) * 1.2, 2.5)
+  }
+}

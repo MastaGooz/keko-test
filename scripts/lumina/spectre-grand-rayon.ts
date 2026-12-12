@@ -1,39 +1,34 @@
-// LE GRAND RAYON DU SPECTRE (Keko, 11/12 : « quand le spectre tire son gros rayon, il ne faut pas que ça fasse le même bruit
-// que les trois petits » — ceux de la rafale gardent `spectre-rayon`) : plus lourd, plus long, plus bas. Un coup de tonnerre
-// sourd à l'ouverture, puis LE RAYON TENU : trois voix spectrales (fondamentale, quarte, octave basse) qui battent lentement,
-// un chœur voilé qui gonfle et se déchire, un grondement sub ; il ne s'arrête pas net, il se vide. 1,9 s.
+// LE GRAND RAYON DU SPECTRE (Keko, 11/12 : « pas le même bruit que les trois petits » ; 12/12 : « un peu mou… plus
+// percutant », sous un tremblement de l'écran) : UNE DÉFLAGRATION puis LE RAYON TENU — un claquement large, un zap qui plonge
+// de très haut, un gros coup sub ; puis un bourdon d'énergie rugueux (dents de scie graves qui grésillent à 24 Hz, rien qui
+// sonne en cloche) et du crépitement, qui tiennent le temps du rayon et se coupent vite. 1,5 s.
 import type { SoundRecipe } from '../repo/engine/types.ts'
-import { biquad, noise, renderSamples, reverb, TAU, waveshape } from '../repo/engine/dsp.ts'
-import { impact } from './grands.ts'
+import { biquad, noise, renderSamples, reverb, waveshape } from '../repo/engine/dsp.ts'
+import { impact, zap } from './grands.ts'
 
-const D = 1.9
+const D = 1.5
 export default {
   id: 'spectre-grand-rayon', name: 'Le grand rayon du spectre', category: 'Sci-Fi & UI',
-  tags: ['boss', 'beam', 'ghost', 'energy', 'heavy'], loopable: false, durationSec: D, params: {}, targetRmsDbfs: -16,
+  tags: ['boss', 'beam', 'laser', 'heavy'], loopable: false, durationSec: D, params: {}, targetRmsDbfs: -15,
   render(ctx) {
     const sr = ctx.sampleRate
     const blanc = noise(ctx.random, 'white')
-    const brun = noise(ctx.random, 'brown')
-    const voile = biquad('bandpass', 900, 3, sr)
-    const sous = biquad('lowpass', 80, 0.8, sr)
-    const coup = impact(sr, 90, 28, 0.5)
-    let p1 = 0
-    let p2 = 0
-    let p3 = 0
-    let pb = 0
+    const claque = biquad('highpass', 1800, 0.7, sr)
+    const grille = biquad('bandpass', 2600, 0.8, sr)
+    const corps = biquad('lowpass', 1400, 0.9, sr)
+    const doux = biquad('lowpass', 2600, 0.7, sr)
+    const z = zap(sr, 2400, 110, 0.07)
+    const bourdon = zap(sr, 58, 58, 1)
+    const bourdon2 = zap(sr, 87, 87, 1)
+    const coup = impact(sr, 160, 32, 0.4)
     return reverb(renderSamples(ctx, (t) => {
-      const u = t / D
-      const f = 62 - 14 * u
-      p1 += (TAU * f) / sr
-      p2 += (TAU * f * 1.335) / sr
-      p3 += (TAU * f * 0.5) / sr
-      pb += (TAU * 3.5) / sr
-      // (le rayon tenu : il monte en 0,05 s, tient, se vide sur la dernière demi-seconde)
-      const tenue = Math.min(1, t / 0.05) * (t < D - 0.6 ? 1 : Math.max(0, (D - t) / 0.6))
-      const bourdon = waveshape(Math.sin(p1) + 0.6 * Math.sin(p2) + 0.8 * Math.sin(p3), 1.8) * (0.75 + 0.25 * Math.sin(pb)) * tenue
-      const choeur = voile(blanc()) * 0.55 * Math.sin(Math.PI * Math.min(1, u * 1.1))
-      const gronde = sous(brun()) * 3 * tenue
-      return bourdon * 0.55 + choeur + gronde * 0.4 + coup(t) * 0.9
-    }), sr, 'room', 0.45)
+      const b = blanc()
+      const tenue = Math.min(1, t / 0.04) * (t < 1 ? 1 : Math.max(0, 1 - (t - 1) / 0.4))
+      const crepite = ctx.random() < 0.25 ? 1 : 0.15
+      const vibre = 0.7 + 0.3 * Math.sign(Math.sin(t * 24 * 2 * Math.PI))
+      const rayon = corps(bourdon(t) + bourdon2(t) * 0.6) * vibre * tenue
+      const tir = doux(z(t)) * Math.min(1, t / 0.002) * Math.exp(-t / 0.18)
+      return waveshape(claque(b) * Math.exp(-t / 0.01) * 1.1 + tir * 0.7 + coup(t) * 1.5 + rayon * 0.22 + grille(b) * crepite * tenue * 0.2, 1.2)
+    }), sr, 'room', 0.25)
   },
 } satisfies SoundRecipe
