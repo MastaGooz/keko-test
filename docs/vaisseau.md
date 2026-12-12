@@ -14279,3 +14279,7 @@ cause — la musique passait par le contexte des bruitages, réglé à la latenc
 lourde du hangar le laisse sans échantillons un instant, un craquement, inaudible sur un bruitage court, criant sur une
 musique continue. Elle a SON contexte, `latencyHint: 'playback'` (`ctxDeLaMusique`), repris avec l'autre, suspendu page cachée ;
 le départ de l'accueil est avancé de la différence de latence, son premier temps reste sur la frappe.
+
+**LA LETTRE DES BOUTONS D'OR (12/12).** Keko : « le bouton Décoller a le texte en jaune alors que le bouton est jaune, il faudrait
+deux couleurs distinctes ». Tous les boutons d'or (`bouton`, « Décoller », « Prêt », « Rejoindre ») écrivent maintenant en
+IVOIRE cerné de sombre (`LETTRE_DES_BOUTONS`) ; ses chevrons aussi. `&lettre=grave` : la lettre gravée dans l'or, en brun.

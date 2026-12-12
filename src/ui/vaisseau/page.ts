@@ -6192,7 +6192,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * entre le jaune et le marron est trop fort, le marron est trop foncé ») : le haut lit n'est plus un filet presque
    * blanc mais le ton clair du dégradé, et le bas du dégradé comme le dessous sont remontés d'un brun sombre à un ocre.
    */
-  function motEnRelief(p: Peintre, s: string, x: number, y: number, or: boolean | 'ivoire' | 'violet' | 'cristal', f: Police = GRAS, reflet: number | null = null, echelle = 1): void {
+  function motEnRelief(p: Peintre, s: string, x: number, y: number, or: boolean | 'ivoire' | 'violet' | 'cristal' | 'grave', f: Police = GRAS, reflet: number | null = null, echelle = 1): void {
     const mot = spell(s, f) as { letters: { g: unknown; x: number }[]; w: number }
     const e = echelle
     const items = mot.letters.filter((L) => L.g).map((L) => ({ g: L.g, x: Math.round(x - (mot.w * e) / 2) + L.x * e, y: Math.round(y) - decalage(f) * e, sx: e, sy: e }))
@@ -6203,7 +6203,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // l'impression qu'ils sont coupés » : MESURÉ, le dégradé passe sur toute la boîte de la lettre, ses deux dernières
     // rangées prenaient le ton le plus sombre et la rangée du dessous un ton plus sombre encore — sur le « 1 » du niveau, un
     // vert presque noir contre le cerne. Le ton du bas et le dessous sont maintenant à peine plus sombres que le milieu.)
-    const st = or === 'cristal'
+    // (« grave » : la lettre GRAVÉE dans l'or d'un bouton — Keko, 12/12 : « le bouton Décoller a le texte en jaune alors que
+    // le bouton est jaune » : un brun sombre, plus sombre en haut, la lèvre claire de la gravure dessous)
+    const st = or === 'grave'
+      ? { fill: [N.hex('#5a3210'), N.hex('#3f210a'), N.hex('#2c1606')], edge: N.hex('#2c1606'), under: N.hex('#ffe68a'), outline: N.hex('#9a6214'), shadow: 0 }
+      : or === 'cristal'
       ? { fill: [N.hex('#22c8a0'), TEINTES_MINERAI.cristal[2], TEINTES_MINERAI.cristal[3]], edge: TEINTES_MINERAI.cristal[3], under: N.hex('#14a884'), outline: N.hex('#04120e'), shadow: 0 }
       : or === 'violet'
       ? { fill: [N.hex('#8c4cf0'), N.hex('#a35cff'), N.hex('#cf9bff')], edge: N.hex('#f1dcff'), under: N.hex('#7438d8'), outline: N.hex('#12081f'), shadow: 0 }
@@ -6349,10 +6353,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (vif) zone(x, y, w, h + 1, action, son)
     else zoneDeRefus(x, y, w, h, o.manque)
   }
+  /**
+   * LA LETTRE SUR L'OR D'UN BOUTON (Keko, 12/12 : « le bouton Décoller a le texte en jaune alors que le bouton est jaune ;
+   * il faudrait deux couleurs distinctes » ; d'abord de l'or sur l'or) : IVOIRE, cernée de sombre ; `&lettre=grave` la grave
+   * dans l'or, en brun, pour comparer.
+   */
+  const LETTRE_DES_BOUTONS: 'grave' | 'ivoire' = parametres.get('lettre') === 'grave' ? 'grave' : 'ivoire'
   /** Un bouton à un mot, en relief. */
   function bouton(p: Peintre, x: number, y: number, w: number, h: number, mot: string, vif: boolean, action: () => void, son: Son | null = 'clic', matiere: Matiere = 'or', manque?: string[]): void {
     boutonBase(p, x, y, w, h, vif, action, (dx, dy) => {
-      if (vif && matiere === 'or') motEnRelief(p, mot, x + w / 2 + dx, y + dy + Math.floor((h - 7) / 2), true)
+      if (vif && matiere === 'or') motEnRelief(p, mot, x + w / 2 + dx, y + dy + Math.floor((h - 7) / 2), LETTRE_DES_BOUTONS)
       else ecrire(p, mot, x + w / 2 + dx, y + dy + Math.floor((h - 7) / 2), vif ? COQUE[6] : COQUE[3], { align: 'center', police: GRAS })
     }, son, { matiere, manque })
   }
@@ -9206,7 +9216,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (js.length > 0) dessinerLesPrets(p, W / 2, by - 19, js)
       if (pretIci) {
         plaque(p, bx, by + 1, bw, bh, 'or', { enfonce: true })
-        motEnRelief(p, 'PRÊT', W / 2 + 6, by + 10, true, TITRE)
+        motEnRelief(p, 'PRÊT', W / 2 + 6, by + 10, LETTRE_DES_BOUTONS, TITRE)
         // LA COCHE, VERTE ET EN RELIEF (Keko, 06/12 : « un espèce de petit coche blanc, pas très beau ; un peu plus de relief, de
         // texture, et pourquoi pas en vert ») : un cerne sombre tout autour, une ombre portée, un corps vert de trois pixels
         // — clair en haut, sombre en bas —, un reflet sur le grand trait, une lueur verte qui bat doucement
@@ -9226,7 +9236,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         zone(bx, by, bw, bh + 1, basculerPret, 'retour')
         return
       }
-      boutonBase(p, bx, by, bw, bh, true, basculerPret, (dx, dy) => motEnRelief(p, estInvite && salonDistant?.enVol === true ? 'REJOINDRE' : 'DÉCOLLER', W / 2 + dx, by + 9 + dy, true, TITRE), 'achat')
+      boutonBase(p, bx, by, bw, bh, true, basculerPret, (dx, dy) => motEnRelief(p, estInvite && salonDistant?.enVol === true ? 'REJOINDRE' : 'DÉCOLLER', W / 2 + dx, by + 9 + dy, LETTRE_DES_BOUTONS, TITRE), 'achat')
       return
     }
     const coeur = Math.pow(Math.max(0, Math.sin(t * 3.2)), 6)
@@ -9240,10 +9250,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       secouer(1.5)
       gerbe(W / 2, by + bh / 2, 22, [PEPITE[2], PEPITE[3], N.WHITE], 80)
     }, (dx, dy) => {
-      motEnRelief(p, 'DÉCOLLER', W / 2 + dx, by + 9 + dy, true, TITRE)
+      motEnRelief(p, 'DÉCOLLER', W / 2 + dx, by + 9 + dy, LETTRE_DES_BOUTONS, TITRE)
       const o = Math.floor(t * 8) % 3
       for (let i = 0; i < 3; i++) {
-        const c = i === o ? N.hex('#fff2a8') : i === (o + 2) % 3 ? PEPITE[2] : N.hex('#a8650f')
+        // (les chevrons dans la couleur de la lettre : brun gravé, ou ivoire)
+        const c = LETTRE_DES_BOUTONS === 'grave' ? (i === o ? N.hex('#2c1606') : i === (o + 2) % 3 ? N.hex('#6b3a0c') : N.hex('#a8650f')) : i === o ? N.WHITE : i === (o + 2) % 3 ? N.hex('#fff7d6') : N.hex('#c9b98c')
         p.text('>', bx + 7 + i * 4 + dx, by + 12 + dy, c)
         p.text('<', bx + bw - 10 - i * 4 + dx, by + 12 + dy, c)
       }
