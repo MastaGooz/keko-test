@@ -3951,7 +3951,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   type InvitationAInstaller = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
   let invitationAInstaller: InvitationAInstaller | null = null
   /** `etapes` : les gestes à faire ; `proposer` : la proposition de la première ouverture (voir `proposerLInstallation`). */
-  let panneauInstallation: false | 'etapes' | 'proposer' = false
+  let panneauInstallation: false | 'etapes' | 'proposer' | 'installe' = false
   let installationA = -10
   /**
    * LA PROPOSITION À LA PREMIÈRE OUVERTURE (Keko, 12/12 : « à l'ouverture on peut proposer un message d'installation, uniquement
@@ -3974,10 +3974,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     e.preventDefault()
     invitationAInstaller = e as InvitationAInstaller
   })
+  // (INSTALLÉ, LE JEU RESTE DANS L'ONGLET — Keko, 12/12 : « on ne peut pas fermer la fenêtre et ouvrir l'application ? » : non,
+  // une page ne ferme pas l'onglet que le joueur a ouvert, et n'ouvre pas une application ; elle le dit, et la partie de l'onglet
+  // s'efface derrière — deux exemplaires du jeu ouverts écriraient la même sauvegarde l'un sur l'autre)
   window.addEventListener('appinstalled', () => {
     invitationAInstaller = null
-    panneauInstallation = false
-    annoncer('Nova Drifter', 'Installé', false)
+    panneauInstallation = 'installe'
+    installationA = tReel
   })
   function estInstallee(): boolean {
     try {
@@ -3986,6 +3989,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return false
     }
   }
+  const surPC = (): boolean => { try { return !matchMedia('(pointer: coarse)').matches } catch { return true } }
   const surIPhone = (): boolean => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   function installerLApp(): void {
     feuille = false
@@ -4016,6 +4020,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const lw = Math.min(W - 16, 210)
     const x0 = Math.round(W / 2 - lw / 2)
     const bw = Math.round((lw - 30) / 2)
+    if (panneauInstallation === 'installe') {
+      const dit = [
+        ...replier('Nova Drifter est installé.', lw - 24),
+        '',
+        ...replier(surPC() ? 'Il s’est ouvert dans sa propre fenêtre ; il a aussi son icône sur le bureau.' : 'Ouvrez-le depuis son icône sur votre écran d’accueil.', lw - 24),
+        '',
+        ...replier('Vous pouvez fermer cet onglet.', lw - 24),
+      ]
+      const h = 24 + dit.length * 9 + 34
+      const y0 = Math.round(H / 2 - h / 2) + Math.round((1 - u) * 8)
+      p.rect(0, 0, W, H, NUIT, 0.2 * u)
+      plaque(p, x0, y0, lw, h, 'encre')
+      motEnRelief(p, 'Installé', W / 2, y0 + 7, true)
+      dit.forEach((li, k) => ecrire(p, li, W / 2, y0 + 24 + k * 9, COQUE[4], { align: 'center' }))
+      const wc = largeurDe('Continuer ici', GRAS) + 16
+      bouton(p, Math.round(W / 2 - wc / 2), y0 + h - 22, wc, 16, 'Continuer ici', true, () => (panneauInstallation = false), 'retour', 'acier')
+      return
+    }
     if (panneauInstallation === 'proposer') {
       const dit = replier('Installez Nova Drifter sur votre écran d’accueil : il s’ouvrira en plein écran, comme une application.', lw - 24)
       const h = 24 + dit.length * 9 + 34

@@ -14216,3 +14216,7 @@ tenir dans le panneau (« Inviter » et « Transfert » se touchaient : la premi
 LA REMISE À ZÉRO, COMME « EFFACER LES DONNÉES DU SITE » (Keko, 12/12) : au vortex, toutes ses clés partent — sauvegarde,
 réglages, pseudo, la proposition d'installation — et la page se recharge ; les autres jeux du site gardent les leurs. Le refus
 d'installation retenu par Chrome n'est pas à la portée d'une page.
+INSTALLÉ, LE JEU RESTE DANS L'ONGLET (Keko, 12/12 : « on ne peut pas fermer la fenêtre et ouvrir l'application ? ») : non — une
+page ne ferme pas un onglet que le joueur a ouvert, et ne lance pas une application. À `appinstalled`, un panneau « Installé »
+le dit (sur PC : la fenêtre du jeu s'est ouverte ; au doigt : son icône sur l'écran d'accueil), « Vous pouvez fermer cet
+onglet », et « Continuer ici ».
