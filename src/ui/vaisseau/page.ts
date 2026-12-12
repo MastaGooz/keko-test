@@ -30,7 +30,7 @@ import { boiteDe } from './rendu-vaisseau.ts'
 import { dessinerLAireDuHangar, dessinerLeSolDuHangar, dessinerLesLampesDuHangar } from './hangars.ts'
 import { dessinerLeBouclier } from './bouclier.ts'
 import { chargerArbre, sauverArbre, chargerMissions, sauverMissions } from './hangar.ts'
-import { aReclamer, aVenir, BRANCHES as BRANCHES_DES_MISSIONS, brancheVisible, estAccomplie, estDebloque as missionDebloque, missionActive, missionsNeuves, noter as noterMission, progresDe, reclamer as reclamerMission, texteDe, type Compteur as CompteurDeMission, type EtatMissions, type Pret, type Recompense } from '../../logic/vaisseau/missions.ts'
+import { progressionTotale, aReclamer, aVenir, BRANCHES as BRANCHES_DES_MISSIONS, brancheVisible, estAccomplie, estDebloque as missionDebloque, missionActive, missionsNeuves, noter as noterMission, progresDe, reclamer as reclamerMission, texteDe, type Compteur as CompteurDeMission, type EtatMissions, type Pret, type Recompense } from '../../logic/vaisseau/missions.ts'
 import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, MAITRISE, MAITRISES_PRETES, niveauDe, NIVEAUX, prixDuNiveau, rembourser, type Arbre, type CaseDeLArbre } from '../../logic/vaisseau/arbre.ts'
 import { sauvegardeDe, chargerArme, sauverArme, chargerConnues, chargerHangar, chargerLivree, chargerReglages, sauverConnues, sauverHangar, sauverLivree, sauverReglages } from './hangar.ts'
 import { estTerminee, etapesFaites, modeleDe, noter, ongletOuvert, quetesNeuves, quetesSansTutoriel, reclamer, tutorielFini, TUTORIEL, type Activite, type Compteur, type Modele, type Quete } from '../../logic/vaisseau/quetes.ts'
@@ -470,8 +470,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     for (const id of branchesAReclamer(missions)) {
       if (avant.includes(id)) continue
-      const b = BRANCHES_DES_MISSIONS.find((x) => x.id === id)!
-      toasts.push(N.createFx(QUETE_TERMINEE as Module, { x: W / 2, y: 0, title: 'Mission réussie', titleFont: GRAS, text: b.vaisseau !== undefined ? b.titre : `Débloquer : ${b.titre}`, font: TEXTE, seed: 9 + toasts.length }))
+      const mi = missionActive(missions, BRANCHES_DES_MISSIONS.find((x) => x.id === id)!, pretPourLesMissions)
+      // (le toast dit ce qu'elle débloque, comme le pied de sa carte)
+      toasts.push(N.createFx(QUETE_TERMINEE as Module, { x: W / 2, y: 0, title: 'Mission réussie', titleFont: GRAS, text: mi === null ? '' : recompenseAuPied(mi.recompense, id), font: TEXTE, seed: 9 + toasts.length }))
       pulsations.quetes = t
       jouer('achat')
     }
@@ -6512,8 +6513,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let x = 0; x < W; x += 6) p.rect(x, y0, 1, hautScene, N.hex('#181326'))
       const yt = y1
       // (LE VORTEX : ses missions, sans onglets — Keko, 12/12)
-      // (… le titre est déjà « Missions » : le bandeau dit combien de vaisseaux sont débloqués)
-      if (VORTEX) dessinerLEnTeteDuBandeau(p, `Vaisseaux ${modelesDuVortex().filter((mo) => !verrouille(mo.id)).length}/${modelesDuVortex().length}`, yt - 33)
+      // (… le titre est déjà « Missions » : le bandeau dit LA PROGRESSION TOTALE — Keko, 12/12 : « plutôt que vaisseaux 1/12,
+      // la progression totale des quêtes en pourcentage »)
+      if (VORTEX) dessinerLEnTeteDuBandeau(p, `Progression ${Math.floor(progressionTotale(missions) * 100)} %`, yt - 33)
       else if (!tutorielFini(quetes)) {
         dessinerLEnTeteDuBandeau(p, 'Formation', yt - 33)
         const n = TUTORIEL.length
@@ -10350,7 +10352,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const piedDeLaMission = (mo: { ouvre?: string; piece?: unknown; vx?: unknown }, fini: boolean): { jauge: number; lots: number } => ({ jauge: fini ? 15 : 9, lots: mo.ouvre === undefined && mo.piece === undefined && mo.vx === undefined ? 11 : 15 })
   function hauteurDeLaMission(mo: { titre: string; dit: string; ouvre?: string; piece?: unknown; vx?: unknown; etapes?: unknown[] }, fini: boolean): number {
     const nt = Math.min(2, replier(mo.titre, largeurDuTexteDeMission(), GRAS).length)
-    const nd = replier(mo.dit, largeurDuTexteDeMission()).length
+    const nd = mo.dit === '' ? 0 : replier(mo.dit, largeurDuTexteDeMission()).length
     const pied = piedDeLaMission(mo, fini)
     return 5 + Math.max(20, nt * 10 + 1 + nd * 9 + (mo.etapes === undefined ? 0 : 3 + mo.etapes.length * 10)) + 6 + pied.jauge + 3 + pied.lots + 4
   }
@@ -10370,6 +10372,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   type CarteDeMission = { q: Quete; mo: (Modele & { piece?: Piece; navire?: string; vx?: { branche: string; recompense: Recompense | null } }) | undefined }
   /** Le nom de ce qu'une mission du vortex débloque. */
   const nomDeLaRecompense = (r: Recompense): string => (r.sorte === 'arme' ? (pieceDe(r.id)?.nom ?? r.id) : r.sorte === 'vaisseau' ? modeleDeVaisseau(r.id).nom : `Apparence ${peauDe(r.modele, r.id).nom}`)
+  /** Le vaisseau avec son article, pour « Pilotez le Chasseur » et « … du Chasseur ». */
+  const AVEC_L_ARTICLE: Record<string, string> = { chasseur: 'le Chasseur', salamandre: 'la Salamandre', ingenieur: 'l’Ingénieur', kraken: 'le Kraken', sentinelle: 'la Sentinelle', prisme: 'le Prisme', vouivre: 'la Vouivre', mante: 'le Dévoreur', frimas: 'le Frimas', pulsar: 'le Pulsar', tesseract: 'le Tesseract', neant: 'le Néant' }
+  /** … au pied d'une carte : l'arme ou l'apparence DE QUEL VAISSEAU (le titre ne le dit plus). */
+  const recompenseAuPied = (r: Recompense, b: string): string => {
+    const v = BRANCHES_DES_MISSIONS.find((x) => x.id === b)?.vaisseau
+    const de = v === undefined ? '' : (AVEC_L_ARTICLE[v] ?? '').replace(/^le /, 'du ').replace(/^la /, 'de la ').replace(/^l’/, 'de l’')
+    return r.sorte === 'vaisseau' || de === '' ? nomDeLaRecompense(r) : `${nomDeLaRecompense(r)} ${de}`
+  }
   /**
    * LES CARTES DES MISSIONS DU VORTEX (Keko, 12/12 : « un panneau de quêtes par branche active ») : la suite de chaque vaisseau
    * ouvert — son châssis dans le puits, ce qu'elle débloque au pied —, et chaque vaisseau ou race à débloquer ; ce qui n'est
@@ -10381,8 +10391,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const venir = aVenir(missions, b, pretPourLesMissions).map((x) => nomDeLaRecompense(x.recompense))
       const r0 = b.missions[0].recompense
       const navire = b.vaisseau ?? (r0.sorte === 'vaisseau' ? r0.id : undefined)
-      const titre = b.vaisseau !== undefined ? b.titre : `Débloquer : ${b.titre}`
-      const dit = (mi === null ? 'Bientôt disponible.' : `${texteDe(mi)}.`) + (mi !== null && b.vaisseau !== undefined && b.vaisseau !== flotte.actif ? ' Pilotez ce vaisseau pour avancer.' : '') + (venir.length > 0 ? ` À venir : ${venir.join(', ')}.` : '')
+      // (L'OBJECTIF EN TITRE, CE QU'IL DÉBLOQUE AU PIED — Keko, 12/12 : « le titre et ce qu'il déverrouille en dessous portent
+      // la même information » ; dessous, seulement ce qu'il faut savoir de plus)
+      const titre = mi === null ? 'Bientôt disponible' : texteDe(mi)
+      const dit = [mi !== null && b.vaisseau !== undefined && b.vaisseau !== flotte.actif ? `Pilotez ${AVEC_L_ARTICLE[b.vaisseau] ?? b.titre} pour avancer.` : '', venir.length > 0 ? `À venir : ${venir.join(', ')}.` : ''].filter((x) => x !== '').join(' ')
       return { q: { modele: `vx-${b.id}`, progres: mi === null ? 0 : progresDe(missions, mi) }, mo: { id: `vx-${b.id}`, titre, dit, compteur: 'vols', cible: mi?.cible ?? 1, credits: 0, ...(b.vaisseau === undefined ? { activite: 'exploration' as const } : {}), ...(navire === undefined ? {} : { navire }), vx: { branche: b.id, recompense: mi?.recompense ?? null } } }
     })
   const missionFinie = (q: Quete, mo: Modele | undefined): boolean => mo !== undefined && q.progres >= mo.cible
@@ -10452,7 +10464,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       else dessinerLeGlyphe(p, mo.activite === undefined ? 'tuto' : ICONE_D_ACTIVITE[mo.activite], 19, y + 15, T)
       const titre = replier(mo.titre, largeurDuTexteDeMission(), GRAS).slice(0, 2)
       titre.forEach((li, k) => ecrire(p, li, 32, y + 5 + k * 10, T[2], { police: GRAS }))
-      const dit = replier(mo.dit, largeurDuTexteDeMission())
+      const dit = mo.dit === '' ? [] : replier(mo.dit, largeurDuTexteDeMission())
       dit.forEach((li, k) => ecrire(p, li, 32, y + 5 + titre.length * 10 + 1 + k * 9, COQUE[5]))
       // SES ÉTAPES, s'il y en a : une case par étape — vide, ou verte et cochée ; celle qu'on vient de faire s'allume
       if (mo.etapes !== undefined) {
@@ -10492,7 +10504,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const pc = rc.sorte === 'arme' ? pieceDe(rc.id) : rc.sorte === 'vaisseau' ? pieceDe(modeleDeVaisseau(rc.id).serie.montees.coque) : undefined
           if (pc !== undefined) dessinerLePictogramme(p, pc, 17, yl + 7, 15, 15)
           else dessinerLeGlyphe(p, 'tuto', 17, yl + 7, T)
-          ecrire(p, nomDeLaRecompense(rc), 29, yl + 4, PEPITE[3], { police: GRAS })
+          ecrire(p, recompenseAuPied(rc, mo.vx.branche), 29, yl + 4, PEPITE[3], { police: GRAS })
         }
       } else if (mo.piece !== undefined) {
         // (la mission d'un vaisseau : LA PIÈCE qu'elle ouvre à l'achat, son dessin et son nom)

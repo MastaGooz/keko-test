@@ -14012,3 +14012,11 @@ Une mission compte à partir du moment où elle est active ; « dans une partie 
 types d'événements) se comptent depuis le début. Ce que compte la page : le pilote de son écran (pas l'allié prêté) ; chez un
 invité, ses cartes ne comptent pas encore (elles sont prises chez l'hôte). Les autres vaisseaux auront leur suite avec leur
 contenu.
+
+**Retouches du 12/12.** Keko : « masquer les quêtes Yhg'tharr, Vectrans et Xénoïdes ; une quête pour le premier vaisseau de
+chaque race, pas besoin de dire qu'on débloque la race » — les déblocages du Kraken, de la Sentinelle et du Prisme
+(`Branche.masquee` : ni montrés ni comptés). « Le titre et ce qu'il déverrouille en dessous portent la même information » —
+L'OBJECTIF EN TITRE, ce qu'il débloque au pied (« Mitrailleuse du Chasseur »), dessous seulement « Pilotez … pour avancer » et
+« À venir : … » ; le toast dit la récompense. « Plutôt que vaisseaux 1/12, la progression totale des quêtes en pourcentage » :
+le bandeau dit « Progression N % » (`progressionTotale` : les missions faites sur toutes, masquées comprises — le compte ne
+recule pas quand elles paraissent).

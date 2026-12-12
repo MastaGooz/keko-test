@@ -1,7 +1,7 @@
 /**
  * Vérifications des missions du vortex, sans navigateur.
  */
-import { aReclamer, aVenir, BRANCHES, brancheVisible, cleDe, estDebloque, lireMissions, missionActive, missionsNeuves, noter, progresDe, reclamer, texteDe, type Pret } from './missions.ts'
+import { progressionTotale, aReclamer, aVenir, BRANCHES, brancheVisible, cleDe, estDebloque, lireMissions, missionActive, missionsNeuves, noter, progresDe, reclamer, texteDe, type Pret } from './missions.ts'
 
 let echecs = 0
 function verifier(quoi: string, vrai: boolean): void {
@@ -14,7 +14,7 @@ const tout: Pret = () => true
 const branche = (id: string) => BRANCHES.find((b) => b.id === id)!
 const e0 = missionsNeuves()
 const visibles = (e = e0) => BRANCHES.filter((b) => brancheVisible(e, b)).map((b) => b.id).join()
-verifier(`au départ, le Chasseur seul, et six panneaux : ${visibles()}`, visibles() === 'chasseur,debloquer-salamandre,debloquer-ingenieur,debloquer-xenoides,debloquer-vectrans,debloquer-yhgtharr' && estDebloque(e0, { sorte: 'vaisseau', id: 'chasseur' }) && !estDebloque(e0, { sorte: 'vaisseau', id: 'kraken' }))
+verifier(`au départ, le Chasseur seul, et trois panneaux (les premiers vaisseaux des autres races masqués) : ${visibles()}`, visibles() === 'chasseur,debloquer-salamandre,debloquer-ingenieur' && estDebloque(e0, { sorte: 'vaisseau', id: 'chasseur' }) && !estDebloque(e0, { sorte: 'vaisseau', id: 'kraken' }))
 verifier('des identifiants de missions uniques ; aucun vaisseau ne se débloque par un boss', new Set(BRANCHES.flatMap((b) => b.missions.map((m) => m.id))).size === BRANCHES.flatMap((b) => b.missions).length && BRANCHES.flatMap((b) => b.missions).every((m) => m.recompense.sorte !== 'vaisseau' || m.compteur !== 'boss'))
 
 // LA SUITE D'UN VAISSEAU N'AVANCE QU'EN LE PILOTANT ; un déblocage, avec tous
@@ -37,10 +37,11 @@ verifier('quatre événements dans une partie, avec n’importe quel vaisseau : 
 // LES ESPÈCES : différentes, comptées depuis le début
 e = noter(e0, 'chasseur', 'miniBossDifferents', 0, tout, 'colosse')
 e = noter(e, 'chasseur', 'miniBossDifferents', 0, tout, 'colosse')
-verifier('deux colosses : un seul mini-boss différent', progresDe(e, branche('debloquer-xenoides').missions[0]) === 1)
+verifier('deux colosses : un seul mini-boss différent', progresDe(e, branche('debloquer-kraken').missions[0]) === 1)
 e = noter(e, 'chasseur', 'miniBossDifferents', 0, tout, 'spectre')
-const rx = reclamer(e, 'debloquer-xenoides', tout)
-verifier('le colosse et le spectre : les Xénoïdes, le Kraken ; ses deux vaisseaux à débloquer paraissent', rx !== null && estDebloque(rx.etat, { sorte: 'vaisseau', id: 'kraken' }) && visibles(rx.etat).includes('debloquer-vouivre') && visibles(rx.etat).includes('debloquer-devoreur'))
+verifier('le colosse et le spectre : la mission du Kraken accomplie, mais masquée pour l’instant — elle ne se réclame pas', progresDe(e, branche('debloquer-kraken').missions[0]) === 2 && reclamer(e, 'debloquer-kraken', tout) === null)
+const ek = { ...e0, debloques: [...e0.debloques, 'vaisseau:kraken'] }
+verifier('le Kraken débloqué (`&tous`, plus tard sa mission) : sa suite et ses deux vaisseaux à débloquer paraissent', visibles(ek).includes(',kraken') && visibles(ek).includes('debloquer-vouivre') && visibles(ek).includes('debloquer-devoreur'))
 
 // « À VENIR » : passée, la branche va à la suivante
 const sansChaine: Pret = (rc) => !(rc.sorte === 'arme' && rc.id === 'arme-chaine')
@@ -52,6 +53,8 @@ verifier('un vaisseau pas prêt : son déblocage n’a pas de mission active, et
 // RELU SANS CONFIANCE
 const lu = lireMissions({ debloques: ['vaisseau:kraken', 3], faites: ['chasseur-1', 'zut'], progres: { 'chasseur-2': 12, zut: 4, 'chasseur-3': -1 }, especes: { miniBossDifferents: ['colosse', 'colosse', 2] } })
 verifier('relu sans confiance : le Chasseur toujours débloqué, les inconnues tombent, les espèces sans doublon', lu.debloques.join() === 'vaisseau:chasseur,vaisseau:kraken' && lu.faites.join() === 'chasseur-1' && JSON.stringify(lu.progres) === '{"chasseur-2":12}' && lu.especes.miniBossDifferents.join() === 'colosse' && JSON.stringify(lireMissions(null)) === JSON.stringify(missionsNeuves()))
-verifier('les textes : à l’infinitif, l’espace insécable des milliers', texteDe(branche('chasseur').missions[0]) === 'Abattre 3 000 ennemis' && texteDe(branche('debloquer-yhgtharr').missions[0]) === 'Réussir 6 types d’événements différents')
+verifier('les textes : à l’infinitif, l’espace insécable des milliers', texteDe(branche('chasseur').missions[0]) === 'Abattre 3 000 ennemis' && texteDe(branche('debloquer-prisme').missions[0]) === 'Réussir 6 types d’événements différents')
+
+verifier('la progression totale : 0 au départ, une mission faite sur toutes ensuite', progressionTotale(e0) === 0 && Math.abs(progressionTotale(r!.etat) - 1 / BRANCHES.reduce((n, b) => n + b.missions.length, 0)) < 1e-9)
 
 if (echecs > 0) throw new Error(`${echecs} vérification(s) en échec`)

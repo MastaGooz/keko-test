@@ -51,13 +51,13 @@ export const cleDe = (r: Recompense): string => (r.sorte === 'peau' ? `peau:${r.
 
 export type Mission = { id: string; compteur: Compteur; cible: number; recompense: Recompense }
 /** Une BRANCHE : la suite d'un vaisseau (`vaisseau` : elle n'avance qu'en le pilotant) ou un déblocage (tous la font avancer) ; elle paraît quand `visible` est débloqué. */
-export type Branche = { id: string; titre: string; vaisseau?: string; visible?: string; missions: Mission[] }
+export type Branche = { id: string; titre: string; vaisseau?: string; visible?: string; /** MASQUÉE pour l'instant (Keko, 12/12 : les premiers vaisseaux des autres races) : ni montrée, ni comptée. */ masquee?: boolean; missions: Mission[] }
 
 const arme = (id: string): Recompense => ({ sorte: 'arme', id })
 const peau = (modele: string, id: string): Recompense => ({ sorte: 'peau', modele, id })
 const vaisseau = (id: string): Recompense => ({ sorte: 'vaisseau', id })
 const suite = (v: string, titre: string, l: [Compteur, number, Recompense][]): Branche => ({ id: v, titre, vaisseau: v, visible: `vaisseau:${v}`, missions: l.map(([compteur, cible, recompense], k) => ({ id: `${v}-${k + 1}`, compteur, cible, recompense })) })
-const deblocage = (id: string, titre: string, visible: string | undefined, compteur: Compteur, cible: number, v: string): Branche => ({ id: `debloquer-${id}`, titre, visible, missions: [{ id: `debloquer-${id}`, compteur, cible, recompense: vaisseau(v) }] })
+const deblocage = (id: string, titre: string, visible: string | undefined, compteur: Compteur, cible: number, v: string, masquee = false): Branche => ({ id: `debloquer-${id}`, titre, visible, ...(masquee ? { masquee } : {}), missions: [{ id: `debloquer-${id}`, compteur, cible, recompense: vaisseau(v) }] })
 
 /** LE PREMIER VAISSEAU, ouvert d'emblée avec sa première arme et ses apparences libres. */
 export const PREMIER = 'chasseur'
@@ -66,9 +66,11 @@ export const BRANCHES: Branche[] = [
   suite('chasseur', 'Chasseur', [['ennemis', 3000, arme('arme-mitrailleuse')], ['niveauPartie', 30, peau('chasseur', 'jungle')], ['ameliorationsPartie', 8, arme('arme-minimissiles')], ['evenements', 10, peau('chasseur', 'polaire')], ['boss', 1, peau('chasseur', 'pourpre')]]),
   deblocage('salamandre', 'Salamandre', undefined, 'evenementsPartie', 4, 'salamandre'),
   deblocage('ingenieur', 'Ingénieur', undefined, 'asteroides', 50, 'ingenieur'),
-  deblocage('xenoides', 'Xénoïdes', undefined, 'miniBossDifferents', 2, 'kraken'),
-  deblocage('vectrans', 'Vectrans', undefined, 'nouvellesArmesPartie', 3, 'sentinelle'),
-  deblocage('yhgtharr', 'Yhg’tharr', undefined, 'typesDEvenements', 6, 'prisme'),
+  // (LE PREMIER VAISSEAU DE CHAQUE RACE, PAS « LA RACE » — Keko, 12/12 : « une quête pour le premier vaisseau de chaque race,
+  // pas besoin de dire qu'on débloque la race » ; MASQUÉES POUR L'INSTANT)
+  deblocage('kraken', 'Kraken', undefined, 'miniBossDifferents', 2, 'kraken', true),
+  deblocage('sentinelle', 'Sentinelle', undefined, 'nouvellesArmesPartie', 3, 'sentinelle', true),
+  deblocage('prisme', 'Prisme', undefined, 'typesDEvenements', 6, 'prisme', true),
   suite('salamandre', 'Salamandre', [['asteroides', 30, arme('arme-rayon')], ['nouvellesArmesPartie', 2, peau('salamandre', 'givre')], ['colosse', 2, arme('arme-napalm')], ['niveauPartie', 40, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
   suite('ingenieur', 'Ingénieur', [['evenementsPartie', 4, arme('arme-scie')], ['ennemis', 8000, peau('ingenieur', 'desert')], ['miniBoss', 4, arme('arme-fleau')], ['ameliorationsPartie', 10, peau('ingenieur', 'marine')], ['boss', 3, peau('ingenieur', 'rouille')]]),
   suite('kraken', 'Kraken', [['ennemisPartie', 2500, arme('arme-nuee')], ['spectre', 2, peau('kraken', 'volcan')], ['nouvellesArmesPartie', 3, arme('arme-rejetons')], ['evenements', 15, peau('kraken', 'toxique')], ['boss', 1, peau('kraken', 'ivoire')]]),
@@ -94,7 +96,7 @@ export type Pret = (r: Recompense) => boolean
 export const estDebloque = (e: EtatMissions, r: Recompense): boolean => e.debloques.includes(cleDe(r))
 
 /** La branche paraît-elle ? Sa condition débloquée, et il lui reste une mission (un déblocage fait disparaît). */
-export const brancheVisible = (e: EtatMissions, b: Branche): boolean => (b.visible === undefined || e.debloques.includes(b.visible)) && b.missions.some((mi) => !e.faites.includes(mi.id))
+export const brancheVisible = (e: EtatMissions, b: Branche): boolean => b.masquee !== true && (b.visible === undefined || e.debloques.includes(b.visible)) && b.missions.some((mi) => !e.faites.includes(mi.id))
 
 /** LA MISSION ACTIVE d'une branche : la première pas faite dont la récompense est prête ; null, il ne reste que de l'« à venir ». */
 export function missionActive(e: EtatMissions, b: Branche, pret: Pret): Mission | null {
@@ -146,6 +148,8 @@ export function reclamer(e: EtatMissions, brancheId: string, pret: Pret): { etat
   return { etat: { ...e, faites: [...e.faites, mi.id], progres, debloques: e.debloques.includes(cle) ? e.debloques : [...e.debloques, cle] }, recompense: mi.recompense }
 }
 
+/** LA PROGRESSION TOTALE, de 0 à 1 (Keko, 12/12 : « la progression totale des quêtes en pourcentage ») : les missions faites sur toutes, masquées et « à venir » comprises — le compte ne recule pas quand elles paraissent. */
+export const progressionTotale = (e: EtatMissions): number => e.faites.length / BRANCHES.reduce((n, b) => n + b.missions.length, 0)
 /** Combien de missions sont prêtes à réclamer (la pastille de l'onglet). */
 export const aReclamer = (e: EtatMissions, pret: Pret): number => BRANCHES.filter((b) => brancheVisible(e, b)).filter((b) => {
   const mi = missionActive(e, b, pret)
