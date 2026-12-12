@@ -5,7 +5,7 @@
 // pour comparer à l'oreille. Le contexte audio ne naît que sur un geste (`reveiller`), et aucun son ne peut casser le
 // jeu : tout passe dans un try. Les réglages sont de moi, MESURÉS (niveaux, spectre) mais pas écoutés : à juger à
 // l'oreille.
-import type { Morceau } from './musique.ts'
+import { CHANSONS_DE_LA_PARTIE, FREQUENCE_DE_LA_MUSIQUE, type Morceau } from './musique.ts'
 import { ZZFX } from 'zzfx'
 import { ECLOSION_DE_L_ARRIVEE, NOMS_DES_SONS, synthetiser, variantesDe, type Son } from './synthe.ts'
 
@@ -396,7 +396,7 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
 // la crête qui faisait la normalisation, le morceau remontait de 25 % ; L'ACCUEIL un peu plus présent, il est fait pour taper)
 // (L'ACCUEIL 0,18 → 0,15 quand sa caisse claire, qui faisait la crête, a baissé : le reste remontait de 18 %)
 // (LA PARTIE un peu sous l'accueil : elle passe sous les bruitages du combat)
-const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 0.15, partie: 0.12 }
+const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 0.15, ...Object.fromEntries(CHANSONS_DE_LA_PARTIE.map((c) => [c, 0.12])) } as Record<Morceau, number>
 const morceaux = new Map<Morceau, AudioBuffer>()
 /**
  * SON PROPRE CONTEXTE, RÉGLÉ POUR LA LECTURE (Keko, 12/12 : « toujours des crépitements, comme une enceinte assez moche ») :
@@ -422,26 +422,54 @@ let musiqueJoue: { nom: Morceau; source: AudioBufferSourceNode; gain: GainNode }
  * Le morceau voulu (`null` : le silence) ; `dans` : il part dans tant de secondes (son premier temps sur un geste) ;
  * `fondu` : celui qui part s'efface en tant de secondes.
  */
-export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
+/**
+ * LES MORCEAUX SE CALCULENT À LA DEMANDE, UN À LA FOIS (Keko, 12/12 : cinq chansons de partie — voir `musique.ts`), dans un
+ * Worker qui reste : l'accueil et le hangar d'abord ; une chanson quand la page la prépare (`preparerLaMusique`). Seuls le
+ * morceau qui joue et ceux qu'on garde (`garderLaMusique`) restent en mémoire.
+ */
+const demandes = new Set<Morceau>()
+let travailleurDeLaMusique: Worker | null = null
+function demanderUnMorceau(nom: Morceau): void {
+  if (morceaux.has(nom) || demandes.has(nom)) return
   try {
     const ctx = ctxDeLaMusique()
-    if (!musiqueDemandee) {
-      musiqueDemandee = true
-      const travailleur = new Worker(new URL('./musique.worker.ts', import.meta.url), { type: 'module' })
-      let recus = 0
-      travailleur.onmessage = (e: MessageEvent<{ nom: Morceau; g: Float32Array; d: Float32Array }>): void => {
+    if (travailleurDeLaMusique === null) {
+      travailleurDeLaMusique = new Worker(new URL('./musique.worker.ts', import.meta.url), { type: 'module' })
+      travailleurDeLaMusique.onmessage = (e: MessageEvent<{ nom: Morceau; g: Float32Array; d: Float32Array }>): void => {
+        demandes.delete(e.data.nom)
         try {
-          const b = ctx.createBuffer(2, e.data.g.length, ctx.sampleRate)
+          const b = ctx.createBuffer(2, e.data.g.length, FREQUENCE_DE_LA_MUSIQUE)
           b.copyToChannel(e.data.g as Float32Array<ArrayBuffer>, 0)
           b.copyToChannel(e.data.d as Float32Array<ArrayBuffer>, 1)
           morceaux.set(e.data.nom, b)
         } catch {
           // ce morceau se tait
         }
-        if (++recus === 3) travailleur.terminate()
       }
-      travailleur.postMessage({ sr: ctx.sampleRate })
     }
+    demandes.add(nom)
+    travailleurDeLaMusique.postMessage({ sr: FREQUENCE_DE_LA_MUSIQUE, nom })
+  } catch {
+    // la musique se tait
+  }
+}
+/** Fait calculer ces morceaux d'avance (s'ils ne le sont pas). */
+export function preparerLaMusique(...noms: Morceau[]): void {
+  for (const nom of noms) demanderUnMorceau(nom)
+}
+/** Oublie les chansons de la partie qui ne sont ni celle qui joue, ni dans `garder` (leurs tampons pèsent ~15 Mo chacun). */
+export function garderLaMusique(garder: Morceau[]): void {
+  for (const nom of CHANSONS_DE_LA_PARTIE) if (!garder.includes(nom) && musiqueJoue?.nom !== nom) morceaux.delete(nom)
+}
+export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
+  try {
+    const ctx = ctxDeLaMusique()
+    if (!musiqueDemandee) {
+      musiqueDemandee = true
+      demanderUnMorceau('accueil')
+      demanderUnMorceau('hangar')
+    }
+    if (nom !== null) demanderUnMorceau(nom)
     if (musiqueJoue !== null && musiqueJoue.nom !== nom) {
       const { source, gain } = musiqueJoue
       musiqueJoue = null
@@ -460,8 +488,9 @@ export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
       const gain = ctx.createGain()
       // (sa marge plus grande retarde le son : le départ est avancé d'autant, le premier temps reste sur la frappe)
       const depart = ctx.currentTime + Math.max(0, dans - Math.max(0, latenceDe(ctx) - latenceDe(ZZFX.audioContext)))
-      // (le hangar monte en 2,5 s, la partie en 1,5 s ; l'accueil part net, sur son temps)
-      const montee = nom === 'hangar' ? 2.5 : nom === 'partie' ? 1.5 : 0
+      // (le hangar monte en 2,5 s, une chanson de la partie aussi — elle répond au fondu de la précédente ; l'accueil part net,
+      // sur son temps)
+      const montee = nom === 'accueil' ? 0 : 2.5
       if (montee > 0) {
         gain.gain.setValueAtTime(0, ctx.currentTime)
         gain.gain.linearRampToValueAtTime(VOLUMES_DE_LA_MUSIQUE[nom], ctx.currentTime + montee)

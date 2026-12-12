@@ -37,7 +37,8 @@ import { estTerminee, etapesFaites, modeleDe, noter, ongletOuvert, quetesNeuves,
 import { ajouterLeVaisseau, avecLeHangar, choisirLeVaisseau, coutEnMinerai, estDuModele, flotteNeuve, hangarActif, missionDe, aLeVaisseau, modeleDeVaisseau, MODELES, NOMS_CLASSE, noterEnVol, pieceOuverteSur, RACES, reclamerLaMission, vaisseauxDe, vieSelonLaRace, type Race } from '../../logic/vaisseau/flotte.ts'
 import { annulerLOrdre, coursA, gainDe, historiqueDe, marcheNeuf, ordreNumero, ordresDe, poserUnOrdre, previsionDe, prixPlafond, reglerLeMarche, tendanceDe, vendreAuCours } from '../../logic/vaisseau/marche.ts'
 import { aLaMecanique, BRANCHES, configDuLabo, coutDe, debloquer, estDebloque, laboNeuf, noeudDe, noeudsDe, NOMS_BRANCHE, passifsDe, peutDebloquer, rangOuvert, RANGS, type Branche, type Mecanique, type Noeud } from '../../logic/vaisseau/labo.ts'
-import { ECLOSION_DE_L_ARRIVEE, laMusique, reglerLesVolumes, jouer as jouerLeSon, jouerUnNouveau as jouerUnNouveauSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
+import { CHANSONS_DE_LA_PARTIE, type Morceau } from './musique.ts'
+import { ECLOSION_DE_L_ARRIVEE, garderLaMusique, laMusique, preparerLaMusique, reglerLesVolumes, jouer as jouerLeSon, jouerUnNouveau as jouerUnNouveauSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
 import { dessinerAimant, dessinerPlaqueTombee, dessinerSoin, dessinerAsteroide, dessinerPepite, dessinerPepiteDuVortex, dessinerRocheDuVortex, LUMIERE, PIERRE_VIOLETTE, rocheDe, TEINTES_MINERAI } from './asteroide.ts'
 import { dessinerBase, dessinerStation, ENVERGURE_BASE, RECUL_DE_LA_BASE } from './station.ts'
 import { animerAstre, astresVisibles, demiTailleDeLAstre, peindreAstre, rayonQuiCache, voilerLAstre, type Astre, type PeintreCeleste } from './celeste.ts'
@@ -499,6 +500,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       } else noterUneMission(mi.compteur, mi.cible)
       return
     }
+  }
+  /**
+   * LES CHANSONS DE LA PARTIE (Keko, 12/12 : « cinq chansons différentes, un peu du même genre ; toutes les trois minutes, un
+   * fondu pour introduire une autre chanson ») : la partie commence par la chanson qui suit la dernière entendue, et passe à la
+   * suivante toutes les `DUREE_D_UNE_CHANSON` secondes de vol ; la suivante se calcule d'avance.
+   */
+  const DUREE_D_UNE_CHANSON = 180
+  /** La chanson qui joue en vol, depuis quand ; celle du prochain décollage (préparée au hangar). */
+  let chansonCourante = 0
+  let chansonDepuis = 0
+  let prochaineChanson = Math.floor(Math.random() * CHANSONS_DE_LA_PARTIE.length)
+  function chansonDuVol(): { elle: Morceau; suivante: Morceau } {
+    const n = CHANSONS_DE_LA_PARTIE.length
+    if (!enJeu) return { elle: CHANSONS_DE_LA_PARTIE[prochaineChanson % n], suivante: CHANSONS_DE_LA_PARTIE[prochaineChanson % n] }
+    if (t - chansonDepuis >= DUREE_D_UNE_CHANSON) {
+      chansonCourante++
+      chansonDepuis = t
+      prochaineChanson = chansonCourante + 1
+    }
+    return { elle: CHANSONS_DE_LA_PARTIE[chansonCourante % n], suivante: CHANSONS_DE_LA_PARTIE[(chansonCourante + 1) % n] }
   }
   /** CE QUI SE PASSE EN VOL, pour les missions (le pilote de cet écran seul — pas l'allié prêté). */
   function noterLesEvenementsDeMission(ev: Evenement): void {
@@ -1562,6 +1583,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     distanceComptee = 0
     compter('vols', 1)
     partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false }
+    // (la partie commence par la chanson qui suit la dernière entendue)
+    chansonCourante = prochaineChanson
+    chansonDepuis = t
+    prochaineChanson = chansonCourante + 1
     if (BANC_DES_MISSIONS !== null) bancDesMissionsA = t + BANC_DES_MISSIONS
     sauver()
     // L'ARRIVÉE (Keko : « une animation de téléportation aussi au début, comme si le vaisseau était téléporté sur
@@ -29681,8 +29706,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     const visible = ecranVisible()
-    // (LA MUSIQUE DU HANGAR — voir `musique.ts` : au vortex, tant que la base est à l'écran ; EN VOL, CELLE DE LA PARTIE)
-    if (VORTEX) laMusique(visible ? 'hangar' : enJeu ? 'partie' : null)
+    // (LA MUSIQUE DU HANGAR — voir `musique.ts` : au vortex, tant que la base est à l'écran ; EN VOL, LES CHANSONS DE LA PARTIE,
+    // une toutes les trois minutes, en fondu — voir `chansonDuVol`)
+    if (VORTEX) {
+      const ch = chansonDuVol()
+      laMusique(visible ? 'hangar' : enJeu ? ch.elle : null, 0, enJeu && !visible ? 2.5 : 0.8)
+      preparerLaMusique(ch.elle, ch.suivante)
+      garderLaMusique([ch.elle, ch.suivante])
+    }
     if (visible && !ecranEtait) {
       ouvrirLeHangar()
       setTimeout(proposerLInstallation, 1200)

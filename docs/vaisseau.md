@@ -14312,3 +14312,13 @@ MAJEUR), 136 BPM, trente-deux mesures (56,5 s) pour durer une partie — le groo
 quatre mesures sans grosse caisse, la basse en croches, l'arpège plus présent ; la caisse claire roule à la 24ᵉ), la mélodie
 qui monte sur sa fin (25-32). Jouée en vol (`laMusique('partie')`), montée en 1,5 s, `VOLUMES_DE_LA_MUSIQUE.partie` 0,12 ; le même
 Worker calcule les trois morceaux (~7 s en tout, l'accueil d'abord).
+
+**CINQ CHANSONS DE PARTIE, UNE TOUTES LES TROIS MINUTES (12/12).** Keko : « cinq chansons différentes, un peu du même genre ; toutes
+les trois minutes, un fondu pour introduire une autre chanson ». Un plan commun de trente-deux mesures (`composerUneChanson` :
+le groove, la mélodie, la respiration, la mélodie) et cinq `Chanson` — mi m 136 (la première), ré m 140 (l'arpège qui saute),
+fa♯ m 132 (la caisse claire au trois seul, une grosse caisse de plus), do m 128 (la basse qui rebondit à contretemps), sol m 144
+(les charlestons en croches) —, chacune sa grille mineure (`DEGRES` : i, VI, VII, iv, V majeur) et sa mélodie en deux phrases
+(`surLePlan`). En vol, une chanson par `DUREE_D_UNE_CHANSON` (180 s), un fondu de 2,5 s de l'une à l'autre ; chaque partie
+commence par celle qui suit la dernière entendue. LA MÉMOIRE : toutes les musiques se calculent À 32 kHZ
+(`FREQUENCE_DE_LA_MUSIQUE` — cinq chansons à 48 kHz feraient plus de 100 Mo), À LA DEMANDE, une à la fois, dans un Worker qui
+reste ; seules celle qui joue et la suivante restent (`preparerLaMusique`, `garderLaMusique`).

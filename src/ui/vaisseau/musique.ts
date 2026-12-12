@@ -643,56 +643,162 @@ export function composerLAccueil(sr: number): Stereo {
 // ---------------------------------------------------------------- la partie
 
 /**
- * LA MUSIQUE DE LA PARTIE (Keko, 12/12 : « une musique pour la run qui ressemble un peu à celle de l'écran d'intro, c'est le
- * style qu'on veut dans le jeu ») : la même synthwave d'arcade sombre — les mêmes instruments —, en mi mineur harmonique, à
- * 136 battements par minute, trente-deux mesures (56,5 s) pour durer une partie : mi mineur, Do, la mineur, SI MAJEUR (la
- * tension avant chaque retour), une mesure chacun.
+ * LES MUSIQUES DE LA PARTIE (Keko, 12/12 : « une musique pour la run qui ressemble un peu à celle de l'écran d'intro, c'est le
+ * style qu'on veut dans le jeu », puis « cinq chansons différentes, un peu du même genre ; toutes les trois minutes, un fondu
+ * pour introduire une autre chanson ») : la synthwave d'arcade sombre de l'accueil, ses instruments, sur UN MÊME PLAN de
+ * trente-deux mesures, une mesure par accord, une grille de quatre :
  * - mesures 1 à 8 : la batterie, la basse saturée en doubles croches, la nappe ; l'arpège de la cinquième ;
- * - 9 à 16 : la mélodie ;
- * - 17 à 24 : LA RESPIRATION — plus de grosse caisse quatre mesures, la basse en croches, l'arpège seul ; elle revient à la
- *   vingt et unième, et la caisse claire roule à la vingt-quatrième ;
- * - 25 à 32 : la mélodie, qui monte sur sa fin.
+ * - 9 à 16 : la mélodie, ses deux phrases ;
+ * - 17 à 24 : LA RESPIRATION — plus de grosse caisse quatre mesures, la basse en croches, l'arpège devant ; la batterie revient
+ *   à la vingt et unième, la caisse claire roule à la vingt-quatrième ;
+ * - 25 à 32 : la mélodie, la seconde phrase montée ou la fin écrite.
+ * Chaque chanson a sa tonalité, son tempo, sa grille, sa mélodie, sa basse, son arpège et sa batterie (`Chanson`).
  */
-const BPM_PARTIE = 136
-const TEMPS_PARTIE = 60 / BPM_PARTIE
-const MESURE_PARTIE = 4 * TEMPS_PARTIE
-const MESURES_PARTIE = 32
-export const DUREE_DE_LA_PARTIE = MESURES_PARTIE * MESURE_PARTIE
+type Note = [mesure: number, temps: number, note: number, duree: number]
+type Chanson = {
+  bpm: number
+  graine: number
+  /** Les quatre accords : la basse, puis les notes de l'arpège et de la nappe. */
+  accords: { basse: number; notes: number[] }[]
+  melodie: Note[]
+  /** La basse en doubles croches : l'écart de chacune à la fondamentale (12 : l'octave). */
+  relances: number[]
+  /** L'arpège en doubles croches : l'indice de la note de l'accord. */
+  ordre: number[]
+  /** Les temps de la caisse claire, de la grosse caisse, des charlestons (dans la mesure, de 0 à 4). */
+  caisse: number[]
+  kick: number[]
+  charlestons: number[]
+}
 
-/** Mi mineur, Do, la mineur, Si majeur : la basse, puis les notes de l'arpège. */
-const ACCORDS_PARTIE: { basse: number; notes: number[] }[] = [
-  { basse: 40, notes: [59, 64, 67, 71] },
-  { basse: 36, notes: [60, 64, 67, 72] },
-  { basse: 45, notes: [57, 60, 64, 69] },
-  { basse: 47, notes: [59, 63, 66, 71] },
-]
+/** Les accords d'une grille mineure, autour de la tonique `t` (MIDI, octave 3 ou 4). */
+const DEGRES: Record<string, { basse: number; notes: number[] }> = {
+  i: { basse: -24, notes: [-5, 0, 3, 7] },
+  VI: { basse: -28, notes: [-4, 0, 3, 8] },
+  VII: { basse: -26, notes: [-2, 2, 5, 10] },
+  V: { basse: -29, notes: [-5, -1, 2, 7] },
+  iv: { basse: -19, notes: [-7, -4, 0, 5] },
+}
+const grille = (t: number, ...degres: string[]): { basse: number; notes: number[] }[] =>
+  degres.map((d) => ({ basse: t + DEGRES[d].basse, notes: DEGRES[d].notes.map((x) => t + x) }))
+/** Une mélodie de deux phrases de quatre mesures (`a`, `b` : [mesure 0-3, temps, demi-tons depuis `m`, durée]) posée sur le plan. */
+function surLePlan(m: number, a: Note[], b: Note[], fin: Note[] = b): Note[] {
+  const poser = (ph: Note[], depuis: number): Note[] => ph.map(([me, te, n, d]): Note => [depuis + me, te, m + n, d])
+  return [...poser(a, 8), ...poser(b, 12), ...poser(a, 24), ...poser(fin, 28)]
+}
 
-/** La mélodie : [mesure, temps, note MIDI, durée en temps] — la première phrase (mesures 9 à 16), reprise aux 25 à 28. */
-const PHRASE_PARTIE: [number, number, number, number][] = [
-  [0, 0, 76, 1], [0, 1, 79, 0.5], [0, 1.5, 78, 0.5], [0, 2, 76, 1], [0, 3, 71, 1],
-  [1, 0, 72, 1.5], [1, 1.5, 76, 0.5], [1, 2, 79, 2],
-  [2, 0, 81, 1], [2, 1, 79, 0.5], [2, 1.5, 76, 0.5], [2, 2, 72, 1], [2, 3, 76, 1],
-  [3, 0, 75, 1.5], [3, 1.5, 78, 0.5], [3, 2, 83, 1], [3, 3, 81, 0.5], [3, 3.5, 78, 0.5],
-]
-const MELODIE_PARTIE: [number, number, number, number][] = [
-  ...PHRASE_PARTIE.map(([m, t, n, d]): [number, number, number, number] => [8 + m, t, n, d]),
-  [12, 0, 76, 1], [12, 1, 79, 0.5], [12, 1.5, 78, 0.5], [12, 2, 76, 1], [12, 3, 71, 1],
-  [13, 0, 79, 1], [13, 1, 76, 1], [13, 2, 84, 2],
-  [14, 0, 84, 0.5], [14, 0.5, 83, 0.5], [14, 1, 81, 1], [14, 2, 76, 1], [14, 3, 81, 1],
-  [15, 0, 83, 2], [15, 2, 81, 0.5], [15, 2.5, 79, 0.5], [15, 3, 78, 1],
-  ...PHRASE_PARTIE.map(([m, t, n, d]): [number, number, number, number] => [24 + m, t, n, d]),
-  // (… qui monte sur sa fin)
-  [28, 0, 83, 1], [28, 1, 79, 0.5], [28, 1.5, 76, 0.5], [28, 2, 83, 1], [28, 3, 88, 1],
-  [29, 0, 79, 1.5], [29, 1.5, 84, 0.5], [29, 2, 88, 2],
-  [30, 0, 84, 1], [30, 1, 83, 0.5], [30, 1.5, 81, 0.5], [30, 2, 76, 1], [30, 3, 84, 1],
-  [31, 0, 83, 4],
-]
+const BASSE_MARTELEE = [0, 0, 12, 0, 0, 0, 12, 0, 0, 0, 12, 0, 0, 12, 0, 12]
+const ARPEGE_MONTANT = [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3]
 
-/** Compose et calcule la musique de la partie, à la fréquence `sr` : trente-deux mesures qui bouclent sans couture. */
-export function composerLaPartie(sr: number): Stereo {
-  const n = Math.round(DUREE_DE_LA_PARTIE * sr)
-  const alea = hasard(4242)
-  const at = (mesure: number, temps: number): number => Math.round((mesure * MESURE_PARTIE + temps * TEMPS_PARTIE) * sr)
+/** LA PREMIÈRE : mi mineur harmonique, 136 — mi m, Do, la m, Si. */
+const CHANSON_1: Chanson = {
+  bpm: 136,
+  graine: 4242,
+  accords: [
+    { basse: 40, notes: [59, 64, 67, 71] },
+    { basse: 36, notes: [60, 64, 67, 72] },
+    { basse: 45, notes: [57, 60, 64, 69] },
+    { basse: 47, notes: [59, 63, 66, 71] },
+  ],
+  melodie: (() => {
+    const phrase: Note[] = [
+      [0, 0, 76, 1], [0, 1, 79, 0.5], [0, 1.5, 78, 0.5], [0, 2, 76, 1], [0, 3, 71, 1],
+      [1, 0, 72, 1.5], [1, 1.5, 76, 0.5], [1, 2, 79, 2],
+      [2, 0, 81, 1], [2, 1, 79, 0.5], [2, 1.5, 76, 0.5], [2, 2, 72, 1], [2, 3, 76, 1],
+      [3, 0, 75, 1.5], [3, 1.5, 78, 0.5], [3, 2, 83, 1], [3, 3, 81, 0.5], [3, 3.5, 78, 0.5],
+    ]
+    const de = (ph: Note[], depuis: number): Note[] => ph.map(([m, t, n, d]): Note => [depuis + m, t, n, d])
+    return [
+      ...de(phrase, 8),
+      ...de([[0, 0, 76, 1], [0, 1, 79, 0.5], [0, 1.5, 78, 0.5], [0, 2, 76, 1], [0, 3, 71, 1], [1, 0, 79, 1], [1, 1, 76, 1], [1, 2, 84, 2], [2, 0, 84, 0.5], [2, 0.5, 83, 0.5], [2, 1, 81, 1], [2, 2, 76, 1], [2, 3, 81, 1], [3, 0, 83, 2], [3, 2, 81, 0.5], [3, 2.5, 79, 0.5], [3, 3, 78, 1]], 12),
+      ...de(phrase, 24),
+      ...de([[0, 0, 83, 1], [0, 1, 79, 0.5], [0, 1.5, 76, 0.5], [0, 2, 83, 1], [0, 3, 88, 1], [1, 0, 79, 1.5], [1, 1.5, 84, 0.5], [1, 2, 88, 2], [2, 0, 84, 1], [2, 1, 83, 0.5], [2, 1.5, 81, 0.5], [2, 2, 76, 1], [2, 3, 84, 1], [3, 0, 83, 4]], 28),
+    ]
+  })(),
+  relances: BASSE_MARTELEE,
+  ordre: ARPEGE_MONTANT,
+  caisse: [1, 3],
+  kick: [0, 1, 2, 3],
+  charlestons: [0.5, 1.5, 2.5, 3.5],
+}
+
+/** LA DEUXIÈME : ré mineur, 140 — ré m, Si♭, Do, La ; l'arpège qui saute. */
+const CHANSON_2: Chanson = {
+  bpm: 140,
+  graine: 1312,
+  accords: grille(62, 'i', 'VI', 'VII', 'V'),
+  melodie: surLePlan(
+    74,
+    [[0, 0, 0, 1], [0, 1, 3, 0.5], [0, 1.5, 2, 0.5], [0, 2, 0, 1], [0, 3, 7, 1], [1, 0, 8, 1.5], [1, 1.5, 7, 0.5], [1, 2, 3, 2], [2, 0, 2, 1], [2, 1, 5, 0.5], [2, 1.5, 7, 0.5], [2, 2, 10, 1], [2, 3, 7, 1], [3, 0, 11, 1.5], [3, 1.5, 7, 0.5], [3, 2, 2, 1], [3, 3, -1, 1]],
+    [[0, 0, 7, 1], [0, 1, 12, 1], [0, 2, 10, 0.5], [0, 2.5, 7, 0.5], [0, 3, 3, 1], [1, 0, 8, 1], [1, 1, 12, 1], [1, 2, 15, 2], [2, 0, 14, 1], [2, 1, 12, 0.5], [2, 1.5, 10, 0.5], [2, 2, 7, 1], [2, 3, 5, 1], [3, 0, 11, 2], [3, 2, 7, 1], [3, 3, 2, 1]],
+  ),
+  relances: [0, 12, 0, 0, 12, 0, 0, 12, 0, 12, 0, 0, 12, 0, 12, 0],
+  ordre: [0, 2, 1, 3, 0, 2, 1, 3, 0, 2, 1, 3, 2, 1, 3, 2],
+  caisse: [1, 3],
+  kick: [0, 1, 2, 3],
+  charlestons: [0.5, 1.5, 2.5, 3.5],
+}
+
+/** LA TROISIÈME : fa dièse mineur, 132 — fa♯ m, Mi, Ré, Do♯ ; la caisse claire au trois seulement, lourde. */
+const CHANSON_3: Chanson = {
+  bpm: 132,
+  graine: 777,
+  accords: grille(54, 'i', 'VII', 'VI', 'V'),
+  melodie: surLePlan(
+    66,
+    [[0, 0, 0, 0.5], [0, 0.5, 3, 0.5], [0, 1, 7, 1], [0, 2, 12, 1], [0, 3, 10, 1], [1, 0, 10, 1.5], [1, 1.5, 7, 0.5], [1, 2, 5, 1], [1, 3, 2, 1], [2, 0, 3, 1], [2, 1, 8, 1], [2, 2, 7, 0.5], [2, 2.5, 3, 0.5], [2, 3, 0, 1], [3, 0, -1, 2], [3, 2, 2, 1], [3, 3, 7, 1]],
+    [[0, 0, 15, 1.5], [0, 1.5, 14, 0.5], [0, 2, 12, 1], [0, 3, 7, 1], [1, 0, 14, 1], [1, 1, 10, 1], [1, 2, 5, 2], [2, 0, 8, 0.5], [2, 0.5, 12, 0.5], [2, 1, 15, 1], [2, 2, 12, 1], [2, 3, 8, 1], [3, 0, 11, 1.5], [3, 1.5, 14, 0.5], [3, 2, 11, 1], [3, 3, 7, 1]],
+  ),
+  relances: [0, 0, 0, 12, 0, 0, 12, 0, 0, 0, 0, 12, 0, 12, 0, 0],
+  ordre: [3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 2],
+  caisse: [2],
+  kick: [0, 1, 2, 2.5, 3],
+  charlestons: [0.5, 1.5, 2.5, 3.5],
+}
+
+/** LA QUATRIÈME : do mineur, 128 — do m, La♭, fa m, Sol ; la plus lente, la basse qui rebondit à contretemps. */
+const CHANSON_4: Chanson = {
+  bpm: 128,
+  graine: 2049,
+  accords: grille(60, 'i', 'VI', 'iv', 'V'),
+  melodie: surLePlan(
+    72,
+    [[0, 0, 7, 1], [0, 1, 3, 1], [0, 2, 0, 1], [0, 3, 3, 1], [1, 0, 8, 2], [1, 2, 7, 1], [1, 3, 3, 1], [2, 0, 5, 1], [2, 1, 8, 1], [2, 2, 12, 1.5], [2, 3.5, 10, 0.5], [3, 0, 11, 1], [3, 1, 7, 1], [3, 2, 2, 2]],
+    [[0, 0, 12, 0.5], [0, 0.5, 10, 0.5], [0, 1, 7, 1], [0, 2, 3, 0.5], [0, 2.5, 7, 0.5], [0, 3, 12, 1], [1, 0, 15, 1.5], [1, 1.5, 12, 0.5], [1, 2, 8, 2], [2, 0, 17, 1], [2, 1, 15, 0.5], [2, 1.5, 12, 0.5], [2, 2, 8, 1], [2, 3, 5, 1], [3, 0, 7, 1], [3, 1, 11, 1], [3, 2, 14, 2]],
+  ),
+  relances: [0, 12, 0, 12, 0, 12, 0, 12, 0, 12, 0, 12, 0, 12, 7, 12],
+  ordre: [0, 1, 2, 3, 3, 2, 1, 0, 0, 1, 2, 3, 3, 2, 1, 0],
+  caisse: [1, 3],
+  kick: [0, 1, 2, 3],
+  charlestons: [0.5, 1.5, 2.5, 3.5],
+}
+
+/** LA CINQUIÈME : sol mineur, 144 — sol m, do m, Mi♭, Ré ; la plus rapide, les charlestons en croches. */
+const CHANSON_5: Chanson = {
+  bpm: 144,
+  graine: 9001,
+  accords: grille(55, 'i', 'iv', 'VI', 'V'),
+  melodie: surLePlan(
+    67,
+    [[0, 0, 0, 0.5], [0, 0.5, 0, 0.5], [0, 1, 3, 0.5], [0, 1.5, 7, 0.5], [0, 2, 12, 1], [0, 3, 10, 0.5], [0, 3.5, 7, 0.5], [1, 0, 5, 1], [1, 1, 8, 0.5], [1, 1.5, 12, 0.5], [1, 2, 10, 1], [1, 3, 8, 1], [2, 0, 8, 0.5], [2, 0.5, 7, 0.5], [2, 1, 3, 1], [2, 2, 0, 1], [2, 3, 3, 1], [3, 0, 2, 1.5], [3, 1.5, -1, 0.5], [3, 2, 2, 1], [3, 3, 7, 1]],
+    [[0, 0, 15, 1], [0, 1, 12, 0.5], [0, 1.5, 15, 0.5], [0, 2, 19, 2], [1, 0, 17, 1], [1, 1, 15, 0.5], [1, 1.5, 12, 0.5], [1, 2, 8, 2], [2, 0, 15, 1], [2, 1, 12, 1], [2, 2, 8, 1], [2, 3, 7, 1], [3, 0, 11, 2], [3, 2, 14, 2]],
+  ),
+  relances: BASSE_MARTELEE,
+  ordre: ARPEGE_MONTANT,
+  caisse: [1, 3],
+  kick: [0, 1, 2, 3],
+  charlestons: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5],
+}
+
+/** Compose et calcule une chanson de la partie, à la fréquence `sr` : trente-deux mesures qui bouclent sans couture. */
+function composerUneChanson(sr: number, ch: Chanson): Stereo {
+  const TEMPS_P = 60 / ch.bpm
+  const MESURE_P = 4 * TEMPS_P
+  const MESURES_P = 32
+  const duree = MESURES_P * MESURE_P
+  const n = Math.round(duree * sr)
+  const alea = hasard(ch.graine)
+  const at = (mesure: number, temps: number): number => Math.round((mesure * MESURE_P + temps * TEMPS_P) * sr)
   const secG = new Float32Array(n)
   const secD = new Float32Array(n)
   const revG = new Float32Array(n)
@@ -702,42 +808,35 @@ export function composerLaPartie(sr: number): Stereo {
   const leadG = new Float32Array(n)
   const leadD = new Float32Array(n)
   const kick = grosseCaisseArcade(sr, alea)
-  for (let m = 0; m < MESURES_PARTIE; m++) {
-    const a = ACCORDS_PARTIE[m % 4]
+  for (let m = 0; m < MESURES_P; m++) {
+    const a = ch.accords[m % 4]
     const respiration = m >= 16 && m < 20
-    if (!respiration) for (let c = 0; c < 4; c++) poser(secG, secD, kick, at(m, c), 0.5, 0)
+    if (!respiration) for (const c of ch.kick) poser(secG, secD, kick, at(m, c), c % 1 === 0 ? 0.5 : 0.36, 0)
     if (!respiration)
-      for (const c of [1, 3]) {
+      for (const c of ch.caisse) {
         const cc = caisseClaire(sr, alea)
         poser(secG, secD, cc, at(m, c), 0.17, 0.05)
         poser(revG, revD, cc, at(m, c), 0.08, 0.05)
       }
     // (la caisse claire roule à la vingt-quatrième : des doubles croches qui montent sur les trois derniers temps)
     if (m === 23)
-      for (let c = 4; c < 16; c++) {
-        const cc = caisseClaire(sr, alea)
-        poser(secG, secD, cc, at(m, c / 4), 0.05 + 0.1 * ((c - 4) / 11), 0.05)
-      }
-    for (let c = 0; c < 4; c++) poser(secG, secD, charleston(sr, alea), at(m, c + 0.5), 0.045, 0.3)
-    // (la basse : saturée en doubles croches, l'octave en relance ; en croches pendant la respiration)
-    if (m >= 16 && m < 20) for (let c = 0; c < 8; c++) poser(secG, secD, basseArcade(sr, hz(a.basse + (c % 2 === 1 ? 12 : 0)), 0.42 * TEMPS_PARTIE), at(m, c / 2), 0.2, 0)
-    else {
-      const relances = [0, 0, 12, 0, 0, 0, 12, 0, 0, 0, 12, 0, 0, 12, 0, 12]
-      relances.forEach((o, c) => poser(secG, secD, basseArcade(sr, hz(a.basse + o), 0.2 * TEMPS_PARTIE), at(m, c / 4), c % 4 === 0 ? 0.24 : 0.19, 0))
-    }
+      for (let c = 4; c < 16; c++) poser(secG, secD, caisseClaire(sr, alea), at(m, c / 4), 0.05 + 0.1 * ((c - 4) / 11), 0.05)
+    for (const c of ch.charlestons) poser(secG, secD, charleston(sr, alea), at(m, c), c % 1 === 0 ? 0.03 : 0.045, 0.3)
+    // (la basse : saturée en doubles croches ; en croches pendant la respiration)
+    if (respiration) for (let c = 0; c < 8; c++) poser(secG, secD, basseArcade(sr, hz(a.basse + (c % 2 === 1 ? 12 : 0)), 0.42 * TEMPS_P), at(m, c / 2), 0.2, 0)
+    else ch.relances.forEach((o, c) => poser(secG, secD, basseArcade(sr, hz(a.basse + o), 0.2 * TEMPS_P), at(m, c / 4), c % 4 === 0 ? 0.24 : 0.19, 0))
     // (la nappe)
-    a.notes.forEach((note, k) => poser(revG, revD, nappe(sr, hz(note), MESURE_PARTIE, m * MESURE_PARTIE, alea, DUREE_DE_LA_PARTIE, 600, 300), at(m, 0), 0.035, -0.6 + (1.2 * k) / 3))
+    a.notes.forEach((note, k) => poser(revG, revD, nappe(sr, hz(note), MESURE_P, m * MESURE_P, alea, duree, 600, 300), at(m, 0), 0.035, -0.6 + (1.2 * k) / 3))
     // (l'arpège en doubles croches, de la cinquième mesure ; plus présent pendant la respiration)
     if (m >= 4) {
-      const ordre = [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3]
       const fort = m >= 16 && m < 24 ? 1.4 : 1
-      ordre.forEach((k, c) => poser(arpG, arpD, pincee(sr, hz(a.notes[k] + 12), 650, 1700, 0.09), at(m, c / 4), (c % 4 === 0 ? 0.055 : 0.04) * fort, c % 2 === 0 ? -0.35 : 0.35))
+      ch.ordre.forEach((k, c) => poser(arpG, arpD, pincee(sr, hz(a.notes[k] + 12), 650, 1700, 0.09), at(m, c / 4), (c % 4 === 0 ? 0.055 : 0.04) * fort, c % 2 === 0 ? -0.35 : 0.35))
     }
   }
   for (const m of [0, 8, 20, 24]) poser(secG, secD, cymbale(sr, alea), at(m, 0), 0.1, -0.2)
-  for (const [m, temps, note, duree] of MELODIE_PARTIE) poser(leadG, leadD, carre(sr, hz(note), duree * TEMPS_PARTIE * 0.92), at(m, temps), 0.12, 0)
-  echo(arpG, arpD, Math.round(0.75 * TEMPS_PARTIE * sr), 0.3)
-  echo(leadG, leadD, Math.round(0.75 * TEMPS_PARTIE * sr), 0.22)
+  for (const [m, temps, note, d] of ch.melodie) poser(leadG, leadD, carre(sr, hz(note), d * TEMPS_P * 0.92), at(m, temps), 0.12, 0)
+  echo(arpG, arpD, Math.round(0.75 * TEMPS_P * sr), 0.3)
+  echo(leadG, leadD, Math.round(0.75 * TEMPS_P * sr), 0.22)
   for (let i = 0; i < n; i++) {
     revG[i] += arpG[i] + leadG[i]
     revD[i] += arpD[i] + leadD[i]
@@ -760,5 +859,20 @@ export function composerLaPartie(sr: number): Stereo {
 }
 
 /** Les morceaux, par leur nom. */
-export const MORCEAUX = { hangar: composerLeHangar, accueil: composerLAccueil, partie: composerLaPartie }
+export const MORCEAUX = {
+  hangar: composerLeHangar,
+  accueil: composerLAccueil,
+  partie1: (sr: number): Stereo => composerUneChanson(sr, CHANSON_1),
+  partie2: (sr: number): Stereo => composerUneChanson(sr, CHANSON_2),
+  partie3: (sr: number): Stereo => composerUneChanson(sr, CHANSON_3),
+  partie4: (sr: number): Stereo => composerUneChanson(sr, CHANSON_4),
+  partie5: (sr: number): Stereo => composerUneChanson(sr, CHANSON_5),
+}
 export type Morceau = keyof typeof MORCEAUX
+/** Les chansons de la partie, dans l'ordre où elles se suivent (voir la page : une toutes les trois minutes). */
+export const CHANSONS_DE_LA_PARTIE: Morceau[] = ['partie1', 'partie2', 'partie3', 'partie4', 'partie5']
+/**
+ * LA FRÉQUENCE DES MUSIQUES : 32 kHz (Keko, 12/12 — cinq chansons d'une minute en stéréo, à 48 kHz, feraient plus de 100 Mo de
+ * tampons ; à 32 kHz, le tiers en moins, et tout ce que joue une synthwave filtrée sous 11 kHz passe ; on n'en garde que deux).
+ */
+export const FREQUENCE_DE_LA_MUSIQUE = 32000
