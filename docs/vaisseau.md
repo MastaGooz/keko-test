@@ -14300,3 +14300,6 @@ je l'avais validée en run, pour que j'aie vraiment tout le déroulé ». En vol
 toutes les trois secondes, la mission active d'une branche (celles du vaisseau piloté et les déblocages) s'accomplit comme si son
 objectif venait d'être atteint — par `noterUneMission`, son toast, sa pastille ; la fin de partie, l'onglet et « Réclamer » sont
 ceux du jeu. Elle écrit dans la vraie sauvegarde des missions de l'appareil.
+« UNIQUEMENT AVEC LE CHASSEUR » (Keko, 12/12 : « "pilotez le Chasseur pour avancer", c'est pas intuitif ; il faudrait juste
+préciser que cette quête ne peut être accomplie qu'avec tel vaisseau ») : sous l'objectif d'une mission de vaisseau, toujours,
+piloté ou non ; une mission de déblocage s'accomplit avec n'importe lequel, elle n'en dit rien.
