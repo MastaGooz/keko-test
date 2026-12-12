@@ -14303,3 +14303,5 @@ ceux du jeu. Elle écrit dans la vraie sauvegarde des missions de l'appareil.
 « UNIQUEMENT AVEC LE CHASSEUR » (Keko, 12/12 : « "pilotez le Chasseur pour avancer", c'est pas intuitif ; il faudrait juste
 préciser que cette quête ne peut être accomplie qu'avec tel vaisseau ») : sous l'objectif d'une mission de vaisseau, toujours,
 piloté ou non ; une mission de déblocage s'accomplit avec n'importe lequel, elle n'en dit rien.
+… PUIS DANS LE TITRE (Keko, 12/12 : « mets-le dans le titre : détruire 20 astéroïdes avec le Chasseur ; un seul titre et point
+barre ») : « Abattre 3 000 ennemis avec le Chasseur » ; plus de ligne sous l'objectif.

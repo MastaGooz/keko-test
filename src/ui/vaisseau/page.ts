@@ -10861,7 +10861,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   type CarteDeMission = { q: Quete; mo: (Modele & { piece?: Piece; navire?: string; vx?: { branche: string; recompense: Recompense | null } }) | undefined }
   /** Le nom de ce qu'une mission du vortex débloque. */
   const nomDeLaRecompense = (r: Recompense): string => (r.sorte === 'arme' ? (pieceDe(r.id)?.nom ?? r.id) : r.sorte === 'vaisseau' ? modeleDeVaisseau(r.id).nom : `Apparence ${peauDe(r.modele, r.id).nom}`)
-  /** Le vaisseau avec son article, pour « Uniquement avec le Chasseur » et « … du Chasseur ». */
+  /** Le vaisseau avec son article, pour « … avec le Chasseur » et « … du Chasseur ». */
   const AVEC_L_ARTICLE: Record<string, string> = { chasseur: 'le Chasseur', salamandre: 'la Salamandre', ingenieur: 'l’Ingénieur', kraken: 'le Kraken', sentinelle: 'la Sentinelle', prisme: 'le Prisme', vouivre: 'la Vouivre', mante: 'le Dévoreur', frimas: 'le Frimas', pulsar: 'le Pulsar', tesseract: 'le Tesseract', neant: 'le Néant' }
   /** … au pied d'une carte : l'arme ou l'apparence DE QUEL VAISSEAU (le titre ne le dit plus). */
   const recompenseAuPied = (r: Recompense, b: string): string => {
@@ -10882,11 +10882,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const navire = b.vaisseau ?? (r0.sorte === 'vaisseau' ? r0.id : undefined)
       // (L'OBJECTIF EN TITRE, CE QU'IL DÉBLOQUE AU PIED — Keko, 12/12 : « le titre et ce qu'il déverrouille en dessous portent
       // la même information » ; dessous, seulement ce qu'il faut savoir de plus)
-      const titre = mi === null ? 'Bientôt disponible' : texteDe(mi)
-      // (« UNIQUEMENT AVEC LE CHASSEUR » — Keko, 12/12 : « "pilotez le Chasseur pour avancer", c'est pas intuitif ; il faudrait
-      // juste préciser que cette quête ne peut être accomplie qu'avec tel vaisseau » : dit toujours, piloté ou non ; une mission de
-      // déblocage, elle, s'accomplit avec n'importe lequel)
-      const dit = [mi !== null && b.vaisseau !== undefined ? `Uniquement avec ${AVEC_L_ARTICLE[b.vaisseau] ?? b.titre}.` : '', venir.length > 0 ? `À venir : ${venir.join(', ')}.` : ''].filter((x) => x !== '').join(' ')
+      // (LE VAISSEAU DANS LE TITRE — Keko, 12/12 : « "pilotez le Chasseur pour avancer", c'est pas intuitif », puis, après
+      // « Uniquement avec le Chasseur » sous l'objectif, « mets-le dans le titre : détruire 20 astéroïdes avec le Chasseur, un seul
+      // titre et point barre » ; une mission de déblocage s'accomplit avec n'importe lequel, elle n'en dit rien)
+      const titre = mi === null ? 'Bientôt disponible' : b.vaisseau !== undefined ? `${texteDe(mi)} avec ${AVEC_L_ARTICLE[b.vaisseau] ?? b.titre}` : texteDe(mi)
+      const dit = [ venir.length > 0 ? `À venir : ${venir.join(', ')}.` : ''].filter((x) => x !== '').join(' ')
       return { q: { modele: `vx-${b.id}`, progres: mi === null ? 0 : progresDe(missions, mi) }, mo: { id: `vx-${b.id}`, titre, dit, compteur: 'vols', cible: mi?.cible ?? 1, credits: 0, ...(b.vaisseau === undefined ? { activite: 'exploration' as const } : {}), ...(navire === undefined ? {} : { navire }), vx: { branche: b.id, recompense: mi?.recompense ?? null } } }
     })
   const missionFinie = (q: Quete, mo: Modele | undefined): boolean => mo !== undefined && q.progres >= mo.cible
