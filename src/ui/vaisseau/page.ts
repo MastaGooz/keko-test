@@ -3373,7 +3373,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const part = Math.max(0, (u - (DUREE_DE_LA_GRANDE_ANNONCE - 0.45)) / 0.45)
     const e = (taille + taille * 1.2 * Math.exp(-u * 18) * Math.cos(u * 30)) * (1 - 0.7 * part * part)
     if (e < 0.3) return
-    const y = centreY() - 48 - 70 * part * part
+    // (… PLUS BAS EN PAYSAGE — Keko, 12/12 : « sur téléphone, en paysage, l'annonce écrite est sous le panneau » : la vue n'a que
+    // 180 de haut, le panneau de l'événement en couvre le haut ; le nom passe juste au-dessus du vaisseau)
+    const y = centreY() - (paysage ? 26 : 48) - 70 * part * part
     motFrappe(p, a.titre, W / 2, y, e, u < 0.08 ? 1 : 0, a.grand ? ROUGE_DE_L_ANNONCE : undefined)
   }
   /** L'or d'une annonce qui ouvre quelque chose (un événement de la partie commence) : ni le vert du validé, ni le rouge de l'annulé. */

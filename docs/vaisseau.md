@@ -14112,3 +14112,7 @@ du tour du monde commun), et seul celui-là était blessé par son corps, sa cha
 cible toutes les 8 s, entre deux attaques, parmi les vaisseaux en vol à 500 de lui (`serpent.cible`, `Monde.serpent.cible`) ;
 son corps, sa charge et son souffle blessent chacun de ceux qu'ils touchent (`blesserLePilote`) ; son boulet part sur le plus
 proche de la queue.
+
+Keko (12/12) : « sur téléphone, en paysage, l'annonce d'événement écrite à l'écran est sous le panneau » — la vue couchée n'a
+que 180 de haut et le panneau de l'événement en couvre le haut : en paysage, le grand nom frappe 26 au-dessus du centre (48
+en portrait), juste au-dessus du vaisseau.
