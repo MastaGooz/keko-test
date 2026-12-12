@@ -14203,3 +14203,9 @@ montée en 2 s (d'abord 5). Ingénierie : en question.
 INGÉNIERIE (Keko, 12/12 : « pourquoi ne pas faire tout simplement : la première amélioration de la partie est de qualité épique
 ou supérieure ? ») : « La première amélioration de la partie est épique ou mieux » — au premier choix, les cartes sous épique
 passent épiques (`auMoinsEpique`), les spéciales restent ; d'abord, les communes y montaient d'un cran.
+
+**« INSTALLER » (12/12).** Keko : « un bouton pour télécharger l'app, afin d'éviter aux joueurs de faire la manip eux-mêmes ».
+Une tuile dans « Autres onglets », à côté de « Transfert » : là où le navigateur le permet (Chrome, Edge — Android et PC), il
+annonce qu'on peut installer (`beforeinstallprompt`), on garde l'invitation et la tuile ouvre la vraie fenêtre d'installation ;
+ailleurs (Safari sur iPhone : aucune page ne peut installer), un panneau dit les deux gestes. Ouvert comme une app, la tuile
+disparaît (`estInstallee`).

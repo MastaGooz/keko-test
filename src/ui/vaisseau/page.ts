@@ -3940,6 +3940,75 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     else annoncer(`Salon ${code}`, lienDuSalon())
   }
 
+  // ---------------------------------------------------------------- l'installation de l'app
+  /**
+   * INSTALLER L'APP (Keko, 12/12 : « un bouton pour télécharger l'app, afin d'éviter aux joueurs de faire la manip eux-mêmes ») :
+   * le jeu a son manifeste (« Nova Drifter », `manifest-vortex.webmanifest`). Là où le navigateur le permet — Chrome, Edge, sur
+   * Android et sur PC —, il annonce qu'on peut installer (`beforeinstallprompt`) : on garde son invitation, et « Installer »
+   * l'ouvre. Ailleurs — Safari sur iPhone ne laisse aucune page le faire —, « Installer » dit les deux gestes à faire. Déjà ouvert
+   * comme une app, la tuile n'est plus là.
+   */
+  type InvitationAInstaller = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
+  let invitationAInstaller: InvitationAInstaller | null = null
+  let panneauInstallation = false
+  let installationA = -10
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault()
+    invitationAInstaller = e as InvitationAInstaller
+  })
+  window.addEventListener('appinstalled', () => {
+    invitationAInstaller = null
+    panneauInstallation = false
+    annoncer('Nova Drifter', 'Installé', false)
+  })
+  function estInstallee(): boolean {
+    try {
+      return matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+    } catch {
+      return false
+    }
+  }
+  const surIPhone = (): boolean => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  function installerLApp(): void {
+    feuille = false
+    const inv = invitationAInstaller
+    if (inv !== null) {
+      invitationAInstaller = null
+      void inv.prompt()
+      return
+    }
+    panneauInstallation = true
+    installationA = tReel
+  }
+  function dessinerLInstallation(p: Peintre): void {
+    if (!panneauInstallation) return
+    p.place(0, 0)
+    zones = []
+    zoneGlissante = null
+    zoneDesOnglets = null
+    zoneDesCases = null
+    zoneDesMissions = null
+    zoneDeLInventaire = null
+    zoneDesOrdres = null
+    zoneDeLArbre = null
+    curseurs = []
+    const u = sortie((tReel - installationA) / 0.2)
+    p.rect(0, 0, W, H, NUIT, 0.78 * u)
+    const lw = Math.min(W - 16, 210)
+    const x0 = Math.round(W / 2 - lw / 2)
+    const etapes = surIPhone()
+      ? ['1. Touchez le bouton Partager de Safari (le carré et sa flèche).', '2. Choisissez « Sur l’écran d’accueil ».']
+      : ['1. Ouvrez le menu du navigateur (les trois points).', '2. Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».']
+    const lignes = etapes.flatMap((e) => [...replier(e, lw - 24), ''])
+    const h = 26 + lignes.length * 9 + 26
+    const y0 = Math.round(H / 2 - h / 2) + Math.round((1 - u) * 8)
+    plaque(p, x0, y0, lw, h, 'encre')
+    motEnRelief(p, 'Installer', W / 2, y0 + 7, true)
+    lignes.forEach((li, k) => ecrire(p, li, x0 + 12, y0 + 24 + k * 9, COQUE[5]))
+    const bw = Math.round((lw - 30) / 2)
+    bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, () => (panneauInstallation = false), 'retour', 'acier')
+  }
+
   // ---------------------------------------------------------------- le transfert de la sauvegarde
   /**
    * LE TRANSFERT DE LA SAUVEGARDE (Keko, 12/12 : « la même sauvegarde en passant du PC au téléphone, sans passer par un
@@ -7202,7 +7271,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const bas = H - HAUT_NAV - (paysage ? 4 : 0)
     // (AU VORTEX, UNE SEULE : « INVITER » — Keko, 22/11 : « dans autres onglets, une option inviter » ; l'invité y retrouve son salon)
     // (… ET « TRANSFERT » — Keko, 12/12 : la sauvegarde du PC au téléphone, sans serveur à nous — voir `panneauTransfert`)
-    const autres = VORTEX ? ['inviter', 'transfert'] : VUES.slice(4)
+    // (… ET « INSTALLER » — Keko, 12/12 : « un bouton pour télécharger l'app, afin d'éviter aux joueurs de faire la manip
+    // eux-mêmes » ; ouvert comme une app, il n'y est plus — voir `installation`)
+    const autres = VORTEX ? ['inviter', 'transfert', ...(estInstallee() ? [] : ['installer'])] : VUES.slice(4)
     const tw = 42
     // (couchée, elle est au milieu de l'écran et plus large : autant de tuiles par rangée que sa fenêtre en loge)
     const COL = paysage ? Math.max(4, Math.floor((W - 14) / (tw + 2))) : 4
@@ -7241,11 +7312,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (!e.enfonce) ombrePortee(p, x, y, tw, th)
       plaque(p, x, y + e.dy, tw, th, actif ? 'or' : 'encre', { enfonce: e.enfonce, survole: e.survole, flash: e.flash })
       dessinerLIconeDeVue(p, vv, x + tw / 2, y + 13 + e.dy, actif)
-      const nomV = vv === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : vv === 'transfert' ? 'Transfert' : NOMS_VUE[vv]
+      const nomV = vv === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : vv === 'transfert' ? 'Transfert' : vv === 'installer' ? 'Installer' : NOMS_VUE[vv]
       // (un nom plus large que la tuile — « Paramètres » — passe en petites capitales)
       if (largeurDe(nomV) <= tw - 2) ecrire(p, nomV, x + tw / 2, y + th - 12 + e.dy, actif ? N.WHITE : COQUE[5], { align: 'center' })
       else p.text(texteNu(nomV), x + tw / 2, y + th - 10 + e.dy, actif ? N.WHITE : COQUE[5], { align: 'center' })
-      if (feuille) zone(x, y, tw, th, () => (vv === 'inviter' ? ouvrirLePanneauDuSalon() : vv === 'transfert' ? ouvrirLeTransfert() : allerA(vv)), 'onglet')
+      if (feuille) zone(x, y, tw, th, () => (vv === 'inviter' ? ouvrirLePanneauDuSalon() : vv === 'transfert' ? ouvrirLeTransfert() : vv === 'installer' ? installerLApp() : allerA(vv)), 'onglet')
     })
     if (maxD > 0) {
       const hg = visibles * pas - 3
@@ -7383,6 +7454,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const y = Math.round(y0)
     const a = 1 // (opaques toujours : à demi transparentes, elles sortaient tramées — l'onglet éteint se lit à son nom et sa plaque)
     const OMBRE = MATIERES.encre.contour
+    if (vv === 'installer') {
+      // (INSTALLER : une flèche qui descend dans un plateau)
+      const c = actif ? N.hex('#9fd8ff') : COQUE[4]
+      p.rect(x - 1, y - 7, 3, 7, OMBRE)
+      p.rect(x, y - 6, 1, 6, c)
+      p.rect(x - 4, y - 2, 9, 1, OMBRE)
+      p.rect(x - 3, y - 1, 7, 1, PEPITE[2])
+      p.rect(x - 2, y, 5, 1, PEPITE[2])
+      p.rect(x - 1, y + 1, 3, 1, PEPITE[2])
+      p.rect(x - 7, y + 3, 15, 2, OMBRE)
+      p.rect(x - 6, y + 3, 13, 1, c)
+      return
+    }
     if (vv === 'transfert') {
       // (TRANSFERT : un écran à gauche, un téléphone à droite, une flèche d'or de l'un à l'autre)
       p.rect(x - 9, y - 5, 9, 7, OMBRE)
@@ -29406,6 +29490,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerLaBase(p)
       dessinerLePanneauDuSalon(p)
       dessinerLeTransfert(p)
+      dessinerLInstallation(p)
       dessinerLesToasts(dt)
       N.composite(frame, img.data, FOND)
       g.putImageData(img, 0, 0)
