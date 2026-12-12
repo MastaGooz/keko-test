@@ -14163,3 +14163,10 @@ Keko : « les boutons Envoyer / Recevoir ma sauvegarde sont trop petits pour le 
 hyper lisible ; les textes débordent du cadre ou le touchent, sur deux lignes à la limite » — les boutons à la taille de leurs
 mots (le panneau s'élargit avec eux), le code en grande lettre à plat, blanche, les lettres espacées, et chaque texte replié
 dans le cadre, le panneau grandissant d'autant.
+
+**LE CODE TEXTE, EN SECOURS (12/12).** Chez Keko, PC et téléphone, la liaison directe ne s'établit pas : « serveur joint,
+Liaison coupée (host, srflx) », trois essais, MÊME SUR LE MÊME WI-FI — le relais gratuit de PeerJS ne répond pas (aucun chemin
+`relay`) ; sans doute le navigateur qui masque l'adresse locale (mDNS) et la box qui ne se rejoint pas elle-même. Le transfert
+a donc un secours sans liaison : « Copier ma sauvegarde » met un code dans le presse-papier (la sauvegarde en JSON, gzip,
+base64, préfixée `ND1:` ; `ND0:` sans compression) ; « Coller une sauvegarde » le lit (le presse-papier, sinon une invite où
+le coller) et la même confirmation la pose. Le diagnostic de la liaison est affiché sous le panneau, et un conseil passé 20 s.

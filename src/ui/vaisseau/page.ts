@@ -4039,6 +4039,68 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       },
     }))
   }
+  /**
+   * LE CODE TEXTE, EN SECOURS (Keko, 12/12 : la liaison directe ne s'établissait pas — « serveur joint, liaison coupée (host,
+   * srflx) », même sur un seul Wi-Fi : le navigateur masque l'adresse locale, la box ne se rejoint pas elle-même) : « Copier ma
+   * sauvegarde » met dans le presse-papier un code — la sauvegarde en JSON, compressée (gzip), en base64, préfixée `ND1:` (`ND0:`
+   * sans compression) — qu'on s'envoie comme on veut ; « Coller une sauvegarde » le lit (le presse-papier, ou une invite où le
+   * coller), et la même confirmation la pose. Aucune liaison entre les appareils.
+   */
+  async function codeDeLaSauvegarde(): Promise<string> {
+    const json = JSON.stringify(laSauvegarde())
+    const c = await compresser(json)
+    if (typeof c === 'string') return 'ND0:' + btoa(unescape(encodeURIComponent(c)))
+    const octets = new Uint8Array(c)
+    let bin = ''
+    for (let i = 0; i < octets.length; i++) bin += String.fromCharCode(octets[i])
+    return 'ND1:' + btoa(bin)
+  }
+  async function sauvegardeDuCode(code: string): Promise<Record<string, string> | null> {
+    try {
+      const t_ = code.trim().replace(/\s+/g, '')
+      let json: string
+      if (t_.startsWith('ND0:')) json = decodeURIComponent(escape(atob(t_.slice(4))))
+      else if (t_.startsWith('ND1:')) {
+        const bin = atob(t_.slice(4))
+        const octets = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) octets[i] = bin.charCodeAt(i)
+        json = await decompresser(octets)
+      } else return null
+      const o = JSON.parse(json) as unknown
+      if (o === null || typeof o !== 'object') return null
+      return Object.fromEntries(Object.entries(o as Record<string, unknown>).filter(([k, v]) => estUneCleDeLaSauvegarde(k) && typeof v === 'string')) as Record<string, string>
+    } catch {
+      return null
+    }
+  }
+  async function copierLaSauvegarde(): Promise<void> {
+    const code = await codeDeLaSauvegarde()
+    try {
+      await navigator.clipboard.writeText(code)
+      annoncer('Transfert', 'Code copié : envoyez-le-vous', false)
+    } catch {
+      // (sans presse-papier : on le montre dans une invite, d'où le copier)
+      window.prompt('Copiez ce code, puis collez-le sur l’autre appareil :', code)
+    }
+  }
+  async function collerUneSauvegarde(): Promise<void> {
+    let code: string | null = null
+    try {
+      code = await navigator.clipboard.readText()
+    } catch {
+      code = null
+    }
+    if (code === null || !/^ND[01]:/.test(code.trim())) code = window.prompt('Collez ici le code de la sauvegarde :', '')
+    if (code === null || code.trim() === '') return
+    const o = await sauvegardeDuCode(code)
+    if (o === null || Object.keys(o).length === 0) {
+      annoncer('Transfert', 'Ce code n’est pas une sauvegarde', true)
+      return
+    }
+    sauvegardeRecue = o
+    panneauTransfert = 'confirmer'
+    transfertA = tReel
+  }
   function remplacerParLaSauvegardeRecue(): void {
     if (sauvegardeRecue === null) return
     poserLaSauvegarde(sauvegardeRecue)
@@ -4102,7 +4164,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (panneauTransfert === 'choix') {
       const dit = replier('Copier votre sauvegarde sur un autre appareil : les deux doivent être ouverts.', lw - 20)
       const yb = 22 + dit.length * 9 + 6
-      const h = yb + 66
+      const dit2 = replier('Ou, sans connexion entre eux : un code à vous envoyer.', lw - 20)
+      const yc = yb + 44
+      const h = yc + dit2.length * 9 + 4 + 40 + 26
       const y0 = centre(h)
       plaque(p, x0, y0, lw, h, 'encre')
       motEnRelief(p, 'Transfert', W / 2, y0 + 7, true)
@@ -4116,6 +4180,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         champDuCode.value = ''
         etatDuTransfert = ''
       }, 'clic', 'acier')
+      dit2.forEach((li, k) => ecrire(p, li, W / 2, y0 + yc + k * 9, COQUE[4], { align: 'center' }))
+      const yd = y0 + yc + dit2.length * 9 + 4
+      bouton(p, xb, yd, wb, 16, 'Copier ma sauvegarde', true, () => void copierLaSauvegarde(), 'achat', 'acier')
+      bouton(p, xb, yd + 20, wb, 16, 'Coller une sauvegarde', true, () => void collerUneSauvegarde(), 'clic', 'acier')
       bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, fermerLeTransfert, 'retour', 'acier')
       return
     }
