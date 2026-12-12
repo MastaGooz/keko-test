@@ -10405,7 +10405,156 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const dit = nav.id === flotte.actif ? mi.mission.dit : `${mi.mission.dit} Pilotez ce vaisseau pour avancer.`
       return [{ q: { modele: `nav-${nav.id}`, progres: mi.progres }, mo: { id: `nav-${nav.id}`, titre: `${nav.nom} : ${mi.mission.titre}`, dit, compteur: mi.mission.compteur, cible: mi.mission.cible, credits: 0, piece: pieceDe(mi.mission.ouvre), navire: nav.id } }]
     })
+  /**
+   * LES CARTES DES MISSIONS DU VORTEX, REPENSÉES (Keko, 12/12 : « les polices de la récompense et de l'objectif de la même
+   * taille, il manque une hiérarchie ; l'objectif n'est pas centré verticalement ; repense-moi tout ça ») : la police n'a
+   * qu'une taille hors des titres, LA HIÉRARCHIE VIENT DE LA GRAISSE, DE LA COULEUR ET DE LA PLACE —
+   *   1. L'OBJECTIF, en gras ivoire, CENTRÉ SUR LE PUITS de son vaisseau (le châssis), à gauche ;
+   *   2. ce qu'il faut savoir de plus (« Pilotez … », « À venir : … »), en texte éteint, dessous ;
+   *   3. LA JAUGE et son compte (ou « Réclamer », accomplie) ;
+   *   4. LA RÉCOMPENSE, dans un BAC CREUSÉ au pied de la carte, plus sombre : un petit dessin, son nom en or, en texte
+   *      maigre.
+   * Une carte par branche ; elles défilent, une rangée à la fois, comme les autres missions.
+   */
+  const CREUX_DU_BAC = N.hex('#0b0914')
+  function hauteurDUneMissionDuVortex(c: CarteDeMission, fini: boolean): number {
+    const mo = c.mo!
+    const lt = Math.min(2, replier(mo.titre, W - 50, GRAS).length)
+    const nd = mo.dit === '' ? 0 : replier(mo.dit, W - 24).length
+    return 6 + Math.max(22, lt * 10) + (nd > 0 ? 4 + nd * 9 : 0) + 7 + (fini ? 15 : 6) + 7 + 17 + 5
+  }
+  function dessinerLesMissionsDuVortex(p: Peintre, y0: number): void {
+    const bas = H - HAUT_NAV - 2
+    const milieu = W / 2
+    const { col, cols } = partDesMissions
+    const barreIci = col === cols - 1
+    const cartes = cartesDuVortex()
+    const finie = (c: CarteDeMission): boolean => c.mo !== undefined && c.mo.vx?.recompense !== null && c.q.progres >= c.mo.cible
+    const hauteurs: number[] = []
+    cartes.forEach((c, i) => {
+      const r = Math.floor(i / cols)
+      hauteurs[r] = Math.max(hauteurs[r] ?? 0, hauteurDUneMissionDuVortex(c, finie(c)) + 4)
+    })
+    let maxD = 0
+    while (maxD < hauteurs.length - 1 && hauteurs.slice(maxD).reduce((a, b) => a + b, 0) - 4 > bas - y0) maxD += 1
+    defilMissions = Math.max(0, Math.min(maxD, defilMissions))
+    const d = Math.round(defilMissions)
+    if (maxD > 0) {
+      const hg = bas - y0
+      if (barreIci) {
+        const hc = Math.max(8, Math.round((hg * (hauteurs.length - maxD)) / hauteurs.length))
+        p.rect(W - 3, y0, 2, hg, MATIERES.creux.contour)
+        p.rect(W - 3, y0 + Math.round(((hg - hc) * defilMissions) / maxD), 2, hc, COQUE[3])
+      }
+      if (col === 0) zoneDesMissions = { x: 0, y: y0, w: W * cols, h: hg }
+    }
+    const xd = W - (maxD > 0 && barreIci ? 10 : 6)
+    cartes.forEach((c, i) => {
+      const mo = c.mo
+      const rang = Math.floor(i / cols)
+      if (mo?.vx === undefined || i % cols !== col || rang < d) return
+      const vx = mo.vx
+      const fini = finie(c)
+      const h = hauteurDUneMissionDuVortex(c, fini)
+      const haut = y0 + hauteurs.slice(d, rang).reduce((a, b) => a + b, 0)
+      if (haut >= bas) return
+      const age = t - vueA - i * 0.05
+      if (age < 0) return
+      const y = haut + Math.round((1 - sortie(age / 0.2)) * 4)
+      const T: [number, number, number] = TEINTES_D_ACTIVITE[mo.activite ?? 'tuto']
+      const enAttente = vx.recompense === null
+      if (fini && y + h <= bas) p.glow(W / 2, y + h / 2, 70, T[1], 0.07 + 0.05 * Math.sin(t * 4))
+      plaque(p, 4, y, xd - 4, h, 'encre', { bord: fini ? T[1] : undefined, flash: age < 0.07 })
+      // (le liseré de gauche, à la teinte de la branche — or : la suite d'un vaisseau ; bleu : un vaisseau à débloquer)
+      p.rect(5, y + 2, 2, h - 4, enAttente ? COQUE[2] : T[1])
+      p.rect(5, y + 2, 1, h - 4, enAttente ? COQUE[3] : T[2])
+      // 1. LE PUITS (le châssis du vaisseau de la branche) ET L'OBJECTIF, centré sur lui
+      const hh = Math.max(22, Math.min(2, replier(mo.titre, W - 50, GRAS).length) * 10)
+      const yp = y + 6 + Math.round((hh - 22) / 2)
+      plaque(p, 10, yp, 22, 22, 'creux')
+      p.glow(21, yp + 11, 13, T[1], enAttente ? 0.1 : 0.3)
+      const chassis = mo.navire === undefined ? undefined : pieceDe(modeleDeVaisseau(mo.navire).serie.montees.coque)
+      if (chassis !== undefined) dessinerLePictogramme(p, chassis, 21, yp + 11, 22, 22)
+      const lignes = replier(mo.titre, W - 50, GRAS).slice(0, 2)
+      // (le haut des capitales ; une ligne fait 7 de haut, deux font 17 : centrées sur le puits)
+      const ht = lignes.length * 10 - 3
+      const yt = y + 6 + Math.round((hh - ht) / 2)
+      lignes.forEach((li, k) => ecrire(p, li, 38, yt + k * 10, enAttente ? COQUE[4] : N.hex('#f6ecd2'), { police: GRAS }))
+      let yy = y + 6 + hh
+      // 2. CE QU'IL FAUT SAVOIR DE PLUS, éteint
+      if (mo.dit !== '') {
+        yy += 4
+        replier(mo.dit, W - 24).forEach((li, k) => ecrire(p, li, 12, yy + k * 9, COQUE[4]))
+        yy += replier(mo.dit, W - 24).length * 9
+      }
+      yy += 7
+      // 3. LA JAUGE (ou « Réclamer »)
+      if (fini) {
+        const bw = largeurDe('Réclamer', GRAS) + 22
+        if (yy + 15 <= bas)
+          bouton(p, Math.round(milieu - bw / 2), yy, bw, 15, 'Réclamer', true, () => {
+            // ce qu'elle débloque l'est tout de suite (Keko, 12/12)
+            const rv = reclamerMission(missions, vx.branche, pretPourLesMissions)
+            if (rv === null) return
+            missions = rv.etat
+            sauver()
+            secouer(1)
+            gerbe(milieu, yy + 7, 20, [PEPITE[2], PEPITE[3], RUNE[3], N.WHITE], 70)
+            vueA = t - 0.1
+            pulsations.hangar = t
+            nouveautes.add('hangar')
+            flottants.push({ texte: `${nomDeLaRecompense(rv.recompense)} : débloqué !`, x: milieu, y: y - 4, t0: t, c: RUNE[3] })
+          }, 'achat')
+        yy += 15
+      } else if (!enAttente) {
+        const compte = `${montantCourt(Math.floor(c.q.progres))} / ${montantCourt(mo.cible)}`
+        const wc = largeurDe(compte)
+        const bx = 12
+        const bw = xd - 6 - wc - 6 - bx
+        p.rect(bx, yy, bw, 6, MATIERES.creux.contour)
+        p.rect(bx + 1, yy + 1, bw - 2, 4, MATIERES.creux.corps)
+        const lp = Math.round((bw - 2) * Math.min(1, c.q.progres / mo.cible))
+        if (lp > 0) {
+          p.rect(bx + 1, yy + 1, lp, 4, T[1])
+          p.rect(bx + 1, yy + 1, lp, 1, T[2])
+          p.rect(bx + 1, yy + 4, lp, 1, T[0])
+        }
+        ecrire(p, compte, xd - 6, yy, COQUE[5], { align: 'right' })
+        yy += 6
+      } else yy += 6
+      yy += 7
+      // 4. LA RÉCOMPENSE, DANS SON BAC CREUSÉ au pied de la carte
+      const xb = 9
+      const wb = xd - 5 - xb
+      p.rect(xb, yy, wb, 17, MATIERES.creux.contour)
+      p.rect(xb + 1, yy + 1, wb - 2, 15, CREUX_DU_BAC)
+      p.rect(xb + 1, yy + 1, wb - 2, 1, MATIERES.creux.corps)
+      const rc = vx.recompense
+      if (rc === null) ecrire(p, 'À venir', xb + 7, yy + 5, COQUE[3])
+      else {
+        const pc = rc.sorte === 'arme' ? pieceDe(rc.id) : rc.sorte === 'vaisseau' ? pieceDe(modeleDeVaisseau(rc.id).serie.montees.coque) : undefined
+        if (pc !== undefined) dessinerLePictogramme(p, pc, xb + 9, yy + 8, 13, 13)
+        else {
+          // (une apparence : une pastille à sa couleur)
+          const pe = rc.sorte === 'peau' ? peauDe(rc.modele, rc.id) : undefined
+          const tons = pe === undefined ? [PEPITE[2], PEPITE[3]] : tonsDeLaPeau(pe)
+          p.rect(xb + 5, yy + 4, 9, 9, MATIERES.encre.contour)
+          p.rect(xb + 6, yy + 5, 7, 7, tons[1] ?? PEPITE[2])
+          p.rect(xb + 6, yy + 5, 7, 2, tons[tons.length - 1] ?? PEPITE[3])
+        }
+        // (sans le mot « Récompense » : le bac le dit, et le nom n'y tenait plus — « Rayon thermique de la Salamandre »)
+        // (trop long, sans son vaisseau : le puits de la carte le montre déjà)
+        const complet = recompenseAuPied(rc, vx.branche)
+        ecrire(p, largeurDe(complet) <= wb - 24 ? complet : nomDeLaRecompense(rc), xb + 19, yy + 5, fini ? N.hex('#fff2a8') : PEPITE[3])
+      }
+    })
+  }
   function dessinerLesQuetes(p: Peintre, y0: number): void {
+    // (LE VORTEX : ses cartes à lui — voir `dessinerLesMissionsDuVortex`)
+    if (VORTEX) {
+      dessinerLesMissionsDuVortex(p, y0)
+      return
+    }
     const bas = H - HAUT_NAV - 2
     // (le milieu DE LA FENÊTRE, retenu au dessin : à l'heure d'une action, `W` est celui de l'écran)
     const milieu = W / 2
@@ -10415,7 +10564,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // rangée à la fois — une seule barre, à droite de la dernière colonne. Chaque colonne est dessinée dans sa fenêtre.
     const { col, cols } = partDesMissions
     const barreIci = col === cols - 1
-    const cartes: CarteDeMission[] = VORTEX ? cartesDuVortex() : missionsDeVaisseau && tutorielFini(quetes) ? cartesDesVaisseaux() : quetes.actives.map((q) => ({ q, mo: modeleDe(q.modele) }))
+    const cartes: CarteDeMission[] = missionsDeVaisseau && tutorielFini(quetes) ? cartesDesVaisseaux() : quetes.actives.map((q) => ({ q, mo: modeleDe(q.modele) }))
     if (cartes.length === 0 && col === 0) replier('Toutes les pièces de vos vaisseaux sont ouvertes.', W - 20).forEach((li, k) => ecrire(p, li, W / 2, y0 + 12 + k * 9, COQUE[4], { align: 'center' }))
     const hauteurs: number[] = []
     cartes.forEach(({ q, mo }, i) => {
@@ -10495,18 +10644,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const yl = y + h - 4 - pied.lots
       for (let x = 10; x < xd + 1; x += 2) p.rect(x, yj - 3, 1, 1, T[1])
       // LES RÉCOMPENSES, toutes sur une rangée : les crédits dans leur puits, puis l'onglet qu'elle débloque
-      if (mo.vx !== undefined) {
-        // (UNE MISSION DU VORTEX : ce qu'elle débloque — l'arme, son dessin ; le vaisseau, son châssis ; l'apparence, son nom)
-        const rc = mo.vx.recompense
-        if (rc === null) ecrire(p, 'À venir', 10, yl + 4, COQUE[4], { police: GRAS })
-        else {
-          plaque(p, 10, yl, 15, 15, 'creux')
-          const pc = rc.sorte === 'arme' ? pieceDe(rc.id) : rc.sorte === 'vaisseau' ? pieceDe(modeleDeVaisseau(rc.id).serie.montees.coque) : undefined
-          if (pc !== undefined) dessinerLePictogramme(p, pc, 17, yl + 7, 15, 15)
-          else dessinerLeGlyphe(p, 'tuto', 17, yl + 7, T)
-          ecrire(p, recompenseAuPied(rc, mo.vx.branche), 29, yl + 4, PEPITE[3], { police: GRAS })
-        }
-      } else if (mo.piece !== undefined) {
+      if (mo.piece !== undefined) {
         // (la mission d'un vaisseau : LA PIÈCE qu'elle ouvre à l'achat, son dessin et son nom)
         plaque(p, 10, yl, 15, 15, 'creux')
         dessinerLePictogramme(p, mo.piece, 17, yl + 7, 15, 15)
@@ -10529,20 +10667,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (yj + 15 > bas) return // (son bouton passe sous la barre des onglets : il ne répond pas de là)
         const bw = largeurDe('Réclamer', GRAS) + 22
         bouton(p, Math.round(W / 2 - bw / 2), yj, bw, 15, 'Réclamer', true, () => {
-          if (mo.vx !== undefined) {
-            // UNE MISSION DU VORTEX : ce qu'elle débloque l'est tout de suite (Keko, 12/12)
-            const rv = reclamerMission(missions, mo.vx.branche, pretPourLesMissions)
-            if (rv === null) return
-            missions = rv.etat
-            sauver()
-            secouer(1)
-            gerbe(milieu, yj + 7, 20, [PEPITE[2], PEPITE[3], RUNE[3], N.WHITE], 70)
-            vueA = t - 0.1
-            pulsations.hangar = t
-            nouveautes.add('hangar')
-            flottants.push({ texte: `${nomDeLaRecompense(rv.recompense)} : débloqué !`, x: milieu, y: y - 4, t0: t, c: RUNE[3] })
-            return
-          }
           if (mo.navire !== undefined) {
             // LA MISSION D'UN VAISSEAU : sa pièce s'ouvre à l'achat, au hangar de ce vaisseau
             const rv = reclamerLaMission(avecLeHangar(flotte, hangar), mo.navire)
@@ -10573,7 +10697,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             flottants.push({ texte: `${NOMS_VUE[r.ouvre]} débloqué !`, x: milieu, y: y - 4, t0: t, c: RUNE[3] })
           }
         }, 'achat')
-      } else if (mo.vx === undefined || mo.vx.recompense !== null) {
+      } else {
         // LA JAUGE, sur toute la largeur, et son compte à droite
         const compte = `${montantCourt(Math.floor(q.progres))}/${montantCourt(mo.cible)}`
         const wc = largeurDe(compte, GRAS)

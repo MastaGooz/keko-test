@@ -14020,3 +14020,10 @@ L'OBJECTIF EN TITRE, ce qu'il débloque au pied (« Mitrailleuse du Chasseur »)
 « À venir : … » ; le toast dit la récompense. « Plutôt que vaisseaux 1/12, la progression totale des quêtes en pourcentage » :
 le bandeau dit « Progression N % » (`progressionTotale` : les missions faites sur toutes, masquées comprises — le compte ne
 recule pas quand elles paraissent).
+
+**LA CARTE REPENSÉE (12/12).** Keko : « les polices de la récompense et de l'objectif de la même taille, il manque une
+hiérarchie ; l'objectif n'est pas centré verticalement ; repense-moi tout ça ». La police n'a qu'une taille hors des titres :
+la hiérarchie vient de la graisse, de la couleur et de la place (`dessinerLesMissionsDuVortex`) — l'OBJECTIF en gras ivoire,
+centré sur le puits du châssis ; dessous, éteint, ce qu'il faut savoir de plus ; la jauge et son compte (ou « Réclamer ») ;
+LA RÉCOMPENSE dans un bac creusé au pied, plus sombre, son petit dessin (une pastille à sa couleur pour une apparence) et son
+nom en or, en texte maigre — sans le vaisseau quand le nom ne tient pas (« Rayon thermique »).
