@@ -9006,6 +9006,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * choisit —, son nom dessous ; la choisie cerclée d'or ; une tape la prend, au hangar comme en vol. « Fermer », ou une
    * tape hors du panneau.
    */
+  /** Le cadre commun des cases d'apparence : la boîte du châssis d'origine, élargie de 12 % de chaque côté (voir `dessinerLesPeaux`). */
+  function cadreDesPeaux(cran: number): ReturnType<typeof formesDuChassis> {
+    const [xa, ya, xb, yb] = boiteDe(formesDuChassis(cran, peauxDe(flotte.actif)[0].habit(cran)))
+    const mx = (xb - xa) * 0.12
+    const my = (yb - ya) * 0.12
+    return [{ pts: [[xa - mx, ya - my], [xb + mx, yb + my]], mat: 'coque', relief: 'plat' }]
+  }
   function dessinerLesPeaux(p: Peintre): void {
     const u0 = sortie((t - couleursA) / 0.18)
     const LISTE = peauxDe(flotte.actif)
@@ -9044,7 +9051,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (VERROUILLÉE : la silhouette noire du châssis, comme un vaisseau verrouillé, un cadenas d'or, « ??? »)
       const ombre = N.hex('#05060a')
       const peintre = ferme ? { rect: (rx: number, ry: number, rw: number, rh: number): void => p.rect(rx, ry, rw, rh, ombre), glow: (): void => {} } : p
-      peindreDansUneCase(peintre as unknown as Peintre, formesDuChassis(cran, pe.habit(cran)), cx + cw / 2, cy + ch / 2 + e.dy, cw - 6, ch - 6, { rampes: rampesDeLaPeau(pe) })
+      // (LE MÊME CADRE POUR TOUTES — Keko, 12/12 : « les skins du Kraken ont l'air plus maigres dans la prévisualisation, ce
+      // n'est pas le cas en vrai » : la case s'ajustait à tout le dessin, et ce qui dépasse d'une apparence à débloquer — une
+      // couronne de cornes, un halo — rétrécissait le vaisseau ; maintenant celui de son origine, un peu élargi, pour toutes)
+      peindreDansUneCase(peintre as unknown as Peintre, formesDuChassis(cran, pe.habit(cran)), cx + cw / 2, cy + ch / 2 + e.dy, cw - 6, ch - 6, { rampes: rampesDeLaPeau(pe), cadre: cadreDesPeaux(cran) })
       if (ferme) dessinerUnCadenas(p, cx + cw - 12, cy + 3 + e.dy)
       ecrire(p, ferme ? '???' : pe.nom, cx + cw / 2, cy + ch + 3 + e.dy, choisie ? N.hex('#fff3cf') : ferme ? COQUE[3] : COQUE[4], { align: 'center', police: choisie ? GRAS : TEXTE })
       // (plus d'étoile dans le coin de la choisie — Keko, 17/11 : « le rectangle de sélection est toujours le vaisseau choisi »)

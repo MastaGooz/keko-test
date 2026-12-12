@@ -14059,3 +14059,6 @@ graphite : Désert ensablé (une congère au pied, des traînées de poussière 
 (deux bandes de flottaison blanches, une ancre), Rouille rongé (grandes plaques de rouille, coulures, une soudure) ; et le
 lance-tourelles du dos, posé PAR-DESSUS l'habit, reçoit le sien par `Habit.dessus` (dessiné après les armes). Mesuré : une
 matière sans rampe dans l'apparence (`cuivre`, `perle` chez l'Ingénieur) sort grise — les rampes sont ajoutées.
+Keko : « les skins du Kraken ont l'air plus maigres dans la prévisualisation (ce n'est pas le cas en vrai) » — la case
+d'une apparence s'ajustait à tout son dessin, et ce qui dépasse (une couronne de cornes, un halo) rétrécissait le vaisseau :
+toutes les cases d'un vaisseau prennent maintenant le même cadre, celui de son origine élargi de 12 % (`cadreDesPeaux`).
