@@ -145,6 +145,22 @@ export const VAISSEAU = {
   dephasage: { chance: 0, duree: 0.3 },
   /** UN DÉPHASAGE REND INVULNÉRABLE tant de secondes (la relique des Yhg'tharr — voir `RELIQUES`). */
   invulnerableApresDephasage: 0,
+  /**
+   * LES RELIQUES COMMUNES (voir `RELIQUES`, Keko, 12/12) : ANCRAGE, des dégâts à l'arrêt (jusqu'à tant, montés en 2 s) ; DOS AU
+   * MUR, des dégâts quand le blindage baisse (tant à zéro) ; VÉTÉRAN, des dégâts par événement réussi ; SURCHAUFFE, des dégâts par
+   * cristal ramassé dans les `surchauffeDuree` dernières secondes, jusqu'à `surchauffeMax` ; TROPHÉE, des cristaux de plus pour un
+   * ennemi tué d'un critique ; PROSPECTEUR, les roches rendent tant de cristaux en plus ; PATIENCE, des points de critique par
+   * relance gardée (la page les pose).
+   */
+  ancrage: 0,
+  dosAuMur: 0,
+  veteran: 0,
+  surchauffe: 0,
+  surchauffeMax: 0.2,
+  surchauffeDuree: 2,
+  trophee: 0,
+  prospecteur: 0,
+  patience: 0,
   /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
   critiqueToujours: false as boolean,
   /** LA TECHNOLOGIE (la carte de faction, Keko, 30/11 — voir `rareteTiree` dans `talents.ts`) : en points, elle déplace les chances des raretés proposées vers le haut. */
@@ -2768,6 +2784,10 @@ export type Monde = {
   /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
   /** LA SURCHAUFFE de chaque arme qui l'a (voir `Arme.surchauffe`) : sa dernière cible, et combien de tirs d'affilée sur elle. */
   surchauffes?: Record<string, { cible: number; n: number }>
+  /** ANCRAGE (la relique — voir `ConfigVaisseau.ancrage`) : de 0 à 1, monté à l'arrêt. */
+  ancre?: number
+  /** SURCHAUFFE (la relique) : les instants des cristaux ramassés, les plus récents. */
+  cristauxRecents?: number[]
   /** LES COFFRES (voir `invasion.coffres`) : la prochaine fenêtre. */
   coffres?: { prochaine: number }
   /** LA TÉNACITÉ A DÉJÀ SERVI dans cette partie (voir `TENACITE`) — à chaque pilote la sienne. */
@@ -3571,7 +3591,8 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   // (UNE ROCHE D'OR ne lâche pas de cristaux — Keko, 01/12 : seulement ses pépites d'or, voir `invasion.progression.or`)
   if (ro?.or === true) return
   // (une roche violette : pas de cristal vert, seulement ses super cristaux — voir `derive.violette`)
-  const total = ro?.violette === true ? 0 : ro !== undefined ? butinDeLaRoche(c, ro.pvMax) : butinDe(c, e)
+  // (PROSPECTEUR, la relique : les roches rendent plus — voir `ConfigVaisseau.prospecteur`)
+  const total = ro?.violette === true ? 0 : ro !== undefined ? Math.round(butinDeLaRoche(c, ro.pvMax) * (1 + c.prospecteur)) : butinDe(c, e)
   // (AU VORTEX, LE BUTIN EN GEMMES — voir `invasion.gemmes` ; et l'aimant, rarement — voir `invasion.aimant`)
   const valeurs: number[] = []
   if (c.invasion.active) for (const v of gemmesDuButin(c, total)) (rendues.push('fer'), valeurs.push(v))
@@ -5510,6 +5531,15 @@ function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   }
   if (age >= A.repos) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
   return true
+}
+/** LE BONUS DE DÉGÂTS DES RELIQUES COMMUNES, en part (voir `ConfigVaisseau.ancrage`…) : ce pas, pour le pilote dont c'est le tour. */
+export function degatsDesReliques(c: ConfigVaisseau, m: Monde): number {
+  let k = 0
+  if (c.ancrage > 0) k += c.ancrage * (m.ancre ?? 0)
+  if (c.dosAuMur > 0 && c.coque > 0) k += c.dosAuMur * Math.max(0, Math.min(1, 1 - m.coque / c.coque))
+  if (c.veteran > 0) k += c.veteran * (m.progression?.reussis ?? 0)
+  if (c.surchauffe > 0) k += Math.min(c.surchauffeMax, c.surchauffe * (m.cristauxRecents ?? []).filter((t) => m.t - t < c.surchauffeDuree).length)
+  return k
 }
 /** LES COFFRES (voir `invasion.coffres`) : le suivant paraît à son instant, si aucun n'attend ; sa fenêtre passée, il est perdu. */
 function menerLesCoffres(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
@@ -7895,6 +7925,11 @@ function deployerLesTentacules(c: ConfigVaisseau, m: Monde, dt: number): void {
 // (`montee` 5 → 2 — Keko, 12/12)
 export const STATIONNAIRE = { max: 0.3, montee: 2, descente: 0.5, seuil: 0.05 }
 function tenirLeStationnaire(c: ConfigVaisseau, m: Monde, dt: number): void {
+  // (L'ANCRAGE, la relique — voir `ConfigVaisseau.ancrage` : la même montée, sa jauge à elle)
+  if (c.ancrage > 0 && m.phase === 'vol') {
+    const a = m.ancre ?? 0
+    m.ancre = m.vaisseau.poussee < STATIONNAIRE.seuil ? Math.min(1, a + dt / STATIONNAIRE.montee) : Math.max(0, a - dt / STATIONNAIRE.descente)
+  }
   if (!maitrise(c, 'portee') || m.phase !== 'vol') {
     m.stationnaire = 0
     return
@@ -11619,6 +11654,8 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     ev.push({ type: 'aimant', x: p.x, y: p.y })
     return
   }
+  // (SURCHAUFFE, la relique : ce cristal compte quelques secondes — voir `degatsDesReliques`)
+  if (c.surchauffe > 0) m.cristauxRecents = [...(m.cristauxRecents ?? []).filter((t) => m.t - t < c.surchauffeDuree), m.t].slice(-100)
   // (LA MAÎTRISE « ANALYSE » — la case `experience` : les cristaux violets valent 100 % de plus — Keko, 11/12 ; d'abord les
   // cristaux de dix points et plus, +50 %)
   m.invasion.xp += (p.valeur ?? 1) * (maitrise(c, 'experience') && p.super === true ? 2 : 1) * (c.invasion.gainXp ?? 1)
@@ -11967,13 +12004,16 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // (LES MAÎTRISES « DÉGÂTS » — +10 % sur ce qui a plus de 70 % de sa vie, majoré comme l'acide — ET « CHANCE DE CRITIQUE »
   // — ce qui passe sous 10 % de sa vie pendant ce pas est achevé, sauf les grands ; voir `achever`)
   const fortSurLesPleins = maitrise(c, 'degats')
+  const degatsDesReliquesDuPas = degatsDesReliques(c, m)
   const avantLAchevement = maitrise(c, 'critique') ? new Map<Ennemi, number>() : null
   for (const e of m.ennemis) {
     e.pv0 ??= e.pv
     const acide = e.acide !== undefined && e.acide.jusque > m.t ? e.acide.bonus : 0
     const fonte = e.fonte !== undefined && e.fonte.jusque > m.t ? e.fonte.bonus : 0
     const plein = fortSurLesPleins && e.asteroide === undefined && e.pv > 0.7 * e.pv0 ? 0.1 : 0
-    if (acide > 0 || fonte > 0 || plein > 0) avantLAcide.set(e, [e.pv, (1 + acide) * (1 + fonte) * (1 + plein) - 1])
+    // (LES RELIQUES COMMUNES — Ancrage, Dos au mur, Vétéran, Surchauffe : voir `degatsDesReliques`)
+    const relique = e.asteroide === undefined ? degatsDesReliquesDuPas : 0
+    if (acide > 0 || fonte > 0 || plein > 0 || relique > 0) avantLAcide.set(e, [e.pv, (1 + acide) * (1 + fonte) * (1 + plein) * (1 + relique) - 1])
     avantLAchevement?.set(e, e.pv)
   }
   if (!seul) {
@@ -12836,6 +12876,16 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   propagerLeFeu(c, m, dt, ev)
   menerLAuraGlaciale(c, m, ev)
   majorerParLAcide(c, m, avantLAcide, ev)
+  // (TROPHÉE, la relique : un ennemi tué ce pas, frappé d'un critique ce pas, lâche un cristal de plus — voir `ConfigVaisseau.trophee`)
+  if (c.trophee > 0 && c.invasion.active) {
+    const critiques = new Set(ev.filter((x) => x.type === 'ennemiTouche' && x.critique).map((x) => (x as { id: number }).id))
+    for (const x of ev)
+      if (x.type === 'ennemiDetruit' && x.compte && critiques.has(x.id))
+        for (let i = 0; i < c.trophee; i++) {
+          const an = tire(x.id, 61, i) * Math.PI * 2
+          m.pepites.push({ id: m.prochainId++, x: x.x, y: x.y, vx: Math.cos(an) * 30, vy: Math.sin(an) * 30, graine: hache(x.id, 62 + i), minerai: 'fer', valeur: 1 })
+        }
+  }
   if (avantLAchevement !== null) achever(c, m, avantLAchevement, ev)
   delete m.masquees
   for (const [e, pv] of vieDesProteges) if (e.invincible === true) (e.pv = pv), dissiperLesEtats(e)
@@ -13066,7 +13116,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

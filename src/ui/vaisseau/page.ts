@@ -55,7 +55,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { auMoinsEpique, RELIQUES, reliqueDue, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
+import { auMoinsEpique, RELIQUES, RELIQUES_COMMUNES, reliquesDuChoix, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -3014,7 +3014,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const { w: CW, h: CH } = CARTE_DE_TALENT
     const R_ = COULEURS_DE_RARETE[ta.rarete]
     const speciale = ta.rarete === 'speciale'
-    const mu = speciale ? [...MUTATIONS, ...RELIQUES].find((x) => x.id === ta.mutation) : undefined
+    const mu = speciale ? [...MUTATIONS, ...RELIQUES, ...RELIQUES_COMMUNES].find((x) => x.id === ta.mutation) : undefined
     const F = speciale ? tonsPrismatiques(i) : R_.c
     const ENCRE = N.hex('#07050d')
     const NUIT_C = N.hex('#0d0b16')
@@ -3235,6 +3235,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX_ && !dessinDuSecond) noterLaCarteDesMissions(ta)
     if (confSansTalents === null) confSansTalents = CONF
     bonusDuVol = ajouterLeBonus(bonusDuVol, ta)
+    // (PATIENCE, la relique : +2 points de critique par relance gardée, jusqu'à dix — voir `RELIQUES_COMMUNES`)
+    if (bonusDuVol.some((x) => x.id === 'mutation:relique-patience')) {
+      const relances = Math.min(10, triDe(autreEnCours?.k ?? 0, CONF).relances)
+      bonusDuVol = [...bonusDuVol.filter((x) => x.id !== 'relique:patience'), { id: 'relique:patience', cible: { sorte: 'armes' }, stat: 'critique', somme: 0.02 * relances, n: 0 }]
+    }
     const avant = CONF
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
     // (ce qu'on gagne de vie ou de bouclier est donné tout de suite)
@@ -3307,9 +3312,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function cartesDuChoix(ch: Choix, autre: Autre | null): Talent[] {
     const cartes = cartesDuChoixSansPuce(ch, autre)
     if (!aUnePuce(autre?.k ?? 0)) return cartes
-    // (LA RELIQUE DE SA RACE, SEULE — voir `RELIQUES` ; déjà prise, trois légendaires en attendant que le pool grandisse)
-    const relique = reliqueDue(modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif).race, autre !== null ? autre.ecran.bonus : bonusDuVol)
-    if (relique !== null) return [relique]
+    // (LA RELIQUE DE SA RACE ET DES COMMUNES — voir `reliquesDuChoix` ; toutes prises, trois légendaires)
+    const k = autre?.k ?? 0
+    const reliques = reliquesDuChoix(graineDuVol + 7919 * k + 31 * pucesVues.size, modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif).race, autre !== null ? autre.ecran.bonus : bonusDuVol)
+    if (reliques.length > 0) return reliques
     return cartes.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, 'legendaire')))
   }
   function cartesDuChoixSansPuce(ch: Choix, autre: Autre | null): Talent[] {
@@ -4790,8 +4796,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const xTri = dessous ? Math.round(W / 2 - (3 * LT + 3 * 4 + 50) / 2) : Math.max(2, Math.round(W / 2 - largeurDesCartes / 2) - LT - 6)
     const bxStats = dessous ? xTri + 3 * (LT + 4) : bx
     if (pris === null) bouton(p, bxStats, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'STATS', true, () => ((arsenal = arsenal !== null ? null : { arme: null }), (defilArsenal = 0), (outilDuChoix = null)), arsenal !== null ? 'retour' : 'clic')
-    // (PAS DE TRI SUR UNE CARTE SEULE — la relique d'une puce : rien à relancer, bannir ni verrouiller)
-    if (pris === null && arsenal === null && cartes.length > 1) {
+    // (PAS DE TRI SUR LE CHOIX D'UNE PUCE — ses reliques : rien à relancer, bannir ni verrouiller)
+    if (pris === null && arsenal === null && !aUnePuce(choixDuSecond ? (autres[0]?.k ?? 1) : 0)) {
       const outils: ['relance' | 'bannir' | 'verrou', number][] = [['relance', tri.relances], ['bannir', tri.bannissements], ['verrou', tri.verrous]]
       outils.forEach(([geste, reste], j) => {
         const x = enColonne ? xTri : xTri + j * (LT + 4)

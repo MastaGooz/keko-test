@@ -14389,3 +14389,15 @@ LE CHOIX APRÈS L'ANIMATION, LE COFFRE DESSOUS (Keko, 12/12 : « lance l'écran 
 pour qu'on voie l'animation entière ; dessine le coffre sous le vaisseau, il est au-dessus ») : le choix s'ouvre 0,9 s après
 (`pucesEnAttente`, `ouvrirLesPucesDues`) ; le coffre se peint avant les ennemis et le vaisseau.
 … ET SON OUVERTURE AUSSI (Keko : « toujours au-dessus quand il s'ouvre ») : l'animation n'est plus dans les effets, peints sur le monde, mais dans `ouverturesDeCoffre`, peinte avec les coffres.
+
+**LES RELIQUES COMMUNES (12/12).** Keko : « il faut des cartes spéciales non-armes ; quels sont les parchemins de Spell Brigade ? »
+— leur liste lue (29 sur son wiki), sept cartes retenues par Keko, À TOUTES LES RACES, DANS LES PUCES SEULEMENT (`RELIQUES_COMMUNES`) :
+ANCRAGE (à l'arrêt, +20 % de dégâts en 2 s — sa jauge à elle, `Monde.ancre`, pour ne pas allumer « Rayon d'action »), DOS AU MUR
+(jusqu'à +40 % de dégâts, à proportion du blindage manquant), VÉTÉRAN (+5 % de dégâts par événement réussi), SURCHAUFFE (+0,5 % par
+cristal pris dans les deux dernières secondes, jusqu'à +20 % — Keko : « on ramasse toujours des cristaux, 50 % serait quasi
+permanent »), TROPHÉE (un ennemi tué d'un critique lâche un cristal de plus — à la fin du pas, un tué ce pas, frappé d'un critique
+ce pas), PROSPECTEUR (+50 % de cristaux des astéroïdes), PATIENCE (+2 points de critique par relance gardée, jusqu'à +20 — Keko :
+« ça revient au max à +10 % comme la légendaire ? » ; recalculée à chaque carte prise). Les dégâts se majorent comme la maîtrise
+« Dégâts » (`degatsDesReliques`, sur les insectes). Écartées : Adrénaline (déjà une maîtrise), Frères d'armes et Escadrille (inutiles
+seul), Rente, Charognard. LE CHOIX D'UNE PUCE : TROIS CARTES — la relique de sa race tant qu'elle n'est pas prise, complétée de
+communes (`reliquesDuChoix`), toutes uniques ; sans tri. Les communes ont le réticule de toutes les armes.

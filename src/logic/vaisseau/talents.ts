@@ -169,7 +169,7 @@ export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
   // voir `MUTATIONS` ; une carte d'élément aussi, malgré sa cible « toutes les armes », 24/11), PUIS LES CARTES NORMALES
   // PAR-DESSUS — Keko, 26/11 : « s'assurer que Impulsion et Détonation prennent bien en compte les cartes Zone et portée » :
   // une « Zone et portée » prise avant l'Impulsion grandissait une arme qui n'avait pas encore de zone, et l'onde restait à 16
-  for (const x of b) if (x.stat === 'mutation') c = [...MUTATIONS, ...RELIQUES].find((mu) => `mutation:${mu.id}` === x.id)?.appliquer(c) ?? c
+  for (const x of b) if (x.stat === 'mutation') c = [...MUTATIONS, ...RELIQUES, ...RELIQUES_COMMUNES].find((mu) => `mutation:${mu.id}` === x.id)?.appliquer(c) ?? c
   // (LES CARTES D'UNE ARME ET CELLES DE TOUTES LES ARMES S'ADDITIONNENT, PUIS S'APPLIQUENT UNE FOIS — Keko, 04/12 : « il faut
   // vraiment empêcher qu'elles soient multiplicatives entre elles » : +50 % au laser et +20 % à toutes les armes font +70 %,
   // plus ×1,5 × 1,2 = ×1,8 ; la somme par arme et par stat, appliquée à la fin)
@@ -604,10 +604,38 @@ export const RELIQUES: Mutation[] = [
   { id: 'relique-etheres', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Condensateur', dit: 'Le bouclier se recharge deux fois plus tôt', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, delai: c.bouclier.delai * 0.5 } }) },
   { id: 'relique-innommes', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Faille', dit: 'Le déphasage rend brièvement invulnérable', appliquer: (c) => ({ ...c, invulnerableApresDephasage: Math.max(c.invulnerableApresDephasage, 0.5) }) },
 ]
+/**
+ * LES RELIQUES COMMUNES, À TOUTES LES RACES (Keko, 12/12 — inspirées des parchemins de Spell Brigade : Attunement, Blood Speed,
+ * Bountiful Quests, Cauldron of Power, Hunting Trophy, Delayed Fate ; passées au crible des cartes qui tiennent sur un build
+ * boosté) : elles complètent le choix d'une puce, à côté de la relique de sa race.
+ */
+export const RELIQUES_COMMUNES: Mutation[] = [
+  { id: 'relique-ancrage', arme: 'relique', sorte: 'relique', nom: 'Ancrage', dit: 'À l’arrêt, les dégâts montent en 2 s jusqu’à +20 %', appliquer: (c) => ({ ...c, ancrage: c.ancrage + 0.2 }) },
+  { id: 'relique-dos', arme: 'relique', sorte: 'relique', nom: 'Dos au mur', dit: 'Jusqu’à +40 % de dégâts quand le blindage baisse', appliquer: (c) => ({ ...c, dosAuMur: c.dosAuMur + 0.4 }) },
+  { id: 'relique-veteran', arme: 'relique', sorte: 'relique', nom: 'Vétéran', dit: '+5 % de dégâts par événement réussi', appliquer: (c) => ({ ...c, veteran: c.veteran + 0.05 }) },
+  { id: 'relique-surchauffe', arme: 'relique', sorte: 'relique', nom: 'Surchauffe', dit: '+0,5 % de dégâts pendant 2 s par cristal, jusqu’à +20 %', appliquer: (c) => ({ ...c, surchauffe: c.surchauffe + 0.005 }) },
+  { id: 'relique-trophee', arme: 'relique', sorte: 'relique', nom: 'Trophée', dit: 'Un ennemi tué d’un coup critique lâche un cristal de plus', appliquer: (c) => ({ ...c, trophee: c.trophee + 1 }) },
+  { id: 'relique-prospecteur', arme: 'relique', sorte: 'relique', nom: 'Prospecteur', dit: 'Les astéroïdes donnent 50 % de cristaux en plus', appliquer: (c) => ({ ...c, prospecteur: c.prospecteur + 0.5 }) },
+  { id: 'relique-patience', arme: 'relique', sorte: 'relique', nom: 'Patience', dit: '+2 de chance de critique par relance gardée, jusqu’à +20', appliquer: (c) => ({ ...c, patience: c.patience + 0.02 }) },
+]
 /** La relique de cette race qu'un pilote peut encore prendre (null : prise, ou aucune). */
 export function reliqueDue(race: Race, b: Bonus): Talent | null {
   const r = RELIQUES.find((x) => x.race === race && !b.some((y) => y.id === `mutation:${x.id}`))
   return r === undefined ? null : carteSpeciale(r)
+}
+/**
+ * LE CHOIX D'UNE PUCE (Keko, 12/12 : « une puce montre trois cartes : la relique de race, et on complète avec des cartes
+ * communes ») : la relique de sa race tant qu'elle n'est pas prise, puis des communes pas encore prises, tirées sur la graine ;
+ * toutes uniques dans la partie. Moins de trois s'il n'en reste pas assez.
+ */
+export function reliquesDuChoix(graine: number, race: Race, b: Bonus): Talent[] {
+  const pris = (mu: Mutation): boolean => b.some((y) => y.id === `mutation:${mu.id}`)
+  const cartes: Talent[] = []
+  const sienne = reliqueDue(race, b)
+  if (sienne !== null) cartes.push(sienne)
+  const libres = RELIQUES_COMMUNES.filter((mu) => !pris(mu))
+  for (let k = 0; cartes.length < 3 && libres.length > 0; k++) cartes.push(carteSpeciale(libres.splice(hache(graine, k, 71) % libres.length, 1)[0]))
+  return cartes
 }
 export const MUTATIONS: Mutation[] = [
   // LES NOUVELLES ARMES (une carte chacune)
@@ -1246,7 +1274,7 @@ export const VARIATIONS_EN_RESERVE: Mutation[] = [
 ]
 /** La carte d'une spéciale. */
 // (une carte d'élément vaut pour toutes les armes)
-export const carteSpeciale = (mu: Mutation): Talent => ({ id: `mutation:${mu.id}`, cible: mu.sorte === 'relique' && mu.race !== undefined ? { sorte: 'faction', race: mu.race } : mu.sorte === 'element' ? { sorte: 'armes' } : { sorte: 'arme', arme: mu.arme }, stat: 'mutation', rarete: 'speciale', bonus: 0, mutation: mu.id })
+export const carteSpeciale = (mu: Mutation): Talent => ({ id: `mutation:${mu.id}`, cible: mu.sorte === 'relique' && mu.race !== undefined ? { sorte: 'faction', race: mu.race } : mu.sorte === 'relique' || mu.sorte === 'element' ? { sorte: 'armes' } : { sorte: 'arme', arme: mu.arme }, stat: 'mutation', rarete: 'speciale', bonus: 0, mutation: mu.id })
 /** Les spéciales déjà prises, d'après les bonus du vol. */
 // (… SANS LES RELIQUES : elles ne comptent pas parmi les spéciales des niveaux — voir `RELIQUES`)
 export const mutationsPrises = (b: Bonus): string[] => b.filter((x) => x.stat === 'mutation' && !x.id.startsWith('mutation:relique-')).map((x) => x.id.slice('mutation:'.length))

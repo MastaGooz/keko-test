@@ -3,8 +3,8 @@
 // attend, et sa fenêtre passée, il est perdu.
 import { avancerLeMonde, nouveauMonde, VAISSEAU, type ConfigVaisseau, type Evenement } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter } from './hangar.ts'
-import { ajouterLeBonus, avecLesBonus, mutationsPrises, reliqueDue, type Bonus } from './talents.ts'
-import { encaisser } from './jeu.ts'
+import { ajouterLeBonus, avecLesBonus, mutationsPrises, reliqueDue, reliquesDuChoix, type Bonus } from './talents.ts'
+import { degatsDesReliques, encaisser } from './jeu.ts'
 
 let echecs = 0
 function verifier(quoi: string, vrai: boolean): void {
@@ -83,6 +83,35 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
   const m = nouveauMonde(cy, 3)
   encaisser(cy, m, 0, 0, 10, [])
   verifier(`Yhg'tharr : un coup déphasé rend invulnérable 0,5 s (jusqu'à ${(m.intouchableJusque - m.t).toFixed(2)} s)`, Math.abs(m.intouchableJusque - m.t - 0.5) < 1e-9 && m.coque === 100)
+}
+
+// (4) LE CHOIX D'UNE PUCE : la relique de sa race et deux communes ; toutes uniques ; leurs dégâts
+{
+  const c = base
+  const choix = reliquesDuChoix(5, 'humains', [])
+  verifier(`une puce : trois cartes, la relique de sa race d'abord (${choix.map((x) => x.mutation).join(', ')})`, choix.length === 3 && choix[0].mutation === 'relique-humains' && new Set(choix.map((x) => x.mutation)).size === 3)
+  let b: Bonus = []
+  for (const x of choix) b = ajouterLeBonus(b, x)
+  const ensuite = reliquesDuChoix(9, 'humains', b)
+  verifier('la suivante : rien de déjà pris, trois communes', ensuite.length === 3 && ensuite.every((x) => !choix.some((y) => y.mutation === x.mutation)) && ensuite.every((x) => x.mutation !== 'relique-humains'))
+  const cd = avecLesBonus(c, ajouterLeBonus([], reliquesDuChoix(1, 'humains', [{ id: 'mutation:relique-humains', cible: { sorte: 'faction', race: 'humains' }, stat: 'mutation', somme: 0 }]).find((x) => x.mutation === 'relique-dos') ?? reliquesDuChoix(2, 'essaim', []).find((x) => x.mutation === 'relique-dos') ?? { id: 'x', cible: { sorte: 'armes' }, stat: 'mutation', rarete: 'speciale', bonus: 0, mutation: 'relique-dos' }))
+  const m = nouveauMonde(cd, 1)
+  m.coque = cd.coque * 0.5
+  verifier(`Dos au mur : à mi-blindage, +20 % de dégâts (${(degatsDesReliques(cd, m) * 100).toFixed(0)} %)`, Math.abs(degatsDesReliques(cd, m) - 0.2) < 1e-9)
+  const cv = { ...c, veteran: 0.05 }
+  const mv = nouveauMonde(cv, 1)
+  mv.progression = { temps: 0, prochain: 0, reussis: 3, resultats: [], enCours: null }
+  verifier('Vétéran : trois événements réussis, +15 %', Math.abs(degatsDesReliques(cv, mv) - 0.15) < 1e-9)
+  const cs = { ...c, surchauffe: 0.005 }
+  const ms = nouveauMonde(cs, 1)
+  ms.cristauxRecents = Array.from({ length: 100 }, () => 0)
+  verifier('Surchauffe : cent cristaux récents, plafonnée à +20 %', Math.abs(degatsDesReliques(cs, ms) - 0.2) < 1e-9)
+  ms.t = 3
+  verifier('… retombée à zéro deux secondes après', degatsDesReliques(cs, ms) === 0)
+  const ca = { ...c, ancrage: 0.2 }
+  const ma = nouveauMonde(ca, 1)
+  for (let k = 0; k < 60 * 3; k++) avancerLeMonde(ca, ma, 1 / 60, { x: 0, y: 0 })
+  verifier(`Ancrage : à l'arrêt, +20 % en deux secondes (${(degatsDesReliques(ca, ma) * 100).toFixed(0)} %)`, Math.abs(degatsDesReliques(ca, ma) - 0.2) < 1e-9)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
