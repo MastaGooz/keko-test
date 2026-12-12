@@ -1588,6 +1588,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     pucesDues.clear()
     pucesVues.clear()
     pucesEnAttente.length = 0
+    ouverturesDeCoffre = []
     // (la partie commence par la chanson qui suit la dernière entendue)
     chansonCourante = prochaineChanson
     chansonDepuis = t
@@ -25388,7 +25389,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * voie ; détruit, l'animation entière se joue (`coffreOuvert`) et la puce en sort.
    */
   const coffresFx = new Map<number, { fx: Instance; depuis: number }>()
+  /** Les coffres qui s'ouvrent (l'animation entière), peints avec les coffres : sous le vaisseau. */
+  let ouverturesDeCoffre: { fx: Instance; x: number; y: number }[] = []
   function dessinerLesCoffres(dt: number): void {
+    for (const o of ouverturesDeCoffre) {
+      o.fx.update(dt)
+      o.fx.options.x = Math.round(o.x - camera.x + W / 2)
+      o.fx.options.y = Math.round(o.y - camera.y + centreY())
+      o.fx.draw(frame)
+    }
+    ouverturesDeCoffre = ouverturesDeCoffre.filter((o) => !o.fx.done())
     const vus = new Set<number>()
     for (const e of m.ennemis) {
       if (e.asteroide?.coffre !== true) continue
@@ -26909,7 +26919,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'coffreOuvert':
           // (DÉTRUIT, IL S'OUVRE : l'animation entière du coffre du dépôt — la puce sort quand le couvercle s'ouvre)
-          effets.push({ fx: N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), seed: 3 + (ev.id % 7) }), x: ev.x, y: ev.y })
+          // (… DESSOUS LE VAISSEAU, elle aussi — Keko, 12/12 : « toujours au-dessus quand il s'ouvre » : sa liste à elle, voir `dessinerLesCoffres`)
+          ouverturesDeCoffre.push({ fx: N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), seed: 3 + (ev.id % 7) }), x: ev.x, y: ev.y })
           if (!dessinDuSecond) {
             jouerUnNouveauSon('coffreOuverture')
             secousse = Math.max(secousse, 0.4)
