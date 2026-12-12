@@ -3977,8 +3977,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (INSTALLÉ, LE JEU RESTE DANS L'ONGLET — Keko, 12/12 : « on ne peut pas fermer la fenêtre et ouvrir l'application ? » : non,
   // une page ne ferme pas l'onglet que le joueur a ouvert, et n'ouvre pas une application ; elle le dit, et la partie de l'onglet
   // s'efface derrière — deux exemplaires du jeu ouverts écriraient la même sauvegarde l'un sur l'autre)
+  // (UNE SEULE FOIS — Keko, 12/12 : « le message Installé apparaît deux fois, quand je lance l'installation et quand je la
+  // termine » : le navigateur peut annoncer l'installation plus d'une fois)
+  let installeDit = false
   window.addEventListener('appinstalled', () => {
     invitationAInstaller = null
+    if (installeDit) return
+    installeDit = true
     panneauInstallation = 'installe'
     installationA = tReel
   })
