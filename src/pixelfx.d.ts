@@ -18,3 +18,5 @@ declare module 'pixelfx/fx/melee/_lib'
 declare module 'pixelfx/fx/shadow/_lib'
 /** Les aides des ramassables du dépôt (le cristal en solide facetté de la « Crystal shard ») : les cristaux du vortex s'en servent. */
 declare module 'pixelfx/fx/pickups/_lib'
+/** Le coffre du dépôt (« Chest open ») : les coffres du vortex — voir `invasion.coffres`. */
+declare module 'pixelfx/fx/pickups/chest-open'

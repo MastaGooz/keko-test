@@ -932,3 +932,55 @@ function tonDeLEclat(ec: Eclat, ex: number, ey: number, lx: number, ly: number, 
 }
 /** Une graine dérivée (pour la forme de chaque éclat). */
 const hacheDe = (g: number, i: number): number => Math.floor(tire(g, 93, i) * 0x7fffffff)
+
+/** Une teinte de l'arc-en-ciel (`h` de 0 à 1), claire `l` (0 à 1), en entier de couleur. */
+export function irise(h: number, l = 0.55, sat = 0.95): number {
+  const k = (n: number): number => (n + h * 12) % 12
+  const a = sat * Math.min(l, 1 - l)
+  const f = (n: number): number => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))))
+  return (255 << 24) | (f(4) << 16) | (f(8) << 8) | f(0)
+}
+/**
+ * LA PUCE D'UN COFFRE (Keko, 12/12 : « une puce électronique brillante, multicolore, bien shiny ; quand on la ramasse, on a
+ * la carte spéciale ») : un boîtier d'encre à huit pattes d'or, son cœur de silicium IRISÉ — l'arc-en-ciel qui coule en
+ * diagonale —, un reflet blanc qui le traverse, un halo qui change de teinte, une étincelle à son coin ; elle flotte.
+ * `age` : depuis sa naissance (elle monte du coffre).
+ */
+export function dessinerPuce(p: PeintreRoche & { px(x: number, y: number, c: number): void; rect(x: number, y: number, w: number, h: number, c: number): void }, x0: number, y0: number, t: number, age: number, graine = 0): void {
+  const monte = Math.min(1, age / 0.45)
+  const x = Math.round(x0)
+  const y = Math.round(y0 - 10 * (1 - (1 - monte) * (1 - monte)) + Math.sin(t * 2.4 + tire(graine, 74) * 6.28) * 1.2)
+  const h = (t * 0.35) % 1
+  p.glow(x, y, 20, irise(h), 0.32 + 0.12 * Math.sin(t * 5))
+  p.glow(x, y, 9, irise((h + 0.5) % 1, 0.7), 0.25)
+  // (les pattes, quatre de chaque côté, en or)
+  const H = (h: string): number => (noyau as { hex(h: string): number }).hex(h)
+  const OR = ['#6b3a0c', '#c48412', '#ffe066'].map(H)
+  for (let i = 0; i < 3; i++) {
+    const d = -3 + i * 3
+    p.px(x - 6, y + d, OR[1]), p.px(x - 5, y + d, OR[2])
+    p.px(x + 5, y + d, OR[1]), p.px(x + 4, y + d, OR[2])
+    p.px(x + d, y - 6, OR[1]), p.px(x + d, y - 5, OR[2])
+    p.px(x + d, y + 5, OR[1]), p.px(x + d, y + 4, OR[2])
+  }
+  // (le boîtier, cerné d'encre)
+  p.rect(x - 4, y - 4, 9, 9, H('#0b0a12'))
+  p.rect(x - 3, y - 3, 7, 7, H('#22263a'))
+  // (le cœur irisé : l'arc-en-ciel coule en diagonale ; un reflet blanc le traverse)
+  const reflet = ((t * 0.9 + tire(graine, 75)) % 1.6) * 8 - 3
+  for (let j = -2; j <= 2; j++)
+    for (let i = -2; i <= 2; i++) {
+      const u = (i + j) / 10
+      const blanc = Math.abs(i - j - reflet) < 0.8
+      p.px(x + i, y + j, blanc ? H('#ffffff') : irise((h + u + 1) % 1, 0.58 + 0.12 * Math.sin(t * 6 + i - j)))
+    }
+  // (une étincelle à son coin, qui bat)
+  const s = Math.max(0, Math.sin(t * 3.1 + graine))
+  if (s > 0.6) {
+    const l = Math.round(2 + 3 * (s - 0.6) / 0.4)
+    for (let k = 1; k <= l; k++) {
+      const c = k === 1 ? H('#ffffff') : irise(h, 0.8)
+      p.px(x + 4 + k, y - 4, c), p.px(x + 4 - k, y - 4, c), p.px(x + 4, y - 4 + k, c), p.px(x + 4, y - 4 - k, c)
+    }
+  }
+}

@@ -896,6 +896,17 @@ export const VAISSEAU = {
      * rang `miniBoss.rang` n'est pas tirée, c'est lui — le colosse ou le spectre, au hasard de la graine ; abattu, c'est
      * réussi (une carte spéciale) ; il n'a pas de temps. Les mini-boss ne naissent plus au niveau (`colosse.seulEnEvenement`).
      */
+    /**
+     * LES COFFRES (Keko, 12/12 : « on fait spawn des coffres ; trouvés et détruits, on offre à tous les joueurs un choix parmi un
+     * pool de cartes spéciales uniques ; évidemment rares — regarde dans Spell Brigade le spawn des coffres à parchemins ») :
+     * comme ceux de Spell Brigade, TROIS FENÊTRES dans la partie, un instant tiré dans chacune — sur LA BARRE DE LA PARTIE
+     * (`progression.temps`, qui s'arrête pendant les événements : ils tombent entre deux) : avant le premier événement, juste
+     * après le mini-boss, avant le boss. Il paraît à `distanceMin`–`distanceMax` du vaisseau, dans l'arène, et RESTE jusqu'à
+     * ce qu'on le détruise — MAIS (Keko : « si le coffre précédent n'a pas été détruit, on ne spawn pas le prochain s'il ne
+     * l'est pas avant la fin de la fenêtre du deuxième ; on évite de cumuler, et le joueur a l'obligation de les trouver ») :
+     * tant qu'un coffre attend, le suivant attend aussi ; sa fenêtre passée, il est perdu. Sa vie, `vie` (fois `vieAPlusieurs`).
+     */
+    coffres: { active: true as boolean, fenetres: [[0.05, 0.12], [0.55, 0.62], [0.88, 0.95]] as [number, number][], distanceMin: 400, distanceMax: 600, marge: 60, rayon: 13, vie: 2500, /** La puce ne se prend qu'une fois le couvercle ouvert (l'animation du coffre — voir la page). */ puceApres: 0.9 },
     progression: { active: true as boolean, /** (LES ÉVÉNEMENTS SUR TOUTE LA CARTE — Keko, 04/12 : « les faire spawn dans la map, indépendamment de la position du joueur ; ne jamais les faire spawn en superposition avec le contour du vortex ; on essaie d'occuper tout l'espace » : chacun tiré dans l'arène, sa zone à `margeDuBord` au moins de la tempête ; ce qu'il sème, réparti sur toute l'arène — voir `poserAuRang` ; faux, autour du vaisseau à leurs distances, comme avant — `&pres`) */ surLaCarte: true as boolean, margeDuBord: 40, duree: 900, etapes: [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6] as number[] /* (… À PAS ÉGAUX — Keko, 02/12 : « l'écart entre les événements le même qu'entre les événements et le mini-boss ; cinq étapes réparties de manière uniforme » : un sixième de barre entre chacune, et jusqu'au boss) */, miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules', 'anneaux'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
       // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
       // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
@@ -2409,7 +2420,7 @@ export type Asteroide = { id: number; x: number; y: number; rayon: number; grain
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
 export type Pepite = { id: number; x: number; y: number; vx: number; vy: number; graine: number; minerai: Minerai; /** Sa valeur (au vortex, en points d'expérience) : 1, 3 ou 10 — une petite, une moyenne, une grosse ; 1 si absente. */ valeur?: number; /** EMPORTÉ PAR L'ANNEAU D'UNE BOULE MAGNÉTIQUE (son id — voir `Arme.sphere.magnetisme`) : il se referme avec lui, et compte au centre. */ emportee?: number; /** L'AIMANT (voir `invasion.aimant`) : pris, il attire toutes les pépites. */ aimant?: boolean; /** Quand elle est tombée (une plaque : voir `invasion.plaqueTient`). */ neeA?: number
- /** UNE PLAQUE (voir `recuperation`) : prise, elle restaure une plaque cassée ; personne n'en manque, elle attend. */ plaque?: boolean; /** UN SOIN (voir `invasion.soin`) : pris, il rend du blindage ; personne n'est blessé, il attend. */ soin?: boolean; /** UN SUPER CRISTAL, violet (voir `invasion.superCristal`) : sa `valeur` est la sienne. */ super?: boolean; /** L'instant où l'aimant du JOUEUR l'a prise : elle ne le lâche plus (voir plus bas, « une pépite aimantée »). */ aimanteeA?: number; /** À plusieurs : le pilote qui l'aimante (voir `avancerLEquipage`). */ par?: number }
+ /** UNE PLAQUE (voir `recuperation`) : prise, elle restaure une plaque cassée ; personne n'en manque, elle attend. */ plaque?: boolean; /** UN SOIN (voir `invasion.soin`) : pris, il rend du blindage ; personne n'est blessé, il attend. */ soin?: boolean; /** UN SUPER CRISTAL, violet (voir `invasion.superCristal`) : sa `valeur` est la sienne. */ super?: boolean; /** LA PUCE D'UN COFFRE (voir `invasion.coffres`) : prise, tous les pilotes ont un choix de carte spéciale ; elle ne s'aimante pas. */ puce?: boolean; /** L'instant où l'aimant du JOUEUR l'a prise : elle ne le lâche plus (voir plus bas, « une pépite aimantée »). */ aimanteeA?: number; /** À plusieurs : le pilote qui l'aimante (voir `avancerLEquipage`). */ par?: number }
 /** Un choc contre un astéroïde : où, et avec quelle vitesse normale (pour l'étincelle et la vibration). */
 export type Choc = { x: number; y: number; force: number; asteroide: number; /** Le vaisseau a TRAVERSÉ la roche, trop légère pour lui : la part de sa vitesse qu'il y a laissée (roche ÷ vaisseau). */ perce?: number }
 /** Un trait tiré par l'ennemi. */
@@ -2544,7 +2555,7 @@ export type Ennemi = {
   /** Son dernier choc contre une roche qui dérive (voir `sansPortail`). */
   heurteA?: number
   /** UN ASTÉROÏDE QUI DÉRIVE (voir `derive`) : sa taille, son dessin (graine, angle, rotation), ses points au départ. */
-  asteroide?: { rayon: number; graine: number; angle0: number; vitesseAngulaire: number; pvMax: number; /** SA SOLIDITÉ À PLUSIEURS (voir `vieAPlusieurs`) : sa vie de départ, `pvMax` fois elle ; son butin reste celui de `pvMax`. */ solidite?: number; /** Une roche d'or d'un événement (voir `invasion.progression.or`) : elle ne dérive pas, ses filons sont d'or. */ or?: boolean; /** UNE ROCHE VIOLETTE (voir `derive.violette`) : rien que des super cristaux. */ violette?: boolean }
+  asteroide?: { rayon: number; graine: number; angle0: number; vitesseAngulaire: number; pvMax: number; /** SA SOLIDITÉ À PLUSIEURS (voir `vieAPlusieurs`) : sa vie de départ, `pvMax` fois elle ; son butin reste celui de `pvMax`. */ solidite?: number; /** Une roche d'or d'un événement (voir `invasion.progression.or`) : elle ne dérive pas, ses filons sont d'or. */ or?: boolean; /** UNE ROCHE VIOLETTE (voir `derive.violette`) : rien que des super cristaux. */ violette?: boolean; /** UN COFFRE (voir `invasion.coffres`) : immobile, il ne blesse pas ; détruit, il lâche une puce. */ coffre?: boolean }
   butin: number
   cargaison: Cargaison
 }
@@ -2753,6 +2764,8 @@ export type Monde = {
   /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
   /** LA SURCHAUFFE de chaque arme qui l'a (voir `Arme.surchauffe`) : sa dernière cible, et combien de tirs d'affilée sur elle. */
   surchauffes?: Record<string, { cible: number; n: number }>
+  /** LES COFFRES (voir `invasion.coffres`) : la prochaine fenêtre. */
+  coffres?: { prochaine: number }
   /** LA TÉNACITÉ A DÉJÀ SERVI dans cette partie (voir `TENACITE`) — à chaque pilote la sienne. */
   tenaciteUsee?: boolean
   serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
@@ -3154,6 +3167,10 @@ export type Evenement =
   | { type: 'bombe'; x: number; y: number }
   | { type: 'explosion'; x: number; y: number; rayon: number }
   | { type: 'perdu' }
+  /** UN COFFRE PARAÎT (voir `invasion.coffres`) ; DÉTRUIT, il s'ouvre ; SA PUCE EST PRISE (`id` : la puce, pour ne la compter qu'une fois). */
+  | { type: 'coffreApparu'; id: number; x: number; y: number }
+  | { type: 'coffreOuvert'; id: number; x: number; y: number }
+  | { type: 'puce'; id: number; x: number; y: number }
   /** LA TÉNACITÉ LE SAUVE (la maîtrise — voir `TENACITE`) : il n'est pas abattu, il reprend la moitié de son blindage. */
   | { type: 'tenacite'; x: number; y: number }
   /** L'invasion : une vague commence ; un insecte traverse le portail. */
@@ -3466,6 +3483,12 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   }
   m.ennemis = m.ennemis.filter((x) => x !== e)
   m.prochainEnnemiA = m.t + c.ennemi.revient
+  // (UN COFFRE DÉTRUIT s'ouvre et lâche SA PUCE — voir `invasion.coffres` ; ni cristaux, ni compte de roche)
+  if (e.asteroide?.coffre === true) {
+    ev.push({ type: 'coffreOuvert', id: e.id, x: e.corps.x, y: e.corps.y })
+    m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y - 6, vx: 0, vy: 0, graine: hache(e.id, 77), minerai: 'fer', puce: true, neeA: m.t })
+    return
+  }
   // (LA PURGE : un ennemi qui meurt dans sa zone y compte, de quoi qu'il meure — voir `invasion.progression.zone`)
   const pz = m.progression?.enCours
   if (pz?.sorte === 'zone' && e.asteroide === undefined && Math.hypot(e.corps.x - pz.x, e.corps.y - pz.y) <= pz.rayon + rayonDe(c, e)) {
@@ -3936,6 +3959,8 @@ function deriver(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number): void {
   // plus de visée, de coups, de pépites, d'évitement par les insectes — et rejoint `rochesPrises`, son verrou levé
   const A = c.arene
   const ro = e.asteroide!
+  // (UN COFFRE NE BOUGE PAS — voir `invasion.coffres`)
+  if (ro.coffre === true) return
   // (UNE ROCHE D'OR DÉRIVE SANS JAMAIS PARTIR — voir `progression.or` : près du bord de l'arène, elle rebondit vers le centre)
   if (ro.or === true) {
     let { vx, vy } = b
@@ -5481,6 +5506,37 @@ function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   if (age >= A.repos) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
   return true
 }
+/** LES COFFRES (voir `invasion.coffres`) : le suivant paraît à son instant, si aucun n'attend ; sa fenêtre passée, il est perdu. */
+function menerLesCoffres(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  const C = c.invasion.coffres
+  const pr = m.progression
+  if (!C.active || pr === undefined || m.phase !== 'vol') return
+  m.coffres ??= { prochaine: 0 }
+  const k = m.coffres.prochaine
+  if (k >= C.fenetres.length) return
+  const D = c.invasion.progression.duree
+  const [a, b] = C.fenetres[k]
+  const attend = m.ennemis.some((e) => e.asteroide?.coffre === true)
+  if (attend) {
+    if (pr.temps >= b * D) m.coffres.prochaine += 1
+    return
+  }
+  if (pr.temps < (a + (b - a) * tire(m.graine, 913, k)) * D) return
+  m.coffres.prochaine += 1
+  // (sa place : autour du vaisseau, à sa distance, dans l'arène — loin de la tempête)
+  const an = tire(m.graine, 914, k) * Math.PI * 2
+  const d = C.distanceMin + (C.distanceMax - C.distanceMin) * tire(m.graine, 915, k)
+  let x = m.vaisseau.x + Math.cos(an) * d
+  let y = m.vaisseau.y + Math.sin(an) * d
+  const A = c.arene
+  const r = Math.hypot(x, y)
+  if (A.active && r > A.rayon - C.marge) (x = (x / r) * (A.rayon - C.marge)), (y = (y / r) * (A.rayon - C.marge))
+  const id = m.prochainId++
+  const pv = C.vie * vieAPlusieurs(c, m)
+  m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x, y, vx: 0, vy: 0, cap: 0 }, pv, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon: C.rayon, graine: hache(m.graine, id), angle0: 0, vitesseAngulaire: 0, pvMax: C.vie, solidite: vieAPlusieurs(c, m), coffre: true } })
+  ev.push({ type: 'coffreApparu', id, x, y })
+}
+
 /**
  * LA PROGRESSION DE LA PARTIE (voir `invasion.progression`) : l'événement en cours se mène — réussi ou raté —, le suivant
  * part à son heure, le vaisseau en vol. Un événement réussi ajoute une carte spéciale due (`reussis`).
@@ -5494,6 +5550,7 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
   // (… ELLE S'ARRÊTE PENDANT UN ÉVÉNEMENT — Keko, 29/11 : « lorsqu'un événement est actif, on bloque la progression de la
   // barre » : son temps à elle, qui n'avance qu'entre deux)
   if (pr.enCours === null) pr.temps += dt
+  menerLesCoffres(c, m, ev)
   const v = m.vaisseau
   // (LE MINI-BOSS, À CÔTÉ : abattu, c'est réussi, à son rang — voir `progression.miniBoss`)
   const mb = pr.miniBoss
@@ -6596,7 +6653,7 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
         v.vx += (1 + c.rebond) * vn * nx
         v.vy += (1 + c.rebond) * vn * ny
         // (LA MAÎTRISE « MANIABILITÉ » : elles ne le heurtent plus — il rebondit sans dommage)
-        if (-vn >= c.seuilChoc) encaisser(c, m, v.x + nx * c.rayon, v.y + ny * c.rayon, c.derive.choc * c.uniteDeVie * chocDesRoches(c), ev)
+        if (-vn >= c.seuilChoc && e.asteroide.coffre !== true) encaisser(c, m, v.x + nx * c.rayon, v.y + ny * c.rayon, c.derive.choc * c.uniteDeVie * chocDesRoches(c), ev)
         if (m.phase !== 'vol') return false
       }
       continue
@@ -7547,7 +7604,7 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       // l'expérience n'est qu'au vortex : ailleurs, les cristaux sont du minerai, ils restent au vaisseau)
       for (let n = c.invasion.active ? m.pepites.length - 1 : -1; n >= 0; n--) {
         const q = m.pepites[n]
-        if (q.aimanteeA !== undefined || q.aimant === true || q.plaque === true || q.soin === true) continue
+        if (q.aimanteeA !== undefined || q.aimant === true || q.plaque === true || q.soin === true || q.puce === true) continue
         const dx = q.x - s.x
         const dy = q.y - s.y
         const d = Math.hypot(dx, dy)
@@ -11534,6 +11591,11 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     }
     return
   }
+  // (LA PUCE D'UN COFFRE : tous les pilotes ont un choix de carte spéciale — voir `invasion.coffres` ; la page l'ouvre)
+  if (p.puce === true) {
+    ev.push({ type: 'puce', id: p.id, x: p.x, y: p.y })
+    return
+  }
   // (UN SOIN : une part du blindage revient, sans dépasser le plein — voir `invasion.soin`)
   if (p.soin === true) {
     m.coque = Math.min(c.coque, m.coque + c.coque * c.invasion.soin.part)
@@ -11543,7 +11605,7 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
   if (p.aimant === true) {
     for (const q of m.pepites) {
       // (l'aimant n'attire ni les plaques ni les soins : ils vont à qui en manque)
-      if (q.aimant === true || q.plaque === true || q.soin === true) continue
+      if (q.aimant === true || q.plaque === true || q.soin === true || q.puce === true) continue
       q.aimanteeA = m.t
       if (m.equipage !== undefined) q.par = m.equipage.actif
     }
@@ -11743,7 +11805,7 @@ function menerLeFantome(c: ConfigVaisseau, m: Monde, dt: number, direction: Vect
   // (LES CRISTAUX : attirés, puis pris — l'expérience est celle de tous)
   for (let i = m.pepites.length - 1; i >= 0; i--) {
     const p = m.pepites[i]
-    if (p.aimant === true || p.plaque === true || p.soin === true || p.aimanteeA !== undefined) continue
+    if (p.aimant === true || p.plaque === true || p.soin === true || p.puce === true || p.aimanteeA !== undefined) continue
     const dx = f.x - p.x
     const dy = f.y - p.y
     const d = Math.hypot(dx, dy)
@@ -12921,9 +12983,11 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     // (UNE PLAQUE, UN SOIN NE S'AIMANTENT PAS — Keko, 22/11 : « je veux pas que les soins soient attirés par l'aimant, ni le
     // surblindage » : on les prend en passant dessus, le vaisseau les touche)
     // (… NI L'AIMANT LUI-MÊME — Keko, 22/11 : « je veux pas que l'aimant soit lui-même aimanté non plus »)
-    const aPasser = reserve || p.aimant === true
+    // (… NI LA PUCE D'UN COFFRE, qui ne se prend qu'une fois le couvercle ouvert — voir `invasion.coffres`)
+    const aPasser = reserve || p.aimant === true || p.puce === true
     const ramassage = aPasser ? Math.max(c.forage.ramassage, c.rayon + c.forage.margeDesObjets) : c.forage.ramassage
-    if (d <= ramassage && !soutePleine && !attend) {
+    const pucePasPrete = p.puce === true && m.t - (p.neeA ?? -Infinity) < c.invasion.coffres.puceApres
+    if (d <= ramassage && !soutePleine && !attend && !pucePasPrete) {
       m.pepites.splice(i, 1)
       if (c.invasion.active) gagnerLaPepite(c, m, p, ev)
       else if (plusProche.e === null) {
@@ -13227,6 +13291,8 @@ export function avancerLEquipage(cs: ConfigVaisseau[], m: Monde, dt: number, dir
     })
   // (… ET LA VIE RECHARGÉE, À TOUT L'ÉQUIPAGE — voir `invasion.recharge`)
   for (const e of evenements[chef]) if (e.type === 'vieRechargee') for (let k = 0; k < n; k++) if (k !== chef) evenements[k].push(e)
+  // (… ET LA PUCE D'UN COFFRE, prise par l'un : le choix est à tous — voir `invasion.coffres`)
+  for (let i = 0; i < n; i++) for (const e of [...evenements[i]]) if (e.type === 'puce') for (let k = 0; k < n; k++) if (k !== i) evenements[k].push(e)
   prendreLaMain(m, 0)
   if (laisse) retenirLEquipage(cs[0], m, dt)
   return { chocs, evenements }

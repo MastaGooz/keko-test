@@ -14333,3 +14333,24 @@ onglets tiennent alors dans la lettre ordinaire.
 **LES JAUGES DU VOL EN ORANGE (12/12).** Keko : « les jauges de vitesse et de maniabilité dans une autre couleur que le jaune du
 blindage ; ni le vert, ni le bleu du bouclier, ni le violet ; peut-être orange ? » — Vitesse, Maniabilité (et l'Accélération du
 ?vaisseau) en orange (`#f07424`, clair `#ffae6a`, sombre `#a8400c`) ; le blindage garde l'or.
+
+**LES COFFRES (12/12).** Keko : « faire spawn des coffres ; trouvés et détruits, on offre à tous les joueurs un choix parmi un pool
+de cartes spéciales uniques ; rares ; regarde dans Spell Brigade le spawn des coffres à parchemins ». Spell Brigade (son wiki) :
+trois coffres au plus par mission, chacun dans sa fenêtre de temps, qui ne disparaissent jamais. Chez nous (`invasion.coffres`,
+`menerLesCoffres`) : TROIS FENÊTRES SUR LA BARRE DE LA PARTIE (`progression.temps`, qui s'arrête pendant les événements — Keko
+l'a rappelé : nos parties durent plutôt trente minutes, pas quinze) — 5-12 % (avant le premier événement), 55-62 % (après le
+mini-boss), 88-95 % (avant le boss) —, un instant tiré dans chacune ; le coffre paraît à 400-600 du vaisseau, dans l'arène, une
+annonce, une flèche IRISÉE au bord de l'écran (l'or est aux événements, le blanc aux alliés), et RESTE. LA RÈGLE DE KEKO : « si
+le précédent n'est pas détruit, on ne spawn pas le prochain s'il ne l'est pas avant la fin de la fenêtre du deuxième » — tant
+qu'un coffre attend, le suivant attend ; sa fenêtre passée, il est perdu (pas de cumul, l'obligation de les trouver). LE COFFRE
+est un astéroïde immobile marqué `coffre` : les armes le visent et le blessent comme une roche (vie 2 500, fois `vieAPlusieurs`),
+sa jauge grise ; il ne blesse pas le vaisseau qui le heurte, ne rend ni cristaux ni compte de roche. IL SE PEINT AVEC LE COFFRE
+DE PIXELFX (« Chest open », `pixelfx/fx/pickups/chest-open`, son bois en acier bleu, `BOIS_DU_COFFRE`) : fermé, il tremble toutes
+les trois secondes et la lumière fuit de sa fente ; détruit, l'animation entière (le couvercle saute, les rayons, il s'efface).
+IL LÂCHE UNE PUCE (Keko : « une puce électronique brillante, multicolore, bien shiny ; quand on la ramasse, on a la carte
+spéciale » — `dessinerPuce` : un boîtier à huit pattes d'or, son cœur irisé où coule l'arc-en-ciel, un reflet, une étincelle),
+qui sort quand le couvercle s'ouvre, ne s'aimante pas et ne se prend qu'après `puceApres` (0,9 s). PRISE PAR L'UN, LE CHOIX EST À
+TOUS (l'événement `puce` est diffusé à chaque pilote) : un choix intitulé « Puce » — LES CARTES UNIQUES SONT À CRÉER ; d'ici là,
+ses trois cartes sont LÉGENDAIRES (`pucesDues`, `cartesDuChoix`). `&coffre` : le premier coffre à deux secondes de barre, à 60-70,
+fragile (300) ; `&coffre=pres` : contre le vaisseau, sa puce à portée. `coffres.verif.ts` joue la fenêtre, la puce, la fenêtre
+perdue.
