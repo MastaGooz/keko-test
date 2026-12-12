@@ -7401,9 +7401,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LES TUILES TIENNENT DANS LE PANNEAU — Keko, 12/12 : « pourquoi Inviter et Transfert se touchent ? » : la grille de quatre
     // tuiles de 42 dépassait l'intérieur, la première était repoussée sur la deuxième ; elles rétrécissent, à 3 l'une de l'autre)
     const ECART_TUILES = 3
+    // (LES NOMS LOGENT DANS LEURS TUILES — Keko, 12/12 : « les titres des boutons doivent loger dans les boutons » :
+    // « PARAMETRES », même en petites capitales, touchait les bords d'une tuile de quatre par rangée ; alors trois par rangée,
+    // plus larges, dès qu'un nom ne loge pas dans quatre)
+    const nomDeTuile = (a: string): string => (a === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : a === 'transfert' ? 'Transfert' : a === 'installer' ? 'Installer' : a === 'volumes' ? 'Paramètres' : NOMS_VUE[a])
+    const largeurDeTuile = (col: number): number => Math.min(col <= 3 ? 56 : 42, Math.floor((W - 16 - (col - 1) * ECART_TUILES) / col))
+    const logeDans = (col: number): boolean => autres.every((a) => textWidth(texteNu(nomDeTuile(a)), 'mini') <= largeurDeTuile(col) - 6)
     // (couchée, elle est au milieu de l'écran et plus large : autant de tuiles par rangée que sa fenêtre en loge)
-    const COL = paysage ? Math.max(4, Math.floor((W - 14) / (42 + ECART_TUILES))) : 4
-    const tw = Math.min(42, Math.floor((W - 16 - (COL - 1) * ECART_TUILES) / COL))
+    const COL = paysage ? Math.max(4, Math.floor((W - 14) / (42 + ECART_TUILES))) : logeDans(4) ? 4 : 3
+    const tw = largeurDeTuile(COL)
     const th = 36
     const pas = th + 3
     const rangs = Math.ceil(autres.length / COL)
@@ -7439,11 +7445,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (!e.enfonce) ombrePortee(p, x, y, tw, th)
       plaque(p, x, y + e.dy, tw, th, actif ? 'or' : 'encre', { enfonce: e.enfonce, survole: e.survole, flash: e.flash })
       dessinerLIconeDeVue(p, vv, x + tw / 2, y + 13 + e.dy, actif)
-      const nomV = vv === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : vv === 'transfert' ? 'Transfert' : vv === 'installer' ? 'Installer' : vv === 'volumes' ? 'Paramètres' : NOMS_VUE[vv]
+      const nomV = nomDeTuile(vv)
       // (TOUS LES NOMS DANS LA MÊME LETTRE — Keko, 12/12 : « les boutons des autres onglets n'ont pas la même taille de
       // police, il faut absolument la même » : d'abord la lettre du texte, et les petites capitales pour un nom plus large que la
       // tuile ; maintenant, dès qu'un seul ne tient pas, tous passent en petites capitales)
-      const tousTiennent = autres.every((a) => largeurDe(a === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : a === 'transfert' ? 'Transfert' : a === 'installer' ? 'Installer' : a === 'volumes' ? 'Paramètres' : NOMS_VUE[a]) <= tw - 2)
+      const tousTiennent = autres.every((a) => largeurDe(nomDeTuile(a)) <= tw - 4)
       if (tousTiennent) ecrire(p, nomV, x + tw / 2, y + th - 12 + e.dy, actif ? N.WHITE : COQUE[5], { align: 'center' })
       else p.text(texteNu(nomV), x + tw / 2, y + th - 10 + e.dy, actif ? N.WHITE : COQUE[5], { align: 'center' })
       if (feuille) zone(x, y, tw, th, () => (vv === 'inviter' ? ouvrirLePanneauDuSalon() : vv === 'transfert' ? ouvrirLeTransfert() : vv === 'installer' ? installerLApp() : vv === 'volumes' ? ouvrirLesVolumes() : allerA(vv)), 'onglet')
