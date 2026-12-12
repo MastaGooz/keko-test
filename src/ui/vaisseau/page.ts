@@ -7372,6 +7372,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           return
         }
         resetDemandeA = -10
+        // (AU VORTEX, COMME « EFFACER LES DONNÉES DU SITE » — Keko, 12/12 : toutes les clés du jeu partent, sauvegarde, réglages,
+        // pseudo, la proposition d'installation comprise, et la page se recharge comme au premier jour ; les autres jeux du site
+        // — la collection, le ?vaisseau — gardent les leurs. Ce que le NAVIGATEUR retient, lui — un « Annuler » à son installation —,
+        // aucune page n'y touche.)
+        if (VORTEX) {
+          try {
+            const cles: string[] = []
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i)
+              if (k !== null && (estUneCleDeLaSauvegarde(k) || k === CLE_DE_LA_PROPOSITION)) cles.push(k)
+            }
+            for (const k of cles) localStorage.removeItem(k)
+          } catch {
+            // (sans stockage, rien à effacer)
+          }
+          location.reload()
+          return
+        }
         flotte = donnerLesVaisseauxDuVortex(flotteNeuve())
         livree = livreeDuVaisseau()
         hangar = hangarActif(flotte)

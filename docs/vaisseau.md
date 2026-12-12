@@ -14213,3 +14213,6 @@ LA PROPOSITION À LA PREMIÈRE OUVERTURE (Keko, 12/12 : « à l'ouverture on peu
 la première fois ») : au premier hangar, au doigt seulement, si le jeu n'est pas déjà une app — « Installer le jeu », « Plus
 tard » / « Installer » ; une fois par appareil (`nova-installation-proposee`). Les tuiles des autres onglets rétrécissent pour
 tenir dans le panneau (« Inviter » et « Transfert » se touchaient : la première était repoussée sur la deuxième).
+LA REMISE À ZÉRO, COMME « EFFACER LES DONNÉES DU SITE » (Keko, 12/12) : au vortex, toutes ses clés partent — sauvegarde,
+réglages, pseudo, la proposition d'installation — et la page se recharge ; les autres jeux du site gardent les leurs. Le refus
+d'installation retenu par Chrome n'est pas à la portée d'une page.
