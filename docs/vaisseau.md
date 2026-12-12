@@ -14235,3 +14235,6 @@ base est à l'écran, montée en 2,5 s, effacée en 1,2 s au décollage (`musiqu
 PLUS SOMBRE, PLUS BAS (Keko, 12/12 : « une ambiance plus sombre, mais pas trop ; le volume un peu fort ») : la seconde moitié
 de la grille en mineur — Sol m9, La m7 au lieu de Fa maj7, Do sus2 —, la mélodie suit ; la nappe, l'arpège et la cloche moins
 brillants (passe-bas plus bas, indice FM 1,7) ; `VOLUME_DE_LA_MUSIQUE` 0,32 → 0,22.
+LA MÉLODIE SANS CARILLON (Keko, 12/12 : « le carillon ne va pas du tout avec la musique, et il est trop fort ; la musique
+encore un poil trop forte ») : la cloche FM remplacée par une voix douce de la famille de la nappe (deux scies sous un
+passe-bas, attaque lente, vibrato tardif), bien plus bas dans le mélange ; `VOLUME_DE_LA_MUSIQUE` 0,22 → 0,14 (le carillon parti, la normalisation remontait le morceau de 25 %).

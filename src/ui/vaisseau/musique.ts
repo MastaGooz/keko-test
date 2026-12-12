@@ -6,7 +6,7 @@
  * bouclent : quatre accords de deux mesures, joués deux fois — Ré m9, Si♭ maj7, Sol m9, La m7.
  * - mesures 1 à 8 : la nappe (trois scies désaccordées sous un passe-bas qui respire), la basse, l'arpège en écho ; les
  *   charlestons à partir de la cinquième ;
- * - mesures 9 à 16 : la grosse caisse et la cloche de la mélodie s'y ajoutent, puis tout retombe à la boucle — un souffle.
+ * - mesures 9 à 16 : la grosse caisse et la voix de la mélodie s'y ajoutent, puis tout retombe à la boucle — un souffle.
  * La réverbération déborde de la fin : sa queue est reportée sur le début, la boucle ne se voit pas.
  */
 export type Stereo = { g: Float32Array; d: Float32Array }
@@ -128,16 +128,32 @@ function pincee(sr: number, f: number): Float32Array {
   return x
 }
 
-/** La cloche de la mélodie : une modulation de fréquence (rapport 3,5) dont l'indice s'éteint plus vite que la note. */
-function cloche(sr: number, f: number, duree: number): Float32Array {
-  const n = Math.round((duree + 2.2) * sr)
+/**
+ * LA VOIX DE LA MÉLODIE (Keko, 12/12 : « le carillon ne va pas du tout avec la musique, et il est trop fort » : d'abord une
+ * cloche en modulation de fréquence) : un synthé doux, de la famille de la nappe — deux scies à peine désaccordées sous un
+ * passe-bas bas, une attaque lente, un vibrato qui vient après la note.
+ */
+function voix(sr: number, f: number, duree: number, alea: () => number): Float32Array {
+  const lache = 0.9
+  const n = Math.round((duree + lache) * sr)
   const x = new Float32Array(n)
+  const phases = [alea(), alea()]
+  let y1 = 0
+  let y2 = 0
+  const a = 1 - Math.exp((-TAU * Math.min(1400, 2.2 * f)) / sr)
   for (let i = 0; i < n; i++) {
     const t = i / sr
-    const indice = 1.7 * Math.exp(-t / 0.35)
-    const s = Math.sin(TAU * f * t + indice * Math.sin(TAU * 3.5 * f * t)) + 0.25 * Math.sin(TAU * 2 * f * t)
-    const env = Math.min(1, t / 0.004) * Math.exp(-t / 0.9) * (t < duree ? 1 : Math.exp(-(t - duree) / 0.5))
-    x[i] = s * env
+    const vibrato = 1 + 0.004 * Math.min(1, Math.max(0, (t - 0.35) / 0.5)) * Math.sin(TAU * 5 * t)
+    phases[0] += (f * 0.997 * vibrato) / sr
+    phases[1] += (f * 1.003 * vibrato) / sr
+    phases[0] -= Math.floor(phases[0])
+    phases[1] -= Math.floor(phases[1])
+    const s = phases[0] + phases[1] - 1
+    y1 += a * (s - y1)
+    y2 += a * (y1 - y2)
+    const montee = Math.min(1, t / 0.12)
+    const fin = t < duree ? 1 : Math.exp((-4.6 * (t - duree)) / lache)
+    x[i] = y2 * montee * fin
   }
   return x
 }
@@ -264,8 +280,8 @@ export function composerLeHangar(sr: number): Stereo {
   echo(arpG, arpD, Math.round(0.75 * TEMPS * sr), 0.38)
   const cloG = new Float32Array(n)
   const cloD = new Float32Array(n)
-  for (const [m, temps, note, duree] of MELODIE) poser(cloG, cloD, cloche(sr, hz(note), duree * TEMPS), at(m, temps), 0.17, 0.1)
-  // (la réverbération sur la nappe, l'arpège et la cloche ; la basse, la batterie restent sèches)
+  for (const [m, temps, note, duree] of MELODIE) poser(cloG, cloD, voix(sr, hz(note), duree * TEMPS, alea), at(m, temps), 0.06, 0.1)
+  // (la réverbération sur la nappe, l'arpège et la mélodie ; la basse, la batterie restent sèches)
   const revG = new Float32Array(n)
   const revD = new Float32Array(n)
   for (let i = 0; i < n; i++) {

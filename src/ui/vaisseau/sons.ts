@@ -360,8 +360,8 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
  * LA MUSIQUE DU HANGAR (Keko, 12/12 — voir `musique.ts`) : calculée une fois dans un Worker, à la première demande, puis
  * jouée en boucle tant que la page la veut (`musiqueDuHangar`, appelée à chaque image) : elle monte en 2,5 s, s'efface en 1,2 s.
  */
-// (0,32 → 0,22 — Keko, 12/12 : « le volume un peu fort »)
-const VOLUME_DE_LA_MUSIQUE = 0.22
+// (0,32 → 0,22 → 0,14 — sans le carillon, la crête qui faisait la normalisation, le morceau remontait de 25 % ; Keko, 12/12 : « le volume un peu fort », puis « encore un poil trop forte »)
+const VOLUME_DE_LA_MUSIQUE = 0.14
 let musique: AudioBuffer | null = null
 let musiqueDemandee = false
 let musiqueJoue: { source: AudioBufferSourceNode; gain: GainNode } | null = null
