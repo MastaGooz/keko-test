@@ -52,16 +52,41 @@ function hasard(graine: number): () => number {
   }
 }
 
+/**
+ * SANS GRÉSILLEMENT (Keko, 12/12 : « des petits crépitements bizarres, comme une enceinte qui grésille ») : une scie ou une
+ * impulsion calculée telle quelle saute d'un coup à chaque période, et ce saut replie des aigus parasites dans l'audible.
+ * La correction PolyBLEP arrondit chaque saut sur un échantillon de part et d'autre : `t` la phase (0 à 1), `dt` son pas.
+ */
+function polyBlep(t: number, dt: number): number {
+  if (t < dt) {
+    const u = t / dt
+    return u + u - u * u - 1
+  }
+  if (t > 1 - dt) {
+    const u = (t - 1) / dt
+    return u * u + u + u + 1
+  }
+  return 0
+}
+const scie = (phase: number, dt: number): number => 2 * phase - 1 - polyBlep(phase, dt)
+/** Une impulsion de rapport cyclique `rc`, entre −1 et 1, aux deux sauts arrondis. */
+const impulsion = (phase: number, dt: number, rc: number): number => (phase < rc ? 1 : -1) + polyBlep(phase, dt) - polyBlep((phase + 1 - rc) % 1, dt)
+
 /** Ajoute `x` à la piste à l'instant `t0`, placé entre gauche (−1) et droite (1) ; ce qui dépasse la fin repart du début. */
 function poser(g: Float32Array, d: Float32Array, x: Float32Array, i0: number, niveau: number, pan: number): void {
   const angle = ((pan + 1) * Math.PI) / 4
   const kg = Math.cos(angle) * niveau
   const kd = Math.sin(angle) * niveau
   const n = g.length
+  // (… ET LA FIN DE CHAQUE NOTE FONDUE SUR 480 ÉCHANTILLONS, 10 MS : aucune n'est plus coupée net — la grosse caisse
+  // s'arrêtait à 6 % de sa force, un clic)
+  const fondu = Math.min(480, x.length)
   for (let i = 0; i < x.length; i++) {
     const j = (i0 + i) % n
-    g[j] += x[i] * kg
-    d[j] += x[i] * kd
+    const reste = x.length - i
+    const k = reste < fondu ? 0.5 - 0.5 * Math.cos((Math.PI * reste) / fondu) : 1
+    g[j] += x[i] * kg * k
+    d[j] += x[i] * kd * k
   }
 }
 
@@ -79,9 +104,10 @@ function nappe(sr: number, f: number, duree: number, t0: number, alea: () => num
     const t = i / sr
     let s = 0
     for (let k = 0; k < 3; k++) {
-      phases[k] += (f * (1 + desaccords[k])) / sr
+      const dt = (f * (1 + desaccords[k])) / sr
+      phases[k] += dt
       phases[k] -= Math.floor(phases[k])
-      s += 2 * phases[k] - 1
+      s += scie(phases[k], dt)
     }
     // (la coupure suit le temps de la boucle, pas celui de la note : elle respire d'un seul souffle sur les seize mesures)
     if ((i & 31) === 0) {
@@ -120,7 +146,7 @@ function pincee(sr: number, f: number): Float32Array {
     const t = i / sr
     phase += f / sr
     phase -= Math.floor(phase)
-    const s = phase < 0.25 ? 1 : -0.33
+    const s = 0.66 * impulsion(phase, f / sr, 0.25) + 0.33
     const coupure = 700 + 1800 * Math.exp(-t / 0.08)
     y += (1 - Math.exp((-TAU * coupure) / sr)) * (s - y)
     x[i] = y * Math.min(1, t / 0.003) * Math.exp(-t / 0.16)
@@ -144,11 +170,13 @@ function voix(sr: number, f: number, duree: number, alea: () => number): Float32
   for (let i = 0; i < n; i++) {
     const t = i / sr
     const vibrato = 1 + 0.004 * Math.min(1, Math.max(0, (t - 0.35) / 0.5)) * Math.sin(TAU * 5 * t)
-    phases[0] += (f * 0.997 * vibrato) / sr
-    phases[1] += (f * 1.003 * vibrato) / sr
+    const dt0 = (f * 0.997 * vibrato) / sr
+    const dt1 = (f * 1.003 * vibrato) / sr
+    phases[0] += dt0
+    phases[1] += dt1
     phases[0] -= Math.floor(phases[0])
     phases[1] -= Math.floor(phases[1])
-    const s = phases[0] + phases[1] - 1
+    const s = 0.5 * (scie(phases[0], dt0) + scie(phases[1], dt1))
     y1 += a * (s - y1)
     y2 += a * (y1 - y2)
     const montee = Math.min(1, t / 0.12)
@@ -171,17 +199,26 @@ function grosseCaisse(sr: number): Float32Array {
   return x
 }
 
-/** Le charleston : du bruit passé au passe-haut, très court. */
+/**
+ * Le charleston : du bruit dans une bande de 5 à 10 kHz, une attaque d'une milliseconde et demie, un souffle court (Keko,
+ * 12/12 : « des crépitements, comme une enceinte qui grésille » — c'était lui : du bruit blanc nu, coupé net à l'attaque, en
+ * 22 ms, sur chaque contretemps).
+ */
 function charleston(sr: number, alea: () => number): Float32Array {
-  const n = Math.round(0.08 * sr)
+  const n = Math.round(0.12 * sr)
   const x = new Float32Array(n)
+  const aHaut = Math.exp((-TAU * 5000) / sr)
+  const aBas = 1 - Math.exp((-TAU * 10000) / sr)
   let avant = 0
-  let y = 0
+  let haut = 0
+  let bas = 0
   for (let i = 0; i < n; i++) {
+    const t = i / sr
     const b = alea() * 2 - 1
-    y = 0.6 * (y + b - avant)
+    haut = aHaut * (haut + b - avant)
     avant = b
-    x[i] = y * Math.exp(-i / sr / 0.022)
+    bas += aBas * (haut - bas)
+    x[i] = bas * Math.min(1, t / 0.0015) * Math.exp(-t / 0.035)
   }
   return x
 }
@@ -270,7 +307,7 @@ export function composerLeHangar(sr: number): Stereo {
     const ordre = [0, 1, 2, 3, 4, 3, 2, 1]
     ordre.forEach((k, c) => poser(arpG, arpD, pincee(sr, hz(notes[k])), at(m, c / 2), c % 2 === 0 ? 0.1 : 0.075, c % 2 === 0 ? -0.25 : 0.25))
     // (les charlestons sur les contretemps, de la cinquième mesure)
-    if (m >= 4) for (let c = 0; c < 4; c++) poser(secG, secD, charleston(sr, alea), at(m, c + 0.5), c % 2 === 0 ? 0.05 : 0.07, 0.35)
+    if (m >= 4) for (let c = 0; c < 4; c++) poser(secG, secD, charleston(sr, alea), at(m, c + 0.5), c % 2 === 0 ? 0.035 : 0.05, 0.35)
     // (la grosse caisse, de la neuvième)
     if (m >= 8) {
       poser(secG, secD, grosseCaisse(sr), at(m, 0), 0.42, 0)

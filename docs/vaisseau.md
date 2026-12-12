@@ -14238,3 +14238,8 @@ brillants (passe-bas plus bas, indice FM 1,7) ; `VOLUME_DE_LA_MUSIQUE` 0,32 → 
 LA MÉLODIE SANS CARILLON (Keko, 12/12 : « le carillon ne va pas du tout avec la musique, et il est trop fort ; la musique
 encore un poil trop forte ») : la cloche FM remplacée par une voix douce de la famille de la nappe (deux scies sous un
 passe-bas, attaque lente, vibrato tardif), bien plus bas dans le mélange ; `VOLUME_DE_LA_MUSIQUE` 0,22 → 0,14 (le carillon parti, la normalisation remontait le morceau de 25 %).
+SANS GRÉSILLEMENT (Keko, 12/12 : « des petits crépitements bizarres, comme une enceinte qui grésille ») : mesuré (la dérivée
+seconde, ses crêtes rangées par temps) — elles tombaient toutes sur les contretemps des mesures 5 à 16 : LES CHARLESTONS, du
+bruit blanc nu, coupé net à l'attaque, en 22 ms. Ils sont dans une bande de 5 à 10 kHz, attaqués en 1,5 ms, un peu plus
+longs et plus bas ; crêtes divisées par 2,3. Au passage : les scies et l'impulsion en PolyBLEP (les sauts arrondis), et la fin de
+chaque note fondue sur 10 ms (la grosse caisse s'arrêtait à 6 % de sa force).
