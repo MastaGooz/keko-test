@@ -10708,9 +10708,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const acier = j.nom === 'Surblindage'
     const vert = j.nom === 'Vie' || j.nom === 'Carapace' || j.nom === 'Régénération'
     const violet = j.nom === 'Déphasage'
-    const teinte = j.nom === 'Bouclier' ? VERRIERE[2] : acier ? ACIER_DES_PLAQUES[1] : vert ? VERT_DE_LA_VIE[1] : violet ? CORRUPTION[2] : rouge ? ROUGE[3] : PEPITE[2]
-    const clair = j.nom === 'Bouclier' ? VERRIERE[3] : acier ? ACIER_DES_PLAQUES[0] : vert ? VERT_DE_LA_VIE[0] : violet ? CORRUPTION[1] : rouge ? ROUGE[5] : N.hex('#ffe68a')
-    const sombre = j.nom === 'Bouclier' ? VERRIERE[1] : acier ? ACIER_DES_PLAQUES[2] : vert ? VERT_DE_LA_VIE[2] : violet ? CORRUPTION[3] : rouge ? ROUGE[2] : N.hex('#a8650f')
+    // (LE VOL EN ORANGE — Keko, 12/12 : « les jauges de vitesse et de maniabilité dans une autre couleur que le jaune du
+    // blindage ; ni le vert, ni le bleu du bouclier, ni le violet ; peut-être orange ? »)
+    const orange = j.nom === 'Vitesse' || j.nom === 'Maniabilité' || j.nom === 'Accélération'
+    const teinte = j.nom === 'Bouclier' ? VERRIERE[2] : acier ? ACIER_DES_PLAQUES[1] : vert ? VERT_DE_LA_VIE[1] : violet ? CORRUPTION[2] : orange && !rouge ? N.hex('#f07424') : rouge ? ROUGE[3] : PEPITE[2]
+    const clair = j.nom === 'Bouclier' ? VERRIERE[3] : acier ? ACIER_DES_PLAQUES[0] : vert ? VERT_DE_LA_VIE[0] : violet ? CORRUPTION[1] : orange && !rouge ? N.hex('#ffae6a') : rouge ? ROUGE[5] : N.hex('#ffe68a')
+    const sombre = j.nom === 'Bouclier' ? VERRIERE[1] : acier ? ACIER_DES_PLAQUES[2] : vert ? VERT_DE_LA_VIE[2] : violet ? CORRUPTION[3] : orange && !rouge ? N.hex('#a8400c') : rouge ? ROUGE[2] : N.hex('#a8650f')
     if (j.nombre) {
       const dit = j.unite === undefined ? String(j.valeur) : `${j.valeur} ${j.unite}`
       motEnRelief(p, dit, bx + largeurDe(dit, TEXTE) / 2, y - 1, 'ivoire', TEXTE)

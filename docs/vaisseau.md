@@ -14329,3 +14329,7 @@ panneau des volumes du hangar (`dessinerLesVolumes`, ses curseurs répondent en 
 du choix des cartes (`dessinerLArsenal`, « Retour » au même coin) ; « Debug » ne paraît plus qu'avec `&debug`.
 « SON » AU LIEU DE « PARAMÈTRES » (Keko, 12/12 : « ça dépasse ») : la tuile et le titre du panneau ; tous les noms des autres
 onglets tiennent alors dans la lettre ordinaire.
+
+**LES JAUGES DU VOL EN ORANGE (12/12).** Keko : « les jauges de vitesse et de maniabilité dans une autre couleur que le jaune du
+blindage ; ni le vert, ni le bleu du bouclier, ni le violet ; peut-être orange ? » — Vitesse, Maniabilité (et l'Accélération du
+?vaisseau) en orange (`#f07424`, clair `#ffae6a`, sombre `#a8400c`) ; le blindage garde l'or.
