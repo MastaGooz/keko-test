@@ -2054,7 +2054,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   type PlaceGardee = { pilote: Pilote; autre: Autre; ennemis: number[]; depuis: number }
   const placesGardees = new Map<string, PlaceGardee>()
-  const DUREE_DE_LA_PLACE = 120
+  // (… CINQ MINUTES, ET PAS PENDANT LA PAUSE — Keko, 12/12 : « j'ai mis le jeu en pause en tant qu'hôte, mon pote a été
+  // déconnecté, et quand il a rejoint, il avait perdu toute sa progression » : la place durait deux minutes de temps réel,
+  // pause comprise — son téléphone en veille, il est revenu trop tard. Elle se compte maintenant sur `horlogeDesPlaces`, qui
+  // ne tourne que la partie animée ; l'invité, lui, réessaie cinq minutes de temps réel)
+  const DUREE_DE_LA_PLACE = 300
+  /** (l'hôte) Le temps de partie animée — figée (pause, choix, soute), il s'arrête : l'horloge des places gardées. */
+  let horlogeDesPlaces = 0
   /** Le pseudo de cet appareil ; s'il est prêt à décoller. */
   let pseudo = ''
   let pretIci = false
@@ -3657,7 +3663,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     autres.splice(j, 1)
     autres.forEach((x, i) => (x.k = i + 1))
     m.absents = (m.absents ?? 0) + 1
-    placesGardees.set(cle, { pilote, autre: { ...a, choix: null, reserve, manche: null }, ennemis, depuis: tReel })
+    placesGardees.set(cle, { pilote, autre: { ...a, choix: null, reserve, manche: null }, ennemis, depuis: horlogeDesPlaces })
     if (choixDeTalent?.aFaire === 0 && !autres.some((x) => x.choix !== null)) choixDeTalent = null
     envoyerLesPilotes()
   }
@@ -3679,7 +3685,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** (l'hôte) LES PLACES GARDÉES TROP LONGTEMPS sont libérées : ses ennemis chassent le plus proche. */
   function libererLesPlaces(): void {
     for (const [cle, pl] of placesGardees) {
-      if (tReel - pl.depuis < DUREE_DE_LA_PLACE) continue
+      if (horlogeDesPlaces - pl.depuis < DUREE_DE_LA_PLACE) continue
       placesGardees.delete(cle)
       m.absents = Math.max(0, (m.absents ?? 0) - 1)
       for (const e of m.ennemis) if (pl.ennemis.includes(e.id) && e.pour === -1) delete e.pour
@@ -28548,6 +28554,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // (`&lent=N` : tout le jeu N fois plus lent — pour regarder une animation brève, ou la filmer image par image)
     const dt = figee ? 0 : dtReel / RALENTI_DU_JEU
+    if (!figee) horlogeDesPlaces += dtReel
     t += dt
     // (le tampon se couche ou se relève quand on décolle ou qu'on rentre, téléphone couché)
     // LE CHAMP DE VISION glisse vers ce que les boutons « + » et « − » ont demandé (un quart par tape, en un sixième de

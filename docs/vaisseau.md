@@ -14136,3 +14136,10 @@ joueurs qui ont mis en pause ; on peut ouvrir le menu pause pendant la pause des
 L'invité dit à l'hôte si son menu est ouvert (`MancheDistant.p`, dans son message de manche) ; l'hôte fige le monde tant
 qu'un seul l'est (`pauseDUnInvite`) et dit à tous qui (`pauses` dans l'état) ; un bandeau « En pause : Keko, Bob »
 (`dessinerQuiEstEnPause`), au quart de la hauteur, au-dessus de tout, menu compris. Pas vérifié à deux appareils.
+
+**LA PLACE GARDÉE, PAS PENDANT LA PAUSE (12/12).** Keko : « pendant que j'ai mis le jeu en pause en tant qu'hôte, mon pote a été
+déconnecté ; quand il a rejoint, il avait perdu toute sa progression de la run ». La place d'un invité décroché se gardait
+deux minutes de TEMPS RÉEL, pause comprise (et l'invité réessayait deux minutes) : son téléphone en veille pendant la pause, il
+est revenu trop tard et a rejoint en nouveau pilote. Maintenant `DUREE_DE_LA_PLACE` 300 s, comptées sur `horlogeDesPlaces`,
+qui ne tourne que la partie animée (figée — pause, choix, soute —, elle s'arrête) ; l'invité réessaie cinq minutes ; passé ce
+temps, rouvrir le lien reprend encore la place tant que l'hôte la garde (sa clé est sur l'appareil).
