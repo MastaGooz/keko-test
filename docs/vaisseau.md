@@ -14257,3 +14257,5 @@ avant chaque retour) ; la basse saturée en doubles croches, l'octave en relance
 l'arpège et la nappe plus sourds.
 LA CAISSE CLAIRE (Keko, 12/12 : « un peu forte et criarde ») : son bruit entre 0,9 et 3,5 kHz (d'abord 1,2 à 5), plus de corps
 (185 Hz), un tiers plus bas dans le mélange.
+ELLE S'ARRÊTE À LA TAPE (Keko, 12/12 : « arrêter la musique de l'écran intro dès qu'on clique pour continuer ») : effacée en
+0,25 s dès « Toucher pour commencer », plus à l'ouverture du hangar.

@@ -369,8 +369,11 @@ const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 
 const morceaux = new Map<Morceau, AudioBuffer>()
 let musiqueDemandee = false
 let musiqueJoue: { nom: Morceau; source: AudioBufferSourceNode; gain: GainNode } | null = null
-/** Le morceau voulu (`null` : le silence) ; `dans` : il part dans tant de secondes (son premier temps sur un geste). */
-export function laMusique(nom: Morceau | null, dans = 0): void {
+/**
+ * Le morceau voulu (`null` : le silence) ; `dans` : il part dans tant de secondes (son premier temps sur un geste) ;
+ * `fondu` : celui qui part s'efface en tant de secondes.
+ */
+export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
   try {
     const ctx = ZZFX.audioContext
     if (!musiqueDemandee) {
@@ -395,8 +398,8 @@ export function laMusique(nom: Morceau | null, dans = 0): void {
       musiqueJoue = null
       gain.gain.cancelScheduledValues(ctx.currentTime)
       gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime)
-      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8)
-      source.stop(ctx.currentTime + 0.9)
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + fondu)
+      source.stop(ctx.currentTime + fondu + 0.1)
     }
     const b = nom === null ? undefined : morceaux.get(nom)
     if (nom !== null && musiqueJoue === null && b !== undefined && ctx.state === 'running') {

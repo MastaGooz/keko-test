@@ -29556,7 +29556,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       regler(0, false, 0, false)
       // (LA MUSIQUE DE L'ACCUEIL — voir `musique.ts` : au vortex, dès que l'écran s'allume, son premier temps sur la frappe de
       // « DRIFTER » ; éteint, le silence — mais les morceaux se calculent déjà)
-      if (VORTEX) laMusique(accueilAllumeA === null ? null : 'accueil', accueilAllumeA === null ? 0 : accueilAllumeA + HEURES_DU_TITRE.drifter - t)
+      // (… ET ELLE S'ARRÊTE DÈS LA TAPE QUI CONTINUE, en 0,25 s — Keko, 12/12 : d'abord à l'ouverture du hangar)
+      if (VORTEX) laMusique(accueilAllumeA === null || accueilQuitteA !== null ? null : 'accueil', accueilAllumeA === null ? 0 : accueilAllumeA + HEURES_DU_TITRE.drifter - t, accueilQuitteA !== null ? 0.25 : 0.8)
       dessinerLAccueil(p)
       N.composite(frame, img.data, cuireLeCiel())
       g.putImageData(img, 0, 0)
