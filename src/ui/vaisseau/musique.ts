@@ -2,8 +2,8 @@
  * LA MUSIQUE DU HANGAR (Keko, 12/12 : « commence par une petite musique pour le hangar, tu as champ libre sur le style ») :
  * composée ici, note par note, et calculée d'un bloc dans un Worker (`musique.worker.ts`) — sans DOM, sans fichier.
  *
- * Une ambiance de synthwave lente et spatiale, en ré mineur dorien, à 84 battements par minute, seize mesures (45,7 s) qui
- * bouclent : quatre accords de deux mesures, joués deux fois — Ré m9, Si♭ maj7, Fa maj7, Do sus2.
+ * Une ambiance de synthwave lente et spatiale, en ré mineur, à 84 battements par minute, seize mesures (45,7 s) qui
+ * bouclent : quatre accords de deux mesures, joués deux fois — Ré m9, Si♭ maj7, Sol m9, La m7.
  * - mesures 1 à 8 : la nappe (trois scies désaccordées sous un passe-bas qui respire), la basse, l'arpège en écho ; les
  *   charlestons à partir de la cinquième ;
  * - mesures 9 à 16 : la grosse caisse et la cloche de la mélodie s'y ajoutent, puis tout retombe à la boucle — un souffle.
@@ -25,17 +25,19 @@ const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
 const ACCORDS: { basse: number; nappe: number[] }[] = [
   { basse: 38, nappe: [50, 53, 57, 60, 64] }, // Ré m9 : ré fa la do mi
   { basse: 34, nappe: [50, 53, 57, 58, 62] }, // Si♭ maj7 : (si♭) ré fa la — la nappe garde le ré
-  { basse: 41, nappe: [48, 53, 57, 60, 64] }, // Fa maj7 : do fa la do mi
-  { basse: 36, nappe: [48, 50, 55, 60, 62] }, // Do sus2 : do ré sol do ré
+  // (PLUS SOMBRE — Keko, 12/12 : « une ambiance plus sombre, mais pas trop » : la seconde moitié de la grille passe en mineur ;
+  // d'abord Fa maj7 et Do sus2)
+  { basse: 31, nappe: [50, 53, 55, 57, 58] }, // Sol m9 : ré fa sol la si♭
+  { basse: 33, nappe: [48, 52, 55, 57, 60] }, // La m7 : do mi sol la do
 ]
 const accordDe = (mesure: number): (typeof ACCORDS)[number] => ACCORDS[Math.floor(mesure / 2) % 4]
 
 /** La mélodie des mesures 9 à 16 : [mesure (0 = la première), temps, note MIDI, durée en temps]. */
 const MELODIE: [number, number, number, number][] = [
-  [8, 0, 69, 1.5], [8, 2, 72, 1], [8, 3, 74, 1], [9, 0, 76, 2], [9, 2.5, 74, 1.5],
-  [10, 0, 77, 1.5], [10, 2, 76, 1], [10, 3, 74, 1], [11, 0, 72, 3],
-  [12, 0, 69, 1.5], [12, 2, 72, 1], [12, 3, 77, 1], [13, 0, 76, 2], [13, 2.5, 72, 1.5],
-  [14, 0, 74, 1.5], [14, 2, 76, 1], [14, 3, 79, 1], [15, 0, 76, 4],
+  [8, 0, 69, 1.5], [8, 2, 72, 1], [8, 3, 74, 1], [9, 0, 77, 2], [9, 2.5, 76, 1.5],
+  [10, 0, 74, 1.5], [10, 2, 72, 1], [10, 3, 69, 1], [11, 0, 70, 3],
+  [12, 0, 67, 1.5], [12, 2, 70, 1], [12, 3, 74, 1], [13, 0, 72, 2], [13, 2.5, 70, 1.5],
+  [14, 0, 69, 1.5], [14, 2, 72, 1], [14, 3, 76, 1], [15, 0, 76, 4],
 ]
 
 /** Un hasard seedé (mulberry32) : la même musique à chaque calcul. */
@@ -84,7 +86,7 @@ function nappe(sr: number, f: number, duree: number, t0: number, alea: () => num
     // (la coupure suit le temps de la boucle, pas celui de la note : elle respire d'un seul souffle sur les seize mesures)
     if ((i & 31) === 0) {
       const tb = (t0 + t) / DUREE_DE_LA_BOUCLE
-      a = 1 - Math.exp((-TAU * (700 + 450 * (0.5 - 0.5 * Math.cos(TAU * tb * 2)))) / sr)
+      a = 1 - Math.exp((-TAU * (520 + 320 * (0.5 - 0.5 * Math.cos(TAU * tb * 2)))) / sr)
     }
     y1 += a * (s / 3 - y1)
     y2 += a * (y1 - y2)
@@ -119,7 +121,7 @@ function pincee(sr: number, f: number): Float32Array {
     phase += f / sr
     phase -= Math.floor(phase)
     const s = phase < 0.25 ? 1 : -0.33
-    const coupure = 900 + 2600 * Math.exp(-t / 0.08)
+    const coupure = 700 + 1800 * Math.exp(-t / 0.08)
     y += (1 - Math.exp((-TAU * coupure) / sr)) * (s - y)
     x[i] = y * Math.min(1, t / 0.003) * Math.exp(-t / 0.16)
   }
@@ -132,7 +134,7 @@ function cloche(sr: number, f: number, duree: number): Float32Array {
   const x = new Float32Array(n)
   for (let i = 0; i < n; i++) {
     const t = i / sr
-    const indice = 2.2 * Math.exp(-t / 0.35)
+    const indice = 1.7 * Math.exp(-t / 0.35)
     const s = Math.sin(TAU * f * t + indice * Math.sin(TAU * 3.5 * f * t)) + 0.25 * Math.sin(TAU * 2 * f * t)
     const env = Math.min(1, t / 0.004) * Math.exp(-t / 0.9) * (t < duree ? 1 : Math.exp(-(t - duree) / 0.5))
     x[i] = s * env
