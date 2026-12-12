@@ -91,7 +91,7 @@ function poser(g: Float32Array, d: Float32Array, x: Float32Array, i0: number, ni
 }
 
 /** La nappe : trois scies désaccordées, deux passe-bas en cascade dont la coupure respire avec la boucle. */
-function nappe(sr: number, f: number, duree: number, t0: number, alea: () => number): Float32Array {
+function nappe(sr: number, f: number, duree: number, t0: number, alea: () => number, boucle = DUREE_DE_LA_BOUCLE, base = 520, ampleur = 320): Float32Array {
   const lache = 1.6
   const n = Math.round((duree + lache) * sr)
   const x = new Float32Array(n)
@@ -111,8 +111,8 @@ function nappe(sr: number, f: number, duree: number, t0: number, alea: () => num
     }
     // (la coupure suit le temps de la boucle, pas celui de la note : elle respire d'un seul souffle sur les seize mesures)
     if ((i & 31) === 0) {
-      const tb = (t0 + t) / DUREE_DE_LA_BOUCLE
-      a = 1 - Math.exp((-TAU * (520 + 320 * (0.5 - 0.5 * Math.cos(TAU * tb * 2)))) / sr)
+      const tb = (t0 + t) / boucle
+      a = 1 - Math.exp((-TAU * (base + ampleur * (0.5 - 0.5 * Math.cos(TAU * tb * 2)))) / sr)
     }
     y1 += a * (s / 3 - y1)
     y2 += a * (y1 - y2)
@@ -136,8 +136,8 @@ function basse(sr: number, f: number, duree: number): Float32Array {
   return x
 }
 
-/** L'arpège : une impulsion à 25 %, pincée, sous un passe-bas. */
-function pincee(sr: number, f: number): Float32Array {
+/** L'arpège : une impulsion à 25 %, pincée, sous un passe-bas (`eclat` : ce que l'attaque ouvre au-dessus de `base`). */
+function pincee(sr: number, f: number, base = 700, eclat = 1800, declin = 0.16): Float32Array {
   const n = Math.round(0.6 * sr)
   const x = new Float32Array(n)
   let phase = 0
@@ -147,9 +147,9 @@ function pincee(sr: number, f: number): Float32Array {
     phase += f / sr
     phase -= Math.floor(phase)
     const s = 0.66 * impulsion(phase, f / sr, 0.25) + 0.33
-    const coupure = 700 + 1800 * Math.exp(-t / 0.08)
+    const coupure = base + eclat * Math.exp(-t / 0.08)
     y += (1 - Math.exp((-TAU * coupure) / sr)) * (s - y)
-    x[i] = y * Math.min(1, t / 0.003) * Math.exp(-t / 0.16)
+    x[i] = y * Math.min(1, t / 0.003) * Math.exp(-t / declin)
   }
   return x
 }
@@ -342,3 +342,199 @@ export function composerLeHangar(sr: number): Stereo {
   }
   return { g, d }
 }
+
+// ---------------------------------------------------------------- l'écran d'accueil
+
+/**
+ * LA MUSIQUE DE L'ACCUEIL (Keko, 12/12 : « une musique pour l'écran d'accueil où il y a marqué Nova Drifter en gros, un truc
+ * un peu plus punchy et arcade ») : de la synthwave d'arcade en la mineur, à 128 battements par minute, seize mesures (30 s)
+ * — la mineur, Fa, Do, Sol, une mesure chacun, quatre fois. Dès le premier temps, la grosse caisse à chaque temps, la caisse
+ * claire au deux et au quatre, la basse qui rebondit à l'octave en croches, une cymbale ; l'arpège en doubles croches de la
+ * cinquième mesure ; la mélodie en carré de la neuvième. Son premier temps tombe sur la frappe de « DRIFTER » (voir la page).
+ */
+const BPM_ACCUEIL = 128
+const TEMPS_ACCUEIL = 60 / BPM_ACCUEIL
+const MESURE_ACCUEIL = 4 * TEMPS_ACCUEIL
+export const DUREE_DE_L_ACCUEIL = MESURES * MESURE_ACCUEIL
+
+/** La mineur, Fa, Do, Sol : la basse, puis les notes de l'arpège. */
+const ACCORDS_ACCUEIL: { basse: number; notes: number[] }[] = [
+  { basse: 45, notes: [57, 60, 64, 69] },
+  { basse: 41, notes: [57, 60, 65, 69] },
+  { basse: 36, notes: [55, 60, 64, 67] },
+  { basse: 43, notes: [55, 59, 62, 67] },
+]
+
+/** La mélodie des mesures 9 à 16 : [mesure, temps, note MIDI, durée en temps]. */
+const MELODIE_ACCUEIL: [number, number, number, number][] = [
+  [8, 0, 76, 1], [8, 1, 81, 0.5], [8, 1.5, 79, 0.5], [8, 2, 76, 1], [8, 3, 74, 0.5], [8, 3.5, 76, 0.5],
+  [9, 0, 72, 1.5], [9, 1.5, 74, 0.5], [9, 2, 77, 2],
+  [10, 0, 76, 1], [10, 1, 79, 1], [10, 2, 79, 1], [10, 3, 76, 1],
+  [11, 0, 74, 1.5], [11, 1.5, 71, 0.5], [11, 2, 74, 1], [11, 3, 79, 1],
+  [12, 0, 76, 1], [12, 1, 81, 0.5], [12, 1.5, 79, 0.5], [12, 2, 76, 1], [12, 3, 74, 0.5], [12, 3.5, 76, 0.5],
+  [13, 0, 72, 1], [13, 1, 77, 1], [13, 2, 81, 1.5], [13, 3.5, 79, 0.5],
+  [14, 0, 76, 1], [14, 1, 79, 1], [14, 2, 84, 2],
+  [15, 0, 83, 1.5], [15, 1.5, 81, 0.5], [15, 2, 79, 1], [15, 3, 74, 1],
+]
+
+/** La grosse caisse d'arcade : un sinus qui tombe de 160 à 48 Hz, un clic au départ, un peu saturé. */
+function grosseCaisseArcade(sr: number, alea: () => number): Float32Array {
+  const n = Math.round(0.4 * sr)
+  const x = new Float32Array(n)
+  let phase = 0
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    phase += (48 + 112 * Math.exp(-t / 0.03)) / sr
+    const clic = t < 0.004 ? (alea() * 2 - 1) * 0.4 * (1 - t / 0.004) : 0
+    x[i] = Math.tanh(1.8 * (Math.sin(TAU * phase) * Math.exp(-t / 0.17) + clic)) * Math.min(1, t / 0.0015)
+  }
+  return x
+}
+
+/** Du bruit filtré entre `basse` et `haute` (Hz), un passe-haut puis un passe-bas d'un pôle chacun. */
+function bruitFiltre(sr: number, n: number, alea: () => number, basse: number, haute: number): Float32Array {
+  const x = new Float32Array(n)
+  const aHaut = Math.exp((-TAU * basse) / sr)
+  const aBas = 1 - Math.exp((-TAU * haute) / sr)
+  let avant = 0
+  let haut = 0
+  let bas = 0
+  for (let i = 0; i < n; i++) {
+    const b = alea() * 2 - 1
+    haut = aHaut * (haut + b - avant)
+    avant = b
+    bas += aBas * (haut - bas)
+    x[i] = bas
+  }
+  return x
+}
+
+/** La caisse claire : du bruit entre 1,2 et 7 kHz et un corps à 190 Hz. */
+function caisseClaire(sr: number, alea: () => number): Float32Array {
+  const n = Math.round(0.35 * sr)
+  const x = bruitFiltre(sr, n, alea, 1200, 5000)
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    const corps = Math.sin(TAU * 190 * t) * Math.exp(-t / 0.05)
+    x[i] = (1.4 * x[i] * Math.exp(-t / 0.11) + 0.6 * corps) * Math.min(1, t / 0.002)
+  }
+  return x
+}
+
+/** La cymbale : du bruit au-dessus de 4 kHz, longue. */
+function cymbale(sr: number, alea: () => number): Float32Array {
+  const n = Math.round(2.2 * sr)
+  const x = bruitFiltre(sr, n, alea, 4000, 11000)
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    x[i] *= Math.exp(-t / 0.55) * Math.min(1, t / 0.002)
+  }
+  return x
+}
+
+/** La basse d'arcade : deux scies désaccordées sous un passe-bas qui s'ouvre à l'attaque. */
+function basseArcade(sr: number, f: number, duree: number): Float32Array {
+  const n = Math.round((duree + 0.05) * sr)
+  const x = new Float32Array(n)
+  const phases = [0, 0.37]
+  let y1 = 0
+  let y2 = 0
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    const dt0 = (f * 0.996) / sr
+    const dt1 = (f * 1.004) / sr
+    phases[0] = (phases[0] + dt0) % 1
+    phases[1] = (phases[1] + dt1) % 1
+    const s = 0.5 * (scie(phases[0], dt0) + scie(phases[1], dt1))
+    const a = 1 - Math.exp((-TAU * (320 + 1500 * Math.exp(-t / 0.05))) / sr)
+    y1 += a * (s - y1)
+    y2 += a * (y1 - y2)
+    const env = Math.min(1, t / 0.003) * (0.7 + 0.3 * Math.exp(-t / 0.08)) * (t < duree ? 1 : Math.exp(-(t - duree) / 0.012))
+    x[i] = y2 * env
+  }
+  return x
+}
+
+/** La mélodie d'arcade : deux carrés à peine désaccordés, un passe-bas, un vibrato qui vient après l'attaque. */
+function carre(sr: number, f: number, duree: number): Float32Array {
+  const n = Math.round((duree + 0.15) * sr)
+  const x = new Float32Array(n)
+  const phases = [0, 0.5]
+  let y = 0
+  const a = 1 - Math.exp((-TAU * 3200) / sr)
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    const vibrato = 1 + 0.005 * Math.min(1, Math.max(0, (t - 0.18) / 0.2)) * Math.sin(TAU * 5.5 * t)
+    const dt0 = (f * vibrato) / sr
+    const dt1 = (f * 1.0035 * vibrato) / sr
+    phases[0] = (phases[0] + dt0) % 1
+    phases[1] = (phases[1] + dt1) % 1
+    const s = 0.6 * impulsion(phases[0], dt0, 0.5) + 0.4 * impulsion(phases[1], dt1, 0.5)
+    y += a * (s - y)
+    const env = Math.min(1, t / 0.005) * (0.8 + 0.2 * Math.exp(-t / 0.1)) * (t < duree ? 1 : Math.exp(-(t - duree) / 0.04))
+    x[i] = y * env
+  }
+  return x
+}
+
+/** Compose et calcule la musique de l'accueil, à la fréquence `sr` : seize mesures qui bouclent sans couture. */
+export function composerLAccueil(sr: number): Stereo {
+  const n = Math.round(DUREE_DE_L_ACCUEIL * sr)
+  const alea = hasard(2077)
+  const at = (mesure: number, temps: number): number => Math.round((mesure * MESURE_ACCUEIL + temps * TEMPS_ACCUEIL) * sr)
+  const secG = new Float32Array(n)
+  const secD = new Float32Array(n)
+  const revG = new Float32Array(n)
+  const revD = new Float32Array(n)
+  const arpG = new Float32Array(n)
+  const arpD = new Float32Array(n)
+  const leadG = new Float32Array(n)
+  const leadD = new Float32Array(n)
+  const kick = grosseCaisseArcade(sr, alea)
+  for (let m = 0; m < MESURES; m++) {
+    const a = ACCORDS_ACCUEIL[m % 4]
+    for (let c = 0; c < 4; c++) poser(secG, secD, kick, at(m, c), 0.5, 0)
+    for (const c of [1, 3]) {
+      const cc = caisseClaire(sr, alea)
+      poser(secG, secD, cc, at(m, c), 0.26, 0.05)
+      poser(revG, revD, cc, at(m, c), 0.12, 0.05)
+    }
+    for (let c = 0; c < 4; c++) poser(secG, secD, charleston(sr, alea), at(m, c + 0.5), 0.045, 0.3)
+    // (la basse rebondit à l'octave, en croches)
+    for (let c = 0; c < 8; c++) poser(secG, secD, basseArcade(sr, hz(a.basse + (c % 2 === 1 ? 12 : 0)), 0.42 * TEMPS_ACCUEIL), at(m, c / 2), 0.22, 0)
+    // (la nappe, discrète, pour le corps)
+    a.notes.forEach((note, k) => poser(revG, revD, nappe(sr, hz(note), MESURE_ACCUEIL, m * MESURE_ACCUEIL, alea, DUREE_DE_L_ACCUEIL, 900, 500), at(m, 0), 0.03, -0.6 + (1.2 * k) / 3))
+    // (l'arpège en doubles croches, de la cinquième mesure)
+    if (m >= 4) {
+      const ordre = [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3]
+      ordre.forEach((k, c) => poser(arpG, arpD, pincee(sr, hz(a.notes[k] + 12), 900, 2600, 0.1), at(m, c / 4), c % 4 === 0 ? 0.07 : 0.05, c % 2 === 0 ? -0.35 : 0.35))
+    }
+  }
+  for (const m of [0, 8]) poser(secG, secD, cymbale(sr, alea), at(m, 0), 0.1, -0.2)
+  for (const [m, temps, note, duree] of MELODIE_ACCUEIL) poser(leadG, leadD, carre(sr, hz(note), duree * TEMPS_ACCUEIL * 0.92), at(m, temps), 0.12, 0)
+  echo(arpG, arpD, Math.round(0.75 * TEMPS_ACCUEIL * sr), 0.3)
+  echo(leadG, leadD, Math.round(0.75 * TEMPS_ACCUEIL * sr), 0.22)
+  for (let i = 0; i < n; i++) {
+    revG[i] += arpG[i] + leadG[i]
+    revD[i] += arpD[i] + leadD[i]
+  }
+  reverberer(revG, revD, sr, 0.4)
+  const g = new Float32Array(n)
+  const d = new Float32Array(n)
+  let crete = 0
+  for (let i = 0; i < n; i++) {
+    g[i] = revG[i] + secG[i]
+    d[i] = revD[i] + secD[i]
+    crete = Math.max(crete, Math.abs(g[i]), Math.abs(d[i]))
+  }
+  const k = crete > 0 ? 0.9 / crete : 1
+  for (let i = 0; i < n; i++) {
+    g[i] *= k
+    d[i] *= k
+  }
+  return { g, d }
+}
+
+/** Les morceaux, par leur nom. */
+export const MORCEAUX = { hangar: composerLeHangar, accueil: composerLAccueil }
+export type Morceau = keyof typeof MORCEAUX

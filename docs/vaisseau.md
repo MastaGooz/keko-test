@@ -14243,3 +14243,12 @@ seconde, ses crêtes rangées par temps) — elles tombaient toutes sur les cont
 bruit blanc nu, coupé net à l'attaque, en 22 ms. Ils sont dans une bande de 5 à 10 kHz, attaqués en 1,5 ms, un peu plus
 longs et plus bas ; crêtes divisées par 2,3. Au passage : les scies et l'impulsion en PolyBLEP (les sauts arrondis), et la fin de
 chaque note fondue sur 10 ms (la grosse caisse s'arrêtait à 6 % de sa force).
+
+**LA MUSIQUE DE L'ACCUEIL (12/12).** Keko : « une musique pour l'écran d'accueil où il y a marqué Nova Drifter en gros, un truc
+un peu plus punchy et arcade ». De la synthwave d'arcade (`composerLAccueil`), la mineur, 128 BPM, seize mesures (30 s) —
+la m, Fa, Do, Sol, une mesure chacun : grosse caisse à chaque temps, caisse claire au deux et au quatre, basse à deux scies
+qui rebondit à l'octave en croches, une cymbale aux mesures 1 et 9 ; l'arpège en doubles croches de la cinquième ; la mélodie
+en deux carrés désaccordés de la neuvième, sous un écho en croche pointée. Son premier temps TOMBE SUR LA FRAPPE DE
+« DRIFTER » (`HEURES_DU_TITRE.drifter` après l'allumage) ; elle s'efface en 0,8 s quand le hangar s'ouvre, et la musique du
+hangar monte. Les deux morceaux se calculent dans le même Worker dès le chargement, l'accueil d'abord (`laMusique`,
+`VOLUMES_DE_LA_MUSIQUE` : hangar 0,14, accueil 0,18).

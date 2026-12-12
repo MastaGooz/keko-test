@@ -5,6 +5,7 @@
 // pour comparer à l'oreille. Le contexte audio ne naît que sur un geste (`reveiller`), et aucun son ne peut casser le
 // jeu : tout passe dans un try. Les réglages sont de moi, MESURÉS (niveaux, spectre) mais pas écoutés : à juger à
 // l'oreille.
+import type { Morceau } from './musique.ts'
 import { ZZFX } from 'zzfx'
 import { ECLOSION_DE_L_ARRIVEE, NOMS_DES_SONS, synthetiser, variantesDe, type Son } from './synthe.ts'
 
@@ -357,50 +358,59 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
 }
 
 /**
- * LA MUSIQUE DU HANGAR (Keko, 12/12 — voir `musique.ts`) : calculée une fois dans un Worker, à la première demande, puis
- * jouée en boucle tant que la page la veut (`musiqueDuHangar`, appelée à chaque image) : elle monte en 2,5 s, s'efface en 1,2 s.
+ * LA MUSIQUE (Keko, 12/12 — voir `musique.ts`) : les deux morceaux, l'accueil puis le hangar, calculés dans un Worker dès la
+ * première demande — avant même que l'écran s'allume ; la page dit à chaque image lequel elle veut (`laMusique`), et l'un
+ * passe à l'autre en fondu : celui qui part s'efface en 0,8 s, le hangar monte en 2,5 s, l'accueil part net, sur son temps.
  */
-// (0,32 → 0,22 → 0,14 — sans le carillon, la crête qui faisait la normalisation, le morceau remontait de 25 % ; Keko, 12/12 : « le volume un peu fort », puis « encore un poil trop forte »)
-const VOLUME_DE_LA_MUSIQUE = 0.14
-let musique: AudioBuffer | null = null
+// (LE HANGAR : 0,32 → 0,22 → 0,14 — Keko : « le volume un peu fort », puis « encore un poil trop forte » ; sans le carillon,
+// la crête qui faisait la normalisation, le morceau remontait de 25 % ; L'ACCUEIL un peu plus présent, il est fait pour taper)
+const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 0.18 }
+const morceaux = new Map<Morceau, AudioBuffer>()
 let musiqueDemandee = false
-let musiqueJoue: { source: AudioBufferSourceNode; gain: GainNode } | null = null
-export function musiqueDuHangar(voulue: boolean): void {
+let musiqueJoue: { nom: Morceau; source: AudioBufferSourceNode; gain: GainNode } | null = null
+/** Le morceau voulu (`null` : le silence) ; `dans` : il part dans tant de secondes (son premier temps sur un geste). */
+export function laMusique(nom: Morceau | null, dans = 0): void {
   try {
     const ctx = ZZFX.audioContext
-    if (voulue && !musiqueDemandee) {
+    if (!musiqueDemandee) {
       musiqueDemandee = true
       const travailleur = new Worker(new URL('./musique.worker.ts', import.meta.url), { type: 'module' })
-      travailleur.onmessage = (e: MessageEvent<{ g: Float32Array; d: Float32Array }>): void => {
+      let recus = 0
+      travailleur.onmessage = (e: MessageEvent<{ nom: Morceau; g: Float32Array; d: Float32Array }>): void => {
         try {
           const b = ctx.createBuffer(2, e.data.g.length, ctx.sampleRate)
           b.copyToChannel(e.data.g as Float32Array<ArrayBuffer>, 0)
           b.copyToChannel(e.data.d as Float32Array<ArrayBuffer>, 1)
-          musique = b
+          morceaux.set(e.data.nom, b)
         } catch {
-          // la musique se tait
+          // ce morceau se tait
         }
-        travailleur.terminate()
+        if (++recus === 2) travailleur.terminate()
       }
       travailleur.postMessage({ sr: ctx.sampleRate })
     }
-    if (voulue && musiqueJoue === null && musique !== null && ctx.state === 'running') {
-      const source = ctx.createBufferSource()
-      source.buffer = musique
-      source.loop = true
-      const gain = ctx.createGain()
-      gain.gain.setValueAtTime(0, ctx.currentTime)
-      gain.gain.linearRampToValueAtTime(VOLUME_DE_LA_MUSIQUE, ctx.currentTime + 2.5)
-      source.connect(gain).connect(ctx.destination)
-      source.start()
-      musiqueJoue = { source, gain }
-    } else if (!voulue && musiqueJoue !== null) {
+    if (musiqueJoue !== null && musiqueJoue.nom !== nom) {
       const { source, gain } = musiqueJoue
       musiqueJoue = null
       gain.gain.cancelScheduledValues(ctx.currentTime)
       gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime)
-      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2)
-      source.stop(ctx.currentTime + 1.3)
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8)
+      source.stop(ctx.currentTime + 0.9)
+    }
+    const b = nom === null ? undefined : morceaux.get(nom)
+    if (nom !== null && musiqueJoue === null && b !== undefined && ctx.state === 'running') {
+      const source = ctx.createBufferSource()
+      source.buffer = b
+      source.loop = true
+      const gain = ctx.createGain()
+      const depart = ctx.currentTime + Math.max(0, dans)
+      if (nom === 'hangar') {
+        gain.gain.setValueAtTime(0, ctx.currentTime)
+        gain.gain.linearRampToValueAtTime(VOLUMES_DE_LA_MUSIQUE[nom], ctx.currentTime + 2.5)
+      } else gain.gain.value = VOLUMES_DE_LA_MUSIQUE[nom]
+      source.connect(gain).connect(ctx.destination)
+      source.start(depart)
+      musiqueJoue = { nom, source, gain }
     }
   } catch {
     // la musique se tait, le jeu continue

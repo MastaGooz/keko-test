@@ -37,7 +37,7 @@ import { estTerminee, etapesFaites, modeleDe, noter, ongletOuvert, quetesNeuves,
 import { ajouterLeVaisseau, avecLeHangar, choisirLeVaisseau, coutEnMinerai, estDuModele, flotteNeuve, hangarActif, missionDe, aLeVaisseau, modeleDeVaisseau, MODELES, NOMS_CLASSE, noterEnVol, pieceOuverteSur, RACES, reclamerLaMission, vaisseauxDe, vieSelonLaRace, type Race } from '../../logic/vaisseau/flotte.ts'
 import { annulerLOrdre, coursA, gainDe, historiqueDe, marcheNeuf, ordreNumero, ordresDe, poserUnOrdre, previsionDe, prixPlafond, reglerLeMarche, tendanceDe, vendreAuCours } from '../../logic/vaisseau/marche.ts'
 import { aLaMecanique, BRANCHES, configDuLabo, coutDe, debloquer, estDebloque, laboNeuf, noeudDe, noeudsDe, NOMS_BRANCHE, passifsDe, peutDebloquer, rangOuvert, RANGS, type Branche, type Mecanique, type Noeud } from '../../logic/vaisseau/labo.ts'
-import { ECLOSION_DE_L_ARRIVEE, musiqueDuHangar, jouer as jouerLeSon, jouerUnNouveau as jouerUnNouveauSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
+import { ECLOSION_DE_L_ARRIVEE, laMusique, jouer as jouerLeSon, jouerUnNouveau as jouerUnNouveauSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
 import { dessinerAimant, dessinerPlaqueTombee, dessinerSoin, dessinerAsteroide, dessinerPepite, dessinerPepiteDuVortex, dessinerRocheDuVortex, LUMIERE, PIERRE_VIOLETTE, rocheDe, TEINTES_MINERAI } from './asteroide.ts'
 import { dessinerBase, dessinerStation, ENVERGURE_BASE, RECUL_DE_LA_BASE } from './station.ts'
 import { animerAstre, astresVisibles, demiTailleDeLAstre, peindreAstre, rayonQuiCache, voilerLAstre, type Astre, type PeintreCeleste } from './celeste.ts'
@@ -29554,6 +29554,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     ancrer(p)
     if (accueil) {
       regler(0, false, 0, false)
+      // (LA MUSIQUE DE L'ACCUEIL — voir `musique.ts` : au vortex, dès que l'écran s'allume, son premier temps sur la frappe de
+      // « DRIFTER » ; éteint, le silence — mais les morceaux se calculent déjà)
+      if (VORTEX) laMusique(accueilAllumeA === null ? null : 'accueil', accueilAllumeA === null ? 0 : accueilAllumeA + HEURES_DU_TITRE.drifter - t)
       dessinerLAccueil(p)
       N.composite(frame, img.data, cuireLeCiel())
       g.putImageData(img, 0, 0)
@@ -29563,7 +29566,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     const visible = ecranVisible()
     // (LA MUSIQUE DU HANGAR — voir `musique.ts` : au vortex, tant que la base est à l'écran)
-    if (VORTEX) musiqueDuHangar(visible)
+    if (VORTEX) laMusique(visible ? 'hangar' : null)
     if (visible && !ecranEtait) {
       ouvrirLeHangar()
       setTimeout(proposerLInstallation, 1200)
