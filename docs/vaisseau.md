@@ -14368,3 +14368,8 @@ LA PUCE AU CENTRE, AU CONTACT (Keko, 12/12 : « fais apparaître la puce au cent
 la ramasse sans la toucher ») : elle naît au centre et ne monte plus ; elle se prend à `rayon` + `coffres.contact` (7) — d'abord
 la marge des objets (16).
 … `coffres.contact` 7 → 11 (Keko : « c'est trop peu »).
+LEURS SONS (Keko, 12/12 : « un son nouveau sur l'animation d'ouverture du coffre et le ramassage de la puce »), en Lumina :
+`coffre-ouverture.ts` (3,5 s, calé sur `keko/coffre.js` — quatre secousses de métal sous un bourdon qui monte ; à 0,8 s les
+pinces qui claquent, un souffle pneumatique, un accord de lumière en cloches FM, mi4 si4 fa♯5 sol5, un éclat d'aigus ; à 2,9 s un
+scintillement qui descend, la dissolution) et `puce-prise.ts` (0,8 s — un coup sourd, un arpège numérique mi5 sol♯5 si5 mi6
+toutes les 45 ms, un pépiement de données, un scintillement de verre).

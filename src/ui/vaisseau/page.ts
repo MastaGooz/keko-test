@@ -26884,7 +26884,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (DÉTRUIT, IL S'OUVRE : l'animation entière du coffre du dépôt — la puce sort quand le couvercle s'ouvre)
           effets.push({ fx: N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), seed: 3 + (ev.id % 7) }), x: ev.x, y: ev.y })
           if (!dessinDuSecond) {
-            jouer('achat')
+            jouerUnNouveauSon('coffreOuverture')
             secousse = Math.max(secousse, 0.4)
           }
           break
@@ -26897,7 +26897,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const a = (i / 24) * Math.PI * 2
             etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(50, 110), Math.sin(a) * R.range(50, 110), R.range(0.3, 0.6), irise(i / 24, 0.65), 1, 2)
           }
-          jouer('achat')
+          jouerUnNouveauSon('pucePrise')
           if (estInvite) break
           pucesDues.set(0, (pucesDues.get(0) ?? 0) + 1)
           for (const a of autres) pucesDues.set(a.k, (pucesDues.get(a.k) ?? 0) + 1)
