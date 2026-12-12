@@ -1,0 +1,289 @@
+/**
+ * LA MUSIQUE DU HANGAR (Keko, 12/12 : « commence par une petite musique pour le hangar, tu as champ libre sur le style ») :
+ * composée ici, note par note, et calculée d'un bloc dans un Worker (`musique.worker.ts`) — sans DOM, sans fichier.
+ *
+ * Une ambiance de synthwave lente et spatiale, en ré mineur dorien, à 84 battements par minute, seize mesures (45,7 s) qui
+ * bouclent : quatre accords de deux mesures, joués deux fois — Ré m9, Si♭ maj7, Fa maj7, Do sus2.
+ * - mesures 1 à 8 : la nappe (trois scies désaccordées sous un passe-bas qui respire), la basse, l'arpège en écho ; les
+ *   charlestons à partir de la cinquième ;
+ * - mesures 9 à 16 : la grosse caisse et la cloche de la mélodie s'y ajoutent, puis tout retombe à la boucle — un souffle.
+ * La réverbération déborde de la fin : sa queue est reportée sur le début, la boucle ne se voit pas.
+ */
+export type Stereo = { g: Float32Array; d: Float32Array }
+
+const TAU = Math.PI * 2
+const BPM = 84
+const TEMPS = 60 / BPM
+const MESURE = 4 * TEMPS
+const MESURES = 16
+/** La durée de la boucle, en secondes. */
+export const DUREE_DE_LA_BOUCLE = MESURES * MESURE
+
+const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
+
+/** Les quatre accords (en notes MIDI), deux mesures chacun : la basse, puis la nappe. */
+const ACCORDS: { basse: number; nappe: number[] }[] = [
+  { basse: 38, nappe: [50, 53, 57, 60, 64] }, // Ré m9 : ré fa la do mi
+  { basse: 34, nappe: [50, 53, 57, 58, 62] }, // Si♭ maj7 : (si♭) ré fa la — la nappe garde le ré
+  { basse: 41, nappe: [48, 53, 57, 60, 64] }, // Fa maj7 : do fa la do mi
+  { basse: 36, nappe: [48, 50, 55, 60, 62] }, // Do sus2 : do ré sol do ré
+]
+const accordDe = (mesure: number): (typeof ACCORDS)[number] => ACCORDS[Math.floor(mesure / 2) % 4]
+
+/** La mélodie des mesures 9 à 16 : [mesure (0 = la première), temps, note MIDI, durée en temps]. */
+const MELODIE: [number, number, number, number][] = [
+  [8, 0, 69, 1.5], [8, 2, 72, 1], [8, 3, 74, 1], [9, 0, 76, 2], [9, 2.5, 74, 1.5],
+  [10, 0, 77, 1.5], [10, 2, 76, 1], [10, 3, 74, 1], [11, 0, 72, 3],
+  [12, 0, 69, 1.5], [12, 2, 72, 1], [12, 3, 77, 1], [13, 0, 76, 2], [13, 2.5, 72, 1.5],
+  [14, 0, 74, 1.5], [14, 2, 76, 1], [14, 3, 79, 1], [15, 0, 76, 4],
+]
+
+/** Un hasard seedé (mulberry32) : la même musique à chaque calcul. */
+function hasard(graine: number): () => number {
+  let a = graine >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** Ajoute `x` à la piste à l'instant `t0`, placé entre gauche (−1) et droite (1) ; ce qui dépasse la fin repart du début. */
+function poser(g: Float32Array, d: Float32Array, x: Float32Array, i0: number, niveau: number, pan: number): void {
+  const angle = ((pan + 1) * Math.PI) / 4
+  const kg = Math.cos(angle) * niveau
+  const kd = Math.sin(angle) * niveau
+  const n = g.length
+  for (let i = 0; i < x.length; i++) {
+    const j = (i0 + i) % n
+    g[j] += x[i] * kg
+    d[j] += x[i] * kd
+  }
+}
+
+/** La nappe : trois scies désaccordées, deux passe-bas en cascade dont la coupure respire avec la boucle. */
+function nappe(sr: number, f: number, duree: number, t0: number, alea: () => number): Float32Array {
+  const lache = 1.6
+  const n = Math.round((duree + lache) * sr)
+  const x = new Float32Array(n)
+  const desaccords = [-0.006, 0, 0.0065]
+  const phases = desaccords.map(() => alea())
+  let y1 = 0
+  let y2 = 0
+  let a = 0
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    let s = 0
+    for (let k = 0; k < 3; k++) {
+      phases[k] += (f * (1 + desaccords[k])) / sr
+      phases[k] -= Math.floor(phases[k])
+      s += 2 * phases[k] - 1
+    }
+    // (la coupure suit le temps de la boucle, pas celui de la note : elle respire d'un seul souffle sur les seize mesures)
+    if ((i & 31) === 0) {
+      const tb = (t0 + t) / DUREE_DE_LA_BOUCLE
+      a = 1 - Math.exp((-TAU * (700 + 450 * (0.5 - 0.5 * Math.cos(TAU * tb * 2)))) / sr)
+    }
+    y1 += a * (s / 3 - y1)
+    y2 += a * (y1 - y2)
+    const montee = Math.min(1, t / 0.9)
+    const fin = t < duree ? 1 : Math.exp((-4.6 * (t - duree)) / lache)
+    x[i] = y2 * montee * montee * fin
+  }
+  return x
+}
+
+/** La basse : un sinus et son octave, un peu de saturation douce, une attaque nette. */
+function basse(sr: number, f: number, duree: number): Float32Array {
+  const n = Math.round((duree + 0.25) * sr)
+  const x = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    const s = Math.sin(TAU * f * t) + 0.35 * Math.sin(TAU * 2 * f * t) + 0.12 * Math.sin(TAU * 3 * f * t)
+    const env = Math.min(1, t / 0.008) * (t < duree ? 0.75 + 0.25 * Math.exp(-t / 0.15) : 0.75 * Math.exp(-(t - duree) / 0.06))
+    x[i] = Math.tanh(1.4 * s * env) / Math.tanh(1.4)
+  }
+  return x
+}
+
+/** L'arpège : une impulsion à 25 %, pincée, sous un passe-bas. */
+function pincee(sr: number, f: number): Float32Array {
+  const n = Math.round(0.6 * sr)
+  const x = new Float32Array(n)
+  let phase = 0
+  let y = 0
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    phase += f / sr
+    phase -= Math.floor(phase)
+    const s = phase < 0.25 ? 1 : -0.33
+    const coupure = 900 + 2600 * Math.exp(-t / 0.08)
+    y += (1 - Math.exp((-TAU * coupure) / sr)) * (s - y)
+    x[i] = y * Math.min(1, t / 0.003) * Math.exp(-t / 0.16)
+  }
+  return x
+}
+
+/** La cloche de la mélodie : une modulation de fréquence (rapport 3,5) dont l'indice s'éteint plus vite que la note. */
+function cloche(sr: number, f: number, duree: number): Float32Array {
+  const n = Math.round((duree + 2.2) * sr)
+  const x = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    const indice = 2.2 * Math.exp(-t / 0.35)
+    const s = Math.sin(TAU * f * t + indice * Math.sin(TAU * 3.5 * f * t)) + 0.25 * Math.sin(TAU * 2 * f * t)
+    const env = Math.min(1, t / 0.004) * Math.exp(-t / 0.9) * (t < duree ? 1 : Math.exp(-(t - duree) / 0.5))
+    x[i] = s * env
+  }
+  return x
+}
+
+/** La grosse caisse : un sinus qui tombe de 120 à 45 Hz. */
+function grosseCaisse(sr: number): Float32Array {
+  const n = Math.round(0.45 * sr)
+  const x = new Float32Array(n)
+  let phase = 0
+  for (let i = 0; i < n; i++) {
+    const t = i / sr
+    phase += (45 + 75 * Math.exp(-t / 0.035)) / sr
+    x[i] = Math.sin(TAU * phase) * Math.exp(-t / 0.16) * Math.min(1, t / 0.002)
+  }
+  return x
+}
+
+/** Le charleston : du bruit passé au passe-haut, très court. */
+function charleston(sr: number, alea: () => number): Float32Array {
+  const n = Math.round(0.08 * sr)
+  const x = new Float32Array(n)
+  let avant = 0
+  let y = 0
+  for (let i = 0; i < n; i++) {
+    const b = alea() * 2 - 1
+    y = 0.6 * (y + b - avant)
+    avant = b
+    x[i] = y * Math.exp(-i / sr / 0.022)
+  }
+  return x
+}
+
+/** Un écho ping-pong (l'arpège) : gauche et droite se renvoient la note, `retour` à chaque passage ; en boucle. */
+function echo(g: Float32Array, d: Float32Array, delai: number, retour: number): void {
+  const n = g.length
+  const eg = Float32Array.from(g)
+  const ed = Float32Array.from(d)
+  g.fill(0)
+  d.fill(0)
+  // (deux tours : au second, l'écho de la fin revient sur le début, comme la boucle)
+  for (let tour = 0; tour < 2; tour++)
+    for (let i = 0; i < n; i++) {
+      const j = (i - delai + n) % n
+      g[i] = eg[i] + d[j] * retour
+      d[i] = ed[i] + g[j] * retour
+    }
+}
+
+/** La réverbération : quatre filtres en peigne et deux passe-tout par canal (à la Freeverb), en boucle. */
+function reverberer(g: Float32Array, d: Float32Array, sr: number, dose: number): void {
+  const n = g.length
+  const k = sr / 44100
+  const peignes = [1116, 1188, 1277, 1356].map((x) => Math.round(x * k))
+  const passeTout = [556, 441].map((x) => Math.round(x * k))
+  for (const [canal, ecart] of [[g, 0], [d, Math.round(23 * k)]] as [Float32Array, number][]) {
+    const sec = Float32Array.from(canal)
+    const mouille = new Float32Array(n)
+    for (const longueur of peignes.map((p) => p + ecart)) {
+      const tampon = new Float32Array(longueur)
+      let p = 0
+      let filtre = 0
+      // (deux tours : la queue de la fin se pose sur le début)
+      for (let tour = 0; tour < 2; tour++)
+        for (let i = 0; i < n; i++) {
+          const sortie = tampon[p]
+          filtre = sortie * 0.75 + filtre * 0.25
+          tampon[p] = sec[i] * 0.05 + filtre * 0.86
+          p = (p + 1) % longueur
+          if (tour === 1) mouille[i] += sortie
+        }
+    }
+    for (const longueur of passeTout.map((p) => p + ecart)) {
+      const tampon = new Float32Array(longueur)
+      const avant = Float32Array.from(mouille)
+      let p = 0
+      for (let tour = 0; tour < 2; tour++)
+        for (let i = 0; i < n; i++) {
+          const entree = avant[i]
+          const b = tampon[p]
+          const sortie = -entree + b
+          tampon[p] = entree + b * 0.5
+          p = (p + 1) % longueur
+          if (tour === 1) mouille[i] = sortie
+        }
+    }
+    for (let i = 0; i < n; i++) canal[i] = sec[i] + mouille[i] * dose
+  }
+}
+
+/** Compose et calcule la musique du hangar, à la fréquence `sr` : seize mesures qui bouclent sans couture. */
+export function composerLeHangar(sr: number): Stereo {
+  const n = Math.round(DUREE_DE_LA_BOUCLE * sr)
+  const alea = hasard(1984)
+  const at = (mesure: number, temps: number): number => Math.round((mesure * MESURE + temps * TEMPS) * sr)
+  // (les bus : la nappe et la basse au sec, l'arpège sous son écho, le reste réverbéré)
+  const nappeG = new Float32Array(n)
+  const nappeD = new Float32Array(n)
+  const arpG = new Float32Array(n)
+  const arpD = new Float32Array(n)
+  const secG = new Float32Array(n)
+  const secD = new Float32Array(n)
+  for (let m = 0; m < MESURES; m += 2) {
+    const a = accordDe(m)
+    a.nappe.forEach((note, k) => poser(nappeG, nappeD, nappe(sr, hz(note), 2 * MESURE, m * MESURE, alea), at(m, 0), 0.08, -0.7 + (1.4 * k) / (a.nappe.length - 1)))
+  }
+  for (let m = 0; m < MESURES; m++) {
+    const a = accordDe(m)
+    // (la basse : la fondamentale au premier temps, puis un rebond sur le « et » du deux, l'octave au quatre)
+    poser(secG, secD, basse(sr, hz(a.basse), 1.4 * TEMPS), at(m, 0), 0.3, 0)
+    poser(secG, secD, basse(sr, hz(a.basse), 0.9 * TEMPS), at(m, 2.5), 0.24, 0)
+    poser(secG, secD, basse(sr, hz(a.basse + 12), 0.8 * TEMPS), at(m, 3), 0.16, 0)
+    // (l'arpège en croches : les notes de la nappe montées d'une octave, montant puis descendant)
+    const notes = a.nappe.map((x) => x + 12)
+    const ordre = [0, 1, 2, 3, 4, 3, 2, 1]
+    ordre.forEach((k, c) => poser(arpG, arpD, pincee(sr, hz(notes[k])), at(m, c / 2), c % 2 === 0 ? 0.1 : 0.075, c % 2 === 0 ? -0.25 : 0.25))
+    // (les charlestons sur les contretemps, de la cinquième mesure)
+    if (m >= 4) for (let c = 0; c < 4; c++) poser(secG, secD, charleston(sr, alea), at(m, c + 0.5), c % 2 === 0 ? 0.05 : 0.07, 0.35)
+    // (la grosse caisse, de la neuvième)
+    if (m >= 8) {
+      poser(secG, secD, grosseCaisse(sr), at(m, 0), 0.42, 0)
+      poser(secG, secD, grosseCaisse(sr), at(m, 2), 0.34, 0)
+    }
+  }
+  echo(arpG, arpD, Math.round(0.75 * TEMPS * sr), 0.38)
+  const cloG = new Float32Array(n)
+  const cloD = new Float32Array(n)
+  for (const [m, temps, note, duree] of MELODIE) poser(cloG, cloD, cloche(sr, hz(note), duree * TEMPS), at(m, temps), 0.17, 0.1)
+  // (la réverbération sur la nappe, l'arpège et la cloche ; la basse, la batterie restent sèches)
+  const revG = new Float32Array(n)
+  const revD = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    revG[i] = nappeG[i] + arpG[i] + cloG[i]
+    revD[i] = nappeD[i] + arpD[i] + cloD[i]
+  }
+  reverberer(revG, revD, sr, 0.9)
+  const g = new Float32Array(n)
+  const d = new Float32Array(n)
+  let crete = 0
+  for (let i = 0; i < n; i++) {
+    g[i] = revG[i] + secG[i]
+    d[i] = revD[i] + secD[i]
+    crete = Math.max(crete, Math.abs(g[i]), Math.abs(d[i]))
+  }
+  // (ramenée à une crête de 0,9 : le volume se règle à la lecture)
+  const k = crete > 0 ? 0.9 / crete : 1
+  for (let i = 0; i < n; i++) {
+    g[i] *= k
+    d[i] *= k
+  }
+  return { g, d }
+}

@@ -14223,3 +14223,12 @@ onglet », et « Continuer ici ».
 PAS D'ICÔNE PROMISE (Keko, 12/12 : « parfois les joueurs l'installent sans créer d'icône ») : « Installé » dit de retrouver le jeu
 dans la liste des applications, ou de rouvrir le lien — le navigateur propose de l'ouvrir dans l'application ; la proposition
 ne parle plus d'écran d'accueil.
+
+**LA MUSIQUE DU HANGAR (12/12).** Keko : « commence par une petite musique pour le hangar, tu as champ libre sur le style ».
+Composée dans le code (`musique.ts`), pas avec Lumina — Lumina fait des bruitages, pas de partition : une synthwave lente et
+spatiale, ré mineur dorien, 84 BPM, seize mesures (45,7 s) — Ré m9, Si♭ maj7, Fa maj7, Do sus2, deux mesures chacun, deux
+fois ; la nappe (trois scies désaccordées sous un passe-bas qui respire), la basse, l'arpège en écho ping-pong ; les
+charlestons dès la cinquième mesure, la grosse caisse et une mélodie en cloche FM de la neuvième à la seizième, puis tout
+retombe. La réverbération (à la Freeverb) et l'écho bouclent : leur queue revient sur le début, la jointure ne s'entend pas.
+Calculée une fois dans un Worker (`musique.worker.ts`, ~2 s), à la première arrivée au hangar ; jouée en boucle tant que la
+base est à l'écran, montée en 2,5 s, effacée en 1,2 s au décollage (`musiqueDuHangar`, `VOLUME_DE_LA_MUSIQUE` 0,32).

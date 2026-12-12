@@ -356,6 +356,56 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
   }
 }
 
+/**
+ * LA MUSIQUE DU HANGAR (Keko, 12/12 — voir `musique.ts`) : calculée une fois dans un Worker, à la première demande, puis
+ * jouée en boucle tant que la page la veut (`musiqueDuHangar`, appelée à chaque image) : elle monte en 2,5 s, s'efface en 1,2 s.
+ */
+const VOLUME_DE_LA_MUSIQUE = 0.32
+let musique: AudioBuffer | null = null
+let musiqueDemandee = false
+let musiqueJoue: { source: AudioBufferSourceNode; gain: GainNode } | null = null
+export function musiqueDuHangar(voulue: boolean): void {
+  try {
+    const ctx = ZZFX.audioContext
+    if (voulue && !musiqueDemandee) {
+      musiqueDemandee = true
+      const travailleur = new Worker(new URL('./musique.worker.ts', import.meta.url), { type: 'module' })
+      travailleur.onmessage = (e: MessageEvent<{ g: Float32Array; d: Float32Array }>): void => {
+        try {
+          const b = ctx.createBuffer(2, e.data.g.length, ctx.sampleRate)
+          b.copyToChannel(e.data.g as Float32Array<ArrayBuffer>, 0)
+          b.copyToChannel(e.data.d as Float32Array<ArrayBuffer>, 1)
+          musique = b
+        } catch {
+          // la musique se tait
+        }
+        travailleur.terminate()
+      }
+      travailleur.postMessage({ sr: ctx.sampleRate })
+    }
+    if (voulue && musiqueJoue === null && musique !== null && ctx.state === 'running') {
+      const source = ctx.createBufferSource()
+      source.buffer = musique
+      source.loop = true
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(0, ctx.currentTime)
+      gain.gain.linearRampToValueAtTime(VOLUME_DE_LA_MUSIQUE, ctx.currentTime + 2.5)
+      source.connect(gain).connect(ctx.destination)
+      source.start()
+      musiqueJoue = { source, gain }
+    } else if (!voulue && musiqueJoue !== null) {
+      const { source, gain } = musiqueJoue
+      musiqueJoue = null
+      gain.gain.cancelScheduledValues(ctx.currentTime)
+      gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime)
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2)
+      source.stop(ctx.currentTime + 1.3)
+    }
+  } catch {
+    // la musique se tait, le jeu continue
+  }
+}
+
 let prepares = false
 if (LUMINA) {
   try {
