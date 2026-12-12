@@ -347,34 +347,36 @@ export function composerLeHangar(sr: number): Stereo {
 
 /**
  * LA MUSIQUE DE L'ACCUEIL (Keko, 12/12 : « une musique pour l'écran d'accueil où il y a marqué Nova Drifter en gros, un truc
- * un peu plus punchy et arcade ») : de la synthwave d'arcade en la mineur, à 128 battements par minute, seize mesures (30 s)
- * — la mineur, Fa, Do, Sol, une mesure chacun, quatre fois. Dès le premier temps, la grosse caisse à chaque temps, la caisse
- * claire au deux et au quatre, la basse qui rebondit à l'octave en croches, une cymbale ; l'arpège en doubles croches de la
- * cinquième mesure ; la mélodie en carré de la neuvième. Son premier temps tombe sur la frappe de « DRIFTER » (voir la page).
+ * un peu plus punchy et arcade », puis « moins chill, plus sombre ») : de la synthwave d'arcade en la mineur harmonique, à
+ * 138 battements par minute, seize mesures (27,8 s) — la mineur, Fa, Ré mineur, Mi majeur (la tension avant chaque retour),
+ * une mesure chacun, quatre fois. Dès le premier temps, la grosse caisse à chaque temps, la caisse claire au deux et au
+ * quatre, la basse saturée qui martèle en doubles croches, une cymbale ; l'arpège de la cinquième mesure ; la mélodie en
+ * scies de la neuvième. Son premier temps tombe sur la frappe de « DRIFTER » (voir la page). (D'abord à 128, la mineur, Fa,
+ * Do, Sol, la basse en croches à l'octave, la mélodie en carré.)
  */
-const BPM_ACCUEIL = 128
+const BPM_ACCUEIL = 138
 const TEMPS_ACCUEIL = 60 / BPM_ACCUEIL
 const MESURE_ACCUEIL = 4 * TEMPS_ACCUEIL
 export const DUREE_DE_L_ACCUEIL = MESURES * MESURE_ACCUEIL
 
-/** La mineur, Fa, Do, Sol : la basse, puis les notes de l'arpège. */
+/** La mineur, Fa, Ré mineur, Mi majeur : la basse, puis les notes de l'arpège. */
 const ACCORDS_ACCUEIL: { basse: number; notes: number[] }[] = [
   { basse: 45, notes: [57, 60, 64, 69] },
   { basse: 41, notes: [57, 60, 65, 69] },
-  { basse: 36, notes: [55, 60, 64, 67] },
-  { basse: 43, notes: [55, 59, 62, 67] },
+  { basse: 38, notes: [57, 62, 65, 69] },
+  { basse: 40, notes: [56, 59, 64, 68] },
 ]
 
 /** La mélodie des mesures 9 à 16 : [mesure, temps, note MIDI, durée en temps]. */
 const MELODIE_ACCUEIL: [number, number, number, number][] = [
-  [8, 0, 76, 1], [8, 1, 81, 0.5], [8, 1.5, 79, 0.5], [8, 2, 76, 1], [8, 3, 74, 0.5], [8, 3.5, 76, 0.5],
-  [9, 0, 72, 1.5], [9, 1.5, 74, 0.5], [9, 2, 77, 2],
-  [10, 0, 76, 1], [10, 1, 79, 1], [10, 2, 79, 1], [10, 3, 76, 1],
-  [11, 0, 74, 1.5], [11, 1.5, 71, 0.5], [11, 2, 74, 1], [11, 3, 79, 1],
-  [12, 0, 76, 1], [12, 1, 81, 0.5], [12, 1.5, 79, 0.5], [12, 2, 76, 1], [12, 3, 74, 0.5], [12, 3.5, 76, 0.5],
-  [13, 0, 72, 1], [13, 1, 77, 1], [13, 2, 81, 1.5], [13, 3.5, 79, 0.5],
-  [14, 0, 76, 1], [14, 1, 79, 1], [14, 2, 84, 2],
-  [15, 0, 83, 1.5], [15, 1.5, 81, 0.5], [15, 2, 79, 1], [15, 3, 74, 1],
+  [8, 0, 69, 0.5], [8, 0.5, 72, 0.5], [8, 1, 76, 1], [8, 2, 74, 0.5], [8, 2.5, 72, 0.5], [8, 3, 71, 1],
+  [9, 0, 72, 1.5], [9, 1.5, 69, 0.5], [9, 2, 77, 2],
+  [10, 0, 77, 0.5], [10, 0.5, 76, 0.5], [10, 1, 74, 1], [10, 2, 69, 1], [10, 3, 74, 1],
+  [11, 0, 76, 1.5], [11, 1.5, 68, 0.5], [11, 2, 71, 1], [11, 3, 76, 1],
+  [12, 0, 69, 0.5], [12, 0.5, 72, 0.5], [12, 1, 76, 1], [12, 2, 81, 1], [12, 3, 76, 1],
+  [13, 0, 77, 1.5], [13, 1.5, 76, 0.5], [13, 2, 72, 2],
+  [14, 0, 74, 0.5], [14, 0.5, 77, 0.5], [14, 1, 81, 1.5], [14, 2.5, 77, 0.5], [14, 3, 74, 1],
+  [15, 0, 80, 1.5], [15, 1.5, 76, 0.5], [15, 2, 71, 1], [15, 3, 68, 1],
 ]
 
 /** La grosse caisse d'arcade : un sinus qui tombe de 160 à 48 Hz, un clic au départ, un peu saturé. */
@@ -446,30 +448,31 @@ function basseArcade(sr: number, f: number, duree: number): Float32Array {
     phases[0] = (phases[0] + dt0) % 1
     phases[1] = (phases[1] + dt1) % 1
     const s = 0.5 * (scie(phases[0], dt0) + scie(phases[1], dt1))
-    const a = 1 - Math.exp((-TAU * (320 + 1500 * Math.exp(-t / 0.05))) / sr)
+    const a = 1 - Math.exp((-TAU * (380 + 2000 * Math.exp(-t / 0.04))) / sr)
     y1 += a * (s - y1)
     y2 += a * (y1 - y2)
     const env = Math.min(1, t / 0.003) * (0.7 + 0.3 * Math.exp(-t / 0.08)) * (t < duree ? 1 : Math.exp(-(t - duree) / 0.012))
-    x[i] = y2 * env
+    // (saturée : elle gronde)
+    x[i] = (Math.tanh(2.6 * y2) / Math.tanh(2.6)) * env
   }
   return x
 }
 
-/** La mélodie d'arcade : deux carrés à peine désaccordés, un passe-bas, un vibrato qui vient après l'attaque. */
+/** La mélodie d'arcade : deux scies désaccordées (d'abord deux carrés), un passe-bas, un vibrato qui vient après l'attaque. */
 function carre(sr: number, f: number, duree: number): Float32Array {
   const n = Math.round((duree + 0.15) * sr)
   const x = new Float32Array(n)
   const phases = [0, 0.5]
   let y = 0
-  const a = 1 - Math.exp((-TAU * 3200) / sr)
+  const a = 1 - Math.exp((-TAU * 2600) / sr)
   for (let i = 0; i < n; i++) {
     const t = i / sr
     const vibrato = 1 + 0.005 * Math.min(1, Math.max(0, (t - 0.18) / 0.2)) * Math.sin(TAU * 5.5 * t)
-    const dt0 = (f * vibrato) / sr
-    const dt1 = (f * 1.0035 * vibrato) / sr
+    const dt0 = (f * 0.994 * vibrato) / sr
+    const dt1 = (f * 1.006 * vibrato) / sr
     phases[0] = (phases[0] + dt0) % 1
     phases[1] = (phases[1] + dt1) % 1
-    const s = 0.6 * impulsion(phases[0], dt0, 0.5) + 0.4 * impulsion(phases[1], dt1, 0.5)
+    const s = 0.5 * scie(phases[0], dt0) + 0.5 * scie(phases[1], dt1)
     y += a * (s - y)
     const env = Math.min(1, t / 0.005) * (0.8 + 0.2 * Math.exp(-t / 0.1)) * (t < duree ? 1 : Math.exp(-(t - duree) / 0.04))
     x[i] = y * env
@@ -500,14 +503,15 @@ export function composerLAccueil(sr: number): Stereo {
       poser(revG, revD, cc, at(m, c), 0.12, 0.05)
     }
     for (let c = 0; c < 4; c++) poser(secG, secD, charleston(sr, alea), at(m, c + 0.5), 0.045, 0.3)
-    // (la basse rebondit à l'octave, en croches)
-    for (let c = 0; c < 8; c++) poser(secG, secD, basseArcade(sr, hz(a.basse + (c % 2 === 1 ? 12 : 0)), 0.42 * TEMPS_ACCUEIL), at(m, c / 2), 0.22, 0)
+    // (la basse martèle en doubles croches, l'octave en relance)
+    const relances = [0, 0, 12, 0, 0, 0, 12, 0, 0, 0, 12, 0, 0, 12, 0, 12]
+    relances.forEach((o, c) => poser(secG, secD, basseArcade(sr, hz(a.basse + o), 0.2 * TEMPS_ACCUEIL), at(m, c / 4), c % 4 === 0 ? 0.24 : 0.19, 0))
     // (la nappe, discrète, pour le corps)
-    a.notes.forEach((note, k) => poser(revG, revD, nappe(sr, hz(note), MESURE_ACCUEIL, m * MESURE_ACCUEIL, alea, DUREE_DE_L_ACCUEIL, 900, 500), at(m, 0), 0.03, -0.6 + (1.2 * k) / 3))
+    a.notes.forEach((note, k) => poser(revG, revD, nappe(sr, hz(note), MESURE_ACCUEIL, m * MESURE_ACCUEIL, alea, DUREE_DE_L_ACCUEIL, 600, 300), at(m, 0), 0.035, -0.6 + (1.2 * k) / 3))
     // (l'arpège en doubles croches, de la cinquième mesure)
     if (m >= 4) {
       const ordre = [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3]
-      ordre.forEach((k, c) => poser(arpG, arpD, pincee(sr, hz(a.notes[k] + 12), 900, 2600, 0.1), at(m, c / 4), c % 4 === 0 ? 0.07 : 0.05, c % 2 === 0 ? -0.35 : 0.35))
+      ordre.forEach((k, c) => poser(arpG, arpD, pincee(sr, hz(a.notes[k] + 12), 650, 1700, 0.09), at(m, c / 4), c % 4 === 0 ? 0.055 : 0.04, c % 2 === 0 ? -0.35 : 0.35))
     }
   }
   for (const m of [0, 8]) poser(secG, secD, cymbale(sr, alea), at(m, 0), 0.1, -0.2)

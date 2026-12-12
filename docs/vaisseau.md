@@ -14252,3 +14252,6 @@ en deux carrés désaccordés de la neuvième, sous un écho en croche pointée.
 « DRIFTER » (`HEURES_DU_TITRE.drifter` après l'allumage) ; elle s'efface en 0,8 s quand le hangar s'ouvre, et la musique du
 hangar monte. Les deux morceaux se calculent dans le même Worker dès le chargement, l'accueil d'abord (`laMusique`,
 `VOLUMES_DE_LA_MUSIQUE` : hangar 0,14, accueil 0,18).
+MOINS CHILL, PLUS SOMBRE (Keko, 12/12) : 138 BPM ; la m, Fa, Ré m, MI MAJEUR (la mineur harmonique : le sol dièse, la tension
+avant chaque retour) ; la basse saturée en doubles croches, l'octave en relance ; la mélodie en deux scies désaccordées ;
+l'arpège et la nappe plus sourds.
