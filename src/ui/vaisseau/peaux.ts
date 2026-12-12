@@ -576,28 +576,8 @@ for (const [modele, l] of Object.entries(A_DEBLOQUER)) {
   for (const d of l) soeurs.push({ id: d.id, nom: d.nom, principale: d.principale, rampes: d.rampes, accent: d.rampes.decor ?? d.rampes[d.principale] ?? ROUGE, habit: d.habit ?? HABITS_A_DEBLOQUER[modele]?.[d.id] ?? (soeurs[d.depuis] ?? soeurs[0]).habit, verrouillee: true })
 }
 
-/**
- * LE PETIT MOT DE CHAQUE APPARENCE (Keko, 02/12 : « quand on clique sur le slot d'une apparence disponible, un petit
- * message qui décrit la couleur simplement ») : une phrase, trois lignes au plus dans l'encart du hangar.
- */
-const DESCRIPTIONS: Record<string, Record<string, string>> = {
-  chasseur: { 'origine': 'L’acier bleuté de série, sobre et fiable.', 'corsaire': 'Noir et cramoisi, une verrière d’ambre.', 'aube': 'Ivoire et orange, une bande du nez à la poupe.', 'jungle': 'Camouflage vert, blindage rapporté, deux réservoirs en bout d’aile.', 'polaire': 'Blanc de neige, des cristaux de glace au bout des ailes.', 'pourpre': 'Violet royal, une couronne d’or et une gemme qui luit.' },
-  salamandre: { 'origine': 'La suie, le cuivre, des réservoirs de laiton.', 'cendre': 'Gris cendre, des flammes peintes sur les réservoirs.', 'dragon': 'Écailles vert sombre, un œil rouge, des touches d’or.', 'givre': 'Un brasier gelé : des réservoirs bleus hérissés de glace.', 'soufre': 'Jaune soufre, des réservoirs couverts de cristaux et des évents de bile.', 'magma': 'Roche noire fendue de lave, des cornes d’obsidienne et un cœur de lave.' },
-  sentinelle: { 'origine': 'Un disque de perle dans un anneau de sarcelle.', 'ambre': 'Bronze et orange, trois rayons de feu.', 'royale': 'Blanc et or, un dôme violet.', 'jade': 'Une pierre de jade polie, sertie de trois navettes.', 'obsidienne': 'Noir volcanique, hérissé d’éclats de verre violet.', 'corail': 'Une bête de récif : des branches de corail, des perles turquoise.' },
-  ingenieur: { 'origine': 'Un caisson kaki au pont tôlé et riveté.', 'chantier': 'Jaune d’engin de chantier, des bandes de danger.', 'arctique': 'Blanc de secours, une bande rouge en travers.', 'desert': 'Sable et ocre, des jerricans sanglés aux flancs.', 'marine': 'Bleu marine, une étrave d’or, des pare-battages et des hublots.', 'rouille': 'Une tôle rouillée hérissée d’éperons, des fanaux vert d’eau.' },
-  frimas: { 'origine': 'Bleu d’iceberg, des croissants de neige.', 'aurore': 'Vert d’eau et magenta, deux traînées d’aurore.', 'glace-noire': 'Une glace sombre, fissurée de cyan.', 'cerisier': 'Rose pâle, fleuri de cerisier.', 'tempete': 'Gris d’orage, un arc électrique entre les cornes.', 'lune': 'Nacre et or, un croissant de lune à la poupe.' },
-  pulsar: { 'origine': 'Obsidienne et mauve, un plasma bleu.', 'nova': 'Bleu nuit et or, un plasma de soleil.', 'nebuleuse': 'Sarcelle sombre, semée d’étoiles roses.', 'eclipse': 'Noir absolu, un cœur éclipsé cerné de rouge.', 'aurore': 'Vert boréal, enlacé de deux rubans d’aurore.', 'solaire': 'Un soleil d’or brûlant, couronné de rayons.' },
-  kraken: { 'origine': 'Chitine, chair et bile verte.', 'abysses': 'Une bête des grands fonds, aux taches qui luisent.', 'corail': 'Une bête de récif, corail et épines blanches.', 'volcan': 'Une chitine de cendre fendue de lave, la queue hérissée de roche.', 'toxique': 'Violet vénéneux, des ocelles vertes et un dard qui perle de venin.', 'ivoire': 'Un os blanchi couronné de cornes, un cœur de sang qui luit.' },
-  vouivre: { 'origine': 'Des écailles vert sombre, un venin acide.', 'charogne': 'Rouille et sang, deux cicatrices pâles.', 'spectre': 'Gris-violet pâle, un venin bleu électrique.', 'doree': 'Des écailles d’or qui se soulèvent, un venin d’ambre.', 'peste': 'Vert malade, des plaies sur les côtes et des bubons violets.', 'marais': 'Une vase sarcelle, des branchies d’axolotl et des lueurs qui battent.' },
-  prisme: { 'origine': 'Un cristal d’or blanc, sa lumière pure.', 'rubis': 'Un cristal de rubis, une énergie rouge.', 'emeraude': 'Un cristal d’émeraude, une énergie verte.', 'saphir': 'Un cristal de saphir, une cage hérissée de pointes bleues.', 'amethyste': 'Une géode d’améthyste, une druse de cristaux à la poupe.', 'onyx': 'Un cristal noir couronné d’éclats, une gemme de lumière blanche.' },
-  mante: { 'origine': 'Une chair de sable, des anneaux bruns, une bouche de bile.', 'abysses': 'Un ver des abysses, aux lueurs cyan.', 'braise': 'Rouge sang taché d’ambre, une bouche de feu.', 'dune': 'Sable doré, des taches d’ambre et des crocs de sable.', 'givre': 'Blanc de glace, des cristaux au bout des pics.', 'toxine': 'Violet malade, couvert de pustules de venin qui luisent.' },
-  tesseract: { 'origine': 'Une lumière vert d’eau autour d’un cœur clair.', 'ecarlate': 'Des arêtes rouge sang, un cœur de braise.', 'vide': 'Violet pâle, un anneau de lumière blanche.', 'or': 'Des arêtes d’or ceintes d’un diadème.', 'absinthe': 'Vert absinthe, un cœur acidulé dans une étoile à huit branches.', 'azur': 'Bleu azur, un cœur blanc au centre d’une rose des vents.' },
-  neant: { 'origine': 'Un cœur magenta, des anneaux de rayonnement.', 'supernova': 'Un trou noir qui avale une étoile orange.', 'abime': 'Un abîme froid, aux anneaux d’outremer.', 'venin': 'Un cœur vert qui ronge la lumière, six crocs qui suintent.', 'sang': 'Un cœur rouge qui bat dans le noir, couronné d’épines.', 'pale': 'Un cœur blanc, presque éteint, sous un halo d’étoile morte.' },
-}
-/** Le petit mot d'une apparence (rien si elle n'en a pas). */
-export function descriptionDeLaPeau(modele: string, p: Peau): string {
-  return DESCRIPTIONS[modele]?.[p.id] ?? ''
-}
+// (LE PETIT MOT DE CHAQUE APPARENCE, retiré — Keko, 12/12 : « enlève les descriptions textuelles des skins, ce n'est pas
+// utile » ; d'abord une phrase par apparence dans l'encart du hangar — l'histoire est dans `git log`)
 
 /** Les apparences d'un modèle de vaisseau, les verrouillées au bout (un modèle sans les siennes n'a que son origine). */
 export function peauxDe(modele: string): Peau[] {

@@ -14176,3 +14176,7 @@ voies (QR code, fichier, code raccourci aux seules données du vortex), aucune r
 supprime l'ancienne méthode avec le code » — le pair à pair (« Envoyer / Recevoir ma sauvegarde », le salon PeerJS, le code de
 quatre lettres, son champ, son diagnostic) est retiré : chez Keko, il ne passait jamais. Restent « Copier ma sauvegarde » et
 « Coller une sauvegarde ».
+
+Keko (12/12) : « enlève les descriptions textuelles des skins, ce n'est pas utile » — le petit mot de chaque apparence
+(`DESCRIPTIONS`, `descriptionDeLaPeau`) est retiré ; l'encart sous les cases ne dit plus que ce qu'une apparence verrouillée
+est à débloquer.

@@ -25,7 +25,7 @@ import { pixelsDeLIcone } from './icones-armes.ts'
 import { HAUT_ACCENTS } from './police.ts'
 import { RACINES_DU_KRAKEN, POINTE_DU_CROCHET, contourDuCrochet, cordesDuKraken } from './rendu-vaisseau.ts'
 import { boucheMontee, gabaritDe, tailleDe, placeDOutil, queueDe, tuyeresOmni, formesDuSocleDeTourelle, formesDeLaTeteDeTourelle, formesDeLaTeteLourde, formesDesPropulseurs, formesDeLaCapsule, formesDuCristalPose, formesDeLaScie, formesDeLaBalise, formesDuBecDeBalise, canonDeLaForeuse, formesDeLAimant, formesDuChassis, formesDeLaForeuse, formesDeLArme, formesDuPropulseur, formesDuRadar, formesDuVaisseau, formesDuVer, CRISTAL_DU_PRISME, sommetsDUnHypercube, ARETES_DE_L_HYPERCUBE, rampeDeLaMatiere, LIVREES, COULEURS_DE_JOUEUR, ovale, peindreDansUneCase, peindreFormes, rampesDeLaLivree, tonsDeLaLivree, tonsDeLaMatiere, ANCRES_DU_KRAKEN, type Habit } from './rendu-vaisseau.ts'
-import { descriptionDeLaPeau, peauDe, peauxDe, rampesDeLaPeau, tonsDeLaPeau, type Peau } from './peaux.ts'
+import { peauDe, peauxDe, rampesDeLaPeau, tonsDeLaPeau, type Peau } from './peaux.ts'
 import { boiteDe } from './rendu-vaisseau.ts'
 import { dessinerLAireDuHangar, dessinerLeSolDuHangar, dessinerLesLampesDuHangar } from './hangars.ts'
 import { dessinerLeBouclier } from './bouclier.ts'
@@ -9226,7 +9226,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const rangs = Math.ceil(LISTE.length / cols)
     const vue_ = LISTE.find((pe) => pe.id === peauVue) ?? peauCourante()
     const fermee = peauVerrouillee(vue_)
-    const message = fermee ? 'Débloquez cette apparence dans les missions.' : descriptionDeLaPeau(flotte.actif, vue_)
+    // (… PLUS LE PETIT MOT DES APPARENCES — Keko, 12/12 : « enlève les descriptions textuelles des skins, ce n'est pas utile » ;
+    // l'encart ne dit plus que ce qu'une verrouillée est à débloquer)
+    const message = fermee ? 'Débloquez cette apparence dans les missions.' : ''
     const aDebloquer = message !== ''
     const hm = aDebloquer ? 3 * INTERLIGNE + 4 : 0
     const cw = Math.min(56, Math.floor((W - 24 - (cols - 1) * 4) / cols))
