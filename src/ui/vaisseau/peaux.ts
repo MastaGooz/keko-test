@@ -433,11 +433,77 @@ const PEAUX: Record<string, Peau[]> = {
  * c'est un truc à débloquer ») : chacune reprend le motif d'une de ses soeurs (`depuis`, son rang dans la liste) sous
  * d'autres couleurs ; l'accent est son décor. Leurs conditions viendront.
  */
-const A_DEBLOQUER: Record<string, { id: string; nom: string; principale: Matiere; rampes: Partial<Record<Matiere, number[]>>; depuis: number }[]> = {
+/**
+ * … PUIS UN HABIT À ELLES (Keko, 12/12 : « pour les skins verrouillés, faire un peu plus que changer la couleur : de légères
+ * variations de forme, de petites choses plus travaillées ») : `habit`, à la place de celui de la soeur — des formes posées sur
+ * les ailes et la coque, qui DÉPASSENT de la silhouette (pointes, antennes, ailerons, couronne) ; d'autant plus travaillé que
+ * sa mission est difficile (la dernière vient d'un boss). Le Chasseur d'abord, pour juger le style.
+ */
+type ADebloquer = { id: string; nom: string; principale: Matiere; rampes: Partial<Record<Matiere, number[]>>; depuis: number; habit?: (cran: number) => Habit }
+const plaque = (pts: [number, number][], mat: Matiere, penche?: number): Forme => ({ pts, mat, relief: 'plat', ...(penche === undefined ? {} : { penche }) })
+const bille = (x: number, y: number, r: number, mat: Matiere): Forme => ({ pts: ovale(x, y, r, r, 8), mat, relief: 'dome', dome: { x, y, rx: r, ry: r } })
+/** JUNGLE (Chasseur, 2e mission) : un camouflage en taches, deux plaques de blindage rapportées au bord d'attaque, une antenne fouet. */
+const HABIT_JUNGLE = (): Habit => ({
+  ailes: COTES.flatMap((s) => [
+    plaque([[-1.2, s * 3.1], [-3.1, s * 2.9], [-4.1, s * 4.5], [-2.8, s * 5.6], [-1.1, s * 4.7]], 'decor2', s),
+    plaque([[-4.5, s * 5.3], [-5.9, s * 4.5], [-6.8, s * 5.7], [-6.3, s * 6.9], [-5, s * 6.6]], 'decor2', s),
+    plaque([[0.7, s * 3.05], [-3.3, s * 6.9], [-4, s * 6.55], [0, s * 2.8]], 'blinde', s),
+    ...[0.2, -1.4, -3].map((x) => bille(x - 0.15, s * (2.95 + (0.2 - x) * 0.93) + s * -0.05, 0.18, 'decor')),
+  ]),
+  coque: [
+    ...COTES.map((s) => plaque([[-0.6, s * 1.7], [-2, s * 2.5], [-3.6, s * 2.1], [-2.7, s * 1.1]], 'decor2')),
+    plaque([[7.2, -0.6], [5.8, -1.3], [5.2, -0.4], [6.1, 0.5]], 'decor2'),
+    // (l'antenne fouet : elle dépasse de la poupe, sa bille de laiton au bout)
+    plaque(barre(-5.8, 1.3, -10.6, 2.9, 0.32), 'acier'),
+    bille(-10.7, 2.95, 0.5, 'decor'),
+    bille(-5.7, 1.3, 0.4, 'acier'),
+  ],
+})
+/** POLAIRE (Chasseur, 4e mission) : des cristaux de glace au bout des ailes (la silhouette s'allonge), des liserés blancs, des éclats sur l'échine. */
+const HABIT_POLAIRE = (): Habit => ({
+  ailes: COTES.flatMap((s) => [
+    plaque([[-4.8, s * 7.9], [-6.4, s * 11.6], [-7.1, s * 8.5]], 'glace'),
+    plaque([[-6.8, s * 8.4], [-9.2, s * 10.8], [-8, s * 8.5]], 'glace'),
+    plaque([[-8, s * 7.1], [-10.8, s * 8.2], [-8, s * 8.5]], 'glace'),
+    plaque(barre(-6.3, s * 2.9, -7.9, s * 7.1, 0.35), 'coque', s),
+    plaque(barre(0.6, s * 2.9, -4.4, s * 7.7, 0.25), 'decor', s),
+  ]),
+  coque: [
+    ...COTES.map((s) => plaque(barre(1, s * 1.25, -6.2, s * 1.55, 0.3), 'decor')),
+    ...[-1.2, -3.2, -5.2].map((x, k) => plaque([[x + 0.9 - k * 0.15, 0], [x, -0.55], [x - 0.6, 0], [x, 0.55]], 'glace')),
+    ...COTES.map((s) => plaque([[6.6, s * 1.2], [5, s * 2.4], [5.6, s * 1.3]], 'glace')),
+  ],
+})
+/** POURPRE (Chasseur, la récompense du boss) : la plus ornée — des filets d'or, une couronne de trois pointes à la poupe, le nez gainé d'or, une gemme qui luit sur le dos, de petits ailerons d'or. */
+const HABIT_POURPRE = (): Habit => ({
+  ailes: COTES.flatMap((s) => [
+    plaque(barre(0.2, s * 3.3, -4.3, s * 7.5, 0.22), 'decor', s),
+    plaque(barre(-1.4, s * 3.1, -5.6, s * 3.4, 0.2), 'decor', s),
+    bille(-2.3, s * 4.6, 0.32, 'decor'),
+    bille(-4.6, s * 5.3, 0.26, 'decor'),
+    // (les ailerons d'or, qui dépassent au bout des ailes)
+    plaque([[-6.9, s * 8.6], [-9.6, s * 9.9], [-8.6, s * 8.2]], 'decor'),
+    plaque([[-4.4, s * 8.1], [-5.6, s * 9.4], [-5.5, s * 8.3]], 'decor'),
+  ]),
+  coque: [
+    // (le nez gainé d'or)
+    plaque([[9.25, 0], [7.6, -1], [6.7, -1.35], [6.4, 0], [6.7, 1.35], [7.6, 1]], 'decor'),
+    plaque(barre(6.5, -1.3, 6.5, 1.3, 0.2), 'decor2'),
+    // (la couronne : trois pointes d'or à la poupe)
+    plaque([[-6.6, 0.55], [-9.9, 0], [-6.6, -0.55]], 'decor'),
+    ...COTES.map((s) => plaque([[-6.3, s * 1.7], [-9, s * 2.9], [-6.9, s * 0.95]], 'decor')),
+    ...COTES.map((s) => plaque(barre(1.6, s * 1.9, -5.4, s * 2.9, 0.2), 'decor')),
+    // (la gemme, sertie d'or, qui luit)
+    bille(-3.6, 0, 1.25, 'decor'),
+    { pts: ovale(-3.6, 0, 0.9, 0.75, 10), mat: 'grenat', relief: 'dome', dome: { x: -3.6, y: 0, rx: 0.9, ry: 0.75 } },
+    { pts: ovale(-3.4, -0.2, 0.3, 0.25, 6), mat: 'grenat', relief: 'emis' },
+  ],
+})
+const A_DEBLOQUER: Record<string, ADebloquer[]> = {
   chasseur: [
-    { id: 'jungle', nom: 'Jungle', principale: 'aile', depuis: 1, rampes: { coque: T(95, 0.3, 0.7), blinde: T(95, 0.25, 0.62, 0.02), aile: T(80, 0.45, 0.6, 0.02), acier: T(40, 0.2, 0.6), verre: AMBRE, decor: T(40, 0.55, 0.9), decor2: T(90, 0.3, 0.4) } },
-    { id: 'polaire', nom: 'Polaire', principale: 'aile', depuis: 2, rampes: { coque: T(205, 0.12, 1.2), blinde: T(205, 0.1, 1.1, 0.02), aile: T(200, 0.65, 0.95, 0.02), acier: T(210, 0.2, 0.8), verre: ENERGIE, decor: T(200, 0.75, 1.05), decor2: T(215, 0.45, 0.55) } },
-    { id: 'pourpre', nom: 'Pourpre', principale: 'aile', depuis: 1, rampes: { coque: T(275, 0.25, 0.55), blinde: T(275, 0.2, 0.5, 0.02), aile: T(300, 0.65, 0.85, 0.02), acier: T(44, 0.45, 0.9), verre: T(44, 0.85, 1.05), decor: T(44, 0.85, 1.1), decor2: T(280, 0.3, 0.4) } },
+    { id: 'jungle', nom: 'Jungle', principale: 'aile', depuis: 1, habit: HABIT_JUNGLE, rampes: { coque: T(95, 0.3, 0.7), blinde: T(95, 0.25, 0.62, 0.02), aile: T(80, 0.45, 0.6, 0.02), acier: T(40, 0.2, 0.6), verre: AMBRE, decor: T(40, 0.55, 0.9), decor2: T(90, 0.3, 0.4) } },
+    { id: 'polaire', nom: 'Polaire', principale: 'aile', depuis: 2, habit: HABIT_POLAIRE, rampes: { coque: T(205, 0.12, 1.2), blinde: T(205, 0.1, 1.1, 0.02), aile: T(200, 0.65, 0.95, 0.02), acier: T(210, 0.2, 0.8), verre: ENERGIE, decor: T(200, 0.75, 1.05), decor2: T(215, 0.45, 0.55) } },
+    { id: 'pourpre', nom: 'Pourpre', principale: 'aile', depuis: 1, habit: HABIT_POURPRE, rampes: { coque: T(275, 0.25, 0.55), blinde: T(275, 0.2, 0.5, 0.02), aile: T(300, 0.65, 0.85, 0.02), acier: T(44, 0.45, 0.9), verre: T(44, 0.85, 1.05), decor: T(44, 0.85, 1.1), decor2: T(280, 0.3, 0.4) } },
   ],
   salamandre: [
     { id: 'givre', nom: 'Givre', principale: 'or', depuis: 1, rampes: { suie: T(210, 0.15, 0.9), or: T(195, 0.6, 1), cuivre: T(215, 0.35, 0.6), ambre: ENERGIE, decor: T(190, 0.7, 1.15) } },
@@ -497,7 +563,7 @@ const A_DEBLOQUER: Record<string, { id: string; nom: string; principale: Matiere
 }
 for (const [modele, l] of Object.entries(A_DEBLOQUER)) {
   const soeurs = PEAUX[modele]
-  for (const d of l) soeurs.push({ id: d.id, nom: d.nom, principale: d.principale, rampes: d.rampes, accent: d.rampes.decor ?? d.rampes[d.principale] ?? ROUGE, habit: (soeurs[d.depuis] ?? soeurs[0]).habit, verrouillee: true })
+  for (const d of l) soeurs.push({ id: d.id, nom: d.nom, principale: d.principale, rampes: d.rampes, accent: d.rampes.decor ?? d.rampes[d.principale] ?? ROUGE, habit: d.habit ?? (soeurs[d.depuis] ?? soeurs[0]).habit, verrouillee: true })
 }
 
 /**
@@ -505,7 +571,7 @@ for (const [modele, l] of Object.entries(A_DEBLOQUER)) {
  * message qui décrit la couleur simplement ») : une phrase, trois lignes au plus dans l'encart du hangar.
  */
 const DESCRIPTIONS: Record<string, Record<string, string>> = {
-  chasseur: { 'origine': 'L’acier bleuté de série, sobre et fiable.', 'corsaire': 'Noir et cramoisi, une verrière d’ambre.', 'aube': 'Ivoire et orange, une bande du nez à la poupe.', 'jungle': 'Vert camouflage, des liserés de laiton.', 'polaire': 'Blanc de neige, des ailes bleu glacier.', 'pourpre': 'Violet profond, rehaussé d’or.' },
+  chasseur: { 'origine': 'L’acier bleuté de série, sobre et fiable.', 'corsaire': 'Noir et cramoisi, une verrière d’ambre.', 'aube': 'Ivoire et orange, une bande du nez à la poupe.', 'jungle': 'Camouflage vert, blindage rapporté, une antenne fouet.', 'polaire': 'Blanc de neige, des cristaux de glace au bout des ailes.', 'pourpre': 'Violet royal, une couronne d’or et une gemme qui luit.' },
   salamandre: { 'origine': 'La suie, le cuivre, des réservoirs de laiton.', 'cendre': 'Gris cendre, des flammes peintes sur les réservoirs.', 'dragon': 'Écailles vert sombre, un œil rouge, des touches d’or.', 'givre': 'Un brasier gelé : acier pâle et réservoirs bleus.', 'soufre': 'Jaune soufre, des fumées de bile.', 'magma': 'Roche noire, fendue de lave orange.' },
   sentinelle: { 'origine': 'Un disque de perle dans un anneau de sarcelle.', 'ambre': 'Bronze et orange, trois rayons de feu.', 'royale': 'Blanc et or, un dôme violet.', 'jade': 'Une pierre de jade, verte et polie.', 'obsidienne': 'Noir volcanique, un anneau violet qui luit.', 'corail': 'Rose corail, des voyants turquoise.' },
   ingenieur: { 'origine': 'Un caisson kaki au pont tôlé et riveté.', 'chantier': 'Jaune d’engin de chantier, des bandes de danger.', 'arctique': 'Blanc de secours, une bande rouge en travers.', 'desert': 'Sable et ocre, poussiéreux comme une piste.', 'marine': 'Bleu marine, des voyants dorés.', 'rouille': 'Une tôle rouillée, des voyants vert d’eau.' },
