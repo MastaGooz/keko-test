@@ -11686,12 +11686,50 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const r = canvas.getBoundingClientRect()
       return directionDuManche(MANCHE, (manche.doigt.x - (r.left + r.width / 2)) * 0.5, (manche.doigt.y - (r.top + r.height / 2)) * 0.5)
     }
+    // (LA MANETTE, d'abord, si on s'en sert — voir `directionDeLaManette`)
+    const pad = directionDeLaManette()
+    if (pad !== null) return pad
     // (A et Q à gauche, pour les deux claviers — et donc E et D à droite, Keko, 15/11)
     // (à l'équipage, les flèches sont au second)
     const f = !COOP
     const x = ((f && touches.has('arrowright')) || touches.has('d') || touches.has('e') ? 1 : 0) - ((f && touches.has('arrowleft')) || touches.has('q') || touches.has('a') ? 1 : 0)
     const y = ((f && touches.has('arrowdown')) || touches.has('s') ? 1 : 0) - ((f && touches.has('arrowup')) || touches.has('z') || touches.has('w') ? 1 : 0)
     return { x, y }
+  }
+  /**
+   * LA MANETTE SUR PC (Keko, 12/12 : « un contrôle manette sur PC, avec les flèches et les sticks — ils font tous la même
+   * chose ») : la croix, le stick gauche et le stick droit poussent le vaisseau, le plus franc des trois l'emporte ; un stick
+   * dose sa poussée (au-delà d'une zone morte de 0,2, ramenée à zéro), la croix pousse à fond. `null` : aucune manette, ou on
+   * ne la touche pas — le clavier et la souris reprennent la main.
+   */
+  function directionDeLaManette(): Vecteur | null {
+    let pads: (Gamepad | null)[] = []
+    try {
+      pads = typeof navigator.getGamepads === 'function' ? Array.from(navigator.getGamepads()) : []
+    } catch {
+      return null
+    }
+    let meilleur: Vecteur | null = null
+    let force = 0
+    const garder = (x: number, y: number): void => {
+      const l = Math.hypot(x, y)
+      if (l > force) (force = l), (meilleur = l > 1 ? { x: x / l, y: y / l } : { x, y })
+    }
+    const MORTE = 0.2
+    for (const g of pads) {
+      if (g === null || !g.connected) continue
+      for (const [ax, ay] of [[0, 1], [2, 3]]) {
+        const x = g.axes[ax] ?? 0
+        const y = g.axes[ay] ?? 0
+        const l = Math.hypot(x, y)
+        if (l > MORTE) garder((x / l) * ((l - MORTE) / (1 - MORTE)), (y / l) * ((l - MORTE) / (1 - MORTE)))
+      }
+      const b = (i: number): number => (g.buttons[i]?.pressed === true ? 1 : 0)
+      const cx = b(15) - b(14)
+      const cy = b(13) - b(12)
+      if (cx !== 0 || cy !== 0) garder(cx, cy)
+    }
+    return meilleur
   }
   /** Où pousse le second (l'équipage) : son manche, ou les flèches. */
   function directionDuSecond(): Vecteur {

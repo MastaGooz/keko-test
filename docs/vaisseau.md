@@ -14143,3 +14143,9 @@ deux minutes de TEMPS RÉEL, pause comprise (et l'invité réessayait deux minut
 est revenu trop tard et a rejoint en nouveau pilote. Maintenant `DUREE_DE_LA_PLACE` 300 s, comptées sur `horlogeDesPlaces`,
 qui ne tourne que la partie animée (figée — pause, choix, soute —, elle s'arrête) ; l'invité réessaie cinq minutes ; passé ce
 temps, rouvrir le lien reprend encore la place tant que l'hôte la garde (sa clé est sur l'appareil).
+
+**LA MANETTE SUR PC (12/12).** Keko : « un contrôle manette sur PC, avec les flèches et les sticks — ils font tous la même
+chose ». `directionDeLaManette` (l'API Gamepad du navigateur, lue à chaque image) : la croix, le stick gauche et le stick
+droit poussent le vaisseau, le plus franc des trois l'emporte ; un stick dose sa poussée (zone morte 0,2), la croix pousse
+à fond ; manette au repos, le clavier et la souris reprennent la main. Les flèches du clavier volaient déjà (comme ZQSD).
+Le vol seulement : les menus restent à la souris. Pas vérifié avec une vraie manette.
