@@ -169,7 +169,7 @@ export function avecLesBonus(base: ConfigVaisseau, b: Bonus): ConfigVaisseau {
   // voir `MUTATIONS` ; une carte d'élément aussi, malgré sa cible « toutes les armes », 24/11), PUIS LES CARTES NORMALES
   // PAR-DESSUS — Keko, 26/11 : « s'assurer que Impulsion et Détonation prennent bien en compte les cartes Zone et portée » :
   // une « Zone et portée » prise avant l'Impulsion grandissait une arme qui n'avait pas encore de zone, et l'onde restait à 16
-  for (const x of b) if (x.stat === 'mutation') c = MUTATIONS.find((mu) => `mutation:${mu.id}` === x.id)?.appliquer(c) ?? c
+  for (const x of b) if (x.stat === 'mutation') c = [...MUTATIONS, ...RELIQUES].find((mu) => `mutation:${mu.id}` === x.id)?.appliquer(c) ?? c
   // (LES CARTES D'UNE ARME ET CELLES DE TOUTES LES ARMES S'ADDITIONNENT, PUIS S'APPLIQUENT UNE FOIS — Keko, 04/12 : « il faut
   // vraiment empêcher qu'elles soient multiplicatives entre elles » : +50 % au laser et +20 % à toutes les armes font +70 %,
   // plus ×1,5 × 1,2 = ×1,8 ; la somme par arme et par stat, appliquée à la fin)
@@ -497,7 +497,7 @@ export const NIVEAU_SPECIAL = 10
 export const NIVEAUX_MIXTES = 3
 export const ARMES_MAX = 4
 // (`element` : une carte d'élément — Keko, 24/11 — voir `ELEMENTAIRES` ; `etat`, l'état qu'une arme portée doit appliquer pour qu'elle paraisse)
-export type Mutation = { id: string; arme: string; sorte: 'arme' | 'variation' | 'element'; nom: string; dit: string; race?: Race; etat?: StatDArme; appliquer: (c: ConfigVaisseau) => ConfigVaisseau }
+export type Mutation = { id: string; arme: string; sorte: 'arme' | 'variation' | 'element' | 'relique'; nom: string; dit: string; race?: Race; etat?: StatDArme; appliquer: (c: ConfigVaisseau) => ConfigVaisseau }
 /** L'arme de départ de ce nom (pas une ajoutée par une variation). */
 const principale = (c: ConfigVaisseau, id: string): Arme | undefined => c.armes.find((a) => a.id === id && a.ajoutee !== true) ?? c.armes.find((a) => a.id === id)
 /** Toutes les armes de ce nom, changées. */
@@ -592,6 +592,23 @@ export const ARMES_DE_FACTION: ArmeDeFaction[] = [
 ]
 export const armeDeFaction = (id: string): ArmeDeFaction | undefined => ARMES_DE_FACTION.find((x) => x.id === id)
 
+/**
+ * LES RELIQUES, LES CARTES DES PUCES (Keko, 12/12 : « quatre cartes dans le pool, même aspect que les cartes spéciales ; une
+ * pour chaque race » — voir `invasion.coffres`) : une puce prise, chaque pilote se voit proposer LA SEULE RELIQUE DE SA RACE ;
+ * UNIQUES, elles ne se cumulent pas (prise, elle ne revient plus de la partie) — « les quatre premières, on en fera plus ».
+ * De la sorte `relique` : aucun tirage des spéciales ne les voit, et elles ne comptent pas parmi les spéciales prises.
+ */
+export const RELIQUES: Mutation[] = [
+  { id: 'relique-humains', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Blindage d’élite', dit: '+1 de surblindage', appliquer: (c) => ({ ...c, plaques: c.plaques + 1 }) },
+  { id: 'relique-essaim', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Chair vive', dit: '+1 % de régénération par % de vie manquant', appliquer: (c) => ({ ...c, regenerationManquante: c.regenerationManquante + 1 }) },
+  { id: 'relique-etheres', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Condensateur', dit: 'Le bouclier se recharge deux fois plus tôt', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, delai: c.bouclier.delai * 0.5 } }) },
+  { id: 'relique-innommes', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Faille', dit: 'Un coup déphasé rend invulnérable 0,5 s', appliquer: (c) => ({ ...c, invulnerableApresDephasage: Math.max(c.invulnerableApresDephasage, 0.5) }) },
+]
+/** La relique de cette race qu'un pilote peut encore prendre (null : prise, ou aucune). */
+export function reliqueDue(race: Race, b: Bonus): Talent | null {
+  const r = RELIQUES.find((x) => x.race === race && !b.some((y) => y.id === `mutation:${x.id}`))
+  return r === undefined ? null : carteSpeciale(r)
+}
 export const MUTATIONS: Mutation[] = [
   // LES NOUVELLES ARMES (une carte chacune)
   ...ARMES_DE_FACTION.map((af): Mutation => ({ id: `arme-${af.id}`, arme: af.id, sorte: 'arme', nom: af.nom, dit: af.dit, race: af.race, appliquer: (c) => (c.armes.some((a) => a.id === af.id) ? c : { ...c, armes: [...c.armes, ...af.armes()] }) })),
@@ -1229,9 +1246,10 @@ export const VARIATIONS_EN_RESERVE: Mutation[] = [
 ]
 /** La carte d'une spéciale. */
 // (une carte d'élément vaut pour toutes les armes)
-export const carteSpeciale = (mu: Mutation): Talent => ({ id: `mutation:${mu.id}`, cible: mu.sorte === 'element' ? { sorte: 'armes' } : { sorte: 'arme', arme: mu.arme }, stat: 'mutation', rarete: 'speciale', bonus: 0, mutation: mu.id })
+export const carteSpeciale = (mu: Mutation): Talent => ({ id: `mutation:${mu.id}`, cible: mu.sorte === 'relique' && mu.race !== undefined ? { sorte: 'faction', race: mu.race } : mu.sorte === 'element' ? { sorte: 'armes' } : { sorte: 'arme', arme: mu.arme }, stat: 'mutation', rarete: 'speciale', bonus: 0, mutation: mu.id })
 /** Les spéciales déjà prises, d'après les bonus du vol. */
-export const mutationsPrises = (b: Bonus): string[] => b.filter((x) => x.stat === 'mutation').map((x) => x.id.slice('mutation:'.length))
+// (… SANS LES RELIQUES : elles ne comptent pas parmi les spéciales des niveaux — voir `RELIQUES`)
+export const mutationsPrises = (b: Bonus): string[] => b.filter((x) => x.stat === 'mutation' && !x.id.startsWith('mutation:relique-')).map((x) => x.id.slice('mutation:'.length))
 /**
  * LE BILAN D'UNE ARME PORTÉE (Keko, 03/12 : « pendant les 30 secondes de sélection de la carte, consulter les armes que
  * j'ai ») : combien de CARTES PROPRES elle a prises — ses cartes de stat et ses variations, jamais celles de toutes les

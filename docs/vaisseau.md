@@ -14374,3 +14374,13 @@ pinces qui claquent, un souffle pneumatique, un accord de lumière en cloches FM
 scintillement qui descend, la dissolution) et `puce-prise.ts` (0,8 s — un coup sourd, un arpège numérique mi5 sol♯5 si5 mi6
 toutes les 45 ms, un pépiement de données, un scintillement de verre).
 … LA PUCE PRISE UNE OCTAVE PLUS BAS (Keko, 12/12 : « trop aigu ») : mi4 à mi5, la FM plus ronde, le scintillement à 2,8 kHz sous 3,8 kHz.
+
+**LES RELIQUES, LES CARTES DES PUCES (12/12).** Keko : « quatre cartes dans le pool, même aspect que les cartes spéciales, une pour
+chaque race » ; « on voit uniquement la carte de la race qu'on joue ; elles sont uniques, on ne peut pas les cumuler ; ce sont les
+quatre premières cartes du pool, on en fera plus ». `RELIQUES` (talents.ts, de la sorte `relique` : aucun tirage des spéciales ne
+les voit, et elles ne comptent pas parmi les spéciales prises — `mutationsPrises`) : L'EMPIRE, « Blindage d'élite », +1 de
+surblindage ; LES XÉNOÏDES, « Chair vive », +1 % de régénération par % de vie manquant (`regenerationManquante`) ; LES VECTRANS,
+« Condensateur », le bouclier se recharge deux fois plus tôt (`bouclier.delai` ×0,5) ; LES YHG'THARR, « Faille », un coup déphasé
+rend invulnérable 0,5 s (Keko : « rend invulnérable un court instant » — `invulnerableApresDephasage` ; le déphasage n'avait plus
+de durée depuis le 24/11). La puce prise : la carte de sa race, SEULE, au milieu, sans tri (`reliqueDue`) ; déjà prise, trois
+légendaires en attendant que le pool grandisse. `&coffre=pres` prend la puce de plus loin (un banc).

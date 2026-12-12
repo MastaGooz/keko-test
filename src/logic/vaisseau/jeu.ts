@@ -98,6 +98,8 @@ export const VAISSEAU = {
    * part, pas des points (Keko, 17/11 : « on régénère les PV en % » : elle suit la coque qui grandit). Zéro : jamais.
    */
   regeneration: 0,
+  /** LA RÉGÉNÉRATION GRANDIT AVEC LA VIE MANQUANTE : +k % par % manquant (la relique des Xénoïdes — voir `RELIQUES`). */
+  regenerationManquante: 0,
   /**
    * LA RÉPARATION DES PLAQUES (l'Empire, Keko, 21/11 — « réparation en % », choisi parmi trois) : une plaque cassée
    * revient au bout de `reparation` secondes sans qu'une autre casse — une à la fois. Zéro : elles ne se réparent pas.
@@ -141,6 +143,8 @@ export const VAISSEAU = {
    * le coup esquivé est annulé, c'est tout — ni intouchable, ni traversée ; `duree` n'est plus que celle de son dessin.
    */
   dephasage: { chance: 0, duree: 0.3 },
+  /** UN DÉPHASAGE REND INVULNÉRABLE tant de secondes (la relique des Yhg'tharr — voir `RELIQUES`). */
+  invulnerableApresDephasage: 0,
   /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
   critiqueToujours: false as boolean,
   /** LA TECHNOLOGIE (la carte de faction, Keko, 30/11 — voir `rareteTiree` dans `talents.ts`) : en points, elle déplace les chances des raretés proposées vers le haut. */
@@ -6722,6 +6726,8 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
   // directement, on tente 1 % à la fois » : 8 points font 7,7 %, 100 en feraient 63 % ; voir `probaDeCritique`)
   if (c.dephasage.chance > 0 && tire(m.graine, m.prochainId++, 31) < probaDeCritique(c.dephasage.chance)) {
     m.dephaseJusque = m.t + c.dephasage.duree
+    // (… ET UN INSTANT D'INVULNÉRABILITÉ, avec la relique des Yhg'tharr — voir `RELIQUES`)
+    if (c.invulnerableApresDephasage > 0) m.intouchableJusque = Math.max(m.intouchableJusque, m.t + c.invulnerableApresDephasage)
     ev.push({ type: 'dephase', x, y })
     return
   }
@@ -11905,7 +11911,8 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     }
   }
   // la coque se régénère, sans attendre (l'Essaim)
-  if (c.regeneration > 0 && m.coque > 0 && m.coque < c.coque) m.coque = Math.min(c.coque, m.coque + c.regeneration * c.coque * dt)
+  // (… GRANDIE PAR LA VIE QUI MANQUE — la relique des Xénoïdes, voir `regenerationManquante`)
+  if (c.regeneration > 0 && m.coque > 0 && m.coque < c.coque) m.coque = Math.min(c.coque, m.coque + c.regeneration * (1 + c.regenerationManquante * (1 - m.coque / c.coque)) * c.coque * dt)
   // la corruption ronge la coque (les Innommés) ; toute rongée, la partie est perdue
   if (c.corruption.ronge > 0 && m.corruption > 0) {
     const d = Math.min(m.corruption, c.corruption.ronge * dt)

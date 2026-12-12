@@ -3,6 +3,8 @@
 // attend, et sa fenêtre passée, il est perdu.
 import { avancerLeMonde, nouveauMonde, VAISSEAU, type ConfigVaisseau, type Evenement } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter } from './hangar.ts'
+import { ajouterLeBonus, avecLesBonus, mutationsPrises, reliqueDue, type Bonus } from './talents.ts'
+import { encaisser } from './jeu.ts'
 
 let echecs = 0
 function verifier(quoi: string, vrai: boolean): void {
@@ -64,6 +66,23 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
   verifier('le premier coffre paraît (loin, hors de portée)', coffres(m) === 1)
   for (let k = 0; k < 60 * 25; k++) avancerLeMonde(c, m, 1 / 60, { x: 0, y: 0 })
   verifier(`le premier attend toujours : le second n'est pas venu, sa fenêtre est perdue (fenêtre suivante : ${m.coffres?.prochaine})`, coffres(m) === 1 && m.coffres?.prochaine === 2)
+}
+
+// (3) LES RELIQUES (Keko, 12/12) : la seule de sa race, unique ; leurs effets ; elles ne comptent pas parmi les spéciales
+{
+  const c = base
+  const r = reliqueDue('humains', [])!
+  verifier('la puce de l’Empire propose sa relique, « Blindage d’élite »', r !== null && r.mutation === 'relique-humains' && r.rarete === 'speciale')
+  const b: Bonus = ajouterLeBonus([], r)
+  verifier('prise, elle ne revient plus (unique), et ne compte pas parmi les spéciales', reliqueDue('humains', b) === null && mutationsPrises(b).length === 0)
+  verifier('Empire : +1 de surblindage', avecLesBonus(c, b).plaques === c.plaques + 1)
+  verifier('Vectrans : le bouclier se recharge deux fois plus tôt', avecLesBonus(c, ajouterLeBonus([], reliqueDue('etheres', [])!)).bouclier.delai === c.bouclier.delai * 0.5)
+  const cx = avecLesBonus(c, ajouterLeBonus([], reliqueDue('essaim', [])!))
+  verifier('Xénoïdes : la régénération grandit de 1 % par % de vie manquant', cx.regenerationManquante === 1)
+  const cy = avecLesBonus({ ...c, coque: 100, dephasage: { ...c.dephasage, chance: 1e6 } }, ajouterLeBonus([], reliqueDue('innommes', [])!))
+  const m = nouveauMonde(cy, 3)
+  encaisser(cy, m, 0, 0, 10, [])
+  verifier(`Yhg'tharr : un coup déphasé rend invulnérable 0,5 s (jusqu'à ${(m.intouchableJusque - m.t).toFixed(2)} s)`, Math.abs(m.intouchableJusque - m.t - 0.5) < 1e-9 && m.coque === 100)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
