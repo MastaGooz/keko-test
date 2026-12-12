@@ -23619,9 +23619,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if ((e.sorte === 'nid' || ro?.or === true) && t - evenementEntreA < ARRIVE_A) continue
         // (UN COFFRE — voir `invasion.coffres` : il se peint avec les effets, `dessinerLesCoffres` ; ici, son halo et sa jauge)
         if (ro?.coffre === true) {
-          p.glow(sx, sy - 4, 26, OR_DES_OBJECTIFS[3], 0.12 + 0.06 * Math.sin(t * 2.5 + e.id))
+          p.glow(sx, sy, 26, N.hex('#3ad8f0'), 0.1 + 0.05 * Math.sin(t * 2.5 + e.id))
           const vieDuCoffre = ro.pvMax * (ro.solidite ?? 1)
-          if (e.pv < vieDuCoffre) dessinerUneJauge(p, sx, sy + 9, 24, e.pv / vieDuCoffre, GRIS_DE_ROCHE[0], GRIS_DE_ROCHE[1], false)
+          if (e.pv < vieDuCoffre) dessinerUneJauge(p, sx, sy + 14, 28, e.pv / vieDuCoffre, GRIS_DE_ROCHE[0], GRIS_DE_ROCHE[1], false)
           continue
         }
         if (ro !== undefined) {
@@ -25356,12 +25356,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * le marqueur de quête (jaune) de celui d'un allié » : l'or reste aux événements.)
    */
   /**
-   * LES COFFRES (voir `invasion.coffres`) — LE COFFRE DU DÉPÔT (« Chest open », Keko, 12/12 : « inspire-toi du coffre de
-   * pixelfx et de son animation d'ouverture »), cerclé de fer sur un bois d'acier bleu, sa fente d'or : fermé, il attend ;
+   * LES COFFRES (voir `invasion.coffres`) — UNE CAISSE MILITAIRE VUE DE DESSUS (`keko/coffre`, Keko, 12/12 : « plus SF, vu de
+   * haut » ; d'abord le « Chest open » du dépôt, vu de côté) : fermée, elle attend ;
    * TOUTES LES TROIS SECONDES IL TREMBLE et la lumière fuit de sa fente (le début de l'animation, rejoué), pour qu'on le
    * voie ; détruit, l'animation entière se joue (`coffreOuvert`) et la puce en sort.
    */
-  const BOIS_DU_COFFRE = ['#0b0d16', '#161b28', '#232b3c', '#334056', '#465772', '#5d7191', '#7a8eae']
   const coffresFx = new Map<number, { fx: Instance; depuis: number }>()
   function dessinerLesCoffres(dt: number): void {
     const vus = new Set<number>()
@@ -25371,13 +25370,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       let c = coffresFx.get(e.id)
       // (le cycle : 0,6 s de tremblement, puis il reste fermé ; un nouveau toutes les trois secondes)
       if (c === undefined || t - c.depuis >= 3) {
-        c = { fx: N.createFx(COFFRE_FX as Module, { x: 0, y: 0, coins: 0, gems: 0, wood: BOIS_DU_COFFRE, seed: 3 + (e.id % 7) }), depuis: t }
+        c = { fx: N.createFx(COFFRE_FX as Module, { x: 0, y: 0, seed: 3 + (e.id % 7) }), depuis: t }
         coffresFx.set(e.id, c)
       }
       if (t - c.depuis < 0.6) c.fx.update(Math.min(dt, 0.05))
       const blanchi = t - (toucheEnnemiA.get(e.id) ?? -10) < 0.035
       c.fx.options.x = Math.round(e.corps.x - camera.x + W / 2) + (blanchi ? (alea(e.id, Math.floor(t * 30), 3) < 0.5 ? -1 : 1) : 0)
-      c.fx.options.y = Math.round(e.corps.y - camera.y + centreY()) + 7
+      c.fx.options.y = Math.round(e.corps.y - camera.y + centreY())
       c.fx.draw(frame)
     }
     for (const id of [...coffresFx.keys()]) if (!vus.has(id)) coffresFx.delete(id)
@@ -26883,7 +26882,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           break
         case 'coffreOuvert':
           // (DÉTRUIT, IL S'OUVRE : l'animation entière du coffre du dépôt — la puce sort quand le couvercle s'ouvre)
-          effets.push({ fx: N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY() + 7, coins: 0, gems: 0, wood: BOIS_DU_COFFRE, seed: 3 + (ev.id % 7) }), x: ev.x, y: ev.y + 7 })
+          effets.push({ fx: N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), seed: 3 + (ev.id % 7) }), x: ev.x, y: ev.y })
           if (!dessinDuSecond) {
             jouer('achat')
             secousse = Math.max(secousse, 0.4)

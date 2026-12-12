@@ -14358,3 +14358,9 @@ LES COFFRES, SECRETS (Keko, 12/12 : « enlève les gemmes qui sortent du coffre 
 quand elle est bien visible, après disparition du coffre ; n'indique pas qu'un coffre a spawn ni sa position via flèche, c'est
 secret ; double les PV du coffre ») : le coffre est recopié dans nos effets (`keko/coffre.js`, l'option `gems`, 0 au vortex) ;
 `puceApres` 0,9 → 3,4 s (l'animation s'efface à 3,3 s) ; plus d'annonce ni de flèche irisée ; `vie` 2 500 → 5 000.
+LE COFFRE VU DE DESSUS, LA PUCE PLUS GROSSE (Keko, 12/12 : « grossis la puce ; change le dessin du coffre pour un truc plus SF, vu
+de haut ») : `keko/coffre.js` RÉÉCRIT — une caisse militaire de 30 × 22, cadre d'acier chanfreiné et ses boulons, deux pinces
+sur les flancs, deux battants cerclés de bandes de danger ambre, un losange de lumière cyan sur leur jointure ; mêmes temps que
+le coffre du dépôt (secousses jusqu'à 0,8 s, les pinces qui sautent, la lumière qui fuit de la jointure ; les battants se
+rétractent dans le cadre sur un ressort, la cavité s'allume, éclat, gerbe, rayons qui tournent ; à 3,3 s elle se dissout pixel
+par pixel) ; `rayon` 13 → 14. La puce à l'échelle 2 (`dessinerPuce`, chaque pixel en fait quatre).

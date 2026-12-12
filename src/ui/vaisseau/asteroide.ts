@@ -947,40 +947,45 @@ export function irise(h: number, l = 0.55, sat = 0.95): number {
  * `age` : depuis sa naissance (elle monte du coffre).
  */
 export function dessinerPuce(p: PeintreRoche & { px(x: number, y: number, c: number): void; rect(x: number, y: number, w: number, h: number, c: number): void }, x0: number, y0: number, t: number, age: number, graine = 0): void {
+  // (DEUX FOIS PLUS GROSSE — Keko, 12/12 : « tu peux grossir la puce ? » : chaque pixel de son dessin en fait quatre)
+  const E = 2
   const monte = Math.min(1, age / 0.45)
   const x = Math.round(x0)
-  const y = Math.round(y0 - 10 * (1 - (1 - monte) * (1 - monte)) + Math.sin(t * 2.4 + tire(graine, 74) * 6.28) * 1.2)
-  const h = (t * 0.35) % 1
-  p.glow(x, y, 20, irise(h), 0.32 + 0.12 * Math.sin(t * 5))
-  p.glow(x, y, 9, irise((h + 0.5) % 1, 0.7), 0.25)
-  // (les pattes, quatre de chaque côté, en or)
+  const y = Math.round(y0 - 14 * (1 - (1 - monte) * (1 - monte)) + Math.sin(t * 2.4 + tire(graine, 74) * 6.28) * 1.5)
+  const q = (i: number, j: number, c: number, w = 1, h = 1): void => p.rect(x + i * E - 1, y + j * E - 1, w * E, h * E, c)
   const H = (h: string): number => (noyau as { hex(h: string): number }).hex(h)
+  const h = (t * 0.35) % 1
+  p.glow(x, y, 34, irise(h), 0.32 + 0.12 * Math.sin(t * 5))
+  p.glow(x, y, 16, irise((h + 0.5) % 1, 0.7), 0.25)
+  // (les pattes, trois de chaque côté, en or)
   const OR = ['#6b3a0c', '#c48412', '#ffe066'].map(H)
   for (let i = 0; i < 3; i++) {
     const d = -3 + i * 3
-    p.px(x - 6, y + d, OR[1]), p.px(x - 5, y + d, OR[2])
-    p.px(x + 5, y + d, OR[1]), p.px(x + 4, y + d, OR[2])
-    p.px(x + d, y - 6, OR[1]), p.px(x + d, y - 5, OR[2])
-    p.px(x + d, y + 5, OR[1]), p.px(x + d, y + 4, OR[2])
+    q(-6, d, OR[1]), q(-5, d, OR[2])
+    q(6, d, OR[1]), q(5, d, OR[2])
+    q(d, -6, OR[1]), q(d, -5, OR[2])
+    q(d, 6, OR[1]), q(d, 5, OR[2])
   }
   // (le boîtier, cerné d'encre)
-  p.rect(x - 4, y - 4, 9, 9, H('#0b0a12'))
-  p.rect(x - 3, y - 3, 7, 7, H('#22263a'))
+  q(-4, -4, H('#0b0a12'), 9, 9)
+  q(-3, -3, H('#22263a'), 7, 7)
   // (le cœur irisé : l'arc-en-ciel coule en diagonale ; un reflet blanc le traverse)
   const reflet = ((t * 0.9 + tire(graine, 75)) % 1.6) * 8 - 3
   for (let j = -2; j <= 2; j++)
     for (let i = -2; i <= 2; i++) {
       const u = (i + j) / 10
       const blanc = Math.abs(i - j - reflet) < 0.8
-      p.px(x + i, y + j, blanc ? H('#ffffff') : irise((h + u + 1) % 1, 0.58 + 0.12 * Math.sin(t * 6 + i - j)))
+      q(i, j, blanc ? H('#ffffff') : irise((h + u + 1) % 1, 0.58 + 0.12 * Math.sin(t * 6 + i - j)))
     }
   // (une étincelle à son coin, qui bat)
   const s = Math.max(0, Math.sin(t * 3.1 + graine))
   if (s > 0.6) {
-    const l = Math.round(2 + 3 * (s - 0.6) / 0.4)
+    const l = Math.round(3 + (5 * (s - 0.6)) / 0.4)
+    const cx = x + 4 * E
+    const cy = y - 4 * E
     for (let k = 1; k <= l; k++) {
-      const c = k === 1 ? H('#ffffff') : irise(h, 0.8)
-      p.px(x + 4 + k, y - 4, c), p.px(x + 4 - k, y - 4, c), p.px(x + 4, y - 4 + k, c), p.px(x + 4, y - 4 - k, c)
+      const c = k <= 2 ? H('#ffffff') : irise(h, 0.8)
+      p.px(cx + k, cy, c), p.px(cx - k, cy, c), p.px(cx, cy + k, c), p.px(cx, cy - k, c)
     }
   }
 }
