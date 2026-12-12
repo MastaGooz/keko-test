@@ -608,7 +608,10 @@ export const VAISSEAU = {
        * était le vaisseau, et il plane `vol` secondes au-dessus de tout (ni morsure ni heurt), jusqu'à lui ; il retombe :
        * l'onde frappe le vaisseau dans `rayon` (`degats` morsures) et les roches dessous (comme sa charge). *Chiffres de moi.*
        */
-      bond: { loin: 260, prepare: 0.6, vol: 1.1, rayon: 46, degats: 5 } } },
+      // (… UNE RECHARGE DE 15 S — Keko, 12/12 : « un cd assez long, 15 s, pour la téléportation et le bond, que le mini-boss
+      // ne colle pas tout le temps » ; À PLUSIEURS, il bondit sur LE PLUS LOIN et le prend pour cible — « pour changer le
+      // focus » —, voir `Ennemi.focus`)
+      bond: { loin: 260, prepare: 0.6, vol: 1.1, rayon: 46, degats: 5, recharge: 15 } } },
     /**
      * LE LÉVIATHAN, LE PREMIER BOSS (Keko, 29/11 : « un premier essai de boss : un énorme serpent mécanique ; pour le tuer, il
      * faut toujours attaquer sa queue — toutes les autres parties sont invincibles ; le joueur peut sélectionner ces segments,
@@ -642,6 +645,11 @@ export const VAISSEAU = {
        */
       // (`vitesse` 1,8 → 1 — Keko, 30/11 : « le faire sortir moins vite » : il sort à sa nage)
       trou: { ouverture: 2.5, emballe: 1.2, vitesse: 1, croissance: 120, fermeture: 0.6, onde: { rayon: 200, recul: 60 } },
+      /** À PLUSIEURS, IL CHANGE DE CIBLE (Keko, 12/12 : « vérifie que le boss change régulièrement de cible parmi les joueurs à
+       * portée » — il ne visait que le premier pilote, et seul lui était blessé par son corps, sa charge et son souffle) :
+       * toutes les `tenue` secondes, entre deux attaques, LE SUIVANT des vaisseaux en vol à `portee` de lui (voir
+       * `Monde.serpent.cible`) ; son corps, sa charge et son souffle blessent chacun de ceux qu'ils touchent. */
+      cible: { tenue: 8, portee: 500 },
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
@@ -685,7 +693,8 @@ export const VAISSEAU = {
       attaques: { premiere: 2, pause: 1.6, repos: 0.6, garde: 120, loin: 230, anticipe: 0.5,
         large: { prepare: 1.4, verrou: 0.6, largeur: 40, longueur: 700, degats: 4 },
         rafale: { n: 3, prepare: 0.9, suite: 0.65, verrou: 0.4, largeur: 12, longueur: 700, degats: 3 },
-        teleport: { prepare: 1.1, min: 110, max: 160 } } },
+        // (… UNE RECHARGE DE 15 S, et À PLUSIEURS, sur LE PLUS LOIN — Keko, 12/12, comme le bond du colosse)
+        teleport: { prepare: 1.1, min: 110, max: 160, recharge: 15 } } },
     /**
      * LE MORTIER (Keko, 29/11 : « un nouveau tireur, plus gros que celui qui tire trois boules ; un vrai gros canon ; il tire
      * une boule beaucoup plus grosse, qui se sépare en plusieurs petites en fin de course — quand elle arrive à une certaine
@@ -2438,6 +2447,9 @@ export type Ennemi = {
   pvGarde?: number
   /** Quand ce segment du Léviathan a craché, à la salve (il rougit avant et pâlit après, au dessin). */
   crachatA?: number
+  /** UN MINI-BOSS : quand son mouvement (le bond, la téléportation) est de nouveau prêt, et LE PILOTE QU'IL A PRIS POUR CIBLE en bondissant sur lui (à plusieurs — voir `colosse.attaques.bond`). */
+  mouvementA?: number
+  focus?: number
   /** UN ASSAILLANT DE LA DÉFENSE : il va au relais, pas au vaisseau (voir `invasion.progression.defense`). */
   assaut?: boolean
   /** … qui chasse le joueur venu à sa portée, plutôt que le dispositif (voir `defense.chasse`). */
@@ -2739,7 +2751,7 @@ export type Monde = {
   /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
   /** LA SURCHAUFFE de chaque arme qui l'a (voir `Arme.surchauffe`) : sa dernière cible, et combien de tirs d'affilée sur elle. */
   surchauffes?: Record<string, { cible: number; n: number }>
-  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
+  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
@@ -4651,7 +4663,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   const b = e.corps
   // (À PLUSIEURS, IL CHASSE LE VAISSEAU EN VOL LE PLUS PROCHE DE LUI — voir `avancerLEquipage` ; Keko, 21/11 : « à plusieurs
   // joueurs, ils iraient vers les autres » ; seul, le vaisseau du joueur, s'il vole)
-  const cible = cibleDeLInsecte(m, b, e.pour)
+  // (UN MINI-BOSS SUIT LE PILOTE SUR QUI IL A BONDI — voir `Ennemi.focus` ; abattu, le plus proche)
+  const cible = (e.focus !== undefined ? cibleDeLInsecte(m, b, e.focus) : null) ?? cibleDeLInsecte(m, b, e.pour)
   const v = cible?.v ?? m.vaisseau
   const enVol = cible !== null
   const abattu = m.equipage === undefined ? m.phase === 'perdu' : !enVol
@@ -5085,15 +5098,25 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   const dj = Math.hypot(v.x - b.x, v.y - b.y) || 1
   e.attaqueA ??= m.t + A.premiere
   if (e.attaque === undefined) {
-    // (LE BOND, LOIN DU VAISSEAU — voir `colosse.attaques.bond` ; le colosse seul)
-    const loin = e.sorte === 'colosse' && dj > I.colosse.attaques.bond.loin
+    // (LE BOND, LOIN DU VAISSEAU — voir `colosse.attaques.bond` ; le colosse seul, sa recharge passée ; à plusieurs, LE PLUS
+    // LOIN des vaisseaux en vol)
+    const BD = I.colosse.attaques.bond
+    const pret = e.sorte === 'colosse' && m.t >= (e.mouvementA ?? 0)
+    const auLoin = pret ? plusLoinDe(m, b) : null
+    const loin = pret && (auLoin?.d ?? dj) > BD.loin
     // (… SANS ATTENDRE SON HEURE : loin, il bondit tout de suite — comme le spectre se téléporte)
     if (!vise || (m.t < e.attaqueA && !loin) || (dj > A.vue && !loin)) return false
     const n = e.coups ?? 0
-    // (tour à tour la charge, la salve et le bond — le cuirassier, la charge seule)
-    const sorte: 'charge' | 'salve' | 'bond' = e.sorte !== 'colosse' ? 'charge' : loin ? 'bond' : (['charge', 'salve', 'bond'] as const)[n % 3]
+    // (tour à tour la charge, la salve et le bond — le bond en recharge, la charge à sa place ; le cuirassier, la charge seule)
+    const cycle = (['charge', 'salve', 'bond'] as const)[n % 3]
+    const sorte: 'charge' | 'salve' | 'bond' = e.sorte !== 'colosse' ? 'charge' : loin ? 'bond' : cycle === 'bond' && !pret ? 'charge' : cycle
     e.coups = n + 1
-    e.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, ...(sorte === 'bond' ? { cible: { x: v.x, y: v.y } } : {}) }
+    let vers: Vecteur = v
+    if (sorte === 'bond') {
+      e.mouvementA = m.t + BD.recharge
+      if (auLoin !== null && m.equipage !== undefined) (e.focus = auLoin.k), (vers = auLoin.v)
+    }
+    e.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, ...(sorte === 'bond' ? { cible: { x: vers.x, y: vers.y } } : {}) }
     ev.push({ type: 'colossePrepare', id: e.id, sorte, x: b.x, y: b.y })
   }
   const at = e.attaque
@@ -5375,15 +5398,21 @@ function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     if (!vise || m.t < e.attaqueA) return false
     const n = e.coups ?? 0
     // (loin du vaisseau, ou une fois sur trois : il se téléporte ; sinon le rayon large et la rafale, tour à tour)
-    const sorte: 'large' | 'rafale' | 'teleport' = dj > A.loin || n % 3 === 2 ? 'teleport' : n % 3 === 0 ? 'large' : 'rafale'
+    // (… SA RECHARGE PASSÉE, et À PLUSIEURS, PRÈS DU PLUS LOIN, qu'il prend pour cible — Keko, 12/12, voir `teleport.recharge`)
+    const pret = m.t >= (e.mouvementA ?? 0)
+    const auLoin = pret ? plusLoinDe(m, b) : null
+    const sorte: 'large' | 'rafale' | 'teleport' = pret && ((auLoin?.d ?? dj) > A.loin || n % 3 === 2) ? 'teleport' : n % 3 === 1 ? 'rafale' : 'large'
     e.coups = n + 1
     let x0 = b.x
     let y0 = b.y
     if (sorte === 'teleport') {
-      const an = Math.atan2(b.y - v.y, b.x - v.x) + (tire(m.graine, e.id, 91, n) * 2 - 1) * 1.2
+      e.mouvementA = m.t + A.teleport.recharge
+      let vers: Vecteur = v
+      if (auLoin !== null && m.equipage !== undefined) (e.focus = auLoin.k), (vers = auLoin.v)
+      const an = Math.atan2(b.y - vers.y, b.x - vers.x) + (tire(m.graine, e.id, 91, n) * 2 - 1) * 1.2
       const d = A.teleport.min + (A.teleport.max - A.teleport.min) * tire(m.graine, e.id, 92, n)
-      x0 = v.x + Math.cos(an) * d
-      y0 = v.y + Math.sin(an) * d
+      x0 = vers.x + Math.cos(an) * d
+      y0 = vers.y + Math.sin(an) * d
       // (dans l'arène, loin de la tempête)
       const r = Math.hypot(x0, y0)
       const lim = c.arene.active ? c.arene.rayon - 60 : Infinity
@@ -6076,8 +6105,21 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     if (e.invincible === true) (e.pv = e.segment!.pvMax), dissiperLesEtats(e)
   })
   const tete = vivants[0].segment!.rang === 0 ? vivants[0] : null
-  const v = m.vaisseau
-  const enVol = m.phase === 'vol'
+  // SA CIBLE (voir `serpent.cible`) : à plusieurs, le suivant des vaisseaux en vol à portée, toutes les `tenue` secondes, entre
+  // deux attaques ; seul, le vaisseau
+  const volants = vaisseauxEnVol(m)
+  {
+    const o = (tete ?? vivants[0]).corps
+    const aPortee = volants.filter((x) => Math.hypot(x.v.x - o.x, x.v.y - o.y) <= S.cible.portee)
+    const libre = tete === null || tete.attaque === undefined
+    if (se.cible === undefined || !volants.some((x) => x.k === se.cible!.k) || (libre && m.t >= se.cible.jusque)) {
+      const choix = aPortee.length > 0 ? aPortee : volants
+      if (choix.length > 0) se.cible = { k: choix[(choix.findIndex((x) => x.k === se.cible?.k) + 1) % choix.length].k, jusque: m.t + S.cible.tenue }
+    }
+  }
+  const cib = volants.find((x) => x.k === se.cible?.k)
+  const v = cib?.v ?? m.vaisseau
+  const enVol = cib !== undefined
   // LA QUEUE : SON BOULET, HORS DU CYCLE DE LA TÊTE (Keko, 12/12 — voir `serpent.attaques.boulet`) ; étourdi, sorti du vol, ou
   // l'anneau qui chargeait détruit, il est perdu
   {
@@ -6088,14 +6130,15 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     if (se.naissance !== undefined) se.bouletA = Math.max(se.bouletA, m.t + B.premiere)
     if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
     if (se.boulet === undefined) {
-      if (enVol && !etourdi && se.naissance === undefined && m.t >= se.bouletA && Math.hypot(v.x - queue.corps.x, v.y - queue.corps.y) <= B.portee) {
+      if (enVol && !etourdi && se.naissance === undefined && m.t >= se.bouletA && volants.some((x) => Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) <= B.portee)) {
         se.boulet = { depuis: m.t, id: queue.id }
         ev.push({ type: 'bouletSeCharge', id: queue.id, x: queue.corps.x, y: queue.corps.y })
       }
     } else if (m.t - se.boulet.depuis >= B.prepare) {
-      // (IL PART : de la queue, droit sur le vaisseau)
+      // (IL PART : de la queue, droit sur le vaisseau — à plusieurs, le plus proche d'elle)
       queue.crachatA = m.t
-      const a0 = Math.atan2(v.y - queue.corps.y, v.x - queue.corps.x)
+      const vq = volants.reduce<Vaisseau>((p, x) => (Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) < Math.hypot(p.x - queue.corps.x, p.y - queue.corps.y) ? x.v : p), v)
+      const a0 = Math.atan2(vq.y - queue.corps.y, vq.x - queue.corps.x)
       m.tirs.push({ id: m.prochainId++, x: queue.corps.x, y: queue.corps.y, vx: Math.cos(a0) * B.vitesse, vy: Math.sin(a0) * B.vitesse, vie: B.vie, degats: c.invasion.morsure * B.degats * faiblesseDe(c, m, queue), arme: 'crachat', gros: B.gros, transperce: { roches: [], vaisseau: false, horsDeVue: B.horsDeVue } })
       ev.push({ type: 'serpentTire', id: queue.id, x: queue.corps.x, y: queue.corps.y, dx: Math.cos(a0), dy: Math.sin(a0), gros: true })
       ;(se.boulet = undefined), (se.bouletA = m.t + B.recharge)
@@ -6159,10 +6202,13 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
             const r0 = rayonDe(c, tete) * A.souffle.depuis
             const x0 = b.x + Math.cos(se.cap) * r0
             const y0 = b.y + Math.sin(se.cap) * r0
-            const px = v.x - x0
-            const py = v.y - y0
-            const s = px * at.dx + py * at.dy
-            if (enVol && s >= -c.rayon && s <= A.souffle.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= A.souffle.largeur / 2 + c.rayon) encaisser(c, m, v.x, v.y, c.invasion.morsure * A.souffle.degats * faiblesseDe(c, m, tete), ev)
+            // (… CHACUN DANS SA BANDE — Keko, 12/12 : seul le premier pilote était blessé)
+            for (const x of volants) {
+              const px = x.v.x - x0
+              const py = x.v.y - y0
+              const s = px * at.dx + py * at.dy
+              if (s >= -c.rayon && s <= A.souffle.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= A.souffle.largeur / 2 + c.rayon) blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * A.souffle.degats * faiblesseDe(c, m, tete), ev)
+            }
             ev.push({ type: 'rayonTire', id: tete.id, x: x0, y: y0, dx: at.dx, dy: at.dy, longueur: A.souffle.longueur, largeur: A.souffle.largeur })
             ;(at.phase = 'repos'), (at.depuis = m.t)
           }
@@ -6172,7 +6218,9 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         vitesse = A.charge.vitesse
         vers = Math.atan2(at.dy, at.dx)
         se.cap = vers
-        if (!at.touche && enVol && Math.hypot(v.x - b.x, v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.touche = true), encaisser(c, m, v.x, v.y, c.invasion.morsure * A.charge.degats * faiblesseDe(c, m, tete), ev)
+        // (… CHACUN QU'ELLE PERCUTE, une fois par course — Keko, 12/12)
+        for (const x of volants)
+          if (!(at.roches ?? []).includes(-1 - x.k) && Math.hypot(x.v.x - b.x, x.v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.roches ??= []).push(-1 - x.k), blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * A.charge.degats * faiblesseDe(c, m, tete), ev)
         // (elle s'arrête au bord de l'arène : il ne charge pas dans la tempête)
         const auBord = c.arene.active && Math.hypot(b.x, b.y) > c.arene.rayon - rayonDe(c, tete) && b.x * at.dx + b.y * at.dy > 0
         if (Math.hypot(b.x - at.x0, b.y - at.y0) >= A.charge.longueur || auBord) {
@@ -6183,6 +6231,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
             at.depuis = m.t
             at.prep = A.charge.prepareSuite
             at.touche = false
+            at.roches = []
             ev.push({ type: 'colossePrepare', id: tete.id, sorte: 'charge', x: b.x, y: b.y })
           } else (at.phase = 'repos'), (at.depuis = m.t)
         }
@@ -6249,12 +6298,28 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   // (… PAS TANT QU'IL SORT DU TROU NOIR — Keko, 12/12 : « que le boss et le trou noir ne blessent pas le joueur tant que
   // l'animation n'est pas finie, la hitbox est bizarre pendant » : un anneau sorti mordait déjà pendant que les autres
   // grandissaient encore ; le trou, lui, ne blesse pas)
-  if (enVol && se.naissance === undefined)
+  // (… CHACUN QU'IL TOUCHE — Keko, 12/12 : seul le premier pilote était mordu)
+  if (se.naissance === undefined)
     for (const e of vivants)
-      if (croissanceDuSegment(c, m, e) >= 1 && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) + c.rayon && m.t >= (e.mordA ?? 0)) {
-        e.mordA = m.t + c.invasion.cadenceMorsure
-        encaisser(c, m, v.x, v.y, c.invasion.morsure * S.morsure * faiblesseDe(c, m, e), ev)
-      }
+      for (const x of volants)
+        if (croissanceDuSegment(c, m, e) >= 1 && Math.hypot(x.v.x - e.corps.x, x.v.y - e.corps.y) <= rayonDe(c, e) + c.rayon && m.t >= (e.mordA ?? 0)) {
+          e.mordA = m.t + c.invasion.cadenceMorsure
+          blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * S.morsure * faiblesseDe(c, m, e), ev)
+        }
+}
+/** Le vaisseau en vol le plus loin de `b`, et sa distance (seul : le sien). */
+function plusLoinDe(m: Monde, b: Vecteur): { k: number; v: Vaisseau; d: number } | null {
+  let r: { k: number; v: Vaisseau; d: number } | null = null
+  for (const x of vaisseauxEnVol(m)) {
+    const d = Math.hypot(x.v.x - b.x, x.v.y - b.y)
+    if (r === null || d > r.d) r = { ...x, d }
+  }
+  return r
+}
+/** Blesse le pilote `k` : celui de ce tour tout de suite, un autre à son tour (voir `avancerLEquipage`). */
+function blesserLePilote(c: ConfigVaisseau, m: Monde, k: number, x: number, y: number, degats: number, ev: Evenement[]): void {
+  if (m.equipage === undefined || k === m.equipage.actif) encaisser(c, m, x, y, degats, ev)
+  else m.equipage.pilotes[k].morsures.push({ x, y, degats })
 }
 /** LES COLOSSES (voir `invasion.colosse`) : le prochain naît à son heure, un seul à la fois ; leur jauge fond sans contrôle. */
 function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {

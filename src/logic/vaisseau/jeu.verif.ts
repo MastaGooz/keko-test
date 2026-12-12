@@ -7866,6 +7866,46 @@ for (const vortex of [true, false]) {
   verifier(`le bond du colosse : loin (320), il bondit (${sortes[0]}), plane (${enLAirVu}) et retombe sur le vaisseau (${atterri === null ? '—' : Math.round(Math.hypot(atterri.x, atterri.y))} du vaisseau), qu'il frappe (${atterri?.touche})`, sortes[0] === 'bond' && enLAirVu && atterri !== null && Math.hypot(atterri.x, atterri.y) < 1 && atterri.touche)
 }
 
+// À PLUSIEURS (Keko, 12/12 : « un cd de 15 s pour la téléportation et le bond ; en multi, le mini-boss cible le joueur le
+// plus loin avec ça pour changer le focus ; vérifie que le boss change régulièrement de cible parmi les joueurs à portée ») :
+// le colosse, près du premier, bondit sur le second, loin, et le garde pour cible ; pas d'autre bond avant 15 s ; le
+// Léviathan passe d'un pilote à l'autre
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const BD = cfg.invasion.colosse.attaques.bond
+  const w = nouveauMonde(cfg, 7)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  ajouterUnPilote(cfg, w, 420, 0)
+  const co: Ennemi = { id: 960, corps: { ...nouveauVaisseau(), x: -60, y: 0 }, pv: 1e12, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true }
+  w.ennemis.push(co)
+  const bonds: { t: number; x: number }[] = []
+  for (let i = 0; i < 60 * 14; i++) {
+    const r = avancerLEquipage([cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+    for (const l of r.evenements) for (const ev of l) if (ev.type === 'colosseAtterrit') bonds.push({ t: w.t, x: ev.x })
+    co.corps = co.attaque?.sorte === 'bond' ? co.corps : { ...co.corps, x: co.focus === 1 ? co.corps.x : -60 }
+  }
+  verifier(`à plusieurs, le colosse bondit sur le plus loin (retombé à x ${bonds[0]?.x.toFixed(0)}, le second pilote à 420) et le garde pour cible (${co.focus}) ; un seul bond en 14 s, la recharge est de ${BD.recharge} s (${bonds.length})`, bonds.length === 1 && Math.abs((bonds[0]?.x ?? 0) - 420) < 2 && co.focus === 1)
+  // (le Léviathan, entre deux pilotes à portée)
+  const w2 = nouveauMonde(cfg, 8)
+  w2.invasion.prochainA = 1e9
+  w2.prochainColosseA = 1e9
+  w2.prochaineAverseA = 1e9
+  ajouterUnPilote(cfg, w2, 120, 0)
+  faireNaitreLeSerpent(cfg, w2, [])
+  const vus = new Set<number>()
+  let changements = 0
+  let avant = -1
+  for (let i = 0; i < 60 * 40; i++) {
+    avancerLEquipage([cfg, cfg], w2, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+    const k = w2.serpent?.cible?.k
+    if (k !== undefined) vus.add(k)
+    if (k !== undefined && k !== avant) (changements += avant >= 0 ? 1 : 0), (avant = k)
+  }
+  verifier(`… le Léviathan change de cible : ${[...vus].join(' et ')} visés, ${changements} changements en 40 s (toutes les ${cfg.invasion.serpent.cible.tenue} s, entre deux attaques)`, vus.size === 2 && changements >= 3)
+}
+
 // LE CRACHEUR LOURD (Keko, 28/11 — voir `invasion.cracheurLourd`) : trois crachats à la fois, en éventail, celui du
 // milieu sur le vaisseau
 {

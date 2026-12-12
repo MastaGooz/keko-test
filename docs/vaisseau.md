@@ -14101,3 +14101,14 @@ Keko : « pas hyper lisible que le boss ne touche pas quand il est en l'air, son
 haut à l'écran, grandit, et devient TRANSLUCIDE (tramé par `fade`, dès l'envol et jusqu'à l'impact), au-dessus de son OMBRE
 noire cernée de rouge (noire seule, elle se perdait sur l'espace). Mesuré à la capture : le colosse est peint par
 `dessinerUnTraqueur` (sa coque gardée), pas par `peindreLeColosse` — c'est là que l'effet est posé.
+
+**LES MINI-BOSS ET LE BOSS À PLUSIEURS (12/12).** Keko : « un cd assez long, 15 s, pour la téléportation et le bond, que le
+mini-boss ne colle pas tout le temps ; en multi, qu'il cible le joueur le plus loin avec ça, pour changer le focus ; et
+vérifie que le boss change aussi régulièrement de cible parmi les joueurs à portée ». LE BOND ET LA TÉLÉPORTATION ont une
+recharge de 15 s (`Ennemi.mouvementA` ; dans leur cycle, en recharge, la charge ou le rayon large à leur place) ; À
+PLUSIEURS, ils partent sur LE PLUS LOIN des vaisseaux en vol (`plusLoinDe`), que le mini-boss garde ensuite pour cible
+(`Ennemi.focus` ; abattu, il revient au plus proche). LE LÉVIATHAN — vérifié : il ne visait QUE le premier pilote (celui
+du tour du monde commun), et seul celui-là était blessé par son corps, sa charge et son souffle — change maintenant de
+cible toutes les 8 s, entre deux attaques, parmi les vaisseaux en vol à 500 de lui (`serpent.cible`, `Monde.serpent.cible`) ;
+son corps, sa charge et son souffle blessent chacun de ceux qu'ils touchent (`blesserLePilote`) ; son boulet part sur le plus
+proche de la queue.
