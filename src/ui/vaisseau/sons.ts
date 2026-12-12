@@ -364,7 +364,8 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
  */
 // (LE HANGAR : 0,32 → 0,22 → 0,14 — Keko : « le volume un peu fort », puis « encore un poil trop forte » ; sans le carillon,
 // la crête qui faisait la normalisation, le morceau remontait de 25 % ; L'ACCUEIL un peu plus présent, il est fait pour taper)
-const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 0.18 }
+// (L'ACCUEIL 0,18 → 0,15 quand sa caisse claire, qui faisait la crête, a baissé : le reste remontait de 18 %)
+const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 0.15 }
 const morceaux = new Map<Morceau, AudioBuffer>()
 let musiqueDemandee = false
 let musiqueJoue: { nom: Morceau; source: AudioBufferSourceNode; gain: GainNode } | null = null
