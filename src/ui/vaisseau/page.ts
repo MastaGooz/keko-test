@@ -10961,18 +10961,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.rect(5, y + 2, 2, h - 4, enAttente ? COQUE[2] : T[1])
       p.rect(5, y + 2, 1, h - 4, enAttente ? COQUE[3] : T[2])
       // 1. LE PUITS (le châssis du vaisseau de la branche) ET L'OBJECTIF, centré sur lui
-      const hh = Math.max(22, Math.min(2, replier(mo.titre, W - 50, GRAS).length) * 10)
+      const hh = Math.max(22, Math.min(2, replier(mo.titre, W - 50, TEXTE).length) * 10)
       const yp = y + 6 + Math.round((hh - 22) / 2)
       plaque(p, 10, yp, 22, 22, 'creux')
       p.glow(21, yp + 11, 13, T[1], enAttente ? 0.1 : 0.3)
       const chassis = mo.navire === undefined ? undefined : pieceDe(modeleDeVaisseau(mo.navire).serie.montees.coque)
       if (chassis !== undefined) dessinerLePictogramme(p, chassis, 21, yp + 11, 22, 22)
-      const lignes = replier(mo.titre, W - 50, GRAS).slice(0, 2)
+      const lignes = replier(mo.titre, W - 50, TEXTE).slice(0, 2)
       // (le haut des capitales ; une ligne fait 7 de haut, deux font 17 : centrées sur le puits)
       const ht = lignes.length * 10 - 3
       const yt = y + 6 + Math.round((hh - ht) / 2)
       // (… EN BLANC FROID, PAS EN IVOIRE — Keko, 12/12 : « trop de beige : le titre de la progression, les titres de quête »)
-      lignes.forEach((li, k) => ecrire(p, li, 38, yt + k * 10, enAttente ? COQUE[4] : N.hex('#e6ebf5'), { police: GRAS }))
+      // (… EN LETTRE ORDINAIRE, PLUS EN GRAS — Keko, 12/12 : « c'est un peu moche »)
+      lignes.forEach((li, k) => ecrire(p, li, 38, yt + k * 10, enAttente ? COQUE[4] : N.hex('#e6ebf5'), { police: TEXTE }))
       let yy = y + 6 + hh
       // 2. CE QU'IL FAUT SAVOIR DE PLUS, éteint
       if (mo.dit !== '') {
