@@ -611,12 +611,12 @@ export const RELIQUES: Mutation[] = [
  */
 export const RELIQUES_COMMUNES: Mutation[] = [
   { id: 'relique-ancrage', arme: 'relique', sorte: 'relique', nom: 'Ancrage', dit: 'À l’arrêt, les dégâts montent en 2 s jusqu’à +20 %', appliquer: (c) => ({ ...c, ancrage: c.ancrage + 0.2 }) },
-  { id: 'relique-dos', arme: 'relique', sorte: 'relique', nom: 'Dos au mur', dit: 'Jusqu’à +40 % de dégâts quand le blindage baisse', appliquer: (c) => ({ ...c, dosAuMur: c.dosAuMur + 0.4 }) },
+  { id: 'relique-dos', arme: 'relique', sorte: 'relique', nom: 'Dos au mur', dit: '+40 % de dégâts quand le blindage est sous 20 %', appliquer: (c) => ({ ...c, dosAuMur: c.dosAuMur + 0.4 }) },
   { id: 'relique-veteran', arme: 'relique', sorte: 'relique', nom: 'Vétéran', dit: '+5 % de dégâts par événement réussi', appliquer: (c) => ({ ...c, veteran: c.veteran + 0.05 }) },
-  { id: 'relique-surchauffe', arme: 'relique', sorte: 'relique', nom: 'Surchauffe', dit: '+0,5 % de dégâts pendant 2 s par cristal, jusqu’à +20 %', appliquer: (c) => ({ ...c, surchauffe: c.surchauffe + 0.005 }) },
-  { id: 'relique-trophee', arme: 'relique', sorte: 'relique', nom: 'Trophée', dit: 'Un ennemi tué d’un coup critique lâche un cristal de plus', appliquer: (c) => ({ ...c, trophee: c.trophee + 1 }) },
+  { id: 'relique-surchauffe', arme: 'relique', sorte: 'relique', nom: 'Surchauffe', dit: 'Ramasser des cristaux augmente les dégâts, jusqu’à +20 %', appliquer: (c) => ({ ...c, surchauffe: c.surchauffe + 0.005 }) },
+  { id: 'relique-trophee', arme: 'relique', sorte: 'relique', nom: 'Trophée', dit: 'Un ennemi tué d’un coup critique lâche deux fois ses cristaux', appliquer: (c) => ({ ...c, trophee: c.trophee + 1 }) },
   { id: 'relique-prospecteur', arme: 'relique', sorte: 'relique', nom: 'Prospecteur', dit: 'Les astéroïdes donnent 50 % de cristaux en plus', appliquer: (c) => ({ ...c, prospecteur: c.prospecteur + 0.5 }) },
-  { id: 'relique-patience', arme: 'relique', sorte: 'relique', nom: 'Patience', dit: '+2 de chance de critique par relance gardée, jusqu’à +20', appliquer: (c) => ({ ...c, patience: c.patience + 0.02 }) },
+  { id: 'relique-patience', arme: 'relique', sorte: 'relique', nom: 'Patience', dit: '+2 % de chance d’avoir de meilleures améliorations par relance en stock', appliquer: (c) => ({ ...c, patience: c.patience + 0.02 }) },
 ]
 /** La relique de cette race qu'un pilote peut encore prendre (null : prise, ou aucune). */
 export function reliqueDue(race: Race, b: Bonus): Talent | null {

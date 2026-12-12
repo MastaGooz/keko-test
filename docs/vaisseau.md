@@ -14401,3 +14401,9 @@ ce pas), PROSPECTEUR (+50 % de cristaux des astéroïdes), PATIENCE (+2 points d
 « Dégâts » (`degatsDesReliques`, sur les insectes). Écartées : Adrénaline (déjà une maîtrise), Frères d'armes et Escadrille (inutiles
 seul), Rente, Charognard. LE CHOIX D'UNE PUCE : TROIS CARTES — la relique de sa race tant qu'elle n'est pas prise, complétée de
 communes (`reliquesDuChoix`), toutes uniques ; sans tri. Les communes ont le réticule de toutes les armes.
+LES RELIQUES COMMUNES, REPRISES (Keko, 12/12) : PROSPECTEUR vaut pour qui détruit la roche (son butin se compte avec la
+configuration du coup fatal) ; PATIENCE, « +2 % de chance d'avoir de meilleures améliorations par relance en stock » (la stat de
+l'Ingénierie, `technologie`, d'abord du critique) ; TROPHÉE, l'ennemi tué d'un critique LÂCHE SES CRISTAUX UNE SECONDE FOIS (Keko :
+« un petit cristal de plus, c'est pas fou ; ça dépend de l'ennemi ? » — `ennemiDetruit.butin`) ; SURCHAUFFE, « Ramasser des
+cristaux augmente les dégâts, jusqu'à +20 % » ; DOS AU MUR, « +40 % de dégâts quand le blindage est sous 20 % » (un seuil,
+`dosAuMurSous`, plus de progression).

@@ -97,7 +97,9 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
   const cd = avecLesBonus(c, ajouterLeBonus([], reliquesDuChoix(1, 'humains', [{ id: 'mutation:relique-humains', cible: { sorte: 'faction', race: 'humains' }, stat: 'mutation', somme: 0 }]).find((x) => x.mutation === 'relique-dos') ?? reliquesDuChoix(2, 'essaim', []).find((x) => x.mutation === 'relique-dos') ?? { id: 'x', cible: { sorte: 'armes' }, stat: 'mutation', rarete: 'speciale', bonus: 0, mutation: 'relique-dos' }))
   const m = nouveauMonde(cd, 1)
   m.coque = cd.coque * 0.5
-  verifier(`Dos au mur : à mi-blindage, +20 % de dégâts (${(degatsDesReliques(cd, m) * 100).toFixed(0)} %)`, Math.abs(degatsDesReliques(cd, m) - 0.2) < 1e-9)
+  const aMi = degatsDesReliques(cd, m)
+  m.coque = cd.coque * 0.15
+  verifier(`Dos au mur : rien à mi-blindage (${(aMi * 100).toFixed(0)} %), +40 % sous 20 % (${(degatsDesReliques(cd, m) * 100).toFixed(0)} %)`, aMi === 0 && Math.abs(degatsDesReliques(cd, m) - 0.4) < 1e-9)
   const cv = { ...c, veteran: 0.05 }
   const mv = nouveauMonde(cv, 1)
   mv.progression = { temps: 0, prochain: 0, reussis: 3, resultats: [], enCours: null }

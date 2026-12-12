@@ -154,6 +154,7 @@ export const VAISSEAU = {
    */
   ancrage: 0,
   dosAuMur: 0,
+  dosAuMurSous: 0.2,
   veteran: 0,
   surchauffe: 0,
   surchauffeMax: 0.2,
@@ -2980,7 +2981,7 @@ export type Evenement =
   | { type: 'coordination'; x: number; y: number; de: Vecteur[] }
   /** Un obus touche le rival. */
   | { type: 'ennemiTouche'; id: number; x: number; y: number; critique: boolean }
-  | { type: 'ennemiDetruit'; /** IL COMPTE : abattu, pas rongé par la tempête ni soufflé par sa propre larve (`sansButin` — les missions du vortex). */ compte?: boolean; id: number; x: number; y: number; vx: number; vy: number; /** Il est mort EN BRÛLANT (le lance-flammes) : il se consume au lieu d'éclater. */ brule?: boolean; /** Il est mort GELÉ (le givre) : il vole en éclats de glace. */ gele?: boolean; /** Sa sorte et sa taille (ses débris prennent l'acier de sa coque, en nombre selon sa taille). */ sorte?: SorteDInsecte; rayon?: number }
+  | { type: 'ennemiDetruit'; /** IL COMPTE : abattu, pas rongé par la tempête ni soufflé par sa propre larve (`sansButin` — les missions du vortex). */ compte?: boolean; id: number; x: number; y: number; vx: number; vy: number; /** Il est mort EN BRÛLANT (le lance-flammes) : il se consume au lieu d'éclater. */ brule?: boolean; /** Il est mort GELÉ (le givre) : il vole en éclats de glace. */ gele?: boolean; /** Sa sorte et sa taille (ses débris prennent l'acier de sa coque, en nombre selon sa taille). */ sorte?: SorteDInsecte; rayon?: number; /** Ce qu'il a lâché d'expérience en cristaux (Trophée le lâche une seconde fois). */ butin?: number }
   /** Une tornade de givre part du vaisseau ; elle s'éteint (voir `Arme.tornade`). */
   | { type: 'tornade'; x: number; y: number; arme: string }
   | { type: 'tornadeFinie'; x: number; y: number }
@@ -3593,6 +3594,14 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   // (une roche violette : pas de cristal vert, seulement ses super cristaux — voir `derive.violette`)
   // (PROSPECTEUR, la relique : les roches rendent plus — voir `ConfigVaisseau.prospecteur`)
   const total = ro?.violette === true ? 0 : ro !== undefined ? Math.round(butinDeLaRoche(c, ro.pvMax) * (1 + c.prospecteur)) : butinDe(c, e)
+  // (son butin, sur son événement — voir Trophée, `ConfigVaisseau.trophee`)
+  for (let i = ev.length - 1; i >= 0; i--) {
+    const x = ev[i]
+    if (x.type === 'ennemiDetruit' && x.id === e.id) {
+      x.butin = total
+      break
+    }
+  }
   // (AU VORTEX, LE BUTIN EN GEMMES — voir `invasion.gemmes` ; et l'aimant, rarement — voir `invasion.aimant`)
   const valeurs: number[] = []
   if (c.invasion.active) for (const v of gemmesDuButin(c, total)) (rendues.push('fer'), valeurs.push(v))
@@ -5536,7 +5545,8 @@ function menerLeSpectre(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
 export function degatsDesReliques(c: ConfigVaisseau, m: Monde): number {
   let k = 0
   if (c.ancrage > 0) k += c.ancrage * (m.ancre ?? 0)
-  if (c.dosAuMur > 0 && c.coque > 0) k += c.dosAuMur * Math.max(0, Math.min(1, 1 - m.coque / c.coque))
+  // (DOS AU MUR : tout le bonus sous `dosAuMurSous` du blindage — Keko, 12/12 : « plutôt qu'un truc progressif »)
+  if (c.dosAuMur > 0 && c.coque > 0 && m.coque < c.dosAuMurSous * c.coque) k += c.dosAuMur
   if (c.veteran > 0) k += c.veteran * (m.progression?.reussis ?? 0)
   if (c.surchauffe > 0) k += Math.min(c.surchauffeMax, c.surchauffe * (m.cristauxRecents ?? []).filter((t) => m.t - t < c.surchauffeDuree).length)
   return k
@@ -12876,15 +12886,16 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   propagerLeFeu(c, m, dt, ev)
   menerLAuraGlaciale(c, m, ev)
   majorerParLAcide(c, m, avantLAcide, ev)
-  // (TROPHÉE, la relique : un ennemi tué ce pas, frappé d'un critique ce pas, lâche un cristal de plus — voir `ConfigVaisseau.trophee`)
+  // (TROPHÉE, la relique : un ennemi tué ce pas, frappé d'un critique ce pas, LÂCHE SES CRISTAUX UNE SECONDE FOIS — Keko, 12/12 :
+  // « un petit cristal de plus, c'est pas fou ; ça dépend de l'ennemi ? » ; voir `ConfigVaisseau.trophee`)
   if (c.trophee > 0 && c.invasion.active) {
     const critiques = new Set(ev.filter((x) => x.type === 'ennemiTouche' && x.critique).map((x) => (x as { id: number }).id))
     for (const x of ev)
-      if (x.type === 'ennemiDetruit' && x.compte && critiques.has(x.id))
-        for (let i = 0; i < c.trophee; i++) {
+      if (x.type === 'ennemiDetruit' && x.compte && critiques.has(x.id) && (x.butin ?? 0) > 0)
+        gemmesDuButin(c, (x.butin ?? 0) * c.trophee).forEach((valeur, i) => {
           const an = tire(x.id, 61, i) * Math.PI * 2
-          m.pepites.push({ id: m.prochainId++, x: x.x, y: x.y, vx: Math.cos(an) * 30, vy: Math.sin(an) * 30, graine: hache(x.id, 62 + i), minerai: 'fer', valeur: 1 })
-        }
+          m.pepites.push({ id: m.prochainId++, x: x.x, y: x.y, vx: Math.cos(an) * 30, vy: Math.sin(an) * 30, graine: hache(x.id, 62 + i), minerai: 'fer', valeur })
+        })
   }
   if (avantLAchevement !== null) achever(c, m, avantLAchevement, ev)
   delete m.masquees

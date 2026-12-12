@@ -3235,10 +3235,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX_ && !dessinDuSecond) noterLaCarteDesMissions(ta)
     if (confSansTalents === null) confSansTalents = CONF
     bonusDuVol = ajouterLeBonus(bonusDuVol, ta)
-    // (PATIENCE, la relique : +2 points de critique par relance gardée, jusqu'à dix — voir `RELIQUES_COMMUNES`)
+    // (PATIENCE, la relique : +2 points de chance d'avoir de meilleures améliorations par relance en stock — la stat de
+    // l'Ingénierie, `technologie` — Keko, 12/12 : d'abord du critique ; voir `RELIQUES_COMMUNES`)
     if (bonusDuVol.some((x) => x.id === 'mutation:relique-patience')) {
-      const relances = Math.min(10, triDe(autreEnCours?.k ?? 0, CONF).relances)
-      bonusDuVol = [...bonusDuVol.filter((x) => x.id !== 'relique:patience'), { id: 'relique:patience', cible: { sorte: 'armes' }, stat: 'critique', somme: 0.02 * relances, n: 0 }]
+      const relances = triDe(autreEnCours?.k ?? 0, CONF).relances
+      bonusDuVol = [...bonusDuVol.filter((x) => x.id !== 'relique:patience'), { id: 'relique:patience', cible: { sorte: 'faction', race: modeleDeVaisseau(flotte.actif).race }, stat: 'technologie', somme: 0.02 * relances, n: 0 }]
     }
     const avant = CONF
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
