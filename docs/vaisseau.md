@@ -14364,3 +14364,6 @@ sur les flancs, deux battants cerclés de bandes de danger ambre, un losange de 
 le coffre du dépôt (secousses jusqu'à 0,8 s, les pinces qui sautent, la lumière qui fuit de la jointure ; les battants se
 rétractent dans le cadre sur un ressort, la cavité s'allume, éclat, gerbe, rayons qui tournent ; à 3,3 s elle se dissout pixel
 par pixel) ; `rayon` 13 → 14. La puce à l'échelle 2 (`dessinerPuce`, chaque pixel en fait quatre).
+LA PUCE AU CENTRE, AU CONTACT (Keko, 12/12 : « fais apparaître la puce au centre du coffre, et diminue sa zone de ramassage, je
+la ramasse sans la toucher ») : elle naît au centre et ne monte plus ; elle se prend à `rayon` + `coffres.contact` (7) — d'abord
+la marge des objets (16).

@@ -949,9 +949,10 @@ export function irise(h: number, l = 0.55, sat = 0.95): number {
 export function dessinerPuce(p: PeintreRoche & { px(x: number, y: number, c: number): void; rect(x: number, y: number, w: number, h: number, c: number): void }, x0: number, y0: number, t: number, age: number, graine = 0): void {
   // (DEUX FOIS PLUS GROSSE — Keko, 12/12 : « tu peux grossir la puce ? » : chaque pixel de son dessin en fait quatre)
   const E = 2
-  const monte = Math.min(1, age / 0.45)
+  // (… AU CENTRE DU COFFRE, là où elle se prend — Keko, 12/12 : elle ne monte plus)
+  void age
   const x = Math.round(x0)
-  const y = Math.round(y0 - 14 * (1 - (1 - monte) * (1 - monte)) + Math.sin(t * 2.4 + tire(graine, 74) * 6.28) * 1.5)
+  const y = Math.round(y0 + Math.sin(t * 2.4 + tire(graine, 74) * 6.28) * 1.5)
   const q = (i: number, j: number, c: number, w = 1, h = 1): void => p.rect(x + i * E - 1, y + j * E - 1, w * E, h * E, c)
   const H = (h: string): number => (noyau as { hex(h: string): number }).hex(h)
   const h = (t * 0.35) % 1
