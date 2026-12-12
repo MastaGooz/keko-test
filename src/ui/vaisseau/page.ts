@@ -28680,6 +28680,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (le bilan ne s'affiche plus au hangar : Keko l'a fait retirer ; les compteurs et le trésor disent tout)
           break
         }
+        case 'tenacite':
+          // (LA TÉNACITÉ LE SAUVE — la maîtrise, voir `TENACITE` : un éclair d'or, une gerbe, le son de la réanimation, le toast)
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 26, c: [N.WHITE, PEPITE[3], PEPITE[2], PEPITE[1], PEPITE[0]] })
+          for (let i = 0; i < 20; i++) {
+            const a = (i / 20) * Math.PI * 2
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(50, 110), Math.sin(a) * R.range(50, 110), R.range(0.3, 0.6), i % 3 === 0 ? N.WHITE : PEPITE[i % 2 === 0 ? 3 : 2], 1, 2)
+          }
+          jouerUnNouveau('reanimation')
+          secouer(1.5)
+          annoncer('Ténacité', 'Vous tenez bon', false)
+          break
         case 'perdu': {
           // le joueur explose et disparaît ; l'écran de fin attend que la boule de feu soit passée
           jouer(sonDeLaMort())

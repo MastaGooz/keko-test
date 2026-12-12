@@ -3,7 +3,7 @@
  */
 import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, lireArbre, MAITRISE, prixDuNiveau, rembourser, valeurDe, FOIS_LA_CARTE, type Arbre } from './arbre.ts'
 import { avecLesBonus, ajouterLeBonus, apresLaPrise, bannir, carte, cartesDuTri, triNeuf, unCranPlusRare, verrouiller } from './talents.ts'
-import { avancerLeMonde, encaisser, nouveauMonde, SAUVETAGE, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
+import { avancerLeMonde, encaisser, nouveauMonde, SAUVETAGE, TENACITE, recompenseDeFin, VAISSEAU, type ConfigVaisseau } from './jeu.ts'
 
 let echecs = 0
 function verifier(quoi: string, vrai: boolean): void {
@@ -99,6 +99,21 @@ const auNiveau = (arbre: Arbre): [number, number] => {
 const [nR, coqueR] = auNiveau({ reparation: 6 })
 const [nS, coqueS] = auNiveau({})
 verifier(`Réparation maîtrisée : niveau ${nR}, blindage ${(coqueR * 100).toFixed(0)} % ; sans elle, niveau ${nS}, ${(coqueS * 100).toFixed(0)} %`, nR === 2 && nS === 2 && Math.abs(coqueR - 0.7) < 0.005 && Math.abs(coqueS - 0.5) < 0.005)
+
+// LA TÉNACITÉ (Keko, 12/12) : une fois par partie, le coup fatal rend 50 % du blindage ; le suivant abat
+{
+  const cT = configAvecLArbre({ ...C0, coque: 100 } as ConfigVaisseau, { vitesseReanimation: MAITRISE })
+  const w = nouveauMonde(cT, 3)
+  w.coque = 10
+  const evs: { type: string }[] = []
+  encaisser(cT, w, 0, 0, 50, evs as never)
+  const sauve = w.phase === 'vol' && Math.abs(w.coque - cT.coque * TENACITE.blindage) < 1e-9 && evs.some((e) => e.type === 'tenacite')
+  w.intouchableJusque = -1
+  encaisser(cT, w, 0, 0, 1e6, evs as never)
+  const w2 = nouveauMonde(configAvecLArbre({ ...C0, coque: 100 } as ConfigVaisseau, {}), 3)
+  encaisser(configAvecLArbre({ ...C0, coque: 100 } as ConfigVaisseau, {}), w2, 0, 0, 1e6, [])
+  verifier(`Ténacité maîtrisée : le premier coup fatal laisse ${TENACITE.blindage * 100} % du blindage (${sauve}), le second abat (${w.phase}) ; sans elle, abattu (${w2.phase})`, sauve && w.phase === 'perdu' && w2.phase === 'perdu')
+}
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
 console.log('Tout passe.')

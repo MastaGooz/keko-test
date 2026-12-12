@@ -2751,6 +2751,8 @@ export type Monde = {
   /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
   /** LA SURCHAUFFE de chaque arme qui l'a (voir `Arme.surchauffe`) : sa dernière cible, et combien de tirs d'affilée sur elle. */
   surchauffes?: Record<string, { cible: number; n: number }>
+  /** LA TÉNACITÉ A DÉJÀ SERVI dans cette partie (voir `TENACITE`) — à chaque pilote la sienne. */
+  tenaciteUsee?: boolean
   serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
@@ -3150,6 +3152,8 @@ export type Evenement =
   | { type: 'bombe'; x: number; y: number }
   | { type: 'explosion'; x: number; y: number; rayon: number }
   | { type: 'perdu' }
+  /** LA TÉNACITÉ LE SAUVE (la maîtrise — voir `TENACITE`) : il n'est pas abattu, il reprend la moitié de son blindage. */
+  | { type: 'tenacite'; x: number; y: number }
   /** L'invasion : une vague commence ; un insecte traverse le portail. */
   | { type: 'vague'; numero: number; nombre: number; cadrans: number[] }
   | { type: 'traverse'; id: number; x: number; y: number }
@@ -6638,8 +6642,6 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
   if (m.t < m.intouchableJusque) return
   m.toucheA = m.t
   const degats = degats0
-  // (LA MAÎTRISE « VITESSE DE RÉANIMATION » : touché, la recharge d'une vie avance de 3 s — voir `invasion.recharge`)
-  if (maitrise(c, 'vitesseReanimation') && m.invasion.vies <= 0 && m.invasion.recharge !== undefined) m.invasion.recharge += 3
   // (UN COUP, BOUCLIER COMPRIS, ROMPT SES TENTACULES — voir `lacherLesOeufs`)
   lacherLesOeufs(c, m, m.equipage?.actif ?? 0, ev)
   let reste = degats
@@ -6685,6 +6687,16 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
   m.coque -= reste
   m.corruption = Math.min(m.corruption, Math.max(0, m.coque))
   ev.push({ type: 'touche', x, y })
+  // (LA MAÎTRISE « TÉNACITÉ » — la case `vitesseReanimation` : UNE FOIS PAR PARTIE, le coup qui l'abattrait lui rend 50 % de
+  // son blindage, et une seconde intouchable — Keko, 12/12 ; d'abord, touché, la recharge d'une vie avançait de 3 s : « à quatre
+  // joueurs, on se fait taper pas mal et on récupère la vie super vite » ; chacun la sienne, voir `CHAMPS_DU_PILOTE`)
+  if (m.coque <= 0 && maitrise(c, 'vitesseReanimation') && m.tenaciteUsee !== true) {
+    m.tenaciteUsee = true
+    m.coque = c.coque * TENACITE.blindage
+    m.intouchableJusque = Math.max(m.intouchableJusque, m.t + TENACITE.intouchable)
+    ev.push({ type: 'tenacite', x: m.vaisseau.x, y: m.vaisseau.y })
+    return
+  }
   if (m.coque <= 0) {
     m.coque = 0
     m.phase = 'perdu'
@@ -6692,6 +6704,8 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
     ev.push({ type: 'perdu' })
   }
 }
+/** LA MAÎTRISE « TÉNACITÉ » (voir `encaisser`) : la part du blindage rendue, la seconde intouchable. */
+export const TENACITE = { blindage: 0.5, intouchable: 1 }
 
 /**
  * LE LANCE-FLAMMES crache : tout ennemi dans le cône, devant la bouche, jusqu'à la portée (plus son rayon), perd les
@@ -12968,7 +12982,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

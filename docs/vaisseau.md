@@ -14184,3 +14184,10 @@ est à débloquer.
 **ATTRACTION, SA MAÎTRISE (12/12).** « 50 % de chances en plus de trouver un aimant » (d'abord deux fois plus). Essayé et retiré
 aussitôt : « les cristaux attirés par un aimant valent 10 % de plus » — Keko : « ça encourage les joueurs à ne pas ramasser les
 cristaux, sauf s'ils ont un aimant ».
+
+**TÉNACITÉ, SA MAÎTRISE (12/12).** Keko : « la maîtrise de ténacité en multi ne risque pas de faire récupérer la vie très très
+vite ? à quatre on va se faire taper pas mal » — oui : touché, la recharge d'une vie avançait de 3 s, jusqu'à +12 s par
+seconde à quatre. Remplacée, au choix de Keko : « la première fois de la partie que le joueur devrait être tué, il récupère
+instantanément 50 % de son blindage et n'est pas tué » — « Une fois par partie, au lieu d'être abattu, vous récupérez 50 % de
+blindage » (`TENACITE` : la moitié du blindage, une seconde intouchable ; `Monde.tenaciteUsee`, à chaque pilote la sienne, dans
+`CHAMPS_DU_PILOTE`) ; un éclair d'or, une gerbe, le son de la réanimation, le toast « Ténacité — Vous tenez bon ».
