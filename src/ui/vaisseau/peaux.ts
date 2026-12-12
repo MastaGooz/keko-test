@@ -442,21 +442,25 @@ const PEAUX: Record<string, Peau[]> = {
 type ADebloquer = { id: string; nom: string; principale: Matiere; rampes: Partial<Record<Matiere, number[]>>; depuis: number; habit?: (cran: number) => Habit }
 const plaque = (pts: [number, number][], mat: Matiere, penche?: number): Forme => ({ pts, mat, relief: 'plat', ...(penche === undefined ? {} : { penche }) })
 const bille = (x: number, y: number, r: number, mat: Matiere): Forme => ({ pts: ovale(x, y, r, r, 8), mat, relief: 'dome', dome: { x, y, rx: r, ry: r } })
-/** JUNGLE (Chasseur, 2e mission) : un camouflage en taches, deux plaques de blindage rapportées au bord d'attaque, une antenne fouet. */
+/**
+ * JUNGLE (Chasseur, 2e mission) : un camouflage en taches, deux plaques de blindage rapportées au bord d'attaque, et DEUX
+ * RÉSERVOIRS EN BOUT D'AILE, coiffés de laiton (Keko, 12/12 : l'antenne fouet « dépasse à droite du réacteur, je ne
+ * comprends pas ce qu'elle signifie » — retirée).
+ */
 const HABIT_JUNGLE = (): Habit => ({
   ailes: COTES.flatMap((s) => [
     plaque([[-1.2, s * 3.1], [-3.1, s * 2.9], [-4.1, s * 4.5], [-2.8, s * 5.6], [-1.1, s * 4.7]], 'decor2', s),
     plaque([[-4.5, s * 5.3], [-5.9, s * 4.5], [-6.8, s * 5.7], [-6.3, s * 6.9], [-5, s * 6.6]], 'decor2', s),
     plaque([[0.7, s * 3.05], [-3.3, s * 6.9], [-4, s * 6.55], [0, s * 2.8]], 'blinde', s),
     ...[0.2, -1.4, -3].map((x) => bille(x - 0.15, s * (2.95 + (0.2 - x) * 0.93) + s * -0.05, 0.18, 'decor')),
+    // (le réservoir de bout d'aile : un fuseau, son nez de laiton, une ailette — sous les canons, il ne se voyait pas)
+    { pts: ovale(-5.2, s * 8.9, 3, 0.8, 14), mat: 'decor2', relief: 'cyl' } as Forme,
+    bille(-2.3, s * 8.9, 0.45, 'decor'),
+    plaque([[-7, s * 8.9], [-8.6, s * 10.1], [-8.1, s * 8.9]], 'decor2'),
   ]),
   coque: [
     ...COTES.map((s) => plaque([[-0.6, s * 1.7], [-2, s * 2.5], [-3.6, s * 2.1], [-2.7, s * 1.1]], 'decor2')),
     plaque([[7.2, -0.6], [5.8, -1.3], [5.2, -0.4], [6.1, 0.5]], 'decor2'),
-    // (l'antenne fouet : elle dépasse de la poupe, sa bille de laiton au bout)
-    plaque(barre(-5.8, 1.3, -10.6, 2.9, 0.32), 'acier'),
-    bille(-10.7, 2.95, 0.5, 'decor'),
-    bille(-5.7, 1.3, 0.4, 'acier'),
   ],
 })
 /** POLAIRE (Chasseur, 4e mission) : des cristaux de glace au bout des ailes (la silhouette s'allonge), des liserés blancs, des éclats sur l'échine. */
@@ -571,7 +575,7 @@ for (const [modele, l] of Object.entries(A_DEBLOQUER)) {
  * message qui décrit la couleur simplement ») : une phrase, trois lignes au plus dans l'encart du hangar.
  */
 const DESCRIPTIONS: Record<string, Record<string, string>> = {
-  chasseur: { 'origine': 'L’acier bleuté de série, sobre et fiable.', 'corsaire': 'Noir et cramoisi, une verrière d’ambre.', 'aube': 'Ivoire et orange, une bande du nez à la poupe.', 'jungle': 'Camouflage vert, blindage rapporté, une antenne fouet.', 'polaire': 'Blanc de neige, des cristaux de glace au bout des ailes.', 'pourpre': 'Violet royal, une couronne d’or et une gemme qui luit.' },
+  chasseur: { 'origine': 'L’acier bleuté de série, sobre et fiable.', 'corsaire': 'Noir et cramoisi, une verrière d’ambre.', 'aube': 'Ivoire et orange, une bande du nez à la poupe.', 'jungle': 'Camouflage vert, blindage rapporté, deux réservoirs en bout d’aile.', 'polaire': 'Blanc de neige, des cristaux de glace au bout des ailes.', 'pourpre': 'Violet royal, une couronne d’or et une gemme qui luit.' },
   salamandre: { 'origine': 'La suie, le cuivre, des réservoirs de laiton.', 'cendre': 'Gris cendre, des flammes peintes sur les réservoirs.', 'dragon': 'Écailles vert sombre, un œil rouge, des touches d’or.', 'givre': 'Un brasier gelé : acier pâle et réservoirs bleus.', 'soufre': 'Jaune soufre, des fumées de bile.', 'magma': 'Roche noire, fendue de lave orange.' },
   sentinelle: { 'origine': 'Un disque de perle dans un anneau de sarcelle.', 'ambre': 'Bronze et orange, trois rayons de feu.', 'royale': 'Blanc et or, un dôme violet.', 'jade': 'Une pierre de jade, verte et polie.', 'obsidienne': 'Noir volcanique, un anneau violet qui luit.', 'corail': 'Rose corail, des voyants turquoise.' },
   ingenieur: { 'origine': 'Un caisson kaki au pont tôlé et riveté.', 'chantier': 'Jaune d’engin de chantier, des bandes de danger.', 'arctique': 'Blanc de secours, une bande rouge en travers.', 'desert': 'Sable et ocre, poussiéreux comme une piste.', 'marine': 'Bleu marine, des voyants dorés.', 'rouille': 'Une tôle rouillée, des voyants vert d’eau.' },

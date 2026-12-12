@@ -14031,7 +14031,7 @@ nom en or, en texte maigre — sans le vaisseau quand le nom ne tient pas (« Ra
 **LES APPARENCES À DÉBLOQUER ONT LEUR HABIT (12/12).** Keko : « pour les skins verrouillés, faire un peu plus que changer la
 couleur : de légères variations de forme, de petites choses plus travaillées ». Elles empruntaient l'habit d'une soeur ;
 `ADebloquer.habit` leur en donne un, de formes qui DÉPASSENT de la silhouette, d'autant plus travaillé que la mission est
-difficile. Le Chasseur d'abord, pour juger le style : JUNGLE (camouflage, plaques rapportées au bord d'attaque, antenne fouet
-à billes de laiton), POLAIRE (trois cristaux de glace au bout de chaque aile — la silhouette s'allonge —, liserés, éclats sur
+difficile. Le Chasseur d'abord, pour juger le style : JUNGLE (camouflage, plaques rapportées au bord d'attaque, deux réservoirs
+en bout d'aile coiffés de laiton — l'antenne fouet d'abord, « je ne comprends pas ce qu'elle signifie »), POLAIRE (trois cristaux de glace au bout de chaque aile — la silhouette s'allonge —, liserés, éclats sur
 l'échine), POURPRE, la récompense du boss (filets d'or, nez gainé d'or, couronne de trois pointes à la poupe, ailerons d'or,
 une gemme grenat sertie qui luit). Les autres vaisseaux, une fois le style validé.
