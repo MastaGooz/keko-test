@@ -599,10 +599,10 @@ export const armeDeFaction = (id: string): ArmeDeFaction | undefined => ARMES_DE
  * De la sorte `relique` : aucun tirage des spéciales ne les voit, et elles ne comptent pas parmi les spéciales prises.
  */
 export const RELIQUES: Mutation[] = [
-  { id: 'relique-humains', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Blindage d’élite', dit: '+1 de surblindage', appliquer: (c) => ({ ...c, plaques: c.plaques + 1 }) },
+  { id: 'relique-humains', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Blindage d’élite', dit: '+1 plaque de surblindage', appliquer: (c) => ({ ...c, plaques: c.plaques + 1 }) },
   { id: 'relique-essaim', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Chair vive', dit: '+1 % de régénération par % de vie manquant', appliquer: (c) => ({ ...c, regenerationManquante: c.regenerationManquante + 1 }) },
   { id: 'relique-etheres', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Condensateur', dit: 'Le bouclier se recharge deux fois plus tôt', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, delai: c.bouclier.delai * 0.5 } }) },
-  { id: 'relique-innommes', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Faille', dit: 'Un coup déphasé rend invulnérable 0,5 s', appliquer: (c) => ({ ...c, invulnerableApresDephasage: Math.max(c.invulnerableApresDephasage, 0.5) }) },
+  { id: 'relique-innommes', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Faille', dit: 'Le déphasage rend brièvement invulnérable', appliquer: (c) => ({ ...c, invulnerableApresDephasage: Math.max(c.invulnerableApresDephasage, 0.5) }) },
 ]
 /** La relique de cette race qu'un pilote peut encore prendre (null : prise, ou aucune). */
 export function reliqueDue(race: Race, b: Bonus): Talent | null {

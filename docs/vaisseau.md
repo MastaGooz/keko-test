@@ -14384,3 +14384,4 @@ surblindage ; LES XÉNOÏDES, « Chair vive », +1 % de régénération par % de
 rend invulnérable 0,5 s (Keko : « rend invulnérable un court instant » — `invulnerableApresDephasage` ; le déphasage n'avait plus
 de durée depuis le 24/11). La puce prise : la carte de sa race, SEULE, au milieu, sans tri (`reliqueDue`) ; déjà prise, trois
 légendaires en attendant que le pool grandisse. `&coffre=pres` prend la puce de plus loin (un banc).
+LEURS TEXTES (Keko, 12/12) : « +1 plaque de surblindage », « Le déphasage rend brièvement invulnérable ».
