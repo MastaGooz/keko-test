@@ -993,7 +993,13 @@ export type Allure = {
  * par un vrai changement de carrosserie ») : des formes posées sur les ailes (sous les armes) et sur la coque (par-dessus).
  */
 /** LES MOTIFS DU VER, que ses apparences posent sur chacun de ses anneaux : ils ondulent avec lui (voir `formesDuVer`). */
-export type MotifDuVer = 'taches' | 'lueurs' | 'bandes'
+/**
+ * (… ET TROIS DE PLUS POUR SES APPARENCES À DÉBLOQUER — Keko, 12/12 : « un peu plus que changer la couleur » ; ses anneaux
+ * ondulent, une forme fixe ne les suit pas : c'est le motif, posé anneau par anneau, qui les porte) : `dune` (des taches, et
+ * un second croc de sable devant chaque pic : il se hérisse), `givre` (des lueurs, et un cristal de glace au bout de chaque
+ * pic : la silhouette s'allonge), `toxine` (des pustules de venin sur chaque flanc, un cœur qui luit et bat sur le dos).
+ */
+export type MotifDuVer = 'taches' | 'lueurs' | 'bandes' | 'dune' | 'givre' | 'toxine'
 export type Habit = { ailes: Forme[]; coque: Forme[]; /** (le ver : son motif, posé anneau par anneau) */ motif?: MotifDuVer }
 
 /**
@@ -2650,15 +2656,39 @@ export function formesDuVer(t: number, flamme: number, devie: number, motif?: Mo
       const bx = p.x - uy * s * p.r * 0.8
       const by = p.y + ux * s * p.r * 0.8
       f.push({ pts: [[bx + ux * 0.55, by + uy * 0.55], [bx - ux * lg * 0.85 - uy * s * lg, by - uy * lg * 0.85 + ux * s * lg], [bx - ux * 0.55, by - uy * 0.55]], mat: 'os', relief: 'plat' })
+      // (DUNE : un second croc, de sable, devant le pic)
+      if (motif === 'dune') {
+        const cx = bx + ux * 0.9
+        const cy = by + uy * 0.9
+        f.push({ pts: [[cx + ux * 0.45, cy + uy * 0.45], [cx - ux * lg * 0.5 - uy * s * lg * 0.7, cy - uy * lg * 0.5 + ux * s * lg * 0.7], [cx - ux * 0.45, cy - uy * 0.45]], mat: 'decor', relief: 'plat' })
+      }
+      // (GIVRE : un cristal de glace au bout du pic)
+      if (motif === 'givre') {
+        const tx = bx - ux * lg * 0.85 - uy * s * lg
+        const ty = by - uy * lg * 0.85 + ux * s * lg
+        const ex = -ux * 0.85 - uy * s
+        const ey = -uy * 0.85 + ux * s
+        const el = Math.hypot(ex, ey) || 1
+        const [vx, vy] = [ex / el, ey / el]
+        f.push({ pts: [[tx + vx * 1.3, ty + vy * 1.3], [tx - vy * 0.5, ty + vx * 0.5], [tx - vx * 0.5, ty - vy * 0.5], [tx + vy * 0.5, ty - vx * 0.5]], mat: 'glace', relief: 'plat' })
+      }
+      // (TOXINE : une pustule de venin sur le flanc)
+      if (motif === 'toxine') {
+        const r = p.r * 0.3 * (1 + 0.1 * Math.sin(t * 3 + k + s))
+        const px = p.x - uy * s * p.r * 0.62 - ux * 0.2
+        const py = p.y + ux * s * p.r * 0.62 - uy * 0.2
+        f.push({ pts: ovale(px, py, r, r, 10), mat: 'decor', relief: 'dome', dome: { x: px, y: py, rx: r, ry: r } })
+      }
     }
     f.push({ pts: ovale(p.x, p.y, p.r * 0.95, p.r, 14), mat: 'ver', relief: 'dome', dome: { x: p.x, y: p.y, rx: p.r * 0.95, ry: p.r } })
     // (son anneau de chitine, en travers, vers l'avant)
     const ax = p.x + ux * p.r * 0.5
     const ay = p.y + uy * p.r * 0.5
     f.push({ pts: barre(ax - uy * p.r * 0.85, ay + ux * p.r * 0.85, ax + uy * p.r * 0.85, ay - ux * p.r * 0.85, 0.5), mat: 'anneau', relief: 'plat' })
-    if (motif === 'taches' && k % 2 === 1) f.push({ pts: ovale(p.x - ux * 0.3, p.y - uy * 0.3, p.r * 0.38, p.r * 0.38, 10), mat: 'decor', relief: 'dome', dome: { x: p.x - ux * 0.3, y: p.y - uy * 0.3, rx: p.r * 0.38, ry: p.r * 0.38 } })
-    if (motif === 'lueurs') for (const s of [-1, 1]) f.push({ pts: ovale(p.x - uy * s * p.r * 0.45, p.y + ux * s * p.r * 0.45, 0.42, 0.42, 8), mat: 'decor', relief: 'lueur', ton: Math.round(3 + 2 * (0.5 + 0.5 * Math.sin(t * 4 - k * 0.7))) })
+    if ((motif === 'taches' || motif === 'dune') && k % 2 === 1) f.push({ pts: ovale(p.x - ux * 0.3, p.y - uy * 0.3, p.r * 0.38, p.r * 0.38, 10), mat: 'decor', relief: 'dome', dome: { x: p.x - ux * 0.3, y: p.y - uy * 0.3, rx: p.r * 0.38, ry: p.r * 0.38 } })
+    if (motif === 'lueurs' || motif === 'givre') for (const s of [-1, 1]) f.push({ pts: ovale(p.x - uy * s * p.r * 0.45, p.y + ux * s * p.r * 0.45, 0.42, 0.42, 8), mat: 'decor', relief: 'lueur', ton: Math.round(3 + 2 * (0.5 + 0.5 * Math.sin(t * 4 - k * 0.7))) })
     if (motif === 'bandes') f.push({ pts: barre(p.x - ux * p.r * 0.4, p.y - uy * p.r * 0.4, d.x, d.y, 0.55), mat: 'decor', relief: 'plat' })
+    if (motif === 'toxine') f.push({ pts: ovale(p.x - ux * 0.3, p.y - uy * 0.3, p.r * 0.3, p.r * 0.3, 8), mat: 'decor', relief: 'lueur', ton: Math.round(3 + 2 * (0.5 + 0.5 * Math.sin(t * 3 - k * 0.6))) })
     // (sur le dos, UNE PLAQUE D'OS en pointe vers l'arrière, derrière son anneau de chitine : sa colonne, vue d'en haut)
     const dx0 = p.x + ux * p.r * 0.2
     const dy0 = p.y + uy * p.r * 0.2

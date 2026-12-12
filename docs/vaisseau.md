@@ -14035,3 +14035,19 @@ difficile. Le Chasseur d'abord, pour juger le style : JUNGLE (camouflage, plaque
 en bout d'aile coiffés de laiton — l'antenne fouet d'abord, « je ne comprends pas ce qu'elle signifie »), POLAIRE (trois cristaux de glace au bout de chaque aile — la silhouette s'allonge —, liserés, éclats sur
 l'échine), POURPRE, la récompense du boss (filets d'or, nez gainé d'or, couronne de trois pointes à la poupe, ailerons d'or,
 une gemme grenat sertie qui luit). Les autres vaisseaux, une fois le style validé.
+
+**LES 33 AUTRES APPARENCES À DÉBLOQUER (12/12).** Keko : « super, c'est génial ; fais-moi la même chose pour tous les
+vaisseaux ». Un fichier par race (`habits-empire.ts`, `habits-xenoides.ts`, `habits-vectrans.ts`, `habits-yhgtharr.ts`,
+réunis dans `HABITS_A_DEBLOQUER` de `peaux.ts`), chacun vérifié en capture, du simple à l'orné (la 3e, celle du boss, la plus
+chargée) : la Salamandre (Givre : cristaux de glace aux réservoirs ; Soufre : cristaux et évents de bile ; Magma : croûtes,
+cornes d'obsidienne, cœur de lave), l'Ingénieur (jerricans ; étrave d'or, pare-battages, hublots ; éperons, dents, fanaux),
+le Kraken (fissures de lave et queue de roche ; ocelles et dard ; couronne de cornes et cœur de sang), la Vouivre (écailles
+soulevées ; plaies et bubons ; branchies d'axolotl), la Sentinelle (navettes de jade ; éclats d'obsidienne ; branches de
+corail — `habit.coque` tourne avec son disque, `habit.ailes` reste sur l'anneau), le Frimas (fleurs de cerisier ; arc
+électrique entre les cornes ; croissant de lune d'or), le Pulsar (éclipse ; rubans d'aurore ; couronne de rayons), le Prisme
+(cage hérissée ; druse à la poupe ; auréole d'éclats noirs), le Néant (crocs en tourbillon ; couronne d'épines ; halo d'étoile
+morte), le Tesseract (équerres de reliquaire ; étoile à huit branches ; rose des vents). LE DÉVOREUR, un ver qui ondule, ne
+peut pas porter de forme fixe : trois MOTIFS de plus, posés anneau par anneau dans `formesDuVer` (`dune` : un croc de sable
+devant chaque pic ; `givre` : un cristal au bout de chaque pic ; `toxine` : des pustules et un cœur qui bat). Leurs petits mots
+dans `DESCRIPTIONS`. Réserves notées par les agents : à 40 px, les détails fins (failles, perles semées) se perdent — ce qui
+dépasse de la silhouette se lit ; l'Aurore peut passer pour des traînées.
