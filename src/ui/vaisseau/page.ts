@@ -12483,7 +12483,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let k = 1; k <= S_.anneaux; k++) tailles.add(Math.round(2 * (S_.tailleAnneau + ((S_.tailleQueue - S_.tailleAnneau) * (k - 1)) / Math.max(1, S_.anneaux - 1))) / 2)
       const formes: [FormeDeTraqueur, number, string][] = [[TETE_DU_SERPENT, S_.tailleTete * TETE_DU_SERPENT.vue, 't'], ...[...tailles].map((ta): [FormeDeTraqueur, number, string] => [TRAQUEURS.serpent!, ta * TRAQUEURS.serpent!.vue, ''])]
       coquesDuLeviathanAPeindre = []
-      for (let q = 0; q < 96; q++) for (const [f, S, t_] of formes) coquesDuLeviathanAPeindre.push({ cle: `serpent:${t_}${Math.round(S * 20)}:${q}`, f, S, q, poses: 96 })
+      // (… LA TÊTE D'ABORD — Keko, 12/12, les FPS à la sortie du boss : MESURÉ, la tête se peint tout de suite à chaque pose
+      // neuve, 13 ms l'une, et il sort en tournant ; la liste se vide par la fin : ses poses y sont mises en dernier)
+      for (const tete of [false, true]) for (let q = 0; q < 96; q++) for (const [f, S, t_] of formes) if ((t_ === 't') === tete) coquesDuLeviathanAPeindre.push({ cle: `serpent:${t_}${Math.round(S * 20)}:${q}`, f, S, q, poses: 96 })
     }
     // (… DANS SA ROUILLE — Keko, 30/11 : « parfois certaines parties deviennent grises, selon l'orientation » : la coque se
     // peint dans `metalDuDessin`, que seul le dessin d'un ennemi pose ; peintes d'avance, elles prenaient l'acier du dernier
@@ -12637,9 +12639,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (… SAUF LA TÊTE — Keko, 01/12 : « les mandibules ne sont pas toujours dans le sens de sa tête ; il tourne la tête et
       // elles restent en place » : sa coque empruntait une pose voisine pas encore peinte — parfois loin —, ses mâchoires,
       // elles, sont tracées à son cap exact ; la tête se peint tout de suite à sa pose, les anneaux gardent l'emprunt)
-      if (im === undefined && sorte === 'serpent' && f !== TETE_DU_SERPENT) {
+      // (… LA TÊTE EMPRUNTE AUSSI, MAIS SA VOISINE SEULE — Keko, 12/12, les FPS à la sortie du boss : à 3,75° près, ses
+      // mâchoires restent dans son sens)
+      if (im === undefined && sorte === 'serpent') {
         const base = cle.slice(0, cle.lastIndexOf(':') + 1)
-        for (let d = 1; d <= poses / 2 && im === undefined; d++) im = imagesDesCoques.get(base + ((q + d) % poses)) ?? imagesDesCoques.get(base + ((q - d + poses) % poses))
+        for (let d = 1; d <= (f === TETE_DU_SERPENT ? 1 : poses / 2) && im === undefined; d++) im = imagesDesCoques.get(base + ((q + d) % poses)) ?? imagesDesCoques.get(base + ((q - d + poses) % poses))
         if (im !== undefined && !coquesDemandees.has(cle)) coquesDemandees.set(cle, { cle, f, S, q, poses })
       }
       im ??= coqueGardee(cle, f, S, q, poses)
@@ -20691,6 +20695,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const d = D[y * bw + x]
         const c = o.color[si]
         const l = o.light[si]
+        // (… HORS DU SEGMENT ET DE SON BORD, RIEN — Keko, 12/12, les FPS à la sortie du boss : MESURÉ, les quinze boucliers
+        // prenaient 28 % de l'image ; chaque pixel du carré calculait ses alvéoles, sa trame et le coup avant de ne rien peindre)
+        if (c === 0 && l === 0 && d > E) continue
         // (les alvéoles : deux réseaux de diagonales qui défilent, un losange tous les sept pixels)
         const alveole = ((px_ + 2 * py_ + defile) % 7 + 7) % 7 === 0 || ((px_ - 2 * py_ - defile) % 7 + 7) % 7 === 0
         const pres = ki > 0 ? Math.max(0, 1 - Math.hypot(px_ - ix, py_ - iy) / 16) * ki : 0

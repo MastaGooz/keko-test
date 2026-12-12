@@ -13938,7 +13938,7 @@ désaccordées, rugueuses, saturées, sous un filtre formant —, un SOUFFLE, un
 | `grand-prepare-tir` | le télégraphe d'un tir (salve du colosse ; rayon, rafale et téléportation du spectre ; souffle, salve et boulet du Léviathan) | un bourdon qui monte d'une quinte et bat de plus en plus vite, un souffle, un sifflement qui se tend, 1,1 s |
 | `grand-charge` | la charge (colosse, Léviathan) | un rugissement bref sur un coup sourd et un grand souffle qui passe, 1 s *(plus joué depuis le 12/12)* |
 | `colosse-charge` | la charge du colosse (12/12 : « un peu différentes… celle du boss plus massive ») | la raie FEND L'AIR : un claquement d'ailes, un feulement bref, un sifflement qui monte, passe et retombe (Doppler), une poussée sourde, 0,9 s |
-| `leviathan-charge` | la charge du Léviathan (12/12 ; d'abord « un train qui démarre », seize chocs d'anneaux — « j'aime pas trop ; plus proche de la charge du mini-boss, un peu plus grave ») | la recette du colosse une octave plus bas et plus lente : claquement sourd, feulement grave, souffle qui passe (Doppler de 350 à 1 500 Hz), gros coup sub, 1,2 s |
+| `leviathan-charge` | la charge du Léviathan (12/12 ; d'abord « un train qui démarre », seize chocs d'anneaux — « j'aime pas trop ; plus proche de la charge du mini-boss, un peu plus grave ») | la recette du colosse une octave plus bas et plus lente : claquement sourd, feulement grave, souffle qui passe (Doppler de 350 à 1 500 Hz), gros coup sub, 1,2 s ; puis (« il manque un petit rugissement ») deux voix de gorge à la quinte qui montent de 62 à 92 Hz et retombent, de 0,05 à 0,85 s |
 | `leviathan-boulet` | le boulet part de sa queue (12/12 : « plus sourd et puissant » ; d'abord le tir d'anneau et le tonnerre de l'obus) | un coup de canon étouffé : une bouffée de pression sous un passe-bas qui se referme, un sub de 85 à 28 Hz, un grondement qui traîne ; rien au-dessus de 1 kHz, 1,3 s |
 | `grand-salve` | la salve du colosse | un claquement mouillé, douze éclats de bile, un fond grave, 0,7 s |
 | `spectre-rayon` | les trois rayons de la rafale du spectre | UN TIR SEC (12/12) : un claquement, un zap — deux dents de scie qui plongent de 1 800 à 160 Hz en 0,05 s —, un coup grave, un grésillement bref, 0,55 s |
@@ -13959,3 +13959,15 @@ leurs sons ; la salve dorsale du Léviathan, déjà à lui, ne change pas (son s
 reste, son dernier cri dessous. Lumina ne place pas ses sons : `volumeDUnGrand` (plein à moins de 160, jamais sous 40 % ; le
 Léviathan toujours plein). `colossePrepare` porte maintenant l'`attaque` du Léviathan (charge, souffle, boulet se
 télégraphiaient tous en « charge »). Pour les entendre : `&colosse`, `&spectre`, `&serpent`.
+
+
+**LES FPS À LA SORTIE DU LÉVIATHAN (12/12).** Keko : « une perte de FPS au moment du spawn du boss ». MESURÉ (profil CPU de
+`&serpent&paix`, build non minifié, Chrome sans tête) : de 85 à 27 images/s au pire, quand la tête sort. Deux causes. LA
+TÊTE se peignait tout de suite à chaque pose neuve (13 ms l'une) — elle sort en tournant, et ses poses se peignaient
+d'avance dans le désordre : elles passent maintenant EN PREMIER dans la liste de `peindreDAvanceLeLeviathan`, et une pose
+qui manque emprunte sa voisine (3,75°, les mâchoires restent dans son sens) avant de se peindre dans le budget. LES
+BOUCLIERS des quinze segments protégés : chaque pixel de leur carré calculait alvéoles, trame et coup avant de ne rien peindre
+— il saute maintenant ce qui n'est ni le segment ni son bord. Au pire, 36 à 40 images/s au lieu de 27 (sans tête, en
+SwiftShader : le rapport compte, pas le chiffre). Restent le trou noir (l'effet `hole` du dépôt, ~19 % de l'image) et la
+distance des boucliers (~10 %). En partie normale le boss arrive vers six minutes : tout est peint d'avance bien avant ;
+c'est surtout `&serpent` qui le faisait sentir.
