@@ -69,13 +69,13 @@ export const PRIX_DE_BASE = 25
  */
 export const CASES: CaseDeLArbre[] = [
   { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'degats'), unite: 'pourcent', dit: 'de dégâts', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de blindage' },
-  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'pourcent', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis sous 10 % de blindage (hors boss)' },
+  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'pourcent', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis sous 10 % de blindage (hors mini-boss et boss)' },
   { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique (max 100 %)' },
   { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'cadence'), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence et de durée des attaques quand vous avez moins de 20 % de blindage' },
-  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: 'En stationnaire, la zone et la portée montent en 5 s jusqu’à +30 %' },
-  { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'aimant'), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: '50 % de chances en plus de trouver un aimant' },
+  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: 'En stationnaire, la zone et la portée montent en 2 s jusqu’à +30 %' },
+  { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'aimant'), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: 'Les aimants apparaissent deux fois plus souvent' },
   { id: 'experience', nom: 'Analyse', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'experience'), unite: 'pourcent', dit: 'de cristaux récoltés', maitrise: 'Les cristaux violets valent 100 % de plus' },
-  { id: 'credits', nom: 'Butin', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés' },
+  { id: 'credits', nom: 'Butin', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont triplés' },
   { id: 'relance', nom: 'Nouvelle donne', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'relance par partie', maitrise: 'Sans relance restante, on peut en payer une avec 10 % du blindage' },
   { id: 'bannissement', nom: 'Purge', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'bannissement par partie', maitrise: 'La carte qui remplace la bannie est un cran plus rare' },
   { id: 'vitesseReanimation', nom: 'Ténacité', ligne: 'tirage', base: PRIX_DE_BASE, valeurs: P5(0.1, 0.16, 0.25, 0.35, 0.45), unite: 'pourcent', dit: 'de vitesse de réanimation', maitrise: 'Une fois par partie, au lieu d’être abattu, vous récupérez 50 % de blindage' },
@@ -86,10 +86,10 @@ export const CASES: CaseDeLArbre[] = [
   { id: 'blindage', nom: 'Coque renforcée', ligne: 'survie', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'blindage'), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque réanimation ajoute +5 % de blindage max' },
   { id: 'armure', nom: 'Résilience', ligne: 'survie', base: PRIX_DE_BASE, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invincibilité après avoir subi des dégâts dure deux fois plus longtemps' },
   { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse', maitrise: 'Augmente brièvement la vitesse après avoir subi des dégâts' },
-  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les astéroïdes qui dérivent lentement ne vous blessent plus' },
+  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les collisions avec les astéroïdes font 75 % de dégâts en moins' },
   // (RÉPARATION, À LA PLACE D'HÉRITAGE — Keko, 11/12 : « ça me plaît pas de dépendre du vaisseau sélectionné », « on doit garder
   // les passifs propres » ; les rangs grandissent les soins, la maîtrise répare à chaque niveau, « 20 % »)
-  { id: 'reparation', nom: 'Réparation', ligne: 'survie', base: PRIX_DE_BASE, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de blindage rendu par les soins', maitrise: 'Chaque niveau gagné répare 20 % du blindage' },
+  { id: 'reparation', nom: 'Réparation', ligne: 'survie', base: PRIX_DE_BASE, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de blindage rendu par les soins', maitrise: 'Chaque niveau gagné répare 10 % du blindage' },
 ]
 export const caseDe = (id: string): CaseDeLArbre | undefined => CASES.find((c) => c.id === id)
 
@@ -186,7 +186,9 @@ export function configAvecLArbre(c: ConfigVaisseau, a: Arbre): ConfigVaisseau {
       // (LA MAÎTRISE « ATTRACTION » : les aimants tombent 50 % plus souvent — Keko, 12/12 ; d'abord −20 % de dégâts subis pendant
       // qu'un aimant attire les cristaux, puis deux fois plus souvent ; « les cristaux attirés valent 10 % de plus », essayé et
       // retiré aussitôt : « ça encourage les joueurs à ne pas ramasser les cristaux, sauf s'ils ont un aimant »)
-      aimant: I.aimant * (estMaitrisee(a, 'aimant') ? 1.5 : 1),
+      // (… PUIS DE NOUVEAU DEUX FOIS PLUS, SUR UNE BASE PLUS RARE — Keko, 12/12 : « il y a déjà trop d'aimants, surtout en fin de
+      // partie : un tous les 400 ennemis, et avec la maîtrise, 200 » — voir `invasion.aimant`)
+      aimant: I.aimant * (estMaitrisee(a, 'aimant') ? 2 : 1),
       // (RÉPARATION : les soins ramassés rendent plus — 25 % du blindage de base)
       soin: { ...I.soin, part: I.soin.part * (1 + valeurDe(a, 'reparation')) },
       retour: { ...I.retour, rayon: I.retour.rayon * (1 + valeurDe(a, 'cercle')), vie: Math.max(I.retour.vie, valeurDe(a, 'reanimation')), invincible: I.retour.invincible * (estMaitrisee(a, 'reanimation') ? 2 : 1) },

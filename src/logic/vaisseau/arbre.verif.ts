@@ -50,9 +50,9 @@ verifier('la prime de crédits grandit la récompense de fin (+20 %)', Math.abs(
 const cM = configAvecLArbre(C0, { armure: 6, reanimation: 6, degats: 6, aimant: 6, maniabilite: 5 })
 verifier('acquises, elles passent à la configuration ; au niveau 5, non', cM.maitrises.includes('degats') && cM.maitrises.includes('aimant') && !cM.maitrises.includes('maniabilite'))
 verifier('l’Armure maîtrisée : l’invincibilité après un coup, doublée ; la Réanimation : l’invincibilité du retour, doublée', cM.invulnerabilite === 2 * C0.invulnerabilite && cM.invasion.retour.invincible === 2 * C0.invasion.retour.invincible)
-verifier('Attraction maîtrisée : les aimants tombent 50 % plus souvent', Math.abs(cM.invasion.aimant - 1.5 * C0.invasion.aimant) < 1e-12 && configAvecLArbre(C0, { aimant: 5 }).invasion.aimant === C0.invasion.aimant)
+verifier('Attraction maîtrisée : les aimants tombent deux fois plus souvent', Math.abs(cM.invasion.aimant - 2 * C0.invasion.aimant) < 1e-12 && configAvecLArbre(C0, { aimant: 5 }).invasion.aimant === C0.invasion.aimant)
 const cC = configAvecLArbre(C0, { credits: 6 })
-verifier('les Crédits maîtrisés : les mini-boss et les boss paient double', recompenseDeFin(cC, 1, tableau, { miniBoss: 1, boss: 1 }).total - recompenseDeFin(cC, 1, tableau, { miniBoss: 0, boss: 0 }).total === Math.round(2 * (C0.invasion.recompense.miniBoss + C0.invasion.recompense.boss) * (1 + cC.primeDeCredits)))
+verifier('les Crédits maîtrisés : les mini-boss et les boss paient triple', recompenseDeFin(cC, 1, tableau, { miniBoss: 1, boss: 1 }).total - recompenseDeFin(cC, 1, tableau, { miniBoss: 0, boss: 0 }).total === Math.round(3 * (C0.invasion.recompense.miniBoss + C0.invasion.recompense.boss) * (1 + cC.primeDeCredits)))
 const commune = carte({ sorte: 'armes' }, 'degats', 'commune')
 verifier('un cran plus rare : commune → peu commune ; la légendaire reste', unCranPlusRare(commune).rarete === 'peuCommune' && unCranPlusRare(carte({ sorte: 'armes' }, 'degats', 'legendaire')).rarete === 'legendaire')
 const t0 = { ...triNeuf({ relances: 1, bannissements: 1, verrous: 1 }) }
@@ -64,17 +64,17 @@ verifier('le Verrou maîtrisé : la verrouillée revient un cran plus rare ; un 
 
 verifier('les rangs 1 à 5 valent deux fois les cartes commune à légendaire : le blindage de faction, la chance de critique en points', valeurDe({ blindage: 1 }, 'blindage') === FOIS_LA_CARTE * carte({ sorte: 'faction', race: 'humains' }, 'blindage', 'commune').bonus && valeurDe({ critique: 5 }, 'critique') === FOIS_LA_CARTE * carte({ sorte: 'armes' }, 'critique', 'legendaire').bonus)
 
-// LE RAYON D'ACTION MAÎTRISÉ : en stationnaire, monte en 5 s ; il accélère, retombe
+// LE RAYON D'ACTION MAÎTRISÉ : en stationnaire, monte en 2 s ; il accélère, retombe
 const cS = configAvecLArbre(C0, { portee: 6 })
 const mS = nouveauMonde(cS, 1)
-for (let k = 0; k < 150; k++) avancerLeMonde(cS, mS, 1 / 60, { x: 0, y: 0 })
+for (let k = 0; k < 60; k++) avancerLeMonde(cS, mS, 1 / 60, { x: 0, y: 0 })
 const mi = mS.stationnaire ?? 0
 for (let k = 0; k < 200; k++) avancerLeMonde(cS, mS, 1 / 60, { x: 0, y: 0 })
 const pleinS = mS.stationnaire ?? 0
 for (let k = 0; k < 40; k++) avancerLeMonde(cS, mS, 1 / 60, { x: 1, y: 0 })
 const mN = nouveauMonde(C0, 1)
 for (let k = 0; k < 60; k++) avancerLeMonde(C0, mN, 1 / 60, { x: 0, y: 0 })
-verifier('le Rayon d’action maîtrisé : en stationnaire, à mi-course en 2,5 s, plein en 5 s ; il accélère, il retombe ; sans la maîtrise, rien', Math.abs(mi - 0.5) < 0.02 && pleinS === 1 && (mS.stationnaire ?? 0) < 0.1 && (mN.stationnaire ?? 0) === 0)
+verifier('le Rayon d’action maîtrisé : en stationnaire, à mi-course en 1 s, plein en 2 s ; il accélère, il retombe ; sans la maîtrise, rien', Math.abs(mi - 0.5) < 0.02 && pleinS === 1 && (mS.stationnaire ?? 0) < 0.1 && (mN.stationnaire ?? 0) === 0)
 
 // SAUVETAGE MAÎTRISÉ : le cercle laissé au retour rend 5 % de blindage par seconde à qui y vole, 5 s ; dehors ou après, rien
 const cV: ConfigVaisseau = { ...C0, champ: { ...C0.champ, densite: 0 }, station: { ...C0.station, portee: -1 }, derive: { ...C0.derive, premier: 1e9 }, ennemi: { ...C0.ennemi, apparait: 1e9 } }
@@ -98,7 +98,7 @@ const auNiveau = (arbre: Arbre): [number, number] => {
 }
 const [nR, coqueR] = auNiveau({ reparation: 6 })
 const [nS, coqueS] = auNiveau({})
-verifier(`Réparation maîtrisée : niveau ${nR}, blindage ${(coqueR * 100).toFixed(0)} % ; sans elle, niveau ${nS}, ${(coqueS * 100).toFixed(0)} %`, nR === 2 && nS === 2 && Math.abs(coqueR - 0.7) < 0.005 && Math.abs(coqueS - 0.5) < 0.005)
+verifier(`Réparation maîtrisée : niveau ${nR}, blindage ${(coqueR * 100).toFixed(0)} % ; sans elle, niveau ${nS}, ${(coqueS * 100).toFixed(0)} %`, nR === 2 && nS === 2 && Math.abs(coqueR - 0.6) < 0.005 && Math.abs(coqueS - 0.5) < 0.005)
 
 // LA TÉNACITÉ (Keko, 12/12) : une fois par partie, le coup fatal rend 50 % du blindage ; le suivant abat
 {

@@ -14191,3 +14191,12 @@ seconde à quatre. Remplacée, au choix de Keko : « la première fois de la par
 instantanément 50 % de son blindage et n'est pas tué » — « Une fois par partie, au lieu d'être abattu, vous récupérez 50 % de
 blindage » (`TENACITE` : la moitié du blindage, une seconde intouchable ; `Monde.tenaciteUsee`, à chaque pilote la sienne, dans
 `CHAMPS_DU_PILOTE`) ; un éclair d'or, une gerbe, le son de la réanimation, le toast « Ténacité — Vous tenez bon ».
+
+**L'ÉQUILIBRE DES MAÎTRISES, REVU (12/12).** Après mon avis (trop fortes : Réparation, Précision, Résilience ; trop faibles :
+Attraction, Ingénierie, Butin, Coque renforcée, Pilotage, Rayon d'action), tranché par Keko : PRÉCISION, ni mini-boss ni boss
+(c'était déjà le cas — `achever` écarte les grands —, le texte le dit) ; RÉPARATION 20 % → 10 % par niveau ; L'AIMANT un tous
+les 400 ennemis (d'abord 300 : « trop d'aimants, surtout en fin de partie »), ATTRACTION le double → un tous les 200 ; BUTIN,
+les crédits des grands triplés (« +25 % sur tous les crédits, c'est déjà ce que font les niveaux ; la maîtrise doit ajouter un
+petit truc en plus ») ; COQUE RENFORCÉE inchangée (+5 % par réanimation, +25 % en fin de partie) ; PILOTAGE, les collisions avec
+les astéroïdes — qui dérivent, des vagues, de la tempête — font 75 % de dégâts en moins (`chocDesRoches`) ; RAYON D'ACTION, la
+montée en 2 s (d'abord 5). Ingénierie : en question.

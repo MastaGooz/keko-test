@@ -774,7 +774,9 @@ export const VAISSEAU = {
      * pépites, un symbole d'aimant ; quand on le prend, ça attire toutes les pépites de la map » — « 1 sur 300 ») : la
      * chance qu'un insecte abattu le lâche ; ramassé, toutes les pépites du monde sont aimantées vers le joueur.
      */
-    aimant: 1 / 300,
+    // (… UN TOUS LES 400 — Keko, 12/12 : « trop d'aimants, surtout en fin de partie » ; d'abord un sur 300 ; la maîtrise
+    // « Attraction » le double)
+    aimant: 1 / 400,
     /**
      * LE SOIN (Keko, 22/11 : « un dernier drop des ennemis : une petite chance, un peu comme l'aimant, de looter un truc
      * qu'on peut ramasser et qui soigne du blindage — ou de la carapace pour les Xénoïdes ; comme une potion de soin ») :
@@ -3608,8 +3610,9 @@ export function recompenseDeFin(c: ConfigVaisseau, niveau: number, tableau: Tabl
     { quoi: 'insectes', nombre: tableau.insectes, credits: Math.round(tableau.points * R.parPoint) },
     { quoi: 'roches', nombre: tableau.roches, credits: Math.round(tableau.pointsDeRoches * R.parPointDeRoche) },
     // (LA MAÎTRISE « CRÉDITS » de l'arbre du hangar : les grands paient double)
-    { quoi: 'miniBoss', nombre: equipe.miniBoss, credits: equipe.miniBoss * R.miniBoss * (maitrise(c, 'credits') ? 2 : 1) },
-    { quoi: 'boss', nombre: equipe.boss, credits: equipe.boss * R.boss * (maitrise(c, 'credits') ? 2 : 1) },
+    // (… TRIPLÉS — Keko, 12/12 : d'abord doublés)
+    { quoi: 'miniBoss', nombre: equipe.miniBoss, credits: equipe.miniBoss * R.miniBoss * (maitrise(c, 'credits') ? 3 : 1) },
+    { quoi: 'boss', nombre: equipe.boss, credits: equipe.boss * R.boss * (maitrise(c, 'credits') ? 3 : 1) },
   ] as LigneDeRecompense[]).map((l): LigneDeRecompense => ({ ...l, credits: Math.round(l.credits * (1 + c.primeDeCredits)) })) // (la prime de l'arbre du hangar, ligne par ligne)
     // (… ET AU MOINS 1 CRÉDIT POUR UNE LIGNE QUI COMPTE QUELQUE CHOSE — Keko, 12/12 : « il faut minimum 1, non ? »)
     .map((l): LigneDeRecompense => (l.nombre > 0 ? { ...l, credits: Math.max(1, l.credits) } : l))
@@ -3840,7 +3843,7 @@ function subirLArene(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[], a
     m.vaisseau = { ...m.vaisseau, x: r.x + nx * min, y: r.y + ny * min, vx: vn < 0 ? m.vaisseau.vx - (1 + c.rebond) * vn * nx : m.vaisseau.vx, vy: vn < 0 ? m.vaisseau.vy - (1 + c.rebond) * vn * ny : m.vaisseau.vy }
     if (vn < -c.seuilChoc) {
       chocs.push({ x: r.x + nx * r.rayon, y: r.y + ny * r.rayon, force: -vn, asteroide: -2 })
-      blesserParLaTempete(c, m, r.x + nx * r.rayon, r.y + ny * r.rayon, A.choc * c.uniteDeVie, ev, true)
+      blesserParLaTempete(c, m, r.x + nx * r.rayon, r.y + ny * r.rayon, A.choc * c.uniteDeVie * chocDesRoches(c), ev, true)
       if (m.phase !== 'vol') return chocs
     }
   }
@@ -5379,7 +5382,7 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       }
       if (!enVol || r.brisee === true || r.touche || Math.hypot(q.x - v.x, q.y - v.y) > r.rayon + c.rayon) return
       r.touche = true
-      encaisser(c, m, q.x, q.y, c.invasion.morsure * A.degats, ev)
+      encaisser(c, m, q.x, q.y, c.invasion.morsure * A.degats * chocDesRoches(c), ev)
     })
   }
   // (finie : la dernière roche au bout de la droite)
@@ -6593,7 +6596,7 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
         v.vx += (1 + c.rebond) * vn * nx
         v.vy += (1 + c.rebond) * vn * ny
         // (LA MAÎTRISE « MANIABILITÉ » : elles ne le heurtent plus — il rebondit sans dommage)
-        if (-vn >= c.seuilChoc && !maitrise(c, 'maniabilite')) encaisser(c, m, v.x + nx * c.rayon, v.y + ny * c.rayon, c.derive.choc * c.uniteDeVie, ev)
+        if (-vn >= c.seuilChoc) encaisser(c, m, v.x + nx * c.rayon, v.y + ny * c.rayon, c.derive.choc * c.uniteDeVie * chocDesRoches(c), ev)
         if (m.phase !== 'vol') return false
       }
       continue
@@ -7825,7 +7828,8 @@ function deployerLesTentacules(c: ConfigVaisseau, m: Monde, dt: number): void {
  * secondes et retombe en `descente` ; la page en fait un bonus de zone et de portée de toutes les armes, jusqu'à `max`
  * (d'abord 15 % des explosions à 140 % de zone : ne valait que pour la zone).
  */
-export const STATIONNAIRE = { max: 0.3, montee: 5, descente: 0.5, seuil: 0.05 }
+// (`montee` 5 → 2 — Keko, 12/12)
+export const STATIONNAIRE = { max: 0.3, montee: 2, descente: 0.5, seuil: 0.05 }
 function tenirLeStationnaire(c: ConfigVaisseau, m: Monde, dt: number): void {
   if (!maitrise(c, 'portee') || m.phase !== 'vol') {
     m.stationnaire = 0
@@ -11559,7 +11563,14 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
   }
 }
 /** LA MAÎTRISE « RÉPARATION » (Keko, 11/12 : « 20 % du blindage à chaque niveau ») : sur le pilote dont c'est le tour, en vol. */
-export const REPARATION_AU_NIVEAU = 0.2
+// (20 % → 10 % — Keko, 12/12 : on gagne des niveaux si vite qu'elle soignait sans cesse)
+/**
+ * LA MAÎTRISE « PILOTAGE » — la case `maniabilite` : les collisions avec les astéroïdes — ceux qui dérivent, ceux des vagues
+ * d'astéroïdes, ceux de la tempête de l'arène — font 75 % de dégâts en moins (Keko, 12/12 ; d'abord, seuls ceux qui dérivent
+ * ne blessaient plus).
+ */
+export const chocDesRoches = (c: ConfigVaisseau): number => (maitrise(c, 'maniabilite') ? 0.25 : 1)
+export const REPARATION_AU_NIVEAU = 0.1
 function reparerAuNiveau(c: ConfigVaisseau, m: Monde): void {
   if (maitrise(c, 'reparation') && m.phase === 'vol') m.coque = Math.min(c.coque, m.coque + REPARATION_AU_NIVEAU * c.coque)
 }
