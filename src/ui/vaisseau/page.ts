@@ -4024,7 +4024,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const dit = [
         ...replier('Nova Drifter est installé.', lw - 24),
         '',
-        ...replier(surPC() ? 'Il s’est ouvert dans sa propre fenêtre ; il a aussi son icône sur le bureau.' : 'Ouvrez-le depuis son icône sur votre écran d’accueil.', lw - 24),
+        // (PAS D'ICÔNE PROMISE — Keko, 12/12 : « parfois les joueurs l'installent sans créer d'icône » : où le retrouver à coup
+        // sûr, ou par le lien)
+        ...replier(surPC() ? 'Il s’est ouvert dans sa propre fenêtre. Ensuite, retrouvez-le dans la liste de vos applications (menu Démarrer), ou rouvrez ce lien : le navigateur proposera de l’ouvrir dans l’application.' : 'Retrouvez-le dans la liste de vos applications, ou rouvrez ce lien : le navigateur proposera de l’ouvrir dans l’application.', lw - 24),
         '',
         ...replier('Vous pouvez fermer cet onglet.', lw - 24),
       ]
@@ -4039,7 +4041,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     if (panneauInstallation === 'proposer') {
-      const dit = replier('Installez Nova Drifter sur votre écran d’accueil : il s’ouvrira en plein écran, comme une application.', lw - 24)
+      const dit = replier('Installez Nova Drifter : il s’ouvrira en plein écran, comme une application.', lw - 24)
       const h = 24 + dit.length * 9 + 34
       const y0 = Math.round(H / 2 - h / 2) + Math.round((1 - u) * 8)
       plaque(p, x0, y0, lw, h, 'encre')

@@ -14220,3 +14220,6 @@ INSTALLÉ, LE JEU RESTE DANS L'ONGLET (Keko, 12/12 : « on ne peut pas fermer la
 page ne ferme pas un onglet que le joueur a ouvert, et ne lance pas une application. À `appinstalled`, un panneau « Installé »
 le dit (sur PC : la fenêtre du jeu s'est ouverte ; au doigt : son icône sur l'écran d'accueil), « Vous pouvez fermer cet
 onglet », et « Continuer ici ».
+PAS D'ICÔNE PROMISE (Keko, 12/12 : « parfois les joueurs l'installent sans créer d'icône ») : « Installé » dit de retrouver le jeu
+dans la liste des applications, ou de rouvrir le lien — le navigateur propose de l'ouvrir dans l'application ; la proposition
+ne parle plus d'écran d'accueil.
