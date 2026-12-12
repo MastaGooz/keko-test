@@ -37,7 +37,7 @@ import { estTerminee, etapesFaites, modeleDe, noter, ongletOuvert, quetesNeuves,
 import { ajouterLeVaisseau, avecLeHangar, choisirLeVaisseau, coutEnMinerai, estDuModele, flotteNeuve, hangarActif, missionDe, aLeVaisseau, modeleDeVaisseau, MODELES, NOMS_CLASSE, noterEnVol, pieceOuverteSur, RACES, reclamerLaMission, vaisseauxDe, vieSelonLaRace, type Race } from '../../logic/vaisseau/flotte.ts'
 import { annulerLOrdre, coursA, gainDe, historiqueDe, marcheNeuf, ordreNumero, ordresDe, poserUnOrdre, previsionDe, prixPlafond, reglerLeMarche, tendanceDe, vendreAuCours } from '../../logic/vaisseau/marche.ts'
 import { aLaMecanique, BRANCHES, configDuLabo, coutDe, debloquer, estDebloque, laboNeuf, noeudDe, noeudsDe, NOMS_BRANCHE, passifsDe, peutDebloquer, rangOuvert, RANGS, type Branche, type Mecanique, type Noeud } from '../../logic/vaisseau/labo.ts'
-import { ECLOSION_DE_L_ARRIVEE, laMusique, jouer as jouerLeSon, jouerUnNouveau as jouerUnNouveauSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
+import { ECLOSION_DE_L_ARRIVEE, laMusique, reglerLesVolumes, jouer as jouerLeSon, jouerUnNouveau as jouerUnNouveauSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
 import { dessinerAimant, dessinerPlaqueTombee, dessinerSoin, dessinerAsteroide, dessinerPepite, dessinerPepiteDuVortex, dessinerRocheDuVortex, LUMIERE, PIERRE_VIOLETTE, rocheDe, TEINTES_MINERAI } from './asteroide.ts'
 import { dessinerBase, dessinerStation, ENVERGURE_BASE, RECUL_DE_LA_BASE } from './station.ts'
 import { animerAstre, astresVisibles, demiTailleDeLAstre, peindreAstre, rayonQuiCache, voilerLAstre, type Astre, type PeintreCeleste } from './celeste.ts'
@@ -384,6 +384,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const couleurDuFeu = (s: number): number => (VORTEX_ ? peauCourante().accent[4] : N.hex(s < 0 ? '#ff4a4a' : '#4aff7a'))
   /** LES RÉGLAGES du joueur (l'onglet « Paramètres ») : de quel côté de l'écran il vole. */
   let reglages = chargerReglages()
+  reglerLesVolumes(reglages.effets, reglages.musique)
   /**
    * LES RESSOURCES CONNUES (Keko, 13/11 : « une ressource ne devrait apparaître dans l'onglet commerce que si le joueur
    * en a déjà ramassé et extrait au moins un exemplaire ») : celles qui sont passées par l'entrepôt au moins une fois —
@@ -3940,6 +3941,59 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     else annoncer(`Salon ${code}`, lienDuSalon())
   }
 
+  // ---------------------------------------------------------------- les deux volumes
+  /**
+   * LES PARAMÈTRES (Keko, 12/12 : « un bouton Paramètres où l'on peut changer sur un slider le volume des effets sonores et
+   * de la musique indépendamment ») : deux curseurs, de 0 à 100 %, qui règlent en direct (`reglerLesVolumes`) et se gardent
+   * avec les réglages ; au lâcher des effets, un clic pour entendre le volume.
+   */
+  let panneauVolumes = false
+  let volumesA = -10
+  function ouvrirLesVolumes(): void {
+    feuille = false
+    panneauVolumes = true
+    volumesA = tReel
+  }
+  function dessinerLesVolumes(p: Peintre): void {
+    if (!panneauVolumes) return
+    p.place(0, 0)
+    zones = []
+    zoneGlissante = null
+    zoneDesOnglets = null
+    zoneDesCases = null
+    zoneDesMissions = null
+    zoneDeLInventaire = null
+    zoneDesOrdres = null
+    zoneDeLArbre = null
+    curseurs = []
+    const u = sortie((tReel - volumesA) / 0.2)
+    p.rect(0, 0, W, H, NUIT, 0.78 * u)
+    const lw = Math.min(W - 16, 210)
+    const x0 = Math.round(W / 2 - lw / 2)
+    const h = 112
+    const y0 = Math.round(H / 2 - h / 2) + Math.round((1 - u) * 8)
+    plaque(p, x0, y0, lw, h, 'encre')
+    motEnRelief(p, 'Paramètres', W / 2, y0 + 7, true)
+    const regler = (quoi: 'effets' | 'musique', v: number): void => {
+      reglages = { ...reglages, [quoi]: Math.round(v * 20) / 20 }
+      reglerLesVolumes(reglages.effets, reglages.musique)
+      sauverReglages(reglages)
+    }
+    const lignes: ['effets' | 'musique', string][] = [['effets', 'Effets sonores'], ['musique', 'Musique']]
+    lignes.forEach(([quoi, nom], k) => {
+      const y = y0 + 26 + k * 30
+      ecrire(p, nom, x0 + 12, y, COQUE[5])
+      const pc = `${Math.round(reglages[quoi] * 100)} %`
+      ecrire(p, pc, x0 + lw - 12 - largeurDe(pc), y, N.WHITE)
+      dessinerUnCurseur(p, x0 + 12, y + 10, lw - 24, reglages[quoi], (v) => regler(quoi, v))
+    })
+    const bw = Math.round((lw - 30) / 2)
+    bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, () => {
+      panneauVolumes = false
+      jouer('clic')
+    }, null, 'acier')
+  }
+
   // ---------------------------------------------------------------- l'installation de l'app
   /**
    * INSTALLER L'APP (Keko, 12/12 : « un bouton pour télécharger l'app, afin d'éviter aux joueurs de faire la manip eux-mêmes ») :
@@ -7342,7 +7396,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… ET « TRANSFERT » — Keko, 12/12 : la sauvegarde du PC au téléphone, sans serveur à nous — voir `panneauTransfert`)
     // (… ET « INSTALLER » — Keko, 12/12 : « un bouton pour télécharger l'app, afin d'éviter aux joueurs de faire la manip
     // eux-mêmes » ; ouvert comme une app, il n'y est plus — voir `installation`)
-    const autres = VORTEX ? ['inviter', 'transfert', ...(estInstallee() ? [] : ['installer'])] : VUES.slice(4)
+    // (… ET « PARAMÈTRES », les deux volumes — Keko, 12/12 ; voir `dessinerLesVolumes`)
+    const autres = VORTEX ? ['inviter', 'transfert', 'volumes', ...(estInstallee() ? [] : ['installer'])] : VUES.slice(4)
     // (LES TUILES TIENNENT DANS LE PANNEAU — Keko, 12/12 : « pourquoi Inviter et Transfert se touchent ? » : la grille de quatre
     // tuiles de 42 dépassait l'intérieur, la première était repoussée sur la deuxième ; elles rétrécissent, à 3 l'une de l'autre)
     const ECART_TUILES = 3
@@ -7384,11 +7439,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (!e.enfonce) ombrePortee(p, x, y, tw, th)
       plaque(p, x, y + e.dy, tw, th, actif ? 'or' : 'encre', { enfonce: e.enfonce, survole: e.survole, flash: e.flash })
       dessinerLIconeDeVue(p, vv, x + tw / 2, y + 13 + e.dy, actif)
-      const nomV = vv === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : vv === 'transfert' ? 'Transfert' : vv === 'installer' ? 'Installer' : NOMS_VUE[vv]
-      // (un nom plus large que la tuile — « Paramètres » — passe en petites capitales)
-      if (largeurDe(nomV) <= tw - 2) ecrire(p, nomV, x + tw / 2, y + th - 12 + e.dy, actif ? N.WHITE : COQUE[5], { align: 'center' })
+      const nomV = vv === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : vv === 'transfert' ? 'Transfert' : vv === 'installer' ? 'Installer' : vv === 'volumes' ? 'Paramètres' : NOMS_VUE[vv]
+      // (TOUS LES NOMS DANS LA MÊME LETTRE — Keko, 12/12 : « les boutons des autres onglets n'ont pas la même taille de
+      // police, il faut absolument la même » : d'abord la lettre du texte, et les petites capitales pour un nom plus large que la
+      // tuile ; maintenant, dès qu'un seul ne tient pas, tous passent en petites capitales)
+      const tousTiennent = autres.every((a) => largeurDe(a === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : a === 'transfert' ? 'Transfert' : a === 'installer' ? 'Installer' : a === 'volumes' ? 'Paramètres' : NOMS_VUE[a]) <= tw - 2)
+      if (tousTiennent) ecrire(p, nomV, x + tw / 2, y + th - 12 + e.dy, actif ? N.WHITE : COQUE[5], { align: 'center' })
       else p.text(texteNu(nomV), x + tw / 2, y + th - 10 + e.dy, actif ? N.WHITE : COQUE[5], { align: 'center' })
-      if (feuille) zone(x, y, tw, th, () => (vv === 'inviter' ? ouvrirLePanneauDuSalon() : vv === 'transfert' ? ouvrirLeTransfert() : vv === 'installer' ? installerLApp() : allerA(vv)), 'onglet')
+      if (feuille) zone(x, y, tw, th, () => (vv === 'inviter' ? ouvrirLePanneauDuSalon() : vv === 'transfert' ? ouvrirLeTransfert() : vv === 'installer' ? installerLApp() : vv === 'volumes' ? ouvrirLesVolumes() : allerA(vv)), 'onglet')
     })
     if (maxD > 0) {
       const hg = visibles * pas - 3
@@ -7544,6 +7602,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const y = Math.round(y0)
     const a = 1 // (opaques toujours : à demi transparentes, elles sortaient tramées — l'onglet éteint se lit à son nom et sa plaque)
     const OMBRE = MATIERES.encre.contour
+    if (vv === 'volumes') {
+      // (PARAMÈTRES : un haut-parleur et ses deux ondes)
+      const c = actif ? N.hex('#9fd8ff') : COQUE[4]
+      p.rect(x - 6, y - 2, 4, 5, OMBRE)
+      p.rect(x - 5, y - 1, 3, 3, c)
+      for (let k = 0; k < 4; k++) p.rect(x - 2 + k, y - 1 - k, 1, 3 + 2 * k, k === 0 ? c : PEPITE[2])
+      p.rect(x + 4, y - 1, 1, 3, c)
+      p.rect(x + 6, y - 3, 1, 7, c)
+      return
+    }
     if (vv === 'installer') {
       // (INSTALLER : une flèche qui descend dans un plateau)
       const c = actif ? N.hex('#9fd8ff') : COQUE[4]
@@ -10695,7 +10763,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const choisi = reglages.vol === cote
       bouton(p, x, yb, bw, 16, cote === 'gauche' ? 'Gauche' : 'Droite', true, () => {
         if (choisi) return
-        reglages = { vol: cote }
+        reglages = { ...reglages, vol: cote }
         sauverReglages(reglages)
       }, choisi ? null : 'equipe', choisi ? 'or' : 'acier')
     }
@@ -29591,6 +29659,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerLePanneauDuSalon(p)
       dessinerLeTransfert(p)
       dessinerLInstallation(p)
+      dessinerLesVolumes(p)
       dessinerLesToasts(dt)
       N.composite(frame, img.data, FOND)
       g.putImageData(img, 0, 0)

@@ -14283,3 +14283,10 @@ le départ de l'accueil est avancé de la différence de latence, son premier te
 **LA LETTRE DES BOUTONS D'OR (12/12).** Keko : « le bouton Décoller a le texte en jaune alors que le bouton est jaune, il faudrait
 deux couleurs distinctes ». Tous les boutons d'or (`bouton`, « Décoller », « Prêt », « Rejoindre ») écrivent maintenant en
 IVOIRE cerné de sombre (`LETTRE_DES_BOUTONS`) ; ses chevrons aussi. `&lettre=grave` : la lettre gravée dans l'or, en brun.
+
+**LES AUTRES ONGLETS, UNE SEULE LETTRE, ET « PARAMÈTRES » (12/12).** Keko : « les boutons des autres onglets n'ont pas la même
+taille de police, il faut absolument la même » — dès qu'un nom ne tient pas, tous passent en petites capitales. Et « un bouton
+Paramètres où l'on peut changer sur un slider le volume des effets sonores et de la musique indépendamment » : une tuile (un
+haut-parleur), un panneau à deux curseurs de 0 à 100 % par pas de 5, réglés en direct et gardés avec les réglages
+(`Reglages.effets`, `.musique`). Tous les sons passent par LA SORTIE DE LEUR CONTEXTE (`sortieDe` : un gain par contexte, celui des
+effets, celui de la musique), que `reglerLesVolumes` règle.

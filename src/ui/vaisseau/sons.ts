@@ -98,7 +98,7 @@ function voixLumina(ctx: AudioContext, boucles: [AudioBuffer, number][], coupe: 
   const pan = ctx.createStereoPanner()
   const gain = ctx.createGain()
   gain.gain.value = 0
-  filtre.connect(pan).connect(gain).connect(ctx.destination)
+  filtre.connect(pan).connect(gain).connect(sortieDe(ctx))
   if (!place) pan.pan.value = 0
   boucles.forEach(([b, niveau], k) => {
     const g = ctx.createGain()
@@ -196,6 +196,36 @@ try {
   void ancien.close()
 } catch {
   // on garde le contexte de ZzFX
+}
+
+/**
+ * LES DEUX VOLUMES (Keko, 12/12 : « un bouton Paramètres où l'on peut changer sur un slider le volume des effets sonores et
+ * de la musique indépendamment ») : chaque son se branche sur LA SORTIE DE SON CONTEXTE (`sortieDe`) — un gain, celui des
+ * effets pour le contexte des bruitages, celui de la musique pour le sien —, que `reglerLesVolumes` règle (0 à 1).
+ */
+/** Le contexte de la musique (voir `ctxDeLaMusique`), déclaré ici : `sortieDe` le lit dès le premier son. */
+let contexteDeLaMusique: AudioContext | null = null
+let volumeDesEffets = 1
+let volumeDeLaMusique = 1
+const sorties = new Map<BaseAudioContext, GainNode>()
+function sortieDe(ctx: BaseAudioContext): AudioNode {
+  let g = sorties.get(ctx)
+  if (g === undefined) {
+    g = ctx.createGain()
+    g.gain.value = ctx === contexteDeLaMusique && ctx !== ZZFX.audioContext ? volumeDeLaMusique : volumeDesEffets
+    g.connect(ctx.destination)
+    sorties.set(ctx, g)
+  }
+  return g
+}
+export function reglerLesVolumes(effets: number, musique: number): void {
+  volumeDesEffets = Math.max(0, Math.min(1, effets))
+  volumeDeLaMusique = Math.max(0, Math.min(1, musique))
+  try {
+    for (const [ctx, g] of sorties) g.gain.setTargetAtTime(ctx === contexteDeLaMusique && ctx !== ZZFX.audioContext ? volumeDeLaMusique : volumeDesEffets, ctx.currentTime, 0.03)
+  } catch {
+    // le volume suivra au prochain son
+  }
 }
 
 /** La latence de sortie mesurée par le navigateur, en millisecondes (`&latence` l'affiche en vol). */
@@ -349,8 +379,8 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
       filtre.type = 'lowpass'
       filtre.frequency.value = pb
       filtre.Q.value = 0.5
-      source.connect(filtre).connect(gain).connect(ctx.destination)
-    } else source.connect(gain).connect(ctx.destination)
+      source.connect(filtre).connect(gain).connect(sortieDe(ctx))
+    } else source.connect(gain).connect(sortieDe(ctx))
     source.start()
   } catch {
     // un son raté ne casse rien
@@ -373,7 +403,6 @@ const morceaux = new Map<Morceau, AudioBuffer>()
  * hangar le laisse sans échantillons un instant, un craquement ; sur un bruitage court, rien ne s'entend, sur une musique
  * continue, si. La musique n'a pas besoin de répondre au doigt : `playback`, la plus grande marge.
  */
-let contexteDeLaMusique: AudioContext | null = null
 function ctxDeLaMusique(): AudioContext {
   if (contexteDeLaMusique === null) {
     try {
@@ -434,7 +463,7 @@ export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
         gain.gain.setValueAtTime(0, ctx.currentTime)
         gain.gain.linearRampToValueAtTime(VOLUMES_DE_LA_MUSIQUE[nom], ctx.currentTime + 2.5)
       } else gain.gain.value = VOLUMES_DE_LA_MUSIQUE[nom]
-      source.connect(gain).connect(ctx.destination)
+      source.connect(gain).connect(sortieDe(ctx))
       source.start(depart)
       musiqueJoue = { nom, source, gain }
     }
@@ -538,7 +567,7 @@ export function jouer(son: Son, ou?: { dx: number; dy: number }, dans = 0, varia
     if (fins !== undefined) enCours[son] = [...fins, ctx.currentTime + dans + source.buffer.duration]
     const gain = ctx.createGain()
     gain.gain.value = (ancienDe(son) === undefined ? VOLUME : ZZFX.volume) * volume * gainLumina
-    source.connect(new StereoPannerNode(ctx, { pan })).connect(gain).connect(ctx.destination)
+    source.connect(new StereoPannerNode(ctx, { pan })).connect(gain).connect(sortieDe(ctx))
     source.start(ctx.currentTime + dans)
   } catch {
     // un son raté ne casse rien
@@ -582,7 +611,7 @@ function voixDuSouffleLumina(ctx: AudioContext, b: { souffle: AudioBuffer; grond
   const pan = ctx.createStereoPanner()
   const gain = ctx.createGain()
   gain.gain.value = 1
-  pan.connect(gain).connect(ctx.destination)
+  pan.connect(gain).connect(sortieDe(ctx))
   const filtre = ctx.createBiquadFilter()
   filtre.type = 'lowpass'
   filtre.frequency.value = 1500
@@ -616,7 +645,7 @@ function voixDuSouffle(ctx: AudioContext): Voix & { pan: StereoPannerNode } {
   const pan = ctx.createStereoPanner()
   const gain = ctx.createGain()
   gain.gain.value = 0
-  bruit.connect(filtre).connect(pan).connect(gain).connect(ctx.destination)
+  bruit.connect(filtre).connect(pan).connect(gain).connect(sortieDe(ctx))
   bruit.start()
   return { gain, filtre, pan }
 }
@@ -690,7 +719,7 @@ function voixDuLaser(ctx: AudioContext, base = 98, clair = 900): Voix & { pan: S
   gain.gain.value = 0
   const pan = new StereoPannerNode(ctx, { pan: 0 })
   crepite.connect(aigu).connect(gCrepite).connect(gain)
-  filtre.connect(tremolo).connect(gain).connect(pan).connect(ctx.destination)
+  filtre.connect(tremolo).connect(gain).connect(pan).connect(sortieDe(ctx))
   lfo.start()
   return { gain, filtre, lfo, pan }
 }
@@ -737,7 +766,7 @@ function voixDeLaNuee(ctx: AudioContext): Voix {
     ;(o as OscillatorNode & { rapport?: number }).rapport = f / AILES_DE_LA_NUEE[0]
     return o
   })
-  filtre.connect(battement).connect(gain).connect(ctx.destination)
+  filtre.connect(battement).connect(gain).connect(sortieDe(ctx))
   lfo.start()
   return { gain, filtre, notes, lfo }
 }
@@ -785,7 +814,7 @@ function voixDeFlamme(ctx: AudioContext): Voix {
   gain.gain.value = 0
   souffle.connect(filtre).connect(gain)
   crepite.connect(aigu).connect(gCrepite).connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(sortieDe(ctx))
   souffle.start()
   crepite.start()
   lfo.start()
@@ -852,7 +881,7 @@ function voixDeBete(ctx: AudioContext): Voix {
   bruit.connect(haut).connect(filtre).connect(bouffees).connect(gain)
   bruit.connect(corps).connect(gainCorps).connect(gain)
   bruit.connect(grave).connect(gainGrave).connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(sortieDe(ctx))
   bruit.start()
   flotte.start()
   return { gain, filtre }
@@ -939,7 +968,7 @@ function voixDeLaNage(ctx: AudioContext): Voix {
   }
   ;(retours[0] as DelayNode & { renvoi?: GainNode }).renvoi!.connect(retours[1])
   ;(retours[1] as DelayNode & { renvoi?: GainNode }).renvoi!.connect(retours[0])
-  gain.connect(ctx.destination)
+  gain.connect(sortieDe(ctx))
   bruit.start()
   corps.start()
   return { gain, filtre }
@@ -978,7 +1007,7 @@ function voixDuNeant(ctx: AudioContext): Voix {
   }
   const gain = ctx.createGain()
   gain.gain.value = 0
-  filtre.connect(vibre).connect(gain).connect(ctx.destination)
+  filtre.connect(vibre).connect(gain).connect(sortieDe(ctx))
   respire.start()
   tremolo.start()
   return { gain, filtre }
@@ -1028,7 +1057,7 @@ function voixDesEtheres(ctx: AudioContext): Voix {
   lfo.connect(ampLfo).connect(pulse.gain)
   const gain = ctx.createGain()
   gain.gain.value = 0
-  filtre.connect(pulse).connect(gain).connect(ctx.destination)
+  filtre.connect(pulse).connect(gain).connect(sortieDe(ctx))
   ondule.start()
   lfo.start()
   return { gain, filtre, notes, lfo }
@@ -1041,7 +1070,7 @@ function voixDePropulsionLumina(ctx: AudioContext, b: { croisiere: AudioBuffer; 
   filtre.frequency.value = 1200
   const gain = ctx.createGain()
   gain.gain.value = 0
-  filtre.connect(gain).connect(ctx.destination)
+  filtre.connect(gain).connect(sortieDe(ctx))
   const couche = (tampon: AudioBuffer, depart: number): GainNode => {
     const s = ctx.createBufferSource()
     s.buffer = tampon
@@ -1067,7 +1096,7 @@ function voixDePropulsion(ctx: AudioContext): Voix {
   filtre.frequency.value = 300
   const gain = ctx.createGain()
   gain.gain.value = 0
-  bruit.connect(filtre).connect(gain).connect(ctx.destination)
+  bruit.connect(filtre).connect(gain).connect(sortieDe(ctx))
   bruit.start()
   return { gain, filtre }
 }
@@ -1115,7 +1144,7 @@ function voixDeForage(ctx: AudioContext): Voix {
       o.start()
     }
   }
-  filtre.connect(tremolo).connect(gain).connect(ctx.destination)
+  filtre.connect(tremolo).connect(gain).connect(sortieDe(ctx))
   lfo.start()
   return { gain, filtre }
 }
@@ -1155,7 +1184,7 @@ function voixDeCharge(ctx: AudioContext): NonNullable<typeof charge> {
     o.start()
     return o
   })
-  filtre.connect(tremolo).connect(gain).connect(ctx.destination)
+  filtre.connect(tremolo).connect(gain).connect(sortieDe(ctx))
   lfo.start()
   return { gain, filtre, notes, lfo }
 }

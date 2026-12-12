@@ -105,14 +105,16 @@ export function sauverLivree(vaisseau: string, id: string): void {
  * LES RÉGLAGES du joueur (l'onglet « Paramètres »), gardés à part : le côté de l'écran où se pose le manche du vol
  * — l'orientation et les capacités sont de l'autre.
  */
-export type Reglages = { vol: 'gauche' | 'droite' }
+// (… ET LES DEUX VOLUMES, de 0 à 1 — Keko, 12/12 : les effets sonores et la musique, chacun le sien)
+export type Reglages = { vol: 'gauche' | 'droite'; effets: number; musique: number }
 const CLE_REGLAGES = 'keko-vaisseau-reglages'
 export function chargerReglages(): Reglages {
   try {
-    const b = JSON.parse(localStorage.getItem(cle(CLE_REGLAGES)) ?? 'null') as { vol?: unknown } | null
-    return { vol: b?.vol === 'droite' ? 'droite' : 'gauche' }
+    const b = JSON.parse(localStorage.getItem(cle(CLE_REGLAGES)) ?? 'null') as { vol?: unknown; effets?: unknown; musique?: unknown } | null
+    const volume = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1)
+    return { vol: b?.vol === 'droite' ? 'droite' : 'gauche', effets: volume(b?.effets), musique: volume(b?.musique) }
   } catch {
-    return { vol: 'gauche' }
+    return { vol: 'gauche', effets: 1, musique: 1 }
   }
 }
 export function sauverReglages(r: Reglages): void {
