@@ -14327,3 +14327,5 @@ reste ; seules celle qui joue et la suivante restent (`preparerLaMusique`, `gard
 paramètres de son pour ajuster en run, et dans un coin le bouton stats, comme dans l'écran des cartes ». « Son » ouvre le
 panneau des volumes du hangar (`dessinerLesVolumes`, ses curseurs répondent en vol) ; « STATS », en haut à droite, l'arsenal
 du choix des cartes (`dessinerLArsenal`, « Retour » au même coin) ; « Debug » ne paraît plus qu'avec `&debug`.
+« SON » AU LIEU DE « PARAMÈTRES » (Keko, 12/12 : « ça dépasse ») : la tuile et le titre du panneau ; tous les noms des autres
+onglets tiennent alors dans la lettre ordinaire.

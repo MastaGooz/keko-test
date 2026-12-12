@@ -4021,7 +4021,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const h = 112
     const y0 = Math.round(H / 2 - h / 2) + Math.round((1 - u) * 8)
     plaque(p, x0, y0, lw, h, 'encre')
-    motEnRelief(p, 'Paramètres', W / 2, y0 + 7, true)
+    // (« SON », PLUS « PARAMÈTRES » — Keko, 12/12 : « ça dépasse » : la tuile et le panneau)
+    motEnRelief(p, 'Son', W / 2, y0 + 7, true)
     const regler = (quoi: 'effets' | 'musique', v: number): void => {
       reglages = { ...reglages, [quoi]: Math.round(v * 20) / 20 }
       reglerLesVolumes(reglages.effets, reglages.musique)
@@ -7482,7 +7483,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… ET « TRANSFERT » — Keko, 12/12 : la sauvegarde du PC au téléphone, sans serveur à nous — voir `panneauTransfert`)
     // (… ET « INSTALLER » — Keko, 12/12 : « un bouton pour télécharger l'app, afin d'éviter aux joueurs de faire la manip
     // eux-mêmes » ; ouvert comme une app, il n'y est plus — voir `installation`)
-    // (… ET « PARAMÈTRES », les deux volumes — Keko, 12/12 ; voir `dessinerLesVolumes`)
+    // (… ET « SON », les deux volumes — Keko, 12/12 ; d'abord « Paramètres », qui dépassait ; voir `dessinerLesVolumes`)
     const autres = VORTEX ? ['inviter', 'transfert', 'volumes', ...(estInstallee() ? [] : ['installer'])] : VUES.slice(4)
     // (LES TUILES TIENNENT DANS LE PANNEAU — Keko, 12/12 : « pourquoi Inviter et Transfert se touchent ? » : la grille de quatre
     // tuiles de 42 dépassait l'intérieur, la première était repoussée sur la deuxième ; elles rétrécissent, à 3 l'une de l'autre)
@@ -7490,7 +7491,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LES NOMS LOGENT DANS LEURS TUILES — Keko, 12/12 : « les titres des boutons doivent loger dans les boutons » :
     // « PARAMETRES », même en petites capitales, touchait les bords d'une tuile de quatre par rangée ; alors trois par rangée,
     // plus larges, dès qu'un nom ne loge pas dans quatre)
-    const nomDeTuile = (a: string): string => (a === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : a === 'transfert' ? 'Transfert' : a === 'installer' ? 'Installer' : a === 'volumes' ? 'Paramètres' : NOMS_VUE[a])
+    const nomDeTuile = (a: string): string => (a === 'inviter' ? (estInvite ? 'Salon' : 'Inviter') : a === 'transfert' ? 'Transfert' : a === 'installer' ? 'Installer' : a === 'volumes' ? 'Son' : NOMS_VUE[a])
     const largeurDeTuile = (col: number): number => Math.min(col <= 3 ? 56 : 42, Math.floor((W - 16 - (col - 1) * ECART_TUILES) / col))
     const logeDans = (col: number): boolean => autres.every((a) => textWidth(texteNu(nomDeTuile(a)), 'mini') <= largeurDeTuile(col) - 6)
     // (couchée, elle est au milieu de l'écran et plus large : autant de tuiles par rangée que sa fenêtre en loge)
