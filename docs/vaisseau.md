@@ -14293,3 +14293,4 @@ effets, celui de la musique), que `reglerLesVolumes` règle.
 LES NOMS LOGENT DANS LEURS TUILES (Keko, 12/12 : « les titres des boutons doivent loger dans les boutons ») : « PARAMETRES »,
 même en petites capitales, touchait les bords d'une tuile de quatre par rangée ; dès qu'un nom ne loge pas (3 pixels d'air de
 chaque côté), la feuille passe à trois tuiles par rangée, plus larges.
+« INVITER » SUR UN FOND VERT (Keko, 12/12 : « une couleur un peu différente des autres, car il est quand même particulier »).

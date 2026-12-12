@@ -7443,7 +7443,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const actif = vv === vue
       const e = etatDuBouton(x, y, tw, th)
       if (!e.enfonce) ombrePortee(p, x, y, tw, th)
-      plaque(p, x, y + e.dy, tw, th, actif ? 'or' : 'encre', { enfonce: e.enfonce, survole: e.survole, flash: e.flash })
+      // (« INVITER » SUR UN FOND VERT — Keko, 12/12 : « une couleur un peu différente des autres, car il est quand même
+      // particulier » : le jeu à plusieurs)
+      plaque(p, x, y + e.dy, tw, th, actif ? 'or' : vv === 'inviter' ? 'vert' : 'encre', { enfonce: e.enfonce, survole: e.survole, flash: e.flash })
       dessinerLIconeDeVue(p, vv, x + tw / 2, y + 13 + e.dy, actif)
       const nomV = nomDeTuile(vv)
       // (TOUS LES NOMS DANS LA MÊME LETTRE — Keko, 12/12 : « les boutons des autres onglets n'ont pas la même taille de
