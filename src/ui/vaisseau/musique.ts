@@ -411,14 +411,17 @@ function bruitFiltre(sr: number, n: number, alea: () => number, basse: number, h
   return x
 }
 
-/** La caisse claire : du bruit entre 1,2 et 7 kHz et un corps à 190 Hz. */
+/**
+ * La caisse claire : du bruit entre 0,9 et 3,5 kHz et un corps à 185 Hz (Keko, 12/12 : « un peu forte et criarde » — d'abord
+ * 1,2 à 5 kHz, plus de bruit que de corps, plus fort).
+ */
 function caisseClaire(sr: number, alea: () => number): Float32Array {
   const n = Math.round(0.35 * sr)
-  const x = bruitFiltre(sr, n, alea, 1200, 5000)
+  const x = bruitFiltre(sr, n, alea, 900, 3500)
   for (let i = 0; i < n; i++) {
     const t = i / sr
-    const corps = Math.sin(TAU * 190 * t) * Math.exp(-t / 0.05)
-    x[i] = (1.4 * x[i] * Math.exp(-t / 0.11) + 0.6 * corps) * Math.min(1, t / 0.002)
+    const corps = Math.sin(TAU * 185 * t) * Math.exp(-t / 0.06)
+    x[i] = (1.1 * x[i] * Math.exp(-t / 0.09) + 0.8 * corps) * Math.min(1, t / 0.002)
   }
   return x
 }
@@ -499,8 +502,8 @@ export function composerLAccueil(sr: number): Stereo {
     for (let c = 0; c < 4; c++) poser(secG, secD, kick, at(m, c), 0.5, 0)
     for (const c of [1, 3]) {
       const cc = caisseClaire(sr, alea)
-      poser(secG, secD, cc, at(m, c), 0.26, 0.05)
-      poser(revG, revD, cc, at(m, c), 0.12, 0.05)
+      poser(secG, secD, cc, at(m, c), 0.17, 0.05)
+      poser(revG, revD, cc, at(m, c), 0.08, 0.05)
     }
     for (let c = 0; c < 4; c++) poser(secG, secD, charleston(sr, alea), at(m, c + 0.5), 0.045, 0.3)
     // (la basse martèle en doubles croches, l'octave en relance)

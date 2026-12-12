@@ -14255,3 +14255,5 @@ hangar monte. Les deux morceaux se calculent dans le même Worker dès le charge
 MOINS CHILL, PLUS SOMBRE (Keko, 12/12) : 138 BPM ; la m, Fa, Ré m, MI MAJEUR (la mineur harmonique : le sol dièse, la tension
 avant chaque retour) ; la basse saturée en doubles croches, l'octave en relance ; la mélodie en deux scies désaccordées ;
 l'arpège et la nappe plus sourds.
+LA CAISSE CLAIRE (Keko, 12/12 : « un peu forte et criarde ») : son bruit entre 0,9 et 3,5 kHz (d'abord 1,2 à 5), plus de corps
+(185 Hz), un tiers plus bas dans le mélange.
