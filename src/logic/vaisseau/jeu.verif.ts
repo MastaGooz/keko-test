@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -7842,6 +7842,30 @@ for (const vortex of [true, false]) {
   verifier(`le givre ralentit les attaques : un cracheur crache toutes les ${sain.toFixed(2)} s (${attendu.toFixed(2)}), sous givre à 0,5 toutes les ${gele.toFixed(2)} s (${(2 * attendu).toFixed(2)})`, Math.abs(sain - attendu) < 0.05 && Math.abs(gele - 2 * attendu) < 0.1)
 }
 
+// LE BOND DU COLOSSE (Keko, 12/12 — voir `colosse.attaques.bond`) : le vaisseau loin, il se ramasse, s'élève, plane sans
+// heurter jusqu'au cercle figé là où était le vaisseau, et retombe : le vaisseau resté dans le cercle est frappé
+{
+  const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 6)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const co: Ennemi = { id: 950, corps: { ...nouveauVaisseau(), x: 320, y: 0 }, pv: 1e12, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true }
+  w.ennemis.push(co)
+  const sortes: string[] = []
+  let atterri: { x: number; y: number; touche: boolean } | null = null
+  let enLAirVu = false
+  for (let i = 0; i < 60 * 8 && atterri === null; i++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+      if (ev.type === 'colossePrepare') sortes.push(ev.sorte)
+      if (ev.type === 'colosseAtterrit') atterri = { x: ev.x, y: ev.y, touche: ev.touche }
+    }
+    if (enLAir(co)) enLAirVu = true
+  }
+  verifier(`le bond du colosse : loin (320), il bondit (${sortes[0]}), plane (${enLAirVu}) et retombe sur le vaisseau (${atterri === null ? '—' : Math.round(Math.hypot(atterri.x, atterri.y))} du vaisseau), qu'il frappe (${atterri?.touche})`, sortes[0] === 'bond' && enLAirVu && atterri !== null && Math.hypot(atterri.x, atterri.y) < 1 && atterri.touche)
+}
+
 // LE CRACHEUR LOURD (Keko, 28/11 — voir `invasion.cracheurLourd`) : trois crachats à la fois, en éventail, celui du
 // milieu sur le vaisseau
 {
@@ -7878,7 +7902,7 @@ for (const vortex of [true, false]) {
   const gw = nouveauMonde(cfg, 5)
   gw.invasion.prochainA = 1e9
   gw.prochainColosseA = 1e9
-  const cible: Ennemi = { id: 940, corps: { ...nouveauVaisseau(), x: 300, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true, mordA: 1e9 }
+  const cible: Ennemi = { id: 940, corps: { ...nouveauVaisseau(), x: 200 /* (pas plus loin : au-delà de 260, il bondit — voir `colosse.attaques.bond`) */, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true, mordA: 1e9 }
   gw.ennemis.push(cible)
   const givre: Arme = { id: 'givre', cadence: 0.05, degats: 1, portee: 400, vitesse: 2000, vie: 1, dispersion: 0, guide: false, gel: { duree: 2, ralenti: 0.5 } } as Arme
   const cg = { ...cfg, armes: [givre] }
@@ -7886,7 +7910,7 @@ for (const vortex of [true, false]) {
   let etourdiA = -1
   for (let i = 0; i < 60 * 12 && etourdiA < 0; i++) {
     gw.vaisseau = { ...gw.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-    cible.corps = { ...cible.corps, x: 300, y: 0, vx: 0, vy: 0 }
+    cible.corps = { ...cible.corps, x: 200, y: 0, vx: 0, vy: 0 }
     for (const ev of avancerLeMonde(cg, gw, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'stagger') etourdiA = gw.t
     if (i === 60) etapes.push(`à 1 s, jauge ${(cible.stagger ?? 0).toFixed(0)}, ralenti ${cible.ralenti ?? 1}`)
   }

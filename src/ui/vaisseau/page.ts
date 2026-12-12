@@ -13940,7 +13940,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Combien il se resserre pour charger (0 à 1) : pendant le télégraphe de la charge, tenu pendant la course, rouvert après. */
   function serreDuColosse(): number {
     const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
-    return at?.sorte !== 'charge' ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.5) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.4)
+    // (… ET POUR BONDIR — voir `colosse.attaques.bond`)
+    return at?.sorte !== 'charge' && at?.sorte !== 'bond' ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.5) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.4)
   }
   /** Sa salve : `ouvre` (0 à 1) monte pendant la préparation, tient pendant le tir, retombe après ; `coup` (0 à 1) bat à chaque couronne. */
   function salveDuColosse(): { ouvre: number; coup: number } {
@@ -13955,7 +13956,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function peindreLeColosse(p: Peintre, x: number, y: number, cap: number, blanchi: boolean): void {
     const rouge = rougeDuColosse()
     const serre = serreDuColosse()
-    peindreUneRaie(p, x, y, cap, RAIES.colosse!, CONF.invasion.colosse.taille, t, t * 5, blanchi, serre, rouge)
+    // (SON BOND — Keko, 12/12, voir `colosse.attaques.bond` : il se ramasse un peu, puis s'élève — plus grand, plus haut à
+    // l'écran — au-dessus de SON OMBRE, qui court au sol sous lui ; il retombe dessus)
+    const co = m.ennemis.find((e) => e.sorte === 'colosse')
+    const at = co?.attaque
+    let taille = CONF.invasion.colosse.taille
+    let haut = 0
+    if (co !== undefined && at?.sorte === 'bond') {
+      const BD = CONF.invasion.colosse.attaques.bond
+      const age = m.t - at.depuis
+      if (at.phase === 'prepare') taille *= 1 - 0.08 * Math.min(1, age / BD.prepare)
+      else if (at.phase === 'agit') {
+        const h = Math.sin(Math.PI * Math.min(1, age / BD.vol))
+        taille *= 1 + 0.35 * h
+        haut = 16 * h
+        p.disc(x, y, rayonDe(CONF, co) * (1 - 0.25 * h), N.hex('#05030a'), 0.55 - 0.2 * h)
+      }
+    }
+    peindreUneRaie(p, x, y - haut, cap, RAIES.colosse!, taille, t, t * 5, blanchi, serre, rouge)
   }
   const POSES_DU_CAP = 48
   const POSES_DE_LA_MARCHE = 8
@@ -21106,11 +21124,50 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.line(...en(0, demi + 1), ...en(L, demi + 1), vif, a * 0.6)
     }
   }
+  /** Les ondes des bonds du colosse qui retombe (voir `colosseAtterrit`). */
+  const ondesDuBond: { x: number; y: number; r: number; t0: number }[] = []
+  /**
+   * LE BOND DU COLOSSE, AU SOL (Keko, 12/12 — voir `colosse.attaques.bond`) : le cercle où il retombera, au trait fin rouge
+   * comme tous les télégraphes ennemis — pendant qu'il se ramasse, il suit le vaisseau, léger ; en vol, figé, un disque le
+   * remplit du centre vers le bord (le front touche le bord : il tombe), et il bat en clair sur la fin ; son ombre y court
+   * (voir `peindreLeColosse`) ; retombé, une onde file jusqu'au bord.
+   */
+  function dessinerLesBonds(p: Peintre): void {
+    const BD = CONF.invasion.colosse.attaques.bond
+    p.place(W / 2 - camera.x, centreY() - camera.y)
+    for (const e of m.ennemis) {
+      const at = e.attaque
+      if (e.sorte !== 'colosse' || at?.sorte !== 'bond' || at.cible === undefined || at.phase === 'repos') continue
+      const age = m.t - at.depuis
+      const R = BD.rayon
+      if (at.phase === 'prepare') {
+        const ouvre = 1 - (1 - Math.min(1, age / 0.15)) ** 3
+        p.ring(at.cible.x, at.cible.y, R * ouvre, 1, TOILE[4], 0.35 + 0.35 * Math.min(1, age / BD.prepare))
+        continue
+      }
+      const u = Math.min(1, age / BD.vol)
+      const alerte = u > 0.7 && Math.sin((u - 0.7) * (50 + 90 * (u - 0.7))) > 0
+      p.disc(at.cible.x, at.cible.y, R, (d) => (d > u - 1.5 / R ? (alerte ? TOILE[6] : TOILE[4]) : TOILE[3]), (d) => (d > u ? 0 : d > u - 1.5 / R ? 0.8 : 0.14 + 0.1 * u))
+      p.ring(at.cible.x, at.cible.y, R, 1, alerte ? TOILE[6] : TOILE[4], 0.6 + 0.4 * u)
+    }
+    for (let i = ondesDuBond.length - 1; i >= 0; i--) {
+      const o = ondesDuBond[i]
+      const k = (t - o.t0) / 0.4
+      if (k >= 1) {
+        ondesDuBond.splice(i, 1)
+        continue
+      }
+      const r = o.r * (0.3 + 0.9 * (1 - (1 - k) ** 2))
+      p.ring(o.x, o.y, r, 2, k < 0.3 ? N.WHITE : TOILE[5], 1 - k)
+      p.ring(o.x, o.y, r * 0.7, 1, TOILE[4], 0.6 * (1 - k))
+    }
+    p.place(0, 0)
+  }
   function dessinerLesTelegraphesDuColosse(p: Peintre): void {
     for (const e of m.ennemis) {
       const at = e.attaque
       // (… et celui de la charge du cuirassier — voir `invasion.cuirassier.attaques`)
-      if ((e.sorte !== 'colosse' && e.sorte !== 'cuirassier') || at === undefined || at.phase !== 'prepare') continue
+      if ((e.sorte !== 'colosse' && e.sorte !== 'cuirassier') || at === undefined || at.phase !== 'prepare' || at.sorte === 'bond') continue
       const A = e.sorte === 'cuirassier' ? CONF.invasion.cuirassier.attaques : CONF.invasion.colosse.attaques
       p.place(W / 2 - camera.x, centreY() - camera.y)
       const prep = at.sorte === 'charge' ? (at.prep ?? A.charge.prepare) : A.salve.prepare
@@ -27400,7 +27457,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (UN GRAND TÉLÉGRAPHIE — Keko, 11/12 : ses sons à lui, en Lumina — le grognement avant une charge, l'énergie qui se
           // ramasse avant un tir ; le cuirassier garde le bip « designe »)
           const e = m.ennemis.find((x) => x.id === ev.id)
-          if (e?.grand === true) jouerUnNouveau(ev.sorte === 'charge' && (ev.attaque ?? 'charge') === 'charge' ? 'grandPrepareCharge' : 'grandPrepareTir', volumeDUnGrand(e, ev.x, ev.y))
+          // (… LE BOND se prépare comme une charge : il se ramasse en grognant)
+          if (e?.grand === true) jouerUnNouveau(ev.sorte === 'bond' || (ev.sorte === 'charge' && (ev.attaque ?? 'charge') === 'charge') ? 'grandPrepareCharge' : 'grandPrepareTir', volumeDUnGrand(e, ev.x, ev.y))
           else jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         }
@@ -27423,6 +27481,29 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             }
           }
           break
+        case 'colosseBondit': {
+          // (LE COLOSSE S'ÉLÈVE — voir `colosse.attaques.bond` : le souffle de sa charge, une bouffée de poussière sous lui)
+          const qui = m.ennemis.find((e) => e.id === ev.id)
+          jouerUnNouveau('colosseCharge', volumeDUnGrand(qui, ev.x, ev.y))
+          for (let i = 0; i < 14; i++) {
+            const a = (i / 14) * Math.PI * 2
+            etincelles.ajouter('etincelle', ev.x + Math.cos(a) * 12, ev.y + Math.sin(a) * 12, Math.cos(a) * R.range(30, 70), Math.sin(a) * R.range(30, 70), R.range(0.25, 0.5), i % 2 === 0 ? TOILE[3] : METAL_DES_GRANDS[3], 1, 2)
+          }
+          break
+        }
+        case 'colosseAtterrit': {
+          // (IL RETOMBE : un écrasement, l'écran tremble, un éclair, une onde qui court jusqu'au bord du cercle, des éclats)
+          jouerUnNouveau('colosseAtterrit', volumeDUnGrand(m.ennemis.find((e) => e.id === ev.id), ev.x, ev.y))
+          secouer(ev.touche ? 3 : 2, 0.45)
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 22, c: [N.WHITE, TOILE[6], TOILE[5], TOILE[4], TOILE[3]] })
+          ondesDuBond.push({ x: ev.x, y: ev.y, r: ev.rayon, t0: t })
+          for (let i = 0; i < 22; i++) {
+            const a = R.range(0, Math.PI * 2)
+            const vit = R.range(60, 150)
+            etincelles.ajouter('etincelle', ev.x + Math.cos(a) * 10, ev.y + Math.sin(a) * 10, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.2, 0.5), i % 3 === 0 ? N.WHITE : i % 3 === 1 ? TOILE[5] : METAL_DES_GRANDS[4], 1, 2)
+          }
+          break
+        }
         case 'colosseSalve':
           // (… SA SALVE, UNE DÉCHARGE GRASSE — Keko, 11/12, en Lumina ; d'abord le crachat d'un seul)
           {
@@ -29159,6 +29240,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesMeteoresAuSol(p)
     dessinerLesFlaquesAcides(p)
     dessinerLesAmorces(p)
+    dessinerLesBonds(p)
     dessinerLesCerclesDeSauvetage(p)
     dessinerLesTelegraphesDuColosse(p)
     dessinerLesTelegraphesDesAverses(p)

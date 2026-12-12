@@ -14086,3 +14086,14 @@ comme si elle laissait de petites particules derrière elle ; et au moment de sa
 concentrent pour la former ». `boulet.portee` 260 → 150 ; `Tir.transperce` : il blesse une fois le vaisseau et chaque roche
 qu'il traverse, sans s'arrêter, et s'efface à `horsDeVue` (330) du vaisseau ; au dessin, seize traits qui filent vers la
 boule pendant qu'elle se charge (plus vite et plus nombreux à mesure), et des grains semés de son bord arrière en vol.
+
+**LE BOND DU COLOSSE (12/12).** Keko : « donner au mini-boss qui ne se téléporte pas une capacité de mouvement — le spectre a
+deux attaques et la téléportation, lui n'a que la charge et la salve, il y a une asymétrie ; une autre charge, qui lui
+permette de poursuivre le joueur quand il est très loin ». Parmi trois propositions (le bond, la poursuite, le sillage), Keko
+a choisi LE BOND (`colosse.attaques.bond`) : dès que le vaisseau est à plus de 260 — sans attendre son heure, comme la
+téléportation du spectre — et une fois sur trois dans son cycle (charge, salve, bond). Il se ramasse 0,6 s (un cercle rouge
+suit le vaisseau), s'élève (le cercle se fige là où était le vaisseau), plane 1,1 s au-dessus de tout — plus grand, plus
+haut à l'écran, les ailes repliées, son ombre au sol ; ni morsure ni heurt (`enLAir`) — et retombe : l'onde frappe le vaisseau
+dans le cercle (rayon 46, 5 morsures) et les roches dessous comme sa charge. Le disque remplit le cercle du centre vers le
+bord et bat en clair sur la fin ; l'atterrissage : un écrasement en Lumina (`colosse-atterrit`), l'écran qui tremble, un
+éclair, une onde jusqu'au bord, des éclats. *Chiffres de moi.*

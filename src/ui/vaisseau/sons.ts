@@ -298,6 +298,8 @@ const NOUVEAUX_LUMINA = {
   colosseCharge: { fichiers: ['colosse-charge.wav'], gain: 0.6 },
   leviathanCharge: { fichiers: ['leviathan-charge.wav'], gain: 0.65 },
   leviathanBoulet: { fichiers: ['leviathan-boulet.wav'], gain: 0.75 },
+  // (… LE COLOSSE RETOMBE DE SON BOND — Keko, 12/12)
+  colosseAtterrit: { fichiers: ['colosse-atterrit.wav'], gain: 0.75 },
   grandSalve: { fichiers: ['grand-salve.wav'], gain: 0.55 },
   spectreRayon: { fichiers: ['spectre-rayon.wav'], gain: 0.6 },
   // (… ET SON GRAND RAYON, à part — Keko, 11/12 : « pas le même bruit que les trois petits »)
@@ -307,7 +309,7 @@ const NOUVEAUX_LUMINA = {
   spectreTeleport: { fichiers: ['spectre-teleport.wav'], gain: 0.55 },
   leviathanCri: { fichiers: ['leviathan-cri.wav'], gain: 0.7 },
   grandMort: { fichiers: ['grand-mort.wav'], gain: 0.7 },
-} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'colosseCharge' | 'leviathanCharge' | 'leviathanBoulet' | 'grandSalve' | 'spectreRayon' | 'spectreGrandRayon' | 'leviathanSouffle' | 'spectreTeleport' | 'leviathanCri' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
+} as Record<'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'colosseCharge' | 'leviathanCharge' | 'leviathanBoulet' | 'colosseAtterrit' | 'grandSalve' | 'spectreRayon' | 'spectreGrandRayon' | 'leviathanSouffle' | 'spectreTeleport' | 'leviathanCri' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {
