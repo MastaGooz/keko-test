@@ -4090,7 +4090,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     curseurs = []
     const u = sortie((tReel - transfertA) / 0.2)
     p.rect(0, 0, W, H, NUIT, 0.78 * u)
-    const lw = Math.min(W - 16, 210)
+    // (LES BOUTONS À LA TAILLE DE LEURS MOTS — Keko, 12/12 : « trop petits pour le texte » ; le panneau s'élargit avec eux)
+    const wMots = Math.max(largeurDe('Envoyer ma sauvegarde', GRAS), largeurDe('Recevoir une sauvegarde', GRAS)) + 24
+    const lw = Math.min(W - 16, Math.max(210, wMots + 24))
     const x0 = Math.round(W / 2 - lw / 2)
     const centre = (h: number): number => Math.round(H / 2 - h / 2) + Math.round((1 - u) * 8)
     const bw = Math.round((lw - 30) / 2)
@@ -4102,9 +4104,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       plaque(p, x0, y0, lw, h, 'encre')
       motEnRelief(p, 'Transfert', W / 2, y0 + 7, true)
       dit.forEach((li, k) => ecrire(p, li, W / 2, y0 + 22 + k * 9, COQUE[4], { align: 'center' }))
-      const wb = lw - 40
-      bouton(p, x0 + 20, y0 + yb, wb, 16, 'Envoyer ma sauvegarde', true, envoyerLaSauvegarde, 'achat')
-      bouton(p, x0 + 20, y0 + yb + 20, wb, 16, 'Recevoir une sauvegarde', true, () => {
+      const wb = Math.min(lw - 12, wMots)
+      const xb = Math.round(W / 2 - wb / 2)
+      bouton(p, xb, y0 + yb, wb, 16, 'Envoyer ma sauvegarde', true, envoyerLaSauvegarde, 'achat')
+      bouton(p, xb, y0 + yb + 20, wb, 16, 'Recevoir une sauvegarde', true, () => {
         panneauTransfert = 'reception'
         transfertA = tReel
         champDuCode.value = ''
@@ -4113,33 +4116,41 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, fermerLeTransfert, 'retour', 'acier')
       return
     }
+    // (LES TEXTES REPLIÉS DANS LE CADRE — Keko, 12/12 : « ils débordent du cadre, ou le touchent sur les bords ; sur deux lignes »)
+    const lignes = (mot: string): string[] => (mot === '' ? [] : replier(mot, lw - 28))
     if (panneauTransfert === 'envoi') {
-      const h = 92
+      const dit = lignes(etatDuTransfert)
+      const h = 80 + 9 * Math.max(1, dit.length)
       const y0 = centre(h)
       plaque(p, x0, y0, lw, h, 'encre')
       motEnRelief(p, 'Envoyer', W / 2, y0 + 7, true)
       const code = liaisonDuTransfert?.code() ?? ''
-      if (code !== '') motEnRelief(p, code, W / 2, y0 + 28, true, TITRE)
-      ecrire(p, etatDuTransfert, W / 2, y0 + 54, COQUE[5], { align: 'center' })
+      // (LE CODE EN LETTRES SOBRES — Keko, 12/12 : la lettre en relief « pas forcément hyper lisible » : la grande, à plat,
+      // blanche, les lettres espacées)
+      if (code !== '') ecrire(p, [...code].join(' '), W / 2, y0 + 26, N.WHITE, { align: 'center', police: TITRE })
+      dit.forEach((li, k) => ecrire(p, li, W / 2, y0 + 52 + k * 9, COQUE[5], { align: 'center' }))
       bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, fermerLeTransfert, 'retour', 'acier')
       return
     }
     if (panneauTransfert === 'reception') {
-      const h = 100
+      const consigne = lignes('Le code affiché sur l’autre appareil')
+      const etat = lignes(etatDuTransfert)
+      const fy0 = 24 + consigne.length * 9 + 3
+      const h = fy0 + 15 + 6 + 9 * Math.max(1, etat.length) + 28
       const y0 = centre(h)
       plaque(p, x0, y0, lw, h, 'encre')
       motEnRelief(p, 'Recevoir', W / 2, y0 + 7, true)
-      ecrire(p, 'Le code affiché sur l’autre appareil', W / 2, y0 + 22, COQUE[4], { align: 'center' })
+      consigne.forEach((li, k) => ecrire(p, li, W / 2, y0 + 22 + k * 9, COQUE[4], { align: 'center' }))
       const fw = 80
       const fx = Math.round(W / 2 - fw / 2)
-      const fy = y0 + 34
+      const fy = y0 + fy0
       const actif = document.activeElement === champDuCode
       p.rect(fx - 1, fy - 1, fw + 2, 17, actif ? PEPITE[2] : MATIERES.encre.contour)
       p.rect(fx, fy, fw, 15, N.hex('#0b0912'))
       const dit = champDuCode.value
       ecrire(p, dit === '' && !actif ? 'Toucher' : dit, W / 2, fy + 4, dit === '' ? COQUE[3] : N.WHITE, { align: 'center', police: GRAS })
       placeDuCode = { x: fx + ORIGINE.x, y: fy + ORIGINE.y, w: fw, h: 15 }
-      ecrire(p, etatDuTransfert, W / 2, y0 + 56, COQUE[5], { align: 'center' })
+      etat.forEach((li, k) => ecrire(p, li, W / 2, fy + 21 + k * 9, COQUE[5], { align: 'center' }))
       bouton(p, x0 + 10, y0 + h - 22, bw, 16, 'Retour', true, () => {
         liaisonDuTransfert?.fermer()
         liaisonDuTransfert = null

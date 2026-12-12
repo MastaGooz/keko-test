@@ -14159,3 +14159,7 @@ arrive, « Remplacer » la pose et recharge la page ; l'envoyeur lit « Reçue s
 clés `keko-vaisseau-…-vortex` et le pseudo ; celles de l'appareil qui reçoit sont d'abord effacées. Une copie, pas une
 synchronisation ; pas pendant qu'on est dans un salon. VÉRIFIÉ de bout en bout : deux Chrome sans tête, deux profils, le vrai
 serveur de PeerJS — le témoin posé chez l'un s'est retrouvé chez l'autre.
+Keko : « les boutons Envoyer / Recevoir ma sauvegarde sont trop petits pour le texte ; la police du code texturé n'est pas
+hyper lisible ; les textes débordent du cadre ou le touchent, sur deux lignes à la limite » — les boutons à la taille de leurs
+mots (le panneau s'élargit avec eux), le code en grande lettre à plat, blanche, les lettres espacées, et chaque texte replié
+dans le cadre, le panneau grandissant d'autant.
