@@ -3237,6 +3237,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX_ && !dessinDuSecond) noterLaCarteDesMissions(ta)
     if (confSansTalents === null) confSansTalents = CONF
     bonusDuVol = ajouterLeBonus(bonusDuVol, ta)
+    // (STRATÉGIE, la relique : +1 relance, +1 bannissement, +1 verrou, dans le tri du pilote — voir `RELIQUES_COMMUNES`)
+    if (ta.mutation === 'relique-strategie') {
+      const k = autreEnCours?.k ?? 0
+      const tri = triDe(k, CONF)
+      trisDuVol.set(k, { ...tri, relances: tri.relances + 1, bannissements: tri.bannissements + 1, verrous: tri.verrous + 1 })
+    }
     const avant = CONF
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
     // (ce qu'on gagne de vie ou de bouclier est donné tout de suite)

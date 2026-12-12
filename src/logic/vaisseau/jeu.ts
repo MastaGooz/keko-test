@@ -162,6 +162,8 @@ export const VAISSEAU = {
   trophee: 0,
   prospecteur: 0,
   merite: 0,
+  /** PARE-BALLES (la relique) : la part des dégâts des projectiles ennemis — crachats, salves, boulets — qu'il retire. */
+  pareBalles: 0,
   /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
   critiqueToujours: false as boolean,
   /** LA TECHNOLOGIE (la carte de faction, Keko, 30/11 — voir `rareteTiree` dans `talents.ts`) : en points, elle déplace les chances des raretés proposées vers le haut. */
@@ -12988,7 +12990,8 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     if (!fini && m.phase === 'vol' && Math.hypot(tr.x - v.x, tr.y - v.y) <= c.rayon + rayonDuTir(tr) && tr.transperce?.vaisseau !== true) {
       if (tr.transperce !== undefined) tr.transperce.vaisseau = true
       else fini = true
-      encaisser(c, m, tr.x, tr.y, tr.degats ?? 1, ev)
+      // (PARE-BALLES, la relique : les projectiles ennemis blessent moins — voir `ConfigVaisseau.pareBalles`)
+      encaisser(c, m, tr.x, tr.y, (tr.degats ?? 1) * (1 - c.pareBalles), ev)
     }
     // (le boulet s'efface loin de l'écran)
     if (tr.transperce !== undefined && Math.hypot(tr.x - v.x, tr.y - v.y) > tr.transperce.horsDeVue) fini = true

@@ -613,6 +613,9 @@ export const RELIQUES: Mutation[] = [
 // Vétéran, Surchauffe et Trophée retirées ; leurs règles restent écrites — `ConfigVaisseau.ancrage`…, `degatsDesReliques`)
 export const RELIQUES_COMMUNES: Mutation[] = [
   { id: 'relique-prospecteur', arme: 'relique', sorte: 'relique', nom: 'Prospecteur', dit: 'Les astéroïdes donnent 50 % de cristaux en plus', appliquer: (c) => ({ ...c, prospecteur: c.prospecteur + 0.5 }) },
+  // (PARE-BALLES, STRATÉGIE — Keko, 12/12 : retenues parmi mes propositions ; « Arsenal », renommée)
+  { id: 'relique-pare-balles', arme: 'relique', sorte: 'relique', nom: 'Pare-balles', dit: '-25 % de dégâts des projectiles ennemis', appliquer: (c) => ({ ...c, pareBalles: Math.min(0.9, c.pareBalles + 0.25) }) },
+  { id: 'relique-strategie', arme: 'relique', sorte: 'relique', nom: 'Stratégie', dit: '+1 relance, +1 bannissement, +1 verrou', appliquer: (c) => c },
   // (MÉRITE — Keko, 12/12 : d'abord « Patience », par relance en stock, mais on n'en a pas de base : « par événement réussi », 6 %)
   { id: 'relique-merite', arme: 'relique', sorte: 'relique', nom: 'Mérite', dit: '+6 % d’améliorations plus rares par événement réussi', appliquer: (c) => ({ ...c, merite: c.merite + 0.06 }) },
 ]
