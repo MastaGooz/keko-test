@@ -7,7 +7,7 @@
  * quatre accords de deux mesures, joués deux fois — Ré m, Mi♭ maj7, Si♭ m, La majeur (la tension avant chaque retour).
  * - partout : le GRONDEMENT du hangar (du bruit très grave, continu), la nappe sourde, une sous-basse au premier temps, le
  *   séquenceur en doubles croches sous un filtre résonant qui s'entrouvre et se referme sur la boucle ;
- * - des COUPS DE MÉTAL résonants, de la troisième mesure ; les TOMS de marche, de la cinquième ;
+ * - les TOMS de marche, de la cinquième mesure (les coups de métal, essayés, retirés : « des carillons ») ;
  * - mesures 9 à 16 : la grosse caisse, une caisse claire étouffée au quatre, et une mélodie de longues notes, sourde, puis
  *   tout retombe à la boucle.
  * (D'abord une synthwave chaude — arpège pincé, voix douce —, puis plus SF — bips d'ordinateur, charlestons.)
@@ -191,16 +191,18 @@ function sousBasse(sr: number, f: number, duree: number): Float32Array {
   return x
 }
 
-/** Un coup de métal : quatre partiels inharmoniques (une poutre, une cloison), chacun son déclin. */
-function metal(sr: number, f: number): Float32Array {
-  const n = Math.round(1.6 * sr)
-  const x = new Float32Array(n)
-  const partiels: [number, number, number][] = [[1, 1, 0.5], [2.76, 0.6, 0.3], [5.4, 0.35, 0.16], [8.93, 0.2, 0.08]]
-  for (let i = 0; i < n; i++) {
-    const t = i / sr
-    let s = 0
-    for (const [r, a, d] of partiels) s += a * Math.sin(TAU * f * r * t) * Math.exp(-t / d)
-    x[i] = s * Math.min(1, t / 0.0015)
+/**
+ * Adoucit `x` sur place : `poles` passe-bas d'un pôle à `coupure` (Hz) — un seul laisse passer un grain aigu (Keko, 12/12 :
+ * « encore des petits grésillements »).
+ */
+function adoucir(x: Float32Array, sr: number, coupure: number, poles: number): Float32Array {
+  const a = 1 - Math.exp((-TAU * coupure) / sr)
+  for (let p = 0; p < poles; p++) {
+    let y = 0
+    for (let i = 0; i < x.length; i++) {
+      y += a * (x[i] - y)
+      x[i] = y
+    }
   }
   return x
 }
@@ -208,7 +210,7 @@ function metal(sr: number, f: number): Float32Array {
 /** Un tom de marche : un sinus qui tombe de 110 à 70 Hz, une peau de bruit sourd. */
 function tom(sr: number, alea: () => number): Float32Array {
   const n = Math.round(0.5 * sr)
-  const peau = bruitFiltre(sr, n, alea, 200, 1200)
+  const peau = adoucir(bruitFiltre(sr, n, alea, 200, 1200), sr, 900, 2)
   const x = new Float32Array(n)
   let phase = 0
   for (let i = 0; i < n; i++) {
@@ -219,10 +221,10 @@ function tom(sr: number, alea: () => number): Float32Array {
   return x
 }
 
-/** La caisse claire étouffée : du bruit entre 0,4 et 2,2 kHz, un corps à 160 Hz, court. */
+/** La caisse claire étouffée : du bruit entre 0,4 et 1,6 kHz (trois pôles au-dessus), un corps à 160 Hz, court. */
 function caisseSourde(sr: number, alea: () => number): Float32Array {
   const n = Math.round(0.3 * sr)
-  const x = bruitFiltre(sr, n, alea, 400, 2200)
+  const x = adoucir(bruitFiltre(sr, n, alea, 400, 2200), sr, 1600, 2)
   for (let i = 0; i < n; i++) {
     const t = i / sr
     x[i] = (x[i] * Math.exp(-t / 0.07) + 0.7 * Math.sin(TAU * 160 * t) * Math.exp(-t / 0.05)) * Math.min(1, t / 0.002)
@@ -395,9 +397,7 @@ export function composerLeHangar(sr: number): Stereo {
       const coupure = 250 + 850 * (0.5 - 0.5 * Math.cos(TAU * tb))
       poser(arpG, arpD, sequence(sr, hz(a.basse + 12 + o), coupure), at(m, c / 4), c % 4 === 0 ? 0.12 : 0.09, c % 2 === 0 ? -0.15 : 0.15)
     })
-    // (LES COUPS DE MÉTAL, de la troisième mesure : un par mesure, sur le « et » du trois ou du quatre, à gauche puis à
-    // droite, sur la fondamentale deux octaves plus haut)
-    if (m >= 2) poser(arpG, arpD, metal(sr, hz(a.basse + 24)), at(m, m % 2 === 0 ? 2.5 : 3.5), 0.05, m % 2 === 0 ? -0.6 : 0.6)
+    // (les coups de métal, retirés — Keko, 12/12 : « les carillons, enlève-les »)
     // (LES TOMS DE MARCHE, de la cinquième : sur le trois et son « et », plus fort le premier)
     if (m >= 4) {
       poser(secG, secD, tom(sr, alea), at(m, 3), 0.16, -0.2)

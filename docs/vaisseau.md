@@ -14270,3 +14270,7 @@ phrygien et l'emprunt mineur) ; LE GRONDEMENT du hangar (du bruit sous 150 Hz, t
 seconde — un seul pôle laissait un souffle aigu, mesuré) ; des COUPS DE MÉTAL (quatre partiels inharmoniques) à la place des
 bips ; des TOMS de marche et une CAISSE CLAIRE ÉTOUFFÉE à la place des charlestons ; le séquenceur à l'octave seule, son
 filtre de 250 à 1 100 Hz ; la nappe et la mélodie plus sourdes.
+ENCORE DES GRÉSILLEMENTS, ET LES CARILLONS (Keko, 12/12) : les coups de métal retirés ; la caisse claire étouffée et la peau
+des toms passées sous deux pôles de passe-bas de plus (`adoucir`) — mesuré : leurs crêtes d'aigus, sur le deux, divisées par
+douze ; plus rien ne ressort d'un temps à l'autre. LA LEÇON : un bruit sous un seul pôle de passe-bas garde un grain
+aigu qui s'entend comme un grésillement ; trois pôles au moins.
