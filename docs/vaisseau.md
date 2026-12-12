@@ -14209,3 +14209,7 @@ Une tuile dans « Autres onglets », à côté de « Transfert » : là où le n
 annonce qu'on peut installer (`beforeinstallprompt`), on garde l'invitation et la tuile ouvre la vraie fenêtre d'installation ;
 ailleurs (Safari sur iPhone : aucune page ne peut installer), un panneau dit les deux gestes. Ouvert comme une app, la tuile
 disparaît (`estInstallee`).
+LA PROPOSITION À LA PREMIÈRE OUVERTURE (Keko, 12/12 : « à l'ouverture on peut proposer un message d'installation, uniquement
+la première fois ») : au premier hangar, au doigt seulement, si le jeu n'est pas déjà une app — « Installer le jeu », « Plus
+tard » / « Installer » ; une fois par appareil (`nova-installation-proposee`). Les tuiles des autres onglets rétrécissent pour
+tenir dans le panneau (« Inviter » et « Transfert » se touchaient : la première était repoussée sur la deuxième).

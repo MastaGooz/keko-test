@@ -3950,8 +3950,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   type InvitationAInstaller = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
   let invitationAInstaller: InvitationAInstaller | null = null
-  let panneauInstallation = false
+  /** `etapes` : les gestes à faire ; `proposer` : la proposition de la première ouverture (voir `proposerLInstallation`). */
+  let panneauInstallation: false | 'etapes' | 'proposer' = false
   let installationA = -10
+  /**
+   * LA PROPOSITION À LA PREMIÈRE OUVERTURE (Keko, 12/12 : « à l'ouverture on peut proposer un message d'installation, uniquement
+   * la première fois ») : au premier hangar, AU DOIGT seulement (sur PC, la tuile suffit), si le jeu n'est pas déjà une app ;
+   * une seule fois par appareil, qu'on installe ou non (`nova-installation-proposee`, hors de la sauvegarde transférée).
+   */
+  const CLE_DE_LA_PROPOSITION = 'nova-installation-proposee'
+  function proposerLInstallation(): void {
+    if (panneauInstallation !== false || estInstallee() || parametres.has('direct')) return
+    try {
+      if (!matchMedia('(pointer: coarse)').matches || localStorage.getItem(CLE_DE_LA_PROPOSITION) !== null) return
+      localStorage.setItem(CLE_DE_LA_PROPOSITION, '1')
+    } catch {
+      return
+    }
+    panneauInstallation = 'proposer'
+    installationA = tReel
+  }
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault()
     invitationAInstaller = e as InvitationAInstaller
@@ -3974,10 +3992,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const inv = invitationAInstaller
     if (inv !== null) {
       invitationAInstaller = null
+      panneauInstallation = false
       void inv.prompt()
       return
     }
-    panneauInstallation = true
+    panneauInstallation = 'etapes'
     installationA = tReel
   }
   function dessinerLInstallation(p: Peintre): void {
@@ -3996,6 +4015,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.rect(0, 0, W, H, NUIT, 0.78 * u)
     const lw = Math.min(W - 16, 210)
     const x0 = Math.round(W / 2 - lw / 2)
+    const bw = Math.round((lw - 30) / 2)
+    if (panneauInstallation === 'proposer') {
+      const dit = replier('Installez Nova Drifter sur votre écran d’accueil : il s’ouvrira en plein écran, comme une application.', lw - 24)
+      const h = 24 + dit.length * 9 + 34
+      const y0 = Math.round(H / 2 - h / 2) + Math.round((1 - u) * 8)
+      plaque(p, x0, y0, lw, h, 'encre')
+      motEnRelief(p, 'Installer le jeu', W / 2, y0 + 7, true)
+      dit.forEach((li, k) => ecrire(p, li, W / 2, y0 + 24 + k * 9, COQUE[4], { align: 'center' }))
+      bouton(p, x0 + 10, y0 + h - 22, bw, 16, 'Plus tard', true, () => (panneauInstallation = false), 'retour', 'acier')
+      bouton(p, x0 + lw - 10 - bw, y0 + h - 22, bw, 16, 'Installer', true, installerLApp, 'achat', 'or')
+      return
+    }
     const etapes = surIPhone()
       ? ['1. Touchez le bouton Partager de Safari (le carré et sa flèche).', '2. Choisissez « Sur l’écran d’accueil ».']
       : ['1. Ouvrez le menu du navigateur (les trois points).', '2. Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».']
@@ -4005,7 +4036,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     plaque(p, x0, y0, lw, h, 'encre')
     motEnRelief(p, 'Installer', W / 2, y0 + 7, true)
     lignes.forEach((li, k) => ecrire(p, li, x0 + 12, y0 + 24 + k * 9, COQUE[5]))
-    const bw = Math.round((lw - 30) / 2)
     bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, () => (panneauInstallation = false), 'retour', 'acier')
   }
 
@@ -7274,9 +7304,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… ET « INSTALLER » — Keko, 12/12 : « un bouton pour télécharger l'app, afin d'éviter aux joueurs de faire la manip
     // eux-mêmes » ; ouvert comme une app, il n'y est plus — voir `installation`)
     const autres = VORTEX ? ['inviter', 'transfert', ...(estInstallee() ? [] : ['installer'])] : VUES.slice(4)
-    const tw = 42
+    // (LES TUILES TIENNENT DANS LE PANNEAU — Keko, 12/12 : « pourquoi Inviter et Transfert se touchent ? » : la grille de quatre
+    // tuiles de 42 dépassait l'intérieur, la première était repoussée sur la deuxième ; elles rétrécissent, à 3 l'une de l'autre)
+    const ECART_TUILES = 3
     // (couchée, elle est au milieu de l'écran et plus large : autant de tuiles par rangée que sa fenêtre en loge)
-    const COL = paysage ? Math.max(4, Math.floor((W - 14) / (tw + 2))) : 4
+    const COL = paysage ? Math.max(4, Math.floor((W - 14) / (42 + ECART_TUILES))) : 4
+    const tw = Math.min(42, Math.floor((W - 16 - (COL - 1) * ECART_TUILES) / COL))
     const th = 36
     const pas = th + 3
     const rangs = Math.ceil(autres.length / COL)
@@ -7298,9 +7331,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const maxD = Math.max(0, rangs - visibles)
     defilOnglets = Math.max(0, Math.min(maxD, defilOnglets))
     const d0 = Math.round(defilOnglets)
-    const gx = Math.floor((W - (COL * tw + (COL - 1) * 2)) / 2)
+    const gx = Math.floor((W - (COL * tw + (COL - 1) * ECART_TUILES)) / 2)
     // (la grille fait 174 px, plus que l'intérieur du panneau : elle est bornée à ses bords, sinon la première tuile en sort)
-    const xDeLaTuile = (col: number): number => Math.max(8, Math.min(W - 8 - tw, gx + col * (tw + 2)))
+    const xDeLaTuile = (col: number): number => Math.max(8, Math.min(W - 8 - tw, gx + col * (tw + ECART_TUILES)))
     autres.forEach((vv, i) => {
       const r = Math.floor(i / COL) - d0
       if (r < 0 || r >= visibles) return
@@ -29482,7 +29515,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     const visible = ecranVisible()
-    if (visible && !ecranEtait) ouvrirLeHangar()
+    if (visible && !ecranEtait) {
+      ouvrirLeHangar()
+      setTimeout(proposerLInstallation, 1200)
+    }
     ecranEtait = visible
     if (visible) {
       regler(0, false, 0, false) // (au hangar, plus de souffle, de foreuse ni de charge)
