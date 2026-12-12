@@ -11829,6 +11829,16 @@ Keko : « la partie blanche de la barre de vie du boss, plutôt jaunâtre ; la b
 
 Keko : « une attaque lancée uniquement par son dernier segment, une seule boule tirée, mais très grosse ; ce serait cool qu'il ait quatre attaques ». Le tour devient charge (trois d'affilée), salve dorsale, souffle, BOULET (`serpent.attaques.boulet`). Pendant 1,4 s, une boule rouge grossit sur sa QUEUE (le dernier segment en vie ; la tête quand elle reste seule), de rien jusqu'à sa taille : elle bat de plus en plus vite et aspire des grains rouges, et la queue rougit (c'est le télégraphe ; la tête, elle, ne rougit pas). Puis elle part droit sur le vaisseau : 24 de rayon (la salve : 9), lente (120, les vaisseaux vont de 70 à 105), 5 morsures (la charge et le souffle : 4), 6 s de vie. Au départ : le tonnerre de l'obus, une grande lueur et une secousse. Le dessin est celui du crachat, à sa taille. *Chiffres de moi*, et pas encore vu à l'écran.
 
+**LE BOULET SORT DU CYCLE DE LA TÊTE (12/12).** Keko : « il fait un télégraphe qui part de sa tête, alors que son tir part du
+dernier anneau, celui qui est vulnérable ; ça prête à confusion — aucun télégraphe pour cette attaque, et qu'elle se produise
+indépendamment du cycle des autres ; quand le joueur est à portée du segment vulnérable, de temps en temps, une animation qui
+explique que le segment va bientôt tirer, pas un rectangle ». Le cycle de la tête tombe en `colossePrepare` → la bande du
+souffle se peignait depuis la tête pour le boulet. Maintenant la tête tourne sur TROIS attaques (charge, salve, souffle) ; la
+queue a son propre minuteur (`Monde.serpent.boulet`, `bouletA`) : à `portee` 260 d'elle, 4 s après la sortie du boss puis 6 s
+après chaque boule, elle charge 1,4 s — la boule qui grossit et la queue qui rougit, sans bande ni couloir, sous le son de
+l'énergie qui se ramasse (`bouletSeCharge`) — et tire. Étourdi, hors du vol, ou l'anneau détruit pendant la charge : perdu.
+*Chiffres de moi.*
+
 ### L'arsenal, consultable pendant le choix des cartes (03/12)
 
 Keko : « dans l'écran de sélection des cartes, un petit bouton : on ferme l'écran des cartes et on ouvre un écran qui affiche les armes que le joueur possède, sous forme d'icônes ; une tape sur une icône : le nom de l'arme et le cumul de tous les boosts via les cartes ; pour les cartes spéciales, juste leur nom ; puis revenir aux cartes, pendant les 30 secondes ; sur chaque icône, en bas à droite, le nombre de cartes propres à cette arme — pas les cartes communes à toutes les armes ».
@@ -13926,7 +13936,9 @@ désaccordées, rugueuses, saturées, sous un filtre formant —, un SOUFFLE, un
 |---|---|---|
 | `grand-prepare-charge` | le télégraphe d'une charge (colosse, Léviathan) | un grognement qui monte et s'ouvre, une aspiration, un raclement au bout, 1,2 s |
 | `grand-prepare-tir` | le télégraphe d'un tir (salve du colosse ; rayon, rafale et téléportation du spectre ; souffle, salve et boulet du Léviathan) | un bourdon qui monte d'une quinte et bat de plus en plus vite, un souffle, un sifflement qui se tend, 1,1 s |
-| `grand-charge` | la charge (colosse, Léviathan) | un rugissement bref sur un coup sourd et un grand souffle qui passe, 1 s |
+| `grand-charge` | la charge (colosse, Léviathan) | un rugissement bref sur un coup sourd et un grand souffle qui passe, 1 s *(plus joué depuis le 12/12)* |
+| `colosse-charge` | la charge du colosse (12/12 : « un peu différentes… celle du boss plus massive ») | la raie FEND L'AIR : un claquement d'ailes, un feulement bref, un sifflement qui monte, passe et retombe (Doppler), une poussée sourde, 0,9 s |
+| `leviathan-charge` | la charge du Léviathan (12/12) | UN TRAIN QUI DÉMARRE : un gros coup sub, puis seize chocs sourds de plus en plus serrés — ses anneaux qui se tendent —, un grondement qui monte, un mugissement, 1,4 s |
 | `grand-salve` | la salve du colosse | un claquement mouillé, douze éclats de bile, un fond grave, 0,7 s |
 | `spectre-rayon` | les trois rayons de la rafale du spectre | UN TIR SEC (12/12) : un claquement, un zap — deux dents de scie qui plongent de 1 800 à 160 Hz en 0,05 s —, un coup grave, un grésillement bref, 0,55 s |
 | `spectre-grand-rayon` | son grand rayon, 40 de large (Keko : « pas le même bruit que les trois petits ») | UNE DÉFLAGRATION puis le rayon tenu (12/12) : claquement, zap de 2 400 Hz, gros coup sub, puis un bourdon de dents de scie graves qui grésille à 24 Hz, qui se coupe à 1,4 s ; l'attaque 9 dB au-dessus de la tenue, 1,5 s |

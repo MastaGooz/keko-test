@@ -12543,15 +12543,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // pas passer chaque sphère en rouge lors de l'attaque ; chaque segment peut tirer, et là oui il vire au rouge »)
       viseeDuDessin = -1
       const at = m.ennemis.find((e) => e.sorte === 'serpent' && e.segment?.rang === 0)?.attaque
-      // (… LE BOULET : c'est la QUEUE qui rougit, le temps que la boule grossit sur elle — voir `serpent.attaques.boulet`)
-      const queue = m.serpent?.ids.filter((id) => m.ennemis.some((e) => e.id === id)).at(-1)
-      if (at?.sorte === 'boulet') {
-        if (idDuDessin === queue && at.phase === 'prepare') viseeDuDessin = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
-        else if (idDuDessin === queue) {
-          const ap = m.t - (m.ennemis.find((e) => e.id === idDuDessin)?.crachatA ?? -9)
-          if (ap < 0.3) viseeDuDessin = 1 - ap / 0.3
-        }
-      } else if (segmentDuDessin?.rang === 0 && at !== undefined && at.phase === 'prepare') viseeDuDessin = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
+      // (… LE BOULET : c'est la QUEUE qui rougit, le temps que la boule grossit sur elle, puis pâlit — voir
+      // `serpent.attaques.boulet` ; hors du cycle de la tête depuis le 12/12)
+      const bo = m.serpent?.boulet
+      const apQueue = bo === undefined && at?.sorte !== 'salve' ? m.t - (m.ennemis.find((e) => e.id === idDuDessin)?.crachatA ?? -9) : 9
+      if (bo !== undefined && idDuDessin === bo.id) viseeDuDessin = Math.min(1, (m.t - bo.depuis) / CONF.invasion.serpent.attaques.boulet.prepare)
+      else if (apQueue < 0.3 && idDuDessin === m.serpent?.ids.filter((id) => m.ennemis.some((e) => e.id === id)).at(-1)) viseeDuDessin = 1 - apQueue / 0.3
+      else if (segmentDuDessin?.rang === 0 && at !== undefined && at.phase === 'prepare') viseeDuDessin = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
       else if (segmentDuDessin !== null && at?.sorte === 'salve' && m.serpent !== undefined) {
         const SA = CONF.invasion.serpent.attaques.salve
         const vivants = m.serpent.ids.filter((id) => m.ennemis.some((e) => e.id === id))
@@ -22980,12 +22978,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     // (LE BOULET DU LÉVIATHAN QUI SE CHARGE — voir `serpent.attaques.boulet` : sur sa queue, la boule grossit de rien à sa
     // taille, bat de plus en plus vite, aspire des grains rouges ; c'est son télégraphe)
-    const tete = m.serpent === undefined ? undefined : m.ennemis.find((e) => e.id === m.serpent!.ids[0])
-    const at = tete?.attaque
-    if (at?.sorte === 'boulet' && at.phase === 'prepare') {
-      const queue = m.ennemis.find((e) => e.id === m.serpent!.ids.filter((id) => m.ennemis.some((o) => o.id === id)).at(-1))
+    // (… HORS DU CYCLE DE LA TÊTE, SANS AUTRE TÉLÉGRAPHE — Keko, 12/12 : `Monde.serpent.boulet`)
+    const bo = m.serpent?.boulet
+    if (bo !== undefined) {
+      const queue = m.ennemis.find((e) => e.id === bo.id)
       if (queue !== undefined) {
-        const k = Math.min(1, (m.t - at.depuis) / (at.prep ?? 1))
+        const k = Math.min(1, (m.t - bo.depuis) / CONF.invasion.serpent.attaques.boulet.prepare)
         const r = CONF.invasion.serpent.attaques.boulet.gros * (0.15 + 0.85 * k) + 0.6 * k * Math.sin(m.t * (10 + 30 * k))
         const { x, y } = queue.corps
         p.glow(x, y, r * 3, TOILE[4], 0.3 + 0.4 * k)
@@ -27054,7 +27052,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             const petit = qui?.sorte === 'cuirassier'
             // (… UN GRAND RUGIT EN CHARGEANT — Keko, 11/12, en Lumina : `grandCharge` ; d'abord, le Léviathan criait 3,2 s
             // — « criDuLeviathan », qui se chevauchait aux charges enchaînées — et le colosse prenait le coup de propulseur)
-            if (qui?.grand === true) jouerUnNouveau('grandCharge', volumeDUnGrand(qui, ev.x, ev.y))
+            // (… CHACUN LA SIENNE — Keko, 12/12 : « un peu différentes, celle du boss est plus massive » : le colosse fend l'air,
+            // le Léviathan démarre comme un train, ses anneaux qui se tendent l'un après l'autre)
+            if (qui?.grand === true) jouerUnNouveau(qui.sorte === 'serpent' ? 'leviathanCharge' : 'colosseCharge', volumeDUnGrand(qui, ev.x, ev.y))
             else jouer('impulsion', { dx: ev.x - v.x, dy: ev.y - v.y })
             secouer(petit ? 0.8 : 1.5)
             for (let i = 0; i < (petit ? 6 : 10); i++) {
@@ -27208,6 +27208,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           secouer(4)
           break
         }
+        case 'bouletSeCharge':
+          // (LA QUEUE CHARGE SON BOULET — Keko, 12/12 : l'énergie qui se ramasse, sous la boule qui grossit)
+          jouerUnNouveau('grandPrepareTir', 0.8)
+          break
         case 'serpentTire': {
           // (UN ANNEAU DU LÉVIATHAN TIRE — Keko, 29/11 : « une petite animation à la naissance de chaque projectile, comme une
           // petite onde, et un petit bruit de tir énergétique » : une onde rouge qui s'ouvre, un éclair, trois étincelles

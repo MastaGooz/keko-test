@@ -643,8 +643,14 @@ export const VAISSEAU = {
         /** LE BOULET, SA QUATRIÈME ATTAQUE (Keko, 03/12 : « une attaque lancée uniquement par son dernier segment, une seule
          * boule tirée, mais très grosse ; ce serait cool qu'il ait quatre attaques ») : la boule grossit sur sa queue (le
          * dernier en vie) `prepare` secondes, puis part droit sur le vaisseau, lente et énorme — `gros` de rayon, `degats`
-         * morsures. *Chiffres de moi.* */
-        boulet: { prepare: 1.4, vitesse: 120, vie: 6, degats: 5, gros: 24 },
+         * morsures. *Chiffres de moi.*
+         * HORS DU CYCLE DE LA TÊTE (Keko, 12/12 : « il fait un télégraphe qui part de sa tête alors que son tir part du dernier
+         * anneau ; ça prête à confusion — aucun télégraphe pour cette attaque, et qu'elle se produise indépendamment du cycle
+         * des autres ; quand le joueur est à portée du segment vulnérable, de temps en temps, une animation qui explique que le
+         * segment va bientôt tirer ») : la tête tourne sur ses trois attaques ; la queue, à part, charge sa boule quand le
+         * vaisseau est à `portee` d'elle, `premiere` secondes après la sortie du boss, puis `recharge` après chaque boule
+         * (`Monde.serpent.boulet`). La boule qui grossit sur elle EST l'animation, sans bande ni couloir. */
+        boulet: { prepare: 1.4, vitesse: 120, vie: 6, degats: 5, gros: 24, portee: 260, premiere: 4, recharge: 6 },
         souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26, /** (IL SE FIGE LE TEMPS DU RAYON — Keko, 29/11 : « la naissance du rayon reste au même endroit alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon » : le dessin dure autant) */ tenue: 0.9 } } },
     /**
      * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —
@@ -2719,7 +2725,7 @@ export type Monde = {
   /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
   /** LA SURCHAUFFE de chaque arme qui l'a (voir `Arme.surchauffe`) : sa dernière cible, et combien de tirs d'affilée sur elle. */
   surchauffes?: Record<string, { cible: number; n: number }>
-  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
+  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
@@ -2844,6 +2850,8 @@ export type Evenement =
   | { type: 'segmentDetruit'; id: number; x: number; y: number; rayon: number; tete: boolean; cap: number }
   /** UN ANNEAU DU LÉVIATHAN TIRE (la salve) : d'où, et vers où. */
   | { type: 'serpentTire'; id: number; x: number; y: number; dx: number; dy: number; /** Le boulet de sa queue (voir `serpent.attaques.boulet`). */ gros?: boolean }
+  /** LA QUEUE DU LÉVIATHAN COMMENCE À CHARGER SON BOULET (voir `serpent.attaques.boulet`) : pas un télégraphe, l'animation. */
+  | { type: 'bouletSeCharge'; id: number; x: number; y: number }
   | { type: 'ramasse'; x: number; y: number; par: 'joueur' | 'ennemi'; minerai: Minerai }
   /** Une pépite déposée à la station. */
   | { type: 'extrait'; x: number; y: number; pepites: number; cargaison: Cargaison }
@@ -6017,6 +6025,29 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   const tete = vivants[0].segment!.rang === 0 ? vivants[0] : null
   const v = m.vaisseau
   const enVol = m.phase === 'vol'
+  // LA QUEUE : SON BOULET, HORS DU CYCLE DE LA TÊTE (Keko, 12/12 — voir `serpent.attaques.boulet`) ; étourdi, sorti du vol, ou
+  // l'anneau qui chargeait détruit, il est perdu
+  {
+    const B = A.boulet
+    const queue = vivants[vivants.length - 1]
+    const etourdi = tete !== null && (tete.figeA ?? -1) > m.t
+    se.bouletA ??= m.t + B.premiere
+    if (se.naissance !== undefined) se.bouletA = Math.max(se.bouletA, m.t + B.premiere)
+    if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
+    if (se.boulet === undefined) {
+      if (enVol && !etourdi && se.naissance === undefined && m.t >= se.bouletA && Math.hypot(v.x - queue.corps.x, v.y - queue.corps.y) <= B.portee) {
+        se.boulet = { depuis: m.t, id: queue.id }
+        ev.push({ type: 'bouletSeCharge', id: queue.id, x: queue.corps.x, y: queue.corps.y })
+      }
+    } else if (m.t - se.boulet.depuis >= B.prepare) {
+      // (IL PART : de la queue, droit sur le vaisseau)
+      queue.crachatA = m.t
+      const a0 = Math.atan2(v.y - queue.corps.y, v.x - queue.corps.x)
+      m.tirs.push({ id: m.prochainId++, x: queue.corps.x, y: queue.corps.y, vx: Math.cos(a0) * B.vitesse, vy: Math.sin(a0) * B.vitesse, vie: B.vie, degats: c.invasion.morsure * B.degats * faiblesseDe(c, m, queue), arme: 'crachat', gros: B.gros })
+      ev.push({ type: 'serpentTire', id: queue.id, x: queue.corps.x, y: queue.corps.y, dx: Math.cos(a0), dy: Math.sin(a0), gros: true })
+      ;(se.boulet = undefined), (se.bouletA = m.t + B.recharge)
+    }
+  }
   // LA TÊTE : elle nage, ou mène son attaque
   if (tete !== null) {
     const b = tete.corps
@@ -6042,9 +6073,10 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       vers = Math.atan2(oy - b.y, ox - b.x)
       if (enVol && m.t >= tete.attaqueA) {
         const n = tete.coups ?? 0
-        const sorte = (['charge', 'salve', 'large', 'boulet'] as const)[n % 4]
+        // (TROIS ATTAQUES : le boulet de la queue n'en est plus — voir `serpent.attaques.boulet`)
+        const sorte = (['charge', 'salve', 'large'] as const)[n % 3]
         tete.coups = n + 1
-        tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep: sorte === 'charge' ? A.charge.prepare : sorte === 'salve' ? A.salve.prepare : sorte === 'boulet' ? A.boulet.prepare : A.souffle.prepare }
+        tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep: sorte === 'charge' ? A.charge.prepare : sorte === 'salve' ? A.salve.prepare : A.souffle.prepare }
         ev.push({ type: 'colossePrepare', id: tete.id, sorte: sorte === 'salve' ? 'salve' : 'charge', x: b.x, y: b.y, attaque: sorte })
       }
     } else {
@@ -6079,16 +6111,6 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
             const s = px * at.dx + py * at.dy
             if (enVol && s >= -c.rayon && s <= A.souffle.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= A.souffle.largeur / 2 + c.rayon) encaisser(c, m, v.x, v.y, c.invasion.morsure * A.souffle.degats * faiblesseDe(c, m, tete), ev)
             ev.push({ type: 'rayonTire', id: tete.id, x: x0, y: y0, dx: at.dx, dy: at.dy, longueur: A.souffle.longueur, largeur: A.souffle.largeur })
-            ;(at.phase = 'repos'), (at.depuis = m.t)
-          }
-          if (at.sorte === 'boulet') {
-            // (LE BOULET : de sa queue, droit sur le vaisseau)
-            const e = vivants[vivants.length - 1]
-            e.crachatA = m.t
-            const a0 = Math.atan2(v.y - e.corps.y, v.x - e.corps.x)
-            const B = A.boulet
-            m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * B.vitesse, vy: Math.sin(a0) * B.vitesse, vie: B.vie, degats: c.invasion.morsure * B.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: B.gros })
-            ev.push({ type: 'serpentTire', id: e.id, x: e.corps.x, y: e.corps.y, dx: Math.cos(a0), dy: Math.sin(a0), gros: true })
             ;(at.phase = 'repos'), (at.depuis = m.t)
           }
         }

@@ -8408,7 +8408,7 @@ for (const vortex of [true, false]) {
     w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
     const r = avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     for (const ev of r.evenements) if (ev.type === 'colossePrepare' || ev.type === 'rayonTire' || ev.type === 'cracheurCrache') sortes.add(ev.type)
-    for (const ev of r.evenements) if (ev.type === 'serpentTire') salves++
+    for (const ev of r.evenements) if (ev.type === 'serpentTire' && ev.gros !== true) salves++
     for (const ev of r.evenements) if (ev.type === 'colosseCharge' && salves === 0) charges++
     const t0 = w.ennemis.find((e) => e.id === ids[0])!
     const d = Math.hypot(t0.corps.x, t0.corps.y)
@@ -8461,12 +8461,24 @@ for (const vortex of [true, false]) {
   let boulets = 0
   let deLaQueue = true
   let rayon = 0
-  for (let k = 0; k < 60 * 45 && boulets === 0; k++) {
-    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements)
+  let charges = 0
+  let teteBoulet = false
+  // (HORS DU CYCLE DE LA TÊTE — Keko, 12/12 : d'abord loin de la queue, 20 s, rien ; puis tout près d'elle)
+  const B = cfg.invasion.serpent.attaques.boulet
+  for (let k = 0; k < 60 * 65 && boulets === 0; k++) {
+    const q = w.ennemis.find((e) => e.id === ids[ids.length - 1])!
+    const loin = k < 60 * 20
+    const a = Math.atan2(q.corps.y, q.corps.x)
+    const d = loin ? B.portee + 200 : B.portee / 2
+    w.vaisseau = { ...w.vaisseau, x: q.corps.x + Math.cos(a) * d, y: q.corps.y + Math.sin(a) * d, vx: 0, vy: 0 }
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+      if (ev.type === 'bouletSeCharge' && loin) charges++
       if (ev.type === 'serpentTire' && ev.gros === true) (boulets++, (deLaQueue &&= ev.id === ids[ids.length - 1]), (rayon = Math.max(0, ...w.tirs.map((t) => t.gros ?? 0))))
+    }
+    if ((w.ennemis.find((e) => e.id === ids[0])?.attaque?.sorte as string) === 'boulet') teteBoulet = true
   }
-  verifier(`le boulet du Léviathan : tiré (${boulets}), de sa queue (${deLaQueue}), une boule de ${rayon} de rayon (${cfg.invasion.serpent.attaques.boulet.gros})`, boulets === 1 && deLaQueue && rayon === cfg.invasion.serpent.attaques.boulet.gros)
+  verifier(`le boulet du Léviathan : tiré (${boulets}), de sa queue (${deLaQueue}), une boule de ${rayon} de rayon (${B.gros})`, boulets === 1 && deLaQueue && rayon === B.gros)
+  verifier(`… hors du cycle de la tête (${!teteBoulet}), et seulement le vaisseau à ${B.portee} de la queue (loin : ${charges} charge)`, !teteBoulet && charges === 0)
 }
 
 // LE LÉVIATHAN AU BORD DE L'ARÈNE (Keko, 29/11 : « si le boss charge dans le vortex, ça peut le faire buger ? ») : le vaisseau
