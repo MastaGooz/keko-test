@@ -3952,6 +3952,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let transfertA = -10
   let liaisonDuTransfert: Liaison | null = null
   let etatDuTransfert = ''
+  /** Quand la réception a commencé à chercher l'autre appareil (voir `dessinerLeTransfert` : passé 20 s, un conseil). */
+  let transfertCherche = -10
   let sauvegardeRecue: Record<string, string> | null = null
   const estUneCleDeLaSauvegarde = (k: string): boolean => (k.startsWith('keko-vaisseau-') && k.endsWith('-vortex')) || k === 'nova-pseudo'
   function laSauvegarde(): Record<string, string> {
@@ -4021,6 +4023,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (code.length < 3) return
     champDuCode.blur()
     etatDuTransfert = 'Connexion…'
+    transfertCherche = tReel
     const l = (liaisonDuTransfert = rejoindreLeSalon(code, {
       message: (msg) => {
         const o = (msg as { sauvegarde?: unknown }).sauvegarde
@@ -4118,6 +4121,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // (LES TEXTES REPLIÉS DANS LE CADRE — Keko, 12/12 : « ils débordent du cadre, ou le touchent sur les bords ; sur deux lignes »)
     const lignes = (mot: string): string[] => (mot === '' ? [] : replier(mot, lw - 28))
+    // (LE DIAGNOSTIC, sous le panneau — Keko, 12/12 : « ça met Connexion et ça reste là » : le serveur, la liaison directe et ses
+    // chemins, comme au salon — voir `Liaison.detail` ; il dit où ça bloque)
+    const diagnostic = (y: number): void => {
+      const d = liaisonDuTransfert?.detail()
+      if (d === undefined) return
+      d.split('\n').forEach((l, i) => ecrire(p, l, W / 2, y + 10 * i, COQUE[3], { align: 'center' }))
+    }
     if (panneauTransfert === 'envoi') {
       const dit = lignes(etatDuTransfert)
       const h = 80 + 9 * Math.max(1, dit.length)
@@ -4129,12 +4139,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // blanche, les lettres espacées)
       if (code !== '') ecrire(p, [...code].join(' '), W / 2, y0 + 26, N.WHITE, { align: 'center', police: TITRE })
       dit.forEach((li, k) => ecrire(p, li, W / 2, y0 + 52 + k * 9, COQUE[5], { align: 'center' }))
+      diagnostic(y0 + h + 4)
       bouton(p, Math.round(W / 2 - bw / 2), y0 + h - 22, bw, 16, 'Fermer', true, fermerLeTransfert, 'retour', 'acier')
       return
     }
     if (panneauTransfert === 'reception') {
       const consigne = lignes('Le code affiché sur l’autre appareil')
-      const etat = lignes(etatDuTransfert)
+      // (passé 20 s sans liaison : ce qu'on peut vérifier)
+      const bloque = liaisonDuTransfert !== null && etatDuTransfert === 'Connexion…' && tReel - transfertCherche > 20
+      const etat = lignes(bloque ? 'Toujours rien : vérifiez le code, et que l’autre appareil l’affiche encore' : etatDuTransfert)
       const fy0 = 24 + consigne.length * 9 + 3
       const h = fy0 + 15 + 6 + 9 * Math.max(1, etat.length) + 28
       const y0 = centre(h)
@@ -4151,6 +4164,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       ecrire(p, dit === '' && !actif ? 'Toucher' : dit, W / 2, fy + 4, dit === '' ? COQUE[3] : N.WHITE, { align: 'center', police: GRAS })
       placeDuCode = { x: fx + ORIGINE.x, y: fy + ORIGINE.y, w: fw, h: 15 }
       etat.forEach((li, k) => ecrire(p, li, W / 2, fy + 21 + k * 9, COQUE[5], { align: 'center' }))
+      diagnostic(y0 + h + 4)
       bouton(p, x0 + 10, y0 + h - 22, bw, 16, 'Retour', true, () => {
         liaisonDuTransfert?.fermer()
         liaisonDuTransfert = null
