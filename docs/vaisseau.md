@@ -14385,3 +14385,6 @@ rend invulnérable 0,5 s (Keko : « rend invulnérable un court instant » — `
 de durée depuis le 24/11). La puce prise : la carte de sa race, SEULE, au milieu, sans tri (`reliqueDue`) ; déjà prise, trois
 légendaires en attendant que le pool grandisse. `&coffre=pres` prend la puce de plus loin (un banc).
 LEURS TEXTES (Keko, 12/12) : « +1 plaque de surblindage », « Le déphasage rend brièvement invulnérable ».
+LE CHOIX APRÈS L'ANIMATION, LE COFFRE DESSOUS (Keko, 12/12 : « lance l'écran de carte un moment après le ramassage de la puce,
+pour qu'on voie l'animation entière ; dessine le coffre sous le vaisseau, il est au-dessus ») : le choix s'ouvre 0,9 s après
+(`pucesEnAttente`, `ouvrirLesPucesDues`) ; le coffre se peint avant les ennemis et le vaisseau.

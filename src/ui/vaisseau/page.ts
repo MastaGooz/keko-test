@@ -1587,6 +1587,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false }
     pucesDues.clear()
     pucesVues.clear()
+    pucesEnAttente.length = 0
     // (la partie commence par la chanson qui suit la dernière entendue)
     chansonCourante = prochaineChanson
     chansonDepuis = t
@@ -3279,6 +3280,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   const pucesDues = new Map<number, number>()
   const pucesVues = new Set<number>()
+  /** LES CHOIX DE PUCE QUI ATTENDENT LA FIN DE L'ANIMATION (leur heure — Keko, 12/12 : « un moment après le ramassage »). */
+  const pucesEnAttente: number[] = []
+  const DELAI_DU_CHOIX_DE_PUCE = 0.9
+  function ouvrirLesPucesDues(): void {
+    while (pucesEnAttente.length > 0 && t >= pucesEnAttente[0]) {
+      pucesEnAttente.shift()
+      if (!enJeu || m.phase !== 'vol') continue
+      pucesDues.set(0, (pucesDues.get(0) ?? 0) + 1)
+      for (const a of autres) pucesDues.set(a.k, (pucesDues.get(a.k) ?? 0) + 1)
+      if (estHote)
+        for (const a of autres) {
+          a.choix = a.choix === null ? ouvrirLeChoix(a.reserve) : { aFaire: a.choix.aFaire + 1, rang: a.choix.rang }
+          a.reserve = 0
+        }
+      else if (autres.length > 0) autres[0].aFaire += 1
+      ouvrirUnChoixDeTalent(false)
+    }
+  }
   const aUnePuce = (k: number): boolean => (pucesDues.get(k) ?? 0) > 0
   function puceChoisie(k: number): void {
     const n = pucesDues.get(k) ?? 0
@@ -26845,6 +26864,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   function celebrer(r: ReturnType<typeof avancerLeMonde>): void {
     if (VORTEX_ && !dessinDuSecond && !enApercu) avancerLeBancDesMissions()
+    if (VORTEX_ && !dessinDuSecond && !enApercu && !estInvite) ouvrirLesPucesDues()
     for (const ev of r.evenements) {
       // (LES MISSIONS DU VORTEX : ce que fait le pilote de cet écran — voir `noterLesEvenementsDeMission`)
       if (VORTEX_ && !dessinDuSecond && !enApercu) noterLesEvenementsDeMission(ev)
@@ -26906,15 +26926,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           jouerUnNouveauSon('pucePrise')
           if (estInvite) break
-          pucesDues.set(0, (pucesDues.get(0) ?? 0) + 1)
-          for (const a of autres) pucesDues.set(a.k, (pucesDues.get(a.k) ?? 0) + 1)
-          if (estHote)
-            for (const a of autres) {
-              a.choix = a.choix === null ? ouvrirLeChoix(a.reserve) : { aFaire: a.choix.aFaire + 1, rang: a.choix.rang }
-              a.reserve = 0
-            }
-          else if (autres.length > 0) autres[0].aFaire += 1
-          ouvrirUnChoixDeTalent(false)
+          // (LE CHOIX S'OUVRE UN MOMENT APRÈS — Keko, 12/12 : « qu'on voie l'animation entière » : voir `ouvrirLesPucesDues`)
+          pucesEnAttente.push(t + DELAI_DU_CHOIX_DE_PUCE)
           break
         case 'aimant':
           aimantA = t
@@ -29982,6 +29995,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesBalises(p)
     chacunDesAutres(() => dessinerLeSolDuSecond(p))
     dessinerLesObjetsARamasser(p)
+    // (LES COFFRES, SOUS LE VAISSEAU ET LES ENNEMIS — Keko, 12/12 : « il est au-dessus » ; un effet laisse le peintre placé
+    // sur lui : remis à neuf aussitôt)
+    if (VORTEX) {
+      dessinerLesCoffres(dt)
+      N.painterFor(frame)
+    }
     dessinerLesEnnemis(p)
     dessinerLesImpactsDuBouclier(p)
     dessinerLesPochesAmorcees(p)
@@ -30023,7 +30042,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLesLasers(p)
     chacunDesAutres(() => dessinerLeHautDuSecond(p))
     // (les effets sont dans le monde : ils passent SOUS les bandeaux et l'interface)
-    if (VORTEX) dessinerLesCoffres(dt)
     for (const e of effets) e.fx.draw(frame)
     // (un effet laisse le peintre du tampon PLACÉ sur lui, avec son fondu et sa lumière : sans cette remise à neuf — le
     // peintre d'un tampon est unique, `painterFor` le rend remis à zéro —, tant qu'un effet vivait (la matérialisation
