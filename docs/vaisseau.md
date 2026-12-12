@@ -14149,3 +14149,13 @@ chose ». `directionDeLaManette` (l'API Gamepad du navigateur, lue à chaque ima
 droit poussent le vaisseau, le plus franc des trois l'emporte ; un stick dose sa poussée (zone morte 0,2), la croix pousse
 à fond ; manette au repos, le clavier et la souris reprennent la main. Les flèches du clavier volaient déjà (comme ZQSD).
 Le vol seulement : les menus restent à la souris. Pas vérifié avec une vraie manette.
+
+**LE TRANSFERT DE LA SAUVEGARDE (12/12).** Keko : « la même sauvegarde en passant du PC au téléphone, sans passer par un
+serveur » ; parmi trois propositions (de pair à pair, QR code, code texte), il a choisi la première, « dans un bouton autres
+onglets ». La tuile « Transfert » de la feuille « Plus » : « Envoyer ma sauvegarde » ouvre un salon de PeerJS (son serveur
+public ne sert qu'à se trouver — comme le jeu à plusieurs) et montre son code de quatre lettres ; sur l'autre appareil,
+« Recevoir une sauvegarde », le code (un vrai champ, transparent, posé sur son dessin, comme celui du pseudo), la sauvegarde
+arrive, « Remplacer » la pose et recharge la page ; l'envoyeur lit « Reçue sur l'autre appareil ». La sauvegarde : toutes les
+clés `keko-vaisseau-…-vortex` et le pseudo ; celles de l'appareil qui reçoit sont d'abord effacées. Une copie, pas une
+synchronisation ; pas pendant qu'on est dans un salon. VÉRIFIÉ de bout en bout : deux Chrome sans tête, deux profils, le vrai
+serveur de PeerJS — le témoin posé chez l'un s'est retrouvé chez l'autre.
