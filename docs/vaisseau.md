@@ -14180,3 +14180,7 @@ quatre lettres, son champ, son diagnostic) est retiré : chez Keko, il ne passai
 Keko (12/12) : « enlève les descriptions textuelles des skins, ce n'est pas utile » — le petit mot de chaque apparence
 (`DESCRIPTIONS`, `descriptionDeLaPeau`) est retiré ; l'encart sous les cases ne dit plus que ce qu'une apparence verrouillée
 est à débloquer.
+
+**ATTRACTION, SA MAÎTRISE (12/12).** « 50 % de chances en plus de trouver un aimant » (d'abord deux fois plus). Essayé et retiré
+aussitôt : « les cristaux attirés par un aimant valent 10 % de plus » — Keko : « ça encourage les joueurs à ne pas ramasser les
+cristaux, sauf s'ils ont un aimant ».
