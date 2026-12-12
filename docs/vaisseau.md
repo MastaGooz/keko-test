@@ -14414,3 +14414,4 @@ PAS DE DÉGÂTS DANS CE POOL (Keko, 12/12 : « il ne fallait pas mettre de carte
 ou utilitaires ; tout ce qui donne des dégâts, basé sur les critiques, à annuler ; l'icône ne doit pas être un viseur ») : Ancrage,
 Dos au mur, Vétéran, Surchauffe et Trophée retirées (leurs règles restent écrites) ; restent Prospecteur et Patience ; L'ICÔNE DES
 COMMUNES EST LA PUCE (`dessinerPuce` dans le médaillon). Des remplaçants défensifs et utilitaires sont à trancher.
+MÉRITE AU LIEU DE PATIENCE (Keko, 12/12 : « on n'a pas forcément de relance, on n'en a pas de base ; corréler à autre chose, le nombre d'événements réussis » ; 6 % plutôt que 8 — mon avis, +30 % au plus, trois légendaires d'Ingénierie) : « +6 % d'améliorations plus rares par événement réussi » (`merite`, ajouté au tirage — `proposer` — avec les réussites du moment).

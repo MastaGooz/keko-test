@@ -613,7 +613,8 @@ export const RELIQUES: Mutation[] = [
 // Vétéran, Surchauffe et Trophée retirées ; leurs règles restent écrites — `ConfigVaisseau.ancrage`…, `degatsDesReliques`)
 export const RELIQUES_COMMUNES: Mutation[] = [
   { id: 'relique-prospecteur', arme: 'relique', sorte: 'relique', nom: 'Prospecteur', dit: 'Les astéroïdes donnent 50 % de cristaux en plus', appliquer: (c) => ({ ...c, prospecteur: c.prospecteur + 0.5 }) },
-  { id: 'relique-patience', arme: 'relique', sorte: 'relique', nom: 'Patience', dit: '+2 % d’améliorations plus rares par relance en stock', appliquer: (c) => ({ ...c, patience: c.patience + 0.02 }) },
+  // (MÉRITE — Keko, 12/12 : d'abord « Patience », par relance en stock, mais on n'en a pas de base : « par événement réussi », 6 %)
+  { id: 'relique-merite', arme: 'relique', sorte: 'relique', nom: 'Mérite', dit: '+6 % d’améliorations plus rares par événement réussi', appliquer: (c) => ({ ...c, merite: c.merite + 0.06 }) },
 ]
 /** La relique de cette race qu'un pilote peut encore prendre (null : prise, ou aucune). */
 export function reliqueDue(race: Race, b: Bonus): Talent | null {

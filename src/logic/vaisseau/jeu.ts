@@ -149,8 +149,8 @@ export const VAISSEAU = {
    * LES RELIQUES COMMUNES (voir `RELIQUES`, Keko, 12/12) : ANCRAGE, des dégâts à l'arrêt (jusqu'à tant, montés en 2 s) ; DOS AU
    * MUR, des dégâts quand le blindage baisse (tant à zéro) ; VÉTÉRAN, des dégâts par événement réussi ; SURCHAUFFE, des dégâts par
    * cristal ramassé dans les `surchauffeDuree` dernières secondes, jusqu'à `surchauffeMax` ; TROPHÉE, des cristaux de plus pour un
-   * ennemi tué d'un critique ; PROSPECTEUR, les roches rendent tant de cristaux en plus ; PATIENCE, des points de critique par
-   * relance gardée (la page les pose).
+   * ennemi tué d'un critique ; PROSPECTEUR, les roches rendent tant de cristaux en plus ; MÉRITE, des points de chance d'avoir de
+   * meilleures améliorations par événement réussi (la page les ajoute au tirage).
    */
   ancrage: 0,
   dosAuMur: 0,
@@ -161,7 +161,7 @@ export const VAISSEAU = {
   surchauffeDuree: 2,
   trophee: 0,
   prospecteur: 0,
-  patience: 0,
+  merite: 0,
   /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
   critiqueToujours: false as boolean,
   /** LA TECHNOLOGIE (la carte de faction, Keko, 30/11 — voir `rareteTiree` dans `talents.ts`) : en points, elle déplace les chances des raretés proposées vers le haut. */

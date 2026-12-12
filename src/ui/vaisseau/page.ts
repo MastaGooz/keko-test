@@ -3237,12 +3237,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX_ && !dessinDuSecond) noterLaCarteDesMissions(ta)
     if (confSansTalents === null) confSansTalents = CONF
     bonusDuVol = ajouterLeBonus(bonusDuVol, ta)
-    // (PATIENCE, la relique : +2 points de chance d'avoir de meilleures améliorations par relance en stock — la stat de
-    // l'Ingénierie, `technologie` — Keko, 12/12 : d'abord du critique ; voir `RELIQUES_COMMUNES`)
-    if (bonusDuVol.some((x) => x.id === 'mutation:relique-patience')) {
-      const relances = triDe(autreEnCours?.k ?? 0, CONF).relances
-      bonusDuVol = [...bonusDuVol.filter((x) => x.id !== 'relique:patience'), { id: 'relique:patience', cible: { sorte: 'faction', race: modeleDeVaisseau(flotte.actif).race }, stat: 'technologie', somme: 0.02 * relances, n: 0 }]
-    }
     const avant = CONF
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
     // (ce qu'on gagne de vie ou de bouclier est donné tout de suite)
@@ -3344,7 +3338,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const tri = triDe(autre?.k ?? 0, conf)
     // (LA MAÎTRISE « TECHNOLOGIE » — Ingénierie : au premier choix de la partie, des cartes épiques ou mieux — Keko, 12/12 ;
     // d'abord, les communes y montaient d'un cran)
-    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie, exclusDuTri(tri))
+    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie + conf.merite * (m.progression?.reussis ?? 0) /* (MÉRITE, la relique : par événement réussi — voir `RELIQUES_COMMUNES`) */, exclusDuTri(tri))
     const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map(auMoinsEpique) : proposees)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
@@ -5206,7 +5200,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (CONF.bouclier.points > 0) l.push({ nom: 'Bouclier', valeur: `${Math.round(CONF.bouclier.points)}` })
     if (m.plaques.length > 0) l.push({ nom: 'Surblindage', valeur: `${m.plaques.length}` })
     if (CONF.dephasage.chance > 0) l.push({ nom: 'Déphasage', valeur: `${Math.round(CONF.dephasage.chance * 100)} %` })
-    if (CONF.technologie > 0) l.push({ nom: 'Technologie', valeur: `${Math.round(CONF.technologie * 100)} %` })
+    if (CONF.technologie + CONF.merite > 0) l.push({ nom: 'Technologie', valeur: `${Math.round((CONF.technologie + CONF.merite * (m.progression?.reussis ?? 0)) * 100)} %` })
     // (le pour cent seul — Keko, 20/11 : « ce sera toutes les 15 secondes et on ne pourra pas le changer ; on veut éviter des
     // lignes avec des slashes et trop d'informations »)
     if (CONF.regeneration > 0) l.push({ nom: 'Régénération', valeur: `${Math.round(CONF.regeneration * 15 * 100)} %` })
