@@ -14367,3 +14367,4 @@ par pixel) ; `rayon` 13 → 14. La puce à l'échelle 2 (`dessinerPuce`, chaque 
 LA PUCE AU CENTRE, AU CONTACT (Keko, 12/12 : « fais apparaître la puce au centre du coffre, et diminue sa zone de ramassage, je
 la ramasse sans la toucher ») : elle naît au centre et ne monte plus ; elle se prend à `rayon` + `coffres.contact` (7) — d'abord
 la marge des objets (16).
+… `coffres.contact` 7 → 11 (Keko : « c'est trop peu »).
