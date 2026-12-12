@@ -23305,6 +23305,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     p.place(0, 0)
   }
+  /** Quand chaque boulet du Léviathan a semé ses derniers grains (voir `dessinerLesTirs`). */
+  const grainsDuBoulet = new Map<number, number>()
   function dessinerLesTirs(p: Peintre): void {
     p.place(W / 2 - camera.x, centreY() - camera.y)
     // (LE BOULET DU LÉVIATHAN QUI SE CHARGE — voir `serpent.attaques.boulet` : sur sa queue, la boule grossit de rien à sa
@@ -23322,6 +23324,17 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const a = q * 0.785 + m.t * 3
           const d = r + 6 + 14 * ((1 - ((m.t * 2 + q * 0.37) % 1)) ** 2)
           p.dot(x + Math.cos(a) * d, y + Math.sin(a) * d, q % 2 === 0 ? TOILE[5] : TOILE[4], k)
+        }
+        // (… DES PARTICULES QUI SE CONCENTRENT POUR LA FORMER — Keko, 12/12 : « comme si, au moment de sa création, de petites
+        // particules se concentraient pour la former » : seize traits qui filent de loin vers elle, de plus en plus vite et
+        // de plus en plus nombreux à mesure qu'elle se charge, et s'éteignent en l'atteignant)
+        for (let q = 0; q < 16; q++) {
+          const u = (m.t * (0.9 + 1.4 * k) + q * 0.137 + (q % 3) * 0.31) % 1
+          if (q / 16 > 0.35 + 0.65 * k) continue
+          const a = q * 2.399 + Math.floor(m.t * (0.9 + 1.4 * k) + q * 0.137) * 1.3
+          const d0 = r + 4 + 46 * (1 - u) ** 1.6
+          const d1 = d0 + 3 + 5 * u
+          p.line(x + Math.cos(a) * d1, y + Math.sin(a) * d1, x + Math.cos(a) * d0, y + Math.sin(a) * d0, q % 3 === 0 ? N.WHITE : q % 2 === 0 ? TOILE[5] : TOILE[4], Math.min(1, u * 3) * (0.5 + 0.5 * k))
         }
         p.circle(x, y, r + 1, TOILE[1], 0.9)
         p.circle(x, y, r, TOILE[4], 0.9)
@@ -23365,6 +23378,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         continue
       }
       if (tr.arme === 'crachat') {
+        // (LE BOULET DU LÉVIATHAN LAISSE DES PARTICULES DERRIÈRE LUI — Keko, 12/12 : « une petite animation sur sa traînée,
+        // comme s'il laissait de petites particules derrière lui » : des grains de sa couleur, semés de son bord arrière, qui
+        // dérivent un peu et s'éteignent — une trentaine par seconde)
+        if (tr.transperce !== undefined) {
+          const r = tr.gros ?? 3.3
+          const der = grainsDuBoulet.get(tr.id) ?? t - 1
+          for (let k = 0; k < Math.min(4, Math.floor((t - der) / 0.03)); k++) {
+            const a = Math.atan2(-uy, -ux) + R.range(-0.9, 0.9)
+            const vit = R.range(8, 26)
+            etincelles.ajouter('etincelle', tr.x + Math.cos(a) * r * 0.85, tr.y + Math.sin(a) * r * 0.85, Math.cos(a) * vit, Math.sin(a) * vit, R.range(0.35, 0.8), [N.WHITE, TOILE[6], TOILE[5], TOILE[4]][Math.floor(R.next() * 4)], 1, R.range(1, 2))
+            grainsDuBoulet.set(tr.id, t)
+          }
+          if (!grainsDuBoulet.has(tr.id)) grainsDuBoulet.set(tr.id, t)
+        }
         // (EN FIN DE COURSE, IL SE DISSOUT — Keko, 28/11 : « quand un projectile arrive en fin de course, il disparaît d'un
         // seul coup ; ce serait bien d'avoir une petite animation de dissolution » : dans ses 0,35 dernières secondes, il
         // ralentit à l'œil, rapetisse, pâlit, et s'effrite en grains rouges qui s'écartent et s'éteignent)

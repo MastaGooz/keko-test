@@ -14078,3 +14078,11 @@ l'animation n'est pas finie, la hitbox est bizarre pendant ». Le trou ne blessa
 sorti MORDAIT pendant que les autres grandissaient, et LE HEURT physique du vaisseau contre un anneau prenait SA TAILLE
 ENTIÈRE même quand il n'était encore qu'un point (il cognait sans contact visible, et poussait la tête). Tant que
 `serpent.naissance` dure : ni morsure, ni heurt.
+
+**LE BOULET REVU (12/12).** Keko : « qu'elle ne se lance que quand le joueur est relativement proche du segment, sa portée
+est un peu trop longue ; je ne veux pas que la boule soit détruite quand elle touche le joueur ou un astéroïde : elle
+traverse tout, fait des dégâts en traversant, et avance jusqu'à sortir de l'écran ; une petite animation sur sa traînée,
+comme si elle laissait de petites particules derrière elle ; et au moment de sa création, de petites particules qui se
+concentrent pour la former ». `boulet.portee` 260 → 150 ; `Tir.transperce` : il blesse une fois le vaisseau et chaque roche
+qu'il traverse, sans s'arrêter, et s'efface à `horsDeVue` (330) du vaisseau ; au dessin, seize traits qui filent vers la
+boule pendant qu'elle se charge (plus vite et plus nombreux à mesure), et des grains semés de son bord arrière en vol.

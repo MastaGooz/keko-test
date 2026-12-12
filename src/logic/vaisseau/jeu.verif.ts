@@ -8480,6 +8480,19 @@ for (const vortex of [true, false]) {
   }
   verifier(`le boulet du Léviathan : tiré (${boulets}), de sa queue (${deLaQueue}), une boule de ${rayon} de rayon (${B.gros})`, boulets === 1 && deLaQueue && rayon === B.gros)
   verifier(`… hors du cycle de la tête (${!teteBoulet}), et seulement le vaisseau à ${B.portee} de la queue (loin : ${charges} charge)`, !teteBoulet && charges === 0)
+  // (… IL TRAVERSE TOUT — Keko, 12/12 : il blesse le vaisseau une fois, continue, et s'efface loin de lui)
+  const boule = w.tirs.find((t) => t.transperce !== undefined)
+  let traverse = false
+  let efface = false
+  const v0 = { ...w.vaisseau }
+  for (let k = 0; k < 60 * 8 && boule !== undefined && !efface; k++) {
+    w.vaisseau = { ...w.vaisseau, x: v0.x, y: v0.y, vx: 0, vy: 0 }
+    w.ennemis = w.ennemis.filter((e) => e.sorte !== 'serpent')
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    if (boule.transperce!.vaisseau && w.tirs.includes(boule)) traverse = true
+    if (!w.tirs.includes(boule)) efface = Math.hypot(boule.x - v0.x, boule.y - v0.y) > B.horsDeVue - 5
+  }
+  verifier(`… le boulet traverse le vaisseau (${traverse}) et s'efface au-delà de ${B.horsDeVue} (${efface})`, traverse && efface)
 }
 
 // LE LÉVIATHAN AU BORD DE L'ARÈNE (Keko, 29/11 : « si le boss charge dans le vortex, ça peut le faire buger ? ») : le vaisseau
