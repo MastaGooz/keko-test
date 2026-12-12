@@ -5356,6 +5356,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // « toutes les armes » ou de faction dont on règle la somme (`debug:<stat>` dans les bonus du vol) ; les chances en
   // points, de 0 à 100, le reste de 0 à +500 %)
   let pauseDebug: 'vaisseau' | 'faction' | 'elements' | 'stats' | null = null
+  /** La pause montre les stats (l'arsenal — voir `dessinerLaPause`). */
+  let statsEnPause = false
   /** La somme réglée au debug pour une stat (en part : 1 = +100 %, ou 100 points pour une chance) — lue dans les bonus du vol, qu'un nouveau vol vide. */
   const statEnDebug = (stat: Talent['stat']): number => bonusDuVol.find((b) => b.id === `debug:${stat}`)?.somme ?? 0
   const STATS_EN_POINTS_DU_DEBUG: ReadonlySet<Talent['stat']> = new Set(['critique', 'dephasage', 'technologie'])
@@ -5512,6 +5514,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (pauseOuverte && (!enJeu || m.invasion.finie)) pauseOuverte = false
     if (!pauseOuverte) {
       pauseDebug = null
+      if (statsEnPause) {
+        statsEnPause = false
+        arsenal = null
+      }
+      if (panneauVolumes && enJeu) panneauVolumes = false
       return
     }
     const u0 = sortie((tReel - pauseA) / 0.25)
@@ -5519,6 +5526,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     zones = []
     if (pauseDebug !== null) {
       dessinerLeDebug(p, u0)
+      return
+    }
+    // (LE SON, EN PARTIE — Keko, 12/12 : « un bouton paramètres de son pour ajuster en run si besoin » : le panneau des volumes
+    // du hangar — voir `dessinerLesVolumes` —, « Fermer » revient à la pause)
+    if (panneauVolumes) {
+      dessinerLesVolumes(p)
+      zone(0, 0, W, H, () => {}, null)
+      return
+    }
+    // (LES STATS, EN PARTIE — Keko, 12/12 : « le bouton stats dans un coin, comme dans l'écran des cartes » : l'arsenal du choix
+    // des cartes — voir `dessinerLArsenal` —, « Retour » dans le même coin)
+    if (statsEnPause) {
+      motEnRelief(p, 'Vos stats', W / 2, 30, true, TITRE)
+      bouton(p, W - 56, 8, 50, 15, 'RETOUR', true, () => {
+        statsEnPause = false
+        arsenal = null
+      }, 'retour')
+      zoneDeLArsenal = null
+      dessinerLArsenal(p, 50, H - 16)
+      zone(0, 0, W, H, () => ((arsenal = { arme: null }), (defilArsenal = 0)), null)
       return
     }
     // (LE PANNEAU DES STATISTIQUES — voir `dessinerLesStatsEnPause` : à droite des boutons en paysage, dessous debout ;
@@ -5546,8 +5573,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       reserveDeTalents = 0
       enJeu = false
     }, 'retour', 'acier')
-    // (LE DEBUG, au vortex — voir `dessinerLeDebug`)
-    if (VORTEX) bouton(p, bx, cy + 36, bw, 17, 'Debug', true, () => (pauseDebug = 'vaisseau'), 'clic', 'acier')
+    // (LE SON — voir plus haut ; LE DEBUG, MASQUÉ POUR L'INSTANT — Keko, 12/12 : `&debug` le rend — voir `dessinerLeDebug`)
+    if (VORTEX) bouton(p, bx, cy + 36, bw, 17, 'Son', true, () => {
+      panneauVolumes = true
+      volumesA = tReel
+    }, 'clic', 'acier')
+    if (VORTEX && parametres.has('debug')) bouton(p, bx, cy + 58, bw, 17, 'Debug', true, () => (pauseDebug = 'vaisseau'), 'clic', 'acier')
+    // (le bouton des stats, dans le coin)
+    if (VORTEX)
+      bouton(p, W - 56, 8, 50, 15, 'STATS', true, () => {
+        statsEnPause = true
+        arsenal = { arme: null }
+        defilArsenal = 0
+      }, 'clic')
     zone(0, 0, W, H, () => {}, null)
   }
   /**
@@ -11634,7 +11672,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const q = enTampon(ev.clientX, ev.clientY)
       // (`&banc` ouvert : un curseur suit le doigt dès l'appui, comme à la base)
       // (les zones de deux rangées voisines se recouvrent : c'est le curseur le plus proche du doigt qui répond)
-      const cuBanc = (BANC && bancOuvert) || (pauseOuverte && pauseDebug === 'stats') ? curseurs.filter((c) => q.x >= c.x - 4 && q.x < c.x + c.w + 4 && q.y >= c.y && q.y < c.y + c.h).sort((a, b) => Math.abs(q.y - a.y - a.h / 2) - Math.abs(q.y - b.y - b.h / 2))[0] : undefined
+      const cuBanc = (BANC && bancOuvert) || (pauseOuverte && (pauseDebug === 'stats' || panneauVolumes)) ? curseurs.filter((c) => q.x >= c.x - 4 && q.x < c.x + c.w + 4 && q.y >= c.y && q.y < c.y + c.h).sort((a, b) => Math.abs(q.y - a.y - a.h / 2) - Math.abs(q.y - b.y - b.h / 2))[0] : undefined
       if (cuBanc !== undefined) {
         glisse = { x: q.x, y: q.y, defil0: 0, bouge: true, sorte: 'curseur', curseur: cuBanc }
         cuBanc.regler(Math.max(0, Math.min(1, (q.x - cuBanc.x) / cuBanc.w)))

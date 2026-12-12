@@ -14322,3 +14322,8 @@ fa♯ m 132 (la caisse claire au trois seul, une grosse caisse de plus), do m 12
 commence par celle qui suit la dernière entendue. LA MÉMOIRE : toutes les musiques se calculent À 32 kHZ
 (`FREQUENCE_DE_LA_MUSIQUE` — cinq chansons à 48 kHz feraient plus de 100 Mo), À LA DEMANDE, une à la fois, dans un Worker qui
 reste ; seules celle qui joue et la suivante restent (`preparerLaMusique`, `garderLaMusique`).
+
+**LA PAUSE : LE SON ET LES STATS, PLUS DE DEBUG (12/12).** Keko : « masque le bouton debug pour l'instant, affiche un bouton
+paramètres de son pour ajuster en run, et dans un coin le bouton stats, comme dans l'écran des cartes ». « Son » ouvre le
+panneau des volumes du hangar (`dessinerLesVolumes`, ses curseurs répondent en vol) ; « STATS », en haut à droite, l'arsenal
+du choix des cartes (`dessinerLArsenal`, « Retour » au même coin) ; « Debug » ne paraît plus qu'avec `&debug`.
