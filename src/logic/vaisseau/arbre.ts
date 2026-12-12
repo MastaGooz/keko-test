@@ -56,32 +56,40 @@ const commeLaCarte = (cible: Cible, stat: StatDArme | StatDeFaction): [number, n
 const ARMES: Cible = { sorte: 'armes' }
 const FACTION: Cible = { sorte: 'faction', race: 'humains' }
 /**
- * LES VINGT CASES, ligne par ligne, du moins cher au plus cher. DES NOMS THÉMATIQUES (Keko, 11/12 : « trop littéraux, c'est
+ * LE MÊME PRIX POUR TOUTES LES CASES (Keko, 12/12 : « pourquoi le coût augmente vers la droite de chaque ligne ? elles ne
+ * sont pas plus fortes à droite qu'à gauche » — d'abord 50, 75, 100, 125, 150 de gauche à droite, repris de Spell Brigade
+ * sans raison chez nous ; puis « c'est pas trop cher ? 700, ça fait beaucoup de parties » — MESURÉ, une partie rapporte de
+ * ~50 crédits, morte à 5 min, à ~180, entière avec le boss : tout divisé par quatre). Une case : 25, 50, 100, 175, 275, la
+ * maîtrise 400 — 1 025 en tout ; l'arbre, 20 500.
+ */
+export const PRIX_DE_BASE = 25
+/**
+ * LES VINGT CASES, ligne par ligne. DES NOMS THÉMATIQUES (Keko, 11/12 : « trop littéraux, c'est
  * pas très fun » ; d'abord Dégâts, Chance de critique…) : la description dit toujours ce que fait la case.
  */
 export const CASES: CaseDeLArbre[] = [
-  { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: 50, valeurs: commeLaCarte(ARMES, 'degats'), unite: 'pourcent', dit: 'de dégâts', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de blindage' },
-  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: 75, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'pourcent', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis sous 10 % de blindage (hors boss)' },
-  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: 100, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique (max 100 %)' },
-  { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: 125, valeurs: commeLaCarte(ARMES, 'cadence'), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence et de durée des attaques quand vous avez moins de 20 % de blindage' },
-  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: 150, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: 'En stationnaire, la zone et la portée montent en 5 s jusqu’à +30 %' },
-  { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: 50, valeurs: commeLaCarte(FACTION, 'aimant'), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: 'Les aimants apparaissent deux fois plus souvent' },
-  { id: 'experience', nom: 'Analyse', ligne: 'ressources', base: 75, valeurs: commeLaCarte(FACTION, 'experience'), unite: 'pourcent', dit: 'de cristaux récoltés', maitrise: 'Les cristaux violets valent 100 % de plus' },
-  { id: 'credits', nom: 'Butin', ligne: 'ressources', base: 100, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés' },
-  { id: 'relance', nom: 'Nouvelle donne', ligne: 'ressources', base: 125, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'relance par partie', maitrise: 'Sans relance restante, on peut en payer une avec 10 % du blindage' },
-  { id: 'bannissement', nom: 'Purge', ligne: 'ressources', base: 150, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'bannissement par partie', maitrise: 'La carte qui remplace la bannie est un cran plus rare' },
-  { id: 'vitesseReanimation', nom: 'Ténacité', ligne: 'tirage', base: 50, valeurs: P5(0.1, 0.16, 0.25, 0.35, 0.45), unite: 'pourcent', dit: 'de vitesse de réanimation', maitrise: 'La recharge de vie avance plus vite à chaque fois que vous êtes touché' },
-  { id: 'cercle', nom: 'Sauvetage', ligne: 'tirage', base: 75, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de taille du cercle de réanimation', maitrise: 'Après une réanimation, votre cercle reste un moment et répare le blindage' },
-  { id: 'reanimation', nom: 'Renaissance', ligne: 'tirage', base: 100, valeurs: P5(0.55, 0.6, 0.65, 0.7, 0.75), unite: 'rendu', dit: 'de blindage à la réanimation', maitrise: 'L’invincibilité après une réanimation dure deux fois plus longtemps' },
-  { id: 'technologie', nom: 'Ingénierie', ligne: 'tirage', base: 125, valeurs: commeLaCarte(FACTION, 'technologie'), unite: 'pourcent', dit: 'de chance d’avoir de meilleures améliorations', maitrise: 'Le premier choix de la partie ne propose que des cartes peu communes ou mieux' },
-  { id: 'verrou', nom: 'Ancrage', ligne: 'tirage', base: 150, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare' },
-  { id: 'blindage', nom: 'Coque renforcée', ligne: 'survie', base: 50, valeurs: commeLaCarte(FACTION, 'blindage'), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque réanimation ajoute +5 % de blindage max' },
-  { id: 'armure', nom: 'Résilience', ligne: 'survie', base: 75, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invincibilité après avoir subi des dégâts dure deux fois plus longtemps' },
-  { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: 100, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse', maitrise: 'Augmente brièvement la vitesse après avoir subi des dégâts' },
-  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: 125, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les astéroïdes qui dérivent lentement ne vous blessent plus' },
+  { id: 'degats', nom: 'Puissance de feu', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'degats'), unite: 'pourcent', dit: 'de dégâts', maitrise: '+10 % de dégâts sur les ennemis à plus de 70 % de blindage' },
+  { id: 'critique', nom: 'Précision', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'critique'), unite: 'pourcent', dit: 'de chance de critique', maitrise: 'Les attaques tuent les ennemis sous 10 % de blindage (hors boss)' },
+  { id: 'critiques', nom: 'Létalité', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'critiques'), unite: 'pourcent', dit: 'de dégâts critiques', maitrise: 'Chaque attaque non critique ajoute 1 % de dégâts au prochain critique (max 100 %)' },
+  { id: 'cadence', nom: 'Surrégime', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'cadence'), unite: 'pourcent', dit: 'de cadence et de durée', maitrise: '+20 % de cadence et de durée des attaques quand vous avez moins de 20 % de blindage' },
+  { id: 'portee', nom: 'Rayon d’action', ligne: 'attaque', base: PRIX_DE_BASE, valeurs: commeLaCarte(ARMES, 'portee'), unite: 'pourcent', dit: 'de zone et de portée', maitrise: 'En stationnaire, la zone et la portée montent en 5 s jusqu’à +30 %' },
+  { id: 'aimant', nom: 'Attraction', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'aimant'), unite: 'pourcent', dit: 'de portée de l’aimant', maitrise: 'Les aimants apparaissent deux fois plus souvent' },
+  { id: 'experience', nom: 'Analyse', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'experience'), unite: 'pourcent', dit: 'de cristaux récoltés', maitrise: 'Les cristaux violets valent 100 % de plus' },
+  { id: 'credits', nom: 'Butin', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'pourcent', dit: 'de crédits en fin de partie', maitrise: 'Les crédits des mini-boss et des boss sont doublés' },
+  { id: 'relance', nom: 'Nouvelle donne', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'relance par partie', maitrise: 'Sans relance restante, on peut en payer une avec 10 % du blindage' },
+  { id: 'bannissement', nom: 'Purge', ligne: 'ressources', base: PRIX_DE_BASE, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'bannissement par partie', maitrise: 'La carte qui remplace la bannie est un cran plus rare' },
+  { id: 'vitesseReanimation', nom: 'Ténacité', ligne: 'tirage', base: PRIX_DE_BASE, valeurs: P5(0.1, 0.16, 0.25, 0.35, 0.45), unite: 'pourcent', dit: 'de vitesse de réanimation', maitrise: 'La recharge de vie avance plus vite à chaque fois que vous êtes touché' },
+  { id: 'cercle', nom: 'Sauvetage', ligne: 'tirage', base: PRIX_DE_BASE, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de taille du cercle de réanimation', maitrise: 'Après une réanimation, votre cercle reste un moment et répare le blindage' },
+  { id: 'reanimation', nom: 'Renaissance', ligne: 'tirage', base: PRIX_DE_BASE, valeurs: P5(0.55, 0.6, 0.65, 0.7, 0.75), unite: 'rendu', dit: 'de blindage à la réanimation', maitrise: 'L’invincibilité après une réanimation dure deux fois plus longtemps' },
+  { id: 'technologie', nom: 'Ingénierie', ligne: 'tirage', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'technologie'), unite: 'pourcent', dit: 'de chance d’avoir de meilleures améliorations', maitrise: 'Le premier choix de la partie ne propose que des cartes peu communes ou mieux' },
+  { id: 'verrou', nom: 'Ancrage', ligne: 'tirage', base: PRIX_DE_BASE, valeurs: P5(1, 2, 3, 4, 5), unite: 'nombre', dit: 'verrou par partie', maitrise: 'La carte verrouillée revient un cran plus rare' },
+  { id: 'blindage', nom: 'Coque renforcée', ligne: 'survie', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'blindage'), unite: 'pourcent', dit: 'de blindage', maitrise: 'Chaque réanimation ajoute +5 % de blindage max' },
+  { id: 'armure', nom: 'Résilience', ligne: 'survie', base: PRIX_DE_BASE, valeurs: P5(0.05, 0.1, 0.15, 0.2, 0.25), unite: 'moins', dit: 'de dégâts subis', maitrise: 'L’invincibilité après avoir subi des dégâts dure deux fois plus longtemps' },
+  { id: 'moteur', nom: 'Propulsion', ligne: 'survie', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'moteur'), unite: 'pourcent', dit: 'de vitesse', maitrise: 'Augmente brièvement la vitesse après avoir subi des dégâts' },
+  { id: 'maniabilite', nom: 'Pilotage', ligne: 'survie', base: PRIX_DE_BASE, valeurs: commeLaCarte(FACTION, 'maniabilite'), unite: 'pourcent', dit: 'de maniabilité', maitrise: 'Les astéroïdes qui dérivent lentement ne vous blessent plus' },
   // (RÉPARATION, À LA PLACE D'HÉRITAGE — Keko, 11/12 : « ça me plaît pas de dépendre du vaisseau sélectionné », « on doit garder
   // les passifs propres » ; les rangs grandissent les soins, la maîtrise répare à chaque niveau, « 20 % »)
-  { id: 'reparation', nom: 'Réparation', ligne: 'survie', base: 150, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de blindage rendu par les soins', maitrise: 'Chaque niveau gagné répare 20 % du blindage' },
+  { id: 'reparation', nom: 'Réparation', ligne: 'survie', base: PRIX_DE_BASE, valeurs: P5(0.1, 0.2, 0.3, 0.4, 0.5), unite: 'pourcent', dit: 'de blindage rendu par les soins', maitrise: 'Chaque niveau gagné répare 20 % du blindage' },
 ]
 export const caseDe = (id: string): CaseDeLArbre | undefined => CASES.find((c) => c.id === id)
 

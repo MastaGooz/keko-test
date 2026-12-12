@@ -14121,3 +14121,10 @@ Keko (12/12) : « les astéroïdes ne donnent pas assez de crédits : avec 12, s
 inutile ; il faut minimum 1, non ? » — depuis la division par vingt, une roche (~3 points) valait 0,08 crédit :
 `recompense.parPointDeRoche` 0,025 → 0,3, une roche vaut à peu près un crédit ; et toute ligne de la récompense qui compte
 quelque chose rapporte au moins 1 crédit.
+
+**L'ARBRE : LE MÊME PRIX PARTOUT, QUATRE FOIS MOINS CHER (12/12).** Keko : « pourquoi le coût augmente vers la droite de chaque
+ligne ? elles ne sont pas plus fortes à droite qu'à gauche » — les bases 50, 75, 100, 125, 150 venaient de Spell Brigade,
+sans raison chez nous ; puis « c'est pas trop cher ? 700, ça fait beaucoup de parties ». MESURÉ (une partie simulée, borne
+haute) : ~50 crédits morte à 5 min, ~100 à 10 min, ~160 entière, ~180 avec le boss. Parmi deux options, Keko a pris « diviser
+par quatre » : `PRIX_DE_BASE` 25 pour toutes les cases, les facteurs inchangés — 25, 50, 100, 175, 275, la maîtrise 400 ;
+1 025 la case, 20 500 l'arbre (d'abord 82 000), une case complète en ~6 à 10 parties.
