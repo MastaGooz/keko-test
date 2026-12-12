@@ -395,7 +395,8 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
 // (LE HANGAR : 0,32 → 0,22 → 0,14 — Keko : « le volume un peu fort », puis « encore un poil trop forte » ; sans le carillon,
 // la crête qui faisait la normalisation, le morceau remontait de 25 % ; L'ACCUEIL un peu plus présent, il est fait pour taper)
 // (L'ACCUEIL 0,18 → 0,15 quand sa caisse claire, qui faisait la crête, a baissé : le reste remontait de 18 %)
-const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 0.15 }
+// (LA PARTIE un peu sous l'accueil : elle passe sous les bruitages du combat)
+const VOLUMES_DE_LA_MUSIQUE: Record<Morceau, number> = { hangar: 0.14, accueil: 0.15, partie: 0.12 }
 const morceaux = new Map<Morceau, AudioBuffer>()
 /**
  * SON PROPRE CONTEXTE, RÉGLÉ POUR LA LECTURE (Keko, 12/12 : « toujours des crépitements, comme une enceinte assez moche ») :
@@ -437,7 +438,7 @@ export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
         } catch {
           // ce morceau se tait
         }
-        if (++recus === 2) travailleur.terminate()
+        if (++recus === 3) travailleur.terminate()
       }
       travailleur.postMessage({ sr: ctx.sampleRate })
     }
@@ -459,9 +460,11 @@ export function laMusique(nom: Morceau | null, dans = 0, fondu = 0.8): void {
       const gain = ctx.createGain()
       // (sa marge plus grande retarde le son : le départ est avancé d'autant, le premier temps reste sur la frappe)
       const depart = ctx.currentTime + Math.max(0, dans - Math.max(0, latenceDe(ctx) - latenceDe(ZZFX.audioContext)))
-      if (nom === 'hangar') {
+      // (le hangar monte en 2,5 s, la partie en 1,5 s ; l'accueil part net, sur son temps)
+      const montee = nom === 'hangar' ? 2.5 : nom === 'partie' ? 1.5 : 0
+      if (montee > 0) {
         gain.gain.setValueAtTime(0, ctx.currentTime)
-        gain.gain.linearRampToValueAtTime(VOLUMES_DE_LA_MUSIQUE[nom], ctx.currentTime + 2.5)
+        gain.gain.linearRampToValueAtTime(VOLUMES_DE_LA_MUSIQUE[nom], ctx.currentTime + montee)
       } else gain.gain.value = VOLUMES_DE_LA_MUSIQUE[nom]
       source.connect(gain).connect(sortieDe(ctx))
       source.start(depart)

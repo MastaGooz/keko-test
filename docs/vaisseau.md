@@ -14305,3 +14305,10 @@ préciser que cette quête ne peut être accomplie qu'avec tel vaisseau ») : so
 piloté ou non ; une mission de déblocage s'accomplit avec n'importe lequel, elle n'en dit rien.
 … PUIS DANS LE TITRE (Keko, 12/12 : « mets-le dans le titre : détruire 20 astéroïdes avec le Chasseur ; un seul titre et point
 barre ») : « Abattre 3 000 ennemis avec le Chasseur » ; plus de ligne sous l'objectif.
+
+**LA MUSIQUE DE LA PARTIE (12/12).** Keko : « une musique pour la run qui ressemble un peu à celle de l'écran d'intro, c'est le
+style qu'on veut dans le jeu ». `composerLaPartie` : les instruments de l'accueil, mi mineur harmonique (mi m, Do, la m, SI
+MAJEUR), 136 BPM, trente-deux mesures (56,5 s) pour durer une partie — le groove (1-8), la mélodie (9-16), LA RESPIRATION (17-24 :
+quatre mesures sans grosse caisse, la basse en croches, l'arpège plus présent ; la caisse claire roule à la 24ᵉ), la mélodie
+qui monte sur sa fin (25-32). Jouée en vol (`laMusique('partie')`), montée en 1,5 s, `VOLUMES_DE_LA_MUSIQUE.partie` 0,12 ; le même
+Worker calcule les trois morceaux (~7 s en tout, l'accueil d'abord).

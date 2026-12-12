@@ -6,7 +6,7 @@
 import { MORCEAUX, type Morceau } from './musique.ts'
 
 self.onmessage = (e: MessageEvent<{ sr: number }>): void => {
-  for (const nom of ['accueil', 'hangar'] as Morceau[]) {
+  for (const nom of ['accueil', 'hangar', 'partie'] as Morceau[]) {
     const { g, d } = MORCEAUX[nom](e.data.sr)
     ;(self as unknown as Worker).postMessage({ nom, g, d }, [g.buffer, d.buffer])
   }

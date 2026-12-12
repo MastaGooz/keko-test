@@ -29681,8 +29681,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     const visible = ecranVisible()
-    // (LA MUSIQUE DU HANGAR — voir `musique.ts` : au vortex, tant que la base est à l'écran)
-    if (VORTEX) laMusique(visible ? 'hangar' : null)
+    // (LA MUSIQUE DU HANGAR — voir `musique.ts` : au vortex, tant que la base est à l'écran ; EN VOL, CELLE DE LA PARTIE)
+    if (VORTEX) laMusique(visible ? 'hangar' : enJeu ? 'partie' : null)
     if (visible && !ecranEtait) {
       ouvrirLeHangar()
       setTimeout(proposerLInstallation, 1200)
