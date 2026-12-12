@@ -2845,14 +2845,14 @@ export type Evenement =
   | { type: 'aimant'; x: number; y: number }
   /** Un soin ramassé (voir `invasion.soin`). */
   | { type: 'soin'; x: number; y: number }
-  | { type: 'eclat'; x: number; y: number; rayon: number; graine: number; minerai: Minerai }
+  | { type: 'eclat'; x: number; y: number; rayon: number; graine: number; minerai: Minerai; /** BRISÉE PAR LE JOUEUR — ses armes —, pas par un ennemi, une charge ni la tempête (voir `Ennemi.horsArmeA` ; les missions du vortex, Keko, 12/12). */ parLeJoueur?: boolean }
   /** UN SEGMENT DU LÉVIATHAN DÉTRUIT (voir `invasion.serpent`) ; `tete` : la sienne, la fin. */
   | { type: 'segmentDetruit'; id: number; x: number; y: number; rayon: number; tete: boolean; cap: number }
   /** UN ANNEAU DU LÉVIATHAN TIRE (la salve) : d'où, et vers où. */
   | { type: 'serpentTire'; id: number; x: number; y: number; dx: number; dy: number; /** Le boulet de sa queue (voir `serpent.attaques.boulet`). */ gros?: boolean }
   /** LA QUEUE DU LÉVIATHAN COMMENCE À CHARGER SON BOULET (voir `serpent.attaques.boulet`) : pas un télégraphe, l'animation. */
   | { type: 'bouletSeCharge'; id: number; x: number; y: number }
-  | { type: 'ramasse'; x: number; y: number; par: 'joueur' | 'ennemi'; minerai: Minerai }
+  | { type: 'ramasse'; x: number; y: number; par: 'joueur' | 'ennemi'; minerai: Minerai; /** Un cristal VIOLET (les missions du vortex). */ super?: boolean }
   /** Une pépite déposée à la station. */
   | { type: 'extrait'; x: number; y: number; pepites: number; cargaison: Cargaison }
   | { type: 'tir'; x: number; y: number }
@@ -2913,7 +2913,7 @@ export type Evenement =
   | { type: 'coordination'; x: number; y: number; de: Vecteur[] }
   /** Un obus touche le rival. */
   | { type: 'ennemiTouche'; id: number; x: number; y: number; critique: boolean }
-  | { type: 'ennemiDetruit'; id: number; x: number; y: number; vx: number; vy: number; /** Il est mort EN BRÛLANT (le lance-flammes) : il se consume au lieu d'éclater. */ brule?: boolean; /** Il est mort GELÉ (le givre) : il vole en éclats de glace. */ gele?: boolean; /** Sa sorte et sa taille (ses débris prennent l'acier de sa coque, en nombre selon sa taille). */ sorte?: SorteDInsecte; rayon?: number }
+  | { type: 'ennemiDetruit'; /** IL COMPTE : abattu, pas rongé par la tempête ni soufflé par sa propre larve (`sansButin` — les missions du vortex). */ compte?: boolean; id: number; x: number; y: number; vx: number; vy: number; /** Il est mort EN BRÛLANT (le lance-flammes) : il se consume au lieu d'éclater. */ brule?: boolean; /** Il est mort GELÉ (le givre) : il vole en éclats de glace. */ gele?: boolean; /** Sa sorte et sa taille (ses débris prennent l'acier de sa coque, en nombre selon sa taille). */ sorte?: SorteDInsecte; rayon?: number }
   /** Une tornade de givre part du vaisseau ; elle s'éteint (voir `Arme.tornade`). */
   | { type: 'tornade'; x: number; y: number; arme: string }
   | { type: 'tornadeFinie'; x: number; y: number }
@@ -3486,7 +3486,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   }
   purger(c, m, e.corps.x, e.corps.y, ev)
   // (UNE ROCHE QUI DÉRIVE éclate comme une roche, et rend ses pépites — voir `derive`)
-  if (ro !== undefined) ev.push({ type: 'eclat', x: e.corps.x, y: e.corps.y, rayon: ro.rayon, graine: ro.graine, minerai: 'fer' })
+  if (ro !== undefined) ev.push({ type: 'eclat', x: e.corps.x, y: e.corps.y, rayon: ro.rayon, graine: ro.graine, minerai: 'fer', parLeJoueur: !sansButin && (e.horsArmeA === undefined || m.t - e.horsArmeA > 0.1) })
   // (UN SEGMENT DU LÉVIATHAN : il explose, et NE LÂCHE PAS DE CRISTAUX — Keko, 29/11)
   else if (e.segment !== undefined) {
     ev.push({ type: 'segmentDetruit', id: e.id, x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e), tete: e.segment.rang === 0, cap: e.corps.cap })
@@ -3500,7 +3500,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
         m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit, vy: Math.sin(an) * vit, graine: hache(e.id, 50 + i), minerai: 'fer', super: true, valeur: c.invasion.superCristal.valeur })
       }
     return
-  } else ev.push({ type: 'ennemiDetruit', id: e.id, x: e.corps.x, y: e.corps.y, vx: e.corps.vx, vy: e.corps.vy, brule: (e.bruleA ?? -1) > m.t, gele: (e.bruleA ?? -1) <= m.t && (e.geleA ?? -1) > m.t, ...(e.sorte !== undefined ? { sorte: e.sorte } : {}), rayon: rayonDe(c, e) })
+  } else ev.push({ type: 'ennemiDetruit', compte: !sansButin, id: e.id, x: e.corps.x, y: e.corps.y, vx: e.corps.vx, vy: e.corps.vy, brule: (e.bruleA ?? -1) > m.t, gele: (e.bruleA ?? -1) <= m.t && (e.geleA ?? -1) > m.t, ...(e.sorte !== undefined ? { sorte: e.sorte } : {}), rayon: rayonDe(c, e) })
   // il rend sa cargaison, minerai par minerai, plus tant de pépites de fer
   const rendues: Minerai[] = []
   for (const k of MINERAIS) for (let i = 0; i < e.cargaison[k]; i++) rendues.push(k)
@@ -11598,7 +11598,7 @@ function menerLeFantome(c: ConfigVaisseau, m: Monde, dt: number, direction: Vect
     if (d <= F.ramassage) {
       m.pepites.splice(i, 1)
       gagnerLaPepite(c, m, p, ev)
-      ev.push({ type: 'ramasse', x: p.x, y: p.y, par: 'joueur', minerai: p.minerai })
+      ev.push({ type: 'ramasse', x: p.x, y: p.y, par: 'joueur', minerai: p.minerai, ...(p.super === true ? { super: true } : {}) })
       continue
     }
     const vite = Math.max(c.forage.vitessePepite, Math.hypot(f.vx, f.vy) + 60)
@@ -12773,7 +12773,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         plusProche.e.butin += 1
         plusProche.e.cargaison[p.minerai] += 1
       }
-      ev.push({ type: 'ramasse', x: p.x, y: p.y, par: plusProche.par, minerai: p.minerai })
+      ev.push({ type: 'ramasse', x: p.x, y: p.y, par: plusProche.par, minerai: p.minerai, ...(p.super === true ? { super: true } : {}) })
       continue
     }
     // UNE PÉPITE AIMANTÉE PAR LE JOUEUR FINIT TOUJOURS À BORD (Keko, 20/11 : « quand une pépite est aimantée, elle doit
@@ -12794,7 +12794,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
           m.minerai += 1
           m.cargaison[p.minerai] += 1
         }
-        ev.push({ type: 'ramasse', x: p.x, y: p.y, par: 'joueur', minerai: p.minerai })
+        ev.push({ type: 'ramasse', x: p.x, y: p.y, par: 'joueur', minerai: p.minerai, ...(p.super === true ? { super: true } : {}) })
         continue
       }
       const vite = Math.max(c.forage.vitessePepite + c.forage.accelerationAimantee * (m.t - (p.aimanteeA ?? m.t)), Math.hypot(v.vx, v.vy) + 60)

@@ -14,6 +14,7 @@ import { lireMarche, marcheNeuf, type Marche } from '../../logic/vaisseau/marche
 import { lireQuetes, quetesNeuves, type EtatQuetes } from '../../logic/vaisseau/quetes.ts'
 import { cargaisonVide, type Cargaison } from '../../logic/vaisseau/jeu.ts'
 import { lireArbre, type Arbre } from '../../logic/vaisseau/arbre.ts'
+import { lireMissions, type EtatMissions } from '../../logic/vaisseau/missions.ts'
 
 /**
  * UNE SAUVEGARDE PAR JEU (15/11) : le jeu du vortex a son hangar, sa recherche et ses missions à lui — ses clés portent
@@ -158,5 +159,26 @@ export function sauverArbre(a: Arbre): void {
     localStorage.setItem(cle(CLE_ARBRE), JSON.stringify(a))
   } catch {
     // Sans stockage, l'arbre vit le temps de la page.
+  }
+}
+
+/**
+ * LES MISSIONS du jeu du vortex (voir `logic/vaisseau/missions.ts`) : ce qu'elles ont débloqué, où elles en sont. `null` :
+ * rien de gardé — une sauvegarde d'avant les missions (Keko, 12/12 : « remets tout à zéro, on repart avec le Chasseur seul »).
+ */
+const CLE_MISSIONS = 'keko-vaisseau-missions'
+export function chargerMissions(): EtatMissions | null {
+  try {
+    const brut = localStorage.getItem(cle(CLE_MISSIONS))
+    return brut === null ? null : lireMissions(JSON.parse(brut))
+  } catch {
+    return null
+  }
+}
+export function sauverMissions(e: EtatMissions): void {
+  try {
+    localStorage.setItem(cle(CLE_MISSIONS), JSON.stringify(e))
+  } catch {
+    // Sans stockage, les missions vivent le temps de la page.
   }
 }

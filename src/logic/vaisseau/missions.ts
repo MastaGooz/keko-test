@@ -1,0 +1,191 @@
+/**
+ * LES MISSIONS DU VORTEX (Keko, 12/12 : « réafficher les missions afin de créer des missions qui permettent de débloquer les
+ * différents vaisseaux, leurs armes et aussi les skins »). Tranché par Keko :
+ * - ON COMMENCE AVEC LE CHASSEUR SEUL ; les autres vaisseaux et les autres races sont verrouillés ;
+ * - LE TABLEAU A UN PANNEAU PAR BRANCHE ACTIVE : la suite de chaque vaisseau ouvert (ses armes et ses apparences, qui
+ *   n'avance qu'en le pilotant), et une mission par vaisseau ou par race qu'on peut débloquer (qui avance avec tous) ;
+ *   au départ : le Chasseur, la Salamandre, l'Ingénieur, les Xénoïdes, les Vectrans, les Yhg'tharr ; une race ouverte
+ *   ouvre ses deux autres vaisseaux à débloquer ;
+ * - UNE MISSION RÉCLAMÉE DÉBLOQUE DIRECTEMENT ;
+ * - AUCUN VAISSEAU NE DÉPEND D'UN BOSS (« c'est très difficile au début, sans amélioration ») : les boss ne donnent que des
+ *   apparences ; rien de « sans subir de dégâts » contre un boss ; ni « survivre X minutes » (« revient au même qu'un
+ *   niveau »), ni un type d'événement précis ;
+ * - DES MINI-BOSS ET DES TYPES D'ÉVÉNEMENTS « DIFFÉRENTS », pas « chacun » : on en ajoutera ;
+ * - LES ASTÉROÏDES DÉTRUITS PAR LE JOUEUR seulement, une vingtaine par partie au plus ;
+ * - CE QUI N'EST PAS FINI EST VISIBLE, « À VENIR » : la mission ne se joue pas, la branche passe à la suivante.
+ *
+ * Une mission compte un COMPTEUR jusqu'à une cible, À PARTIR DU MOMENT OÙ ELLE EST ACTIVE : les compteurs qui s'additionnent
+ * (`ADDITIFS`), ceux d'une seule partie dont on garde le plus grand (`DE_LA_PARTIE`), et les ESPÈCES (mini-boss et types
+ * d'événements différents, comptés depuis le début : la liste vue). La page dit ce qui se passe (`noter`), la règle fait
+ * avancer les missions concernées. *Les cibles sont de moi, calées sur une partie simulée (au plus ~3 000 ennemis et le
+ * niveau ~45 en 15 min, un mini-boss vers 10 min, le boss vers 15), à rejuger.* La règle est pure : l'état est une valeur.
+ */
+
+/** Ce qu'une mission compte. */
+export type Compteur =
+  | 'ennemis'
+  | 'miniBoss'
+  | 'boss'
+  | 'colosse'
+  | 'spectre'
+  | 'evenements'
+  | 'asteroides'
+  | 'violets'
+  /** (… DANS UNE MÊME PARTIE : la page donne le compte de la partie en cours, on garde le plus grand) */
+  | 'ennemisPartie'
+  | 'evenementsPartie'
+  | 'niveauPartie'
+  | 'niveauSansVie'
+  | 'nouvellesArmesPartie'
+  | 'ameliorationsPartie'
+  /** (… DIFFÉRENTS : la page donne l'espèce) */
+  | 'miniBossDifferents'
+  | 'typesDEvenements'
+
+export const DE_LA_PARTIE: Compteur[] = ['ennemisPartie', 'evenementsPartie', 'niveauPartie', 'niveauSansVie', 'nouvellesArmesPartie', 'ameliorationsPartie']
+export const ESPECES: Compteur[] = ['miniBossDifferents', 'typesDEvenements']
+
+/** Ce qu'une mission débloque : un vaisseau, une arme (sur son vaisseau), une apparence (`modele/id`). */
+export type Recompense = { sorte: 'vaisseau'; id: string } | { sorte: 'arme'; id: string } | { sorte: 'peau'; modele: string; id: string }
+export const cleDe = (r: Recompense): string => (r.sorte === 'peau' ? `peau:${r.modele}/${r.id}` : `${r.sorte}:${r.id}`)
+
+export type Mission = { id: string; compteur: Compteur; cible: number; recompense: Recompense }
+/** Une BRANCHE : la suite d'un vaisseau (`vaisseau` : elle n'avance qu'en le pilotant) ou un déblocage (tous la font avancer) ; elle paraît quand `visible` est débloqué. */
+export type Branche = { id: string; titre: string; vaisseau?: string; visible?: string; missions: Mission[] }
+
+const arme = (id: string): Recompense => ({ sorte: 'arme', id })
+const peau = (modele: string, id: string): Recompense => ({ sorte: 'peau', modele, id })
+const vaisseau = (id: string): Recompense => ({ sorte: 'vaisseau', id })
+const suite = (v: string, titre: string, l: [Compteur, number, Recompense][]): Branche => ({ id: v, titre, vaisseau: v, visible: `vaisseau:${v}`, missions: l.map(([compteur, cible, recompense], k) => ({ id: `${v}-${k + 1}`, compteur, cible, recompense })) })
+const deblocage = (id: string, titre: string, visible: string | undefined, compteur: Compteur, cible: number, v: string): Branche => ({ id: `debloquer-${id}`, titre, visible, missions: [{ id: `debloquer-${id}`, compteur, cible, recompense: vaisseau(v) }] })
+
+/** LE PREMIER VAISSEAU, ouvert d'emblée avec sa première arme et ses apparences libres. */
+export const PREMIER = 'chasseur'
+
+export const BRANCHES: Branche[] = [
+  suite('chasseur', 'Chasseur', [['ennemis', 3000, arme('arme-mitrailleuse')], ['niveauPartie', 30, peau('chasseur', 'jungle')], ['ameliorationsPartie', 8, arme('arme-minimissiles')], ['evenements', 10, peau('chasseur', 'polaire')], ['boss', 1, peau('chasseur', 'pourpre')]]),
+  deblocage('salamandre', 'Salamandre', undefined, 'evenementsPartie', 4, 'salamandre'),
+  deblocage('ingenieur', 'Ingénieur', undefined, 'asteroides', 50, 'ingenieur'),
+  deblocage('xenoides', 'Xénoïdes', undefined, 'miniBossDifferents', 2, 'kraken'),
+  deblocage('vectrans', 'Vectrans', undefined, 'nouvellesArmesPartie', 3, 'sentinelle'),
+  deblocage('yhgtharr', 'Yhg’tharr', undefined, 'typesDEvenements', 6, 'prisme'),
+  suite('salamandre', 'Salamandre', [['asteroides', 30, arme('arme-rayon')], ['nouvellesArmesPartie', 2, peau('salamandre', 'givre')], ['colosse', 2, arme('arme-napalm')], ['niveauPartie', 40, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
+  suite('ingenieur', 'Ingénieur', [['evenementsPartie', 4, arme('arme-scie')], ['ennemis', 8000, peau('ingenieur', 'desert')], ['miniBoss', 4, arme('arme-fleau')], ['ameliorationsPartie', 10, peau('ingenieur', 'marine')], ['boss', 3, peau('ingenieur', 'rouille')]]),
+  suite('kraken', 'Kraken', [['ennemisPartie', 2500, arme('arme-nuee')], ['spectre', 2, peau('kraken', 'volcan')], ['nouvellesArmesPartie', 3, arme('arme-rejetons')], ['evenements', 15, peau('kraken', 'toxique')], ['boss', 1, peau('kraken', 'ivoire')]]),
+  deblocage('vouivre', 'Vouivre', 'vaisseau:kraken', 'ennemis', 10000, 'vouivre'),
+  deblocage('devoreur', 'Dévoreur', 'vaisseau:kraken', 'miniBoss', 5, 'mante'),
+  suite('sentinelle', 'Sentinelle', [['niveauSansVie', 30, arme('arme-chaine')], ['asteroides', 40, peau('sentinelle', 'jade')], ['miniBoss', 3, arme('arme-aura')], ['evenementsPartie', 4, peau('sentinelle', 'obsidienne')], ['boss', 2, peau('sentinelle', 'corail')]]),
+  deblocage('frimas', 'Frimas', 'vaisseau:sentinelle', 'ameliorationsPartie', 10, 'frimas'),
+  deblocage('pulsar', 'Pulsar', 'vaisseau:sentinelle', 'evenements', 15, 'pulsar'),
+  suite('prisme', 'Prisme', [['violets', 50, arme('arme-cristaux')], ['ameliorationsPartie', 8, peau('prisme', 'saphir')], ['colosse', 3, arme('arme-rail')], ['niveauPartie', 40, peau('prisme', 'amethyste')], ['boss', 1, peau('prisme', 'onyx')]]),
+  deblocage('tesseract', 'Tesseract', 'vaisseau:prisme', 'spectre', 3, 'tesseract'),
+  deblocage('neant', 'Néant', 'vaisseau:prisme', 'asteroides', 80, 'neant'),
+]
+
+/**
+ * L'état : ce qui est débloqué (clés de `cleDe`), les missions faites, l'avancée de chaque mission active, et les espèces vues
+ * (les mini-boss vaincus, les types d'événements réussis).
+ */
+export type EtatMissions = { debloques: string[]; faites: string[]; progres: Record<string, number>; especes: Record<string, string[]> }
+export const missionsNeuves = (): EtatMissions => ({ debloques: [`vaisseau:${PREMIER}`], faites: [], progres: {}, especes: {} })
+
+/** Ce qui est prêt à être débloqué (injecté : l'arme a ses cartes, le vaisseau est fini) ; ce qui ne l'est pas est « à venir ». */
+export type Pret = (r: Recompense) => boolean
+export const estDebloque = (e: EtatMissions, r: Recompense): boolean => e.debloques.includes(cleDe(r))
+
+/** La branche paraît-elle ? Sa condition débloquée, et il lui reste une mission (un déblocage fait disparaît). */
+export const brancheVisible = (e: EtatMissions, b: Branche): boolean => (b.visible === undefined || e.debloques.includes(b.visible)) && b.missions.some((mi) => !e.faites.includes(mi.id))
+
+/** LA MISSION ACTIVE d'une branche : la première pas faite dont la récompense est prête ; null, il ne reste que de l'« à venir ». */
+export function missionActive(e: EtatMissions, b: Branche, pret: Pret): Mission | null {
+  return b.missions.find((mi) => !e.faites.includes(mi.id) && pret(mi.recompense)) ?? null
+}
+/** Les missions pas faites dont la récompense n'est pas prête (« à venir »). */
+export const aVenir = (e: EtatMissions, b: Branche, pret: Pret): Mission[] => b.missions.filter((mi) => !e.faites.includes(mi.id) && !pret(mi.recompense))
+
+/** Où en est une mission (bornée à sa cible) — les espèces : le nombre d'espèces vues. */
+export function progresDe(e: EtatMissions, mi: Mission): number {
+  const v = ESPECES.includes(mi.compteur) ? (e.especes[mi.compteur]?.length ?? 0) : (e.progres[mi.id] ?? 0)
+  return Math.min(mi.cible, v)
+}
+export const estAccomplie = (e: EtatMissions, mi: Mission): boolean => progresDe(e, mi) >= mi.cible
+
+/**
+ * IL S'EST PASSÉ QUELQUE CHOSE en pilotant `pilote` : `valeur` de ce compteur (pour une partie : le compte de la partie en
+ * cours ; pour une espèce : `espece`). Les missions actives qui le comptent avancent — celles d'un vaisseau, seulement s'il est
+ * piloté. Rend le même état si rien ne bouge.
+ */
+export function noter(e: EtatMissions, pilote: string, compteur: Compteur, valeur: number, pret: Pret, espece?: string): EtatMissions {
+  let r = e
+  if (ESPECES.includes(compteur)) {
+    if (espece === undefined) return e
+    const vues = e.especes[compteur] ?? []
+    if (!vues.includes(espece)) r = { ...r, especes: { ...r.especes, [compteur]: [...vues, espece] } }
+    return r
+  }
+  if (!(valeur > 0)) return e
+  for (const b of BRANCHES) {
+    if (!brancheVisible(r, b) || (b.vaisseau !== undefined && b.vaisseau !== pilote)) continue
+    const mi = missionActive(r, b, pret)
+    if (mi === null || mi.compteur !== compteur) continue
+    const avant = r.progres[mi.id] ?? 0
+    const apres = Math.min(mi.cible, DE_LA_PARTIE.includes(compteur) ? Math.max(avant, valeur) : avant + valeur)
+    if (apres !== avant) r = { ...r, progres: { ...r.progres, [mi.id]: apres } }
+  }
+  return r
+}
+
+/** RÉCLAMER la mission active de la branche, si elle est accomplie : sa récompense est débloquée. Null sinon. */
+export function reclamer(e: EtatMissions, brancheId: string, pret: Pret): { etat: EtatMissions; recompense: Recompense } | null {
+  const b = BRANCHES.find((x) => x.id === brancheId)
+  if (b === undefined || !brancheVisible(e, b)) return null
+  const mi = missionActive(e, b, pret)
+  if (mi === null || !estAccomplie(e, mi)) return null
+  const { [mi.id]: _, ...progres } = e.progres
+  const cle = cleDe(mi.recompense)
+  return { etat: { ...e, faites: [...e.faites, mi.id], progres, debloques: e.debloques.includes(cle) ? e.debloques : [...e.debloques, cle] }, recompense: mi.recompense }
+}
+
+/** Combien de missions sont prêtes à réclamer (la pastille de l'onglet). */
+export const aReclamer = (e: EtatMissions, pret: Pret): number => BRANCHES.filter((b) => brancheVisible(e, b)).filter((b) => {
+  const mi = missionActive(e, b, pret)
+  return mi !== null && estAccomplie(e, mi)
+}).length
+
+/** Relit des missions gardées, sans confiance : rien de gardé, des missions neuves ; le premier vaisseau toujours débloqué. */
+export function lireMissions(brut: unknown): EtatMissions {
+  const o = brut !== null && typeof brut === 'object' ? (brut as Record<string, unknown>) : null
+  if (o === null) return missionsNeuves()
+  const chaines = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : [])
+  const ids = new Set(BRANCHES.flatMap((b) => b.missions.map((mi) => mi.id)))
+  const progres: Record<string, number> = {}
+  if (o.progres !== null && typeof o.progres === 'object') for (const [k, v] of Object.entries(o.progres as Record<string, unknown>)) if (ids.has(k) && typeof v === 'number' && Number.isFinite(v) && v > 0) progres[k] = v
+  const especes: Record<string, string[]> = {}
+  if (o.especes !== null && typeof o.especes === 'object') for (const c of ESPECES) especes[c] = [...new Set(chaines((o.especes as Record<string, unknown>)[c]))]
+  const debloques = [...new Set([`vaisseau:${PREMIER}`, ...chaines(o.debloques)])]
+  return { debloques, faites: [...new Set(chaines(o.faites).filter((f) => ids.has(f)))], progres, especes }
+}
+
+/** Le texte d'une mission, à l'infinitif (on ne tutoie pas le joueur). */
+export function texteDe(mi: Mission): string {
+  const n = mi.cible.toLocaleString('fr-FR').replace(/ /g, ' ')
+  const s = mi.cible > 1
+  switch (mi.compteur) {
+    case 'ennemis': return `Abattre ${n} ennemis`
+    case 'ennemisPartie': return `Abattre ${n} ennemis dans une même partie`
+    case 'miniBoss': return `Vaincre ${n} mini-boss`
+    case 'miniBossDifferents': return `Vaincre ${n} mini-boss différents`
+    case 'boss': return s ? `Vaincre ${n} boss` : 'Vaincre un boss'
+    case 'colosse': return s ? `Vaincre le colosse ${n} fois` : 'Vaincre le colosse'
+    case 'spectre': return s ? `Vaincre le spectre ${n} fois` : 'Vaincre le spectre'
+    case 'evenements': return `Réussir ${n} événements`
+    case 'evenementsPartie': return `Réussir ${n} événements dans une même partie`
+    case 'typesDEvenements': return `Réussir ${n} types d’événements différents`
+    case 'asteroides': return `Détruire ${n} astéroïdes`
+    case 'violets': return `Ramasser ${n} cristaux violets`
+    case 'niveauPartie': return `Atteindre le niveau ${n} dans une partie`
+    case 'niveauSansVie': return `Atteindre le niveau ${n} sans perdre de vie`
+    case 'nouvellesArmesPartie': return `Obtenir ${n} nouvelles armes dans une même partie`
+    case 'ameliorationsPartie': return `Améliorer ${n} fois une même arme dans une partie`
+  }
+}

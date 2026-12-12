@@ -29,7 +29,8 @@ import { descriptionDeLaPeau, peauDe, peauxDe, rampesDeLaPeau, tonsDeLaPeau, typ
 import { boiteDe } from './rendu-vaisseau.ts'
 import { dessinerLAireDuHangar, dessinerLeSolDuHangar, dessinerLesLampesDuHangar } from './hangars.ts'
 import { dessinerLeBouclier } from './bouclier.ts'
-import { chargerArbre, sauverArbre } from './hangar.ts'
+import { chargerArbre, sauverArbre, chargerMissions, sauverMissions } from './hangar.ts'
+import { aReclamer, aVenir, BRANCHES as BRANCHES_DES_MISSIONS, brancheVisible, estAccomplie, estDebloque as missionDebloque, missionActive, missionsNeuves, noter as noterMission, progresDe, reclamer as reclamerMission, texteDe, type Compteur as CompteurDeMission, type EtatMissions, type Pret, type Recompense } from '../../logic/vaisseau/missions.ts'
 import { ameliorer, bonusDeLArbre, CASES, configAvecLArbre, depenseDeLArbre, LIGNES, MAITRISE, MAITRISES_PRETES, niveauDe, NIVEAUX, prixDuNiveau, rembourser, type Arbre, type CaseDeLArbre } from '../../logic/vaisseau/arbre.ts'
 import { sauvegardeDe, chargerArme, sauverArme, chargerConnues, chargerHangar, chargerLivree, chargerReglages, sauverConnues, sauverHangar, sauverLivree, sauverReglages } from './hangar.ts'
 import { estTerminee, etapesFaites, modeleDe, noter, ongletOuvert, quetesNeuves, quetesSansTutoriel, reclamer, tutorielFini, TUTORIEL, type Activite, type Compteur, type Modele, type Quete } from '../../logic/vaisseau/quetes.ts'
@@ -244,6 +245,28 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   let { flotte, tresor, credits, labo, marche, quetes } = chargerHangar(heureDuMarche())
   /** L'ARBRE DU HANGAR du jeu du vortex (Keko, 11/12 — voir `logic/vaisseau/arbre.ts`) : les niveaux pris, achetés en crédits. */
   let arbre: Arbre = parametres.has('vortex') ? chargerArbre() : {}
+  /**
+   * LES MISSIONS DU VORTEX (Keko, 12/12 — voir `logic/vaisseau/missions.ts`) : elles débloquent les vaisseaux, leurs armes et
+   * leurs apparences ; LE CHASSEUR SEUL AU DÉPART. Rien de gardé — une sauvegarde d'avant elles — : TOUT REPART À ZÉRO (Keko :
+   * « remets tout à zéro, on repart avec le Chasseur seul ; mets 0 crédit et vide l'arbre de recherche ») ; les armes et les
+   * apparences choisies retombent d'elles-mêmes sur les ouvertes (`armeDe`, `peauDuModele`).
+   */
+  const missionsGardees = parametres.has('vortex') ? chargerMissions() : null
+  let missions: EtatMissions = missionsGardees ?? missionsNeuves()
+  const aRemettreAZero = parametres.has('vortex') && missionsGardees === null
+  if (aRemettreAZero) {
+    credits = 0
+    arbre = {}
+    sauverArbre(arbre)
+    sauverMissions(missions)
+  }
+  /**
+   * CE QUI EST PRÊT À ÊTRE DÉBLOQUÉ : les vaisseaux finis, les armes qui ont leurs cartes ; le reste est « à venir » — sa
+   * mission se montre, grisée, et ne se joue pas (Keko, 12/12). Les apparences le sont toutes.
+   */
+  const VAISSEAUX_PRETS: ReadonlySet<string> = new Set(['chasseur', 'salamandre', 'ingenieur', 'kraken', 'sentinelle', 'prisme'])
+  const ARMES_PAS_PRETES: ReadonlySet<string> = new Set(['arme-chaine', 'arme-aura', 'arme-cristaux', 'arme-rail'])
+  const pretPourLesMissions: Pret = (r) => (r.sorte === 'vaisseau' ? VAISSEAUX_PRETS.has(r.id) : r.sorte === 'arme' ? !ARMES_PAS_PRETES.has(r.id) : true)
   // (`&arbre=N` : TOUT L'ARBRE AU NIVEAU N sur cet appareil — 6, maîtrisé ; la Défense de la race s'arrête à 5 —, pour l'essayer d'un lien)
   if (parametres.has('vortex') && parametres.has('arbre')) {
     const n = Math.max(0, Math.min(MAITRISE, Math.floor(Number(parametres.get('arbre')) || MAITRISE)))
@@ -274,8 +297,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // Sentinelle et le Prisme)
   // (… PLUS LA SALAMANDRE — Keko, 05/12 : « tu peux me débloquer la salamandre avec ces 3 armes ? »)
   // (… ET L'INGÉNIEUR — Keko, 07/12 : « on va passer à l'ingénieur », « ok go »)
-  const VAISSEAUX_DU_DEPART: ReadonlySet<string> = new Set(['chasseur', 'salamandre', 'ingenieur'])
-  const verrouille = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !VAISSEAUX_DU_DEPART.has(id)
+  // (… PUIS PAR LES MISSIONS — Keko, 12/12 : le Chasseur seul au départ, les autres se débloquent — voir `missions`)
+  const verrouille = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !missionDebloque(missions, { sorte: 'vaisseau', id })
   if (verrouille(flotte.actif)) flotte = choisirLeVaisseau(flotte, 'chasseur')
   /** Les vaisseaux de la flotte qu'on peut voir : pas les verrouillés. */
   const vaisseauxVisibles = (): ReturnType<typeof vaisseauxDe> => vaisseauxDe(flotte).filter((nav) => !verrouille(nav.id))
@@ -299,9 +322,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     flotte = avecLeHangar(flotte, hangar)
     sauverHangar(flotte, tresor, credits, labo, marche, quetes)
+    if (parametres.has('vortex')) sauverMissions(missions)
   }
   /** Pendant un prêt d'écran à un allié (voir `avecLAutre`) : une sauvegarde demandée attend la fin (null : pas de prêt). */
   let sauverApresLePret: boolean | null = null
+  // (la remise à zéro d'une sauvegarde d'avant les missions : ses crédits)
+  if (aRemettreAZero) sauver()
   /** LA LIVRÉE du vaisseau du joueur (Keko, 12/11) : la couleur de sa coque et de ses ailes, choisie au hangar. */
   /** (CHAQUE VAISSEAU A LA SIENNE — Keko, 14/11 : relue à chaque changement de vaisseau) */
   // (DANS LE JEU DU VORTEX, LA COULEUR EST CELLE DU JOUEUR, pas du vaisseau — Keko, 15/11 : « chaque joueur aura une
@@ -329,13 +355,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (!peauxChoisies.has(modele) && parametres.has('peau') && modele === flotte.actif) peauxChoisies.set(modele, parametres.get('peau') ?? '')
     if (!peauxChoisies.has(modele)) peauxChoisies.set(modele, chargerLivree('peau-' + modele))
     const pe = peauDe(modele, peauxChoisies.get(modele) ?? '')
-    return peauVerrouillee(pe) ? peauxDe(modele)[0] : pe
+    return peauVerrouillee(pe, modele) ? peauxDe(modele)[0] : pe
   }
   /**
    * UNE APPARENCE VERROUILLÉE (Keko, 02/12 — voir `Peau.verrouillee`) : au vortex, comme un vaisseau ou une arme ; `&tous`
    * les ouvre toutes, `&peau=ID` ouvre celle-là.
    */
-  const peauVerrouillee = (pe: Peau): boolean => VORTEX_ && pe.verrouillee === true && !parametres.has('tous') && parametres.get('peau') !== pe.id
+  // (… DÉBLOQUÉE PAR SA MISSION — Keko, 12/12 — voir `missions`)
+  const peauVerrouillee = (pe: Peau, modele = flotte.actif): boolean => VORTEX_ && pe.verrouillee === true && !parametres.has('tous') && parametres.get('peau') !== pe.id && !missionDebloque(missions, { sorte: 'peau', modele, id: pe.id })
   const peauCourante = (): Peau => peauDuModele(flotte.actif)
   function choisirLaPeau(id: string): void {
     peauxChoisies.set(flotte.actif, id)
@@ -415,6 +442,98 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       pulsations.quetes = t
       jouer('achat')
     }
+  }
+  /** LA PARTIE EN COURS, pour les missions « dans une même partie » (remise à zéro au décollage — voir `demarrer`). */
+  let partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map<string, number>(), vieperdue: false }
+  let missionsGardeesA = -10
+  /** Les branches dont la mission active est accomplie (à réclamer). */
+  const branchesAReclamer = (e: EtatMissions): string[] =>
+    BRANCHES_DES_MISSIONS.filter((b) => brancheVisible(e, b))
+      .filter((b) => {
+        const mi = missionActive(e, b, pretPourLesMissions)
+        return mi !== null && estAccomplie(e, mi)
+      })
+      .map((b) => b.id)
+  /**
+   * LES MISSIONS DU VORTEX AVANCENT (Keko, 12/12 — voir `logic/vaisseau/missions.ts`) : la règle dit lesquelles ; celle qui
+   * s'accomplit s'annonce par le toast des missions. Gardées toutes les deux secondes au plus (et à chaque `sauver`).
+   */
+  function noterUneMission(c: CompteurDeMission, valeur: number, espece?: string): void {
+    if (!VORTEX_ || enApercu) return
+    const avant = branchesAReclamer(missions)
+    const apres = noterMission(missions, flotte.actif, c, valeur, pretPourLesMissions, espece)
+    if (apres === missions) return
+    missions = apres
+    if (t - missionsGardeesA > 2) {
+      sauverMissions(missions)
+      missionsGardeesA = t
+    }
+    for (const id of branchesAReclamer(missions)) {
+      if (avant.includes(id)) continue
+      const b = BRANCHES_DES_MISSIONS.find((x) => x.id === id)!
+      toasts.push(N.createFx(QUETE_TERMINEE as Module, { x: W / 2, y: 0, title: 'Mission réussie', titleFont: GRAS, text: b.vaisseau !== undefined ? b.titre : `Débloquer : ${b.titre}`, font: TEXTE, seed: 9 + toasts.length }))
+      pulsations.quetes = t
+      jouer('achat')
+    }
+  }
+  /** CE QUI SE PASSE EN VOL, pour les missions (le pilote de cet écran seul — pas l'allié prêté). */
+  function noterLesEvenementsDeMission(ev: Evenement): void {
+    const P = partiePourLesMissions
+    switch (ev.type) {
+      case 'ennemiDetruit':
+        if (ev.compte !== true) return
+        if (ev.sorte === 'colosse' || ev.sorte === 'spectre') {
+          noterUneMission('miniBoss', 1)
+          noterUneMission(ev.sorte, 1)
+          noterUneMission('miniBossDifferents', 0, ev.sorte)
+        } else {
+          P.ennemis += 1
+          noterUneMission('ennemis', 1)
+          noterUneMission('ennemisPartie', P.ennemis)
+        }
+        return
+      case 'eclat':
+        if (ev.parLeJoueur === true) noterUneMission('asteroides', 1)
+        return
+      case 'ramasse':
+        if (ev.par === 'joueur' && ev.super === true) noterUneMission('violets', 1)
+        return
+      case 'evenementReussi':
+        if (ev.sorte === 'boss') noterUneMission('boss', 1)
+        else if (ev.sorte !== 'miniBoss') {
+          P.evenements += 1
+          noterUneMission('evenements', 1)
+          noterUneMission('evenementsPartie', P.evenements)
+          noterUneMission('typesDEvenements', 0, ev.sorte)
+        }
+        return
+      case 'niveau':
+        noterUneMission('niveauPartie', ev.niveau)
+        if (!P.vieperdue) noterUneMission('niveauSansVie', ev.niveau)
+        return
+      case 'perdu':
+        P.vieperdue = true
+        return
+    }
+  }
+  /** UNE CARTE PRISE, pour les missions : une nouvelle arme, ou une amélioration d'une arme (ses cartes, ses variations). */
+  function noterLaCarteDesMissions(ta: Talent): void {
+    const P = partiePourLesMissions
+    let arme: string | undefined
+    if (ta.stat === 'mutation') {
+      const mu = MUTATIONS.find((x) => x.id === ta.mutation)
+      if (mu === undefined) return
+      if (mu.sorte === 'arme') {
+        P.armes += 1
+        noterUneMission('nouvellesArmesPartie', P.armes)
+        return
+      }
+      arme = mu.arme
+    } else if (ta.cible.sorte === 'arme') arme = ta.cible.arme
+    if (arme === undefined) return
+    const n = (P.ameliorations.get(arme) ?? 0) + 1
+    P.ameliorations.set(arme, n)
+    noterUneMission('ameliorationsPartie', n)
   }
   /**
    * LE TOAST D'UNE ÉTAPE N'A PAS LA MÉDAILLE (Keko, 13/11 : « une animation similaire mais sans la médaille, qui indique
@@ -1418,6 +1537,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (les quêtes : un décollage de plus ; la distance à la base repart de zéro)
     distanceComptee = 0
     compter('vols', 1)
+    partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false }
     sauver()
     // L'ARRIVÉE (Keko : « une animation de téléportation aussi au début, comme si le vaisseau était téléporté sur
     // l'extracteur ») : la matérialisation à la place du vaisseau, qui n'apparaît qu'à son ouverture
@@ -1504,10 +1624,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // (… LE RAYON ROUVERT — Keko, 06/12 : « déverrouiller la deuxième arme de la Salamandre, on va faire ses cartes spéciales »)
   // (… ET LE NAPALM, LA DERNIÈRE — Keko, 07/12 : « on passe à la dernière arme, déverrouille-la »)
   // (… PUIS CELLES DE L'INGÉNIEUR — Keko, 07/12 : ses trois armes, le temps de leurs cartes)
-  const ARMES_OUVERTES_A_L_ESSAI = ['arme-mitrailleuse', 'arme-minimissiles', 'arme-rayon', 'arme-napalm', 'arme-scie', 'arme-fleau']
+  // (… PUIS PAR LES MISSIONS — Keko, 12/12 : la première arme de chaque vaisseau ouverte, les autres débloquées par sa
+  // suite de missions — voir `missions` ; `ARMES_OUVERTES_A_L_ESSAI` est retirée)
   /** Les armes ouvertes par le panneau de debug, le temps de la session (voir `dessinerLeDebug`). */
   const ouvertesEnDebug = new Set<string>()
-  const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !ARMES_OUVERTES_A_L_ESSAI.includes(id) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)
+  const armeVerrouillee = (id: string): boolean => parametres.has('vortex') && !parametres.has('tous') && !ouvertesEnDebug.has(id) && parametres.get('arme') !== id && !missionDebloque(missions, { sorte: 'arme', id }) && !Object.values(ARMES_PAR_VAISSEAU).some((l) => l[0] === id)
   const choisirLArme = (id: string): void => {
     armesChoisies[flotte.actif] = id
     sauverArme(flotte.actif, id)
@@ -3039,6 +3160,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * LES BONUS S'ADDITIONNENT (voir `avecLesBonus` : la configuration se recalcule de celle d'avant le premier talent).
    */
   function prendreLeTalent(ta: Talent): void {
+    if (VORTEX_ && !dessinDuSecond) noterLaCarteDesMissions(ta)
     if (confSansTalents === null) confSansTalents = CONF
     bonusDuVol = ajouterLeBonus(bonusDuVol, ta)
     const avant = CONF
@@ -5416,7 +5538,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   let etape: 'vaisseau' | 'liste' = 'vaisseau'
   /** LA VUE : le hangar (les pièces) ou L'ENTREPÔT (l'inventaire des ressources — Keko : « on en aura beaucoup à l'avenir »). */
-  let vue: string = 'hangar'
+  // (`&missions` : l'onglet des missions d'emblée — Keko, 12/12 ; ce qui se teste doit pouvoir s'ouvrir d'un lien)
+  let vue: string = parametres.has('vortex') && parametres.has('missions') ? 'quetes' : 'hangar'
   /**
    * LES VUES de la colonne : les trois vraies, puis, avec `&onglets=N` (Keko : « fais un test avec 10 onglets »), des
    * ONGLETS D'ESSAI jusqu'à N en tout — une icône, un nom, une scène vide —, pour juger la colonne quand elle se remplit.
@@ -5434,7 +5557,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // missions pour l'instant, vu qu'elles ne sont pas encore retravaillées » ; leur code reste, il suffit de les remettre ici)
   // (… PUIS LA RECHERCHE REVIENT, EN ARBRE DU HANGAR — Keko, 11/12 : « on va réafficher l'onglet recherche du hangar et on va
   // s'en servir pour faire notre panneau de talents comme dans Spell Brigade » — voir `dessinerLesTalents`)
-  const VUES: string[] = parametres.has('vortex') ? ['hangar', 'labo'] : ['hangar', 'labo', 'entrepot', 'quetes', 'reglages', ...ESSAIS.slice(0, Math.max(0, Math.min(ESSAIS.length, Number(parametres.get('onglets') ?? 0) - 4)))]
+  // (… ET LES MISSIONS REVIENNENT — Keko, 12/12 : « réafficher missions afin de créer des missions qui permettent de débloquer
+  // les différents vaisseaux, leurs armes et aussi les skins » — voir `logic/vaisseau/missions.ts`)
+  const VUES: string[] = parametres.has('vortex') ? ['hangar', 'labo', 'quetes'] : ['hangar', 'labo', 'entrepot', 'quetes', 'reglages', ...ESSAIS.slice(0, Math.max(0, Math.min(ESSAIS.length, Number(parametres.get('onglets') ?? 0) - 4)))]
   const estEssai = (vv: string): boolean => ESSAIS.includes(vv)
   const NOMS_VUE: Record<string, string> = { hangar: 'Hangar', labo: 'Recherche', entrepot: 'Commerce', quetes: 'Missions', reglages: 'Paramètres', carte: 'Carte', atelier: 'Atelier', marche: 'Marché', equipage: 'Équipage', missions: 'Missions', journal: 'Journal', trophees: 'Trophées', radio: 'Radio', forge: 'Forge', ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`essai-${i + 1}`, `Essai ${i + 1}`])) }
   /** LE BOUTON DE TEST en haut à droite (Keko : « reset toute progression ») : une première tape le fait demander « SUR ? » deux secondes, la seconde efface le hangar et le trésor de l'appareil. */
@@ -6319,7 +6444,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const ic = vv === 'plus' && horsBarre && !feuille ? vue : vv
       if (ic === 'plus') dessinerLIconePlus(p, RAIL / 2 - 1 + dx, cy + e.dy, actif)
       else dessinerLIconeDeVue(p, ic, RAIL / 2 - 1 + dx, cy + e.dy, actif)
-      if (nouveautes.has(vv) || (vv === 'quetes' && (quetes.actives.some(estTerminee) || (tutorielFini(quetes) && vaisseauxVisibles().some((nav) => missionDe(flotte, nav.id)?.finie === true))))) {
+      if (nouveautes.has(vv) || (vv === 'quetes' && (VORTEX ? aReclamer(missions, pretPourLesMissions) > 0 : quetes.actives.some(estTerminee) || (tutorielFini(quetes) && vaisseauxVisibles().some((nav) => missionDe(flotte, nav.id)?.finie === true))))) {
         const bx = RAIL - 9
         const by = cy - 9
         p.rect(bx - 1, by - 1, 5, 5, MATIERES.encre.contour)
@@ -6386,7 +6511,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.rect(0, y0, W, hautScene, N.hex('#14101e'))
       for (let x = 0; x < W; x += 6) p.rect(x, y0, 1, hautScene, N.hex('#181326'))
       const yt = y1
-      if (!tutorielFini(quetes)) {
+      // (LE VORTEX : ses missions, sans onglets — Keko, 12/12)
+      // (… le titre est déjà « Missions » : le bandeau dit combien de vaisseaux sont débloqués)
+      if (VORTEX) dessinerLEnTeteDuBandeau(p, `Vaisseaux ${modelesDuVortex().filter((mo) => !verrouille(mo.id)).length}/${modelesDuVortex().length}`, yt - 33)
+      else if (!tutorielFini(quetes)) {
         dessinerLEnTeteDuBandeau(p, 'Formation', yt - 33)
         const n = TUTORIEL.length
         for (let i = 0; i < n; i++) {
@@ -6852,7 +6980,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       else dessinerLIconeDeVue(p, ic, cxs, yi, actif)
       if (nomme) ecrire(p, nom, Math.max(largeurDe(nom, GRAS) / 2 + 1, Math.min(W - largeurDe(nom, GRAS) / 2 - 1, cxs)), y0 + 22 + dy, actif ? PEPITE[3] : COQUE[4], { align: 'center', police: actif ? GRAS : TEXTE })
       // (une pastille : du nouveau dans l'onglet, ou une quête à réclamer)
-      if (nouveautes.has(vv) || (vv === 'quetes' && (quetes.actives.some(estTerminee) || (tutorielFini(quetes) && vaisseauxVisibles().some((nav) => missionDe(flotte, nav.id)?.finie === true))))) {
+      if (nouveautes.has(vv) || (vv === 'quetes' && (VORTEX ? aReclamer(missions, pretPourLesMissions) > 0 : quetes.actives.some(estTerminee) || (tutorielFini(quetes) && vaisseauxVisibles().some((nav) => missionDe(flotte, nav.id)?.finie === true))))) {
         const bx = cxs + 7
         const by = y0 + 5 + dy
         p.rect(bx - 1, by - 1, 5, 5, MATIERES.encre.contour)
@@ -6963,6 +7091,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (… ET L'ARBRE DU HANGAR : les crédits repartaient à zéro, ses talents restaient — Keko, 11/12)
         arbre = {}
         sauverArbre(arbre)
+        // (… ET LES MISSIONS : le Chasseur seul — Keko, 12/12)
+        missions = missionsNeuves()
+        if (verrouille(flotte.actif)) flotte = choisirLeVaisseau(flotte, 'chasseur')
         sauver()
         ouvrirLeHangar()
       }, demande ? 'refus' : 'clic', demande ? 'or' : 'acier')
@@ -7478,7 +7609,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (armeVerrouillee(choisie.id)) {
       plaque(p, 4, y, W - 8, 19 + 3 * INTERLIGNE + 2 + 4, 'encre')
       motEnRelief(p, '???', W / 2, y + 5, false)
-      dessinerLEncartVerrouille(p, y + 17, 3 * INTERLIGNE + 2, ARME_A_VENIR)
+      dessinerLEncartVerrouille(p, y + 17, 3 * INTERLIGNE + 2, messageDuVerrou({ sorte: 'arme', id: choisie.id }))
     } else {
       plaque(p, 4, y, W - 8, hA + bas, 'encre')
       dessinerLApercuDeLArme(p, 8, y + 4, W - 16, hA, choisie.id)
@@ -8170,7 +8301,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (VERROUILLÉ : NI SES JAUGES NI CE QUI DÉFEND SA RACE — Keko, 27/11 : « masque les statistiques et le passif de la
     // faction » — ; l'encart d'or seul, sous le bandeau)
     if (cache) {
-      dessinerLEncartVerrouille(p, by + HAUT_DU_BANDEAU + 4, 3 * INTERLIGNE + 2, DEBLOCAGE_A_VENIR)
+      dessinerLEncartVerrouille(p, by + HAUT_DU_BANDEAU + 4, 3 * INTERLIGNE + 2, messageDuVerrou({ sorte: 'vaisseau', id: mo.id }))
       return hd
     }
     // LES JAUGES, sur toute la largeur
@@ -8222,6 +8353,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const DEBLOCAGE_A_VENIR = 'Ce vaisseau n’est pas encore disponible.'
   /** … et une arme verrouillée (voir `armeVerrouillee`). */
   const ARME_A_VENIR = 'Cette arme n’est pas encore disponible.'
+  /** … QUAND ELLE SE DÉBLOQUE PAR UNE MISSION (Keko, 12/12) : on dit où ; sinon, qu'elle n'est pas encore là. */
+  const messageDuVerrou = (r: Recompense): string => (!pretPourLesMissions(r) ? (r.sorte === 'vaisseau' ? DEBLOCAGE_A_VENIR : ARME_A_VENIR) : r.sorte === 'vaisseau' ? 'Débloquez ce vaisseau dans les missions.' : 'Débloquez cette arme dans les missions.')
   /** L'encart d'un verrouillé : creux, au liseré d'or, un cadenas d'or qui luit doucement, le texte en or clair. */
   function dessinerLEncartVerrouille(p: Peintre, yy: number, hb: number, texte: string): void {
     const lignes = replier(texte, W - 16 - 26)
@@ -8882,7 +9015,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const rangs = Math.ceil(LISTE.length / cols)
     const vue_ = LISTE.find((pe) => pe.id === peauVue) ?? peauCourante()
     const fermee = peauVerrouillee(vue_)
-    const message = fermee ? 'Cette apparence est à débloquer.' : descriptionDeLaPeau(flotte.actif, vue_)
+    const message = fermee ? 'Débloquez cette apparence dans les missions.' : descriptionDeLaPeau(flotte.actif, vue_)
     const aDebloquer = message !== ''
     const hm = aDebloquer ? 3 * INTERLIGNE + 4 : 0
     const cw = Math.min(56, Math.floor((W - 24 - (cols - 1) * 4) / cols))
@@ -10214,8 +10347,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * (terminée : « Réclamer » à sa place), puis LES RÉCOMPENSES, toutes ensemble, de gauche à droite — les crédits dans
    * leur puits, puis l'onglet débloqué (son icône, son nom en or). Leurs hauteurs :
    */
-  const piedDeLaMission = (mo: { ouvre?: string; piece?: unknown }, fini: boolean): { jauge: number; lots: number } => ({ jauge: fini ? 15 : 9, lots: mo.ouvre === undefined && mo.piece === undefined ? 11 : 15 })
-  function hauteurDeLaMission(mo: { titre: string; dit: string; ouvre?: string; piece?: unknown; etapes?: unknown[] }, fini: boolean): number {
+  const piedDeLaMission = (mo: { ouvre?: string; piece?: unknown; vx?: unknown }, fini: boolean): { jauge: number; lots: number } => ({ jauge: fini ? 15 : 9, lots: mo.ouvre === undefined && mo.piece === undefined && mo.vx === undefined ? 11 : 15 })
+  function hauteurDeLaMission(mo: { titre: string; dit: string; ouvre?: string; piece?: unknown; vx?: unknown; etapes?: unknown[] }, fini: boolean): number {
     const nt = Math.min(2, replier(mo.titre, largeurDuTexteDeMission(), GRAS).length)
     const nd = replier(mo.dit, largeurDuTexteDeMission()).length
     const pied = piedDeLaMission(mo, fini)
@@ -10234,7 +10367,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** L'onglet « Vaisseaux » des missions est ouvert (sinon : les contrats). */
   let missionsDeVaisseau = false
   /** Une carte de mission : un contrat, ou la mission d'un vaisseau (sa récompense est UNE PIÈCE ouverte à l'achat sur lui). */
-  type CarteDeMission = { q: Quete; mo: (Modele & { piece?: Piece; navire?: string }) | undefined }
+  type CarteDeMission = { q: Quete; mo: (Modele & { piece?: Piece; navire?: string; vx?: { branche: string; recompense: Recompense | null } }) | undefined }
+  /** Le nom de ce qu'une mission du vortex débloque. */
+  const nomDeLaRecompense = (r: Recompense): string => (r.sorte === 'arme' ? (pieceDe(r.id)?.nom ?? r.id) : r.sorte === 'vaisseau' ? modeleDeVaisseau(r.id).nom : `Apparence ${peauDe(r.modele, r.id).nom}`)
+  /**
+   * LES CARTES DES MISSIONS DU VORTEX (Keko, 12/12 : « un panneau de quêtes par branche active ») : la suite de chaque vaisseau
+   * ouvert — son châssis dans le puits, ce qu'elle débloque au pied —, et chaque vaisseau ou race à débloquer ; ce qui n'est
+   * pas prêt se dit « à venir ».
+   */
+  const cartesDuVortex = (): CarteDeMission[] =>
+    BRANCHES_DES_MISSIONS.filter((b) => brancheVisible(missions, b)).map((b): CarteDeMission => {
+      const mi = missionActive(missions, b, pretPourLesMissions)
+      const venir = aVenir(missions, b, pretPourLesMissions).map((x) => nomDeLaRecompense(x.recompense))
+      const r0 = b.missions[0].recompense
+      const navire = b.vaisseau ?? (r0.sorte === 'vaisseau' ? r0.id : undefined)
+      const titre = b.vaisseau !== undefined ? b.titre : `Débloquer : ${b.titre}`
+      const dit = (mi === null ? 'Bientôt disponible.' : `${texteDe(mi)}.`) + (mi !== null && b.vaisseau !== undefined && b.vaisseau !== flotte.actif ? ' Pilotez ce vaisseau pour avancer.' : '') + (venir.length > 0 ? ` À venir : ${venir.join(', ')}.` : '')
+      return { q: { modele: `vx-${b.id}`, progres: mi === null ? 0 : progresDe(missions, mi) }, mo: { id: `vx-${b.id}`, titre, dit, compteur: 'vols', cible: mi?.cible ?? 1, credits: 0, ...(b.vaisseau === undefined ? { activite: 'exploration' as const } : {}), ...(navire === undefined ? {} : { navire }), vx: { branche: b.id, recompense: mi?.recompense ?? null } } }
+    })
   const missionFinie = (q: Quete, mo: Modele | undefined): boolean => mo !== undefined && q.progres >= mo.cible
   const cartesDesVaisseaux = (): CarteDeMission[] =>
     vaisseauxVisibles().flatMap((nav): CarteDeMission[] => {
@@ -10253,7 +10403,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // rangée à la fois — une seule barre, à droite de la dernière colonne. Chaque colonne est dessinée dans sa fenêtre.
     const { col, cols } = partDesMissions
     const barreIci = col === cols - 1
-    const cartes: CarteDeMission[] = missionsDeVaisseau && tutorielFini(quetes) ? cartesDesVaisseaux() : quetes.actives.map((q) => ({ q, mo: modeleDe(q.modele) }))
+    const cartes: CarteDeMission[] = VORTEX ? cartesDuVortex() : missionsDeVaisseau && tutorielFini(quetes) ? cartesDesVaisseaux() : quetes.actives.map((q) => ({ q, mo: modeleDe(q.modele) }))
     if (cartes.length === 0 && col === 0) replier('Toutes les pièces de vos vaisseaux sont ouvertes.', W - 20).forEach((li, k) => ecrire(p, li, W / 2, y0 + 12 + k * 9, COQUE[4], { align: 'center' }))
     const hauteurs: number[] = []
     cartes.forEach(({ q, mo }, i) => {
@@ -10333,7 +10483,18 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const yl = y + h - 4 - pied.lots
       for (let x = 10; x < xd + 1; x += 2) p.rect(x, yj - 3, 1, 1, T[1])
       // LES RÉCOMPENSES, toutes sur une rangée : les crédits dans leur puits, puis l'onglet qu'elle débloque
-      if (mo.piece !== undefined) {
+      if (mo.vx !== undefined) {
+        // (UNE MISSION DU VORTEX : ce qu'elle débloque — l'arme, son dessin ; le vaisseau, son châssis ; l'apparence, son nom)
+        const rc = mo.vx.recompense
+        if (rc === null) ecrire(p, 'À venir', 10, yl + 4, COQUE[4], { police: GRAS })
+        else {
+          plaque(p, 10, yl, 15, 15, 'creux')
+          const pc = rc.sorte === 'arme' ? pieceDe(rc.id) : rc.sorte === 'vaisseau' ? pieceDe(modeleDeVaisseau(rc.id).serie.montees.coque) : undefined
+          if (pc !== undefined) dessinerLePictogramme(p, pc, 17, yl + 7, 15, 15)
+          else dessinerLeGlyphe(p, 'tuto', 17, yl + 7, T)
+          ecrire(p, nomDeLaRecompense(rc), 29, yl + 4, PEPITE[3], { police: GRAS })
+        }
+      } else if (mo.piece !== undefined) {
         // (la mission d'un vaisseau : LA PIÈCE qu'elle ouvre à l'achat, son dessin et son nom)
         plaque(p, 10, yl, 15, 15, 'creux')
         dessinerLePictogramme(p, mo.piece, 17, yl + 7, 15, 15)
@@ -10356,6 +10517,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (yj + 15 > bas) return // (son bouton passe sous la barre des onglets : il ne répond pas de là)
         const bw = largeurDe('Réclamer', GRAS) + 22
         bouton(p, Math.round(W / 2 - bw / 2), yj, bw, 15, 'Réclamer', true, () => {
+          if (mo.vx !== undefined) {
+            // UNE MISSION DU VORTEX : ce qu'elle débloque l'est tout de suite (Keko, 12/12)
+            const rv = reclamerMission(missions, mo.vx.branche, pretPourLesMissions)
+            if (rv === null) return
+            missions = rv.etat
+            sauver()
+            secouer(1)
+            gerbe(milieu, yj + 7, 20, [PEPITE[2], PEPITE[3], RUNE[3], N.WHITE], 70)
+            vueA = t - 0.1
+            pulsations.hangar = t
+            nouveautes.add('hangar')
+            flottants.push({ texte: `${nomDeLaRecompense(rv.recompense)} : débloqué !`, x: milieu, y: y - 4, t0: t, c: RUNE[3] })
+            return
+          }
           if (mo.navire !== undefined) {
             // LA MISSION D'UN VAISSEAU : sa pièce s'ouvre à l'achat, au hangar de ce vaisseau
             const rv = reclamerLaMission(avecLeHangar(flotte, hangar), mo.navire)
@@ -10386,7 +10561,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             flottants.push({ texte: `${NOMS_VUE[r.ouvre]} débloqué !`, x: milieu, y: y - 4, t0: t, c: RUNE[3] })
           }
         }, 'achat')
-      } else {
+      } else if (mo.vx === undefined || mo.vx.recompense !== null) {
         // LA JAUGE, sur toute la largeur, et son compte à droite
         const compte = `${montantCourt(Math.floor(q.progres))}/${montantCourt(mo.cible)}`
         const wc = largeurDe(compte, GRAS)
@@ -25779,6 +25954,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   function celebrer(r: ReturnType<typeof avancerLeMonde>): void {
     for (const ev of r.evenements) {
+      // (LES MISSIONS DU VORTEX : ce que fait le pilote de cet écran — voir `noterLesEvenementsDeMission`)
+      if (VORTEX_ && !dessinDuSecond && !enApercu) noterLesEvenementsDeMission(ev)
       switch (ev.type) {
         case 'eclat': {
           // une roche éclate : un flash, ses morceaux qui partent en tournant et s'éteignent

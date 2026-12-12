@@ -13971,3 +13971,44 @@ BOUCLIERS des quinze segments protégés : chaque pixel de leur carré calculait
 SwiftShader : le rapport compte, pas le chiffre). Restent le trou noir (l'effet `hole` du dépôt, ~19 % de l'image) et la
 distance des boucliers (~10 %). En partie normale le boss arrive vers six minutes : tout est peint d'avance bien avant ;
 c'est surtout `&serpent` qui le faisait sentir.
+
+
+## Les missions du vortex (12/12)
+
+Keko : « réafficher missions afin de créer des missions qui permettent de débloquer les différents vaisseaux, leurs armes et
+aussi les skins ». La règle : `logic/vaisseau/missions.ts` (vérifiée par `missions.verif.ts`) ; la page : `cartesDuVortex`,
+`noterUneMission`, `noterLesEvenementsDeMission`, `noterLaCarteDesMissions` ; la sauvegarde : `keko-vaisseau-missions-vortex`.
+
+Tranché par Keko, au fil de la discussion :
+- **ON COMMENCE AVEC LE CHASSEUR SEUL**, les autres races verrouillées ; **TOUT EST REMIS À ZÉRO** une fois (une sauvegarde
+  sans missions) : 0 crédit, l'arbre vidé, le Chasseur seul. La remise à zéro de la feuille « Plus » rend aussi les missions.
+- **UN PANNEAU PAR BRANCHE ACTIVE** : la suite de chaque vaisseau ouvert (ses deux armes et ses trois apparences, cinq
+  missions, qui n'avancent qu'en le pilotant) ; une mission par vaisseau ou race à débloquer (avec n'importe quel vaisseau) —
+  au départ Salamandre, Ingénieur, Xénoïdes, Vectrans, Yhg'tharr ; une race ouverte ouvre ses deux autres vaisseaux.
+- **RÉCLAMÉE, LA MISSION DÉBLOQUE DIRECTEMENT.**
+- **AUCUN VAISSEAU NE DÉPEND D'UN BOSS** (« très difficile au début, sans amélioration ») : les boss ne donnent que des
+  apparences, toujours en dernière mission ; rien de « sans dégâts » contre un boss ; pas de « survivre X minutes » (« revient
+  au même qu'un niveau ») ; pas de type d'événement précis ; des mini-boss et des types d'événements **DIFFÉRENTS** (on en
+  ajoutera), pas « chacun ».
+- **LES ASTÉROÏDES DÉTRUITS PAR LE JOUEUR** seulement (`eclat.parLeJoueur`, lu sur `horsArmeA`), une vingtaine par partie.
+- **CE QUI N'EST PAS FINI EST « À VENIR »** : visible, grisé, la branche passe à la mission suivante (`pretPourLesMissions` :
+  les vaisseaux Chasseur, Salamandre, Ingénieur, Kraken, Sentinelle, Prisme ; les armes sauf Chaîne, Aura, Cristaux, Rail).
+- Les textes de verrou disent où débloquer : « Débloquez ce vaisseau / cette arme / cette apparence dans les missions. »
+
+Les chiffres, calés sur une partie simulée (borne haute : 108 ennemis et le niveau 15 à 2 min, 1 790 et le niveau 40 à 10
+min, ~3 100 et le niveau 48 à 15 min ; un mini-boss vers 10 min, le boss vers 15) — *de moi, à rejuger* :
+
+| branche | missions (→ ce qu'elles débloquent) |
+|---|---|
+| Chasseur | 3 000 ennemis → Mitrailleuse ; niveau 30 dans une partie → Jungle ; améliorer 8 fois une même arme dans une partie → Mini-missiles ; 10 événements → Polaire ; un boss → Pourpre |
+| Salamandre | 30 astéroïdes → Rayon ; 2 nouvelles armes dans une partie → Givre ; le colosse 2 fois → Napalm ; niveau 40 → Soufre ; un boss → Magma |
+| Ingénieur | 4 événements dans une partie → Scie ; 8 000 ennemis → Désert ; 4 mini-boss → Fléau ; améliorer 10 fois une même arme → Marine ; 3 boss → Rouille |
+| Kraken | 2 500 ennemis dans une partie → Nuée ; le spectre 2 fois → Volcan ; 3 nouvelles armes dans une partie → Rejetons ; 15 événements → Toxique ; un boss → Ivoire |
+| Sentinelle | niveau 30 sans perdre de vie → Chaîne ; 40 astéroïdes → Jade ; 3 mini-boss → Aura ; 4 événements dans une partie → Obsidienne ; 2 boss → Corail |
+| Prisme | 50 cristaux violets → Cristaux ; améliorer 8 fois une même arme → Saphir ; le colosse 3 fois → Rail ; niveau 40 → Améthyste ; un boss → Onyx |
+| déblocages | Salamandre : 4 événements dans une partie ; Ingénieur : 50 astéroïdes ; Xénoïdes (Kraken) : 2 mini-boss différents ; Vectrans (Sentinelle) : 3 nouvelles armes dans une partie ; Yhg'tharr (Prisme) : 6 types d'événements différents ; puis Vouivre 10 000 ennemis, Dévoreur 5 mini-boss, Frimas améliorer 10 fois une arme, Pulsar 15 événements, Tesseract le spectre 3 fois, Néant 80 astéroïdes |
+
+Une mission compte à partir du moment où elle est active ; « dans une partie » garde le meilleur ; les espèces (mini-boss,
+types d'événements) se comptent depuis le début. Ce que compte la page : le pilote de son écran (pas l'allié prêté) ; chez un
+invité, ses cartes ne comptent pas encore (elles sont prises chez l'hôte). Les autres vaisseaux auront leur suite avec leur
+contenu.
