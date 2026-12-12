@@ -14116,3 +14116,8 @@ proche de la queue.
 Keko (12/12) : « sur téléphone, en paysage, l'annonce d'événement écrite à l'écran est sous le panneau » — la vue couchée n'a
 que 180 de haut et le panneau de l'événement en couvre le haut : en paysage, le grand nom frappe 26 au-dessus du centre (48
 en portrait), juste au-dessus du vaisseau.
+
+Keko (12/12) : « les astéroïdes ne donnent pas assez de crédits : avec 12, seulement 1 crédit, avec 4, rien — une ligne
+inutile ; il faut minimum 1, non ? » — depuis la division par vingt, une roche (~3 points) valait 0,08 crédit :
+`recompense.parPointDeRoche` 0,025 → 0,3, une roche vaut à peu près un crédit ; et toute ligne de la récompense qui compte
+quelque chose rapporte au moins 1 crédit.
