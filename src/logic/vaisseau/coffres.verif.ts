@@ -30,7 +30,7 @@ const cfg = (fenetres: [number, number][], distance: number): ConfigVaisseau => 
 })
 const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter((e) => e.asteroide?.coffre === true).length
 
-// (1) il paraît dans sa fenêtre ; sa puce, prise en passant dessus, une fois le couvercle ouvert
+// (1) il paraît dans sa fenêtre ; sa puce, prise en passant dessus, une fois le coffre disparu
 {
   const c = cfg([[0.05, 0.08], [0.5, 0.6], [0.9, 0.95]], 40)
   const m = nouveauMonde(c, 7)
@@ -49,7 +49,7 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
   const tot = avancerLeMonde(c, m, 1 / 60, { x: 0, y: 0 }).evenements
   verifier('sa puce ne se prend pas avant que le couvercle s\'ouvre', !tot.some((e) => e.type === 'puce') && m.pepites.some((p) => p.puce === true))
   const apres: Evenement[] = []
-  for (let k = 0; k < 90; k++) {
+  for (let k = 0; k < 60 * 4; k++) {
     m.vaisseau = { ...m.vaisseau, x: puce!.x, y: puce!.y, vx: 0, vy: 0 }
     apres.push(...avancerLeMonde(c, m, 1 / 60, { x: 0, y: 0 }).evenements)
   }

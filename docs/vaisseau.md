@@ -14354,3 +14354,7 @@ TOUS (l'événement `puce` est diffusé à chaque pilote) : un choix intitulé �
 ses trois cartes sont LÉGENDAIRES (`pucesDues`, `cartesDuChoix`). `&coffre` : le premier coffre à deux secondes de barre, à 60-70,
 fragile (300) ; `&coffre=pres` : contre le vaisseau, sa puce à portée. `coffres.verif.ts` joue la fenêtre, la puce, la fenêtre
 perdue.
+LES COFFRES, SECRETS (Keko, 12/12 : « enlève les gemmes qui sortent du coffre ; rends possible le ramassage de la puce seulement
+quand elle est bien visible, après disparition du coffre ; n'indique pas qu'un coffre a spawn ni sa position via flèche, c'est
+secret ; double les PV du coffre ») : le coffre est recopié dans nos effets (`keko/coffre.js`, l'option `gems`, 0 au vortex) ;
+`puceApres` 0,9 → 3,4 s (l'animation s'efface à 3,3 s) ; plus d'annonce ni de flèche irisée ; `vie` 2 500 → 5 000.

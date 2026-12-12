@@ -43,7 +43,7 @@ import { dessinerAimant, dessinerPlaqueTombee, dessinerPuce, irise, dessinerSoin
 import { dessinerBase, dessinerStation, ENVERGURE_BASE, RECUL_DE_LA_BASE } from './station.ts'
 import { animerAstre, astresVisibles, demiTailleDeLAstre, peindreAstre, rayonQuiCache, voilerLAstre, type Astre, type PeintreCeleste } from './celeste.ts'
 import * as EXPLOSION from '../pixelfx/fx/keko/explosion-espace.js'
-import * as COFFRE_FX from 'pixelfx/fx/pickups/chest-open'
+import * as COFFRE_FX from '../pixelfx/fx/keko/coffre.js'
 import * as EXPLOSION_OBUS from '../pixelfx/fx/keko/explosion-obus.js'
 import * as EXPLOSION_LASER from '../pixelfx/fx/keko/explosion-laser.js'
 import * as TROU_NOIR from '../pixelfx/fx/keko/trou-noir.js'
@@ -25371,7 +25371,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       let c = coffresFx.get(e.id)
       // (le cycle : 0,6 s de tremblement, puis il reste fermé ; un nouveau toutes les trois secondes)
       if (c === undefined || t - c.depuis >= 3) {
-        c = { fx: N.createFx(COFFRE_FX as Module, { x: 0, y: 0, coins: 0, wood: BOIS_DU_COFFRE, seed: 3 + (e.id % 7) }), depuis: t }
+        c = { fx: N.createFx(COFFRE_FX as Module, { x: 0, y: 0, coins: 0, gems: 0, wood: BOIS_DU_COFFRE, seed: 3 + (e.id % 7) }), depuis: t }
         coffresFx.set(e.id, c)
       }
       if (t - c.depuis < 0.6) c.fx.update(Math.min(dt, 0.05))
@@ -25381,20 +25381,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       c.fx.draw(frame)
     }
     for (const id of [...coffresFx.keys()]) if (!vus.has(id)) coffresFx.delete(id)
-  }
-  /** LES COFFRES HORS DE L'ÉCRAN : une flèche IRISÉE au bord, vers chacun (l'or est aux événements, le blanc aux alliés). */
-  function dessinerLesFlechesDesCoffres(p: Peintre): void {
-    if (!enJeu) return
-    p.place(0, 0)
-    for (const e of m.ennemis) {
-      if (e.asteroide?.coffre !== true) continue
-      const dx = e.corps.x - camera.x
-      const dy = e.corps.y - camera.y
-      const ou = auBord(dx / champApplique, dy / champApplique)
-      if (ou === null) continue
-      const h = (t * 0.35) % 1
-      dessinerUneFleche(p, ou.x, ou.y, Math.atan2(dy, dx), irise(h, 0.5), irise(h, 0.75), 0.5)
-    }
   }
   function dessinerLesAllies(p: Peintre): void {
     if (!enJeu || autres.length === 0 || m.equipage === undefined) return
@@ -26895,15 +26881,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           marquerLaPrise(vieVerte() ? SOIN_VERT : SOIN_OR)
           if (typeof navigator.vibrate === 'function') vibrer(15)
           break
-        case 'coffreApparu':
-          // (UN COFFRE PARAÎT : annoncé, une seule fois par écran)
-          if (dessinDuSecond) break
-          annoncer('Un coffre est apparu', 'Trouvez-le et détruisez-le')
-          jouerUnNouveauSon('annonceEvenement')
-          break
         case 'coffreOuvert':
           // (DÉTRUIT, IL S'OUVRE : l'animation entière du coffre du dépôt — la puce sort quand le couvercle s'ouvre)
-          effets.push({ fx: N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY() + 7, coins: 0, wood: BOIS_DU_COFFRE, seed: 3 + (ev.id % 7) }), x: ev.x, y: ev.y + 7 })
+          effets.push({ fx: N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY() + 7, coins: 0, gems: 0, wood: BOIS_DU_COFFRE, seed: 3 + (ev.id % 7) }), x: ev.x, y: ev.y + 7 })
           if (!dessinDuSecond) {
             jouer('achat')
             secousse = Math.max(secousse, 0.4)
@@ -30096,7 +30076,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX) dessinerLaProgression(p)
     dessinerLeSalon(p)
     dessinerLesAllies(p)
-    if (VORTEX) dessinerLesFlechesDesCoffres(p)
+    // (… PAS DE FLÈCHE NI D'ANNONCE POUR UN COFFRE — Keko, 12/12 : « n'indique pas qu'un coffre a spawn ni sa position via
+    // flèche, c'est secret » : elles sont retirées, `git log` les garde)
     if (VORTEX) dessinerLesMarqueurs(p)
     // (le second abattu : son compte du retour, sur son épave)
     chacunDesAutres(() => dessinerLeRetour(p))
