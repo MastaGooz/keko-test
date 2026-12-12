@@ -93,8 +93,9 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
   let b: Bonus = []
   for (const x of choix) b = ajouterLeBonus(b, x)
   const ensuite = reliquesDuChoix(9, 'humains', b)
-  verifier('la suivante : rien de déjà pris, trois communes', ensuite.length === 3 && ensuite.every((x) => !choix.some((y) => y.mutation === x.mutation)) && ensuite.every((x) => x.mutation !== 'relique-humains'))
-  const cd = avecLesBonus(c, ajouterLeBonus([], reliquesDuChoix(1, 'humains', [{ id: 'mutation:relique-humains', cible: { sorte: 'faction', race: 'humains' }, stat: 'mutation', somme: 0 }]).find((x) => x.mutation === 'relique-dos') ?? reliquesDuChoix(2, 'essaim', []).find((x) => x.mutation === 'relique-dos') ?? { id: 'x', cible: { sorte: 'armes' }, stat: 'mutation', rarete: 'speciale', bonus: 0, mutation: 'relique-dos' }))
+  verifier(`la suivante : rien de déjà pris (${ensuite.length} carte(s) — le pool n'en a plus)`, ensuite.every((x) => !choix.some((y) => y.mutation === x.mutation)) && ensuite.every((x) => x.mutation !== 'relique-humains'))
+  // (les règles des reliques de dégâts retirées du pool restent écrites : jouées par la configuration)
+  const cd = { ...c, dosAuMur: 0.4 }
   const m = nouveauMonde(cd, 1)
   m.coque = cd.coque * 0.5
   const aMi = degatsDesReliques(cd, m)

@@ -3103,7 +3103,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.circle(cx, cy, 14.5, ENCRE)
     p.circle(cx, cy, 14, NUIT_C)
     p.disc(cx, cy, 14, F[1], (d) => 0.7 * (1 - d))
-    if (ta.cible.sorte === 'arme' || ta.cible.sorte === 'armes') {
+    // (UNE RELIQUE COMMUNE : LA PUCE — Keko, 12/12 : « l'icône ne doit pas être un viseur, ça colle pas » ; ce sont les cartes des puces)
+    if (mu?.sorte === 'relique' && mu.race === undefined) dessinerPuce(p, cx, cy, tReel, 1, 3)
+    else if (ta.cible.sorte === 'arme' || ta.cible.sorte === 'armes') {
       // (UN ÉTAT A SON ICÔNE — Keko, 05/12 : ses cartes et ses spéciales d'élément, pas le réticule de toutes les armes ;
       // voir `etat-…` dans `icones-armes.ts`)
       const etat = ta.stat === 'mutation' ? MUTATIONS.find((mu) => `mutation:${mu.id}` === ta.id && mu.sorte === 'element')?.etat : ETATS.has(ta.stat as StatDArme) ? ta.stat : undefined

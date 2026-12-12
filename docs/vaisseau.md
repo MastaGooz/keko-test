@@ -14410,3 +14410,7 @@ cristaux augmente les dégâts, jusqu'à +20 % » ; DOS AU MUR, « +40 % de dég
 LEURS TEXTES TIENNENT (12/12, vérifié en capture par `&choix&montrer=relique-…` — `&montrer` connaît maintenant les reliques) :
 Patience, « +2 % d'améliorations plus rares par relance en stock » (six lignes, coupée) ; Surchauffe, « Ramasser des cristaux
 augmente les dégâts (+20 % max) » (au bord).
+PAS DE DÉGÂTS DANS CE POOL (Keko, 12/12 : « il ne fallait pas mettre de cartes orientées vers les dégâts ; des cartes défensives
+ou utilitaires ; tout ce qui donne des dégâts, basé sur les critiques, à annuler ; l'icône ne doit pas être un viseur ») : Ancrage,
+Dos au mur, Vétéran, Surchauffe et Trophée retirées (leurs règles restent écrites) ; restent Prospecteur et Patience ; L'ICÔNE DES
+COMMUNES EST LA PUCE (`dessinerPuce` dans le médaillon). Des remplaçants défensifs et utilitaires sont à trancher.

@@ -609,12 +609,9 @@ export const RELIQUES: Mutation[] = [
  * Bountiful Quests, Cauldron of Power, Hunting Trophy, Delayed Fate ; passées au crible des cartes qui tiennent sur un build
  * boosté) : elles complètent le choix d'une puce, à côté de la relique de sa race.
  */
+// (PAS DE DÉGÂTS NI DE CRITIQUE DANS CE POOL — Keko, 12/12 : « des cartes défensives ou utilitaires » : Ancrage, Dos au mur,
+// Vétéran, Surchauffe et Trophée retirées ; leurs règles restent écrites — `ConfigVaisseau.ancrage`…, `degatsDesReliques`)
 export const RELIQUES_COMMUNES: Mutation[] = [
-  { id: 'relique-ancrage', arme: 'relique', sorte: 'relique', nom: 'Ancrage', dit: 'À l’arrêt, les dégâts montent en 2 s jusqu’à +20 %', appliquer: (c) => ({ ...c, ancrage: c.ancrage + 0.2 }) },
-  { id: 'relique-dos', arme: 'relique', sorte: 'relique', nom: 'Dos au mur', dit: '+40 % de dégâts quand le blindage est sous 20 %', appliquer: (c) => ({ ...c, dosAuMur: c.dosAuMur + 0.4 }) },
-  { id: 'relique-veteran', arme: 'relique', sorte: 'relique', nom: 'Vétéran', dit: '+5 % de dégâts par événement réussi', appliquer: (c) => ({ ...c, veteran: c.veteran + 0.05 }) },
-  { id: 'relique-surchauffe', arme: 'relique', sorte: 'relique', nom: 'Surchauffe', dit: 'Ramasser des cristaux augmente les dégâts (+20 % max)', appliquer: (c) => ({ ...c, surchauffe: c.surchauffe + 0.005 }) },
-  { id: 'relique-trophee', arme: 'relique', sorte: 'relique', nom: 'Trophée', dit: 'Un ennemi tué d’un coup critique lâche deux fois ses cristaux', appliquer: (c) => ({ ...c, trophee: c.trophee + 1 }) },
   { id: 'relique-prospecteur', arme: 'relique', sorte: 'relique', nom: 'Prospecteur', dit: 'Les astéroïdes donnent 50 % de cristaux en plus', appliquer: (c) => ({ ...c, prospecteur: c.prospecteur + 0.5 }) },
   { id: 'relique-patience', arme: 'relique', sorte: 'relique', nom: 'Patience', dit: '+2 % d’améliorations plus rares par relance en stock', appliquer: (c) => ({ ...c, patience: c.patience + 0.02 }) },
 ]
