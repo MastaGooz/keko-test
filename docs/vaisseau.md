@@ -14051,3 +14051,11 @@ peut pas porter de forme fixe : trois MOTIFS de plus, posés anneau par anneau d
 devant chaque pic ; `givre` : un cristal au bout de chaque pic ; `toxine` : des pustules et un cœur qui bat). Leurs petits mots
 dans `DESCRIPTIONS`. Réserves notées par les agents : à 40 px, les détails fins (failles, perles semées) se perdent — ce qui
 dépasse de la silhouette se lit ; l'Aurore peut passer pour des traînées.
+
+**Retouches (12/12).** Keko : « je n'aime pas les angles du skin Or du Tesseract, on dirait le symbole de verrouillage » —
+les quatre équerres aux coins deviennent UN DIADÈME (un anneau d'or, quatre fleurons sur les axes, un clou de lumière à
+chacun). « Les trois nouveaux skins de l'Ingénieur n'ont aucune texture sur la plaque grise » — ses CAISSONS latéraux de
+graphite : Désert ensablé (une congère au pied, des traînées de poussière en biais), Marine peint comme une coque de navire
+(deux bandes de flottaison blanches, une ancre), Rouille rongé (grandes plaques de rouille, coulures, une soudure) ; et le
+lance-tourelles du dos, posé PAR-DESSUS l'habit, reçoit le sien par `Habit.dessus` (dessiné après les armes). Mesuré : une
+matière sans rampe dans l'apparence (`cuivre`, `perle` chez l'Ingénieur) sort grise — les rampes sont ajoutées.

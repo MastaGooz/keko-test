@@ -94,8 +94,27 @@ const INGENIEUR_DESERT = (): Habit => ({
       // (le bouchon)
       plaque([[x + 1.7, s * 8.4], [x + 1.2, s * 8.4], [x + 1.2, s * 9.1], [x + 1.7, s * 9.1]], 'acier'),
     ]),
+  ).concat(
+    // (LES CAISSONS GRIS, ENSABLÉS — Keko, 12/12 : « aucune texture sur la plaque grise » : une congère de sable au pied de
+    // chacun, des traînées de poussière en biais, poussées par le vent de la course)
+    COTES.flatMap((s) => [
+      plaque([[-6, s * 4], [-2.6, s * 4], [-3.4, s * 4.8], [-4.6, s * 5.1], [-6, s * 5.6]], 'cuivre', s),
+      plaque([[1.2, s * 4], [3.4, s * 4], [3.4, s * 4.6], [2.2, s * 4.9]], 'cuivre', s),
+      ...[-1.6, 0.4, -4.2].map((x) => plaque(barre(x + 1, s * 4.5, x - 0.6, s * 6.2, 0.3), 'cuivre', s)),
+    ]),
   ),
   coque: [],
+  // (… ET LA PLAQUE GRISE DU DOS, ENSABLÉE — Keko, 12/12 : « aucune texture sur la plaque grise ») : des congères de sable
+  // aux coins du berceau et du bloc de lancement, des rayures
+  dessus: [
+    ...COTES.flatMap((s) => [
+      plaque([[-4.8, s * 2.6], [-3.3, s * 2.6], [-3.9, s * 1.9], [-4.8, s * 1.7]], 'cuivre'),
+      plaque([[-2.1, s * 2.6], [-0.8, s * 2.6], [-0.8, s * 1.6], [-1.5, s * 2.1]], 'cuivre'),
+      plaque(barre(-3.3, s * 2.45, -2.3, s * 1.9, 0.18), 'graphite'),
+    ]),
+    plaque([[2.6, -2.4], [1.2, -2.4], [2.6, -0.9]], 'cuivre'),
+    plaque([[0.8, 2.4], [2.1, 2.4], [0.8, 1.1]], 'cuivre'),
+  ],
 })
 
 /** MARINE (2e) : une étrave d'or à la proue, des pare-battages blancs pendus aux caissons, qui débordent, des hublots cerclés d'or, un filet d'or. */
@@ -110,10 +129,31 @@ const INGENIEUR_MARINE = (): Habit => ({
     ]),
     // (les hublots cerclés d'or)
     ...[3, -4.6].flatMap((x) => [bille(x, s * 5.3, 0.62, 'decor'), bille(x, s * 5.3, 0.38, 'verre')]),
+    // (LES CAISSONS GRIS, PEINTS COMME UNE COQUE DE NAVIRE — Keko, 12/12 : « aucune texture sur la plaque grise » : deux
+    // bandes de flottaison blanches, et entre les hublots une ancre blanche)
+    plaque([[2.2, s * 4.3], [-3.8, s * 4.3], [-3.8, s * 4.65], [2.2, s * 4.65]], 'perle', s),
+    plaque([[2.2, s * 6.05], [-3.8, s * 6.05], [-3.8, s * 6.35], [2.2, s * 6.35]], 'perle', s),
+    plaque(barre(0.6, s * 4.9, -1.9, s * 4.9, 0.32), 'perle', s),
+    plaque(barre(-0.65, s * 4.9, -0.65, s * 5.85, 0.32), 'perle', s),
+    plaque([[-1.9, s * 4.9], [-1.5, s * 5.7], [-1.2, s * 4.9]], 'perle', s),
+    plaque([[0.6, s * 4.9], [0.2, s * 5.7], [-0.1, s * 4.9]], 'perle', s),
   ]),
   coque: [
     // (l'étrave d'or, en pointe devant le pare-chocs)
     plaque([[9.6, 0], [8, -1.8], [7.6, -1.3], [7.6, 1.3], [8, 1.8]], 'decor'),
+  ],
+  // (… ET LA PLAQUE GRISE DU DOS, ASTIQUÉE COMME UN PONT — Keko, 12/12) : un liseré d'or autour du berceau et du bloc de
+  // lancement, une bande blanche de chaque côté, des rivets d'or aux coins
+  dessus: [
+    ...COTES.flatMap((s) => [
+      plaque(barre(-4.8, s * 2.5, -0.8, s * 2.5, 0.22), 'decor'),
+      plaque(barre(-4.3, s * 2.05, -1.3, s * 2.05, 0.4), 'perle'),
+      plaque(barre(0.8, s * 2.3, 2.6, s * 2.3, 0.2), 'decor'),
+      ...([[-4.55, 2.3], [-1.05, 2.3], [1.05, 2.05], [2.35, 2.05]] as [number, number][]).map(([x, y]) => bille(x, s * y, 0.22, 'decor')),
+    ]),
+    plaque(barre(-4.7, -2.6, -4.7, 2.6, 0.22), 'decor'),
+    plaque(barre(-0.9, -2.6, -0.9, 2.6, 0.22), 'decor'),
+    plaque(barre(2.5, -2.4, 2.5, 2.4, 0.2), 'decor'),
   ],
 })
 
@@ -128,12 +168,29 @@ const INGENIEUR_ROUILLE = (): Habit => ({
     // (une tôle rapiécée, ses rivets)
     plaque([[-2.2, s * 4.3], [-5.6, s * 4.6], [-5.4, s * 6.3], [-2.4, s * 6]], 'decor'),
     ...([[-2.6, 4.7], [-5.1, 4.9], [-5, 5.9], [-2.7, 5.6]] as [number, number][]).map(([x, y]) => bille(x, s * y, 0.18, 'acier')),
+    // (LES CAISSONS GRIS, RONGÉS — Keko, 12/12 : « aucune texture sur la plaque grise » : de grandes plaques de rouille et
+    // leurs coulures, une soudure)
+    plaque([[1.2, s * 4], [-1.8, s * 4], [-1.4, s * 4.8], [-0.6, s * 5.6], [0.6, s * 5.2], [1.4, s * 4.6]], 'cuivre', s),
+    plaque(barre(-0.2, s * 5.2, -0.5, s * 6.6, 0.3), 'cuivre', s),
+    plaque([[-5.9, s * 6.3], [-3.6, s * 6.3], [-4.4, s * 5.4], [-5.6, s * 5.6]], 'cuivre', s),
+    ...[0, 1, 2, 3].map((k) => plaque(barre(1.4 - k * 0.7, s * (k % 2 === 0 ? 6.1 : 6.5), 0.7 - k * 0.7, s * (k % 2 === 0 ? 6.5 : 6.1), 0.18), 'graphite', s)),
     // (le fanal vert d'eau, qui luit)
     bille(2.4, s * 5.4, 1, 'graphite'),
     { pts: ovale(2.4, s * 5.4, 0.7, 0.7, 10), mat: 'decor2', relief: 'dome', dome: { x: 2.4, y: s * 5.4, rx: 0.7, ry: 0.7 } },
     lueur(2.3, s * 5.25, 0.3, 0.3, 'decor2'),
   ]),
   coque: [],
+  // (… ET LA PLAQUE GRISE DU DOS, RONGÉE — Keko, 12/12) : des plaques de rouille, une soudure en zigzag, des boulons
+  dessus: [
+    ...COTES.flatMap((s) => [
+      plaque([[-4.8, s * 2.6], [-3.1, s * 2.6], [-3.5, s * 1.9], [-4.4, s * 1.75], [-4.8, s * 2]], 'cuivre'),
+      plaque([[-2.2, s * 2.6], [-1, s * 2.5], [-1.2, s * 1.8], [-1.9, s * 2]], 'cuivre'),
+      ...[-3, -2.6, -2.2].map((x, k) => plaque(barre(x, s * (k % 2 === 0 ? 2.45 : 1.95), x + 0.4, s * (k % 2 === 0 ? 1.95 : 2.45), 0.16), 'graphite')),
+      ...([[-4.55, 2.35], [-1.05, 2.35], [1.05, 2.1], [2.35, 2.1]] as [number, number][]).map(([x, y]) => bille(x, s * y, 0.24, 'graphite')),
+    ]),
+    plaque([[2.6, -2.4], [1.3, -2.4], [1.6, -1.6], [2.6, -1.3]], 'cuivre'),
+    plaque([[1.1, 2.4], [2.2, 2.4], [1.6, 1.6]], 'cuivre'),
+  ],
 })
 
 /** Par modèle, par identifiant d'apparence : son habit. */

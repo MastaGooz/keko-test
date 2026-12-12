@@ -1000,7 +1000,7 @@ export type Allure = {
  * pic : la silhouette s'allonge), `toxine` (des pustules de venin sur chaque flanc, un cœur qui luit et bat sur le dos).
  */
 export type MotifDuVer = 'taches' | 'lueurs' | 'bandes' | 'dune' | 'givre' | 'toxine'
-export type Habit = { ailes: Forme[]; coque: Forme[]; /** (le ver : son motif, posé anneau par anneau) */ motif?: MotifDuVer }
+export type Habit = { ailes: Forme[]; coque: Forme[]; /** (le ver : son motif, posé anneau par anneau) */ motif?: MotifDuVer; /** PAR-DESSUS LES ARMES posées sur la coque (Keko, 12/12 : « les skins de l'Ingénieur n'ont aucune texture sur la plaque grise » — le lance-tourelles couvrait leur habit) */ dessus?: Forme[] }
 
 /**
  * LE GABARIT D'UNE COQUE (Keko, 13/11 : « fabrique-moi un vaisseau de 200 T de type cuirassé, avec le nombre de
@@ -2861,6 +2861,7 @@ function formesDuVaisseauNu(a: Allure, flamme: number, t: number, vise = 0, devi
   const tout = [...feux, ...reste, ...(a.coque === 6 ? tourner(coque, t * TOUR_DE_LA_SENTINELLE) : coque)]
   if (g.surLePont) tout.push(...armes)
   tout.push(...surLeDos)
+  if (a.habit?.dessus !== undefined) tout.push(...a.habit.dessus)
   if (a.coque === 10 && a.kraken?.rejeton !== undefined) tout.push(...formesDuRejetonDuDos(a.kraken.rejeton, t))
   // (LE PULSAR : la pointe arrière de son étoile s'allume quand il pousse — d'où partent ses runes)
   if (a.coque === 9) {

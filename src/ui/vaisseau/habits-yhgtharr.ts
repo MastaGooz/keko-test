@@ -151,17 +151,31 @@ const PALE = (): Habit => {
 // ————————————————————————————————————————— LE TESSERACT —————————————————————————————————————————
 // (l'hypercube tient dans un rayon de 6 à 7 environ, son cœur de lumière dans 3 — voir `formesDeLaCoque(15)`)
 
-/** OR (1re) : un RELIQUAIRE — quatre équerres d'or tiennent l'hypercube aux coins, un clou de lumière à chacune. */
+/**
+ * OR (1re) : UN DIADÈME — un anneau d'or autour de l'hypercube, quatre fleurons d'or sur ses axes, un clou de lumière à chacun.
+ * (d'abord quatre équerres aux coins, « on dirait le symbole de verrouillage, ça va porter à confusion » — Keko, 12/12)
+ */
 const OR = (): Habit => {
   const ailes: Forme[] = []
-  const c = 8.2
-  const L = 3.8
-  const e = 1.2
-  for (const sx of COTES)
-    for (const sy of COTES) {
-      ailes.push(plaque([[sx * c, sy * c], [sx * (c - L), sy * c], [sx * (c - L), sy * (c - e)], [sx * (c - e), sy * (c - e)], [sx * (c - e), sy * (c - L)], [sx * c, sy * (c - L)]], 'decor'))
-      ailes.push(bille(sx * (c - 0.6), sy * (c - 0.6), 0.75, 'lumiere'))
-    }
+  const r = 8.4
+  // (l'anneau : seize facettes, un filet de 0,7)
+  for (let k = 0; k < 16; k++) {
+    const a0 = (k / 16) * Math.PI * 2
+    const a1 = ((k + 1) / 16) * Math.PI * 2
+    ailes.push(plaque(barre(Math.cos(a0) * r, Math.sin(a0) * r, Math.cos(a1) * r, Math.sin(a1) * r, 0.7), 'decor'))
+  }
+  // (les quatre fleurons, sur les axes : une pointe vers le dehors, deux feuilles, un clou de lumière)
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2
+    const [ux, uy] = [Math.cos(a), Math.sin(a)]
+    const [nx, ny] = [-uy, ux]
+    const P = (d: number, c: number): [number, number] => [ux * d + nx * c, uy * d + ny * c]
+    ailes.push(plaque([P(r + 2.2, 0), P(r + 0.4, 0.9), P(r - 0.4, 0), P(r + 0.4, -0.9)], 'decor'))
+    ailes.push(plaque([P(r + 0.2, 0.6), P(r + 0.9, 2.1), P(r - 0.4, 1.4)], 'decor'))
+    ailes.push(plaque([P(r + 0.2, -0.6), P(r + 0.9, -2.1), P(r - 0.4, -1.4)], 'decor'))
+    const [bx, by] = P(r + 0.3, 0)
+    ailes.push(bille(bx, by, 0.55, 'lumiere'))
+  }
   return { ailes, coque: [] }
 }
 
