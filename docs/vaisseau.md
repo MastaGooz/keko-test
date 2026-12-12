@@ -14373,3 +14373,4 @@ LEURS SONS (Keko, 12/12 : « un son nouveau sur l'animation d'ouverture du coffr
 pinces qui claquent, un souffle pneumatique, un accord de lumière en cloches FM, mi4 si4 fa♯5 sol5, un éclat d'aigus ; à 2,9 s un
 scintillement qui descend, la dissolution) et `puce-prise.ts` (0,8 s — un coup sourd, un arpège numérique mi5 sol♯5 si5 mi6
 toutes les 45 ms, un pépiement de données, un scintillement de verre).
+… LA PUCE PRISE UNE OCTAVE PLUS BAS (Keko, 12/12 : « trop aigu ») : mi4 à mi5, la FM plus ronde, le scintillement à 2,8 kHz sous 3,8 kHz.
