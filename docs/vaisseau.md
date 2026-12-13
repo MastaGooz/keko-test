@@ -14343,7 +14343,7 @@ mini-boss), 88-95 % (avant le boss) —, un instant tiré dans chacune ; le coff
 annonce, une flèche IRISÉE au bord de l'écran (l'or est aux événements, le blanc aux alliés), et RESTE. LA RÈGLE DE KEKO : « si
 le précédent n'est pas détruit, on ne spawn pas le prochain s'il ne l'est pas avant la fin de la fenêtre du deuxième » — tant
 qu'un coffre attend, le suivant attend ; sa fenêtre passée, il est perdu (pas de cumul, l'obligation de les trouver). LE COFFRE
-est un astéroïde immobile marqué `coffre` : les armes le visent et le blessent comme une roche (vie 2 500, fois `vieAPlusieurs`),
+est un astéroïde immobile marqué `coffre` : les armes le visent et le blessent comme une roche (vie 2 500, fois `vieAPlusieurs` ; 5 000 le 12/12, puis 600 — dix petits — le 14/12 : « réduire très nettement »),
 sa jauge grise ; il ne blesse pas le vaisseau qui le heurte, ne rend ni cristaux ni compte de roche. IL SE PEINT AVEC LE COFFRE
 DE PIXELFX (« Chest open », `pixelfx/fx/pickups/chest-open`, son bois en acier bleu, `BOIS_DU_COFFRE`) : fermé, il tremble toutes
 les trois secondes et la lumière fuit de sa fente ; détruit, l'animation entière (le couvercle saute, les rayons, il s'efface).
