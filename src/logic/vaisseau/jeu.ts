@@ -800,6 +800,24 @@ export const VAISSEAU = {
      */
     // (… AU NIVEAU 70 — Keko, 04/12 : « le gardien devrait apparaître au niveau 70 » ; d'abord 75)
     gardien: { vie: 96, /** (×8 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 12) */ taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, /** (niveau 70 → 48 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.02, rayon: 80, protege: 8, garde: 120, max: 2 },
+    /**
+     * LE SCINDEUR (Keko, 13/12 : « au-dessus des autres monstres qu'on a déjà, late game ») : un corps à corps qui, abattu,
+     * SE COUPE EN DEUX plus petits, qui se coupent à leur tour une fois — un, deux, quatre (`scission.generations`). Chaque
+     * moitié a `scission.part` de la vie et du butin de celui dont elle sort, `scission.echelle` de sa taille, `vitesse` fois
+     * sa vitesse et `morsure` fois sa morsure ; elles partent de côté à `scission.ecart`. Mort sans butin — la tempête —, il
+     * ne se coupe pas. Au dernier palier, avec le rayonneur et le gardien ; `max` entiers à la fois. *Chiffres de moi.*
+     */
+    scindeur: { vie: 80, taille: 2.8, vitesse: 30 / 40, morsure: 2.5, butin: 16, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 2, scission: { generations: 2, part: 0.35, echelle: 0.72, vitesse: 1.2, morsure: 0.7, ecart: 70 } },
+    /**
+     * LES TISSEURS (Keko, 13/12 : « plutôt que ralentir, tire un trait entre les deux qui fait des dégâts quand on le
+     * traverse » ; au dernier palier) : ils naissent PAR DEUX, liés ; entre eux, à moins de `fil.portee`, UN FIL — il se
+     * tend en `fil.charge` secondes (le télégraphe, sans dégâts), puis frappe de `fil.degats` morsures le vaisseau qui le
+     * touche, une fois toutes les `fil.cadence` secondes au plus. Ils approchent côte à côte, à `fil.ecart` l'un de l'autre,
+     * le fil en travers de la route du vaisseau : on le contourne par un bout, ou on abat l'un des deux. L'un figé, le fil
+     * tombe. Seul, un tisseur se lie à un autre tisseur seul à `fil.cherche` ; sinon il mord. `max` à la fois (une paire
+     * compte deux). *Chiffres de moi.*
+     */
+    tisseur: { vie: 56, taille: 2.2, vitesse: 27 / 40, morsure: 1.5, butin: 11, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 4, fil: { portee: 190, ecart: 110, charge: 0.8, degats: 2, epaisseur: 4, cadence: 1, cherche: 220 } },
     cracheurLourd: { vie: 18, /** (×3 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 6) */ taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, minute: 0, palier: 3, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
@@ -863,7 +881,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, serpent: 20, eventreur: 9, nid: 12, gardien: 15, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, serpent: 20, eventreur: 9, nid: 12, gardien: 15, scindeur: 6, tisseur: 12, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -2604,6 +2622,11 @@ export type Ennemi = {
   pour?: number
   /** SA TAILLE, rapportée à celle de sa sorte (une tourelle — voir `invasion.nid.tailleMin`) ; 1 sans elle. */
   echelle?: number
+  /** UNE MOITIÉ DE SCINDEUR (voir `invasion.scindeur`) : sa génération — 1, une moitié ; 2, un quart. Absent : entier. */
+  scission?: number
+  /** UN TISSEUR (voir `invasion.tisseur`) : celui à qui il est lié ; et, sur le premier des deux, depuis quand leur fil est tendu. */
+  lien?: number
+  filDepuis?: number
   /** UN GRAND : un mini-boss, un boss (aucun encore) — une vrille le saisit sans l'immobiliser. */
   grand?: boolean
   /** Un grand qui est UN BOSS (sinon, un mini-boss) — voir `invasion.recompense`. */
@@ -3156,6 +3179,12 @@ export type Evenement =
   | { type: 'averseLancee'; id: number; x: number; y: number }
   /** Une larve explosive s'amorce, puis explose (voir `invasion.larve`) ; `touche` : le vaisseau était dans sa zone. */
   | { type: 'larveAmorcee'; id: number; x: number; y: number; rayon: number; delai: number }
+  /** Un scindeur se coupe en deux (voir `invasion.scindeur`). */
+  | { type: 'scindeurCoupe'; x: number; y: number; cap: number; rayon: number }
+  /** Le fil d'une paire de tisseurs se tend, tombe, frappe un vaisseau (voir `invasion.tisseur`). */
+  | { type: 'filTendu'; x: number; y: number }
+  | { type: 'filCoupe'; x: number; y: number }
+  | { type: 'filFrappe'; x: number; y: number }
   | { type: 'larveExplose'; x: number; y: number; rayon: number; touche: boolean }
   | { type: 'coupDeRejeton'; id: number; x: number; y: number }
   /** Le slash d'un rejeton faucheur (voir `Arme.faux`) : d'où, vers quel cap, dans quel sens, son arc. */
@@ -3550,7 +3579,7 @@ export function purger(c: ConfigVaisseau, m: Monde, x: number, y: number, ev: Ev
   ev.push({ type: 'purge', x, y })
 }
 /** (`sansButin` : il meurt sans rien lâcher — dans la tempête, voir `conduireLInsecte` ; et il ne compte pas comme abattu) */
-function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[], sansButin = false): void {
+export function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[], sansButin = false): void {
   // (DÉJÀ PARTI, il ne meurt pas deux fois : mort dans la tempête, un coup de la même image le retrouvait à zéro et lui
   // faisait lâcher son butin — mesuré)
   if (!m.ennemis.includes(e)) return
@@ -3588,6 +3617,8 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
       ev.push({ type: 'eclosionDeNuee', x: e.corps.x, y: e.corps.y })
     }
   }
+  // (UN SCINDEUR ABATTU SE COUPE EN DEUX — voir `invasion.scindeur` ; mort sans butin, dans la tempête, il s'y perd entier)
+  if (e.sorte === 'scindeur' && !sansButin && c.invasion.active && (e.scission ?? 0) < c.invasion.scindeur.scission.generations) scinder(c, m, e, ev)
   const ro = e.asteroide
   if (c.invasion.active && ro === undefined && !sansButin) m.invasion.abattus += 1
   // (« DISSOLUTION » : mort rongé, il laisse une flaque d'acide à sa taille — voir `ELEMENTAIRES` ; elle n'est à aucune arme)
@@ -3686,6 +3717,94 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
     m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 || val === -4 ? { plaque: true, valeur: 0, neeA: m.t, ...(val === -4 ? { superPlaque: true } : {}) } : val <= -5 ? { objet: OBJETS_DE_RACE[-5 - val], valeur: 0, neeA: m.t } : val === -2 ? { soin: true, valeur: 0 } : val === -3 ? { super: true, valeur: c.invasion.superCristal.valeur } : { valeur: val }) })
   }
 }
+/**
+ * LE SCINDEUR SE COUPE EN DEUX (voir `invasion.scindeur`) : deux moitiés de la génération suivante, de part et d'autre de
+ * lui, lancées de côté ; elles chassent tout de suite, et ne mordent qu'une demi-seconde plus tard. Nées après le coup qui
+ * l'abat, ce coup ne les touche pas.
+ */
+function scinder(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[]): void {
+  const S = c.invasion.scindeur
+  const k = (e.scission ?? 0) + 1
+  const nx = -Math.sin(e.corps.cap)
+  const ny = Math.cos(e.corps.cap)
+  const r = rayonDe(c, e) * 0.5
+  for (const sg of [-1, 1])
+    m.ennemis.push({
+      id: m.prochainId++,
+      corps: { ...e.corps, x: e.corps.x + nx * r * sg, y: e.corps.y + ny * r * sg, vx: e.corps.vx * 0.5 + nx * S.scission.ecart * sg, vy: e.corps.vy * 0.5 + ny * S.scission.ecart * sg },
+      pv: c.ennemi.pv * S.vie * S.scission.part ** k * vieAPlusieurs(c, m),
+      fait: 'aggro',
+      roche: null,
+      forage: null,
+      tirA: 0,
+      butin: 0,
+      cargaison: cargaisonVide(),
+      sorte: 'scindeur',
+      scission: k,
+      echelle: S.scission.echelle ** k,
+      mordA: m.t + 0.5,
+      ...(e.pour === undefined ? {} : { pour: e.pour }),
+    })
+  ev.push({ type: 'scindeurCoupe', x: e.corps.x, y: e.corps.y, cap: e.corps.cap, rayon: rayonDe(c, e) })
+}
+/** LE JUMEAU D'UN TISSEUR (voir `invasion.tisseur`) : celui à qui il est lié, s'il vit encore — sinon null. */
+export function jumeauDuTisseur(m: Monde, e: Ennemi): Ennemi | null {
+  if (e.lien === undefined) return null
+  const j = m.ennemis.find((o) => o.id === e.lien)
+  return j !== undefined && j.lien === e.id ? j : null
+}
+/** LES FILS TENDUS DES TISSEURS (voir `invasion.tisseur`) : leurs deux bouts, et leur tension (1 : il frappe). */
+export function filsDesTisseurs(c: ConfigVaisseau, m: Monde): { a: Ennemi; b: Ennemi; tension: number }[] {
+  const r: { a: Ennemi; b: Ennemi; tension: number }[] = []
+  for (const e of m.ennemis) {
+    if (e.sorte !== 'tisseur' || e.filDepuis === undefined) continue
+    const j = jumeauDuTisseur(m, e)
+    if (j !== null) r.push({ a: e, b: j, tension: Math.min(1, (m.t - e.filDepuis) / c.invasion.tisseur.fil.charge) })
+  }
+  return r
+}
+/**
+ * LE FIL DES TISSEURS (voir `invasion.tisseur`), mené par le premier des deux : seul, un tisseur se lie à un autre seul ;
+ * les deux à portée et ni l'un ni l'autre figé, le fil se tend, puis frappe tout vaisseau en vol qui le touche.
+ */
+function menerLeFil(c: ConfigVaisseau, m: Monde, e: Ennemi, fige: boolean, ev: Evenement[]): void {
+  const F = c.invasion.tisseur.fil
+  const b = e.corps
+  let j = jumeauDuTisseur(m, e)
+  if (j === null) {
+    e.lien = undefined
+    e.filDepuis = undefined
+    const autre = m.ennemis.find((o) => o !== e && o.sorte === 'tisseur' && jumeauDuTisseur(m, o) === null && Math.hypot(o.corps.x - b.x, o.corps.y - b.y) <= F.cherche)
+    if (autre === undefined) return
+    e.lien = autre.id
+    autre.lien = e.id
+    autre.filDepuis = undefined
+    j = autre
+  }
+  if (e.id > j.id) return
+  const tendu = !fige && (j.figeA ?? -1) <= m.t && Math.hypot(j.corps.x - b.x, j.corps.y - b.y) <= F.portee
+  if (!tendu) {
+    if (e.filDepuis !== undefined) ev.push({ type: 'filCoupe', x: (b.x + j.corps.x) / 2, y: (b.y + j.corps.y) / 2 })
+    e.filDepuis = undefined
+    return
+  }
+  if (e.filDepuis === undefined) {
+    e.filDepuis = m.t
+    ev.push({ type: 'filTendu', x: (b.x + j.corps.x) / 2, y: (b.y + j.corps.y) / 2 })
+  }
+  // (le tisseur ne tire pas : sa recharge, `tirA`, est celle du fil)
+  if (m.t - e.filDepuis < F.charge || m.t < e.tirA) return
+  let frappe = false
+  for (const x of vaisseauxEnVol(m)) {
+    if (distanceAuSegment(x.v.x, x.v.y, b.x, b.y, j.corps.x, j.corps.y) > c.rayon + F.epaisseur / 2) continue
+    frappe = true
+    const degats = c.invasion.morsure * F.degats * faiblesseDe(c, m, e)
+    if (m.equipage === undefined || x.k === m.equipage.actif) encaisser(c, m, x.v.x, x.v.y, degats, ev)
+    else m.equipage.pilotes[x.k].morsures.push({ x: x.v.x, y: x.v.y, degats })
+    ev.push({ type: 'filFrappe', x: x.v.x, y: x.v.y })
+  }
+  if (frappe) e.tirA = m.t + F.cadence
+}
 /** LES SUPER CRISTAUX D'UNE ROCHE VIOLETTE (voir `derive.violette`) : la petite ou la grosse, selon son rayon ; par sa vie, `rentabilite` fois ce qu'une verte rend par point de vie. */
 export function cristauxDeLaViolette(c: ConfigVaisseau, rayon: number): number {
   const D = c.derive
@@ -3774,8 +3893,8 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
 export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.segment?.taille ?? (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)) * (e.echelle ?? 1)
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur' | 'nid' | 'gardien'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'serpent', 'eventreur', 'nid', 'gardien']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur' | 'nid' | 'gardien' | 'scindeur' | 'tisseur'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'serpent', 'eventreur', 'nid', 'gardien', 'scindeur', 'tisseur']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
 export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : e.sorte === 'rayonneur' ? c.invasion.rayonneur.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */
@@ -3798,6 +3917,12 @@ function butinDe(c: ConfigVaisseau, e: Ennemi): number {
 }
 /** Le gabarit d'un insecte : ses facteurs de vie, de taille, de vitesse, de morsure, et son butin (un petit : 1, et `butinRendu`). */
 export function gabaritDInsecte(c: ConfigVaisseau, e: Ennemi): { vie: number; taille: number; vitesse: number; morsure: number; butin: number } {
+  // (UNE MOITIÉ DE SCINDEUR : sa part de la vie et du butin, plus vite, mord moins — voir `invasion.scindeur` ; sa taille est son `echelle`)
+  if (e.sorte === 'scindeur' && e.scission !== undefined) {
+    const S = c.invasion.scindeur
+    const k = e.scission
+    return { ...S, vie: S.vie * S.scission.part ** k, vitesse: S.vitesse * S.scission.vitesse ** k, morsure: S.morsure * S.scission.morsure ** k, butin: S.butin * S.scission.part ** k }
+  }
   return e.sorte === undefined ? { vie: 1, taille: 1, vitesse: 1, morsure: 1, butin: c.ennemi.butinRendu } : c.invasion[e.sorte]
 }
 
@@ -4371,6 +4496,10 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   if (tireur(sorte) && combien(tireur) >= c.invasion.tireursMax) sorte = undefined
   // (LES RAYONNEURS, LES CUIRASSIERS, LES GARDIENS, chacun son `max` au plus à la fois par joueur)
   for (const s of ['rayonneur', 'cuirassier', 'gardien'] as const) if (sorte === s && combien((x) => x === s) >= c.invasion[s].max) sorte = undefined
+  // (LE SCINDEUR : seuls ses entiers comptent ; LES TISSEURS naissent par deux — voir `invasion.scindeur`, `invasion.tisseur` ;
+  // hors des spéciaux, ils ont leurs plafonds à eux)
+  if (sorte === 'scindeur' && m.ennemis.filter((x) => x.sorte === 'scindeur' && x.scission === undefined).length >= c.invasion.scindeur.max) sorte = undefined
+  if (sorte === 'tisseur' && combien((x) => x === 'tisseur') + 2 > c.invasion.tisseur.max) sorte = undefined
   // (LES SPÉCIAUX — rayonneurs, cuirassiers, gardiens, larves —, `speciauxMax` au plus à la fois par joueur, tous ensemble)
   const special = (s?: SorteDInsecte): boolean => s === 'cuirassier' || s === 'rayonneur' || s === 'gardien' || s === 'larve'
   if (special(sorte) && combien(special) >= c.invasion.speciauxMax) sorte = undefined
@@ -4383,6 +4512,16 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   e.pv *= vieAPlusieurs(c, m)
   m.ennemis.push(e)
   ev.push({ type: 'ennemiApparait', id: e.id, x, y })
+  // (UN TISSEUR NAÎT AVEC SON JUMEAU, à côté de lui, liés — voir `invasion.tisseur`)
+  if (sorte === 'tisseur') {
+    const F = c.invasion.tisseur.fil
+    const jx = x - Math.sin(e.corps.cap) * F.ecart
+    const jy = y + Math.cos(e.corps.cap) * F.ecart
+    const jumeau: Ennemi = { ...e, id: m.prochainId++, corps: { ...e.corps, x: jx, y: jy }, cargaison: cargaisonVide(), lien: e.id }
+    e.lien = jumeau.id
+    m.ennemis.push(jumeau)
+    ev.push({ type: 'ennemiApparait', id: jumeau.id, x: jx, y: jy })
+  }
 }
 
 /** LES VAGUES de l'invasion : une vague commence quand la précédente est finie (plus un insecte) et le repos passé ; ses insectes naissent un à un. */
@@ -4939,6 +5078,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   if ((e.sorte === 'colosse' || e.sorte === 'cuirassier') && menerLeColosse(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
   // (LE SPECTRE, SES RAYONS ET SA TÉLÉPORTATION — voir `invasion.spectre`)
   if (e.sorte === 'spectre' && menerLeSpectre(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
+  // (LE FIL DES TISSEURS — voir `invasion.tisseur`)
+  if (e.sorte === 'tisseur') menerLeFil(c, m, e, fige, ev)
   let direction: Vecteur
   // (UN ASSAILLANT DE LA DÉFENSE : il va au relais et le mord — voir `invasion.progression.defense`)
   // (… ET LE JOUEUR À SA PORTÉE, IL LE CHASSE — Keko, 30/11 : « si le joueur est à portée d'aggro, le monstre se détache
@@ -5060,6 +5201,24 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     if (e.sorte === 'spectre' && dj < I.spectre.attaques.garde) direction = { x: -direction.x * 0.3, y: -direction.y * 0.3 }
     // (LE GARDIEN se tient en retrait, derrière les siens — voir `invasion.gardien`)
     if (e.sorte === 'gardien') direction = dj < I.gardien.garde ? { x: -direction.x * 0.5, y: -direction.y * 0.5 } : dj < I.gardien.garde + 40 ? { x: direction.x * 0.1, y: direction.y * 0.1 } : direction
+    // (LES TISSEURS : côte à côte, chacun de son côté, à `fil.ecart` l'un de l'autre, le fil en travers de la route du
+    // vaisseau — ils visent les deux points de part et d'autre de lui ; leur fil le balaie — voir `invasion.tisseur`)
+    const jumeau = e.sorte === 'tisseur' ? jumeauDuTisseur(m, e) : null
+    if (jumeau !== null) {
+      const mx = (b.x + jumeau.corps.x) / 2
+      const my = (b.y + jumeau.corps.y) / 2
+      const dm = Math.hypot(v.x - mx, v.y - my) || 1
+      const ux = (v.x - mx) / dm
+      const uy = (v.y - my) / dm
+      // (chacun garde son côté : ils ne se croisent pas)
+      const pr = ux * (b.y - my) - uy * (b.x - mx)
+      const cote = Math.abs(pr) > 1 ? Math.sign(pr) : e.id < jumeau.id ? 1 : -1
+      const tx = v.x - uy * cote * (I.tisseur.fil.ecart / 2) - b.x
+      const ty = v.y + ux * cote * (I.tisseur.fil.ecart / 2) - b.y
+      const dc = Math.hypot(tx, ty) || 1
+      const k = Math.min(1, dc / 20)
+      direction = { x: (tx / dc) * k, y: (ty / dc) * k }
+    }
     // (ATTIRÉ PAR UN LEURRE, IL FONCE SUR LUI — voir `ConfigVaisseau.leurre`)
     if (leurre !== null) {
       const dl = Math.hypot(leurre.x - b.x, leurre.y - b.y) || 1

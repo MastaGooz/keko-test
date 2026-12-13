@@ -14436,3 +14436,25 @@ LA PARTIE GARDÉE (Keko, 13/12 : « un pote a mis pause, il est revenu plus de 5
 LA PLACE D'UN INVITÉ EST GARDÉE JUSQU'À LA FIN DE LA PARTIE (Keko, 13/12 : « aucune limite, jusqu'à la fin de la partie ; un joueur ne va jamais rejoindre une partie en cours alors qu'il n'a pas commencé dedans ») : l'hôte ne libère plus les places gardées (d'abord cinq minutes de partie animée), l'invité réessaie de se reconnecter tant que la partie dure (« Reconnexion... », sans compte à rebours ; la pause lui laisse « Retour à la base »), et sa partie gardée n'a plus de limite de temps.
 
 LE TRI PAR BASSIN, ET AUX COFFRES (Keko, 13/12 : « mets les bannissements, relances, etc. pour les coffres ; rien pour le mini-boss ; que tout bannissement, relance ou verrouillage ne concerne que ce pool-là : une carte de coffre verrouillée apparaîtra au prochain coffre, mais pas au prochain niveau ») : le tri d'un pilote a trois bassins — les niveaux, les cartes spéciales d'armes (le choix où une spéciale est due, la règle de `proposer`), les coffres —, chacun ses bannies, son tirage, ses cartes posées (`trisDuVol`, clé `place:bassin`) ; les compteurs sont communs (`poserLeTri`). Le choix d'un coffre passe par son tri (`reliquesDuChoix(…, exclus)`, `cartesDuTri`) ; le mini-boss n'en a pas, ses boutons sont cachés. LE BUG CORRIGÉ : prendre une relique consommait le verrou du tri des niveaux (`apresLaPrise` jouait sur lui) — une carte verrouillée à la même place était perdue. `&puce` ouvre le choix d'un coffre 3 s après le décollage (`&puce=N` : N à la suite ; `&puce=race` : celui du mini-boss). Vérifié en capture : une relique verrouillée au premier coffre revient à sa place au second.
+
+### Le Scindeur et les Tisseurs, deux ennemis de fin de partie (13/12)
+
+Keko : « Scindeur, tisseurs (plutôt que ralentir, tire un trait entre les deux qui fait des dégâts quand on le traverse) :
+ok pour faire ces deux-là ; ils sont au-dessus des autres monstres qu'on a déjà, late game. » Les deux au dernier palier
+(5), avec le rayonneur et le gardien ; hors des « spéciaux », chacun son plafond. *Tous les chiffres sont de moi.*
+
+- **Le Scindeur** (`invasion.scindeur`, `scinder`, `Ennemi.scission`) : un corps à corps de deux lobes jumeaux soudés,
+  l'arête au milieu — la ligne de coupe. Abattu, il se coupe en deux moitiés (35 % de sa vie et de son butin, taille ×0,72,
+  vitesse ×1,2, morsure ×0,7), qui se coupent en deux quarts : sept corps. Vie 80 (×120), taille 2,8 ; les moitiés partent
+  de côté et ne mordent qu'une demi-seconde après. Mort dans la tempête (sans butin), il ne se coupe pas. Deux entiers au
+  plus à la fois. Un éclair et des éclats le long de sa ligne de coupe (`scindeurCoupe`).
+- **Les Tisseurs** (`invasion.tisseur`, `menerLeFil`, `filsDesTisseurs`, `Ennemi.lien`) : des fuseaux à sphère, nés par
+  deux, liés. À moins de 190 l'un de l'autre, leur FIL se tend en 0,8 s — des pointillés rouges, deux étincelles qui se
+  rejoignent au milieu, la sphère qui rougit (le télégraphe, sans dégâts) —, puis c'est un trait rouge plein qui vibre : le
+  vaisseau qui le touche prend 2 morsures, une fois par seconde au plus. Ils approchent côte à côte, à 110 l'un de l'autre,
+  chacun de son côté, en visant les deux points de part et d'autre du vaisseau : le fil balaie sa route ; on le contourne
+  par un bout ou on abat l'un des deux. L'un figé (gel net, étourdi), le fil tombe. Seul, un tisseur se lie à un autre
+  tisseur seul à 220 ; sinon il mord. Vie 56, quatre au plus (deux paires).
+- `&scindeurs=P`, `&tisseurs=P` en mettent cette part dès le départ ; `&bestiaire=scindeur,tisseur`. Vérifié par la règle
+  (sept corps, trois coupes ; le fil ne frappe pas pendant sa charge, frappe après, tombe avec l'un des deux) et en capture.
+  Pas encore de sons à eux (à faire en Lumina).

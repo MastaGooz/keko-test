@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { abattreLEnnemi, filsDesTisseurs, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -6913,7 +6913,8 @@ for (const vortex of [true, false]) {
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
   verifier(`les paliers : ${paliers.join(' ; ')} ; après 0 à 5 événements finis, le palier ${parFini.join(', ')} ; le cornu attend sa minute (${cornuAttend}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
-    [1, 2, 3, 4, 5].every((n) => nouvelles(n).length === (n === 1 ? 1 : 2)) && parFini.join() === '1,2,3,4,5,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
+    // (… ET LE SCINDEUR ET LES TISSEURS AU DERNIER — Keko, 13/12 : « late game »)
+    [1, 2, 3, 4, 5].every((n) => nouvelles(n).length === (n === 1 ? 1 : n === 5 ? 4 : 2)) && parFini.join() === '1,2,3,4,5,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
@@ -8968,6 +8969,62 @@ for (const vortex of [true, false]) {
     verifier(`la Calcination : tout critique, 1 s de flamme fait ${Math.round(sans.tout)} sans elle, ${Math.round(avec.tout)} avec (le double), puis plus rien (${Math.round(avec.apres)})`,
       sans.tout > 0 && Math.abs(avec.tout - 2 * sans.tout) <= sans.tout * 0.02 && avec.apres === 0)
   }
+}
+
+// LE SCINDEUR (Keko, 13/12) : abattu, il se coupe en deux moitiés, qui se coupent en deux quarts, qui ne se coupent plus —
+// sept corps en tout ; chacun sa part de la vie et sa taille ; mort sans butin, il ne se coupe pas
+{
+  const cs = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const S = cs.invasion.scindeur
+  const ws = nouveauMonde(cs, 61)
+  const ev: Evenement[] = []
+  const entier: Ennemi = { id: 9100, corps: { ...nouveauVaisseau(), x: 200, y: 0, cap: 0 }, pv: 1, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), sorte: 'scindeur' }
+  ws.ennemis = [entier]
+  let morts = 0
+  for (let tour = 0; tour < 4 && ws.ennemis.length > 0; tour++)
+    for (const e of [...ws.ennemis]) {
+      if (e.sorte !== 'scindeur') continue
+      abattreLEnnemi(cs, ws, e, ev)
+      morts++
+    }
+  const coupes = ev.filter((e) => e.type === 'scindeurCoupe').length
+  const ws2 = nouveauMonde(cs, 62)
+  const e2: Ennemi = { ...entier, id: 9200 }
+  ws2.ennemis = [e2]
+  abattreLEnnemi(cs, ws2, e2, [])
+  const moitie = ws2.ennemis[0]
+  const vieMoitie = cs.ennemi.pv * S.vie * S.scission.part
+  const ws3 = nouveauMonde(cs, 63)
+  const e3: Ennemi = { ...entier, id: 9300 }
+  ws3.ennemis = [e3]
+  abattreLEnnemi(cs, ws3, e3, [], true)
+  verifier(`le scindeur : ${morts} corps abattus (7), ${coupes} coupes (3) ; une moitié de génération ${moitie?.scission}, sa vie ${Math.round(moitie?.pv ?? 0)} (${Math.round(vieMoitie)}), sa taille ×${moitie?.echelle} ; mort sans butin, ${ws3.ennemis.length} moitié`,
+    morts === 7 && coupes === 3 && ws2.ennemis.length === 2 && moitie.scission === 1 && Math.abs(moitie.pv - vieMoitie) < 1e-6 && moitie.echelle === S.scission.echelle && ws3.ennemis.length === 0)
+}
+// LES TISSEURS (Keko, 13/12) : deux tisseurs liés de part et d'autre du vaisseau ; leur fil se tend sans frapper pendant sa
+// charge, puis frappe le vaisseau qui le touche ; l'un abattu, plus de fil
+{
+  const ct = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const F = ct.invasion.tisseur.fil
+  const wt = nouveauMonde(ct, 64)
+  const { x, y } = wt.vaisseau
+  const tis = (id: number, dy: number, lien: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y: y + dy, cap: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), sorte: 'tisseur', lien, mordA: 1e9 })
+  wt.ennemis = [tis(9401, -45, 9402), tis(9402, 45, 9401)]
+  let avant = 0
+  let apres = 0
+  let tendu = 0
+  for (let i = 0; i < 90; i++) {
+    const evs = avancerLeMonde(ct, wt, 1 / 60, { x: 0, y: 0 }).evenements
+    for (const e of evs) {
+      if (e.type === 'filTendu') tendu++
+      if (e.type === 'filFrappe') wt.t < F.charge ? avant++ : apres++
+    }
+  }
+  const fils = filsDesTisseurs(ct, wt).length
+  abattreLEnnemi(ct, wt, wt.ennemis.find((e) => e.id === 9402)!, [])
+  avancerLeMonde(ct, wt, 1 / 60, { x: 0, y: 0 })
+  verifier(`les tisseurs : le fil tendu (${tendu}), ${avant} coup pendant sa charge (0), ${apres} après (1 au moins) ; ${fils} fil, l'un abattu ${filsDesTisseurs(ct, wt).length}`,
+    tendu === 1 && avant === 0 && apres >= 1 && fils === 1 && filsDesTisseurs(ct, wt).length === 0)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
