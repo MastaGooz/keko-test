@@ -618,6 +618,8 @@ export const RELIQUES_COMMUNES: Mutation[] = [
   { id: 'relique-strategie', arme: 'relique', sorte: 'relique', nom: 'Stratégie', dit: '+1 relance, +1 bannissement, +1 verrou', appliquer: (c) => c },
   // (MÉRITE — Keko, 12/12 : d'abord « Patience », par relance en stock, mais on n'en a pas de base : « par événement réussi », 6 %)
   { id: 'relique-merite', arme: 'relique', sorte: 'relique', nom: 'Mérite', dit: '+6 % d’améliorations plus rares par événement réussi', appliquer: (c) => ({ ...c, merite: c.merite + 0.06 }) },
+  // (POLYVALENCE — Keko, 13/12 : « si ça loge, je valide » ; quatre cartes tiennent debout en deux lignes, couché de front)
+  { id: 'relique-polyvalence', arme: 'relique', sorte: 'relique', nom: 'Polyvalence', dit: '4 améliorations au choix à chaque niveau au lieu de 3', appliquer: (c) => ({ ...c, cartesAuChoix: Math.max(c.cartesAuChoix, 4) }) },
 ]
 /** La relique de cette race qu'un pilote peut encore prendre (null : prise, ou aucune). */
 export function reliqueDue(race: Race, b: Bonus): Talent | null {
@@ -1310,7 +1312,7 @@ export function bilanDeLaFaction(race: Race, b: Bonus): { stat: StatDeFaction; s
 export const armesPortees = (armes: Arme[]): Arme[] => armes.filter((a, i) => armes.findIndex((b) => b.id === a.id) === i)
 
 /** LES TROIS SPÉCIALES d'un choix (voir `MUTATIONS`), ou rien : `k`, la combientième spéciale (1 au niveau 10). */
-function proposerLesSpeciales(graine: number, niveau: number, k: number, principaleId: string, armes: Arme[], race: Race, prises: string[]): Talent[] {
+function proposerLesSpeciales(graine: number, niveau: number, k: number, principaleId: string, armes: Arme[], race: Race, prises: string[], nombre = 3): Talent[] {
   const portees = armes.map((a) => a.id)
   // (LES CARTES D'ÉLÉMENT vont avec les variations : chacune si une arme portée applique son état — voir `ELEMENTAIRES`)
   const elements = MUTATIONS.filter((mu) => mu.sorte === 'element' && !prises.includes(mu.id) && armes.some((a) => statsDeLArme(a).includes(mu.etat!)))
@@ -1326,14 +1328,14 @@ function proposerLesSpeciales(graine: number, niveau: number, k: number, princip
     const a = [...nouvelles]
     for (const t of [tirer(a), tirer(a), tirer(v)]) if (t !== undefined) choisies.push(t)
     const reste = [...a, ...v]
-    while (choisies.length < 3) {
+    while (choisies.length < nombre) {
       const t = tirer(reste)
       if (t === undefined) break
       choisies.push(t)
     }
   } else {
     const v = variationsDe(portees)
-    for (let j = 0; j < 3; j++) {
+    for (let j = 0; j < nombre; j++) {
       const t = tirer(v)
       if (t !== undefined) choisies.push(t)
     }
@@ -1353,7 +1355,8 @@ function proposerLesSpeciales(graine: number, niveau: number, k: number, princip
 // (`technologie` : en points, elle DÉPLACE LES CHANCES DES RARETÉS des cartes ordinaires proposées — voir `rareteTiree`,
 // `ConfigVaisseau.technologie`)
 // (`exclus` : les identifiants de cartes à ne pas tirer — les bannies et celles déjà posées, voir `Tri`)
-export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme], enPlus = 0, technologie = 0, exclus: ReadonlySet<string> = new Set()): Talent[] {
+// (`nombre` : combien de cartes — quatre avec Polyvalence, voir `ConfigVaisseau.cartesAuChoix`)
+export function proposer(graine: number, niveau: number, rang: number, arme: Arme | undefined, race: Race, prises: string[] = [], armes: Arme[] = arme === undefined ? [] : [arme], enPlus = 0, technologie = 0, exclus: ReadonlySet<string> = new Set(), nombre = 3): Talent[] {
   const portees = armesPortees(armes.length > 0 ? armes : arme === undefined ? [] : [arme])
   const libre = (cible: Cible, stat: StatDArme | StatDeFaction): boolean => !exclus.has(carte(cible, stat, 'commune').id)
   const mutationsExclues = [...exclus].filter((id) => id.startsWith('mutation:')).map((id) => id.slice('mutation:'.length))
@@ -1361,15 +1364,15 @@ export function proposer(graine: number, niveau: number, rang: number, arme: Arm
   // prise, la suivante n'est plus due et le choix d'après est ordinaire)
   let speciales: Talent[] = []
   if (arme !== undefined && Math.floor(niveau / NIVEAU_SPECIAL) + enPlus > prises.length) {
-    speciales = proposerLesSpeciales(graine, niveau, prises.length + 1, arme.id, portees, race, [...prises, ...mutationsExclues])
-    if (speciales.length >= 3) return speciales
+    speciales = proposerLesSpeciales(graine, niveau, prises.length + 1, arme.id, portees, race, [...prises, ...mutationsExclues], nombre)
+    if (speciales.length >= nombre) return speciales
     // (PLUS ASSEZ DE SPÉCIALES — Keko, 02/12 : « si je ne prends que les cartes spéciales de mon arme de base, sans nouvelle
     // arme, je n'ai vite plus de cartes spéciales ; dans ce cas, on lui propose uniquement des cartes légendaires des armes
     // qu'il a — pas des légendaires hors armement » : des légendaires des armes portées complètent, chacune tient lieu de
     // la spéciale due, `tientLieu`)
     const legendaires = portees.flatMap((a) => statsDeLArme(a).filter((stat) => !ETATS.has(stat) && (SEULEMENT_EN[stat] === undefined || SEULEMENT_EN[stat] === 'legendaire')).map((stat) => ({ cible: { sorte: 'arme', arme: a.id } as Cible, stat }))).filter((x) => libre(x.cible, x.stat))
     const completees = [...speciales]
-    for (let k = 0; completees.length < 3 && legendaires.length > 0; k++) {
+    for (let k = 0; completees.length < nombre && legendaires.length > 0; k++) {
       const x = legendaires.splice(hache(hache(graine, niveau, 53), hache(rang, k)) % legendaires.length, 1)[0]
       completees.push({ ...carte(x.cible, x.stat, 'legendaire'), tientLieu: true })
     }
@@ -1384,7 +1387,7 @@ export function proposer(graine: number, niveau: number, rang: number, arme: Arm
     ...STATS_GLOBALES.filter((stat) => portees.some((a) => statsDeLArme(a).includes(stat))).map((stat) => ({ cible: { sorte: 'armes' } as Cible, stat })),
   ].filter((x) => libre(x.cible, x.stat))
   const choisies: Talent[] = []
-  for (let k = 0; k < 3 && pool.length > 0; k++) {
+  for (let k = 0; k < nombre && pool.length > 0; k++) {
     // (la rareté d'abord : une carte qui n'est que d'une rareté n'est tirée qu'à elle — voir `SEULEMENT_EN`)
     const u = (hache(hache(graine, niveau, 17), hache(rang, k, 29)) % 1000000) / 1000000
     const rarete = rareteTiree(u, technologie)
@@ -1402,7 +1405,7 @@ export function proposer(graine: number, niveau: number, rang: number, arme: Arm
     pool.splice(pool.indexOf(choisie), 1)
     choisies.push(carte(choisie.cible, choisie.stat, rarete))
   }
-  return speciales.length > 0 ? [...speciales, ...choisies].slice(0, 3) : choisies
+  return speciales.length > 0 ? [...speciales, ...choisies].slice(0, nombre) : choisies
 }
 
 /**
@@ -1444,8 +1447,8 @@ export function auMoinsEpique(ta: Talent): Talent {
 /** Ce que le tirage ne doit pas donner : les bannies, et les cartes déjà posées. */
 export const exclusDuTri = (tri: Tri): Set<string> => new Set([...tri.bannies, ...tri.posees.flatMap((x) => (x === null ? [] : [x.ta.id]))])
 /** LES CARTES AFFICHÉES : les posées à leur place, les autres places prises dans l'ordre du tirage (`tirees`, fait sans `exclusDuTri`). */
-export function cartesDuTri(tri: Tri, tirees: Talent[]): Talent[] {
-  const n = Math.max(3, tri.posees.length)
+export function cartesDuTri(tri: Tri, tirees: Talent[], nombre = 3): Talent[] {
+  const n = Math.max(nombre, tri.posees.length)
   const reste = [...tirees]
   const out: Talent[] = []
   for (let i = 0; i < n; i++) {

@@ -3,7 +3,7 @@
 // attend, et sa fenêtre passée, il est perdu.
 import { avancerLeMonde, nouveauMonde, VAISSEAU, type ConfigVaisseau, type Evenement } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter } from './hangar.ts'
-import { ajouterLeBonus, avecLesBonus, mutationsPrises, reliqueDue, reliquesDuChoix, type Bonus } from './talents.ts'
+import { ajouterLeBonus, avecLesBonus, carteSpeciale, mutationsPrises, proposer, reliqueDue, reliquesDuChoix, RELIQUES_COMMUNES, type Bonus } from './talents.ts'
 import { degatsDesReliques, encaisser } from './jeu.ts'
 
 let echecs = 0
@@ -115,6 +115,14 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
   const ma = nouveauMonde(ca, 1)
   for (let k = 0; k < 60 * 3; k++) avancerLeMonde(ca, ma, 1 / 60, { x: 0, y: 0 })
   verifier(`Ancrage : à l'arrêt, +20 % en deux secondes (${(degatsDesReliques(ca, ma) * 100).toFixed(0)} %)`, Math.abs(degatsDesReliques(ca, ma) - 0.2) < 1e-9)
+}
+
+// (5) POLYVALENCE : quatre cartes à chaque choix de niveau, ordinaire ou spécial
+{
+  const cp = avecLesBonus(base, ajouterLeBonus([], carteSpeciale(RELIQUES_COMMUNES.find((x) => x.id === 'relique-polyvalence')!)))
+  const ordinaire = proposer(7, 2, 0, cp.armes[0], 'humains', [], cp.armes, 0, 0, new Set(), cp.cartesAuChoix)
+  const speciale = proposer(7, 10, 0, cp.armes[0], 'humains', [], cp.armes, 0, 0, new Set(), cp.cartesAuChoix)
+  verifier(`Polyvalence : ${ordinaire.length} cartes ordinaires, ${speciale.length} spéciales, toutes différentes`, cp.cartesAuChoix === 4 && ordinaire.length === 4 && new Set(ordinaire.map((x) => x.id)).size === 4 && speciale.length === 4 && new Set(speciale.map((x) => x.id)).size === 4)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

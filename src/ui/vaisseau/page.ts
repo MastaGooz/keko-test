@@ -3344,8 +3344,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const tri = triDe(autre?.k ?? 0, conf)
     // (LA MAÎTRISE « TECHNOLOGIE » — Ingénierie : au premier choix de la partie, des cartes épiques ou mieux — Keko, 12/12 ;
     // d'abord, les communes y montaient d'un cran)
-    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie + conf.merite * (m.progression?.reussis ?? 0) /* (MÉRITE, la relique : par événement réussi — voir `RELIQUES_COMMUNES`) */, exclusDuTri(tri))
-    const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map(auMoinsEpique) : proposees)
+    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie + conf.merite * (m.progression?.reussis ?? 0) /* (MÉRITE, la relique : par événement réussi — voir `RELIQUES_COMMUNES`) */, exclusDuTri(tri), conf.cartesAuChoix)
+    const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map(auMoinsEpique) : proposees, conf.cartesAuChoix)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
     return rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, rareteForcee)))
@@ -4760,9 +4760,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     // LES CARTES ONT UNE TAILLE FIXE (Keko, 21/11 : « même taille chacun, taille fixe toujours » — le texte dépassait) :
-    // trois de front quand elles tiennent (couché, PC), deux puis une debout
-    const enLigne = W >= 3 * CARTE_DE_TALENT.w + 2 * CARTE_DE_TALENT.ecart + 8
-    const hautTotal = 40 + (enLigne ? CARTE_DE_TALENT.h : 2 * CARTE_DE_TALENT.h + CARTE_DE_TALENT.ecart)
+    // toutes de front quand elles tiennent (couché, PC), deux par ligne debout — la dernière, seule, au milieu
+    const nCartes = Math.max(3, cartes.length)
+    const enLigne = W >= nCartes * CARTE_DE_TALENT.w + (nCartes - 1) * CARTE_DE_TALENT.ecart + 8
+    const parLigne = enLigne ? nCartes : 2
+    const lignes = Math.ceil(nCartes / parLigne)
+    const hautTotal = 40 + lignes * CARTE_DE_TALENT.h + (lignes - 1) * CARTE_DE_TALENT.ecart
     const y0 = Math.max(4, Math.round((H - hautTotal) / 2)) + Math.round((1 - u0) * 8)
     if (pris !== null) arsenal = null
     // (« STATS » PLUTÔT QU'« ARMES » — Keko, 04/12 : le bouton et le titre ; l'écran montre aussi les stats du vaisseau)
@@ -4787,7 +4790,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LE BOUTON DE L'ARSENAL, contre les cartes — Keko, 03/12 : « trop éloigné » en haut de l'écran : centré sous elles
     // quand il y tient (debout), sinon sur la ligne du titre, au bord droit des cartes (couché) ; « Armes » ouvre
     // l'arsenal, « Retour » y revient — voir `arsenal`)
-    const largeurDesCartes = enLigne ? 3 * CARTE_DE_TALENT.w + 2 * CARTE_DE_TALENT.ecart : 2 * CARTE_DE_TALENT.w + CARTE_DE_TALENT.ecart
+    const largeurDesCartes = parLigne * CARTE_DE_TALENT.w + (parLigne - 1) * CARTE_DE_TALENT.ecart
     const dessous = y0 + hautTotal + 6 + 15 <= H - 12
     const bx = dessous ? Math.round(W / 2 - 25) : Math.round(W / 2 + largeurDesCartes / 2) - 50
     // (LE TRI — Keko, 10/12 : la relance, le bannissement, le verrou — trois petits boutons, une icône et ce qu'il en reste :
@@ -4838,8 +4841,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const age = tReel - Math.max(talentA + 0.08 * i, arriveesDesCartes[i] ?? -1)
       if (age < 0) return
       // (UNE CARTE SEULE — la relique d'une puce, voir `RELIQUES` — au milieu)
-      const x = cartes.length === 1 ? Math.round(W / 2 - CW / 2) : enLigne ? Math.round(W / 2 - (3 * CW + 2 * GAP) / 2) + i * (CW + GAP) : i < 2 ? Math.round(W / 2 - (2 * CW + GAP) / 2) + i * (CW + GAP) : Math.round(W / 2 - CW / 2)
-      const y = y0 + 40 + (enLigne || i < 2 ? 0 : CH + GAP)
+      const ligne = Math.floor(i / parLigne)
+      const surLaLigne = cartes.length === 1 ? 1 : Math.min(parLigne, cartes.length - ligne * parLigne)
+      const x = Math.round(W / 2 - (surLaLigne * CW + (surLaLigne - 1) * GAP) / 2) + (cartes.length === 1 ? 0 : i % parLigne) * (CW + GAP)
+      const y = y0 + 40 + ligne * (CH + GAP)
       // L'ARRIVÉE : elle monte sur un ressort, un éclat blanc au départ
       const ue = Math.min(1, age / 0.3)
       let dy = Math.round((1 - (1 - Math.exp(-6 * ue) * Math.cos(9 * ue))) * 28)

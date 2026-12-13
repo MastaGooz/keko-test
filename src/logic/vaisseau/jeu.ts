@@ -164,6 +164,8 @@ export const VAISSEAU = {
   merite: 0,
   /** PARE-BALLES (la relique) : la part des dégâts des projectiles ennemis — crachats, salves, boulets — qu'il retire. */
   pareBalles: 0,
+  /** COMBIEN DE CARTES À CHAQUE CHOIX DE NIVEAU (trois ; quatre avec Polyvalence, la relique — voir `RELIQUES_COMMUNES`). */
+  cartesAuChoix: 3,
   /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
   critiqueToujours: false as boolean,
   /** LA TECHNOLOGIE (la carte de faction, Keko, 30/11 — voir `rareteTiree` dans `talents.ts`) : en points, elle déplace les chances des raretés proposées vers le haut. */
