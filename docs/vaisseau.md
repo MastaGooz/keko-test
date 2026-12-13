@@ -14462,3 +14462,29 @@ ok pour faire ces deux-là ; ils sont au-dessus des autres monstres qu'on a déj
 `&seules=scindeur,tisseur` (Keko, 13/12 : « des tisseurs et des scindeurs, mais pas d’autres ennemis ») : le flot ne fait naître que ces sortes, à parts égales ; une sorte à son plafond, rien ne naît à sa place (`invasion.seules`). Les événements de la partie gardent leurs ennemis.
 
 **La vie des tisseurs est liée** (Keko, 13/12 : « les dégâts qu’on inflige touchent les deux ; deux barres de vie reliées, pour éviter qu’il y en ait un qui se retrouve seul et ne serve plus à rien ») : une seule vie pour la paire, 112 (leurs deux 56), que chacun porte — ce que l’un perd est ôté aux deux après les armes (`lierLesVies`, `Ennemi.pvLie`) ; à zéro, ou l’un abattu, ils tombent ensemble. Les deux barres montrent la même vie.
+
+### Le flot en trois catégories (13/12)
+
+Keko : « on va repenser un peu l'organisation des monstres ». Chaque insecte qui naît tire d'abord sa **catégorie** — au
+contact, à distance, les spéciaux —, puis sa sorte dans la table de la sienne (`invasion.flot`, `partDe`) ; au contact, ce
+qui reste va au petit. Un palier de plus à chaque événement fini ; **le mini-boss ne compte pas** (Keko : « le mini-boss ne
+compte pas comme un événement » ; `palierDeLaPartie`). À chaque événement, un de plus dans chaque catégorie :
+
+| | catégories (contact / distance / spéciaux) | au contact | à distance | spéciaux |
+|---|---|---|---|---|
+| départ | 100 / 0 / 0 | le petit ; le cornu 25 % après 1 minute | — | — |
+| événement 1 | 85 / 10 / 5 | le cornu à 50 % | le cracheur | le kamikaze |
+| événement 2 | 77 / 15 / 8 | l'éventreur 20 % (petit 30) | le lourd (60 / 40) | les tisseurs (60 / 40) |
+| événement 3 | 70 / 20 / 10 | le scindeur 10 % (petit 20) | le mortier (45 / 30 / 25) | le gardien (50 / 30 / 20) |
+| événement 4, jusqu'au boss | 65 / 25 / 10 | le cuirassier 8 % (petit 10, scindeur 12) | le rayonneur (40 / 28 / 20 / 12) | — |
+
+En fin de partie, du flot : petit 6,5 %, cornu 32,5, éventreur 13, scindeur 7,8, cuirassier 5,2 ; cracheur 10, lourd 7,
+mortier 5, rayonneur 3 (Keko : « le plus gros danger ; pas plus fréquent que le cuirassier ») ; kamikaze 5, tisseurs 3,
+gardien 2. Le cornu (25 puis 50 %), le petit à 10 % de son contact à la fin et l'ordre d'entrée sont de Keko ; les autres
+parts de moi.
+
+Les plafonds, chacun le sien (Keko) : 3 kamikazes (cadavres compris), 2 paires de tisseurs, **1 gardien** (d'abord 2),
+3 cuirassiers, 2 rayonneurs, 2 scindeurs entiers, 5 tireurs (le rayonneur à part). **Le plafond commun des spéciaux
+(`speciauxMax`, 5) est retiré.** À son plafond, une sorte cède sa place à une sorte au contact, tirée dans sa table (à son
+plafond elle aussi : un petit) — d'abord toujours un petit. Les liens d'essai (`&rayonneurs=P`…) posent encore leur part
+en plus. Le cuirassier garde sa vie (75).

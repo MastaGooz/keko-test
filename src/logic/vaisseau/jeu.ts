@@ -799,7 +799,7 @@ export const VAISSEAU = {
      * d'abord. `max` gardiens à la fois par joueur. *Chiffres de moi.*
      */
     // (… AU NIVEAU 70 — Keko, 04/12 : « le gardien devrait apparaître au niveau 70 » ; d'abord 75)
-    gardien: { vie: 96, /** (×8 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 12) */ taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, /** (niveau 70 → 48 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.02, rayon: 80, protege: 8, garde: 120, max: 2 },
+    gardien: { vie: 96, /** (×8 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 12) */ taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, /** (niveau 70 → 48 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.02, rayon: 80, protege: 8, garde: 120, /** (UN À LA FOIS — Keko, 13/12 ; d'abord 2) */ max: 1 },
     /**
      * LE SCINDEUR (Keko, 13/12 : « au-dessus des autres monstres qu'on a déjà, late game ») : un corps à corps qui, abattu,
      * SE COUPE EN DEUX plus petits, qui se coupent à leur tour une fois — un, deux, quatre (`scission.generations`). Chaque
@@ -823,6 +823,26 @@ export const VAISSEAU = {
      */
     /** (L'ESSAI `&seules=scindeur,tisseur` — Keko, 13/12 : « des tisseurs et des scindeurs, mais pas d'autres ennemis » : le flot ne fait naître que ces sortes, tirées à parts égales ; une sorte à son plafond, rien ne naît à sa place) */
     seules: undefined as SorteDInsecte[] | undefined,
+    /**
+     * LE FLOT EN TROIS CATÉGORIES (Keko, 13/12 : « on va repenser un peu l'organisation des monstres ») : chaque insecte qui
+     * naît tire d'abord sa CATÉGORIE — au contact, à distance, les spéciaux —, puis sa sorte dans la table de la sienne ; au
+     * contact, ce qui reste va au petit. Une colonne par palier : le départ, puis un de plus à chaque événement fini — LE
+     * MINI-BOSS NE COMPTE PAS (Keko, voir `palierDeLaPartie`). Le cornu attend sa `minute`. À chaque événement, un de plus
+     * dans chaque catégorie, du plus simple au plus dangereux — au contact : le cornu à 50 %, l'éventreur, le scindeur, le
+     * cuirassier ; à distance : le cracheur, le lourd, le mortier, le rayonneur ; les spéciaux : le kamikaze, les tisseurs,
+     * le gardien (Keko : les kamikazes au premier, les tisseurs au deuxième, le gardien au troisième). En fin de partie, du
+     * flot : petit 6,5 %, cornu 32,5, éventreur 13, scindeur 7,8, cuirassier 5,2 ; cracheur 10, lourd 7, mortier 5,
+     * rayonneur 3 (« le plus gros danger ; pas plus fréquent que le cuirassier ») ; kamikaze 5, tisseurs 3, gardien 2. À son
+     * plafond, une sorte cède sa place à une sorte au contact. *Les parts sont de moi, sur ce que Keko a fixé — le cornu à
+     * 25 puis 50 %, le petit à 10 % de son contact à la fin.* Une sorte que met un lien d'essai (`&rayonneurs=P`… : son
+     * `palier` à 0) garde sa `part`, en plus.
+     */
+    flot: {
+      categories: [[1, 0, 0], [0.85, 0.1, 0.05], [0.77, 0.15, 0.08], [0.7, 0.2, 0.1], [0.65, 0.25, 0.1]] as number[][],
+      contact: { cornu: [0.25, 0.5, 0.5, 0.5, 0.5], eventreur: [0, 0, 0.2, 0.2, 0.2], scindeur: [0, 0, 0, 0.1, 0.12], cuirassier: [0, 0, 0, 0, 0.08] } as Partial<Record<SorteDInsecte, number[]>>,
+      distance: { cracheur: [0, 1, 0.6, 0.45, 0.4], cracheurLourd: [0, 0, 0.4, 0.3, 0.28], mortier: [0, 0, 0, 0.25, 0.2], rayonneur: [0, 0, 0, 0, 0.12] } as Partial<Record<SorteDInsecte, number[]>>,
+      speciaux: { larve: [0, 1, 0.6, 0.5, 0.5], tisseur: [0, 0, 0.4, 0.3, 0.3], gardien: [0, 0, 0, 0.2, 0.2] } as Partial<Record<SorteDInsecte, number[]>>,
+    },
     tisseur: { vie: 112, taille: 2.2, vitesse: 27 / 40, morsure: 1.5, butin: 11, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 4, fil: { portee: 190, ecart: 110, charge: 0.8, degats: 2, epaisseur: 4, cadence: 1, cherche: 220 } },
     cracheurLourd: { vie: 18, /** (×3 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 6) */ taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, minute: 0, palier: 3, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
@@ -1073,8 +1093,8 @@ export const VAISSEAU = {
      * LES ENNEMIS SPÉCIAUX — ceux qui chargent (le broyeur), le rayonneur, le mortier —, JAMAIS PLUS DE TANT À LA FOIS PAR
      * JOUEUR (Keko, 29/11 : « qu'il n'y ait pas trop d'ennemis spéciaux, pas transformer le champ de bataille en bullet hell ;
      * je ne parle pas des tireurs simples ; cinq ou six à la fois au plus par joueur ») : au-delà, un petit naît à leur place.
+     * (… RETIRÉ — Keko, 13/12 : chacun son plafond, voir `invasion.flot`.)
      */
-    speciauxMax: 5,
     /**
      * LES INSECTES ÉVITENT LA TEMPÊTE, TOUJOURS (Keko, 21/11 : « quand je meurs, les ennemis se dispersent et vont dans le
      * vortex ; on veut absolument éviter ça ; il faut toujours que les ennemis évitent le vortex ») : à moins de
@@ -4472,16 +4492,29 @@ function angleDeNaissance(c: ConfigVaisseau, m: Monde, k: number, v: Vaisseau = 
 // son `palier` (voir `palierDeLaPartie`), à sa `part` ; sa `minute` n'est plus qu'une attente — le petit seul la première
 // minute, le cornu après. L'ordre d'avant, deux sortes par palier : 1 le cornu ; 2 la larve, le cracheur ; 3 l'éventreur,
 // le cracheur lourd ; 4 le cuirassier, le mortier ; 5 le rayonneur, le gardien. *La répartition est de moi.*)
+// (… EN TROIS CATÉGORIES — Keko, 13/12, voir `invasion.flot` : la part de sa catégorie au palier, fois la sienne dans sa
+// table ; `palier` et `part` de chaque sorte ne servent plus qu'aux liens d'essai — `palier: 0`)
 export function partDe(c: ConfigVaisseau, sorte: SorteDInsecte, palier: number, minutes = Infinity): number {
   const C = c.invasion[sorte]
-  return palier < C.palier || minutes < C.minute ? 0 : C.part
+  if (minutes < C.minute) return 0
+  if (C.palier === 0) return C.part
+  if (palier < 1) return 0
+  const F = c.invasion.flot
+  const k = Math.min(F.categories.length - 1, palier - 1)
+  const tables = [F.contact, F.distance, F.speciaux]
+  for (let i = 0; i < tables.length; i++) {
+    const t = tables[i][sorte]
+    if (t !== undefined) return F.categories[k][i] * t[k]
+  }
+  return 0
 }
 
 /** LE PALIER DE LA PARTIE (voir `partDe`) : 1 au départ, un de plus à chaque événement fini, réussi ou raté, 5 au plus ; sans la barre des événements, un toutes les trois minutes. */
 export const PALIER_MAX = 5
 export function palierDeLaPartie(c: ConfigVaisseau, m: Monde): number {
   const pr = c.invasion.progression.active ? m.progression : undefined
-  return Math.min(PALIER_MAX, 1 + (pr !== undefined ? pr.resultats.filter((x) => x != null).length : Math.floor(m.t / 180)))
+  // (… LE MINI-BOSS NE COMPTE PAS — Keko, 13/12 : « le mini-boss ne compte pas comme un événement »)
+  return Math.min(PALIER_MAX, 1 + (pr !== undefined ? pr.resultats.filter((x, i) => x != null && i !== c.invasion.progression.miniBoss.rang).length : Math.floor(m.t / 180)))
 }
 
 function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], force?: SorteDInsecte, pour?: number): void {
@@ -4517,6 +4550,7 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   // (LES LARVES EXPLOSIVES, TROIS AU PLUS À LA FOIS PAR JOUEUR, cadavres compris — voir `invasion.larve.max` ; par joueur :
   // Keko, 04/12, « 3 par joueur pour les kamikazes » ; d'abord 3 en tout)
   // (… POUR TOUTE L'ÉQUIPE, comme en solo — Keko, 04/12, voir `invasion.multijoueur` ; un moment chacun les siens)
+  const voulue = sorte
   if (sorte === 'larve' && m.ennemis.filter((x) => x.sorte === 'larve').length + m.larvesMortes.length >= c.invasion.larve.max) sorte = undefined
   // (LES PLAFONDS SONT PAR JOUEUR — Keko, 04/12 : « 2 rayonneurs max par joueur à la fois, différent des autres tireurs ; les
   // autres tireurs, 5 max par joueur tout compris ; les cuirassiers 3 ; gardien 2 ; et une limite d'ennemis spéciaux parmi
@@ -4529,11 +4563,27 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   for (const s of ['rayonneur', 'cuirassier', 'gardien'] as const) if (sorte === s && combien((x) => x === s) >= c.invasion[s].max) sorte = undefined
   // (LE SCINDEUR : seuls ses entiers comptent ; LES TISSEURS naissent par deux — voir `invasion.scindeur`, `invasion.tisseur` ;
   // hors des spéciaux, ils ont leurs plafonds à eux)
-  if (sorte === 'scindeur' && m.ennemis.filter((x) => x.sorte === 'scindeur' && x.scission === undefined).length >= c.invasion.scindeur.max) sorte = undefined
+  const scindeursPleins = m.ennemis.filter((x) => x.sorte === 'scindeur' && x.scission === undefined).length >= c.invasion.scindeur.max
+  if (sorte === 'scindeur' && scindeursPleins) sorte = undefined
   if (sorte === 'tisseur' && combien((x) => x === 'tisseur') + 2 > c.invasion.tisseur.max) sorte = undefined
-  // (LES SPÉCIAUX — rayonneurs, cuirassiers, gardiens, larves —, `speciauxMax` au plus à la fois par joueur, tous ensemble)
-  const special = (s?: SorteDInsecte): boolean => s === 'cuirassier' || s === 'rayonneur' || s === 'gardien' || s === 'larve'
-  if (special(sorte) && combien(special) >= c.invasion.speciauxMax) sorte = undefined
+  // (PLUS DE PLAFOND COMMUN DES SPÉCIAUX — Keko, 13/12 : chacun le sien, voir `invasion.flot` ; d'abord `speciauxMax`, 5
+  // rayonneurs, cuirassiers, gardiens et larves en tout)
+  // (UNE SORTE À SON PLAFOND CÈDE SA PLACE À UNE SORTE AU CONTACT, tirée dans sa table, à son plafond elle aussi — sinon un
+  // petit ; d'abord toujours un petit)
+  if (voulue !== undefined && sorte === undefined && seules === undefined) {
+    const F = c.invasion.flot
+    const k = Math.min(F.categories.length - 1, palier - 1)
+    let w = tire(m.graine, m.prochainId, 73)
+    for (const [s, t] of Object.entries(F.contact) as [SorteDInsecte, number[]][]) {
+      if (m.t / 60 < c.invasion[s].minute) continue
+      if (w < t[k]) {
+        const plein = s === 'cuirassier' ? combien((x) => x === 'cuirassier') >= c.invasion.cuirassier.max : s === 'scindeur' && scindeursPleins
+        if (!plein) sorte = s
+        break
+      }
+      w -= t[k]
+    }
+  }
   // (une sorte imposée : le colosse, à son heure — voir `menerLesColosses`)
   if (force !== undefined) sorte = force
   if (seules !== undefined && seules.length > 0 && (sorte === undefined || !seules.includes(sorte))) return

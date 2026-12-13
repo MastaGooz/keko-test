@@ -6343,7 +6343,7 @@ for (const vortex of [true, false]) {
   w3.ennemis.push({ ...gros, id: 600, corps: { ...nouveauVaisseau(), x: 300, y: 300 }, pv: 1 })
   w3.ennemis[0].pv = -1
   for (let i = 0; i < 2; i++) avancerLeMonde({ ...cfg, armes: [{ id: 'canon', cadence: 0.01, degats: 10, portee: 1000, vitesse: 4000, vie: 1, dispersion: 0, guide: false, infaillible: true }] }, w3, 1 / 60, { x: 0, y: 0 })
-  verifier(`le cornu : ${part(0) * 100}% au niveau 0, ${Math.round(part(2) * 100)}% au 9, ${Math.round(part(5) * 100)}% au 21 ; ${cornu?.pv} points de vie (le petit 120), rayon ${rayonDe(cfg, cornu!)} (5), ${Math.round(vGros)} contre ${Math.round(vPetit)} de vitesse ; ${valeurDes(w3.pepites)} points de pépites (5,33 : 5 ou 6)`, part(0) === 0 && part(2) > 0.18 && part(2) < 0.33 && part(5) > 0.18 && part(5) < 0.33 && cornu?.pv === 480 && rayonDe(cfg, cornu!) === 7.5 && vGros < vPetit * 0.92 && valeurDes(w3.pepites) >= 5 && valeurDes(w3.pepites) <= 6)
+  verifier(`le cornu : ${part(0) * 100}% au niveau 0, ${Math.round(part(2) * 100)}% au 9, ${Math.round(part(5) * 100)}% au 21 (au palier 2, la moitié du contact — voir invasion.flot) ; ${cornu?.pv} points de vie (le petit 120), rayon ${rayonDe(cfg, cornu!)} (5), ${Math.round(vGros)} contre ${Math.round(vPetit)} de vitesse ; ${valeurDes(w3.pepites)} points de pépites (5,33 : 5 ou 6)`, part(0) === 0 && part(2) > 0.18 && part(2) < 0.33 && part(5) > 0.33 && part(5) < 0.55 && cornu?.pv === 480 && rayonDe(cfg, cornu!) === 7.5 && vGros < vPetit * 0.92 && valeurDes(w3.pepites) >= 5 && valeurDes(w3.pepites) <= 6)
 }
 
 // LE CUIRASSIER, L'INSECTE BLINDÉ (Keko, 21/11) : aucun avant trois minutes, puis une part qui monte jusqu'au vingt-
@@ -6361,7 +6361,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
   const vPetit = Math.hypot(petit.corps.vx, petit.corps.vy)
   const vBlinde = Math.hypot(blinde.corps.vx, blinde.corps.vy)
-  verifier(`le cuirassier : ${p(3) * 100} % au palier 3, ${(p(4) * 100).toFixed(1)} % au palier 4 (son palier, d'un coup — Keko, 05/12 : aux événements, plus à la minute), ${(p(5) * 100).toFixed(1)} % au palier 5 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(3) === 0 && p(4) === 0.04 && p(5) === 0.04 && g.vie === 75 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
+  verifier(`le cuirassier : ${p(3) * 100} % au palier 3, ${(p(4) * 100).toFixed(1)} % au palier 4 (son palier, d'un coup — Keko, 05/12 : aux événements, plus à la minute), ${(p(5) * 100).toFixed(1)} % au palier 5 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(3) === 0 && p(4) === 0 && Math.abs(p(5) - 0.65 * 0.08) < 1e-9 && g.vie === 75 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
 }
 
 // LE MOUCHERON, LE MENU FRETIN (Keko, 21/11) : un insecte sur trois dès le départ ; un quart de la vie, 0,6 fois la
@@ -6913,8 +6913,9 @@ for (const vortex of [true, false]) {
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
   verifier(`les paliers : ${paliers.join(' ; ')} ; après 0 à 5 événements finis, le palier ${parFini.join(', ')} ; le cornu attend sa minute (${cornuAttend}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
-    // (… ET LE SCINDEUR ET LES TISSEURS AU DERNIER — Keko, 13/12 : « late game »)
-    [1, 2, 3, 4, 5].every((n) => nouvelles(n).length === (n === 1 ? 1 : n === 5 ? 4 : 2)) && parFini.join() === '1,2,3,4,5,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
+    // (… EN TROIS CATÉGORIES, LE MINI-BOSS HORS DU COMPTE — Keko, 13/12, voir `invasion.flot` : un de plus par catégorie à
+    // chaque événement ; le rang 2, le mini-boss, ne fait pas monter le palier)
+    nouvelles(1).join() === 'cornu' && nouvelles(2).join() === 'larve,cracheur' && nouvelles(3).join() === 'cracheurLourd,eventreur,tisseur' && nouvelles(4).join() === 'mortier,gardien,scindeur' && nouvelles(5).join() === 'cuirassier,rayonneur' && parFini.join() === '1,2,3,3,4,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
@@ -8298,8 +8299,8 @@ for (const vortex of [true, false]) {
   const sp = flot({ rayonneur: 0.24, cuirassier: 0.24, gardien: 0.24, larve: 0.24 })
   const ti = flot({ cracheur: 0.3, cracheurLourd: 0.3, mortier: 0.2, rayonneur: 0.18 })
   const I = VAISSEAU.invasion
-  verifier(`les plafonds par joueur : des spéciaux au plus ${sp.max.speciaux} (${I.speciauxMax}) — rayonneurs ${sp.max.rayonneur} (${I.rayonneur.max}), cuirassiers ${sp.max.cuirassier} (${I.cuirassier.max}), gardiens ${sp.max.gardien} (${I.gardien.max}), larves ${sp.max.larve} (${I.larve.max}) ; des tireurs au plus ${ti.max.tireurs} (${I.tireursMax}), les rayonneurs à part (${ti.max.rayonneur}) ; des petits à leur place (${sp.petits}, ${ti.petits})`,
-    sp.max.speciaux === I.speciauxMax && sp.max.rayonneur <= I.rayonneur.max && sp.max.cuirassier <= I.cuirassier.max && sp.max.gardien <= I.gardien.max && sp.max.larve <= I.larve.max && ti.max.tireurs === I.tireursMax && ti.max.rayonneur === I.rayonneur.max && sp.petits > 0 && ti.petits > 0)
+  verifier(`les plafonds par joueur : rayonneurs ${sp.max.rayonneur} (${I.rayonneur.max}), cuirassiers ${sp.max.cuirassier} (${I.cuirassier.max}), gardiens ${sp.max.gardien} (${I.gardien.max}), larves ${sp.max.larve} (${I.larve.max}) ; des tireurs au plus ${ti.max.tireurs} (${I.tireursMax}), les rayonneurs à part (${ti.max.rayonneur}) ; des petits à leur place (${sp.petits}, ${ti.petits})`,
+    sp.max.rayonneur <= I.rayonneur.max && sp.max.cuirassier <= I.cuirassier.max && sp.max.gardien <= I.gardien.max && sp.max.larve <= I.larve.max && ti.max.tireurs === I.tireursMax && ti.max.rayonneur === I.rayonneur.max && sp.petits > 0 && ti.petits > 0)
 }
 
 // LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 — voir `invasion.spectre`) : le rayon large, la rafale de trois, puis la
@@ -9049,6 +9050,15 @@ for (const vortex of [true, false]) {
   abattreLEnnemi(cl, wl2, wl2.ennemis[0], [])
   verifier(`la vie liée des tisseurs : 30 sur l'un, ${un} (70/70) ; 40 et 20 à la fois, ${deux} (10/10) ; 15 de plus, ${zero} vivant ; l'un abattu, ${wl2.ennemis.length} reste`,
     un === '70/70' && deux === '10/10' && zero === 0 && wl2.ennemis.length === 0)
+}
+// LE FLOT EN TROIS CATÉGORIES (Keko, 13/12 — voir `invasion.flot`) : au dernier palier, le rayonneur deux fois plus rare que
+// le cuirassier ; le petit à 6,5 % ; les parts font le tout
+{
+  const pd = (s: SorteDInsecte): number => partDe(VAISSEAU, s, 5)
+  const somme = SORTES_D_INSECTES.reduce((t, s) => t + pd(s), 0)
+  const petit = 1 - somme
+  verifier(`le flot en fin de partie : petit ${(petit * 100).toFixed(1)} %, cornu ${(pd('cornu') * 100).toFixed(1)}, cuirassier ${(pd('cuirassier') * 100).toFixed(1)}, rayonneur ${(pd('rayonneur') * 100).toFixed(1)}, kamikaze ${(pd('larve') * 100).toFixed(1)}, gardien ${(pd('gardien') * 100).toFixed(1)}`,
+    Math.abs(petit - 0.065) < 1e-9 && Math.abs(pd('cuirassier') - 0.052) < 1e-9 && Math.abs(pd('rayonneur') - 0.03) < 1e-9 && Math.abs(pd('larve') - 0.05) < 1e-9 && Math.abs(pd('gardien') - 0.02) < 1e-9 && pd('moucheron') === 0)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
