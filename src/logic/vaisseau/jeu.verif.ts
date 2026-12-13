@@ -8680,10 +8680,9 @@ for (const vortex of [true, false]) {
     P.solidite >= 2 && G.solidite >= 2 && Math.min(...rp) > 1 && Math.min(...rg) > Math.max(...rp) && a9[0] + a9[1] === 0 && a14[0] > 0 && a14[1] === 0 && a16[1] > 0)
 }
 
-if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
-
 // LA RECHARGE D'UNE VIE, À PLUSIEURS, À ZÉRO VIE (Keko, 05/12 — voir `invasion.recharge`) : à deux, l'équipage sans vie, une
-// vie revient après 60 s ; à nouveau à zéro, après 80 s ; seul, jamais ; avec une vie, la jauge ne court pas
+// vie revient après 60 s ; à nouveau à zéro, après 80 s ; avec une vie, la jauge ne court pas ; SEUL AUSSI (Keko, 10/12 :
+// « il faudrait que ce soit aussi le cas en solo ») : une vie après 60 s
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false }, continu: { ...VAISSEAU.invasion.continu, actif: false } }, derive: { ...VAISSEAU.derive, active: false } }
   const w = nouveauMonde(cfg, 46)
@@ -8712,8 +8711,8 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
   const s = nouveauMonde(cfg, 47)
   s.invasion.vies = 0
   for (let i = 0; i < 20 * 70; i++) avancerLeMonde(cfg, s, pas, { x: 0, y: 0 })
-  verifier(`la recharge des vies : à deux, sans vie, une vie après ${premiere} s (60), la suivante après ${seconde} s (80) ; avec une vie, la jauge au repos (${auRepos}) ; seul, ${s.invasion.vies} vie après 70 s (0) ; l'annonce aux deux joueurs ${aTous} fois (2)`,
-    aTous === 2 && premiere === 60 && seconde === 80 && auRepos && s.invasion.vies === 0 && s.invasion.recharge === undefined)
+  verifier(`la recharge des vies : à deux, sans vie, une vie après ${premiere} s (60), la suivante après ${seconde} s (80) ; avec une vie, la jauge au repos (${auRepos}) ; seul, ${s.invasion.vies} vie après 70 s (1) ; l'annonce aux deux joueurs ${aTous} fois (2)`,
+    aTous === 2 && premiere === 60 && seconde === 80 && auRepos && s.invasion.vies === 1)
 }
 
 // L'ÉTAT DE FEU EST LE MÊME QUELLE QUE SOIT LA SOURCE (Keko, 05/12 — voir `brulerLEnnemi`) : au vortex (20/s, 6 s), un
@@ -8970,3 +8969,5 @@ if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
       sans.tout > 0 && Math.abs(avec.tout - 2 * sans.tout) <= sans.tout * 0.02 && avec.apres === 0)
   }
 }
+
+if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
