@@ -1,7 +1,7 @@
 // LES COFFRES DU VORTEX (voir `invasion.coffres`), joués par la règle : il paraît dans sa fenêtre, sur la barre de la partie ;
 // détruit par les armes, il lâche sa puce, qui ne se prend qu'une fois le couvercle ouvert ; tant qu'il attend, le suivant
 // attend, et sa fenêtre passée, il est perdu.
-import { avancerLeMonde, nouveauMonde, VAISSEAU, type ConfigVaisseau, type Evenement } from './jeu.ts'
+import { avancerLeMonde, nouveauMonde, nouveauVaisseau, VAISSEAU, type ConfigVaisseau, type Ennemi, type Evenement } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter } from './hangar.ts'
 import { ajouterLeBonus, avecLesBonus, carteSpeciale, mutationsPrises, proposer, reliqueDue, reliquesDuChoix, RELIQUES, RELIQUES_COMMUNES, type Bonus } from './talents.ts'
 import { degatsDesReliques, encaisser } from './jeu.ts'
@@ -140,6 +140,27 @@ const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES
   verifier(`Réactif : la plaque ramassée, intouchable ${(m.intouchableJusque - m.t).toFixed(2)} s`, m.plaques[1] === true && Math.abs(m.intouchableJusque - m.t - 1) < 0.02)
   const cf = avecLesBonus({ ...cfg([[0.9, 0.95]], 400), coque: 1000 }, ajouterLeBonus([], relique('relique-festin')))
   verifier('Festin : 0,2 % par ennemi, 1 % par seconde au plus', cf.festin === 0.002 && cf.festinMax === 0.01)
+}
+
+// (7) LEURRE : toutes les 20 s, un leurre 4 s là où est le vaisseau ; MYSTÈRE et DÉTECTEUR, posés par leur carte
+{
+  const cl = avecLesBonus(cfg([[0.9, 0.95]], 400), ajouterLeBonus([], relique('relique-leurre')))
+  const m = nouveauMonde(cl, 5)
+  const evs: Evenement[] = []
+  for (let k = 0; k < 60 * 21; k++) evs.push(...avancerLeMonde(cl, m, 1 / 60, { x: 0, y: 0 }).evenements)
+  const l = m.leurres?.[0]
+  verifier(`Leurre : posé à 20 s (${evs.filter((e) => e.type === 'leurre').length} posé), pour 4 s, là où était le vaisseau`, evs.filter((e) => e.type === 'leurre').length === 1 && l !== undefined && Math.abs(l.jusque - l.neA - 4) < 1e-9 && Math.abs(l.neA - 20) < 0.05)
+  for (let k = 0; k < 60 * 5; k++) avancerLeMonde(cl, m, 1 / 60, { x: 0, y: 0 })
+  verifier('… et il s’en va après 4 s', (m.leurres ?? []).length === 0)
+  // (un insecte à 60 d'un leurre posé à 120 du vaisseau : il va sur le leurre, pas sur le vaisseau)
+  const ca = { ...cl, armes: [], invasion: { ...cl.invasion, continu: { ...cl.invasion.continu, actif: false } } }
+  const ma = nouveauMonde(ca, 9)
+  ma.leurres = [{ x: 120, y: 0, cap: 0, neA: 0, jusque: 1e9, k: 0 }]
+  ma.ennemis.push({ id: 7001, corps: { ...nouveauVaisseau(), x: 120, y: 60 }, pv: 1e6, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 } } as unknown as Ennemi)
+  for (let k = 0; k < 60; k++) avancerLeMonde(ca, ma, 1 / 60, { x: 0, y: 0 })
+  const ins = ma.ennemis.find((e) => e.id === 7001)!
+  verifier(`… un insecte à portée fonce sur le leurre (à ${Math.hypot(ins.corps.x - 120, ins.corps.y).toFixed(0)} de lui, ${Math.hypot(ins.corps.x, ins.corps.y).toFixed(0)} du vaisseau)`, Math.hypot(ins.corps.x - 120, ins.corps.y) < 45)
+  verifier('Mystère et Détecteur : posés par leur carte', avecLesBonus(base, ajouterLeBonus([], relique('relique-mystere'))).mystere && avecLesBonus(base, ajouterLeBonus([], relique('relique-detecteur'))).detecteur)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

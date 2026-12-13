@@ -2008,6 +2008,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const DUREE_DE_LA_DEFLAGRATION = 1
   /** LE FANTÔME DU PILOTE ABATTU (voir `invasion.retour.fantome`) : sa rampe, un bleu pâle, de l'ombre à la lumière. */
   const FANTOME = ['#0e1a2e', '#2a4466', '#5a82a8', '#9cc4e0', '#d4ecfa', '#ffffff'].map((c) => N.hex(c))
+  /** LE LEURRE (voir `ConfigVaisseau.leurre`) : sa rampe, un violet spectral. */
+  const LEURRE = ['#1a0e2e', '#3e2466', '#7a4fb0', '#b48ae6', '#e2cdfa', '#ffffff'].map((c) => N.hex(c))
   /** LA RÉANIMATION EN COURS, chez soi (voir `reanimation`) : son début, sa durée — l'écran tremble de plus en plus. */
   let reanimationA = -10
   let reanimationDuree = 0
@@ -3012,8 +3014,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   function dessinerUneCarteDeTalent(p: Peintre, ta: Talent, x: number, y: number, i: number, o: { survole: boolean; tient: number; blanc: number; eteinte: boolean }): void {
     const { w: CW, h: CH } = CARTE_DE_TALENT
-    const R_ = COULEURS_DE_RARETE[ta.rarete]
-    const speciale = ta.rarete === 'speciale'
+    // (FACE CACHÉE — Mystère : le cadre d'une épique, quelle qu'elle soit, un « ? » au médaillon)
+    const cachee = ta.cachee === true
+    const R_ = COULEURS_DE_RARETE[cachee ? 'epique' : ta.rarete]
+    const speciale = ta.rarete === 'speciale' && !cachee
     const mu = speciale ? [...MUTATIONS, ...RELIQUES, ...RELIQUES_COMMUNES].find((x) => x.id === ta.mutation) : undefined
     const F = speciale ? tonsPrismatiques(i) : R_.c
     const ENCRE = N.hex('#07050d')
@@ -3078,7 +3082,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (UNE LÉGENDAIRE SCINTILLE : des étoiles courent sur son cadre)
     if (ta.rarete === 'legendaire' || ta.rarete === 'epique' || speciale) {
       const tour = 2 * (CW + CH)
-      const n = ta.rarete === 'legendaire' ? 5 : speciale ? 7 : 2
+      const n = ta.rarete === 'legendaire' && !cachee ? 5 : speciale ? 7 : 2
       for (let k = 0; k < n; k++) {
         const u = ((tReel * 34 + (k * tour) / n) % tour + tour) % tour
         const [sx, sy] = u < CW ? [x + u, y] : u < CW + CH ? [x + CW - 1, y + u - CW] : u < 2 * CW + CH ? [x + CW - 1 - (u - CW - CH), y + CH - 1] : [x, y + CH - 1 - (u - 2 * CW - CH)]
@@ -3104,7 +3108,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.circle(cx, cy, 14, NUIT_C)
     p.disc(cx, cy, 14, F[1], (d) => 0.7 * (1 - d))
     // (UNE RELIQUE COMMUNE : LA PUCE — Keko, 12/12 : « l'icône ne doit pas être un viseur, ça colle pas » ; ce sont les cartes des puces)
-    if (mu?.sorte === 'relique' && mu.race === undefined) dessinerPuce(p, cx, cy, tReel, 1, 3)
+    if (cachee) {
+      const mot = spell('?', GRAS) as { letters: { g: unknown; x: number }[]; w: number }
+      const items = mot.letters.filter((L) => L.g).map((L) => ({ g: L.g, x: Math.round(cx - mot.w) + 2 * L.x, y: cy - 2 * decalage(GRAS) - 8, sx: 2, sy: 2 }))
+      drawWord(p, items, { fill: [F[3], F[4], N.WHITE], edge: N.WHITE, under: F[2], outline: ENCRE, shadow: 0 })
+    } else if (mu?.sorte === 'relique' && mu.race === undefined) dessinerPuce(p, cx, cy, tReel, 1, 3)
     else if (ta.cible.sorte === 'arme' || ta.cible.sorte === 'armes') {
       // (UN ÉTAT A SON ICÔNE — Keko, 05/12 : ses cartes et ses spéciales d'élément, pas le réticule de toutes les armes ;
       // voir `etat-…` dans `icones-armes.ts`)
@@ -3128,7 +3136,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       drawWord(p, items, { fill: [F[3], F[4], N.WHITE], edge: N.WHITE, under: F[2], outline: ENCRE, shadow: 0, ...(eclat < mot.w + 12 ? { shine: x0 + eclat } : {}) })
     }
     // UNE SPÉCIALE (voir `MUTATIONS`) : son nom, un filet, sa sorte en relief — « Arsenal », « Évolution » —, ce qu'elle fait
-    if (speciale && mu !== undefined) {
+    if (cachee) {
+      let sy = y + 44
+      titreEnRelief('Mystère', sy)
+      sy += 10
+      p.rect(x + 12, sy, CW / 2 - 16, 1, F[2])
+      p.rect(cx + 4, sy, CW / 2 - 16, 1, F[2])
+      p.poly([[cx + 0.5, sy - 2.5], [cx + 3, sy + 0.5], [cx + 0.5, sy + 3.5], [cx - 2, sy + 0.5]], F[3])
+      sy += 8
+      for (const li of replier('Une amélioration épique ou mieux, révélée une fois prise', CW - 12).slice(0, 5)) {
+        ecrire(p, li, cx, sy, COQUE[5], { align: 'center' })
+        sy += 10
+      }
+    } else if (speciale && mu !== undefined) {
       let sy = y + 44
       // (SON NOM SUR UNE SEULE LIGNE, TOUJOURS — Keko, 22/11 : « ça change la carte quand il y a une ou deux lignes » : en gras
       // s'il tient, en lettre fine sinon ; les noms sont courts, l'icône dit l'arme)
@@ -3348,7 +3368,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map(auMoinsEpique) : proposees, conf.cartesAuChoix)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
-    return rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, rareteForcee)))
+    const forcees = rareteForcee === undefined ? tirees : tirees.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, rareteForcee)))
+    // (MYSTÈRE, la relique : une des cartes ordinaires, tirée de la graine, face cachée et épique au moins — voir `ConfigVaisseau.mystere`)
+    const ordinaires = forcees.map((ta, i) => (ta.stat === 'mutation' || ta.tientLieu === true ? -1 : i)).filter((i) => i >= 0)
+    if (!conf.mystere || ordinaires.length === 0) return forcees
+    const cachee = ordinaires[Math.floor(tire(graineDuVol + 7919 * (autre?.k ?? 0), 104729 * tri.tirage + 31 * ch.rang, niveau) * ordinaires.length) % ordinaires.length]
+    return forcees.map((ta, i) => (i === cachee ? { ...auMoinsEpique(ta), cachee: true } : ta))
   }
   /**
    * LES MAÎTRISES DU MOMENT (l'arbre du hangar) : « Cadence » — +20 % de cadence sous 20 % de blindage — et « Moteur » — +30 %
@@ -4868,7 +4893,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       else if (survole) dy -= 2
       // (tenue, elle tremble de plus en plus près du but)
       const tremble = tient > 0.5 ? Math.round(Math.sin(tReel * 75 + i) * (tient - 0.5) * 3) : 0
-      dessinerUneCarteDeTalent(p, ta, x + tremble, y + dy, i, { survole, tient, blanc, eteinte: tombe })
+      // (MYSTÈRE : prise, elle se révèle sous l'éclat)
+      dessinerUneCarteDeTalent(p, pris !== null && pris.i === i && ta.cachee === true ? { ...ta, cachee: false } : ta, x + tremble, y + dy, i, { survole, tient, blanc, eteinte: tombe })
       // (VERROUILLÉE : un cadenas d'or sur son coin haut droit, et un liseré d'or)
       const verrouillee = tri.verrouillees[i] === true
       if (verrouillee && !tombe) {
@@ -12995,6 +13021,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // lancement vertical à la place des nacelles, voir `formesDeLArme('silo')`)
     const parLeHaut = CONF.armes.some((a) => a.parLeHaut !== undefined)
     const al = { ...al0, vises, ...(parLeHaut ? { armes: al0.armes.map((id) => (id === 'minimissile' ? 'silo' : id)) } : {}), ...(al0.coque === 14 ? { chemin: cheminDuVer() } : {}), ...(al0.kraken !== undefined && (sorties.length > 0 || m.deploiement > 0) ? { kraken: { ...al0.kraken, sorties, allonge: m.deploiement } } : {}) }
+    // (LEURRE, la relique — voir `ConfigVaisseau.leurre` : les siens, son vaisseau sans flamme, d'un violet spectral, qui
+    // paraît, respire et se dissout, sous une lueur)
+    const kLeurre = m.equipage?.actif ?? 0
+    for (const l of m.leurres ?? []) {
+      if (l.k !== kLeurre || m.t >= l.jusque) continue
+      const u = Math.min(1, (m.t - l.neA) / 0.25, (l.jusque - m.t) / 0.5)
+      const E = echelleVue()
+      p.glow(l.x - camera.x + W / 2, l.y - camera.y + centreY(), 18 * E * tailleDe(al.coque), LEURRE[3], (0.25 + 0.1 * Math.sin(t * 6)) * u)
+      dessinerUnVaisseau(p, { ...v, x: l.x, y: l.y, vx: 0, vy: 0, cap: l.cap }, 0, 0, al, false, false, 0, { t, alpha: (0.45 + 0.15 * Math.sin(t * 9)) * u, rampe: LEURRE })
+    }
     // LE FANTÔME DU PILOTE ABATTU, À PLUSIEURS (Keko, 05/12 — voir `invasion.retour.fantome`) : son vaisseau, sans flamme,
     // hors du plan en tons pâles (le rendu du déphasage, sa rampe à lui), qui respire, une lueur froide autour
     if (m.phase === 'perdu' && m.fantome !== undefined) {
@@ -19924,6 +19960,33 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   const OS_DU_MARQUEUR = N.hex('#f2ecdc')
+  /** Le symbole d'un coffre, au bord (Détecteur) : une caisse vue de dessus, ses deux portes. */
+  const SYMBOLE_COFFRE = ['#######', '#ooooo#', '#o#o#o#', '#######', '#o#o#o#', '#ooooo#', '#######']
+  const CYAN_DU_DETECTEUR = ['#04202a', '#0e5a6e', '#22b4d4', '#6ae8ff', '#d4faff'].map((c) => N.hex(c))
+  /**
+   * DÉTECTEUR, la relique (Keko, 13/12 — voir `ConfigVaisseau.detecteur`) : hors de l'écran, une flèche vers chaque coffre
+   * (cyan, son symbole) et vers les buts des quêtes de recherche — les tourelles des nids, les roches et l'or, les capsules
+   * (d'or, le symbole de l'événement) — que les flèches de la barre taisent exprès.
+   */
+  function dessinerLeDetecteur(p: Peintre): void {
+    if (m.phase !== 'vol') return
+    p.place(0, 0)
+    const e = couvreApplique ? 2 : 1
+    const fleche = (x: number, y: number, corps: number[], motif: string[]): void => {
+      const dx = x - camera.x
+      const dy = y - camera.y
+      const ou = auBord(dx / champApplique, dy / champApplique)
+      if (ou === null) return
+      const a = Math.atan2(dy, dx)
+      dessinerUneFleche(p, ou.x, ou.y, a, corps[2], corps[4], 0.45)
+      dessinerUneIcone(p, ou.x - Math.cos(a) * 14 * e, ou.y - Math.sin(a) * 14 * e, motif, { '#': corps[3], o: corps[0] }, e)
+    }
+    for (const g of m.ennemis) if (g.asteroide?.coffre === true) fleche(g.corps.x, g.corps.y, CYAN_DU_DETECTEUR, SYMBOLE_COFFRE)
+    const en = m.progression?.enCours
+    if (en === undefined || en === null || (en.sorte !== 'nids' && en.sorte !== 'or' && en.sorte !== 'capsules')) return
+    const lieux = [...lieuxDeLEvenement(en), ...(en.sorte === 'or' ? en.objets.map((o) => ({ x: o.x, y: o.y })) : [])]
+    for (const l of lieux) fleche(l.x, l.y, OR_DES_OBJECTIFS, symboleDe(en.sorte))
+  }
   /**
    * UNE BANDE DE RAYON (le rayonneur, le spectre) : de (x0, y0) dans la direction (dx, dy), longue de `L`, large de `largeur`
    * — ses deux bords fins, à peine remplie, qui se remplit de son départ vers son bout (`u`, 0 à 1) ; figée, ses bords
@@ -30128,6 +30191,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… PAS DE FLÈCHE NI D'ANNONCE POUR UN COFFRE — Keko, 12/12 : « n'indique pas qu'un coffre a spawn ni sa position via
     // flèche, c'est secret » : elles sont retirées, `git log` les garde)
     if (VORTEX) dessinerLesMarqueurs(p)
+    if (VORTEX && CONF.detecteur) dessinerLeDetecteur(p)
     // (le second abattu : son compte du retour, sur son épave)
     chacunDesAutres(() => dessinerLeRetour(p))
     if (VORTEX && !CONF.invasion.sansPortail) dessinerLAnnonceDeLaVague(p)

@@ -136,6 +136,8 @@ export type Talent = {
   mutation?: string
   /** UNE LÉGENDAIRE À LA PLACE D'UNE SPÉCIALE (voir `proposer`) : prise, elle compte comme une spéciale prise. */
   tientLieu?: boolean
+  /** FACE CACHÉE (Mystère, la relique — voir `ConfigVaisseau.mystere`) : elle ne se révèle qu'à la prise. */
+  cachee?: boolean
 }
 /** LES BONUS DU VOL : par cible et par stat, la somme des bonus pris (en part) ; les cartes spéciales prises, dans l'ordre. */
 export type Bonus = { id: string; cible: Cible; stat: StatDArme | StatDeFaction | 'mutation'; somme: number; /** Combien de cartes font cette somme (une sans le nombre ; voir `bilanDesArmes`). */ n?: number }[]
@@ -628,6 +630,13 @@ export const RELIQUES_COMMUNES: Mutation[] = [
   // (POLYVALENCE — Keko, 13/12 : « si ça loge, je valide » ; quatre cartes tiennent debout en deux lignes, couché de front)
   { id: 'relique-polyvalence', arme: 'relique', sorte: 'relique', nom: 'Polyvalence', dit: '4 améliorations au choix à chaque niveau au lieu de 3', appliquer: (c) => ({ ...c, cartesAuChoix: Math.max(c.cartesAuChoix, 4) }) },
   // (ADAPTATION — d'abord « Patience », par relance en stock, puis « Mérite », renommée le 13/12)
+  // (MYSTÈRE — Keko, 13/12 : « j'aime bien Mystère » : une carte face cachée à chaque niveau, toujours épique ou mieux)
+  { id: 'relique-mystere', arme: 'relique', sorte: 'relique', nom: 'Mystère', dit: 'À chaque niveau, une amélioration face cachée, épique ou mieux', appliquer: (c) => ({ ...c, mystere: true }) },
+  // (LEURRE — Keko, 13/12 : « c'est vraiment super cool ça, très bonne idée »)
+  { id: 'relique-leurre', arme: 'relique', sorte: 'relique', nom: 'Leurre', dit: 'Toutes les 20 s, un leurre fantomatique attire les ennemis 4 s', appliquer: (c) => ({ ...c, leurre: { ...c.leurre, actif: true } }) },
+  // (DÉTECTEUR — Keko, 13/12 : « on peut carrément étendre la détection des coffres et des objectifs : les capsules, les
+  // tourelles ne sont pas indiquées »)
+  { id: 'relique-detecteur', arme: 'relique', sorte: 'relique', nom: 'Détecteur', dit: 'Des flèches indiquent les coffres et tous les objectifs', appliquer: (c) => ({ ...c, detecteur: true }) },
   { id: 'relique-adaptation', arme: 'relique', sorte: 'relique', nom: 'Adaptation', dit: '+6 % d’améliorations plus rares par événement réussi', appliquer: (c) => ({ ...c, merite: c.merite + 0.06 }) },
 ]
 /** Une relique de cette race qu'un pilote peut encore prendre, la première (null : toutes prises). */

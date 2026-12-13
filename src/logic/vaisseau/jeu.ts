@@ -157,6 +157,12 @@ export const VAISSEAU = {
   festin: 0,
   festinMax: 0.01,
   /**
+   * LEURRE (la relique — Keko, 13/12 : « ça laisse un leurre fantomatique à l'emplacement du vaisseau toutes les 20 secondes,
+   * pendant 4 secondes, qui attire les ennemis ») : les insectes à `portee` de lui — pas les grands — foncent sur lui au lieu
+   * du vaisseau, et les cracheurs ne visent plus ; il ne se mord pas.
+   */
+  leurre: { actif: false as boolean, periode: 20, duree: 4, portee: 160 },
+  /**
    * LES RELIQUES COMMUNES (voir `RELIQUES`, Keko, 12/12) : ANCRAGE, des dégâts à l'arrêt (jusqu'à tant, montés en 2 s) ; DOS AU
    * MUR, des dégâts quand le blindage baisse (tant à zéro) ; VÉTÉRAN, des dégâts par événement réussi ; SURCHAUFFE, des dégâts par
    * cristal ramassé dans les `surchauffeDuree` dernières secondes, jusqu'à `surchauffeMax` ; TROPHÉE, des cristaux de plus pour un
@@ -177,6 +183,10 @@ export const VAISSEAU = {
   pareBalles: 0,
   /** COMBIEN DE CARTES À CHAQUE CHOIX DE NIVEAU (trois ; quatre avec Polyvalence, la relique — voir `RELIQUES`). */
   cartesAuChoix: 3,
+  /** MYSTÈRE (la relique — voir `RELIQUES_COMMUNES`) : à chaque choix de niveau, une carte face cachée, épique ou mieux. */
+  mystere: false as boolean,
+  /** DÉTECTEUR (la relique) : des flèches vers les coffres et les objectifs qu'on cherche — nids, or, capsules (la page les dessine). */
+  detecteur: false as boolean,
   /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
   critiqueToujours: false as boolean,
   /** LA TECHNOLOGIE (la carte de faction, Keko, 30/11 — voir `rareteTiree` dans `talents.ts`) : en points, elle déplace les chances des raretés proposées vers le haut. */
@@ -2808,6 +2818,10 @@ export type Monde = {
   coffres?: { prochaine: number }
   /** FESTIN (la relique — voir `ConfigVaisseau.festin`) : ce qu'il peut encore rendre, en part du blindage ; il se remplit à `festinMax` par seconde. */
   festinReserve?: number
+  /** LEURRE (la relique — voir `ConfigVaisseau.leurre`) : quand le pilote posera le prochain. */
+  leurreA?: number
+  /** LES LEURRES POSÉS, à tous les pilotes (voir `ConfigVaisseau.leurre`) : où, son cap, jusqu'à quand, à qui. */
+  leurres?: { x: number; y: number; cap: number; neA: number; jusque: number; k: number }[]
   /** LA TÉNACITÉ A DÉJÀ SERVI dans cette partie (voir `TENACITE`) — à chaque pilote la sienne. */
   tenaciteUsee?: boolean
   serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
@@ -2946,6 +2960,8 @@ export type Evenement =
   | { type: 'bouclier'; x: number; y: number }
   /** Une plaque de blindage a pris le coup, et cassé (`k` : laquelle, depuis la première). */
   | { type: 'plaque'; x: number; y: number; k: number }
+  /** Un leurre est posé (voir `ConfigVaisseau.leurre`). */
+  | { type: 'leurre'; x: number; y: number }
   /** Le coup a corrompu la coque (les Innommés) : elle ne baisse pas encore. */
   | { type: 'corrompu'; x: number; y: number }
   /** Le coup a été esquivé : le vaisseau entre en déphasage (voir `dephasage`). */
@@ -4702,6 +4718,19 @@ function aPorteeDUnePose(c: ConfigVaisseau, m: Monde, e: Ennemi): boolean {
     || m.balises.some((ba) => ba.liens.some((li) => li.sur.includes(e.id)))
 }
 
+/** LE LEURRE LE PLUS PROCHE DE CE POINT, à sa portée (voir `ConfigVaisseau.leurre`), ou null. */
+function leurreQuiAttire(c: ConfigVaisseau, m: Monde, b: Vecteur): { x: number; y: number } | null {
+  if (m.leurres === undefined || m.leurres.length === 0) return null
+  let meilleur: { x: number; y: number } | null = null
+  let dm = c.leurre.portee
+  for (const l of m.leurres) {
+    if (m.t >= l.jusque) continue
+    const d = Math.hypot(l.x - b.x, l.y - b.y)
+    if (d <= dm) (dm = d), (meilleur = l)
+  }
+  return meilleur
+}
+
 /** Ce que fait UN INSECTE pendant `dt` : il marche vers le portail et le traverse ; ou il chasse le joueur qui l'a approché, le mord, et le lâche s'il est entraîné trop loin. */
 function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: Evenement[]): Choc[] {
   const I = c.invasion
@@ -4786,6 +4815,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   }
   // (CE QUE LE VAISSEAU A POSÉ L'ATTIRE SUR LUI — voir `aPorteeDUnePose`)
   const attire = enVol && aPorteeDUnePose(c, m, e)
+  // (UN LEURRE À PORTÉE L'ATTIRE — voir `ConfigVaisseau.leurre` ; pas un grand)
+  const leurre = enVol && !abattu && e.grand !== true ? leurreQuiAttire(c, m, b) : null
   // (LE TRAÎNARD REVIENT DEVANT — voir `continu.recycle` : resté trop loin derrière, il réapparaît hors de vue, dans l'axe
   // de vol du vaisseau)
   // (… PAS LES GRANDS — Keko, 29/11 : « on empêche le boss de se téléporter ; il ne doit pas changer de position comme les
@@ -4982,7 +5013,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
           ev.push({ type: 'cracheurCrache', id: e.id, x: x0, y: y0 })
           }
         }
-      } else if (!fige && dj <= tr.portee && m.t >= e.tirA && (ry === undefined || Math.abs(ecartDAngle(b.cap, Math.atan2(v.y - b.y, v.x - b.x))) < 0.3)) {
+      } else if (!fige && leurre === null && dj <= tr.portee && m.t >= e.tirA && (ry === undefined || Math.abs(ecartDAngle(b.cap, Math.atan2(v.y - b.y, v.x - b.x))) < 0.3)) {
         // (le rayonneur n'ouvre sa bande qu'une fois tourné vers le vaisseau — il pivote, voir plus bas)
         e.viseA = m.t + tr.charge
         if (ry !== undefined) e.rayonVise = { dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj }
@@ -4998,6 +5029,11 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     if (e.sorte === 'spectre' && dj < I.spectre.attaques.garde) direction = { x: -direction.x * 0.3, y: -direction.y * 0.3 }
     // (LE GARDIEN se tient en retrait, derrière les siens — voir `invasion.gardien`)
     if (e.sorte === 'gardien') direction = dj < I.gardien.garde ? { x: -direction.x * 0.5, y: -direction.y * 0.5 } : dj < I.gardien.garde + 40 ? { x: direction.x * 0.1, y: direction.y * 0.1 } : direction
+    // (ATTIRÉ PAR UN LEURRE, IL FONCE SUR LUI — voir `ConfigVaisseau.leurre`)
+    if (leurre !== null) {
+      const dl = Math.hypot(leurre.x - b.x, leurre.y - b.y) || 1
+      direction = { x: (leurre.x - b.x) / dl, y: (leurre.y - b.y) / dl }
+    }
     // (la larve explosive ne mord pas : elle explose — voir plus haut)
     if (enVol && !fige && e.sorte !== 'larve' && dj <= c.rayon + rayonDe(c, e) + 2 && m.t >= (e.mordA ?? 0)) {
       e.mordA = m.t + I.cadenceMorsure
@@ -12918,6 +12954,17 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
           m.pepites.push({ id: m.prochainId++, x: x.x, y: x.y, vx: Math.cos(an) * 30, vy: Math.sin(an) * 30, graine: hache(x.id, 62 + i), minerai: 'fer', valeur })
         })
   }
+  // (LEURRE, la relique : toutes les `periode` secondes, un leurre à la place du vaisseau — voir `ConfigVaisseau.leurre`)
+  if (m.leurres !== undefined) m.leurres = m.leurres.filter((l) => m.t < l.jusque)
+  if (c.leurre.actif && c.invasion.active && m.phase === 'vol') {
+    m.leurreA ??= m.t + c.leurre.periode
+    if (m.t >= m.leurreA) {
+      m.leurreA = m.t + c.leurre.periode
+      const v = m.vaisseau
+      ;(m.leurres ??= []).push({ x: v.x, y: v.y, cap: v.cap, neA: m.t, jusque: m.t + c.leurre.duree, k: m.equipage?.actif ?? 0 })
+      ev.push({ type: 'leurre', x: v.x, y: v.y })
+    }
+  }
   // (FESTIN, la relique : chaque ennemi abattu ce pas rend un peu de blindage, dans la limite de sa réserve — voir `ConfigVaisseau.festin`)
   if (c.festin > 0 && c.invasion.active) {
     m.festinReserve = Math.min(c.festinMax, (m.festinReserve ?? c.festinMax) + c.festinMax * dt)
@@ -13159,7 +13206,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve', 'leurreA'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */
