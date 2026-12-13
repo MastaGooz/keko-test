@@ -39,7 +39,7 @@ import { annulerLOrdre, coursA, gainDe, historiqueDe, marcheNeuf, ordreNumero, o
 import { aLaMecanique, BRANCHES, configDuLabo, coutDe, debloquer, estDebloque, laboNeuf, noeudDe, noeudsDe, NOMS_BRANCHE, passifsDe, peutDebloquer, rangOuvert, RANGS, type Branche, type Mecanique, type Noeud } from '../../logic/vaisseau/labo.ts'
 import { CHANSONS_DE_LA_PARTIE, type Morceau } from './musique.ts'
 import { ECLOSION_DE_L_ARRIVEE, garderLaMusique, laMusique, preparerLaMusique, reglerLesVolumes, jouer as jouerLeSon, jouerUnNouveau as jouerUnNouveauSon, latenceMs, regler, reveiller, type GenreDePropulsion, type Son } from './sons.ts'
-import { dessinerAimant, dessinerPlaqueTombee, dessinerPuce, irise, dessinerSoin, dessinerAsteroide, dessinerPepite, dessinerPepiteDuVortex, dessinerRocheDuVortex, LUMIERE, PIERRE_VIOLETTE, rocheDe, TEINTES_MINERAI } from './asteroide.ts'
+import { dessinerADN, dessinerAimant, dessinerCellule, dessinerPlaqueTombee, dessinerVestige, dessinerPuce, irise, dessinerSoin, dessinerAsteroide, dessinerPepite, dessinerPepiteDuVortex, dessinerRocheDuVortex, LUMIERE, PIERRE_VIOLETTE, rocheDe, TEINTES_MINERAI } from './asteroide.ts'
 import { dessinerBase, dessinerStation, ENVERGURE_BASE, RECUL_DE_LA_BASE } from './station.ts'
 import { animerAstre, astresVisibles, demiTailleDeLAstre, peindreAstre, rayonQuiCache, voilerLAstre, type Astre, type PeintreCeleste } from './celeste.ts'
 import * as EXPLOSION from '../pixelfx/fx/keko/explosion-espace.js'
@@ -55,7 +55,7 @@ import { RASSEMBLE as TELEPORTE_A } from '../pixelfx/fx/keko/teleportation.js'
 import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
-import { auMoinsEpique, RELIQUES, RELIQUES_COMMUNES, reliquesDuChoix, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
+import { auMoinsEpique, RELIQUES, RELIQUES_COMMUNES, reliquesDeRace, reliquesDuChoix, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
@@ -150,6 +150,11 @@ const SOIN_OR = [N.hex('#3a2206'), N.hex('#c98a12'), N.hex('#ffd23a'), N.hex('#f
 const SOIN_VERT = [N.hex('#0f2a0c'), N.hex('#2e8a24'), N.hex('#5ccf3c'), N.hex('#b4f57a')]
 /** L'acier gris d'une plaque tombée d'une roche (voir `dessinerPlaqueTombee`) : le cerne, puis trois gris du sombre au clair. */
 const ACIER_DE_LA_PLAQUE = [N.hex('#14161d'), N.hex('#5b6272'), N.hex('#8a92a3'), N.hex('#c3c9d5')]
+/** LES OBJETS DE RACE (voir `ConfigVaisseau.adn`) et le super blindage : le cerne, puis trois tons du sombre au clair ; l'ADN a le vert du soin des Xénoïdes. */
+const SUPER_BLINDAGE = [N.hex('#2a1a04'), N.hex('#b07a18'), N.hex('#f0c040'), N.hex('#fff1a8')]
+const CELLULE_CYAN = [N.hex('#04202a'), N.hex('#1a8fb0'), N.hex('#4fd8f5'), N.hex('#c8f6ff')]
+const VESTIGE_VIOLET = [N.hex('#12061e'), N.hex('#5a2a8a'), N.hex('#9a5ad8'), N.hex('#e0b8ff')]
+const teinteDeLObjet = (o: string | undefined): number[] => (o === 'adn' ? SOIN_VERT : o === 'cellule' ? CELLULE_CYAN : o === 'vestige' ? VESTIGE_VIOLET : ACIER_DE_LA_PLAQUE)
 const VERRIERE = N.fit(['#0a3a4a', '#19a0c0', '#8ff0ff', '#ffffff'], 4)
 /** La rune des crédits : du vert. */
 const RUNE = N.fit(['#0a3a1e', '#1f8a4a', '#4ee08a', '#b8ffd0', '#ffffff'], 5)
@@ -788,11 +793,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // de son aimant — pour les juger d'un lien ; l'aimant est au nord, la plaque et le soin juste après, la couronne
     // s'ouvre de la petite à la grosse)
     if (parametres.has('vitrine') && CONF.invasion.active)
-      // (… et un super cristal, violet — voir `invasion.superCristal`)
-      [1, 3, 10, 1, 3, 10, 1, 3, 10, 0, -1, -2, -3].forEach((val, i) => {
-        const a = -Math.PI / 2 + (i / 13) * Math.PI * 2
+      // (… et un super cristal, violet — voir `invasion.superCristal` ; le super blindage et les objets de race — voir `ConfigVaisseau.adn`)
+      [1, 3, 10, 1, 3, 10, 1, 3, 10, 0, -1, -2, -3, -4, -5, -6, -7].forEach((val, i) => {
+        const a = -Math.PI / 2 + (i / 17) * Math.PI * 2
         const d = 62 + (i % 3) * 10
-        monde.pepites.push({ id: 1e6 + i, x: monde.vaisseau.x + Math.cos(a) * d, y: monde.vaisseau.y + Math.sin(a) * d, vx: 0, vy: 0, graine: 77 + i, minerai: 'fer', ...(val === 0 ? { valeur: 0, aimant: true } : val === -1 ? { valeur: 0, plaque: true } : val === -2 ? { valeur: 0, soin: true } : val === -3 ? { valeur: CONF.invasion.superCristal.valeur, super: true } : { valeur: val }) })
+        monde.pepites.push({ id: 1e6 + i, x: monde.vaisseau.x + Math.cos(a) * d, y: monde.vaisseau.y + Math.sin(a) * d, vx: 0, vy: 0, graine: 77 + i, minerai: 'fer', ...(val === 0 ? { valeur: 0, aimant: true } : val === -1 ? { valeur: 0, plaque: true } : val === -2 ? { valeur: 0, soin: true } : val === -3 ? { valeur: CONF.invasion.superCristal.valeur, super: true } : val === -4 ? { valeur: 0, plaque: true, superPlaque: true } : val <= -5 ? { valeur: 0, objet: (['adn', 'cellule', 'vestige'] as const)[-5 - val] } : { valeur: val }) })
       })
     // (`&bestiaire` : un ennemi de chaque sorte — le petit, puis les autres —, immobiles (voir la config) en ligne au-dessus du vaisseau, de
     // profil vers la droite ; avec `&paix`, rien ne les abat : pour juger leurs dessins d'un lien)
@@ -2917,6 +2922,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const CARTE_DE_TALENT = { w: 84, h: 120, ecart: 6 }
   /** Le temps de l'éclat d'une carte prise, avant que le talent s'applique et que le jeu reprenne. */
   const DUREE_DE_LA_PRISE = 0.42
+  /** MYSTÈRE : la carte révélée reste à l'écran le temps de la lire (Keko, 13/12 : « le joueur n'a pas le temps de voir la carte révélée »). */
+  const DUREE_DE_LA_REVELATION = 2.2
+  const dureeDeLaPrise = (pr: { ta: Talent }): number => (pr.ta.cachee === true ? DUREE_DE_LA_REVELATION : DUREE_DE_LA_PRISE)
   /** La carte prise, en train d'éclater (voir `dessinerLeChoixDeTalent`). */
   let talentPris: { i: number; ta: Talent; t0: number } | null = null
   /**
@@ -3303,21 +3311,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     } else choixDeTalent = { aFaire: enCours.aFaire + 1, rang: enCours.rang }
   }
   /**
-   * LES CHOIX DUS À UNE PUCE, par pilote (`k` : 0 cet écran) — voir `invasion.coffres` : LES CARTES SPÉCIALES UNIQUES SONT À
-   * CRÉER (Keko, 12/12 : « placeholders pour l'instant ») ; d'ici là, le choix d'une puce s'appelle « Puce » et ses trois
-   * cartes sont LÉGENDAIRES.
+   * LES CHOIX DE RELIQUES DUS, par pilote (`k` : 0 cet écran), dans l'ordre : ceux d'une PUCE — voir `invasion.coffres`, le
+   * choix s'appelle « Puce », trois reliques communes — et celui du MINI-BOSS — « Mini-boss », les trois reliques de sa race
+   * (Keko, 13/12 : à la place des cartes spéciales d'armes ; voir `reliquesDeRace`).
    */
-  const pucesDues = new Map<number, number>()
+  const pucesDues = new Map<number, ('puce' | 'race')[]>()
   const pucesVues = new Set<number>()
-  /** LES CHOIX DE PUCE QUI ATTENDENT LA FIN DE L'ANIMATION (leur heure — Keko, 12/12 : « un moment après le ramassage »). */
-  const pucesEnAttente: number[] = []
+  /** LES CHOIX DE RELIQUES QUI ATTENDENT LA FIN DE L'ANIMATION (leur heure — Keko, 12/12 : « un moment après le ramassage »). */
+  const pucesEnAttente: { a: number; sorte: 'puce' | 'race' }[] = []
   const DELAI_DU_CHOIX_DE_PUCE = 0.9
   function ouvrirLesPucesDues(): void {
-    while (pucesEnAttente.length > 0 && t >= pucesEnAttente[0]) {
-      pucesEnAttente.shift()
+    while (pucesEnAttente.length > 0 && t >= pucesEnAttente[0].a) {
+      const { sorte } = pucesEnAttente.shift()!
       if (!enJeu || m.phase !== 'vol') continue
-      pucesDues.set(0, (pucesDues.get(0) ?? 0) + 1)
-      for (const a of autres) pucesDues.set(a.k, (pucesDues.get(a.k) ?? 0) + 1)
+      pucesDues.set(0, [...(pucesDues.get(0) ?? []), sorte])
+      for (const a of autres) pucesDues.set(a.k, [...(pucesDues.get(a.k) ?? []), sorte])
       if (estHote)
         for (const a of autres) {
           a.choix = a.choix === null ? ouvrirLeChoix(a.reserve) : { aFaire: a.choix.aFaire + 1, rang: a.choix.rang }
@@ -3327,17 +3335,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       ouvrirUnChoixDeTalent(false)
     }
   }
-  const aUnePuce = (k: number): boolean => (pucesDues.get(k) ?? 0) > 0
+  const aUnePuce = (k: number): boolean => (pucesDues.get(k)?.length ?? 0) > 0
   function puceChoisie(k: number): void {
-    const n = pucesDues.get(k) ?? 0
-    if (n > 0) pucesDues.set(k, n - 1)
+    pucesDues.get(k)?.shift()
+  }
+  /** LES CARTES SPÉCIALES DUES AUX ÉVÉNEMENTS RÉUSSIS — sauf le mini-boss, qui donne une relique de sa race (voir `pucesDues`). */
+  function specialesDesEvenements(): number {
+    const pr = m.progression
+    return pr == null ? 0 : pr.reussis - (pr.resultats[CONF.invasion.progression.miniBoss.rang] === 'reussi' ? 1 : 0)
   }
   function cartesDuChoix(ch: Choix, autre: Autre | null): Talent[] {
     const cartes = cartesDuChoixSansPuce(ch, autre)
-    if (!aUnePuce(autre?.k ?? 0)) return cartes
-    // (TROIS RELIQUES D'UN SEUL POOL, LES DEUX DE SA RACE ET LES COMMUNES — voir `reliquesDuChoix` ; toutes prises, trois légendaires)
     const k = autre?.k ?? 0
-    const reliques = reliquesDuChoix(graineDuVol + 7919 * k + 31 * pucesVues.size, modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif).race, autre !== null ? autre.ecran.bonus : bonusDuVol)
+    const sorte = pucesDues.get(k)?.[0]
+    if (sorte === undefined) return cartes
+    // (UNE PUCE : TROIS RELIQUES COMMUNES — voir `reliquesDuChoix` ; LE MINI-BOSS : LES TROIS DE SA RACE — voir `reliquesDeRace` ;
+    // toutes prises, trois légendaires)
+    const bonus = autre !== null ? autre.ecran.bonus : bonusDuVol
+    const reliques = sorte === 'race' ? reliquesDeRace(modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif).race, bonus) : reliquesDuChoix(graineDuVol + 7919 * k + 31 * pucesVues.size, bonus)
     if (reliques.length > 0) return reliques
     return cartes.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, 'legendaire')))
   }
@@ -3364,7 +3379,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const tri = triDe(autre?.k ?? 0, conf)
     // (LA MAÎTRISE « TECHNOLOGIE » — Ingénierie : au premier choix de la partie, des cartes épiques ou mieux — Keko, 12/12 ;
     // d'abord, les communes y montaient d'un cran)
-    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie + conf.merite * (m.progression?.reussis ?? 0) /* (ADAPTATION, la relique : par événement réussi — voir `RELIQUES`) */, exclusDuTri(tri), conf.cartesAuChoix)
+    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, specialesDesEvenements(), conf.technologie + conf.merite * (m.progression?.reussis ?? 0) /* (ADAPTATION, la relique : par événement réussi — voir `RELIQUES`) */, exclusDuTri(tri), conf.cartesAuChoix)
     const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map(auMoinsEpique) : proposees, conf.cartesAuChoix)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id
@@ -4745,7 +4760,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const tri = triVu()
     // (LA PRISE MENÉE À SON TERME : le talent s'applique quand l'éclat est fini — voir `talentPris`)
     const pris = talentPris
-    if (pris !== null && tReel - pris.t0 >= DUREE_DE_LA_PRISE) {
+    if (pris !== null && tReel - pris.t0 >= dureeDeLaPrise(pris)) {
       const ta = pris.ta
       talentPris = null
       // (L'INVITÉ ENVOIE SON TALENT : c'est l'hôte qui le donne, et dit la suite)
@@ -4794,7 +4809,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const y0 = Math.max(4, Math.round((H - hautTotal) / 2)) + Math.round((1 - u0) * 8)
     if (pris !== null) arsenal = null
     // (« STATS » PLUTÔT QU'« ARMES » — Keko, 04/12 : le bouton et le titre ; l'écran montre aussi les stats du vaisseau)
-    motEnRelief(p, arsenal !== null ? 'Vos stats' : aUnePuce(choixDuSecond ? (autres[0]?.k ?? 1) : 0) ? 'Puce' : `Niveau ${m.invasion.niveau}`, W / 2, y0, true, TITRE)
+    motEnRelief(p, arsenal !== null ? 'Vos stats' : aUnePuce(choixDuSecond ? (autres[0]?.k ?? 1) : 0) ? (pucesDues.get(choixDuSecond ? (autres[0]?.k ?? 1) : 0)?.[0] === 'race' ? 'Mini-boss' : 'Puce') : `Niveau ${m.invasion.niveau}`, W / 2, y0, true, TITRE)
     const reste = Math.max(0, talentFinA - tReel)
     // (à l'équipage, à qui est le choix)
     // (à l'écran partagé, à qui est le choix ; à distance, chacun le sien chez lui)
@@ -4881,6 +4896,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         if (pris.i === i) {
           dy -= Math.round(5 * sortie(ap / 0.12))
           blanc = Math.max(0, 1 - ap / 0.12)
+          // (… MYSTÈRE : révélée, elle reste soulevée, un liseré qui bat, le temps de la lire — voir `DUREE_DE_LA_REVELATION`)
+          if (ta.cachee === true && ap > 0.12) contourDuTri(p, x, y + dy, CW, CH, COULEURS_DE_RARETE[ta.rarete].c[4], 0.5 + 0.4 * Math.sin(tReel * 6))
         } else {
           dy += Math.round(ap * ap * 900)
           tombe = true
@@ -26345,12 +26362,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (!VORTEX) dessinerPepite(p, pe, t, m.refuses[pe.minerai])
       else if (pe.aimant === true) dessinerAimant(p, pe.x, pe.y, t, XP, pe.graine)
       // (UNE PLAQUE, tombée d'un insecte — voir `recuperation` : un écu d'acier qui brille)
-      else if (pe.plaque === true) {
+      // (… ET LES OBJETS DE RACE, le super blindage dans l'or — voir `ConfigVaisseau.adn`, `superPlaque`)
+      else if (pe.plaque === true || pe.objet !== undefined) {
         // (… QUI CLIGNOTE DE PLUS EN PLUS VITE AVANT DE S'ÉVANOUIR — voir `invasion.plaqueTient`)
         const PT = CONF.invasion.plaqueTient
         const u = pe.neeA === undefined ? 0 : (m.t - pe.neeA - (PT.vie - PT.clignote)) / PT.clignote
         if (u > 0 && Math.floor(u * PT.clignote * (4 + 8 * u)) % 2 === 1) continue
-        dessinerPlaqueTombee(p, pe.x, pe.y, t, ACIER_DE_LA_PLAQUE, pe.graine)
+        if (pe.objet === 'adn') dessinerADN(p, pe.x, pe.y, t, SOIN_VERT, pe.graine)
+        else if (pe.objet === 'cellule') dessinerCellule(p, pe.x, pe.y, t, CELLULE_CYAN, pe.graine)
+        else if (pe.objet === 'vestige') dessinerVestige(p, pe.x, pe.y, t, VESTIGE_VIOLET, pe.graine)
+        else dessinerPlaqueTombee(p, pe.x, pe.y, t, pe.superPlaque === true ? SUPER_BLINDAGE : ACIER_DE_LA_PLAQUE, pe.graine, pe.superPlaque === true)
       }
       // (UN SOIN — voir `invasion.soin` : la croix à la couleur de la barre de vie, l'or, ou le vert des Xénoïdes)
       else if (pe.soin === true) dessinerSoin(p, pe.x, pe.y, t, vieVerte() ? SOIN_VERT : SOIN_OR, pe.graine)
@@ -26975,14 +26996,22 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         case 'plaqueEvanouie': {
           // (UNE PLAQUE QUI S'ÉVANOUIT — voir `invasion.plaqueTient` : un éclair d'acier, quelques éclats qui s'éteignent)
-          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 3, c: [...ACIER_DE_LA_PLAQUE, ACIER_DE_LA_PLAQUE[3]] })
+          // (… UN OBJET DE RACE, à sa teinte)
+          const T = teinteDeLObjet(ev.objet)
+          flashs.push({ x: ev.x, y: ev.y, t0: t, r: 3, c: [...T, T[3]] })
           for (let k = 0; k < 7; k++) {
             const a = (k / 7) * Math.PI * 2 + R.range(-0.3, 0.3)
             const vit = R.range(20, 45)
-            morceaux.add({ kind: N.B.SHARD, x: ev.x, y: ev.y, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, g: 0, drag: 2, bounce: 0, life: R.range(0.35, 0.6), a: R.range(0, Math.PI * 2), va: R.range(-9, 9), s: R.range(1, 2), c: ACIER_DE_LA_PLAQUE[2 + (k % 2)] })
+            morceaux.add({ kind: N.B.SHARD, x: ev.x, y: ev.y, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, g: 0, drag: 2, bounce: 0, life: R.range(0.35, 0.6), a: R.range(0, Math.PI * 2), va: R.range(-9, 9), s: R.range(1, 2), c: T[2 + (k % 2)] })
           }
           break
         }
+        case 'objetPris':
+          // (UN OBJET DE RACE PRIS — voir `ConfigVaisseau.adn` : l'éclat sur le vaisseau, à sa teinte)
+          jouer('bouclier')
+          marquerLaPrise(teinteDeLObjet(ev.objet))
+          if (typeof navigator.vibrate === 'function') vibrer(15)
+          break
         case 'plaqueReparee':
           // (UNE PLAQUE RESTAURÉE — une plaque ramassée, voir `recuperation` : la case revient, blanche un instant, l'éclat
           // sur le vaisseau)
@@ -27016,7 +27045,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouerUnNouveauSon('pucePrise')
           if (estInvite) break
           // (LE CHOIX S'OUVRE UN MOMENT APRÈS — Keko, 12/12 : « qu'on voie l'animation entière » : voir `ouvrirLesPucesDues`)
-          pucesEnAttente.push(t + DELAI_DU_CHOIX_DE_PUCE)
+          pucesEnAttente.push({ a: t + DELAI_DU_CHOIX_DE_PUCE, sorte: 'puce' })
           break
         case 'aimant':
           aimantA = t
@@ -27701,7 +27730,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             bossAbattuA = t + 2.6
             break
           }
-          annoncer(ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'miniBoss' ? 'Abattu : une carte spéciale' : 'Réussi : une carte spéciale')
+          annoncer(ev.sorte === 'miniBoss' ? 'Mini-boss' : `Événement ${numeroDeLEvenement(ev.rang)}`, ev.sorte === 'miniBoss' ? 'Abattu : une carte de race' : 'Réussi : une carte spéciale')
           jouer('extrait')
           // (… IL DISPARAÎT DANS UNE LUMIÈRE, ET LA CARTE VIENT APRÈS — Keko, 01/12 : « après que l'événement ait disparu, que le
           // petit panneau ait dit succès, on attend un petit moment pour que le joueur comprenne que c'est réussi, et ensuite
@@ -27710,7 +27739,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (la couveuse attend que le dernier œuf soit tombé dedans — voir `CHUTE_DE_L_OEUF`)
           if (dernierEvenementVu !== null) evenementSortant = { en: dernierEvenementVu, t0: t + (dernierEvenementVu.sorte === 'couveuse' ? CHUTE_DE_L_OEUF + 0.35 : 0) }
           dernierEvenementVu = null
-          carteDeLEvenementA = t + 2.4
+          // (LE MINI-BOSS : une relique de sa race, au même moment, pour chacun — Keko, 13/12, voir `pucesDues` ; une fois, de l'hôte)
+          if (ev.sorte !== 'miniBoss') carteDeLEvenementA = t + 2.4
+          else if (!estInvite && !pucesVues.has(-1 - ev.rang)) {
+            pucesVues.add(-1 - ev.rang)
+            pucesEnAttente.push({ a: t + 2.4, sorte: 'race' })
+          }
           break
         case 'evenementRate':
           annoncer(`Événement ${numeroDeLEvenement(ev.rang)}`, 'Échoué', true)

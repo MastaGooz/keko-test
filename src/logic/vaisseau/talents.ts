@@ -608,19 +608,29 @@ export const RELIQUES: Mutation[] = [
   { id: 'relique-humains', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Blindage d’élite', dit: '+1 plaque de surblindage', appliquer: (c) => ({ ...c, plaques: c.plaques + 1 }) },
   // (RÉACTIF — Keko, 13/12 : « ramasser une plaque rend invincible un bref instant ; 1 seconde, sans le spécifier sur la carte »)
   { id: 'relique-reactif', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Réactif', dit: 'Ramasser une plaque de surblindage rend brièvement intouchable', appliquer: (c) => ({ ...c, intouchableALaPlaque: Math.max(c.intouchableALaPlaque, 1) }) },
+  // (FERRAILLAGE — Keko, 13/12 : « une chance de trouver du super blindage ; elles régénèrent 2 plaques au lieu d'une ; 10 % »)
+  { id: 'relique-ferraillage', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Ferraillage', dit: 'Vous trouvez parfois du super blindage, qui répare 2 plaques', appliquer: (c) => ({ ...c, superPlaque: Math.max(c.superPlaque, 0.1) }) },
   // LES XÉNOÏDES
   { id: 'relique-essaim', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Chair vive', dit: '+1 % de régénération par % de vie manquant', appliquer: (c) => ({ ...c, regenerationManquante: c.regenerationManquante + 1 }) },
   // (FESTIN — Keko, 13/12 : « à chaque fois que vous tuez un ennemi, vous régénérez de la vie ; trouver le bon montant » :
   // 0,2 % par ennemi, 1 % par seconde au plus, à régler en jeu)
   { id: 'relique-festin', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Festin', dit: 'Chaque ennemi que vous tuez régénère un peu de blindage', appliquer: (c) => ({ ...c, festin: Math.max(c.festin, 0.002) }) },
+  // (MUTAGÈNE — Keko, 13/12 : « les ennemis ont une chance de lâcher un petit brin d'ADN ; il rend l'équivalent de 3 secondes
+  // de régénération au rythme actuel, cumulable »)
+  { id: 'relique-mutagene', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Mutagène', dit: 'Les ennemis lâchent de l’ADN : 3 s de régénération d’un coup', appliquer: (c) => ({ ...c, adn: Math.max(c.adn, 3) }) },
   // LES VECTRANS
   { id: 'relique-etheres', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Condensateur', dit: 'Le bouclier se recharge deux fois plus tôt', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, delai: c.bouclier.delai * 0.5 } }) },
   // (SURVOLTEUR — Keko, 13/12 : « pas le délai après lequel il commence ; le temps qu'il lui faut pour se régénérer en entier »)
   { id: 'relique-survolteur', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Survolteur', dit: 'Une fois lancée, la recharge du bouclier est deux fois plus rapide', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, regain: c.bouclier.regain * 2, ...(c.bouclier.plein !== undefined ? { plein: c.bouclier.plein / 2 } : {}) } }) },
+  // (CELLULE — Keko, 13/12 : « OK pour une recharge avec les Vectrans », comme l'ADN : 3 s de recharge)
+  { id: 'relique-cellule', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Cellule', dit: 'Les ennemis lâchent des cellules : 3 s de recharge du bouclier d’un coup', appliquer: (c) => ({ ...c, cellule: Math.max(c.cellule, 3) }) },
   // LES YHG'THARR
   { id: 'relique-innommes', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Faille', dit: 'Le déphasage rend brièvement invulnérable', appliquer: (c) => ({ ...c, invulnerableApresDephasage: Math.max(c.invulnerableApresDephasage, 0.5) }) },
   // (REFLUX — Keko, 13/12 : « le déphasage rend un peu de blindage » : 3 %)
   { id: 'relique-reflux', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Reflux', dit: 'Un coup déphasé rend un peu de blindage', appliquer: (c) => ({ ...c, soinAuDephasage: Math.max(c.soinAuDephasage, 0.03) }) },
+  // (VESTIGE — Keko, 13/12 : « un objet à ramasser qui augmente la chance de déphasage du prochain coup subi ; s'il n'est pas
+  // déclenché, le bonus est quand même consommé » : +25 %, cumulable)
+  { id: 'relique-vestige', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Vestige', dit: 'Les ennemis lâchent des vestiges : +25 % de déphasage au prochain coup subi', appliquer: (c) => ({ ...c, vestige: Math.max(c.vestige, 0.25) }) },
 ]
 /** LES RELIQUES COMMUNES, À TOUTES LES RACES (Keko, 12/12 — inspirées des parchemins de Spell Brigade) : elles complètent le choix d'une puce. */
 export const RELIQUES_COMMUNES: Mutation[] = [
@@ -645,17 +655,23 @@ export function reliqueDue(race: Race, b: Bonus): Talent | null {
   return r === undefined ? null : carteSpeciale(r)
 }
 /**
- * LE CHOIX D'UNE PUCE : trois reliques pas encore prises, tirées sur la graine dans UN SEUL POOL — les deux de sa race et
- * les communes ; toutes uniques dans la partie. Moins de trois s'il n'en reste pas assez.
- * (Keko, 13/12 : « ne pas proposer l'amélioration de race systématiquement et la rendre comme une carte normale du pool » ;
- * d'abord, le 12/12, une relique de race à chaque puce et deux communes)
+ * LE CHOIX D'UNE PUCE : trois reliques COMMUNES pas encore prises, tirées sur la graine ; toutes uniques dans la partie.
+ * Moins de trois s'il n'en reste pas assez. (Keko, 13/12 : « on retire les cartes spéciales de race du pool des coffres » —
+ * elles vont au mini-boss, voir `reliquesDeRace` ; d'abord une relique de race à chaque puce, puis une carte du pool)
  */
-export function reliquesDuChoix(graine: number, race: Race, b: Bonus): Talent[] {
+export function reliquesDuChoix(graine: number, b: Bonus): Talent[] {
   const libre = (mu: Mutation): boolean => !b.some((y) => y.id === `mutation:${mu.id}`)
-  const libres = [...RELIQUES.filter((mu) => mu.race === race), ...RELIQUES_COMMUNES].filter(libre)
+  const libres = RELIQUES_COMMUNES.filter(libre)
   const cartes: Talent[] = []
   for (let k = 0; cartes.length < 3 && libres.length > 0; k++) cartes.push(carteSpeciale(libres.splice(hache(graine, k, 71) % libres.length, 1)[0]))
   return cartes
+}
+/**
+ * LE CHOIX DU MINI-BOSS (Keko, 13/12 : « quand le mini-boss est tué, à la place de proposer des cartes spéciales d'armes, on
+ * propose une carte au choix parmi 3 cartes de race ») : les trois reliques de sa race pas encore prises, une seule par partie.
+ */
+export function reliquesDeRace(race: Race, b: Bonus): Talent[] {
+  return RELIQUES.filter((mu) => mu.race === race && !b.some((y) => y.id === `mutation:${mu.id}`)).map(carteSpeciale)
 }
 export const MUTATIONS: Mutation[] = [
   // LES NOUVELLES ARMES (une carte chacune)

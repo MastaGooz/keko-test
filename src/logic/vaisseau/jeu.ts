@@ -149,6 +149,19 @@ export const VAISSEAU = {
   soinAuDephasage: 0,
   /** RÉACTIF (la relique de l'Empire) : une plaque de surblindage ramassée rend intouchable tant de secondes. */
   intouchableALaPlaque: 0,
+  /** FERRAILLAGE (la carte de race de l'Empire, au mini-boss — Keko, 13/12) : la part des plaques tombées qui sont du SUPER BLINDAGE, qui répare deux plaques. */
+  superPlaque: 0,
+  /**
+   * LES OBJETS DE RACE (les cartes de race du mini-boss — Keko, 13/12) : un ennemi abattu en lâche un aussi rarement qu'une
+   * plaque (`invasion.plaque`, sans la Récupération — voir `chanceDObjet`), qui s'évanouit comme elle (`invasion.plaqueTient`)
+   * et ne s'aimante pas ; seul un pilote qui a la carte le ramasse, et l'ADN ou la cellule attendent qu'il en manque.
+   * L'ADN (Mutagène, les Xénoïdes) rend d'un coup `adn` secondes de sa régénération, au rythme du moment ; la CELLULE (les
+   * Vectrans) `cellule` secondes de la recharge du bouclier ; le VESTIGE (les Yhg'tharr) ajoute `vestige` de chance de
+   * déphaser le prochain coup subi — consommé par ce coup, déphasé ou non. Tous cumulables. *Les montants sont de moi.*
+   */
+  adn: 0,
+  cellule: 0,
+  vestige: 0,
   /**
    * FESTIN (la relique des Xénoïdes — Keko, 13/12 : « un genre de vol de vie ; pas sur les dégâts, ce serait trop fort ;
    * uniquement ce que le joueur tue lui-même, pas les astéroïdes ni les kamikazes ») : chaque ennemi abattu par ses armes rend
@@ -2465,8 +2478,11 @@ export type EvenementDeLaPartie =
 export type Asteroide = { id: number; x: number; y: number; rayon: number; graine: number; angle0: number; vitesseAngulaire: number; minerai: Minerai; richesse: number }
 /** Un laser posé sur sa roche : laquelle, le point d'impact, la part déjà creusée (0 à 1). *Il a visé le rival un temps ; la foreuse ne sert plus qu'aux roches (Keko).* */
 export type Forage = { sorte: 'roche'; cible: number; x: number; y: number; part: number }
+/** Les objets de race (voir `ConfigVaisseau.adn`), dans l'ordre de leurs tirages. */
+export const OBJETS_DE_RACE = ['adn', 'cellule', 'vestige'] as const
+export type ObjetDeRace = (typeof OBJETS_DE_RACE)[number]
 export type Pepite = { id: number; x: number; y: number; vx: number; vy: number; graine: number; minerai: Minerai; /** Sa valeur (au vortex, en points d'expérience) : 1, 3 ou 10 — une petite, une moyenne, une grosse ; 1 si absente. */ valeur?: number; /** EMPORTÉ PAR L'ANNEAU D'UNE BOULE MAGNÉTIQUE (son id — voir `Arme.sphere.magnetisme`) : il se referme avec lui, et compte au centre. */ emportee?: number; /** L'AIMANT (voir `invasion.aimant`) : pris, il attire toutes les pépites. */ aimant?: boolean; /** Quand elle est tombée (une plaque : voir `invasion.plaqueTient`). */ neeA?: number
- /** UNE PLAQUE (voir `recuperation`) : prise, elle restaure une plaque cassée ; personne n'en manque, elle attend. */ plaque?: boolean; /** UN SOIN (voir `invasion.soin`) : pris, il rend du blindage ; personne n'est blessé, il attend. */ soin?: boolean; /** UN SUPER CRISTAL, violet (voir `invasion.superCristal`) : sa `valeur` est la sienne. */ super?: boolean; /** LA PUCE D'UN COFFRE (voir `invasion.coffres`) : prise, tous les pilotes ont un choix de carte spéciale ; elle ne s'aimante pas. */ puce?: boolean; /** L'instant où l'aimant du JOUEUR l'a prise : elle ne le lâche plus (voir plus bas, « une pépite aimantée »). */ aimanteeA?: number; /** À plusieurs : le pilote qui l'aimante (voir `avancerLEquipage`). */ par?: number }
+ /** UNE PLAQUE (voir `recuperation`) : prise, elle restaure une plaque cassée ; personne n'en manque, elle attend. */ plaque?: boolean; /** DU SUPER BLINDAGE (Ferraillage — voir `ConfigVaisseau.superPlaque`) : la plaque en répare deux. */ superPlaque?: boolean; /** UN OBJET DE RACE (voir `ConfigVaisseau.adn`). */ objet?: ObjetDeRace; /** UN SOIN (voir `invasion.soin`) : pris, il rend du blindage ; personne n'est blessé, il attend. */ soin?: boolean; /** UN SUPER CRISTAL, violet (voir `invasion.superCristal`) : sa `valeur` est la sienne. */ super?: boolean; /** LA PUCE D'UN COFFRE (voir `invasion.coffres`) : prise, tous les pilotes ont un choix de carte spéciale ; elle ne s'aimante pas. */ puce?: boolean; /** L'instant où l'aimant du JOUEUR l'a prise : elle ne le lâche plus (voir plus bas, « une pépite aimantée »). */ aimanteeA?: number; /** À plusieurs : le pilote qui l'aimante (voir `avancerLEquipage`). */ par?: number }
 /** Un choc contre un astéroïde : où, et avec quelle vitesse normale (pour l'étincelle et la vibration). */
 export type Choc = { x: number; y: number; force: number; asteroide: number; /** Le vaisseau a TRAVERSÉ la roche, trop légère pour lui : la part de sa vitesse qu'il y a laissée (roche ÷ vaisseau). */ perce?: number }
 /** Un trait tiré par l'ennemi. */
@@ -2818,6 +2834,8 @@ export type Monde = {
   coffres?: { prochaine: number }
   /** FESTIN (la relique — voir `ConfigVaisseau.festin`) : ce qu'il peut encore rendre, en part du blindage ; il se remplit à `festinMax` par seconde. */
   festinReserve?: number
+  /** VESTIGE (l'objet des Yhg'tharr — voir `ConfigVaisseau.vestige`) : la chance de déphasage en plus au prochain coup subi. */
+  vestigeBonus?: number
   /** LEURRE (la relique — voir `ConfigVaisseau.leurre`) : quand le pilote posera le prochain. */
   leurreA?: number
   /** LES LEURRES POSÉS, à tous les pilotes (voir `ConfigVaisseau.leurre`) : où, son cap, jusqu'à quand, à qui. */
@@ -2940,10 +2958,12 @@ export type Drone = { x: number; y: number; vx: number; vy: number; cible: numbe
 export type Evenement =
   | { type: 'plaqueReparee'; k: number }
   /** Une plaque tombée s'est évanouie, faute d'avoir été prise (voir `invasion.plaqueTient`). */
-  | { type: 'plaqueEvanouie'; x: number; y: number }
+  | { type: 'plaqueEvanouie'; x: number; y: number; objet?: ObjetDeRace }
   | { type: 'aimant'; x: number; y: number }
   /** Un soin ramassé (voir `invasion.soin`). */
   | { type: 'soin'; x: number; y: number }
+  /** Un objet de race ramassé (voir `ConfigVaisseau.adn`). */
+  | { type: 'objetPris'; objet: ObjetDeRace; x: number; y: number }
   | { type: 'eclat'; x: number; y: number; rayon: number; graine: number; minerai: Minerai; /** BRISÉE PAR LE JOUEUR — ses armes —, pas par un ennemi, une charge ni la tempête (voir `Ennemi.horsArmeA` ; les missions du vortex, Keko, 12/12). */ parLeJoueur?: boolean }
   /** UN SEGMENT DU LÉVIATHAN DÉTRUIT (voir `invasion.serpent`) ; `tete` : la sienne, la fin. */
   | { type: 'segmentDetruit'; id: number; x: number; y: number; rayon: number; tete: boolean; cap: number }
@@ -3644,7 +3664,10 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
   const aimant = c.invasion.active && ro === undefined && tire(e.id, 35) < c.invasion.aimant
   if (aimant) (rendues.push('fer'), valeurs.push(0))
   // (UN INSECTE, SOUS LES ARMES D'UN VAISSEAU À PLAQUES : peut-être une plaque — voir `invasion.plaque`)
-  if (c.invasion.active && ro === undefined && c.plaques > 0 && tire(e.id, 37) < chanceDePlaque(c, e)) (rendues.push('fer'), valeurs.push(-1))
+  // (… DU SUPER BLINDAGE, avec Ferraillage — voir `ConfigVaisseau.superPlaque`)
+  if (c.invasion.active && ro === undefined && c.plaques > 0 && tire(e.id, 37) < chanceDePlaque(c, e)) (rendues.push('fer'), valeurs.push(c.superPlaque > 0 && tire(e.id, 41) < c.superPlaque ? -4 : -1))
+  // (UN OBJET DE RACE, avec sa carte — voir `ConfigVaisseau.adn`)
+  if (c.invasion.active && ro === undefined) OBJETS_DE_RACE.forEach((o, j) => (c[o] > 0 && tire(e.id, 42 + j) < chanceDObjet(c, e) ? (rendues.push('fer'), valeurs.push(-5 - j)) : undefined))
   // (UN INSECTE : peut-être un soin — voir `invasion.soin`)
   if (c.invasion.active && ro === undefined && tire(e.id, 38) < c.invasion.soin.chance) (rendues.push('fer'), valeurs.push(-2))
   const n = rendues.length
@@ -3660,7 +3683,7 @@ function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[],
       ev.push({ type: 'ramasse', x: e.corps.x, y: e.corps.y, par: 'joueur', minerai: rendues[i] })
       continue
     }
-    m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 ? { plaque: true, valeur: 0, neeA: m.t } : val === -2 ? { soin: true, valeur: 0 } : val === -3 ? { super: true, valeur: c.invasion.superCristal.valeur } : { valeur: val }) })
+    m.pepites.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(an) * vit + e.corps.vx * 0.3, vy: Math.sin(an) * vit + e.corps.vy * 0.3, graine: hache(e.id, i), minerai: rendues[i], ...(val === undefined ? {} : val === 0 ? { aimant: true, valeur: 0 } : val === -1 || val === -4 ? { plaque: true, valeur: 0, neeA: m.t, ...(val === -4 ? { superPlaque: true } : {}) } : val <= -5 ? { objet: OBJETS_DE_RACE[-5 - val], valeur: 0, neeA: m.t } : val === -2 ? { soin: true, valeur: 0 } : val === -3 ? { super: true, valeur: c.invasion.superCristal.valeur } : { valeur: val }) })
   }
 }
 /** LES SUPER CRISTAUX D'UNE ROCHE VIOLETTE (voir `derive.violette`) : la petite ou la grosse, selon son rayon ; par sa vie, `rentabilite` fois ce qu'une verte rend par point de vie. */
@@ -3712,8 +3735,16 @@ export function recompenseDeFin(c: ConfigVaisseau, niveau: number, tableau: Tabl
 
 /** La chance qu'un insecte abattu fasse tomber une plaque (voir `invasion.plaque`, `recuperation`) : d'autant plus qu'il est dur. */
 export function chanceDePlaque(c: ConfigVaisseau, e: Ennemi): number {
-  return Math.min(1, c.invasion.plaque * (e.sorte === undefined ? 1 : c.invasion[e.sorte].vie) * c.recuperation)
+  return Math.min(1, chanceDObjet(c, e) * c.recuperation)
 }
+/** La chance qu'un insecte abattu fasse tomber un objet de race (voir `ConfigVaisseau.adn`) : celle d'une plaque, sans la Récupération. */
+export function chanceDObjet(c: ConfigVaisseau, e: Ennemi): number {
+  return Math.min(1, c.invasion.plaque * (e.sorte === undefined ? 1 : c.invasion[e.sorte].vie))
+}
+/** Ce que le bouclier regagne par seconde, une fois sa recharge lancée. */
+export const rechargeDuBouclier = (c: ConfigVaisseau): number => ((c.bouclier.plein ?? 0) > 0 ? c.bouclier.points / c.bouclier.plein! : c.bouclier.regain)
+/** Ce que la régénération rend par seconde, au blindage du moment (grandie par la vie qui manque — voir `regenerationManquante`). */
+export const regenerationParSeconde = (c: ConfigVaisseau, m: Monde): number => c.regeneration * (1 + c.regenerationManquante * (1 - m.coque / c.coque)) * c.coque
 
 /** L'ennemi naît au loin, dans une direction tirée de la graine du monde, et regarde le joueur. */
 function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
@@ -6817,7 +6848,11 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
   // (`dephaseJusque` ne sert plus qu'au dessin)
   // (CHAQUE POINT EST UN TIRAGE À 1 %, comme le critique — Keko, 30/11 : « on ne calcule pas l'esquive à partir du taux
   // directement, on tente 1 % à la fois » : 8 points font 7,7 %, 100 en feraient 63 % ; voir `probaDeCritique`)
-  if (c.dephasage.chance > 0 && tire(m.graine, m.prochainId++, 31) < probaDeCritique(c.dephasage.chance)) {
+  // (… ET LE VESTIGE, l'objet des Yhg'tharr : sa chance en plus, consommée par ce coup, déphasé ou non — voir `ConfigVaisseau.vestige`)
+  const vestige = m.vestigeBonus ?? 0
+  if (vestige > 0) m.vestigeBonus = 0
+  const chanceDeDephaser = 1 - (1 - (c.dephasage.chance > 0 ? probaDeCritique(c.dephasage.chance) : 0)) * (1 - vestige)
+  if (chanceDeDephaser > 0 && tire(m.graine, m.prochainId++, 31) < chanceDeDephaser) {
     m.dephaseJusque = m.t + c.dephasage.duree
     // (… ET UN INSTANT D'INVULNÉRABILITÉ, avec la relique des Yhg'tharr — voir `RELIQUES`)
     if (c.invulnerableApresDephasage > 0) m.intouchableJusque = Math.max(m.intouchableJusque, m.t + c.invulnerableApresDephasage)
@@ -7706,7 +7741,7 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       // l'expérience n'est qu'au vortex : ailleurs, les cristaux sont du minerai, ils restent au vaisseau)
       for (let n = c.invasion.active ? m.pepites.length - 1 : -1; n >= 0; n--) {
         const q = m.pepites[n]
-        if (q.aimanteeA !== undefined || q.aimant === true || q.plaque === true || q.soin === true || q.puce === true) continue
+        if (q.aimanteeA !== undefined || q.aimant === true || q.plaque === true || q.objet !== undefined || q.soin === true || q.puce === true) continue
         const dx = q.x - s.x
         const dy = q.y - s.y
         const d = Math.hypot(dx, dy)
@@ -11690,14 +11725,24 @@ export function ennemiLePlusProche(m: Monde, portee: number, garde?: { id: numbe
  */
 function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[]): void {
   // (UNE PLAQUE : la dernière cassée revient — voir `recuperation`)
+  // (… DEUX, DU SUPER BLINDAGE — voir `ConfigVaisseau.superPlaque`)
   if (p.plaque === true) {
-    const k = m.plaques.lastIndexOf(false)
-    if (k >= 0) {
+    for (let n = p.superPlaque === true ? 2 : 1; n > 0; n--) {
+      const k = m.plaques.lastIndexOf(false)
+      if (k < 0) break
       m.plaques[k] = true
       ev.push({ type: 'plaqueReparee', k })
       // (… ET UN INSTANT INTOUCHABLE, avec Réactif — voir `ConfigVaisseau.intouchableALaPlaque`)
       if (c.intouchableALaPlaque > 0) m.intouchableJusque = Math.max(m.intouchableJusque, m.t + c.intouchableALaPlaque)
     }
+    return
+  }
+  // (UN OBJET DE RACE — voir `ConfigVaisseau.adn`)
+  if (p.objet !== undefined) {
+    if (p.objet === 'adn') m.coque = Math.min(c.coque, m.coque + c.adn * regenerationParSeconde(c, m))
+    else if (p.objet === 'cellule') m.bouclier = Math.min(c.bouclier.points, m.bouclier + c.cellule * rechargeDuBouclier(c))
+    else m.vestigeBonus = Math.min(1, (m.vestigeBonus ?? 0) + c.vestige)
+    ev.push({ type: 'objetPris', objet: p.objet, x: p.x, y: p.y })
     return
   }
   // (LA PUCE D'UN COFFRE : tous les pilotes ont un choix de carte spéciale — voir `invasion.coffres` ; la page l'ouvre)
@@ -11714,7 +11759,7 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
   if (p.aimant === true) {
     for (const q of m.pepites) {
       // (l'aimant n'attire ni les plaques ni les soins : ils vont à qui en manque)
-      if (q.aimant === true || q.plaque === true || q.soin === true || q.puce === true) continue
+      if (q.aimant === true || q.plaque === true || q.objet !== undefined || q.soin === true || q.puce === true) continue
       q.aimanteeA = m.t
       if (m.equipage !== undefined) q.par = m.equipage.actif
     }
@@ -11916,7 +11961,7 @@ function menerLeFantome(c: ConfigVaisseau, m: Monde, dt: number, direction: Vect
   // (LES CRISTAUX : attirés, puis pris — l'expérience est celle de tous)
   for (let i = m.pepites.length - 1; i >= 0; i--) {
     const p = m.pepites[i]
-    if (p.aimant === true || p.plaque === true || p.soin === true || p.puce === true || p.aimanteeA !== undefined) continue
+    if (p.aimant === true || p.plaque === true || p.objet !== undefined || p.soin === true || p.puce === true || p.aimanteeA !== undefined) continue
     const dx = f.x - p.x
     const dy = f.y - p.y
     const d = Math.hypot(dx, dy)
@@ -12004,7 +12049,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   }
   if (!seul) m.t += dt
   // le bouclier se recharge, passé le délai sans coup
-  if (c.bouclier.points > 0 && m.bouclier < c.bouclier.points && m.t - m.toucheA >= c.bouclier.delai) m.bouclier = Math.min(c.bouclier.points, m.bouclier + ((c.bouclier.plein ?? 0) > 0 ? c.bouclier.points / c.bouclier.plein! : c.bouclier.regain) * dt)
+  if (c.bouclier.points > 0 && m.bouclier < c.bouclier.points && m.t - m.toucheA >= c.bouclier.delai) m.bouclier = Math.min(c.bouclier.points, m.bouclier + rechargeDuBouclier(c) * dt)
   // (LES PLAQUES SE RÉPARENT — voir `reparation` : la dernière cassée revient, une à la fois)
   if (c.reparation > 0 && m.phase === 'vol' && m.t - m.plaqueCasseeA >= c.reparation) {
     const k = m.plaques.lastIndexOf(false)
@@ -12016,7 +12061,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   }
   // la coque se régénère, sans attendre (l'Essaim)
   // (… GRANDIE PAR LA VIE QUI MANQUE — la relique des Xénoïdes, voir `regenerationManquante`)
-  if (c.regeneration > 0 && m.coque > 0 && m.coque < c.coque) m.coque = Math.min(c.coque, m.coque + c.regeneration * (1 + c.regenerationManquante * (1 - m.coque / c.coque)) * c.coque * dt)
+  if (c.regeneration > 0 && m.coque > 0 && m.coque < c.coque) m.coque = Math.min(c.coque, m.coque + regenerationParSeconde(c, m) * dt)
   // la corruption ronge la coque (les Innommés) ; toute rongée, la partie est perdue
   if (c.corruption.ronge > 0 && m.corruption > 0) {
     const d = Math.min(m.corruption, c.corruption.ronge * dt)
@@ -13090,9 +13135,10 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       delete p.emportee
     }
     // (UNE PLAQUE QUI A FAIT SON TEMPS S'ÉVANOUIT — voir `invasion.plaqueTient`)
-    if (p.plaque === true && p.neeA !== undefined && m.t - p.neeA >= c.invasion.plaqueTient.vie) {
+    // (… ET UN OBJET DE RACE — voir `ConfigVaisseau.adn`)
+    if ((p.plaque === true || p.objet !== undefined) && p.neeA !== undefined && m.t - p.neeA >= c.invasion.plaqueTient.vie) {
       m.pepites.splice(i, 1)
-      ev.push({ type: 'plaqueEvanouie', x: p.x, y: p.y })
+      ev.push({ type: 'plaqueEvanouie', x: p.x, y: p.y, ...(p.objet !== undefined ? { objet: p.objet } : {}) })
       continue
     }
     // (UNE PLAQUE, UN SOIN NE VONT QU'À QUI EN MANQUE — voir `recuperation`, `invasion.soin` : à plusieurs, au plus proche
@@ -13123,7 +13169,9 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     const d = dmin || 1
     // LA SOUTE PLEINE (la capacité de la coque — Keko), ou LE MINERAI REFUSÉ : la pépite reste là, ni ramassée ni aimantée
     // (… ET LA PLAQUE, pour qui n'en manque pas : elle reste là, elle aussi)
-    const soutePleine = (!c.invasion.active && plusProche.e === null && (m.minerai >= c.capacite || m.refuses[p.minerai])) || (reserve && !manqueIci)
+    // (… ET L'OBJET DE RACE, pour qui n'a pas sa carte, ou n'en manque pas — voir `ConfigVaisseau.adn`)
+    const objetRefuse = p.objet !== undefined && !(c[p.objet] > 0 && (p.objet === 'adn' ? m.coque < c.coque - 1e-6 : p.objet === 'cellule' ? m.bouclier < c.bouclier.points - 1e-6 : true))
+    const soutePleine = (!c.invasion.active && plusProche.e === null && (m.minerai >= c.capacite || m.refuses[p.minerai])) || (reserve && !manqueIci) || objetRefuse
     // (LE JOUEUR QUI REVIENT N'AIMANTE RIEN TANT QU'IL EST INVINCIBLE — Keko, 21/11 : « que les pépites ne soient pas attirées
     // immédiatement quand on respawn, qu'on attende la fin de l'animation : pile au retour, ça lance un gain de niveau la
     // plupart du temps » — l'explosion du retour en sème tout autour ; voir `invasion.retour`)
@@ -13132,7 +13180,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     // surblindage » : on les prend en passant dessus, le vaisseau les touche)
     // (… NI L'AIMANT LUI-MÊME — Keko, 22/11 : « je veux pas que l'aimant soit lui-même aimanté non plus »)
     // (… NI LA PUCE D'UN COFFRE, qui ne se prend qu'une fois le couvercle ouvert — voir `invasion.coffres`)
-    const aPasser = reserve || p.aimant === true || p.puce === true
+    const aPasser = reserve || p.objet !== undefined || p.aimant === true || p.puce === true
     // (LA PUCE, AU CONTACT — Keko, 12/12 : « je la ramasse sans la toucher » : la coque sur son boîtier, pas la marge des objets)
     const ramassage = p.puce === true ? c.rayon + c.invasion.coffres.contact : aPasser ? Math.max(c.forage.ramassage, c.rayon + c.forage.margeDesObjets) : c.forage.ramassage
     const pucePasPrete = p.puce === true && m.t - (p.neeA ?? -Infinity) < c.invasion.coffres.puceApres
@@ -13206,7 +13254,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve', 'leurreA'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve', 'leurreA', 'vestigeBonus'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

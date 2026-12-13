@@ -527,11 +527,24 @@ const PLAQUE_TOMBEE = [
   '......o3o......',
   '.......o.......',
 ]
-export function dessinerPlaqueTombee(p: PeintreRoche, x0: number, y0: number, t: number, T: number[], graine = 0): void {
+// (… DU SUPER BLINDAGE — Ferraillage, Keko, 13/12 : « comme les plaques de blindage avec une image améliorée » : `superieure`,
+// l'écu dans l'or, un halo plus large qui bat, deux étoiles qui tournent autour)
+export function dessinerPlaqueTombee(p: PeintreRoche, x0: number, y0: number, t: number, T: number[], graine = 0, superieure = false): void {
   const x = Math.round(x0)
   const y = Math.round(y0) + Math.round(Math.sin(t * 2.2 + tire(graine, 71) * 6.28))
-  p.glow(x, y, 15, T[3], 0.14 + 0.08 * Math.sin(t * 4))
+  p.glow(x, y, superieure ? 21 : 15, T[3], superieure ? 0.3 + 0.15 * Math.sin(t * 5) : 0.14 + 0.08 * Math.sin(t * 4))
   poserLeDessin(p, PLAQUE_TOMBEE, x, y, T)
+  if (superieure)
+    for (const k of [0, Math.PI]) {
+      const a = t * 2.4 + k + tire(graine, 78) * 6.28
+      const ex = x + Math.round(Math.cos(a) * 12)
+      const ey = y + Math.round(Math.sin(a) * 5)
+      p.dot(ex, ey, 0xffffffff)
+      p.dot(ex - 1, ey, T[3])
+      p.dot(ex + 1, ey, T[3])
+      p.dot(ex, ey - 1, T[3])
+      p.dot(ex, ey + 1, T[3])
+    }
   // (le reflet : une diagonale blanche qui traverse l'écu, dedans seulement)
   const u = ((t + tire(graine, 72) * 2) % 2) / 0.45
   if (u < 1) {
@@ -583,6 +596,87 @@ export function dessinerSoin(p: PeintreRoche, x0: number, y0: number, t: number,
   const bat = 0.5 + 0.5 * Math.sin(t * 4.5 + tire(graine, 75) * 6.28)
   p.glow(x, y, 16, T[2], 0.22 + 0.22 * bat)
   poserLeDessin(p, SOIN, x, y, T)
+}
+/**
+ * LE BRIN D'ADN (Mutagène, l'objet des Xénoïdes — Keko, 13/12 : « un petit brin d'ADN ») : une double hélice qui tourne,
+ * ses deux brins cernés, le brin de devant clair, celui de derrière sombre, des barreaux entre eux ; elle flotte sous son halo.
+ */
+export function dessinerADN(p: PeintreRoche, x0: number, y0: number, t: number, T: number[], graine = 0): void {
+  const x = Math.round(x0)
+  const y = Math.round(y0) + Math.round(Math.sin(t * 2.3 + tire(graine, 76) * 6.28))
+  p.glow(x, y, 15, T[2], 0.22 + 0.1 * Math.sin(t * 4))
+  const ph = t * 3 + tire(graine, 77) * 6.28
+  const brins = Array.from({ length: 15 }, (_, i) => {
+    const a = (i - 7) * 0.5 + ph
+    return { j: i - 7, dx: Math.round(Math.sin(a) * 4), devant: Math.cos(a) > 0 }
+  })
+  for (const b of brins) for (const sx of [x - b.dx, x + b.dx]) for (const d of [-1, 0, 1]) p.dot(sx + d, y + b.j, T[0])
+  for (const b of brins) if (b.j % 2 === 0 && Math.abs(b.dx) >= 2) p.line(x - b.dx + Math.sign(b.dx), y + b.j, x + b.dx - Math.sign(b.dx), y + b.j, T[1])
+  for (const b of brins) {
+    p.dot(x - b.dx, y + b.j, b.devant ? T[1] : T[3])
+    p.dot(x + b.dx, y + b.j, b.devant ? T[3] : T[1])
+  }
+}
+/**
+ * LA CELLULE (l'objet des Vectrans — Keko, 13/12 : « une recharge ») : une pile d'énergie cernée, son plot en haut, sa
+ * charge qui monte en barres claires et repart ; elle flotte sous son halo.
+ */
+const CELLULE = [
+  '...ooooo...',
+  '...o434o...',
+  '.ooooooooo.',
+  '.o4333332o.',
+  '.o3222221o.',
+  '.o3222221o.',
+  '.o3222221o.',
+  '.o3222221o.',
+  '.o3222221o.',
+  '.o3222221o.',
+  '.o3222221o.',
+  '.o3222221o.',
+  '.o2111110o.',
+  '.ooooooooo.',
+]
+export function dessinerCellule(p: PeintreRoche, x0: number, y0: number, t: number, T: number[], graine = 0): void {
+  const x = Math.round(x0)
+  const y = Math.round(y0) + Math.round(Math.sin(t * 2.5 + tire(graine, 79) * 6.28))
+  p.glow(x, y, 15, T[2], 0.24 + 0.12 * Math.sin(t * 5))
+  poserLeDessin(p, CELLULE, x, y, T)
+  const x1 = x - Math.floor(CELLULE[0].length / 2)
+  const y1 = y - Math.floor(CELLULE.length / 2)
+  const niveau = Math.floor(((t * 0.9 + tire(graine, 80)) % 1) * 5)
+  for (let k = 0; k < niveau; k++) p.line(x1 + 3, y1 + 11 - 2 * k, x1 + 7, y1 + 11 - 2 * k, k === niveau - 1 ? 0xffffffff : T[3])
+}
+/**
+ * LE VESTIGE (l'objet des Yhg'tharr — Keko, 13/12) : un éclat du vide, un losange violet cerné au cœur d'ombre, qui s'ouvre
+ * d'un point blanc quand il bat ; trois poussières tournent autour de lui.
+ */
+const VESTIGE = [
+  '......o......',
+  '.....o4o.....',
+  '....o432o....',
+  '...o43322o...',
+  '..o4332221o..',
+  '.o433200221o.',
+  'o43320002211o',
+  '.o332200211o.',
+  '..o3222111o..',
+  '...o32211o...',
+  '....o321o....',
+  '.....o1o.....',
+  '......o......',
+]
+export function dessinerVestige(p: PeintreRoche, x0: number, y0: number, t: number, T: number[], graine = 0): void {
+  const x = Math.round(x0)
+  const y = Math.round(y0) + Math.round(Math.sin(t * 2.1 + tire(graine, 81) * 6.28))
+  const bat = 0.5 + 0.5 * Math.sin(t * 4 + tire(graine, 82) * 6.28)
+  p.glow(x, y, 16, T[2], 0.2 + 0.2 * bat)
+  poserLeDessin(p, VESTIGE, x, y, T)
+  if (bat > 0.8) p.dot(x, y, 0xffffffff)
+  for (let k = 0; k < 3; k++) {
+    const a = -t * 2 + (k / 3) * Math.PI * 2
+    p.dot(x + Math.round(Math.cos(a) * 10), y + Math.round(Math.sin(a) * 10), T[3])
+  }
 }
 /**
  * L'AIMANT (Keko, 21/11 : « un petit symbole de la couleur des pépites, un symbole d'aimant ; quand on le prend, ça

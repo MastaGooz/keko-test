@@ -4,7 +4,7 @@
 import { vuDu } from './reseau.ts'
 import { avancerLeMonde, nouveauMonde, nouveauVaisseau, VAISSEAU, type ConfigVaisseau, type Ennemi, type Evenement } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter } from './hangar.ts'
-import { ajouterLeBonus, avecLesBonus, carteSpeciale, mutationsPrises, proposer, reliqueDue, reliquesDuChoix, RELIQUES, RELIQUES_COMMUNES, type Bonus } from './talents.ts'
+import { ajouterLeBonus, avecLesBonus, carteSpeciale, mutationsPrises, proposer, reliqueDue, reliquesDeRace, reliquesDuChoix, RELIQUES, RELIQUES_COMMUNES, type Bonus } from './talents.ts'
 import { degatsDesReliques, encaisser } from './jeu.ts'
 
 let echecs = 0
@@ -73,7 +73,7 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
 const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES].find((x) => x.id === id)!)
 {
   const c = base
-  verifier('deux reliques par race, et des communes', (['humains', 'essaim', 'etheres', 'innommes'] as const).every((r) => RELIQUES.filter((x) => x.race === r).length === 2) && RELIQUES.every((x) => x.race !== undefined) && RELIQUES_COMMUNES.length >= 5 && RELIQUES_COMMUNES.every((x) => x.race === undefined))
+  verifier('trois reliques par race, et des communes', (['humains', 'essaim', 'etheres', 'innommes'] as const).every((r) => RELIQUES.filter((x) => x.race === r).length === 3) && RELIQUES.every((x) => x.race !== undefined) && RELIQUES_COMMUNES.length >= 5 && RELIQUES_COMMUNES.every((x) => x.race === undefined))
   const r = reliqueDue('humains', [])!
   verifier('l’Empire a sa relique, « Blindage d’élite » d’abord', r !== null && r.mutation === 'relique-humains' && r.rarete === 'speciale')
   const b: Bonus = ajouterLeBonus([], r)
@@ -94,15 +94,15 @@ const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES
 // (4) LE CHOIX D'UNE PUCE : trois reliques de sa race ; toutes uniques ; les règles des reliques de dégâts restent écrites
 {
   const c = base
-  const choix = reliquesDuChoix(5, 'humains', [])
-  const duPool = (id: string | undefined): boolean => RELIQUES.some((y) => y.id === id && y.race === 'humains') || RELIQUES_COMMUNES.some((y) => y.id === id)
-  verifier(`une puce : trois reliques du pool de l'Empire (${choix.map((x) => x.mutation).join(', ')})`, choix.length === 3 && new Set(choix.map((x) => x.mutation)).size === 3 && choix.every((x) => duPool(x.mutation)))
-  // (la relique de race n'est plus systématique : sur 200 puces, elle manque parfois, et paraît parfois)
-  const avecRace = Array.from({ length: 200 }, (_, g) => reliquesDuChoix(g, 'humains', []).some((x) => RELIQUES.some((y) => y.id === x.mutation))).filter(Boolean).length
-  verifier(`… la relique de race, une carte du pool comme une autre (dans ${avecRace} puces sur 200)`, avecRace > 40 && avecRace < 160)
+  const choix = reliquesDuChoix(5, [])
+  verifier(`une puce : trois reliques communes (${choix.map((x) => x.mutation).join(', ')})`, choix.length === 3 && new Set(choix.map((x) => x.mutation)).size === 3 && choix.every((x) => RELIQUES_COMMUNES.some((y) => y.id === x.mutation)))
+  const avecRace = Array.from({ length: 200 }, (_, g) => reliquesDuChoix(g, []).some((x) => RELIQUES.some((y) => y.id === x.mutation))).filter(Boolean).length
+  verifier(`… jamais de relique de race (${avecRace} puces sur 200)`, avecRace === 0)
+  const race = reliquesDeRace('innommes', [])
+  verifier(`le mini-boss : les trois reliques de sa race (${race.map((x) => x.mutation).join(', ')})`, race.length === 3 && race.every((x) => RELIQUES.find((y) => y.id === x.mutation)?.race === 'innommes'))
   let b: Bonus = []
   for (const x of choix) b = ajouterLeBonus(b, x)
-  const ensuite = reliquesDuChoix(9, 'humains', b)
+  const ensuite = reliquesDuChoix(9, b)
   verifier(`la suivante : rien de déjà pris (${ensuite.map((x) => x.mutation).join(', ')})`, ensuite.length === 3 && ensuite.every((x) => !choix.some((y) => y.mutation === x.mutation)))
   // (les règles des reliques de dégâts retirées du pool restent écrites : jouées par la configuration)
   const cd = { ...c, dosAuMur: 0.4 }
@@ -145,6 +145,59 @@ const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES
   verifier(`Réactif : la plaque ramassée, intouchable ${(m.intouchableJusque - m.t).toFixed(2)} s`, m.plaques[1] === true && Math.abs(m.intouchableJusque - m.t - 1) < 0.02)
   const cf = avecLesBonus({ ...cfg([[0.9, 0.95]], 400), coque: 1000 }, ajouterLeBonus([], relique('relique-festin')))
   verifier('Festin : 0,2 % par ennemi, 1 % par seconde au plus', cf.festin === 0.002 && cf.festinMax === 0.01)
+}
+
+// (8) LES CARTES DE RACE DU MINI-BOSS : le super blindage répare deux plaques ; l'ADN, la cellule, le vestige
+{
+  const c0 = { ...cfg([[0.9, 0.95]], 400), coque: 1000 }
+  const poser = (m: ReturnType<typeof nouveauMonde>, x: object): void => {
+    m.pepites.push({ id: 999990 + m.pepites.length, x: m.vaisseau.x, y: m.vaisseau.y, vx: 0, vy: 0, graine: 1, minerai: 'fer', valeur: 0, neeA: m.t, ...x })
+  }
+  const cf = avecLesBonus({ ...c0, plaques: 3 }, ajouterLeBonus([], relique('relique-ferraillage')))
+  const mf = nouveauMonde(cf, 5)
+  mf.plaques = [true, false, false]
+  poser(mf, { plaque: true, superPlaque: true })
+  avancerLeMonde(cf, mf, 1 / 60, { x: 0, y: 0 })
+  verifier(`Ferraillage : 10 % de super blindage, qui répare deux plaques (${mf.plaques.join(', ')})`, cf.superPlaque === 0.1 && mf.plaques.every((x) => x))
+  const cx = avecLesBonus({ ...c0, regeneration: 0.01 }, ajouterLeBonus([], relique('relique-mutagene')))
+  const mx = nouveauMonde(cx, 5)
+  mx.coque = 500
+  poser(mx, { objet: 'adn' })
+  avancerLeMonde(cx, mx, 1 / 60, { x: 0, y: 0 })
+  verifier(`Mutagène : l'ADN rend 3 s de régénération (${mx.coque.toFixed(1)}, ~530)`, Math.abs(mx.coque - 530) < 1)
+  const ce = avecLesBonus({ ...c0, bouclier: { ...c0.bouclier, points: 100, regain: 0, plein: 10, delai: 1e9 } }, ajouterLeBonus([], relique('relique-cellule')))
+  const me = nouveauMonde(ce, 5)
+  me.bouclier = 0
+  poser(me, { objet: 'cellule' })
+  avancerLeMonde(ce, me, 1 / 60, { x: 0, y: 0 })
+  verifier(`Cellule : 3 s de recharge du bouclier (${me.bouclier.toFixed(1)} / 100)`, Math.abs(me.bouclier - 30) < 1e-6)
+  // (sans la carte, on passe dessus sans la prendre)
+  const ms = nouveauMonde(c0, 5)
+  ms.coque = 500
+  poser(ms, { objet: 'adn' })
+  avancerLeMonde(c0, ms, 1 / 60, { x: 0, y: 0 })
+  verifier('… sans la carte, l’objet reste là', ms.pepites.some((p) => p.objet === 'adn'))
+  const cv = avecLesBonus({ ...c0, dephasage: { ...c0.dephasage, chance: 0 } }, ajouterLeBonus([], relique('relique-vestige')))
+  const mv = nouveauMonde(cv, 5)
+  poser(mv, { objet: 'vestige' })
+  poser(mv, { objet: 'vestige' })
+  avancerLeMonde(cv, mv, 1 / 60, { x: 0, y: 0 })
+  const tenu = mv.vestigeBonus ?? 0
+  const evs: Evenement[] = []
+  const avant = mv.coque
+  mv.intouchableJusque = -1
+  encaisser(cv, mv, 0, 0, 10, evs)
+  verifier(`Vestige : +25 % chacun, cumulés (${tenu}), consommés par le coup suivant, déphasé ou non (${mv.vestigeBonus})`, Math.abs(tenu - 0.5) < 1e-9 && mv.vestigeBonus === 0 && (evs.some((e) => e.type === 'dephase') || mv.coque < avant || evs.some((e) => e.type === 'plaque')))
+  // (… et sur cent coups, à 50 % : déphasés à peu près une fois sur deux)
+  let dephases = 0
+  for (let k = 0; k < 400; k++) {
+    mv.vestigeBonus = 0.5
+    mv.intouchableJusque = -1
+    const e2: Evenement[] = []
+    encaisser(cv, mv, 0, 0, 1, e2)
+    if (e2.some((e) => e.type === 'dephase')) dephases++
+  }
+  verifier(`… à +50 %, ${dephases} coups déphasés sur 400`, dephases > 150 && dephases < 250)
 }
 
 // (7) LEURRE : toutes les 20 s, un leurre 4 s là où est le vaisseau ; MYSTÈRE et DÉTECTEUR, posés par leur carte
