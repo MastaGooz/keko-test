@@ -156,7 +156,7 @@ export const VAISSEAU = {
    * plaque (`invasion.plaque`, sans la Récupération — voir `chanceDObjet`), qui s'évanouit comme elle (`invasion.plaqueTient`)
    * et ne s'aimante pas ; seul un pilote qui a la carte le ramasse, et l'ADN ou la cellule attendent qu'il en manque.
    * L'ADN (Mutagène, les Xénoïdes) rend d'un coup `adn` secondes de sa régénération, au rythme du moment ; la CELLULE (les
-   * Vectrans) `cellule` secondes de la recharge du bouclier ; le VESTIGE (les Yhg'tharr) ajoute `vestige` de chance de
+   * Vectrans) `cellule` du bouclier plein, sans toucher à son délai (la recharge ne part pas plus tôt) ; le VESTIGE (les Yhg'tharr) ajoute `vestige` de chance de
    * déphaser le prochain coup subi — consommé par ce coup, déphasé ou non. Tous cumulables. *Les montants sont de moi.*
    */
   adn: 0,
@@ -11740,7 +11740,7 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
   // (UN OBJET DE RACE — voir `ConfigVaisseau.adn`)
   if (p.objet !== undefined) {
     if (p.objet === 'adn') m.coque = Math.min(c.coque, m.coque + c.adn * regenerationParSeconde(c, m))
-    else if (p.objet === 'cellule') m.bouclier = Math.min(c.bouclier.points, m.bouclier + c.cellule * rechargeDuBouclier(c))
+    else if (p.objet === 'cellule') m.bouclier = Math.min(c.bouclier.points, m.bouclier + c.cellule * c.bouclier.points)
     else m.vestigeBonus = Math.min(1, (m.vestigeBonus ?? 0) + c.vestige)
     ev.push({ type: 'objetPris', objet: p.objet, x: p.x, y: p.y })
     return

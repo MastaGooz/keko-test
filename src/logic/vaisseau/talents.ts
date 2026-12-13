@@ -617,20 +617,21 @@ export const RELIQUES: Mutation[] = [
   { id: 'relique-festin', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Festin', dit: 'Chaque ennemi que vous tuez régénère un peu de blindage', appliquer: (c) => ({ ...c, festin: Math.max(c.festin, 0.002) }) },
   // (MUTAGÈNE — Keko, 13/12 : « les ennemis ont une chance de lâcher un petit brin d'ADN ; il rend l'équivalent de 3 secondes
   // de régénération au rythme actuel, cumulable »)
-  { id: 'relique-mutagene', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Mutagène', dit: 'Les ennemis lâchent de l’ADN : 3 s de régénération d’un coup', appliquer: (c) => ({ ...c, adn: Math.max(c.adn, 3) }) },
+  { id: 'relique-mutagene', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Mutagène', dit: 'Des brins d’ADN tombent, qui rendent 3 s de régénération', appliquer: (c) => ({ ...c, adn: Math.max(c.adn, 3) }) },
   // LES VECTRANS
   { id: 'relique-etheres', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Condensateur', dit: 'Le bouclier se recharge deux fois plus tôt', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, delai: c.bouclier.delai * 0.5 } }) },
   // (SURVOLTEUR — Keko, 13/12 : « pas le délai après lequel il commence ; le temps qu'il lui faut pour se régénérer en entier »)
   { id: 'relique-survolteur', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Survolteur', dit: 'Une fois lancée, la recharge du bouclier est deux fois plus rapide', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, regain: c.bouclier.regain * 2, ...(c.bouclier.plein !== undefined ? { plein: c.bouclier.plein / 2 } : {}) } }) },
-  // (CELLULE — Keko, 13/12 : « OK pour une recharge avec les Vectrans », comme l'ADN : 3 s de recharge)
-  { id: 'relique-cellule', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Cellule', dit: 'Les ennemis lâchent des cellules : 3 s de recharge du bouclier d’un coup', appliquer: (c) => ({ ...c, cellule: Math.max(c.cellule, 3) }) },
+  // (CELLULE — Keko, 13/12 : « OK pour une recharge avec les Vectrans » ; puis « plutôt rendre 25 % du bouclier, sans lancer le
+  // rechargement s'il est encore en cd »)
+  { id: 'relique-cellule', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Cellule', dit: 'Des cellules tombent, qui rendent 25 % du bouclier', appliquer: (c) => ({ ...c, cellule: Math.max(c.cellule, 0.25) }) },
   // LES YHG'THARR
   { id: 'relique-innommes', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Faille', dit: 'Le déphasage rend brièvement invulnérable', appliquer: (c) => ({ ...c, invulnerableApresDephasage: Math.max(c.invulnerableApresDephasage, 0.5) }) },
-  // (REFLUX — Keko, 13/12 : « le déphasage rend un peu de blindage » : 3 %)
-  { id: 'relique-reflux', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Reflux', dit: 'Un coup déphasé rend un peu de blindage', appliquer: (c) => ({ ...c, soinAuDephasage: Math.max(c.soinAuDephasage, 0.03) }) },
+  // (REFLUX — Keko, 13/12 : « le déphasage rend un peu de blindage » : 3 %, puis 5 %)
+  { id: 'relique-reflux', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Reflux', dit: 'Un coup déphasé rend un peu de blindage', appliquer: (c) => ({ ...c, soinAuDephasage: Math.max(c.soinAuDephasage, 0.05) }) },
   // (VESTIGE — Keko, 13/12 : « un objet à ramasser qui augmente la chance de déphasage du prochain coup subi ; s'il n'est pas
   // déclenché, le bonus est quand même consommé » : +25 %, cumulable)
-  { id: 'relique-vestige', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Vestige', dit: 'Les ennemis lâchent des vestiges : +25 % de déphasage au prochain coup subi', appliquer: (c) => ({ ...c, vestige: Math.max(c.vestige, 0.25) }) },
+  { id: 'relique-vestige', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Vestige', dit: 'Des vestiges tombent : +25 % de déphasage au coup suivant', appliquer: (c) => ({ ...c, vestige: Math.max(c.vestige, 0.25) }) },
 ]
 /** LES RELIQUES COMMUNES, À TOUTES LES RACES (Keko, 12/12 — inspirées des parchemins de Spell Brigade) : elles complètent le choix d'une puce. */
 export const RELIQUES_COMMUNES: Mutation[] = [

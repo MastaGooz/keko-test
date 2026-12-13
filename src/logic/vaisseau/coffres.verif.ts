@@ -88,7 +88,7 @@ const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES
   const m = nouveauMonde(cy, 3)
   m.coque = 50
   encaisser(cy, m, 0, 0, 10, [])
-  verifier(`Yhg'tharr : un coup déphasé rend invulnérable 0,5 s (jusqu'à ${(m.intouchableJusque - m.t).toFixed(2)} s), et Reflux rend 3 % du blindage (${m.coque})`, Math.abs(m.intouchableJusque - m.t - 0.5) < 1e-9 && Math.abs(m.coque - 53) < 1e-9)
+  verifier(`Yhg'tharr : un coup déphasé rend invulnérable 0,5 s (jusqu'à ${(m.intouchableJusque - m.t).toFixed(2)} s), et Reflux rend 5 % du blindage (${m.coque})`, Math.abs(m.intouchableJusque - m.t - 0.5) < 1e-9 && Math.abs(m.coque - 55) < 1e-9)
 }
 
 // (4) LE CHOIX D'UNE PUCE : trois reliques de sa race ; toutes uniques ; les règles des reliques de dégâts restent écrites
@@ -170,7 +170,7 @@ const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES
   me.bouclier = 0
   poser(me, { objet: 'cellule' })
   avancerLeMonde(ce, me, 1 / 60, { x: 0, y: 0 })
-  verifier(`Cellule : 3 s de recharge du bouclier (${me.bouclier.toFixed(1)} / 100)`, Math.abs(me.bouclier - 30) < 1e-6)
+  verifier(`Cellule : 25 % du bouclier (${me.bouclier.toFixed(1)} / 100), sans lancer sa recharge`, Math.abs(me.bouclier - 25) < 1e-6)
   // (sans la carte, on passe dessus sans la prendre)
   const ms = nouveauMonde(c0, 5)
   ms.coque = 500
