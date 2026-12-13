@@ -30386,7 +30386,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (pseudo === '') pseudo = 'Hôte'
       ouvrirLeSalonIci(g.salon.code, true)
     }
-    annoncer('Partie', 'Reprise là où vous l’aviez laissée')
   }
   /** Le stockage s'ouvre, par l'invité qui revient (voir `ouvrirLeJeuADistance`). */
   let inviteEnReprise = false
