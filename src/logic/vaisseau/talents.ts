@@ -635,7 +635,7 @@ export const RELIQUES: Mutation[] = [
 ]
 /** LES RELIQUES COMMUNES, À TOUTES LES RACES (Keko, 12/12 — inspirées des parchemins de Spell Brigade) : elles complètent le choix d'une puce. */
 export const RELIQUES_COMMUNES: Mutation[] = [
-  { id: 'relique-prospecteur', arme: 'relique', sorte: 'relique', nom: 'Prospecteur', dit: 'Les astéroïdes donnent 50 % de cristaux en plus', appliquer: (c) => ({ ...c, prospecteur: c.prospecteur + 0.5 }) },
+  { id: 'relique-prospecteur', arme: 'relique', sorte: 'relique', nom: 'Prospecteur', dit: 'Les astéroïdes donnent 100 % de cristaux en plus', appliquer: (c) => ({ ...c, prospecteur: c.prospecteur + 1 }) }, // (+100 %, d'abord +50 % — Keko, 13/12 : « un peu faible »)
   { id: 'relique-pare-balles', arme: 'relique', sorte: 'relique', nom: 'Pare-balles', dit: '-25 % de dégâts des projectiles ennemis', appliquer: (c) => ({ ...c, pareBalles: Math.min(0.9, c.pareBalles + 0.25) }) },
   { id: 'relique-strategie', arme: 'relique', sorte: 'relique', nom: 'Stratégie', dit: '+1 relance, +1 bannissement, +1 verrou', appliquer: (c) => c },
   // (POLYVALENCE — Keko, 13/12 : « si ça loge, je valide » ; quatre cartes tiennent debout en deux lignes, couché de front)
@@ -648,7 +648,7 @@ export const RELIQUES_COMMUNES: Mutation[] = [
   // (DÉTECTEUR — Keko, 13/12 : « on peut carrément étendre la détection des coffres et des objectifs : les capsules, les
   // tourelles ne sont pas indiquées »)
   { id: 'relique-detecteur', arme: 'relique', sorte: 'relique', nom: 'Détecteur', dit: 'Des flèches indiquent les coffres et tous les objectifs', appliquer: (c) => ({ ...c, detecteur: true }) },
-  { id: 'relique-adaptation', arme: 'relique', sorte: 'relique', nom: 'Adaptation', dit: '+6 % d’améliorations plus rares par événement réussi', appliquer: (c) => ({ ...c, merite: c.merite + 0.06 }) },
+  { id: 'relique-adaptation', arme: 'relique', sorte: 'relique', nom: 'Adaptation', dit: '+10 % d’améliorations plus rares par événement réussi', appliquer: (c) => ({ ...c, merite: c.merite + 0.1 }) }, // (+10 %, d'abord +6 % — Keko, 13/12 : « un peu faible »)
 ]
 /** Une relique de cette race qu'un pilote peut encore prendre, la première (null : toutes prises). */
 export function reliqueDue(race: Race, b: Bonus): Talent | null {
