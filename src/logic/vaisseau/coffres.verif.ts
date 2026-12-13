@@ -102,6 +102,10 @@ const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES
   verifier(`le mini-boss : les trois reliques de sa race (${race.map((x) => x.mutation).join(', ')})`, race.length === 3 && race.every((x) => RELIQUES.find((y) => y.id === x.mutation)?.race === 'innommes'))
   let b: Bonus = []
   for (const x of choix) b = ajouterLeBonus(b, x)
+  // (LE TRI DES COFFRES : ses bannies et ses posées ne sont pas tirées)
+  const bannies = new Set(choix.map((x) => x.id))
+  const sansElles = reliquesDuChoix(5, [], bannies)
+  verifier(`le tri des coffres : les bannies ne reviennent pas (${sansElles.map((x) => x.mutation).join(', ')})`, sansElles.length === 3 && sansElles.every((x) => !bannies.has(x.id)))
   const ensuite = reliquesDuChoix(9, b)
   verifier(`la suivante : rien de déjà pris (${ensuite.map((x) => x.mutation).join(', ')})`, ensuite.length === 3 && ensuite.every((x) => !choix.some((y) => y.mutation === x.mutation)))
   // (les règles des reliques de dégâts retirées du pool restent écrites : jouées par la configuration)

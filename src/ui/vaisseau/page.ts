@@ -2027,8 +2027,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** LE CHOIX D'UN TALENT en cours (null : on joue), ceux gardés en réserve, la fin du délai, l'instant de l'ouverture. */
   let choixDeTalent: Choix | null = null
   let reserveDeTalents = 0
-  /** LE TRI DES CARTES DE CHAQUE PILOTE, pour ce vol (voir `ConfigVaisseau.tri`) : par sa place, 0 ici. */
-  let trisDuVol = new Map<number, Tri>()
+  /**
+   * LE TRI DES CARTES DE CHAQUE PILOTE, pour ce vol (voir `ConfigVaisseau.tri`) : par sa place (0 ici) ET PAR BASSIN — les
+   * niveaux, les cartes spéciales d'armes, les coffres (Keko, 13/12 : « que tout bannissement, relance ou verrouillage ne
+   * concerne que ce pool-là ; une carte de coffre verrouillée apparaîtra au prochain coffre, mais pas au prochain niveau ») :
+   * chaque bassin ses bannies, son tirage, ses cartes posées ; LES COMPTEURS (relances, bannissements, verrous) sont communs,
+   * recopiés d'un bassin aux autres (`poserLeTri`). Le mini-boss n'a pas de tri. Clé : `place:bassin`.
+   */
+  let trisDuVol = new Map<string, Tri>()
   /** L'OUTIL DU TRI EN MAIN : une tape sur une carte la bannit, ou la verrouille ; null, on la maintient pour la prendre. */
   let outilDuChoix: 'bannir' | 'verrou' | null = null
   /** Les cartes vues à chaque place (identifiant et rareté) et l'instant où chacune y est arrivée : une carte neuve remonte sur son ressort. */
@@ -3274,7 +3280,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (ta.mutation === 'relique-strategie') {
       const k = autreEnCours?.k ?? 0
       const tri = triDe(k, CONF)
-      trisDuVol.set(k, { ...tri, relances: tri.relances + 1, bannissements: tri.bannissements + 1, verrous: tri.verrous + 1 })
+      poserLeTri(k, 'niveau', { ...tri, relances: tri.relances + 1, bannissements: tri.bannissements + 1, verrous: tri.verrous + 1 })
     }
     const avant = CONF
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
@@ -3357,7 +3363,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (UNE PUCE : TROIS RELIQUES COMMUNES — voir `reliquesDuChoix` ; LE MINI-BOSS : LES TROIS DE SA RACE — voir `reliquesDeRace` ;
     // toutes prises, trois légendaires)
     const bonus = autre !== null ? autre.ecran.bonus : bonusDuVol
-    const reliques = sorte === 'race' ? reliquesDeRace(modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif).race, bonus) : reliquesDuChoix(graineDuVol + 7919 * k + 31 * pucesVues.size, bonus)
+    // (… LE TRI DES COFFRES : son tirage sale la graine, ses bannies et ses posées sont exclues, puis posées à leur place)
+    const triCoffre = sorte === 'puce' ? triDe(k, autre !== null ? autre.ecran.CONF : CONF, 'coffre') : null
+    const reliques = triCoffre === null ? reliquesDeRace(modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif).race, bonus) : cartesDuTri(triCoffre, reliquesDuChoix(graineDuVol + 7919 * k + 31 * pucesVues.size + 104729 * triCoffre.tirage, bonus, exclusDuTri(triCoffre)))
     if (reliques.length > 0) return reliques
     return cartes.map((ta) => (ta.stat === 'mutation' || ta.tientLieu === true ? ta : carte(ta.cible, ta.stat, 'legendaire')))
   }
@@ -3381,7 +3389,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (toutes les armes portées : chaque nouvelle arme a ses cartes)
     // (… ET UNE DE PLUS PAR ÉVÉNEMENT RÉUSSI — voir `invasion.progression`)
     // (LE TRI DU PILOTE : son tirage sale la graine, ses bannies et ses cartes posées sont exclues, puis posées à leur place)
-    const tri = triDe(autre?.k ?? 0, conf)
+    const tri = triDe(autre?.k ?? 0, conf, bassinDuNiveau(autre))
     // (LA MAÎTRISE « TECHNOLOGIE » — Ingénierie : au premier choix de la partie, des cartes épiques ou mieux — Keko, 12/12 ;
     // d'abord, les communes y montaient d'un cran)
     const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, specialesDesEvenements(), conf.technologie + conf.merite * (m.progression?.reussis ?? 0) /* (ADAPTATION, la relique : par événement réussi — voir `RELIQUES`) */, exclusDuTri(tri), conf.cartesAuChoix)
@@ -3421,11 +3429,38 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (confSansTalents === null) confSansTalents = CONF
     CONF = avecLesBonus(confSansTalents, bonusDuVol)
   }
-  /** LE TRI D'UN PILOTE (voir `trisDuVol`) : neuf au premier regard, de ce que sa configuration lui donne. */
-  function triDe(k: number, conf: ConfigVaisseau): Tri {
-    let tri = trisDuVol.get(k)
-    if (tri === undefined) trisDuVol.set(k, (tri = triNeuf(conf.tri)))
+  /** LES BASSINS DU TRI (voir `trisDuVol`). */
+  type Bassin = 'niveau' | 'speciale' | 'coffre'
+  const BASSINS: Bassin[] = ['niveau', 'speciale', 'coffre']
+  /** LE BASSIN D'UN CHOIX DE NIVEAU : celui des spéciales quand une est due (la règle de `proposer`), sinon celui des niveaux. */
+  function bassinDuNiveau(autre: Autre | null): Bassin {
+    const conf = autre !== null ? autre.ecran.CONF : CONF
+    const prises = mutationsPrises(autre !== null ? autre.ecran.bonus : bonusDuVol)
+    const niveau = parametres.has('speciale') ? Math.max(m.invasion.niveau, NIVEAU_SPECIAL * (prises.length + 1)) : m.invasion.niveau
+    return conf.armes[0] !== undefined && Math.floor(niveau / NIVEAU_SPECIAL) + specialesDesEvenements() > prises.length ? 'speciale' : 'niveau'
+  }
+  /** LE BASSIN DU CHOIX EN COURS d'un pilote : un coffre, un niveau (ou ses spéciales) ; le mini-boss n'en a pas (null). */
+  function bassinDuChoix(autre: Autre | null): Bassin | null {
+    const sorte = pucesDues.get(autre?.k ?? 0)?.[0]
+    return sorte === 'race' ? null : sorte === 'puce' ? 'coffre' : bassinDuNiveau(autre)
+  }
+  /** LE TRI D'UN PILOTE dans un bassin (voir `trisDuVol`) : neuf au premier regard, de ce que sa configuration lui donne — ses compteurs, ceux des autres bassins. */
+  function triDe(k: number, conf: ConfigVaisseau, bassin: Bassin = 'niveau'): Tri {
+    let tri = trisDuVol.get(`${k}:${bassin}`)
+    if (tri === undefined) {
+      const deja = BASSINS.map((b) => trisDuVol.get(`${k}:${b}`)).find((x) => x !== undefined)
+      tri = { ...triNeuf(conf.tri), ...(deja !== undefined ? { relances: deja.relances, bannissements: deja.bannissements, verrous: deja.verrous } : {}) }
+      trisDuVol.set(`${k}:${bassin}`, tri)
+    }
     return tri
+  }
+  /** Le tri d'un bassin change : ses compteurs passent aux autres bassins du pilote. */
+  function poserLeTri(k: number, bassin: Bassin, tri: Tri): void {
+    trisDuVol.set(`${k}:${bassin}`, tri)
+    for (const b of BASSINS) {
+      const x = trisDuVol.get(`${k}:${b}`)
+      if (b !== bassin && x !== undefined) trisDuVol.set(`${k}:${b}`, { ...x, relances: tri.relances, bannissements: tri.bannissements, verrous: tri.verrous })
+    }
   }
   /**
    * UN GESTE DU TRI sur le choix en cours de celui qui choisit ici (le second à l'écran partagé) : relancer, bannir ou
@@ -3439,17 +3474,25 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       return
     }
     const autre = choixDuSecond ? (autres[0] ?? null) : null
-    appliquerLeTri(autre?.k ?? 0, autre !== null ? autre.ecran.CONF : CONF, cartesDuChoix(ch, autre), geste, i)
+    appliquerLeTri(autre, autre !== null ? autre.ecran.CONF : CONF, cartesDuChoix(ch, autre), geste, i)
   }
-  function appliquerLeTri(k: number, conf: ConfigVaisseau, affichees: Talent[], geste: 'relance' | 'bannir' | 'verrou', i: number): void {
-    const tri = triDe(k, conf)
+  function appliquerLeTri(autre: Autre | null, conf: ConfigVaisseau, affichees: Talent[], geste: 'relance' | 'bannir' | 'verrou', i: number): void {
+    const k = autre?.k ?? 0
+    // (… DANS LE BASSIN DU CHOIX EN COURS ; le mini-boss n'en a pas)
+    const bassin = bassinDuChoix(autre)
+    if (bassin === null) return
+    const tri = triDe(k, conf, bassin)
     // (LA MAÎTRISE « RELANCE » : sans relance, on en paie une de 10 % du blindage — ici, celui du pilote de l'appareil)
     if (geste === 'relance' && tri.relances <= 0 && peutPayerLaRelance(k, conf)) {
       m.coque -= 0.1 * conf.coque
-      trisDuVol.set(k, relancer({ ...tri, relances: 1 }))
+      poserLeTri(k, bassin, relancer({ ...tri, relances: 1 }))
       return
     }
-    trisDuVol.set(k, geste === 'relance' ? relancer(tri) : geste === 'bannir' ? bannir(tri, affichees, i, maitrise(conf, 'bannissement')) : verrouillerLaCarte(tri, affichees, i))
+    poserLeTri(k, bassin, geste === 'relance' ? relancer(tri) : geste === 'bannir' ? bannir(tri, affichees, i, maitrise(conf, 'bannissement')) : verrouillerLaCarte(tri, affichees, i))
+  }
+  /** UNE CARTE PRISE dans un bassin : au choix suivant de CE bassin, seules ses verrouillées restent (voir `apresLaPrise`) ; le mini-boss ne touche à rien. */
+  function apresLaPriseDans(k: number, conf: ConfigVaisseau, bassin: Bassin | null, i: number): void {
+    if (bassin !== null) poserLeTri(k, bassin, apresLaPrise(triDe(k, conf, bassin), i, maitrise(conf, 'verrou')))
   }
   /** La relance payée en blindage (la maîtrise « Relance ») : le pilote de l'appareil, s'il lui reste plus de 10 % de son blindage. */
   const peutPayerLaRelance = (k: number, conf: ConfigVaisseau): boolean => k === 0 && !estInvite && maitrise(conf, 'relance') && m.coque > 0.1 * conf.coque
@@ -3457,7 +3500,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function triVu(): { relances: number; bannissements: number; verrous: number; verrouillees: boolean[] } {
     if (estInvite) return distant.choix?.enCours.find((x) => x.k === maPlace)?.tri ?? { relances: 0, bannissements: 0, verrous: 0, verrouillees: [] }
     const autre = choixDuSecond ? (autres[0] ?? null) : null
-    return resumeDuTri(triDe(autre?.k ?? 0, autre !== null ? autre.ecran.CONF : CONF))
+    return resumeDuTri(triDe(autre?.k ?? 0, autre !== null ? autre.ecran.CONF : CONF, bassinDuChoix(autre) ?? 'niveau'))
   }
   const resumeDuTri = (tri: Tri): { relances: number; bannissements: number; verrous: number; verrouillees: boolean[] } => ({ relances: tri.relances, bannissements: tri.bannissements, verrous: tri.verrous, verrouillees: tri.posees.map((x) => x?.verrou === true) })
 
@@ -3876,8 +3919,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const a = autres[j]
       if (a !== undefined && a.choix !== null) {
         const ta = o.talent
+        // (le bassin du choix, avant la prise : une spéciale prise n'est plus due)
+        const bassin = bassinDuChoix(a)
         avecLAutre(j, () => prendreLeTalent(ta))
-        trisDuVol.set(a.k, apresLaPrise(triDe(a.k, a.ecran.CONF), o.place ?? -1, maitrise(a.ecran.CONF, 'verrou')))
+        apresLaPriseDans(a.k, a.ecran.CONF, bassin, o.place ?? -1)
         puceChoisie(a.k)
         a.choix = apresUnChoix(a.choix)
         // (tous ont fini : on rejoue)
@@ -3887,7 +3932,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     if (o.tri !== undefined) {
       const a = autres.find((x) => x.id === de)
-      if (a !== undefined && a.choix !== null) appliquerLeTri(a.k, a.ecran.CONF, cartesDuChoix(a.choix, a), o.tri.geste, o.tri.i)
+      if (a !== undefined && a.choix !== null) appliquerLeTri(a, a.ecran.CONF, cartesDuChoix(a.choix, a), o.tri.geste, o.tri.i)
     }
     if (o.quitte === true) {
       mb.pret = false
@@ -3913,7 +3958,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     envoyeA = tReel
     const ch = choixDeTalent
     const choisit = ch !== null || autres.some((a) => a.choix !== null)
-    const choix: ChoixDistant | null = !choisit ? null : { reste: talentFinA - tReel, enCours: [{ k: 0, pseudo, aFaire: ch?.aFaire ?? 0, cartes: [], rang: 0 }, ...autres.map((a) => ({ k: a.k, pseudo: a.pseudo, aFaire: a.choix?.aFaire ?? 0, cartes: a.choix === null ? [] : cartesDuChoix(a.choix, a), rang: a.choix?.rang ?? 0, tri: resumeDuTri(triDe(a.k, a.ecran.CONF)) }))] }
+    const choix: ChoixDistant | null = !choisit ? null : { reste: talentFinA - tReel, enCours: [{ k: 0, pseudo, aFaire: ch?.aFaire ?? 0, cartes: [], rang: 0 }, ...autres.map((a) => ({ k: a.k, pseudo: a.pseudo, aFaire: a.choix?.aFaire ?? 0, cartes: a.choix === null ? [] : cartesDuChoix(a.choix, a), rang: a.choix?.rang ?? 0, tri: resumeDuTri(triDe(a.k, a.ecran.CONF, bassinDuChoix(a) ?? 'niveau')) }))] }
     const dirs = [t - arriveA < ARRIVE_A ? { x: 0, y: 0 } : directionVoulue(), ...autres.map((a) => a.manche?.d ?? { x: 0, y: 0 })]
     const etat = { n: ++envois, ev: evenementsAEnvoyer, dirs, fige: pauseOuverte || souteOuverte || choisit || pauseDUnInvite(), choix, enVol: enJeu, pauses: quiEstEnPause() }
     evenementsAEnvoyer = []
@@ -4772,13 +4817,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         zone(0, 0, W, H, () => {}, null)
         return
       }
+      // (le bassin du choix, avant la prise : une spéciale prise n'est plus due)
+      const bassin = bassinDuChoix(choixDuSecond ? (autres[0] ?? null) : null)
       // (LE TALENT DU SECOND EST À LUI : sa configuration, son vaisseau — voir `avecLAutre`)
       if (choixDuSecond) avecLAutre(0, () => prendreLeTalent(ta))
       else prendreLeTalent(ta)
-      // (son tri : au choix suivant, seules les verrouillées restent — voir `apresLaPrise`)
+      // (son tri : au choix suivant de CE bassin, seules les verrouillées restent — voir `apresLaPriseDans`)
       const kTri = choixDuSecond ? (autres[0]?.k ?? 1) : 0
       const confTri = choixDuSecond ? (autres[0]?.ecran.CONF ?? CONF) : CONF
-      trisDuVol.set(kTri, apresLaPrise(triDe(kTri, confTri), pris.i, maitrise(confTri, 'verrou')))
+      apresLaPriseDans(kTri, confTri, bassin, pris.i)
       puceChoisie(kTri)
       jouer('equipe')
       choixDeTalent = apresUnChoix(ch)
@@ -4841,7 +4888,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const bxStats = dessous ? xTri + 3 * (LT + 4) : bx
     if (pris === null) bouton(p, bxStats, dessous ? y0 + hautTotal + 6 : y0 - 4, 50, 15, arsenal !== null ? 'RETOUR' : 'STATS', true, () => ((arsenal = arsenal !== null ? null : { arme: null }), (defilArsenal = 0), (outilDuChoix = null)), arsenal !== null ? 'retour' : 'clic')
     // (PAS DE TRI SUR LE CHOIX D'UNE PUCE — ses reliques : rien à relancer, bannir ni verrouiller)
-    if (pris === null && arsenal === null && !aUnePuce(choixDuSecond ? (autres[0]?.k ?? 1) : 0)) {
+    // (LE TRI, AUX NIVEAUX ET AUX COFFRES — pas au mini-boss, qui n'a que ses trois cartes de race ; Keko, 13/12)
+    if (pris === null && arsenal === null && pucesDues.get(choixDuSecond ? (autres[0]?.k ?? 1) : 0)?.[0] !== 'race') {
       const outils: ['relance' | 'bannir' | 'verrou', number][] = [['relance', tri.relances], ['bannir', tri.bannissements], ['verrou', tri.verrous]]
       outils.forEach(([geste, reste], j) => {
         const x = enColonne ? xTri : xTri + j * (LT + 4)
@@ -30407,6 +30455,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }, 1000)
   // (`&direct`, dans le jeu du vortex : on vole tout de suite, sans accueil ni hangar)
   if (VORTEX && parametres.has('direct')) demarrer()
+  // (`&puce` : le choix d'un coffre 3 s après le décollage, `&puce=N` N coffres à la suite ; `&puce=race` : celui du mini-boss — pour les juger d'un lien)
+  if (VORTEX && parametres.has('puce'))
+    for (let i = 0; i < (parametres.get('puce') === 'race' ? 1 : Math.max(1, Number(parametres.get('puce')) || 1)); i++) pucesEnAttente.push({ a: 3, sorte: parametres.get('puce') === 'race' ? 'race' : 'puce' })
   // (`&talent=N` : le choix d'un talent s'ouvre d'emblée, avec N choix à faire — pour le voir d'un lien)
   if (VORTEX && parametres.has('talent')) {
     choixDeTalent = ouvrirLeChoix(Math.max(0, (Number(parametres.get('talent')) || 1) - 1))

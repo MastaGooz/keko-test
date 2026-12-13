@@ -660,8 +660,9 @@ export function reliqueDue(race: Race, b: Bonus): Talent | null {
  * Moins de trois s'il n'en reste pas assez. (Keko, 13/12 : « on retire les cartes spéciales de race du pool des coffres » —
  * elles vont au mini-boss, voir `reliquesDeRace` ; d'abord une relique de race à chaque puce, puis une carte du pool)
  */
-export function reliquesDuChoix(graine: number, b: Bonus): Talent[] {
-  const libre = (mu: Mutation): boolean => !b.some((y) => y.id === `mutation:${mu.id}`)
+// (`exclus` : LE TRI DES COFFRES — ses bannies et ses cartes posées, voir `exclusDuTri` — Keko, 13/12)
+export function reliquesDuChoix(graine: number, b: Bonus, exclus: ReadonlySet<string> = new Set()): Talent[] {
+  const libre = (mu: Mutation): boolean => !b.some((y) => y.id === `mutation:${mu.id}`) && !exclus.has(`mutation:${mu.id}`)
   const libres = RELIQUES_COMMUNES.filter(libre)
   const cartes: Talent[] = []
   for (let k = 0; cartes.length < 3 && libres.length > 0; k++) cartes.push(carteSpeciale(libres.splice(hache(graine, k, 71) % libres.length, 1)[0]))
