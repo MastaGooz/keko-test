@@ -2113,9 +2113,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const membres = new Map<string, Membre>()
   /**
    * (l'hôte) LES PLACES GARDÉES (Keko, 04/12 : « permettre à un joueur qui rejoint ma partie d'y revenir s'il est déconnecté
-   * durant la run ») : un invité qui décroche en vol garde sa place `DUREE_DE_LA_PLACE` secondes, par sa clé — son pilote
+   * durant la run ») : un invité qui décroche en vol garde sa place jusqu'à la fin de la partie, par sa clé — son pilote
    * tel qu'il était, ce que l'écran gardait de lui (sa configuration, ses cartes, son apparence), les ennemis qui étaient à
-   * lui (ils l'attendent en errant) ; revenu par le lien, il la reprend ; passé le temps, elle est libérée.
+   * lui (ils l'attendent en errant) ; revenu par le lien, il la reprend.
    */
   type PlaceGardee = { pilote: Pilote; autre: Autre; ennemis: number[]; depuis: number }
   const placesGardees = new Map<string, PlaceGardee>()
@@ -2123,7 +2123,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   // déconnecté, et quand il a rejoint, il avait perdu toute sa progression » : la place durait deux minutes de temps réel,
   // pause comprise — son téléphone en veille, il est revenu trop tard. Elle se compte maintenant sur `horlogeDesPlaces`, qui
   // ne tourne que la partie animée ; l'invité, lui, réessaie cinq minutes de temps réel)
-  const DUREE_DE_LA_PLACE = 300
+  // (… PUIS JUSQU'À LA FIN DE LA PARTIE — Keko, 13/12 : « aucune limite, jusqu'à la fin de la partie ; un joueur ne va jamais
+  // rejoindre une partie en cours alors qu'il n'a pas commencé dedans » : la place n'est plus libérée, l'invité réessaie
+  // tant que la partie dure ; la pause lui laisse « Retour à la base »)
   /** (l'hôte) Le temps de partie animée — figée (pause, choix, soute), il s'arrête : l'horloge des places gardées. */
   let horlogeDesPlaces = 0
   /** Le pseudo de cet appareil ; s'il est prêt à décoller. */
@@ -3661,7 +3663,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /**
    * (l'invité) LA RECONNEXION (Keko, 04/12 : « permettre à un joueur qui rejoint ma partie d'y revenir s'il est déconnecté
    * durant la run ») : l'hôte perdu en vol, la partie se fige, « Reconnexion… », et un nouvel essai toutes les
-   * `ENTRE_DEUX_ESSAIS` secondes, `DUREE_DE_LA_PLACE` au plus — le temps que l'hôte lui garde sa place ; revenu, il la reprend.
+   * `ENTRE_DEUX_ESSAIS` secondes, tant que la partie dure — l'hôte lui garde sa place jusqu'à la fin ; revenu, il la reprend.
    */
   let reconnexionDepuis: number | null = null
   let prochainEssaiA = 0
@@ -3678,9 +3680,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   function poursuivreLaReconnexion(): void {
     if (reconnexionDepuis === null) return
-    if (tReel - reconnexionDepuis > DUREE_DE_LA_PLACE) {
+    // (… sorti du vol par la pause, il ne réessaie plus)
+    if (!enJeu) {
       reconnexionDepuis = null
-      annoncer(`Salon ${REJOINDRE}`, 'L’hôte est introuvable', true)
       quitterLeSalonDistant()
       return
     }
@@ -3830,16 +3832,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     liaison?.envoyer({ depart: true }, id)
     envoyerLesPilotes()
     return true
-  }
-  /** (l'hôte) LES PLACES GARDÉES TROP LONGTEMPS sont libérées : ses ennemis chassent le plus proche. */
-  function libererLesPlaces(): void {
-    for (const [cle, pl] of placesGardees) {
-      if (horlogeDesPlaces - pl.depuis < DUREE_DE_LA_PLACE) continue
-      placesGardees.delete(cle)
-      m.absents = Math.max(0, (m.absents ?? 0) - 1)
-      for (const e of m.ennemis) if (pl.ennemis.includes(e.id) && e.pour === -1) delete e.pour
-      annoncer('Salon', `${pl.autre.pseudo} est parti`, true)
-    }
   }
   /** (l'hôte) L'ÉQUIPAGE, à chaque invité : qui pilote quoi (pseudo, vaisseau, arme, apparence, configuration), et sa place. */
   function envoyerLesPilotes(): void {
@@ -29860,7 +29852,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // (À DISTANCE : l'hôte envoie l'état du monde ; l'invité, son manche et son vaisseau, trente fois par seconde)
     if (estHote && enJeu) envoyerUnEtat()
-    if (estHote && enJeu && placesGardees.size > 0) libererLesPlaces()
     // (l'invité qui a perdu l'hôte en vol : un nouvel essai — voir `reconnexionDepuis`)
     if (estInvite) poursuivreLaReconnexion()
     // (LE BANC À PLUSIEURS : l'état que l'hôte enverrait, mesuré toutes les deux secondes — voir `EQUIPAGE_DE_BANC`)
@@ -30221,11 +30212,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     dessinerLeScore(p)
     if (VORTEX) dessinerLInvasion(p)
     // (l'invité qui se reconnecte : la partie figée, et pourquoi)
-    if (reconnexionDepuis !== null) {
-      const reste = Math.max(0, Math.ceil(DUREE_DE_LA_PLACE - (tReel - reconnexionDepuis)))
-      ecrire(p, 'Reconnexion...', W / 2, H / 2 - 10, OR_DES_OBJECTIFS[4], { align: 'center', police: GRAS, contour: MATIERES.encre.contour })
-      ecrire(p, `${reste} s`, W / 2, H / 2 + 6, COQUE[5], { align: 'center', contour: MATIERES.encre.contour })
-    }
+    if (reconnexionDepuis !== null) ecrire(p, 'Reconnexion...', W / 2, H / 2 - 10, OR_DES_OBJECTIFS[4], { align: 'center', police: GRAS, contour: MATIERES.encre.contour })
     if (VORTEX) dessinerLaProgression(p)
     dessinerLeSalon(p)
     dessinerLesAllies(p)
@@ -30283,7 +30270,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * reconnecter cinq minutes (`perdreLHoteEnVol`), la reprend ; L'INVITÉ ne garde que le salon : rouvert, il le rejoint
    * seul, et l'hôte lui rend sa place. Effacée à la fin de la partie et au retour à la base, ou si elle ne se
    * relit pas (une version du jeu trop différente) ; SANS LIMITE DE TEMPS (Keko, 13/12 : « aucune limite au temps, plutôt
-   * que 24 heures » ; celle de l'invité, elle, ne vaut que le temps où l'hôte lui garde sa place, `DUREE_DE_LA_PLACE`).
+   * que 24 heures » ; celle de l'invité non plus : l'hôte lui garde sa place jusqu'à la fin de la partie).
    */
   const CLE_DE_LA_PARTIE = 'nova-partie'
   const TOUTES_LES = 15
@@ -30325,7 +30312,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const brut = localStorage.getItem(CLE_DE_LA_PARTIE)
       if (brut === null) return null
       const g = depuisTexte<(PartieGardee | { invite: string }) & { a: number }>(brut)
-      const valable = 'invite' in g ? Date.now() - g.a < DUREE_DE_LA_PLACE * 1000 && estInvite && g.invite === REJOINDRE : !estInvite && g.monde?.invasion !== undefined && flotte.vaisseaux[g.modele] !== undefined
+      const valable = 'invite' in g ? estInvite && g.invite === REJOINDRE : !estInvite && g.monde?.invasion !== undefined && flotte.vaisseaux[g.modele] !== undefined
       if (!valable) {
         effacerLaPartie()
         return null
