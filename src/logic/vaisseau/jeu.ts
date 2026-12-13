@@ -836,12 +836,18 @@ export const VAISSEAU = {
      * plafond, une sorte cède sa place à une sorte au contact. *Les parts sont de moi, sur ce que Keko a fixé — le cornu à
      * 25 puis 50 %, le petit à 10 % de son contact à la fin.* Une sorte que met un lien d'essai (`&rayonneurs=P`… : son
      * `palier` à 0) garde sa `part`, en plus.
+     * (… UN PAR UN, LISSÉS — Keko, 13/12 : « plutôt que deux par deux à chaque événement, un par un : après un événement,
+     * entre deux événements… » ; « un créneau avant l'événement, entre le début et l'événement » : DIX PALIERS — le départ,
+     * puis tour à tour le milieu d'un intervalle de la barre et la fin d'un événement, jusqu'au milieu entre le dernier et le
+     * boss (voir `palierDeLaPartie`). Dans l'ordre : le cracheur ; le kamikaze et le cornu à 50 % ; l'éventreur ; le
+     * cracheur lourd ; les tisseurs ; le scindeur ; le mortier et le gardien ; le cuirassier ; le rayonneur. Les parts de fin
+     * de partie sont celles d'avant.)
      */
     flot: {
-      categories: [[1, 0, 0], [0.85, 0.1, 0.05], [0.77, 0.15, 0.08], [0.7, 0.2, 0.1], [0.65, 0.25, 0.1]] as number[][],
-      contact: { cornu: [0.25, 0.5, 0.5, 0.5, 0.5], eventreur: [0, 0, 0.2, 0.2, 0.2], scindeur: [0, 0, 0, 0.1, 0.12], cuirassier: [0, 0, 0, 0, 0.08] } as Partial<Record<SorteDInsecte, number[]>>,
-      distance: { cracheur: [0, 1, 0.6, 0.45, 0.4], cracheurLourd: [0, 0, 0.4, 0.3, 0.28], mortier: [0, 0, 0, 0.25, 0.2], rayonneur: [0, 0, 0, 0, 0.12] } as Partial<Record<SorteDInsecte, number[]>>,
-      speciaux: { larve: [0, 1, 0.6, 0.5, 0.5], tisseur: [0, 0, 0.4, 0.3, 0.3], gardien: [0, 0, 0, 0.2, 0.2] } as Partial<Record<SorteDInsecte, number[]>>,
+      categories: [[1, 0, 0], [0.9, 0.1, 0], [0.85, 0.1, 0.05], [0.85, 0.1, 0.05], [0.8, 0.15, 0.05], [0.77, 0.15, 0.08], [0.77, 0.15, 0.08], [0.7, 0.2, 0.1], [0.7, 0.2, 0.1], [0.65, 0.25, 0.1]] as number[][],
+      contact: { cornu: [0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], eventreur: [0, 0, 0, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], scindeur: [0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.12, 0.12], cuirassier: [0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08] } as Partial<Record<SorteDInsecte, number[]>>,
+      distance: { cracheur: [0, 1, 1, 1, 0.6, 0.6, 0.6, 0.45, 0.45, 0.4], cracheurLourd: [0, 0, 0, 0, 0.4, 0.4, 0.4, 0.3, 0.3, 0.28], mortier: [0, 0, 0, 0, 0, 0, 0, 0.25, 0.25, 0.2], rayonneur: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.12] } as Partial<Record<SorteDInsecte, number[]>>,
+      speciaux: { larve: [0, 0, 1, 1, 1, 0.6, 0.6, 0.5, 0.5, 0.5], tisseur: [0, 0, 0, 0, 0, 0.4, 0.4, 0.3, 0.3, 0.3], gardien: [0, 0, 0, 0, 0, 0, 0, 0.2, 0.2, 0.2] } as Partial<Record<SorteDInsecte, number[]>>,
     },
     tisseur: { vie: 112, taille: 2.2, vitesse: 27 / 40, morsure: 1.5, butin: 11, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 4, fil: { portee: 190, ecart: 110, charge: 0.8, degats: 2, epaisseur: 4, cadence: 1, cherche: 220 } },
     cracheurLourd: { vie: 18, /** (×3 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 6) */ taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, minute: 0, palier: 3, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
@@ -4509,12 +4515,22 @@ export function partDe(c: ConfigVaisseau, sorte: SorteDInsecte, palier: number, 
   return 0
 }
 
-/** LE PALIER DE LA PARTIE (voir `partDe`) : 1 au départ, un de plus à chaque événement fini, réussi ou raté, 5 au plus ; sans la barre des événements, un toutes les trois minutes. */
-export const PALIER_MAX = 5
+/**
+ * LE PALIER DE LA PARTIE (voir `partDe`, `invasion.flot`) : 1 au départ, un de plus à chaque événement fini, réussi ou
+ * raté — LE MINI-BOSS NE COMPTE PAS (Keko, 13/12) —, ET UN DE PLUS AU MILIEU DE CHAQUE INTERVALLE DE LA BARRE (Keko, 13/12 :
+ * « un par un ») : entre le départ et le premier événement, entre deux événements, entre le dernier et le boss — le temps de
+ * la barre, qui s'arrête pendant un événement ; 10 au plus. Sans la barre des événements, un toutes les 90 secondes.
+ */
+export const PALIER_MAX = 10
 export function palierDeLaPartie(c: ConfigVaisseau, m: Monde): number {
-  const pr = c.invasion.progression.active ? m.progression : undefined
-  // (… LE MINI-BOSS NE COMPTE PAS — Keko, 13/12 : « le mini-boss ne compte pas comme un événement »)
-  return Math.min(PALIER_MAX, 1 + (pr !== undefined ? pr.resultats.filter((x, i) => x != null && i !== c.invasion.progression.miniBoss.rang).length : Math.floor(m.t / 180)))
+  const P = c.invasion.progression
+  const pr = P.active ? m.progression : undefined
+  if (pr === undefined) return Math.min(PALIER_MAX, 1 + Math.floor(m.t / 90))
+  const finis = pr.resultats.filter((x, i) => x != null && i !== P.miniBoss.rang).length
+  const jalons = [0, ...P.etapes.filter((_, i) => i !== P.miniBoss.rang), 1]
+  let milieux = 0
+  for (let i = 0; i + 1 < jalons.length; i++) if (pr.temps + 1e-6 >= ((jalons[i] + jalons[i + 1]) / 2) * P.duree) milieux++
+  return Math.min(PALIER_MAX, 1 + finis + milieux)
 }
 
 function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], force?: SorteDInsecte, pour?: number): void {

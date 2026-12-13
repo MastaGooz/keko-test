@@ -14488,3 +14488,27 @@ Les plafonds, chacun le sien (Keko) : 3 kamikazes (cadavres compris), 2 paires d
 (`speciauxMax`, 5) est retiré.** À son plafond, une sorte cède sa place à une sorte au contact, tirée dans sa table (à son
 plafond elle aussi : un petit) — d'abord toujours un petit. Les liens d'essai (`&rayonneurs=P`…) posent encore leur part
 en plus. Le cuirassier garde sa vie (75).
+
+### Les monstres entrent un par un (13/12)
+
+Keko : « plutôt que deux par deux à chaque événement, distance et mêlée, on peut lisser et faire un par un : après un
+événement, entre deux événements… » ; « on peut rajouter un créneau entre le début de la game et l'événement » ; « pose
+ça ». **Dix paliers** (`PALIER_MAX`, `palierDeLaPartie`) : le départ, puis tour à tour le milieu d'un intervalle de la barre
+(son temps à elle, qui s'arrête pendant un événement) et la fin d'un événement ; le mini-boss ne compte pas, le milieu entre
+le 2e et le 3e événement tombe à son heure. Sur la barre de 15 minutes :
+
+| barre | moment | entre en jeu |
+|---|---|---|
+| 1:00 | — | le cornu (25 %) |
+| 1:15 | avant l'événement 1 | le cracheur |
+| 2:30 | événement 1 | le kamikaze ; le cornu à 50 % |
+| 3:45 | entre deux | l'éventreur |
+| 5:00 | événement 2 | le cracheur lourd |
+| 7:30 | entre deux (le mini-boss) | les tisseurs |
+| 10:00 | événement 3 | le scindeur |
+| 11:15 | entre deux | le mortier et le gardien (le seul doublé : dix monstres pour neuf moments) |
+| 12:30 | événement 4 | le cuirassier |
+| 13:45 | avant le boss | le rayonneur |
+
+Les parts de fin de partie ne changent pas ; chaque nouveau venu prend la sienne en entrant (`invasion.flot`, dix colonnes).
+Sans la barre, un palier toutes les 90 secondes.

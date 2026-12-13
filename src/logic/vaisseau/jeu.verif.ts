@@ -6361,7 +6361,7 @@ for (const vortex of [true, false]) {
   for (let i = 0; i < 60 * 4; i++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
   const vPetit = Math.hypot(petit.corps.vx, petit.corps.vy)
   const vBlinde = Math.hypot(blinde.corps.vx, blinde.corps.vy)
-  verifier(`le cuirassier : ${p(3) * 100} % au palier 3, ${(p(4) * 100).toFixed(1)} % au palier 4 (son palier, d'un coup — Keko, 05/12 : aux événements, plus à la minute), ${(p(5) * 100).toFixed(1)} % au palier 5 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(3) === 0 && p(4) === 0 && Math.abs(p(5) - 0.65 * 0.08) < 1e-9 && g.vie === 75 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
+  verifier(`le cuirassier : ${p(8) * 100} % au palier 8, ${(p(9) * 100).toFixed(1)} % au palier 9 (son palier, d'un coup — Keko, 05/12 : aux événements, plus à la minute), ${(p(10) * 100).toFixed(1)} % au palier 10 ; ${120 * g.vie} points de vie, rayon ${rayonDe(cfg, blinde)}, ${Math.round(vBlinde)} contre ${Math.round(vPetit)} de vitesse, ${g.butin} pépites`, p(8) === 0 && Math.abs(p(9) - 0.7 * 0.08) < 1e-9 && Math.abs(p(10) - 0.65 * 0.08) < 1e-9 && g.vie === 75 && Math.abs(rayonDe(cfg, blinde) - 11) < 1e-9 && vBlinde < vPetit * 0.75 && g.butin === 21)
 }
 
 // LE MOUCHERON, LE MENU FRETIN (Keko, 21/11) : un insecte sur trois dès le départ ; un quart de la vie, 0,6 fois la
@@ -6890,13 +6890,20 @@ for (const vortex of [true, false]) {
   // (… AUX PALIERS DES ÉVÉNEMENTS — Keko, 05/12 : « des tiers, 1 à 5 pour les 5 segments » ; deux sortes de plus à chacun,
   // le cornu au premier, après sa minute)
   const nouvelles = (n: number): string[] => SORTES_D_INSECTES.filter((so) => partDe(cfg, so, n) > 0 && partDe(cfg, so, n - 1) === 0)
-  const paliers = [1, 2, 3, 4, 5].map((n) => `palier ${n} : ${nouvelles(n).join(', ') || '—'}`)
+  const paliers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `palier ${n} : ${nouvelles(n).join(', ') || '—'}`)
   const wp = nouveauMonde(cfg, 87)
   const palierA = (fini: number): number => {
     wp.progression = { temps: 0, prochain: fini, reussis: 0, resultats: Array.from({ length: fini }, () => 'reussi' as const), enCours: null }
     return palierDeLaPartie(cfg, wp)
   }
   const parFini = [0, 1, 2, 3, 4, 5].map(palierA)
+  // (la barre et ses événements ensemble : chaque milieu d'intervalle, puis chaque événement fini — le mini-boss ne compte pas)
+  const PG = cfg.invasion.progression
+  const parBarre = [0, 1 / 12, 2 / 12, 3 / 12, 4 / 12, 6 / 12, 8 / 12, 9 / 12, 10 / 12, 11 / 12].map((f, k) => {
+    const fini = [0, 0, 1, 1, 2, 3, 4, 4, 5, 5][k]
+    wp.progression = { temps: f * PG.duree, prochain: fini, reussis: 0, resultats: Array.from({ length: fini }, () => 'reussi' as const), enCours: null }
+    return palierDeLaPartie(cfg, wp)
+  })
   const cornuAttend = partDe(cfg, 'cornu', 1, 0.5) === 0 && partDe(cfg, 'cornu', 1, 1) > 0
   const w = nouveauMonde(cfg, 87)
   const plafond = (niveau: number, joueurs: number): number => {
@@ -6912,10 +6919,11 @@ for (const vortex of [true, false]) {
   w.ennemis = []
   w.trouNoir = { x: 0, y: 0, debut: 0 }
   const boss = vivantsMaxDe(cfg, w)
-  verifier(`les paliers : ${paliers.join(' ; ')} ; après 0 à 5 événements finis, le palier ${parFini.join(', ')} ; le cornu attend sa minute (${cornuAttend}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
+  verifier(`les paliers : ${paliers.join(' ; ')} ; après 0 à 5 événements finis, le palier ${parFini.join(', ')}, par la barre ${parBarre.join(', ')} ; le cornu attend sa minute (${cornuAttend}) ; le plafond des vivants ${p1} au niveau 1, ${p50} au 50, ${p100} au 100, ${p150} au 150 ; à deux ${duo}, à quatre ${quatuor} ; pendant un mini-boss ${miniBoss}, pendant le boss ${boss}`,
     // (… EN TROIS CATÉGORIES, LE MINI-BOSS HORS DU COMPTE — Keko, 13/12, voir `invasion.flot` : un de plus par catégorie à
     // chaque événement ; le rang 2, le mini-boss, ne fait pas monter le palier)
-    nouvelles(1).join() === 'cornu' && nouvelles(2).join() === 'larve,cracheur' && nouvelles(3).join() === 'cracheurLourd,eventreur,tisseur' && nouvelles(4).join() === 'mortier,gardien,scindeur' && nouvelles(5).join() === 'cuirassier,rayonneur' && parFini.join() === '1,2,3,3,4,5' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
+    // (… PUIS UN PAR UN, AU MILIEU DES INTERVALLES AUSSI — Keko, 13/12)
+    ['cornu', 'cracheur', 'larve', 'eventreur', 'cracheurLourd', 'tisseur', 'scindeur', 'mortier,gardien', 'cuirassier', 'rayonneur'].every((x, i) => nouvelles(i + 1).join() === x) && parFini.join() === '1,2,3,3,4,5' && parBarre.join() === '1,2,3,4,5,6,7,8,9,10' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
@@ -9054,7 +9062,7 @@ for (const vortex of [true, false]) {
 // LE FLOT EN TROIS CATÉGORIES (Keko, 13/12 — voir `invasion.flot`) : au dernier palier, le rayonneur deux fois plus rare que
 // le cuirassier ; le petit à 6,5 % ; les parts font le tout
 {
-  const pd = (s: SorteDInsecte): number => partDe(VAISSEAU, s, 5)
+  const pd = (s: SorteDInsecte): number => partDe(VAISSEAU, s, 10)
   const somme = SORTES_D_INSECTES.reduce((t, s) => t + pd(s), 0)
   const petit = 1 - somme
   verifier(`le flot en fin de partie : petit ${(petit * 100).toFixed(1)} %, cornu ${(pd('cornu') * 100).toFixed(1)}, cuirassier ${(pd('cuirassier') * 100).toFixed(1)}, rayonneur ${(pd('rayonneur') * 100).toFixed(1)}, kamikaze ${(pd('larve') * 100).toFixed(1)}, gardien ${(pd('gardien') * 100).toFixed(1)}`,
