@@ -617,7 +617,7 @@ export const RELIQUES: Mutation[] = [
   { id: 'relique-festin', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Festin', dit: 'Chaque ennemi que vous tuez régénère un peu de blindage', appliquer: (c) => ({ ...c, festin: Math.max(c.festin, 0.002) }) },
   // (MUTAGÈNE — Keko, 13/12 : « les ennemis ont une chance de lâcher un petit brin d'ADN ; il rend l'équivalent de 3 secondes
   // de régénération au rythme actuel, cumulable »)
-  { id: 'relique-mutagene', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Mutagène', dit: 'Des brins d’ADN tombent, qui rendent 3 s de régénération', appliquer: (c) => ({ ...c, adn: Math.max(c.adn, 3) }) },
+  { id: 'relique-mutagene', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Mutagène', dit: 'Vous trouvez de l’ADN qui vous régénère', appliquer: (c) => ({ ...c, adn: Math.max(c.adn, 3) }) },
   // LES VECTRANS
   { id: 'relique-etheres', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Condensateur', dit: 'Le bouclier se recharge deux fois plus tôt', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, delai: c.bouclier.delai * 0.5 } }) },
   // (SURVOLTEUR — Keko, 13/12 : « pas le délai après lequel il commence ; le temps qu'il lui faut pour se régénérer en entier »)
@@ -631,7 +631,7 @@ export const RELIQUES: Mutation[] = [
   { id: 'relique-reflux', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Reflux', dit: 'Un coup déphasé rend un peu de blindage', appliquer: (c) => ({ ...c, soinAuDephasage: Math.max(c.soinAuDephasage, 0.05) }) },
   // (VESTIGE — Keko, 13/12 : « un objet à ramasser qui augmente la chance de déphasage du prochain coup subi ; s'il n'est pas
   // déclenché, le bonus est quand même consommé » : +25 %, cumulable)
-  { id: 'relique-vestige', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Vestige', dit: 'Des vestiges tombent : +25 % de déphasage au coup suivant', appliquer: (c) => ({ ...c, vestige: Math.max(c.vestige, 0.25) }) },
+  { id: 'relique-vestige', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Vestige', dit: 'Vous trouvez des vestiges qui augmentent le déphasage au prochain coup', appliquer: (c) => ({ ...c, vestige: Math.max(c.vestige, 0.25) }) },
 ]
 /** LES RELIQUES COMMUNES, À TOUTES LES RACES (Keko, 12/12 — inspirées des parchemins de Spell Brigade) : elles complètent le choix d'une puce. */
 export const RELIQUES_COMMUNES: Mutation[] = [
