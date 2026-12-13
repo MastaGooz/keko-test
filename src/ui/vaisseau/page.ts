@@ -3335,7 +3335,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function cartesDuChoix(ch: Choix, autre: Autre | null): Talent[] {
     const cartes = cartesDuChoixSansPuce(ch, autre)
     if (!aUnePuce(autre?.k ?? 0)) return cartes
-    // (UNE RELIQUE DE SA RACE ET DES COMMUNES — voir `reliquesDuChoix` ; toutes prises, trois légendaires)
+    // (TROIS RELIQUES D'UN SEUL POOL, LES DEUX DE SA RACE ET LES COMMUNES — voir `reliquesDuChoix` ; toutes prises, trois légendaires)
     const k = autre?.k ?? 0
     const reliques = reliquesDuChoix(graineDuVol + 7919 * k + 31 * pucesVues.size, modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif).race, autre !== null ? autre.ecran.bonus : bonusDuVol)
     if (reliques.length > 0) return reliques

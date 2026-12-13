@@ -95,7 +95,11 @@ const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES
 {
   const c = base
   const choix = reliquesDuChoix(5, 'humains', [])
-  verifier(`une puce : une relique de l'Empire, deux communes (${choix.map((x) => x.mutation).join(', ')})`, choix.length === 3 && new Set(choix.map((x) => x.mutation)).size === 3 && RELIQUES.find((y) => y.id === choix[0].mutation)?.race === 'humains' && choix.slice(1).every((x) => RELIQUES_COMMUNES.some((y) => y.id === x.mutation)))
+  const duPool = (id: string | undefined): boolean => RELIQUES.some((y) => y.id === id && y.race === 'humains') || RELIQUES_COMMUNES.some((y) => y.id === id)
+  verifier(`une puce : trois reliques du pool de l'Empire (${choix.map((x) => x.mutation).join(', ')})`, choix.length === 3 && new Set(choix.map((x) => x.mutation)).size === 3 && choix.every((x) => duPool(x.mutation)))
+  // (la relique de race n'est plus systématique : sur 200 puces, elle manque parfois, et paraît parfois)
+  const avecRace = Array.from({ length: 200 }, (_, g) => reliquesDuChoix(g, 'humains', []).some((x) => RELIQUES.some((y) => y.id === x.mutation))).filter(Boolean).length
+  verifier(`… la relique de race, une carte du pool comme une autre (dans ${avecRace} puces sur 200)`, avecRace > 40 && avecRace < 160)
   let b: Bonus = []
   for (const x of choix) b = ajouterLeBonus(b, x)
   const ensuite = reliquesDuChoix(9, 'humains', b)

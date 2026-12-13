@@ -645,16 +645,15 @@ export function reliqueDue(race: Race, b: Bonus): Talent | null {
   return r === undefined ? null : carteSpeciale(r)
 }
 /**
- * LE CHOIX D'UNE PUCE (Keko, 12/12 : « une puce montre trois cartes : la relique de race, et on complète avec des cartes
- * communes ») : UNE relique de sa race pas encore prise, tirée sur la graine, puis des communes pas encore prises ; toutes
- * uniques dans la partie. Moins de trois s'il n'en reste pas assez.
+ * LE CHOIX D'UNE PUCE : trois reliques pas encore prises, tirées sur la graine dans UN SEUL POOL — les deux de sa race et
+ * les communes ; toutes uniques dans la partie. Moins de trois s'il n'en reste pas assez.
+ * (Keko, 13/12 : « ne pas proposer l'amélioration de race systématiquement et la rendre comme une carte normale du pool » ;
+ * d'abord, le 12/12, une relique de race à chaque puce et deux communes)
  */
 export function reliquesDuChoix(graine: number, race: Race, b: Bonus): Talent[] {
   const libre = (mu: Mutation): boolean => !b.some((y) => y.id === `mutation:${mu.id}`)
+  const libres = [...RELIQUES.filter((mu) => mu.race === race), ...RELIQUES_COMMUNES].filter(libre)
   const cartes: Talent[] = []
-  const siennes = RELIQUES.filter((mu) => mu.race === race && libre(mu))
-  if (siennes.length > 0) cartes.push(carteSpeciale(siennes[hache(graine, 0, 73) % siennes.length]))
-  const libres = RELIQUES_COMMUNES.filter(libre)
   for (let k = 0; cartes.length < 3 && libres.length > 0; k++) cartes.push(carteSpeciale(libres.splice(hache(graine, k, 71) % libres.length, 1)[0]))
   return cartes
 }
