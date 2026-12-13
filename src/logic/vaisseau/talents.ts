@@ -607,9 +607,9 @@ export const RELIQUES: Mutation[] = [
   // L'EMPIRE
   { id: 'relique-humains', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Blindage d’élite', dit: '+1 plaque de surblindage', appliquer: (c) => ({ ...c, plaques: c.plaques + 1 }) },
   // (RÉACTIF — Keko, 13/12 : « ramasser une plaque rend invincible un bref instant ; 1 seconde, sans le spécifier sur la carte »)
-  { id: 'relique-reactif', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Réactif', dit: 'Ramasser une plaque de surblindage rend brièvement intouchable', appliquer: (c) => ({ ...c, intouchableALaPlaque: Math.max(c.intouchableALaPlaque, 1) }) },
+  { id: 'relique-reactif', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Réactif', dit: 'Ramasser une plaque de surblindage rend brièvement invulnérable', appliquer: (c) => ({ ...c, intouchableALaPlaque: Math.max(c.intouchableALaPlaque, 1) }) },
   // (FERRAILLAGE — Keko, 13/12 : « une chance de trouver du super blindage ; elles régénèrent 2 plaques au lieu d'une ; 10 % »)
-  { id: 'relique-ferraillage', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Ferraillage', dit: 'Vous trouvez parfois du super blindage, qui répare 2 plaques', appliquer: (c) => ({ ...c, superPlaque: Math.max(c.superPlaque, 0.1) }) },
+  { id: 'relique-ferraillage', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Ferraillage', dit: 'Vous trouvez du super blindage qui répare 2 plaques', appliquer: (c) => ({ ...c, superPlaque: Math.max(c.superPlaque, 0.1) }) },
   // LES XÉNOÏDES
   { id: 'relique-essaim', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Chair vive', dit: '+1 % de régénération par % de vie manquant', appliquer: (c) => ({ ...c, regenerationManquante: c.regenerationManquante + 1 }) },
   // (FESTIN — Keko, 13/12 : « à chaque fois que vous tuez un ennemi, vous régénérez de la vie ; trouver le bon montant » :
@@ -624,7 +624,7 @@ export const RELIQUES: Mutation[] = [
   { id: 'relique-survolteur', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Survolteur', dit: 'Une fois lancée, la recharge du bouclier est deux fois plus rapide', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, regain: c.bouclier.regain * 2, ...(c.bouclier.plein !== undefined ? { plein: c.bouclier.plein / 2 } : {}) } }) },
   // (CELLULE — Keko, 13/12 : « OK pour une recharge avec les Vectrans » ; puis « plutôt rendre 25 % du bouclier, sans lancer le
   // rechargement s'il est encore en cd »)
-  { id: 'relique-cellule', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Cellule', dit: 'Des cellules tombent, qui rendent 25 % du bouclier', appliquer: (c) => ({ ...c, cellule: Math.max(c.cellule, 0.25) }) },
+  { id: 'relique-cellule', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Cellule', dit: 'Vous trouvez des cellules qui rendent 25 % du bouclier', appliquer: (c) => ({ ...c, cellule: Math.max(c.cellule, 0.25) }) },
   // LES YHG'THARR
   { id: 'relique-innommes', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Faille', dit: 'Le déphasage rend brièvement invulnérable', appliquer: (c) => ({ ...c, invulnerableApresDephasage: Math.max(c.invulnerableApresDephasage, 0.5) }) },
   // (REFLUX — Keko, 13/12 : « le déphasage rend un peu de blindage » : 3 %, puis 5 %)
