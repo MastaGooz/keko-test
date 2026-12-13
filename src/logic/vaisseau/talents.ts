@@ -593,50 +593,59 @@ export const ARMES_DE_FACTION: ArmeDeFaction[] = [
 export const armeDeFaction = (id: string): ArmeDeFaction | undefined => ARMES_DE_FACTION.find((x) => x.id === id)
 
 /**
- * LES RELIQUES, LES CARTES DES PUCES (Keko, 12/12 : « quatre cartes dans le pool, même aspect que les cartes spéciales ; une
- * pour chaque race » — voir `invasion.coffres`) : une puce prise, chaque pilote se voit proposer LA SEULE RELIQUE DE SA RACE ;
- * UNIQUES, elles ne se cumulent pas (prise, elle ne revient plus de la partie) — « les quatre premières, on en fera plus ».
- * De la sorte `relique` : aucun tirage des spéciales ne les voit, et elles ne comptent pas parmi les spéciales prises.
+ * LES RELIQUES, LES CARTES DES PUCES (Keko, 12/12 : « même aspect que les cartes spéciales ; une pour chaque race » — voir
+ * `invasion.coffres`) : UNIQUES, elles ne se cumulent pas (prise, elle ne revient plus de la partie). De la sorte `relique` :
+ * aucun tirage des spéciales ne les voit, et elles ne comptent pas parmi les spéciales prises.
+ * DEUX PAR RACE, et les COMMUNES à toutes (`RELIQUES_COMMUNES`) — Keko, 13/12 : le tout-race essayé, puis « rollback : on
+ * diminue notre pool et on se retrouve avec 4 cartes alors qu'on a 3 fois 3 choix dans la partie ». PAS DE DÉGÂTS NI DE CRITIQUE (12/12 : « des cartes
+ * défensives ou utilitaires » : Ancrage, Dos au mur, Vétéran, Surchauffe et Trophée retirées ; leurs règles restent écrites —
+ * `ConfigVaisseau.ancrage`…, `degatsDesReliques`).
  */
 export const RELIQUES: Mutation[] = [
+  // L'EMPIRE
   { id: 'relique-humains', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Blindage d’élite', dit: '+1 plaque de surblindage', appliquer: (c) => ({ ...c, plaques: c.plaques + 1 }) },
+  // (RÉACTIF — Keko, 13/12 : « ramasser une plaque rend invincible un bref instant ; 1 seconde, sans le spécifier sur la carte »)
+  { id: 'relique-reactif', arme: 'relique', sorte: 'relique', race: 'humains', nom: 'Réactif', dit: 'Ramasser une plaque de surblindage rend brièvement intouchable', appliquer: (c) => ({ ...c, intouchableALaPlaque: Math.max(c.intouchableALaPlaque, 1) }) },
+  // LES XÉNOÏDES
   { id: 'relique-essaim', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Chair vive', dit: '+1 % de régénération par % de vie manquant', appliquer: (c) => ({ ...c, regenerationManquante: c.regenerationManquante + 1 }) },
+  // (FESTIN — Keko, 13/12 : « à chaque fois que vous tuez un ennemi, vous régénérez de la vie ; trouver le bon montant » :
+  // 0,2 % par ennemi, 1 % par seconde au plus, à régler en jeu)
+  { id: 'relique-festin', arme: 'relique', sorte: 'relique', race: 'essaim', nom: 'Festin', dit: 'Chaque ennemi que vous tuez régénère un peu de blindage', appliquer: (c) => ({ ...c, festin: Math.max(c.festin, 0.002) }) },
+  // LES VECTRANS
   { id: 'relique-etheres', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Condensateur', dit: 'Le bouclier se recharge deux fois plus tôt', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, delai: c.bouclier.delai * 0.5 } }) },
+  // (SURVOLTEUR — Keko, 13/12 : « pas le délai après lequel il commence ; le temps qu'il lui faut pour se régénérer en entier »)
+  { id: 'relique-survolteur', arme: 'relique', sorte: 'relique', race: 'etheres', nom: 'Survolteur', dit: 'Une fois lancée, la recharge du bouclier est deux fois plus rapide', appliquer: (c) => ({ ...c, bouclier: { ...c.bouclier, regain: c.bouclier.regain * 2, ...(c.bouclier.plein !== undefined ? { plein: c.bouclier.plein / 2 } : {}) } }) },
+  // LES YHG'THARR
   { id: 'relique-innommes', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Faille', dit: 'Le déphasage rend brièvement invulnérable', appliquer: (c) => ({ ...c, invulnerableApresDephasage: Math.max(c.invulnerableApresDephasage, 0.5) }) },
+  // (REFLUX — Keko, 13/12 : « le déphasage rend un peu de blindage » : 3 %)
+  { id: 'relique-reflux', arme: 'relique', sorte: 'relique', race: 'innommes', nom: 'Reflux', dit: 'Un coup déphasé rend un peu de blindage', appliquer: (c) => ({ ...c, soinAuDephasage: Math.max(c.soinAuDephasage, 0.03) }) },
 ]
-/**
- * LES RELIQUES COMMUNES, À TOUTES LES RACES (Keko, 12/12 — inspirées des parchemins de Spell Brigade : Attunement, Blood Speed,
- * Bountiful Quests, Cauldron of Power, Hunting Trophy, Delayed Fate ; passées au crible des cartes qui tiennent sur un build
- * boosté) : elles complètent le choix d'une puce, à côté de la relique de sa race.
- */
-// (PAS DE DÉGÂTS NI DE CRITIQUE DANS CE POOL — Keko, 12/12 : « des cartes défensives ou utilitaires » : Ancrage, Dos au mur,
-// Vétéran, Surchauffe et Trophée retirées ; leurs règles restent écrites — `ConfigVaisseau.ancrage`…, `degatsDesReliques`)
+/** LES RELIQUES COMMUNES, À TOUTES LES RACES (Keko, 12/12 — inspirées des parchemins de Spell Brigade) : elles complètent le choix d'une puce. */
 export const RELIQUES_COMMUNES: Mutation[] = [
   { id: 'relique-prospecteur', arme: 'relique', sorte: 'relique', nom: 'Prospecteur', dit: 'Les astéroïdes donnent 50 % de cristaux en plus', appliquer: (c) => ({ ...c, prospecteur: c.prospecteur + 0.5 }) },
-  // (PARE-BALLES, STRATÉGIE — Keko, 12/12 : retenues parmi mes propositions ; « Arsenal », renommée)
   { id: 'relique-pare-balles', arme: 'relique', sorte: 'relique', nom: 'Pare-balles', dit: '-25 % de dégâts des projectiles ennemis', appliquer: (c) => ({ ...c, pareBalles: Math.min(0.9, c.pareBalles + 0.25) }) },
-  { id: 'relique-strategie', arme: 'relique', sorte: 'relique', nom: 'Stratégie', dit: '+1 relance, +1 bannissement, +1 verrou', appliquer: (c) => c },
-  // (MÉRITE — Keko, 12/12 : d'abord « Patience », par relance en stock, mais on n'en a pas de base : « par événement réussi », 6 %)
-  { id: 'relique-merite', arme: 'relique', sorte: 'relique', nom: 'Mérite', dit: '+6 % d’améliorations plus rares par événement réussi', appliquer: (c) => ({ ...c, merite: c.merite + 0.06 }) },
+  { id: 'relique-strategie', arme: 'relique', sorte: 'relique', nom: 'Stratégie', dit: '+1 relance, +1 bannissement, +1 verrou', appliquer: (c) => c },
   // (POLYVALENCE — Keko, 13/12 : « si ça loge, je valide » ; quatre cartes tiennent debout en deux lignes, couché de front)
   { id: 'relique-polyvalence', arme: 'relique', sorte: 'relique', nom: 'Polyvalence', dit: '4 améliorations au choix à chaque niveau au lieu de 3', appliquer: (c) => ({ ...c, cartesAuChoix: Math.max(c.cartesAuChoix, 4) }) },
+  // (ADAPTATION — d'abord « Patience », par relance en stock, puis « Mérite », renommée le 13/12)
+  { id: 'relique-adaptation', arme: 'relique', sorte: 'relique', nom: 'Adaptation', dit: '+6 % d’améliorations plus rares par événement réussi', appliquer: (c) => ({ ...c, merite: c.merite + 0.06 }) },
 ]
-/** La relique de cette race qu'un pilote peut encore prendre (null : prise, ou aucune). */
+/** Une relique de cette race qu'un pilote peut encore prendre, la première (null : toutes prises). */
 export function reliqueDue(race: Race, b: Bonus): Talent | null {
   const r = RELIQUES.find((x) => x.race === race && !b.some((y) => y.id === `mutation:${x.id}`))
   return r === undefined ? null : carteSpeciale(r)
 }
 /**
  * LE CHOIX D'UNE PUCE (Keko, 12/12 : « une puce montre trois cartes : la relique de race, et on complète avec des cartes
- * communes ») : la relique de sa race tant qu'elle n'est pas prise, puis des communes pas encore prises, tirées sur la graine ;
- * toutes uniques dans la partie. Moins de trois s'il n'en reste pas assez.
+ * communes ») : UNE relique de sa race pas encore prise, tirée sur la graine, puis des communes pas encore prises ; toutes
+ * uniques dans la partie. Moins de trois s'il n'en reste pas assez.
  */
 export function reliquesDuChoix(graine: number, race: Race, b: Bonus): Talent[] {
-  const pris = (mu: Mutation): boolean => b.some((y) => y.id === `mutation:${mu.id}`)
+  const libre = (mu: Mutation): boolean => !b.some((y) => y.id === `mutation:${mu.id}`)
   const cartes: Talent[] = []
-  const sienne = reliqueDue(race, b)
-  if (sienne !== null) cartes.push(sienne)
-  const libres = RELIQUES_COMMUNES.filter((mu) => !pris(mu))
+  const siennes = RELIQUES.filter((mu) => mu.race === race && libre(mu))
+  if (siennes.length > 0) cartes.push(carteSpeciale(siennes[hache(graine, 0, 73) % siennes.length]))
+  const libres = RELIQUES_COMMUNES.filter(libre)
   for (let k = 0; cartes.length < 3 && libres.length > 0; k++) cartes.push(carteSpeciale(libres.splice(hache(graine, k, 71) % libres.length, 1)[0]))
   return cartes
 }

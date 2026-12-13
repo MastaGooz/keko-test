@@ -3237,7 +3237,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (VORTEX_ && !dessinDuSecond) noterLaCarteDesMissions(ta)
     if (confSansTalents === null) confSansTalents = CONF
     bonusDuVol = ajouterLeBonus(bonusDuVol, ta)
-    // (STRATÉGIE, la relique : +1 relance, +1 bannissement, +1 verrou, dans le tri du pilote — voir `RELIQUES_COMMUNES`)
+    // (STRATÉGIE, la relique : +1 relance, +1 bannissement, +1 verrou, dans le tri du pilote — voir `RELIQUES`)
     if (ta.mutation === 'relique-strategie') {
       const k = autreEnCours?.k ?? 0
       const tri = triDe(k, CONF)
@@ -3315,7 +3315,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function cartesDuChoix(ch: Choix, autre: Autre | null): Talent[] {
     const cartes = cartesDuChoixSansPuce(ch, autre)
     if (!aUnePuce(autre?.k ?? 0)) return cartes
-    // (LA RELIQUE DE SA RACE ET DES COMMUNES — voir `reliquesDuChoix` ; toutes prises, trois légendaires)
+    // (UNE RELIQUE DE SA RACE ET DES COMMUNES — voir `reliquesDuChoix` ; toutes prises, trois légendaires)
     const k = autre?.k ?? 0
     const reliques = reliquesDuChoix(graineDuVol + 7919 * k + 31 * pucesVues.size, modeleDeVaisseau(autre !== null ? autre.modele : flotte.actif).race, autre !== null ? autre.ecran.bonus : bonusDuVol)
     if (reliques.length > 0) return reliques
@@ -3344,7 +3344,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const tri = triDe(autre?.k ?? 0, conf)
     // (LA MAÎTRISE « TECHNOLOGIE » — Ingénierie : au premier choix de la partie, des cartes épiques ou mieux — Keko, 12/12 ;
     // d'abord, les communes y montaient d'un cran)
-    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie + conf.merite * (m.progression?.reussis ?? 0) /* (MÉRITE, la relique : par événement réussi — voir `RELIQUES_COMMUNES`) */, exclusDuTri(tri), conf.cartesAuChoix)
+    const proposees = proposer(graineDuVol + 7919 * (autre?.k ?? 0) + 104729 * tri.tirage, niveau, ch.rang, conf.armes[0], modeleDeVaisseau(modele).race, prises, conf.armes, m.progression?.reussis ?? 0, conf.technologie + conf.merite * (m.progression?.reussis ?? 0) /* (ADAPTATION, la relique : par événement réussi — voir `RELIQUES`) */, exclusDuTri(tri), conf.cartesAuChoix)
     const tirees = cartesDuTri(tri, maitrise(conf, 'technologie') && tri.choixFaits === 0 ? proposees.map(auMoinsEpique) : proposees, conf.cartesAuChoix)
     // (`&rarete=R` : les trois cartes à cette rareté — commune, peuCommune, rare, epique, legendaire —, pour les juger)
     const rareteForcee = RARETES.find((r) => r.id === parametres.get('rarete'))?.id

@@ -145,6 +145,17 @@ export const VAISSEAU = {
   dephasage: { chance: 0, duree: 0.3 },
   /** UN DÉPHASAGE REND INVULNÉRABLE tant de secondes (la relique des Yhg'tharr — voir `RELIQUES`). */
   invulnerableApresDephasage: 0,
+  /** REFLUX (la relique des Yhg'tharr — voir `RELIQUES`) : un coup déphasé rend cette part du blindage. */
+  soinAuDephasage: 0,
+  /** RÉACTIF (la relique de l'Empire) : une plaque de surblindage ramassée rend intouchable tant de secondes. */
+  intouchableALaPlaque: 0,
+  /**
+   * FESTIN (la relique des Xénoïdes — Keko, 13/12 : « un genre de vol de vie ; pas sur les dégâts, ce serait trop fort ;
+   * uniquement ce que le joueur tue lui-même, pas les astéroïdes ni les kamikazes ») : chaque ennemi abattu par ses armes rend
+   * cette part du blindage, au plus `festinMax` par seconde (en fin de partie, on en tue des dizaines par seconde).
+   */
+  festin: 0,
+  festinMax: 0.01,
   /**
    * LES RELIQUES COMMUNES (voir `RELIQUES`, Keko, 12/12) : ANCRAGE, des dégâts à l'arrêt (jusqu'à tant, montés en 2 s) ; DOS AU
    * MUR, des dégâts quand le blindage baisse (tant à zéro) ; VÉTÉRAN, des dégâts par événement réussi ; SURCHAUFFE, des dégâts par
@@ -164,7 +175,7 @@ export const VAISSEAU = {
   merite: 0,
   /** PARE-BALLES (la relique) : la part des dégâts des projectiles ennemis — crachats, salves, boulets — qu'il retire. */
   pareBalles: 0,
-  /** COMBIEN DE CARTES À CHAQUE CHOIX DE NIVEAU (trois ; quatre avec Polyvalence, la relique — voir `RELIQUES_COMMUNES`). */
+  /** COMBIEN DE CARTES À CHAQUE CHOIX DE NIVEAU (trois ; quatre avec Polyvalence, la relique — voir `RELIQUES`). */
   cartesAuChoix: 3,
   /** TOUS LES COUPS SONT CRITIQUES (le panneau de debug de la page, Keko, 30/11) — voir `chanceDeCritique`. */
   critiqueToujours: false as boolean,
@@ -2795,6 +2806,8 @@ export type Monde = {
   cristauxRecents?: number[]
   /** LES COFFRES (voir `invasion.coffres`) : la prochaine fenêtre. */
   coffres?: { prochaine: number }
+  /** FESTIN (la relique — voir `ConfigVaisseau.festin`) : ce qu'il peut encore rendre, en part du blindage ; il se remplit à `festinMax` par seconde. */
+  festinReserve?: number
   /** LA TÉNACITÉ A DÉJÀ SERVI dans cette partie (voir `TENACITE`) — à chaque pilote la sienne. */
   tenaciteUsee?: boolean
   serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
@@ -6772,6 +6785,8 @@ export function encaisser(c: ConfigVaisseau, m: Monde, x: number, y: number, deg
     m.dephaseJusque = m.t + c.dephasage.duree
     // (… ET UN INSTANT D'INVULNÉRABILITÉ, avec la relique des Yhg'tharr — voir `RELIQUES`)
     if (c.invulnerableApresDephasage > 0) m.intouchableJusque = Math.max(m.intouchableJusque, m.t + c.invulnerableApresDephasage)
+    // (… ET UN PEU DE BLINDAGE, avec Reflux — voir `ConfigVaisseau.soinAuDephasage`)
+    if (c.soinAuDephasage > 0 && m.coque > 0) m.coque = Math.min(c.coque, m.coque + c.soinAuDephasage * c.coque)
     ev.push({ type: 'dephase', x, y })
     return
   }
@@ -11644,6 +11659,8 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
     if (k >= 0) {
       m.plaques[k] = true
       ev.push({ type: 'plaqueReparee', k })
+      // (… ET UN INSTANT INTOUCHABLE, avec Réactif — voir `ConfigVaisseau.intouchableALaPlaque`)
+      if (c.intouchableALaPlaque > 0) m.intouchableJusque = Math.max(m.intouchableJusque, m.t + c.intouchableALaPlaque)
     }
     return
   }
@@ -12901,6 +12918,16 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
           m.pepites.push({ id: m.prochainId++, x: x.x, y: x.y, vx: Math.cos(an) * 30, vy: Math.sin(an) * 30, graine: hache(x.id, 62 + i), minerai: 'fer', valeur })
         })
   }
+  // (FESTIN, la relique : chaque ennemi abattu ce pas rend un peu de blindage, dans la limite de sa réserve — voir `ConfigVaisseau.festin`)
+  if (c.festin > 0 && c.invasion.active) {
+    m.festinReserve = Math.min(c.festinMax, (m.festinReserve ?? c.festinMax) + c.festinMax * dt)
+    const tues = ev.filter((x) => x.type === 'ennemiDetruit' && x.compte === true).length
+    if (tues > 0 && m.coque > 0 && m.coque < c.coque) {
+      const rendu = Math.min(m.festinReserve, tues * c.festin)
+      m.festinReserve -= rendu
+      m.coque = Math.min(c.coque, m.coque + rendu * c.coque)
+    }
+  }
   if (avantLAchevement !== null) achever(c, m, avantLAchevement, ev)
   delete m.masquees
   for (const [e, pv] of vieDesProteges) if (e.invincible === true) (e.pv = pv), dissiperLesEtats(e)
@@ -13132,7 +13159,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

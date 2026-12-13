@@ -3,7 +3,7 @@
 // attend, et sa fenêtre passée, il est perdu.
 import { avancerLeMonde, nouveauMonde, VAISSEAU, type ConfigVaisseau, type Evenement } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter } from './hangar.ts'
-import { ajouterLeBonus, avecLesBonus, carteSpeciale, mutationsPrises, proposer, reliqueDue, reliquesDuChoix, RELIQUES_COMMUNES, type Bonus } from './talents.ts'
+import { ajouterLeBonus, avecLesBonus, carteSpeciale, mutationsPrises, proposer, reliqueDue, reliquesDuChoix, RELIQUES, RELIQUES_COMMUNES, type Bonus } from './talents.ts'
 import { degatsDesReliques, encaisser } from './jeu.ts'
 
 let echecs = 0
@@ -68,32 +68,37 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
   verifier(`le premier attend toujours : le second n'est pas venu, sa fenêtre est perdue (fenêtre suivante : ${m.coffres?.prochaine})`, coffres(m) === 1 && m.coffres?.prochaine === 2)
 }
 
-// (3) LES RELIQUES (Keko, 12/12) : la seule de sa race, unique ; leurs effets ; elles ne comptent pas parmi les spéciales
+// (3) LES RELIQUES (Keko, 12-13/12) : quatre par race, uniques ; leurs effets ; elles ne comptent pas parmi les spéciales
+const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES].find((x) => x.id === id)!)
 {
   const c = base
+  verifier('deux reliques par race, et des communes', (['humains', 'essaim', 'etheres', 'innommes'] as const).every((r) => RELIQUES.filter((x) => x.race === r).length === 2) && RELIQUES.every((x) => x.race !== undefined) && RELIQUES_COMMUNES.length >= 5 && RELIQUES_COMMUNES.every((x) => x.race === undefined))
   const r = reliqueDue('humains', [])!
-  verifier('la puce de l’Empire propose sa relique, « Blindage d’élite »', r !== null && r.mutation === 'relique-humains' && r.rarete === 'speciale')
+  verifier('l’Empire a sa relique, « Blindage d’élite » d’abord', r !== null && r.mutation === 'relique-humains' && r.rarete === 'speciale')
   const b: Bonus = ajouterLeBonus([], r)
-  verifier('prise, elle ne revient plus (unique), et ne compte pas parmi les spéciales', reliqueDue('humains', b) === null && mutationsPrises(b).length === 0)
+  verifier('prise, elle ne revient plus (unique), et ne compte pas parmi les spéciales', reliqueDue('humains', b)?.mutation !== 'relique-humains' && mutationsPrises(b).length === 0)
   verifier('Empire : +1 de surblindage', avecLesBonus(c, b).plaques === c.plaques + 1)
-  verifier('Vectrans : le bouclier se recharge deux fois plus tôt', avecLesBonus(c, ajouterLeBonus([], reliqueDue('etheres', [])!)).bouclier.delai === c.bouclier.delai * 0.5)
-  const cx = avecLesBonus(c, ajouterLeBonus([], reliqueDue('essaim', [])!))
+  verifier('Vectrans : le bouclier se recharge deux fois plus tôt', avecLesBonus(c, ajouterLeBonus([], relique('relique-etheres'))).bouclier.delai === c.bouclier.delai * 0.5)
+  const cs = avecLesBonus({ ...c, bouclier: { ...c.bouclier, regain: 3, plein: 10 } }, ajouterLeBonus([], relique('relique-survolteur')))
+  verifier('Vectrans, Survolteur : la recharge deux fois plus rapide, pas plus tôt', cs.bouclier.regain === 6 && cs.bouclier.plein === 5 && cs.bouclier.delai === c.bouclier.delai)
+  const cx = avecLesBonus(c, ajouterLeBonus([], relique('relique-essaim')))
   verifier('Xénoïdes : la régénération grandit de 1 % par % de vie manquant', cx.regenerationManquante === 1)
-  const cy = avecLesBonus({ ...c, coque: 100, dephasage: { ...c.dephasage, chance: 1e6 } }, ajouterLeBonus([], reliqueDue('innommes', [])!))
+  const cy = avecLesBonus({ ...c, coque: 100, dephasage: { ...c.dephasage, chance: 1e6 } }, ajouterLeBonus(ajouterLeBonus([], relique('relique-innommes')), relique('relique-reflux')))
   const m = nouveauMonde(cy, 3)
+  m.coque = 50
   encaisser(cy, m, 0, 0, 10, [])
-  verifier(`Yhg'tharr : un coup déphasé rend invulnérable 0,5 s (jusqu'à ${(m.intouchableJusque - m.t).toFixed(2)} s)`, Math.abs(m.intouchableJusque - m.t - 0.5) < 1e-9 && m.coque === 100)
+  verifier(`Yhg'tharr : un coup déphasé rend invulnérable 0,5 s (jusqu'à ${(m.intouchableJusque - m.t).toFixed(2)} s), et Reflux rend 3 % du blindage (${m.coque})`, Math.abs(m.intouchableJusque - m.t - 0.5) < 1e-9 && Math.abs(m.coque - 53) < 1e-9)
 }
 
-// (4) LE CHOIX D'UNE PUCE : la relique de sa race et deux communes ; toutes uniques ; leurs dégâts
+// (4) LE CHOIX D'UNE PUCE : trois reliques de sa race ; toutes uniques ; les règles des reliques de dégâts restent écrites
 {
   const c = base
   const choix = reliquesDuChoix(5, 'humains', [])
-  verifier(`une puce : trois cartes, la relique de sa race d'abord (${choix.map((x) => x.mutation).join(', ')})`, choix.length === 3 && choix[0].mutation === 'relique-humains' && new Set(choix.map((x) => x.mutation)).size === 3)
+  verifier(`une puce : une relique de l'Empire, deux communes (${choix.map((x) => x.mutation).join(', ')})`, choix.length === 3 && new Set(choix.map((x) => x.mutation)).size === 3 && RELIQUES.find((y) => y.id === choix[0].mutation)?.race === 'humains' && choix.slice(1).every((x) => RELIQUES_COMMUNES.some((y) => y.id === x.mutation)))
   let b: Bonus = []
   for (const x of choix) b = ajouterLeBonus(b, x)
   const ensuite = reliquesDuChoix(9, 'humains', b)
-  verifier(`la suivante : rien de déjà pris (${ensuite.length} carte(s) — le pool n'en a plus)`, ensuite.every((x) => !choix.some((y) => y.mutation === x.mutation)) && ensuite.every((x) => x.mutation !== 'relique-humains'))
+  verifier(`la suivante : rien de déjà pris (${ensuite.map((x) => x.mutation).join(', ')})`, ensuite.length === 3 && ensuite.every((x) => !choix.some((y) => y.mutation === x.mutation)))
   // (les règles des reliques de dégâts retirées du pool restent écrites : jouées par la configuration)
   const cd = { ...c, dosAuMur: 0.4 }
   const m = nouveauMonde(cd, 1)
@@ -119,10 +124,22 @@ const coffres = (m: ReturnType<typeof nouveauMonde>): number => m.ennemis.filter
 
 // (5) POLYVALENCE : quatre cartes à chaque choix de niveau, ordinaire ou spécial
 {
-  const cp = avecLesBonus(base, ajouterLeBonus([], carteSpeciale(RELIQUES_COMMUNES.find((x) => x.id === 'relique-polyvalence')!)))
+  const cp = avecLesBonus(base, ajouterLeBonus([], relique('relique-polyvalence')))
   const ordinaire = proposer(7, 2, 0, cp.armes[0], 'humains', [], cp.armes, 0, 0, new Set(), cp.cartesAuChoix)
   const speciale = proposer(7, 10, 0, cp.armes[0], 'humains', [], cp.armes, 0, 0, new Set(), cp.cartesAuChoix)
   verifier(`Polyvalence : ${ordinaire.length} cartes ordinaires, ${speciale.length} spéciales, toutes différentes`, cp.cartesAuChoix === 4 && ordinaire.length === 4 && new Set(ordinaire.map((x) => x.id)).size === 4 && speciale.length === 4 && new Set(speciale.map((x) => x.id)).size === 4)
+}
+
+// (6) RÉACTIF : une plaque ramassée rend intouchable 1 s ; FESTIN : un ennemi abattu rend du blindage, au plus 1 % par seconde
+{
+  const cr = avecLesBonus({ ...cfg([[0.9, 0.95]], 400), plaques: 2 }, ajouterLeBonus([], relique('relique-reactif')))
+  const m = nouveauMonde(cr, 5)
+  m.plaques = [true, false]
+  m.pepites.push({ id: 999998, x: m.vaisseau.x, y: m.vaisseau.y, vx: 0, vy: 0, graine: 1, minerai: 'fer', plaque: true, valeur: 0, neeA: m.t })
+  avancerLeMonde(cr, m, 1 / 60, { x: 0, y: 0 })
+  verifier(`Réactif : la plaque ramassée, intouchable ${(m.intouchableJusque - m.t).toFixed(2)} s`, m.plaques[1] === true && Math.abs(m.intouchableJusque - m.t - 1) < 0.02)
+  const cf = avecLesBonus({ ...cfg([[0.9, 0.95]], 400), coque: 1000 }, ajouterLeBonus([], relique('relique-festin')))
+  verifier('Festin : 0,2 % par ennemi, 1 % par seconde au plus', cf.festin === 0.002 && cf.festinMax === 0.01)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)
