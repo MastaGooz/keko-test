@@ -30281,11 +30281,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * reprend tout de suite, EN PAUSE, sans l'accueil. EN MULTI, L'HÔTE GARDE L'ÉQUIPAGE ENTIER : rouvert, il rouvre le salon
    * sous le même code, chaque invité y a sa place gardée (voir `placesGardees`), et son téléphone, qui réessaie de se
    * reconnecter cinq minutes (`perdreLHoteEnVol`), la reprend ; L'INVITÉ ne garde que le salon : rouvert, il le rejoint
-   * seul, et l'hôte lui rend sa place. Effacée à la fin de la partie et au retour à la base ; oubliée après
-   * `PARTIE_VALABLE`, ou si elle ne se relit pas (une version du jeu trop différente).
+   * seul, et l'hôte lui rend sa place. Effacée à la fin de la partie et au retour à la base, ou si elle ne se
+   * relit pas (une version du jeu trop différente) ; SANS LIMITE DE TEMPS (Keko, 13/12 : « aucune limite au temps, plutôt
+   * que 24 heures » ; celle de l'invité, elle, ne vaut que le temps où l'hôte lui garde sa place, `DUREE_DE_LA_PLACE`).
    */
   const CLE_DE_LA_PARTIE = 'nova-partie'
-  const PARTIE_VALABLE = 24 * 3600 * 1000
   const TOUTES_LES = 15
   type PartieGardee = { a: number; modele: string; graine: number; monde: Monde; conf: ConfigVaisseau; sansTalents: ConfigVaisseau | null; bonus: Bonus; tris: typeof trisDuVol; choix: Choix | null; reserve: number; puces: typeof pucesDues; pucesVues: typeof pucesVues; missions: typeof partiePourLesMissions; distance: number; salon?: { code: string; autres: (Autre & { cle: string })[] } }
   let partieGardee = false
@@ -30325,7 +30325,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const brut = localStorage.getItem(CLE_DE_LA_PARTIE)
       if (brut === null) return null
       const g = depuisTexte<(PartieGardee | { invite: string }) & { a: number }>(brut)
-      const valable = Date.now() - g.a < PARTIE_VALABLE && ('invite' in g ? estInvite && g.invite === REJOINDRE : !estInvite && g.monde?.invasion !== undefined && flotte.vaisseaux[g.modele] !== undefined)
+      const valable = 'invite' in g ? Date.now() - g.a < DUREE_DE_LA_PLACE * 1000 && estInvite && g.invite === REJOINDRE : !estInvite && g.monde?.invasion !== undefined && flotte.vaisseaux[g.modele] !== undefined
       if (!valable) {
         effacerLaPartie()
         return null
