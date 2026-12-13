@@ -26,6 +26,19 @@ export function versTexte(x: unknown): string {
   })
 }
 
+/**
+ * EN TEXTE, SANS RIEN ARRONDIR (la partie gardée — voir la page) : les `Map`, les `Set` et les non-finis marqués comme
+ * `versTexte`, les nombres intacts — une configuration a des parts de quelques millièmes. Se relit par `depuisTexte`.
+ */
+export function versTexteExact(x: unknown): string {
+  return JSON.stringify(x, function (this: unknown, _k: string, v: unknown): unknown {
+    if (typeof v === 'number' && !Number.isFinite(v)) return { '@n': String(v) }
+    if (v instanceof Map) return { '@m': [...v] }
+    if (v instanceof Set) return { '@s': [...v] }
+    return v
+  })
+}
+
 /** Le texte de `versTexte`, relu. */
 export function depuisTexte<T>(s: string): T {
   return JSON.parse(s, (_k: string, v: unknown): unknown => {

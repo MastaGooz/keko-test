@@ -98,8 +98,12 @@ const ICE: Record<string, string> = { '-': 'pas commencée', new: 'prête', chec
 /** (deux lignes : le serveur, puis la connexion directe et ses chemins) */
 const dire = (serveur: string, s: Suivi): string => `Serveur ${serveur}\nLiaison ${ICE[s.ice] ?? s.ice} (${[...s.chemins].join(', ') || 'aucun chemin'})`
 
-/** L'HÔTE : le salon s'ouvre sous ce code, ou un tiré au hasard (un autre s'il est pris), et attend ses invités. */
-export function ouvrirLeSalon(r: Rappels, voulu = ''): Liaison {
+/**
+ * L'HÔTE : le salon s'ouvre sous ce code, ou un tiré au hasard (un autre s'il est pris), et attend ses invités.
+ * `tenir` : LE CODE NE CHANGE PAS — l'hôte revient d'une partie gardée, ses invités le cherchent sous ce code ; pris (le
+ * serveur n'a pas encore oublié l'ancienne page), on réessaie toutes les 3 s.
+ */
+export function ouvrirLeSalon(r: Rappels, voulu = '', tenir = false): Liaison {
   let code = /^[A-Z0-9]{3,12}$/.test(voulu) ? voulu : codeAuHasard()
   let etat: EtatDeLaLiaison = 'ouverture'
   let peer: Peer | null = null
@@ -151,6 +155,10 @@ export function ouvrirLeSalon(r: Rappels, voulu = ''): Liaison {
       // (le code était pris : un autre)
       if (e.type === 'unavailable-id') {
         peer?.destroy()
+        if (tenir) {
+          setTimeout(lancer, 3000)
+          return
+        }
         code = codeAuHasard()
         lancer()
         return

@@ -56,7 +56,7 @@ import * as MATERIALISATION from '../pixelfx/fx/keko/materialisation.js'
 import * as QUETE_TERMINEE from '../pixelfx/fx/keko/quete-terminee.js'
 import * as VORTEX_FX from '../pixelfx/fx/keko/vortex.js'
 import { auMoinsEpique, RELIQUES, RELIQUES_COMMUNES, reliquesDeRace, reliquesDuChoix, corrosionPosee, CORROSION_DU_VORTEX, electrocutionPosee, ETATS, type StatDArme, carteSpeciale, armeDeFaction, NIVEAU_SPECIAL, MUTATIONS, mutationsPrises, ajouterLeBonus, bilanDesArmes, bilanDeLaFaction, armesPortees, statsDeLArme, STATS_GLOBALES, agrandissement, STATS_DE_FACTION, type Cible, apresUnChoix, avecLesBonus, carte, DUREE_DU_CHOIX, type Bonus, ouvrirLeChoix, proposer, RARETES, reserveApresLeDelai, type Choix, type Rarete, type Talent, type Tri, triNeuf, exclusDuTri, cartesDuTri, relancer, bannir, verrouiller as verrouillerLaCarte, apresLaPrise } from '../../logic/vaisseau/talents.ts'
-import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu } from '../../logic/vaisseau/reseau.ts'
+import { allegerLEnnemi, autourDe, depuisTexte, ordreVuDu, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, versTexteExact, vuDu } from '../../logic/vaisseau/reseau.ts'
 import { compresser, decompresser, ouvrirLeSalon, rejoindreLeSalon, type EtatDeLaLiaison, type Liaison } from './reseau.ts'
 import { APPARAIT as ARRIVE_A, REFROIDI as REFROIDI_A } from '../pixelfx/fx/keko/materialisation.js'
 import { Grains } from '../pixelfx/fx/keko/_espace.js'
@@ -207,6 +207,8 @@ const COULEURS_NEBULEUSE = ['#3a1a6a', '#14305a', '#5a1a40', '#103a3a'].map((h) 
 export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Vrai le temps que l'aperçu des armes rejoue les événements du vol : ni son, ni vibration, ni compte de mission. */
   let enApercu = false
+  /** UNE PARTIE GARDÉE SE REPREND (voir `reprendreLaPartie`) : le décollage ne compte pas un vol de plus, ni ne sonne l'arrivée. */
+  let enReprise = false
   const jouer = (son: Son, ou?: { dx: number; dy: number }, dans = 0, variante?: number): void => {
     if (!enApercu) jouerLeSon(son, ou, dans, variante)
   }
@@ -1588,7 +1590,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     enJeu = true
     // (les quêtes : un décollage de plus ; la distance à la base repart de zéro)
     distanceComptee = 0
-    compter('vols', 1)
+    // (… pas une partie reprise — voir `reprendreLaPartie`)
+    if (!enReprise) compter('vols', 1)
     partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false }
     pucesDues.clear()
     pucesVues.clear()
@@ -1604,7 +1607,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // l'extracteur ») : la matérialisation à la place du vaisseau, qui n'apparaît qu'à son ouverture
     arriveA = t
     // son SON : la montée pendant la spirale, les clochettes à l'instant où le vaisseau paraît (`ARRIVE_A`)
-    jouer('arrive', undefined, Math.max(0, ARRIVE_A - ECLOSION_DE_L_ARRIVEE))
+    if (!enReprise) jouer('arrive', undefined, Math.max(0, ARRIVE_A - ECLOSION_DE_L_ARRIVEE))
     compteVu = 0
     effets.push({ fx: N.createFx(MATERIALISATION as Module, { x: v.x - camera.x + W / 2, y: v.y - camera.y + centreY(), rayon: CONF.rayon, seed: 4 }), x: v.x, y: v.y })
 
@@ -3593,18 +3596,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Au chargement : `&pseudo=X` (pour les essais d'un lien) ou celui de l'appareil ; `&salon` ouvre le salon tout de suite. */
   function ouvrirLeJeuADistance(): void {
     pseudo = pseudoPropre(parametres.get('pseudo') ?? '') || lirePseudo()
-    if (VORTEX && parametres.has('salon')) {
+    // (… L'HÔTE QUI REPREND SA PARTIE rouvre son salon lui-même, sous son code — voir `reprendreLaPartie`)
+    if (VORTEX && parametres.has('salon') && !hoteEnReprise) {
       if (pseudo === '') pseudo = 'Hôte'
       ouvrirLeSalonIci()
     } else if (estInvite) {
       // (L'INVITÉ DONNE SON PSEUDO avant d'entrer — Keko : « quand quelqu'un se connecte, il doit rentrer son pseudo » ;
       // `&pseudo=X` le donne d'un lien)
-      if (parametres.has('pseudo') && pseudo !== '') rejoindreIci()
+      // (… OU IL REVIENT D'UNE PARTIE GARDÉE : il rejoint tout de suite, sous son pseudo — voir `reprendreLaPartie`)
+      if ((parametres.has('pseudo') || inviteEnReprise) && pseudo !== '') rejoindreIci()
       else panneauSalon = 'pseudo'
     }
   }
-  /** (l'hôte) LE SALON S'OUVRE. */
-  function ouvrirLeSalonIci(): void {
+  /** (l'hôte) LE SALON S'OUVRE — sous ce code, gardé quoi qu'il arrive, s'il revient d'une partie gardée (voir `reprendreLaPartie`). */
+  function ouvrirLeSalonIci(code = '', tenir = false): void {
     if (liaison !== null || estInvite) return
     estHote = true
     liaison = ouvrirLeSalon(
@@ -3631,7 +3636,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           verifierLeDepart()
         },
       },
-      (parametres.get('salon') ?? '').toUpperCase(),
+      code !== '' ? code : (parametres.get('salon') ?? '').toUpperCase(),
+      tenir,
     )
   }
   /**
@@ -30267,9 +30273,152 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     canvasMonde.style.transform = canvas.style.transform
     requestAnimationFrame(image)
   }
+  /**
+   * LA PARTIE GARDÉE (Keko, 13/12 : « un pote a fait une partie, il a mis pause, il est revenu plus de 5 minutes après et il
+   * avait perdu toute sa progression de sa run en solo » — le téléphone ferme une page laissée en arrière-plan, et la
+   * recharge au retour ; « en solo, on garde la partie en sauvegarde, et en multi, c'est l'hôte ») : la partie en cours est
+   * gardée sur l'appareil quand la page passe en arrière-plan, et toutes les `TOUTES_LES` secondes ; la page rouverte la
+   * reprend tout de suite, EN PAUSE, sans l'accueil. EN MULTI, L'HÔTE GARDE L'ÉQUIPAGE ENTIER : rouvert, il rouvre le salon
+   * sous le même code, chaque invité y a sa place gardée (voir `placesGardees`), et son téléphone, qui réessaie de se
+   * reconnecter cinq minutes (`perdreLHoteEnVol`), la reprend ; L'INVITÉ ne garde que le salon : rouvert, il le rejoint
+   * seul, et l'hôte lui rend sa place. Effacée à la fin de la partie et au retour à la base ; oubliée après
+   * `PARTIE_VALABLE`, ou si elle ne se relit pas (une version du jeu trop différente).
+   */
+  const CLE_DE_LA_PARTIE = 'nova-partie'
+  const PARTIE_VALABLE = 24 * 3600 * 1000
+  const TOUTES_LES = 15
+  type PartieGardee = { a: number; modele: string; graine: number; monde: Monde; conf: ConfigVaisseau; sansTalents: ConfigVaisseau | null; bonus: Bonus; tris: typeof trisDuVol; choix: Choix | null; reserve: number; puces: typeof pucesDues; pucesVues: typeof pucesVues; missions: typeof partiePourLesMissions; distance: number; salon?: { code: string; autres: (Autre & { cle: string })[] } }
+  let partieGardee = false
+  let gardeeA = -Infinity
+  function effacerLaPartie(): void {
+    partieGardee = false
+    try {
+      localStorage.removeItem(CLE_DE_LA_PARTIE)
+    } catch {
+      /* (sans stockage : rien à effacer) */
+    }
+  }
+  function garderLaPartie(): void {
+    if (!VORTEX || enApercu || dessinDuSecond) return
+    // (finie, ou rentrée à la base : plus rien à reprendre ; l'équipage du même écran, `&coop`, ne se garde pas)
+    if (!enJeu || m.invasion.finie || (autres.length > 0 && !estHote && !estInvite)) {
+      if (partieGardee) effacerLaPartie()
+      return
+    }
+    gardeeA = tReel
+    try {
+      if (estInvite) localStorage.setItem(CLE_DE_LA_PARTIE, JSON.stringify({ a: Date.now(), invite: REJOINDRE }))
+      else {
+        const cles = new Map([...membres.values()].map((mb) => [mb.id, mb.cle ?? '']))
+        const g: PartieGardee = { a: Date.now(), modele: flotte.actif, graine: graineDuVol, monde: m, conf: CONF, sansTalents: confSansTalents, bonus: bonusDuVol, tris: trisDuVol, choix: choixDeTalent, reserve: reserveDeTalents, puces: pucesDues, pucesVues, missions: partiePourLesMissions, distance: distanceComptee, ...(estHote && liaison !== null ? { salon: { code: liaison.code(), autres: autres.map((a) => ({ ...a, manche: null, cle: cles.get(a.id) ?? '' })) } } : {}) }
+        localStorage.setItem(CLE_DE_LA_PARTIE, versTexteExact(g))
+      }
+      partieGardee = true
+    } catch {
+      /* (le stockage plein ou refusé : la partie n'est pas gardée, le jeu continue) */
+    }
+  }
+  /** La partie gardée : se relit-elle, est-elle encore valable, et pour cette page ? (null : rien à reprendre) */
+  function partieAReprendre(): PartieGardee | { invite: string } | null {
+    if (!VORTEX || parametres.has('direct')) return null
+    try {
+      const brut = localStorage.getItem(CLE_DE_LA_PARTIE)
+      if (brut === null) return null
+      const g = depuisTexte<(PartieGardee | { invite: string }) & { a: number }>(brut)
+      const valable = Date.now() - g.a < PARTIE_VALABLE && ('invite' in g ? estInvite && g.invite === REJOINDRE : !estInvite && g.monde?.invasion !== undefined && flotte.vaisseaux[g.modele] !== undefined)
+      if (!valable) {
+        effacerLaPartie()
+        return null
+      }
+      return g
+    } catch {
+      effacerLaPartie()
+      return null
+    }
+  }
+  function reprendreLaPartie(g: PartieGardee): void {
+    accueil = false
+    if (g.modele !== flotte.actif) {
+      flotte = { ...flotte, actif: g.modele }
+      hangar = hangarActif(flotte)
+    }
+    enReprise = true
+    try {
+      demarrer()
+    } finally {
+      enReprise = false
+    }
+    graineDuVol = g.graine
+    CONF = g.conf
+    confSansTalents = g.sansTalents
+    bonusDuVol = g.bonus
+    trisDuVol = g.tris
+    m = g.monde
+    Object.assign(refuses, m.refuses)
+    m.refuses = refuses
+    v = m.vaisseau
+    camera.x = v.x
+    camera.y = v.y
+    arriveA = -100
+    effets = []
+    coqueConnue = m.coque
+    coqueFantome = m.coque
+    bouclierConnu = m.bouclier
+    reserveDeTalents = g.reserve
+    pucesDues.clear()
+    for (const [k, x] of g.puces) pucesDues.set(k, x)
+    for (const x of g.pucesVues) pucesVues.add(x)
+    partiePourLesMissions = g.missions
+    distanceComptee = g.distance
+    // (UN CHOIX DE CARTES OUVERT : il se rouvre, son temps tout entier ; sinon, LA PAUSE)
+    choixDeTalent = g.choix
+    if (choixDeTalent !== null) {
+      talentFinA = tReel + DUREE_DU_CHOIX
+      talentA = tReel
+    } else pauseOuverte = true
+    // (L'HÔTE : son équipage revient, chacun à une place gardée, et le salon se rouvre sous le même code)
+    if (g.salon !== undefined) {
+      autres = g.salon.autres.map(({ cle: _c, ...a }) => ({ ...a, ecran: { ...a.ecran, v: m.equipage?.pilotes[a.k]?.vaisseau ?? a.ecran.v } }))
+      for (const a of g.salon.autres) {
+        if (a.cle !== '') garderLaPlace(a.id, a.cle)
+        else laisserPartir(a.id)
+      }
+      if (pseudo === '') pseudo = 'Hôte'
+      ouvrirLeSalonIci(g.salon.code, true)
+    }
+    annoncer('Partie', 'Reprise là où vous l’aviez laissée')
+  }
+  /** Le stockage s'ouvre, par l'invité qui revient (voir `ouvrirLeJeuADistance`). */
+  let inviteEnReprise = false
+  const aReprendre = partieAReprendre()
+  const hoteEnReprise = aReprendre !== null && 'salon' in aReprendre && aReprendre.salon !== undefined
+  if (aReprendre !== null && 'invite' in aReprendre) {
+    inviteEnReprise = true
+    accueil = false
+  }
   ouvrirLeHangar()
   cadrer()
   ouvrirLeJeuADistance()
+  if (aReprendre !== null && !('invite' in aReprendre)) {
+    try {
+      reprendreLaPartie(aReprendre)
+    } catch {
+      // (elle ne se reprend pas — une version du jeu trop différente : on l'oublie, on repart du hangar)
+      effacerLaPartie()
+      enJeu = false
+      pauseOuverte = false
+      choixDeTalent = null
+    }
+  }
+  // (GARDÉE EN ARRIÈRE-PLAN, et régulièrement ; effacée dès que la partie est finie)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') garderLaPartie()
+  })
+  window.addEventListener('pagehide', garderLaPartie)
+  setInterval(() => {
+    if (partieGardee && (!enJeu || m.invasion.finie)) effacerLaPartie()
+    else if (enJeu && tReel - gardeeA >= TOUTES_LES) garderLaPartie()
+  }, 1000)
   // (`&direct`, dans le jeu du vortex : on vole tout de suite, sans accueil ni hangar)
   if (VORTEX && parametres.has('direct')) demarrer()
   // (`&talent=N` : le choix d'un talent s'ouvre d'emblée, avec N choix à faire — pour le voir d'un lien)
