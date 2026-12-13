@@ -3817,13 +3817,14 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   const ici = cfg.arene.rayon - cfg.invasion.retour.marge
   const pres = [insecte(100, ici - 40, 30), insecte(101, ici + 20, -40), insecte(102, ici - 80, 0)]
   const loin = insecte(103, ici - 240, 0)
-  const roche: Ennemi = { id: 200, corps: { ...nouveauVaisseau(), x: ici + 5, y: 0 }, pv: 500, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, grand: true, asteroide: { rayon: 10, graine: 1, angle0: 0, vitesseAngulaire: 0, pvMax: 500 } }
+  const roche: Ennemi = { id: 200, corps: { ...nouveauVaisseau(), x: ici + 5, y: 0 }, pv: 1e6, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, grand: true, asteroide: { rayon: 10, graine: 1, angle0: 0, vitesseAngulaire: 0, pvMax: 500 } }
   w.ennemis.push(...pres, loin, roche)
   let deflagration = false
   for (let i = 0; i < 36; i++) for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'deflagration') deflagration = true
   const ou = { x: w.vaisseau.x, y: w.vaisseau.y }
   const abattus = pres.every((e) => !w.ennemis.includes(e))
-  const epargnes = w.ennemis.includes(loin) && w.ennemis.includes(roche)
+  // (… LA ROCHE ENTAMÉE AUSSI — Keko, 13/12 : « des dégâts à tout » ; d'abord épargnée)
+  const epargnes = w.ennemis.includes(loin) && roche.pv < 1e6
   const pepites = w.pepites.length
   // (un insecte posé sur lui : il ne mord pas, et le vaisseau passe au travers de la roche)
   const colle = insecte(104, ou.x, ou.y)
@@ -3837,7 +3838,7 @@ verifier('la plaque de verglas de la nova est aussi grande que la nova', pieceDe
   }
   for (let i = 0; i < 12; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const libre = Math.hypot(colle.corps.x - w.vaisseau.x, colle.corps.y - w.vaisseau.y) >= cfg.rayon + cfg.ennemi.rayon && Math.hypot(roche.corps.x - w.vaisseau.x, roche.corps.y - w.vaisseau.y) >= cfg.rayon + 10
-  verifier(`le retour : tombé à 1 100, il revient à ${Math.round(ou.x)} (en deçà de la tempête, ${ici}) ; l'explosion (${deflagration}) abat les trois proches (${abattus}), épargne le lointain et la roche (${epargnes}), ${pepites} pépites tombent ; invincible deux secondes, rien ne le mord (${!mordu}) ; à la fin, rien ne le recouvre (${libre})`, Math.abs(ou.x - ici) < 1 && Math.abs(ou.y) < 1 && deflagration && abattus && epargnes && pepites >= 3 && !mordu && libre && (w.phase as string) === 'vol')
+  verifier(`le retour : tombé à 1 100, il revient à ${Math.round(ou.x)} (en deçà de la tempête, ${ici}) ; l'explosion (${deflagration}) abat les trois proches (${abattus}), épargne le lointain et entame la roche (${epargnes}), ${pepites} pépites tombent ; invincible deux secondes, rien ne le mord (${!mordu}) ; à la fin, rien ne le recouvre (${libre})`, Math.abs(ou.x - ici) < 1 && Math.abs(ou.y) < 1 && deflagration && abattus && epargnes && pepites >= 3 && !mordu && libre && (w.phase as string) === 'vol')
 }
 
 // LA BALLE DU RAILGUN (Keko, 22/11 : « un projectile très rapide qui laisse une traînée et qui perd en dégâts à chaque

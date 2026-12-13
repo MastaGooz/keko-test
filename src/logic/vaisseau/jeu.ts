@@ -12148,7 +12148,9 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     m.vaisseau = { ...nouveauVaisseau(), x: o.x, y: o.y }
     const degats = c.ennemi.pv * I.retour.degats * vieAPlusieurs(c, m)
     for (const e of [...m.ennemis]) {
-      if (e.asteroide !== undefined || Math.hypot(e.corps.x - o.x, e.corps.y - o.y) > I.retour.rayon + rayonDe(c, e)) continue // (les roches, épargnées comme avant)
+      // (… ET TOUT CE QU'ELLE TOUCHE — Keko, 13/12 : « l'animation de respawn ne fait pas de dégâts aux astéroïdes et aux
+      // coffres ; je veux qu'elle fasse des dégâts à tout » : les roches et les coffres aussi ; d'abord épargnés)
+      if (Math.hypot(e.corps.x - o.x, e.corps.y - o.y) > I.retour.rayon + rayonDe(c, e)) continue
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: false })
       e.pv -= degats
       if (e.pv <= 0) {

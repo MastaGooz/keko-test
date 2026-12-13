@@ -14512,3 +14512,5 @@ le 2e et le 3e événement tombe à son heure. Sur la barre de 15 minutes :
 
 Les parts de fin de partie ne changent pas ; chaque nouveau venu prend la sienne en entrant (`invasion.flot`, dix colonnes).
 Sans la barre, un palier toutes les 90 secondes.
+
+**L’explosion du retour frappe tout** (Keko, 13/12 : « l’animation de respawn ne fait pas de dégâts aux astéroïdes et aux coffres ; je veux qu’elle fasse des dégâts à tout ») : les roches qui dérivent, les roches d’or, les coffres aussi (3 600, `retour.degats`) ; d’abord épargnés.
