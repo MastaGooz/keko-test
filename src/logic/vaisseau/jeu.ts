@@ -817,6 +817,8 @@ export const VAISSEAU = {
      * tombe. Seul, un tisseur se lie à un autre tisseur seul à `fil.cherche` ; sinon il mord. `max` à la fois (une paire
      * compte deux). *Chiffres de moi.*
      */
+    /** (L'ESSAI `&seules=scindeur,tisseur` — Keko, 13/12 : « des tisseurs et des scindeurs, mais pas d'autres ennemis » : le flot ne fait naître que ces sortes, tirées à parts égales ; une sorte à son plafond, rien ne naît à sa place) */
+    seules: undefined as SorteDInsecte[] | undefined,
     tisseur: { vie: 56, taille: 2.2, vitesse: 27 / 40, morsure: 1.5, butin: 11, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 4, fil: { portee: 190, ecart: 110, charge: 0.8, degats: 2, epaisseur: 4, cadence: 1, cherche: 220 } },
     cracheurLourd: { vie: 18, /** (×3 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 6) */ taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, minute: 0, palier: 3, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
@@ -4483,6 +4485,9 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
     }
     u -= pa
   }
+  // (L'ESSAI : ces sortes seules, à parts égales — voir `invasion.seules`)
+  const seules = force === undefined ? c.invasion.seules : undefined
+  if (seules !== undefined && seules.length > 0) sorte = seules[Math.min(seules.length - 1, Math.floor(tire(m.graine, m.prochainId, 72) * seules.length))]
   // (LES LARVES EXPLOSIVES, TROIS AU PLUS À LA FOIS PAR JOUEUR, cadavres compris — voir `invasion.larve.max` ; par joueur :
   // Keko, 04/12, « 3 par joueur pour les kamikazes » ; d'abord 3 en tout)
   // (… POUR TOUTE L'ÉQUIPE, comme en solo — Keko, 04/12, voir `invasion.multijoueur` ; un moment chacun les siens)
@@ -4505,6 +4510,7 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   if (special(sorte) && combien(special) >= c.invasion.speciauxMax) sorte = undefined
   // (une sorte imposée : le colosse, à son heure — voir `menerLesColosses`)
   if (force !== undefined) sorte = force
+  if (seules !== undefined && seules.length > 0 && (sorte === undefined || !seules.includes(sorte))) return
   const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }), ...(pour === undefined || force !== undefined ? {} : { pour }) }
   // (LE COLOSSE est un grand — voir `invasion.colosse`)
   if (sorte === 'colosse' || sorte === 'spectre') e.grand = true

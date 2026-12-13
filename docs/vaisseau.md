@@ -14458,3 +14458,5 @@ ok pour faire ces deux-là ; ils sont au-dessus des autres monstres qu'on a déj
 - `&scindeurs=P`, `&tisseurs=P` en mettent cette part dès le départ ; `&bestiaire=scindeur,tisseur`. Vérifié par la règle
   (sept corps, trois coupes ; le fil ne frappe pas pendant sa charge, frappe après, tombe avec l'un des deux) et en capture.
   Pas encore de sons à eux (à faire en Lumina).
+
+`&seules=scindeur,tisseur` (Keko, 13/12 : « des tisseurs et des scindeurs, mais pas d’autres ennemis ») : le flot ne fait naître que ces sortes, à parts égales ; une sorte à son plafond, rien ne naît à sa place (`invasion.seules`). Les événements de la partie gardent leurs ennemis.
