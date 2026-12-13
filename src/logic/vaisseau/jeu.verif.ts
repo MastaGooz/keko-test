@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { abattreLEnnemi, filsDesTisseurs, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -9025,6 +9025,30 @@ for (const vortex of [true, false]) {
   avancerLeMonde(ct, wt, 1 / 60, { x: 0, y: 0 })
   verifier(`les tisseurs : le fil tendu (${tendu}), ${avant} coup pendant sa charge (0), ${apres} après (1 au moins) ; ${fils} fil, l'un abattu ${filsDesTisseurs(ct, wt).length}`,
     tendu === 1 && avant === 0 && apres >= 1 && fils === 1 && filsDesTisseurs(ct, wt).length === 0)
+}
+// LA VIE LIÉE DES TISSEURS (Keko, 13/12) : un coup sur l'un l'ôte aux deux ; deux coups dans la même image s'additionnent ;
+// à zéro, ils tombent ensemble ; l'un abattu, l'autre aussi
+{
+  const cl = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const wl = nouveauMonde(cl, 65)
+  const tis = (id: number, lien: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x: 300, y: id, cap: 0 }, pv: 100, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), sorte: 'tisseur', lien })
+  wl.ennemis = [tis(9501, 9502), tis(9502, 9501)]
+  lierLesVies(cl, wl, [])
+  wl.ennemis[0].pv -= 30
+  lierLesVies(cl, wl, [])
+  const un = wl.ennemis.map((e) => e.pv).join('/')
+  wl.ennemis[0].pv -= 40
+  wl.ennemis[1].pv -= 20
+  lierLesVies(cl, wl, [])
+  const deux = wl.ennemis.map((e) => e.pv).join('/')
+  wl.ennemis[1].pv -= 15
+  lierLesVies(cl, wl, [])
+  const zero = wl.ennemis.length
+  const wl2 = nouveauMonde(cl, 66)
+  wl2.ennemis = [tis(9601, 9602), tis(9602, 9601)]
+  abattreLEnnemi(cl, wl2, wl2.ennemis[0], [])
+  verifier(`la vie liée des tisseurs : 30 sur l'un, ${un} (70/70) ; 40 et 20 à la fois, ${deux} (10/10) ; 15 de plus, ${zero} vivant ; l'un abattu, ${wl2.ennemis.length} reste`,
+    un === '70/70' && deux === '10/10' && zero === 0 && wl2.ennemis.length === 0)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

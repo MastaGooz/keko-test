@@ -816,10 +816,14 @@ export const VAISSEAU = {
      * le fil en travers de la route du vaisseau : on le contourne par un bout, ou on abat l'un des deux. L'un figé, le fil
      * tombe. Seul, un tisseur se lie à un autre tisseur seul à `fil.cherche` ; sinon il mord. `max` à la fois (une paire
      * compte deux). *Chiffres de moi.*
+     * (… LEUR VIE EST LIÉE — Keko, 13/12 : « les dégâts qu'on inflige touchent les deux ; deux barres de vie reliées, pour
+     * éviter qu'il y en ait un qui se retrouve seul et ne serve plus à rien » : une seule vie pour la paire, que chacun
+     * porte — un coup sur l'un l'ôte aux deux (`lierLesVies`) — ; l'un abattu, l'autre tombe avec lui. `vie` est celle de la
+     * paire : 112, ce que valaient ses deux tisseurs de 56)
      */
     /** (L'ESSAI `&seules=scindeur,tisseur` — Keko, 13/12 : « des tisseurs et des scindeurs, mais pas d'autres ennemis » : le flot ne fait naître que ces sortes, tirées à parts égales ; une sorte à son plafond, rien ne naît à sa place) */
     seules: undefined as SorteDInsecte[] | undefined,
-    tisseur: { vie: 56, taille: 2.2, vitesse: 27 / 40, morsure: 1.5, butin: 11, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 4, fil: { portee: 190, ecart: 110, charge: 0.8, degats: 2, epaisseur: 4, cadence: 1, cherche: 220 } },
+    tisseur: { vie: 112, taille: 2.2, vitesse: 27 / 40, morsure: 1.5, butin: 11, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 4, fil: { portee: 190, ecart: 110, charge: 0.8, degats: 2, epaisseur: 4, cadence: 1, cherche: 220 } },
     cracheurLourd: { vie: 18, /** (×3 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 6) */ taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, minute: 0, palier: 3, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
      * LES TROIS PÉPITES (Keko, 21/11 : « différentes pépites, une petite, une moyenne et une grosse, afin que les ennemis
@@ -2629,6 +2633,8 @@ export type Ennemi = {
   /** UN TISSEUR (voir `invasion.tisseur`) : celui à qui il est lié ; et, sur le premier des deux, depuis quand leur fil est tendu. */
   lien?: number
   filDepuis?: number
+  /** LA VIE LIÉE D'UN TISSEUR (voir `lierLesVies`) : celle de la paire, à la dernière mise en commun. */
+  pvLie?: number
   /** UN GRAND : un mini-boss, un boss (aucun encore) — une vrille le saisit sans l'immobiliser. */
   grand?: boolean
   /** Un grand qui est UN BOSS (sinon, un mini-boss) — voir `invasion.recompense`. */
@@ -3591,6 +3597,11 @@ export function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evene
     return
   }
   m.ennemis = m.ennemis.filter((x) => x !== e)
+  // (UN TISSEUR NE MEURT PAS SEUL : sa vie est celle de la paire, son jumeau tombe avec lui — voir `invasion.tisseur`)
+  if (e.sorte === 'tisseur' && e.lien !== undefined) {
+    const j = m.ennemis.find((o) => o.id === e.lien && o.lien === e.id)
+    if (j !== undefined) abattreLEnnemi(c, m, j, ev, sansButin)
+  }
   m.prochainEnnemiA = m.t + c.ennemi.revient
   // (UN COFFRE DÉTRUIT s'ouvre et lâche SA PUCE — voir `invasion.coffres` ; ni cristaux, ni compte de roche)
   if (e.asteroide?.coffre === true) {
@@ -3754,6 +3765,21 @@ export function jumeauDuTisseur(m: Monde, e: Ennemi): Ennemi | null {
   if (e.lien === undefined) return null
   const j = m.ennemis.find((o) => o.id === e.lien)
   return j !== undefined && j.lien === e.id ? j : null
+}
+/**
+ * LA VIE LIÉE DES TISSEURS (voir `invasion.tisseur`), après les armes : ce que chacun a perdu depuis la dernière mise en
+ * commun est ôté à la vie de la paire, que les deux reprennent ; à zéro, ils tombent ensemble.
+ */
+export function lierLesVies(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
+  for (const e of [...m.ennemis]) {
+    if (e.sorte !== 'tisseur' || !m.ennemis.includes(e)) continue
+    const j = jumeauDuTisseur(m, e)
+    if (j === null || e.id > j.id) continue
+    const base = e.pvLie !== undefined && j.pvLie === e.pvLie ? e.pvLie : Math.min(e.pv, j.pv)
+    const vie = base - Math.max(0, base - e.pv) - Math.max(0, base - j.pv)
+    e.pv = j.pv = e.pvLie = j.pvLie = vie
+    if (vie <= 0) abattreLEnnemi(c, m, e, ev)
+  }
 }
 /** LES FILS TENDUS DES TISSEURS (voir `invasion.tisseur`) : leurs deux bouts, et leur tension (1 : il frappe). */
 export function filsDesTisseurs(c: ConfigVaisseau, m: Monde): { a: Ennemi; b: Ennemi; tension: number }[] {
@@ -13188,6 +13214,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   if (avantLAchevement !== null) achever(c, m, avantLAchevement, ev)
   delete m.masquees
   for (const [e, pv] of vieDesProteges) if (e.invincible === true) (e.pv = pv), dissiperLesEtats(e)
+  lierLesVies(c, m, ev)
   if (intangibles.length > 0) m.ennemis.push(...intangibles)
 
   // L'EXTRACTION, à la station la plus proche : à quai (après être sorti une fois d'un parvis), le compte monte ; hors

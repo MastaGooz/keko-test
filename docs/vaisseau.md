@@ -14460,3 +14460,5 @@ ok pour faire ces deux-là ; ils sont au-dessus des autres monstres qu'on a déj
   Pas encore de sons à eux (à faire en Lumina).
 
 `&seules=scindeur,tisseur` (Keko, 13/12 : « des tisseurs et des scindeurs, mais pas d’autres ennemis ») : le flot ne fait naître que ces sortes, à parts égales ; une sorte à son plafond, rien ne naît à sa place (`invasion.seules`). Les événements de la partie gardent leurs ennemis.
+
+**La vie des tisseurs est liée** (Keko, 13/12 : « les dégâts qu’on inflige touchent les deux ; deux barres de vie reliées, pour éviter qu’il y en ait un qui se retrouve seul et ne serve plus à rien ») : une seule vie pour la paire, 112 (leurs deux 56), que chacun porte — ce que l’un perd est ôté aux deux après les armes (`lierLesVies`, `Ennemi.pvLie`) ; à zéro, ou l’un abattu, ils tombent ensemble. Les deux barres montrent la même vie.
