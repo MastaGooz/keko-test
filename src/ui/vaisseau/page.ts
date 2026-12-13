@@ -13022,7 +13022,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const parLeHaut = CONF.armes.some((a) => a.parLeHaut !== undefined)
     const al = { ...al0, vises, ...(parLeHaut ? { armes: al0.armes.map((id) => (id === 'minimissile' ? 'silo' : id)) } : {}), ...(al0.coque === 14 ? { chemin: cheminDuVer() } : {}), ...(al0.kraken !== undefined && (sorties.length > 0 || m.deploiement > 0) ? { kraken: { ...al0.kraken, sorties, allonge: m.deploiement } } : {}) }
     // (LEURRE, la relique — voir `ConfigVaisseau.leurre` : les siens, son vaisseau sans flamme, d'un violet spectral, qui
-    // paraît, respire et se dissout, sous une lueur)
+    // paraît, respire et se dissout, sous une lueur ; CEUX DES AUTRES AUSSI, chacun au tour de son pilote, sous son allure —
+    // Keko, 13/12 : « visibles par tous les joueurs » ; à distance, `vuDu` les garde à leur pilote)
     const kLeurre = m.equipage?.actif ?? 0
     for (const l of m.leurres ?? []) {
       if (l.k !== kLeurre || m.t >= l.jusque) continue

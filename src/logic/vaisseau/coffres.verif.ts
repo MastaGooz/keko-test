@@ -1,6 +1,7 @@
 // LES COFFRES DU VORTEX (voir `invasion.coffres`), joués par la règle : il paraît dans sa fenêtre, sur la barre de la partie ;
 // détruit par les armes, il lâche sa puce, qui ne se prend qu'une fois le couvercle ouvert ; tant qu'il attend, le suivant
 // attend, et sa fenêtre passée, il est perdu.
+import { vuDu } from './reseau.ts'
 import { avancerLeMonde, nouveauMonde, nouveauVaisseau, VAISSEAU, type ConfigVaisseau, type Ennemi, type Evenement } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter } from './hangar.ts'
 import { ajouterLeBonus, avecLesBonus, carteSpeciale, mutationsPrises, proposer, reliqueDue, reliquesDuChoix, RELIQUES, RELIQUES_COMMUNES, type Bonus } from './talents.ts'
@@ -160,6 +161,18 @@ const relique = (id: string) => carteSpeciale([...RELIQUES, ...RELIQUES_COMMUNES
   for (let k = 0; k < 60; k++) avancerLeMonde(ca, ma, 1 / 60, { x: 0, y: 0 })
   const ins = ma.ennemis.find((e) => e.id === 7001)!
   verifier(`… un insecte à portée fonce sur le leurre (à ${Math.hypot(ins.corps.x - 120, ins.corps.y).toFixed(0)} de lui, ${Math.hypot(ins.corps.x, ins.corps.y).toFixed(0)} du vaisseau)`, Math.hypot(ins.corps.x - 120, ins.corps.y) < 45)
+  // (VUS DE TOUS : chez un invité, chaque leurre reste à son pilote)
+  const mr = nouveauMonde(ca, 2)
+  mr.equipage = { actif: 0, pilotes: [{}, {}, {}] } as never
+  mr.leurres = [{ x: 0, y: 0, cap: 0, neA: 0, jusque: 9, k: 0 }, { x: 0, y: 0, cap: 0, neA: 0, jusque: 9, k: 2 }]
+  const ordre = [2, 0, 1]
+  const avant = mr.leurres.map((l) => l.k)
+  try {
+    vuDu(mr, 2)
+  } catch {
+    /* (un équipage d'essai, sans ses champs : seul le renumérotage compte ici) */
+  }
+  verifier(`… vus de tous : chez l'invité 2, chaque leurre reste à son pilote (${avant.join(', ')} → ${mr.leurres.map((l) => l.k).join(', ')})`, mr.leurres.every((l, i) => ordre[l.k] === avant[i]))
   verifier('Mystère et Détecteur : posés par leur carte', avecLesBonus(base, ajouterLeBonus([], relique('relique-mystere'))).mystere && avecLesBonus(base, ajouterLeBonus([], relique('relique-detecteur'))).detecteur)
 }
 

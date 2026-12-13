@@ -62,6 +62,9 @@ export function vuDu(m: Monde, k: number): void {
   for (const o of oeufsDe(m)) if (o.lie !== undefined) o.lie = ordre.indexOf(o.lie)
   // (… ET LES ENNEMIS CHASSENT TOUJOURS LE MÊME JOUEUR — voir `Ennemi.pour`)
   for (const x of [...m.ennemis, ...m.larvesMortes]) if (x.pour !== undefined) x.pour = ordre.indexOf(x.pour)
+  // (… ET CHAQUE LEURRE RESTE À SON PILOTE — Keko, 13/12 : « que les leurres soient visibles par tous les joueurs » : chacun se
+  // dessine au tour de son pilote, sous son allure ; voir `ConfigVaisseau.leurre`)
+  for (const l of m.leurres ?? []) l.k = ordre.indexOf(l.k)
 }
 /** Le monde vu du second pilote (voir `vuDu`). */
 export const vuDuSecond = (m: Monde): void => vuDu(m, 1)
@@ -77,6 +80,11 @@ export function retirerUnPilote(m: Monde, k: number, garder = false): void {
   for (const p of m.pepites) {
     if (p.par === k) delete p.par
     else if (p.par !== undefined && p.par > k) p.par -= 1
+  }
+  // (ses leurres s'en vont avec lui)
+  if (m.leurres !== undefined) {
+    m.leurres = m.leurres.filter((l) => l.k !== k)
+    for (const l of m.leurres) if (l.k > k) l.k -= 1
   }
   // (ses œufs tombent là où ils sont)
   for (const o of oeufsDe(m)) {
