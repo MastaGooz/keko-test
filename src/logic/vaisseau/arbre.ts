@@ -60,9 +60,11 @@ const FACTION: Cible = { sorte: 'faction', race: 'humains' }
  * sont pas plus fortes à droite qu'à gauche » — d'abord 50, 75, 100, 125, 150 de gauche à droite, repris de Spell Brigade
  * sans raison chez nous ; puis « c'est pas trop cher ? 700, ça fait beaucoup de parties » — MESURÉ, une partie rapporte de
  * ~50 crédits, morte à 5 min, à ~180, entière avec le boss : tout divisé par quatre). Une case : 25, 50, 100, 175, 275, la
- * maîtrise 400 — 1 025 en tout ; l'arbre, 20 500.
+ * maîtrise 400 — 1 025 en tout ; l'arbre, 20 500. (… DOUBLÉS — Keko, 14/12 : « je me fais 180 à 200 crédits au tout début, et
+ * ça me permet d'acheter trois améliorations sur un même truc ; 25 en coût d'entrée, c'est beaucoup trop faible ; au minimum
+ * doubler » — les grands paient plus depuis le même jour : 50, 100, 200, 350, 550, la maîtrise 800 — 2 050 ; l'arbre, 41 000.)
  */
-export const PRIX_DE_BASE = 25
+export const PRIX_DE_BASE = 50
 /**
  * LES VINGT CASES, ligne par ligne. DES NOMS THÉMATIQUES (Keko, 11/12 : « trop littéraux, c'est
  * pas très fun » ; d'abord Dégâts, Chance de critique…) : la description dit toujours ce que fait la case.
