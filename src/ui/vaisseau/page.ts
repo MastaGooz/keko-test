@@ -5915,7 +5915,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   function dessinerLesDegatsDeLaFin(p: Peintre): void {
     motEnRelief(p, 'Dégâts', W / 2, 30, true, TITRE)
-    const lignes = Object.entries(m.attaques ?? {}).filter(([, a]) => a.degats >= 1 || a.tues > 0).sort((a, b) => b[1].degats - a[1].degats)
+    // (LES ENNEMIS ENTRE EUX PUIS LES ASTÉROÏDES, TOUJOURS EN BAS — Keko, 14/12 : « que les deux dernières lignes soient Tir
+    // ennemi, puis Astéroïdes ; pas d'autres trucs entre les deux » ; au-dessus, ce que fait le joueur, du plus fort au plus faible)
+    const rangEnBas = (id: string): number => (id === 'kamikaze' ? 1 : id === 'averse' ? 2 : 0)
+    const lignes = Object.entries(m.attaques ?? {}).filter(([, a]) => a.degats >= 1 || a.tues > 0).sort((a, b) => rangEnBas(a[0]) - rangEnBas(b[0]) || b[1].degats - a[1].degats)
     const total = lignes.reduce((t0, [, a]) => t0 + a.degats, 0)
     const tues = lignes.reduce((t0, [, a]) => t0 + a.tues, 0)
     const partEnTexte = (degats: number): string => {
