@@ -5931,10 +5931,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const place = xDg - lDg - 6 - (x0 + 8)
       let dit = nom
       while (dit.length > 3 && largeurDe(dit, police) > place) dit = `${dit.slice(0, dit.endsWith('.') ? -2 : -1).trimEnd()}.`
-      motEnRelief(p, dit, x0 + 8 + largeurDe(dit, police) / 2, y, ton ?? 'ivoire', police)
+      // (LES LIGNES DU JOUEUR TOUT EN OR, les titres et « Total » en beige — Keko, 14/12)
+      motEnRelief(p, dit, x0 + 8 + largeurDe(dit, police) / 2, y, total ? 'ivoire' : (ton ?? true), police)
       if (total) centre(dg, cDeg, y, true, police)
       else droite(dg, xDg, y, ton ?? true, police)
-      if (part !== '') droite(part, xDeg, y, ton ?? 'cristal', police)
+      if (part !== '') droite(part, xDeg, y, ton ?? true, police)
       droite(montantCourt(nTues).toUpperCase(), xTues, y, ton ?? true, police)
     }
     let y = yP + 6
