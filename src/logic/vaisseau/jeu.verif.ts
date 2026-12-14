@@ -7524,8 +7524,12 @@ for (const vortex of [true, false]) {
   const insecte = (id: number, sorte?: 'moucheron' | 'cornu' | 'cuirassier'): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x: 300, y: 0 }, pv: 0, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, ...(sorte === undefined ? {} : { sorte }) } as Ennemi)
   const [mouche, ordinaire, cornu, cuirasse] = [chanceDePlaque(cfg, insecte(1, 'moucheron')), chanceDePlaque(cfg, insecte(1)), chanceDePlaque(cfg, insecte(1, 'cornu')), chanceDePlaque(cfg, insecte(1, 'cuirassier'))]
   const deux = chanceDePlaque({ ...cfg, recuperation: 1.25 }, insecte(1, 'cornu'))
+  // (… À LA RACINE DE SA VIE ; un morceau de scindeur, rien — Keko, 14/12)
+  const racine = Math.abs(cuirasse - cfg.invasion.plaque * Math.sqrt(cfg.invasion.cuirassier.vie)) < 1e-12
+  const morceau = chanceDePlaque(cfg, { ...insecte(1), sorte: 'scindeur', scission: 1 } as Ennemi)
+  const entier = chanceDePlaque(cfg, { ...insecte(1), sorte: 'scindeur' } as Ennemi)
   const pc = (x: number): string => (x * 100).toFixed(1)
-  verifier(`la chance d'une plaque grandit avec la dureté de l'insecte : moucheron ${pc(mouche)} %, insecte ${pc(ordinaire)} %, cornu ${pc(cornu)} %, cuirassier ${pc(cuirasse)} % ; la Récupération la multiplie (+25 % : ${pc(deux)} %)`, mouche < ordinaire && ordinaire < cornu && cornu < cuirasse && Math.abs(deux - cornu * 1.25) < 1e-9)
+  verifier(`la chance d'une plaque grandit avec la dureté de l'insecte : moucheron ${pc(mouche)} %, insecte ${pc(ordinaire)} %, cornu ${pc(cornu)} %, cuirassier ${pc(cuirasse)} % ; la Récupération la multiplie (+25 % : ${pc(deux)} %) ; à la racine de la vie (${racine}) ; un scindeur entier ${pc(entier)} %, un morceau ${pc(morceau)} %`, mouche < ordinaire && ordinaire < cornu && cornu < cuirasse && Math.abs(deux - cornu * 1.25) < 1e-9 && racine && entier > 0 && morceau === 0)
   // (deux mille cornus abattus : autant de plaques que la chance le dit ; sans plaques au vaisseau, aucune ; deux mille
   // roches : aucune)
   const roche = (id: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x: 300, y: 0 }, pv: 0, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, asteroide: { rayon: 46, pvMax: 1000, graine: id, angle0: 0, vitesseAngulaire: 0 } } as Ennemi)

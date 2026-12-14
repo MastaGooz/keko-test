@@ -11916,6 +11916,10 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Les plaques moins fréquentes (14/12)
+
+Keko : « le taux de drop des plaques de blindage est trop élevé ». La chance suivait la vie de l'insecte (`invasion.plaque` 0,4 % par vie d'un petit) : petit 0,4 %, cornu 1,2, éventreur 3,2, gardien 11,2, cuirassier 16 %, et chacun des sept morceaux du scindeur 5 % — estimé à une quinzaine de plaques par minute en fin de partie. MAINTENANT, À LA RACINE DE SA VIE, ET RIEN DES MORCEAUX DU SCINDEUR (`chanceDObjet`, que la plaque et les objets de race partagent) : petit 0,4 %, cornu 0,7, cracheur et kamikaze 0,6, lourd 0,9, éventreur 1,1, clignoteur 1,2, scindeur entier 1,4, mortier 1,5, tisseur 1,5, rayonneur 2,1, gardien 2,1, cuirassier 2,5 % — de l'ordre de trois par minute en fin de partie (estimé sur les parts du flot, à juger en jeu). La Récupération la multiplie toujours.
+
 ### Le bouton Hangar, les titres de mission, l'Ingénieur et la Salamandre (14/12)
 
 - « HANGAR » EN MÉTAL CLAIR à la fin (Keko : « une texture un peu différente, que Rejouer et Hangar se distinguent » des « Stats » et « Dégâts », restés en acier).

@@ -3968,9 +3968,16 @@ export function recompenseDeFin(c: ConfigVaisseau, niveau: number, tableau: Tabl
 export function chanceDePlaque(c: ConfigVaisseau, e: Ennemi): number {
   return Math.min(1, chanceDObjet(c, e) * c.recuperation)
 }
-/** La chance qu'un insecte abattu fasse tomber un objet de race (voir `ConfigVaisseau.adn`) : celle d'une plaque, sans la Récupération. */
+/**
+ * La chance qu'un insecte abattu fasse tomber un objet de race (voir `ConfigVaisseau.adn`) : celle d'une plaque, sans la
+ * Récupération. (… À LA RACINE DE SA VIE, ET RIEN DES MORCEAUX D'UN SCINDEUR — Keko, 14/12 : « le taux de drop des plaques est
+ * trop élevé » : elle suivait sa vie, la fin de partie en jetait une quinzaine par minute — le cuirassier 16 %, le gardien
+ * 11 %, chacun des sept morceaux du scindeur 5 % ; à la racine, le cuirassier 2,5 %, le gardien 2,1 %, de l'ordre de trois
+ * par minute en fin de partie ; le petit garde 0,4 %)
+ */
 export function chanceDObjet(c: ConfigVaisseau, e: Ennemi): number {
-  return Math.min(1, c.invasion.plaque * (e.sorte === undefined ? 1 : c.invasion[e.sorte].vie))
+  if (e.scission !== undefined) return 0
+  return Math.min(1, c.invasion.plaque * Math.sqrt(e.sorte === undefined ? 1 : c.invasion[e.sorte].vie))
 }
 /** Ce que le bouclier regagne par seconde, une fois sa recharge lancée. */
 export const rechargeDuBouclier = (c: ConfigVaisseau): number => ((c.bouclier.plein ?? 0) > 0 ? c.bouclier.points / c.bouclier.plein! : c.bouclier.regain)
