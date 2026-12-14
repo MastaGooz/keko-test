@@ -344,7 +344,10 @@ const NOUVEAUX_LUMINA = {
   // l'animation du coffre, 3,5 s, et `puce-prise.ts`, un arpège numérique qui monte, 0,8 s)
   coffreOuverture: { fichiers: ['coffre-ouverture.wav'], gain: 0.7 },
   pucePrise: { fichiers: ['puce-prise.wav'], gain: 0.65 },
-} as Record<'coffreOuverture' | 'pucePrise' | 'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'colosseCharge' | 'leviathanCharge' | 'leviathanBoulet' | 'colosseAtterrit' | 'grandSalve' | 'spectreRayon' | 'spectreGrandRayon' | 'leviathanSouffle' | 'spectreTeleport' | 'leviathanCri' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
+  // (… ET LA VICTOIRE — Keko, 14/12 : « un son différent pour la victoire » : `scripts/lumina/victoire.ts`, une montée de
+  // cuivres, la timbale et l'accord de do majeur à la frappe du titre, 2,8 s)
+  victoire: { fichiers: ['victoire.wav'], gain: 0.7 },
+} as Record<'coffreOuverture' | 'pucePrise' | 'victoire' | 'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'colosseCharge' | 'leviathanCharge' | 'leviathanBoulet' | 'colosseAtterrit' | 'grandSalve' | 'spectreRayon' | 'spectreGrandRayon' | 'leviathanSouffle' | 'spectreTeleport' | 'leviathanCri' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {

@@ -5832,7 +5832,45 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   /** Les heures de l'écran, depuis `finA` : le titre frappe, la première ligne, l'écart entre deux, le total, sa frappe, les boutons. */
   const HEURES_DE_LA_FIN = { titre: 0.35, lignes: 0.85, ecart: 0.38, compte: 0.32, total: 0.35, compteTotal: 0.9, boutons: 0.5 }
   /** Ce que l'écran a déjà fait sonner ou jaillir (une fois chacun). */
-  let finSonnee = { titre: false, lignes: 0, frappe: false, tic: 0 }
+  let finSonnee = { titre: false, lignes: 0, frappe: false, tic: 0, victoire: false }
+  /**
+   * LE TITRE DE LA VICTOIRE (Keko, 14/12 : « une petite animation sur le texte de victoire, qui soit sympa ») : les lettres
+   * tombent une à une, au rythme de la montée du son, et rebondissent ; à la frappe, un éclair d'or derrière le mot ; puis
+   * le mot ondule doucement, un reflet le balaie de gauche à droite, un halo d'or respire derrière et des étoiles scintillent
+   * autour.
+   */
+  function dessinerLeTitreDeVictoire(p: Peintre, cx: number, y: number, tau: number): void {
+    const mot = 'Victoire'
+    const sp = spell(mot, TITRE) as { letters: { g: unknown; x: number }[]; w: number }
+    const gauche = Math.round(cx - sp.w / 2)
+    const posee = tau - HEURES_DE_LA_FIN.titre
+    if (posee >= 0) {
+      const bat = 0.5 + 0.5 * Math.sin(t * 3)
+      p.glow(cx, y + 6, sp.w * 0.75, PEPITE[2], (posee < 0.45 ? 0.8 * (1 - posee / 0.45) : 0) + 0.16 + 0.08 * bat)
+    }
+    // (le reflet : il traverse le mot toutes les deux secondes et demie)
+    const reflet = posee >= 0 ? ((posee * 70) % (sp.w + 110)) - 20 : null
+    ;[...mot].forEach((ch, k) => {
+      const L = sp.letters[k]
+      if (L === undefined) return
+      const u = (tau - 0.05 - k * 0.035) / 0.14
+      if (u < 0) return
+      const chute = u < 1 ? -(1 - u) * (1 - u) * 36 : 0
+      const rebond = u >= 1 ? -Math.abs(Math.sin((u - 1) * Math.PI * 1.6)) * 4 * Math.exp(-(u - 1) * 2.2) : 0
+      const vague = posee > 0.6 ? Math.sin(t * 4 - k * 0.6) * 1.5 * Math.min(1, (posee - 0.6) / 0.5) : 0
+      const wl = (spell(ch, TITRE) as { w: number }).w
+      motEnRelief(p, ch, gauche + L.x + wl / 2, y + Math.round(chute + rebond + vague), true, TITRE, reflet === null ? null : reflet - L.x)
+    })
+    // (les étoiles autour du mot : chacune naît, scintille et s'éteint, à sa place tirée)
+    if (posee >= 0)
+      for (let i = 0; i < 5; i++) {
+        const ph = (t * 0.8 + i * 0.2) % 1
+        const cycle = Math.floor(t * 0.8 + i * 0.2)
+        const sx = gauche - 8 + alea(i, cycle, 1) * (sp.w + 16)
+        const sy = y - 6 + alea(i, cycle, 2) * 24
+        N.sparkle(p, sx, sy, ph < 0.5 ? 1 + Math.round(ph * 6) : 1 + Math.round((1 - ph) * 6), N.WHITE, PEPITE[3], Math.sin(ph * Math.PI))
+      }
+  }
   /**
    * LES PANNEAUX DE LA FIN (Keko, 14/12 : « le bouton stats, qui permette de consulter, comme en partie, notre équipement, nos
    * statistiques et ce qu'on a amélioré ; et un autre bouton sur lequel on peut constater les dégâts infligés par chaque
@@ -5852,6 +5890,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const lignes = Object.entries(m.attaques ?? {}).filter(([, a]) => a.degats >= 1 || a.tues > 0).sort((a, b) => b[1].degats - a[1].degats)
     const total = lignes.reduce((t0, [, a]) => t0 + a.degats, 0)
     const tues = lignes.reduce((t0, [, a]) => t0 + a.tues, 0)
+    const partEnTexte = (degats: number): string => {
+      const pc = total > 0 ? (degats / total) * 100 : 0
+      return `${pc >= 10 || pc === 0 ? Math.round(pc) : pc.toFixed(1).replace('.', ',')} %`
+    }
     const L = 11
     const pw = Math.min(W - 12, 230)
     const x0 = Math.round((W - pw) / 2)
@@ -5864,25 +5906,28 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     p.rect(x0, yP + hp - 1, pw, 1, PEPITE[1], 0.8)
     p.rect(x0, yP, 1, hp, PEPITE[1], 0.5)
     p.rect(x0 + pw - 1, yP, 1, hp, PEPITE[1], 0.5)
-    // (les colonnes, calées à droite : dégâts, part, tués)
+    // (les colonnes, calées à droite : les dégâts et leur part à côté, une seule colonne — Keko, 14/12 : « plutôt que deux
+    // colonnes, dégâts et %, une seule, le chiffre avec le pourcentage à côté » —, puis les tués)
     const xTues = x0 + pw - 10
-    const xPart = xTues - 34
-    const xDeg = xPart - 36
+    const xDeg = xTues - 34
     const droite = (mot: string, x: number, y: number, ton: boolean | 'ivoire' | 'cristal', police: Police = TEXTE): void => motEnRelief(p, mot, x - largeurDe(mot, police) / 2, y, ton, police)
+    // (la part la plus large, pour que les dégâts s'alignent tous à sa gauche ; le total n'en a pas — Keko : « pas la peine
+    // de mettre 100 % »)
+    const lPart = Math.max(0, ...vues.map(([, a]) => largeurDe(partEnTexte(a.degats), TEXTE)))
     const ligne = (nom: string, degats: number, part: string, nTues: number, y: number, police: Police): void => {
       // (un nom trop long pour sa place, coupé d'un point — « Lance-grenades » contre la colonne des dégâts)
       const dg = montantCourt(degats).toUpperCase()
-      const place = xDeg - largeurDe(dg, police) - 6 - (x0 + 8)
+      const xDg = xDeg - (lPart > 0 ? lPart + 4 : 0)
+      const place = xDg - largeurDe(dg, police) - 6 - (x0 + 8)
       let dit = nom
       while (dit.length > 3 && largeurDe(dit, police) > place) dit = `${dit.slice(0, dit.endsWith('.') ? -2 : -1).trimEnd()}.`
       motEnRelief(p, dit, x0 + 8 + largeurDe(dit, police) / 2, y, 'ivoire', police)
-      droite(dg, xDeg, y, true, police)
-      droite(part, xPart, y, 'cristal', police)
+      droite(dg, xDg, y, true, police)
+      if (part !== '') droite(part, xDeg, y, 'cristal', police)
       droite(montantCourt(nTues).toUpperCase(), xTues, y, true, police)
     }
     let y = yP + 6
     droite('Dégâts', xDeg, y, 'ivoire')
-    droite('%', xPart, y, 'ivoire')
     droite('Tués', xTues, y, 'ivoire')
     y += L
     if (vues.length === 0) {
@@ -5890,13 +5935,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       y += L
     }
     for (const [id, a] of vues) {
-      const pc = total > 0 ? (a.degats / total) * 100 : 0
-      ligne(nomDeLaSource(id), a.degats, `${pc >= 10 || pc === 0 ? Math.round(pc) : pc.toFixed(1).replace('.', ',')} %`, a.tues, y, TEXTE)
+      ligne(nomDeLaSource(id), a.degats, partEnTexte(a.degats), a.tues, y, TEXTE)
       y += L
     }
     p.rect(x0 + 8, y + 1, pw - 16, 1, PEPITE[2], 0.8)
     y += 5
-    ligne('Total', total, '100 %', tues, y, GRAS)
+    ligne('Total', total, '', tues, y, GRAS)
     bouton(p, W - 56, 8, 50, 15, 'RETOUR', true, () => (panneauDeFin = null), 'retour')
   }
   /** Les lignes montrées : la prime, le niveau, les insectes, les roches ; les grands de l'équipe, s'il y en a eu. */
@@ -5923,7 +5967,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       recompense = recompenseDeFin(CONF, m.invasion.niveau, m.tableau, { miniBoss: m.invasion.miniBoss, boss: m.invasion.boss })
       credits += recompense.total
       sauver()
-      finSonnee = { titre: false, lignes: 0, frappe: false, tic: 0 }
+      finSonnee = { titre: false, lignes: 0, frappe: false, tic: 0, victoire: false }
       piecesDeLaFin.length = 0
       panneauDeFin = null
     }
@@ -5966,12 +6010,19 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const apres = tau - H0.titre
     const tremble = apres >= 0 && apres < 0.25 ? Math.round(Math.sin(apres * 70) * 2 * (1 - apres / 0.25)) : 0
     // (« VICTOIRE » SI LE BOSS EST TOMBÉ, « GAME OVER » SINON — Keko, 14/12 : d'abord « Partie terminée » dans les deux cas)
-    if (tau >= 0.05) motEnRelief(p, !CONF.invasion.sansPortail ? 'Portail perdu' : m.invasion.victoireA !== undefined ? 'Victoire' : 'Game over', W / 2 + tremble, yTitre + chute, true, TITRE)
+    const victoire = CONF.invasion.sansPortail && m.invasion.victoireA !== undefined
+    if (victoire) dessinerLeTitreDeVictoire(p, W / 2, yTitre, tau)
+    else if (tau >= 0.05) motEnRelief(p, !CONF.invasion.sansPortail ? 'Portail perdu' : 'Game over', W / 2 + tremble, yTitre + chute, true, TITRE)
+    // (LA VICTOIRE A SON SON, dès le premier instant : sa montée accompagne les lettres qui tombent, son accord la frappe)
+    if (victoire && !finSonnee.victoire) {
+      finSonnee.victoire = true
+      jouerUnNouveau('victoire')
+    }
     if (!finSonnee.titre && tau >= H0.titre) {
       finSonnee.titre = true
-      jouer('frappe')
+      if (!victoire) jouer('frappe')
       secousse = Math.max(secousse, 0.5)
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < (victoire ? 48 : 26); i++) {
         const a = R.range(Math.PI, Math.PI * 2)
         const vit = R.range(30, 110)
         piecesDeLaFin.push({ x: W / 2 + R.range(-40, 40), y: yTitre + 10, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, t0: t, vie: R.range(0.3, 0.7), c: i % 3 === 0 ? N.WHITE : PEPITE[2 + (i % 2)], piece: false })
