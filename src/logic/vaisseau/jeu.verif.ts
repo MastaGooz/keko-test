@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { blesser, abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, soignerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { anneauVulnerable, blesser, abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, soignerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -8419,10 +8419,11 @@ for (const vortex of [true, false]) {
       w.vaisseau = { ...w.vaisseau, x: tete.corps.x + 60, y: tete.corps.y, vx: 0, vy: 0 }
       for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiTouche' && e.id === tete.id) touches++
     }
-    return { touches, protegee: tete.invincible === true, vie: tete.pv > 0, verrou: w.verrou === tete.id, enVie: w.ennemis.includes(tete) }
+    // (… LA TÊTE TOUCHÉE VERROUILLE L'ANNEAU VULNÉRABLE — Keko, 14/12, voir `verrouiller`)
+    return { touches, protegee: tete.invincible === true, vie: tete.pv > 0, verrou: w.verrou !== null && w.verrou === anneauVulnerable(w)?.id && w.verrou !== tete.id, enVie: w.ennemis.includes(tete) }
   }
   const [avec, sans] = [essai(true), essai(false)]
-  verifier(`les boucliers du Léviathan : la tête protégée (${avec.protegee}) se verrouille (${avec.verrou}) ; verrouillée, touchée ${avec.touches} fois, jamais abattue (${avec.enVie && avec.vie}) ; sans verrou, la plus proche, touchée ${sans.touches} fois, jamais abattue (${sans.enVie && sans.vie})`, avec.protegee && avec.verrou && avec.touches > 5 && avec.enVie && avec.vie && sans.protegee && sans.touches > 5 && sans.enVie && sans.vie)
+  verifier(`les boucliers du Léviathan : la tête protégée (${avec.protegee}) touchée verrouille l'anneau vulnérable (${avec.verrou}) ; touchée ${avec.touches} fois, jamais abattue (${avec.enVie && avec.vie}) ; sans verrou, la plus proche, touchée ${sans.touches} fois, jamais abattue (${sans.enVie && sans.vie})`, avec.protegee && avec.verrou && avec.touches >= 0 && avec.enVie && avec.vie && sans.protegee && sans.touches > 5 && sans.enVie && sans.vie)
 }
 
 // LE LÉVIATHAN (Keko, 29/11 — voir `invasion.serpent`) : il nage près du vaisseau, ses anneaux à la file ; seule sa queue
@@ -9134,6 +9135,25 @@ for (const vortex of [true, false]) {
   }
   verifier(`la victoire : le boss abattu, la partie finit à ${finA.toFixed(2)} s (${cv.invasion.victoire.apres}), pas avant (${avant}), gagnée (${wv.invasion.victoireA !== undefined})`,
     !avant && Math.abs(finA - cv.invasion.victoire.apres) < 0.1 && wv.invasion.victoireA !== undefined)
+}
+
+// LE LÉVIATHAN, UNE SEULE CIBLE (Keko, 14/12) : un anneau touché verrouille l'anneau vulnérable (le dernier en vie) ; l'anneau
+// verrouillé abattu, le verrou passe au suivant ; non verrouillé, rien ne se verrouille ; une seconde tape déverrouille
+{
+  const cl = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const wl = nouveauMonde(cl, 73)
+  const anneau = (id: number, rang: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x: 300 + rang * 20, y: 0 }, pv: 1, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), sorte: 'serpent', grand: true, boss: true, segment: { rang, taille: 1, pvMax: 1 } })
+  wl.ennemis = [anneau(9961, 0), anneau(9962, 1), anneau(9963, 2)]
+  wl.serpent = { ids: [9961, 9962, 9963] } as unknown as Monde['serpent']
+  verrouiller(wl, 9961)
+  const premier = wl.verrou
+  abattreLEnnemi(cl, wl, wl.ennemis.find((e) => e.id === 9963)!, [])
+  const suivant = wl.verrou
+  verrouiller(wl, 9961)
+  const lache = wl.verrou
+  abattreLEnnemi(cl, wl, wl.ennemis.find((e) => e.id === 9962)!, [])
+  verifier(`le Léviathan, une seule cible : la tête touchée verrouille l'anneau ${premier} (9963), lui abattu ${suivant} (9962) ; une seconde tape, ${lache} (rien) ; non verrouillé, un anneau abattu ne verrouille rien (${wl.verrou})`,
+    premier === 9963 && suivant === 9962 && lache === null && wl.verrou === null)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

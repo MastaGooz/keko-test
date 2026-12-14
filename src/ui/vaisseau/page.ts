@@ -637,7 +637,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     toasts.forEach((fx, i) => {
       // (L'ANNONCE D'UN ÉVÉNEMENT RESTE ~5 S — Keko, 11/12 : « il disparaît trop vite » : sa pose, de 0,7 à 1,85 s de son
       // animation, court 3,3 fois moins vite ; l'arrivée et le départ gardent leur allure)
-      fx.update(toastsLongs.has(fx) && fx.t > 0.7 && fx.t < 1.85 ? dt / 3.3 : dt)
+      // (… ~3,3 S — Keko, 14/12 : « réduis un peu le temps d'affichage : il prend beaucoup de place, en fin de partie il masque
+      // un bout de l'écran sur téléphone » : sa pose 1,8 fois moins vite, d'abord 3,3)
+      fx.update(toastsLongs.has(fx) && fx.t > 0.7 && fx.t < 1.85 ? dt / 1.8 : dt)
       fx.options.x = W / 2
       fx.options.y = y0 + i * 38
       fx.draw(frame)
@@ -12254,7 +12256,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function basculerLeVerrou(id: number): void {
     const avant = ennemiVerrouille(m)
     verrouiller(m, id)
-    if (m.verrou === id) {
+    // (verrouillé — pas forcément celui touché : un anneau du Léviathan verrouille son anneau vulnérable, voir `verrouiller`)
+    if (m.verrou !== null) {
       verrouA = t
       deverrou = null
       jouer('verrou')

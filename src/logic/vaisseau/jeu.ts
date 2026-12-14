@@ -3740,6 +3740,8 @@ export function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evene
       if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
     }
   }
+  // (UN ANNEAU DU LÉVIATHAN VERROUILLÉ ABATTU : le verrou passe à l'anneau vulnérable suivant — voir `verrouiller`)
+  if (e.segment !== undefined && e.sorte === 'serpent' && m.verrou === e.id) m.verrou = anneauVulnerable(m)?.id ?? null
   // (LE TABLEAU : au pilote dont c'est le tour — celui qui porte le coup fatal ; les grands, à l'équipe — voir `invasion.points`)
   if (c.invasion.active && !sansButin) {
     if (ro !== undefined) m.tableau = { ...m.tableau, roches: m.tableau.roches + 1, pointsDeRoches: m.tableau.pointsDeRoches + pointsDeLaRoche(c, ro.rayon) }
@@ -12054,11 +12056,30 @@ export function soignerParLesGardiens(c: ConfigVaisseau, m: Monde, dt: number): 
 }
 /** Verrouille l'ennemi `id` — ou le déverrouille, s'il l'était déjà. Un id qui n'est pas un ennemi ne change rien. */
 export function verrouiller(m: Monde, id: number): void {
-  if (m.verrou === id) m.verrou = null
   // (… MÊME UN SEGMENT PROTÉGÉ DU LÉVIATHAN — Keko, 01/12 : « permettre de verrouiller n'importe quel segment et la tête,
   // même s'il n'est pas vulnérable ; il peut tirer dessus et il voit bien que le bouclier réagit » ; le 29/11, on ne
   // pouvait pas : sans bouclier, « ça induisait en erreur »)
-  else if (m.ennemis.some((e) => e.id === id)) m.verrou = id
+  // (… LE LÉVIATHAN, UNE SEULE CIBLE — Keko, 14/12 : « si le joueur clique sur le boss pour le verrouiller, le verrouillage se
+  // met toujours sur le segment vulnérable, comme si le boss n'était qu'une seule entité ; et quand une partie est détruite,
+  // le verrou passe à l'autre segment » : un anneau touché, c'est l'anneau vulnérable qui est verrouillé — voir aussi
+  // `abattreLEnnemi` ; une seconde tape sur le boss le déverrouille)
+  const touche = m.ennemis.find((e) => e.id === id)
+  const vise = touche?.segment !== undefined && touche.sorte === 'serpent' ? (anneauVulnerable(m) ?? touche) : touche
+  if (vise === undefined) {
+    if (m.verrou === id) m.verrou = null
+    return
+  }
+  m.verrou = m.verrou === vise.id ? null : vise.id
+}
+/** L'ANNEAU VULNÉRABLE DU LÉVIATHAN : le dernier en vie (voir `menerLeSerpent`) ; null sans boss. */
+export function anneauVulnerable(m: Monde): Ennemi | null {
+  const se = m.serpent
+  if (se === undefined) return null
+  for (let k = se.ids.length - 1; k >= 0; k--) {
+    const e = m.ennemis.find((x) => x.id === se.ids[k])
+    if (e !== undefined) return e
+  }
+  return null
 }
 
 /**

@@ -11917,6 +11917,12 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Le Léviathan, une seule cible ; l'annonce plus courte (14/12)
+
+- LE VERROU DU LÉVIATHAN (Keko : « si le joueur clique sur le boss pour le verrouiller, le verrouillage se met toujours sur le segment vulnérable, comme si le boss n'était qu'une seule entité ; quand une partie est détruite, le verrou passe à l'autre segment ; si le boss n'est pas verrouillé, on ne verrouille rien ») : toucher n'importe quel anneau, la tête comprise, verrouille l'anneau vulnérable — le dernier en vie (`anneauVulnerable`) ; une seconde tape sur le boss déverrouille ; l'anneau verrouillé abattu, le verrou passe au suivant (`abattreLEnnemi`). D'abord (01/12) on verrouillait l'anneau touché, protégé ou non.
+- LE PETIT PANNEAU D'UN ÉVÉNEMENT, EN HAUT (Keko : « réduis un peu le temps d'affichage : il prend beaucoup de place, en fin de partie il masque un bout de l'écran sur téléphone ») : ~3,3 s au lieu de ~5 (sa pose 1,8 fois moins vite que l'animation, d'abord 3,3).
+- LE TABLEAU DES DÉGÂTS finit toujours par « Tir ennemi » puis « Astéroïdes ».
+
 ### Les flèches des buts, de près et à la fin (14/12)
 
 Keko : « pour les objectifs qui n'ont pas de flèche sur leur position — les tourelles à détruire, les capsules à ramasser, les astéroïdes d'or —, mettre la flèche à une certaine distance d'un objectif, ou dans les 30 dernières secondes : beaucoup de frustration des joueurs qui n'ont pas réussi leur objectif parce qu'ils ont passé du temps dans la carte à chercher sans rien trouver ». Ces buts étaient tus exprès, la relique Détecteur seule les montrait. Maintenant, sans elle (`dessinerLeDetecteur(p, false)`) : la flèche d'or d'un but, son symbole au bout, paraît au bord dès que le vaisseau en est à 420 au plus (`PRES_D_UN_BUT`), et celles de TOUS les buts restants dans les 30 dernières secondes de l'événement (`FIN_D_UN_BUT`). Le Détecteur montre toujours tout, tout le temps, et les coffres. *420 et 30 s de moi (30 s, de Keko).*
