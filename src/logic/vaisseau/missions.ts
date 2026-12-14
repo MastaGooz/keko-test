@@ -132,8 +132,20 @@ export function missionActive(e: EtatMissions, b: Branche, pret: Pret): Mission 
 export const aVenir = (e: EtatMissions, b: Branche, pret: Pret): Mission[] => b.missions.filter((mi) => !e.faites.includes(mi.id) && !pret(mi.recompense))
 
 /** Où en est une mission (bornée à sa cible) — les espèces : le nombre d'espèces vues. */
+/**
+ * LA CLÉ DE L'AVANCÉE D'UNE MISSION : sa place ET CE QU'ELLE COMPTE (Keko, 14/12 : « il se passe quoi pour les joueurs qui
+ * avaient déjà commencé des quêtes qu'on a changées ? » — l'avancée était rangée sous la seule place, `chasseur-4`, et passait
+ * telle quelle au nouvel objectif : 35 astéroïdes devenaient 4 événements sur 4). L'objectif d'une mission changé, son
+ * avancée repart de zéro toute seule ; sa cible changée, elle la garde.
+ */
+export const cleDeProgres = (mi: Mission): string => `${mi.id}@${mi.compteur}`
+/**
+ * CE QUE COMPTAIT CHAQUE MISSION AVANT LE 14/12, quand l'avancée se rangeait sous sa seule place : une avancée d'alors n'est
+ * reprise que si sa mission compte toujours la même chose (voir `lireMissions`).
+ */
+const COMPTEURS_AVANT_LE_14_12: Record<string, Compteur> = { 'chasseur-1': 'ennemis', 'chasseur-2': 'niveauPartie', 'chasseur-3': 'ameliorationsPartie', 'chasseur-4': 'evenements', 'chasseur-5': 'boss', 'debloquer-salamandre': 'evenementsPartie', 'debloquer-ingenieur': 'asteroides', 'debloquer-kraken': 'miniBossDifferents', 'debloquer-sentinelle': 'nouvellesArmesPartie', 'debloquer-prisme': 'typesDEvenements', 'salamandre-1': 'asteroides', 'salamandre-2': 'nouvellesArmesPartie', 'salamandre-3': 'colosse', 'salamandre-4': 'niveauPartie', 'salamandre-5': 'boss', 'ingenieur-1': 'evenementsPartie', 'ingenieur-2': 'ennemis', 'ingenieur-3': 'miniBoss', 'ingenieur-4': 'ameliorationsPartie', 'ingenieur-5': 'boss', 'kraken-1': 'ennemisPartie', 'kraken-2': 'spectre', 'kraken-3': 'nouvellesArmesPartie', 'kraken-4': 'evenements', 'kraken-5': 'boss', 'debloquer-vouivre': 'ennemis', 'debloquer-devoreur': 'miniBoss', 'sentinelle-1': 'niveauSansVie', 'sentinelle-2': 'asteroides', 'sentinelle-3': 'miniBoss', 'sentinelle-4': 'evenementsPartie', 'sentinelle-5': 'boss', 'debloquer-frimas': 'ameliorationsPartie', 'debloquer-pulsar': 'evenements', 'prisme-1': 'violets', 'prisme-2': 'ameliorationsPartie', 'prisme-3': 'colosse', 'prisme-4': 'niveauPartie', 'prisme-5': 'boss', 'debloquer-tesseract': 'spectre', 'debloquer-neant': 'asteroides' }
 export function progresDe(e: EtatMissions, mi: Mission): number {
-  const v = ESPECES.includes(mi.compteur) ? (e.especes[mi.compteur]?.length ?? 0) : (e.progres[mi.id] ?? 0)
+  const v = ESPECES.includes(mi.compteur) ? (e.especes[mi.compteur]?.length ?? 0) : (e.progres[cleDeProgres(mi)] ?? 0)
   return Math.min(mi.cible, v)
 }
 export const estAccomplie = (e: EtatMissions, mi: Mission): boolean => progresDe(e, mi) >= mi.cible
@@ -156,9 +168,9 @@ export function noter(e: EtatMissions, pilote: string, compteur: Compteur, valeu
     if (!brancheVisible(r, b) || (b.vaisseau !== undefined && b.vaisseau !== pilote)) continue
     const mi = missionActive(r, b, pret)
     if (mi === null || mi.compteur !== compteur) continue
-    const avant = r.progres[mi.id] ?? 0
+    const avant = r.progres[cleDeProgres(mi)] ?? 0
     const apres = Math.min(mi.cible, DE_LA_PARTIE.includes(compteur) ? Math.max(avant, valeur) : avant + valeur)
-    if (apres !== avant) r = { ...r, progres: { ...r.progres, [mi.id]: apres } }
+    if (apres !== avant) r = { ...r, progres: { ...r.progres, [cleDeProgres(mi)]: apres } }
   }
   return r
 }
@@ -189,7 +201,16 @@ export function lireMissions(brut: unknown): EtatMissions {
   const chaines = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : [])
   const ids = new Set(BRANCHES.flatMap((b) => b.missions.map((mi) => mi.id)))
   const progres: Record<string, number> = {}
-  if (o.progres !== null && typeof o.progres === 'object') for (const [k, v] of Object.entries(o.progres as Record<string, unknown>)) if (ids.has(k) && typeof v === 'number' && Number.isFinite(v) && v > 0) progres[k] = v
+  // (l'avancée d'une mission telle qu'elle est ; une avancée d'avant le 14/12, rangée sous la seule place, reprise si sa
+  // mission compte toujours la même chose — sinon elle repart de zéro ; voir `cleDeProgres`)
+  const missionsParCle = new Map(BRANCHES.flatMap((b) => b.missions).map((mi) => [cleDeProgres(mi), mi] as const))
+  const missionsParId = new Map(BRANCHES.flatMap((b) => b.missions).map((mi) => [mi.id, mi] as const))
+  if (o.progres !== null && typeof o.progres === 'object')
+    for (const [k, v] of Object.entries(o.progres as Record<string, unknown>)) {
+      if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) continue
+      const mi = missionsParCle.get(k) ?? (missionsParId.get(k)?.compteur === COMPTEURS_AVANT_LE_14_12[k] ? missionsParId.get(k) : undefined)
+      if (mi !== undefined) progres[cleDeProgres(mi)] = Math.min(mi.cible, v)
+    }
   const especes: Record<string, string[]> = {}
   if (o.especes !== null && typeof o.especes === 'object') for (const c of ESPECES) especes[c] = [...new Set(chaines((o.especes as Record<string, unknown>)[c]))]
   const debloques = [...new Set([`vaisseau:${PREMIER}`, ...chaines(o.debloques)])]

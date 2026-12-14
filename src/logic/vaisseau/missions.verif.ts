@@ -53,7 +53,7 @@ verifier('un vaisseau pas prêt : son déblocage n’a pas de mission active, et
 
 // RELU SANS CONFIANCE
 const lu = lireMissions({ debloques: ['vaisseau:kraken', 3], faites: ['chasseur-1', 'zut'], progres: { 'chasseur-2': 12, zut: 4, 'chasseur-3': -1 }, especes: { miniBossDifferents: ['colosse', 'colosse', 2] } })
-verifier('relu sans confiance : le Chasseur toujours débloqué, les inconnues tombent, les espèces sans doublon', lu.debloques.join() === 'vaisseau:chasseur,vaisseau:kraken' && lu.faites.join() === 'chasseur-1' && JSON.stringify(lu.progres) === '{"chasseur-2":12}' && lu.especes.miniBossDifferents.join() === 'colosse' && JSON.stringify(lireMissions(null)) === JSON.stringify(missionsNeuves()))
+verifier('relu sans confiance : le Chasseur toujours débloqué, les inconnues tombent, les espèces sans doublon', lu.debloques.join() === 'vaisseau:chasseur,vaisseau:kraken' && lu.faites.join() === 'chasseur-1' && JSON.stringify(lu.progres) === '{"chasseur-2@niveauPartie":12}' && lu.especes.miniBossDifferents.join() === 'colosse' && JSON.stringify(lireMissions(null)) === JSON.stringify(missionsNeuves()))
 verifier('les textes : à l’infinitif, l’espace insécable des milliers', texteDe(branche('chasseur').missions[0]) === 'Abattre 3 000 ennemis' && texteDe(branche('debloquer-prisme').missions[0]) === 'Résoudre 6 événements différents')
 
 verifier('la progression totale : 0 au départ, une mission faite sur toutes ensuite', progressionTotale(e0) === 0 && Math.abs(progressionTotale(r!.etat) - 1 / BRANCHES.reduce((n, b) => n + b.missions.length, 0)) < 1e-9)
@@ -89,6 +89,20 @@ verifier(`les apparences de chaque vaisseau : niveau 30, ${TYPES_D_EVENEMENTS} �
   es = noter(es, 'salamandre', 'coffresPartie', 1, tout)
   verifier(`la Salamandre : « ${texteDe(s1)} », ${progresDe(eb, s1)} en la pilotant (90000 : le Chasseur ne compte pas) ; « ${texteDe(s3)} », ${progresDe(es, s3)} (2, le plus grand)`,
     progresDe(eb, s1) === 90000 && progresDe(es, s3) === 2 && texteDe(s3) === 'Trouver 3 coffres dans une même partie')
+}
+
+// L'AVANCÉE RETIENT CE QU'ELLE COMPTE (Keko, 14/12) : une avancée d'avant le 14/12 n'est reprise que si sa mission compte
+// toujours la même chose — 35 astéroïdes ne deviennent pas 4 événements de l'Ingénieur sur 4 ; une avancée rangée sous un
+// autre objectif tombe ; la cible changée, l'avancée reste (bornée)
+{
+  const vieux = lireMissions({ debloques: [], faites: [], progres: { 'debloquer-ingenieur': 35, 'debloquer-salamandre': 3, 'chasseur-1': 1200, 'chasseur-3': 7, 'salamandre-1@asteroides': 20, 'salamandre-1@brulure': 5000 }, especes: {} })
+  const pi = progresDe(vieux, branche('debloquer-ingenieur').missions[0])
+  const ps = progresDe(vieux, branche('debloquer-salamandre').missions[0])
+  const pc = progresDe(vieux, branche('chasseur').missions[0])
+  const pm = progresDe(vieux, branche('chasseur').missions[2])
+  const pb = progresDe(vieux, branche('salamandre').missions[0])
+  verifier(`l'avancée retient son objectif : l'Ingénieur ${pi} (0, ses astéroïdes tombent), la Salamandre ${ps} (0), le Chasseur gardé ${pc} (1200) et ses Missiles ${pm} (6, bornés à la nouvelle cible) ; le Rayon thermique ${pb} (5000, pas les astéroïdes)`,
+    pi === 0 && ps === 0 && pc === 1200 && pm === 6 && pb === 5000)
 }
 
 if (echecs > 0) throw new Error(`${echecs} vérification(s) en échec`)
