@@ -74,4 +74,21 @@ const quetesDesPeaux = BRANCHES.filter((b) => b.vaisseau !== undefined).every((b
 const sortes = VAISSEAU.invasion.progression.ordre.filter((x) => x !== 'miniBoss').length
 verifier(`les apparences de chaque vaisseau : niveau 30, ${TYPES_D_EVENEMENTS} événements différents (${sortes} sortes dans la partie), un boss (${quetesDesPeaux})`, quetesDesPeaux && sortes === TYPES_D_EVENEMENTS)
 
+// LA SALAMANDRE (Keko, 14/12) : ses dégâts de brûlure s'additionnent, en la pilotant seulement ; ses coffres comptent dans
+// une même partie (le plus grand)
+{
+  let es = { ...e0, debloques: [...e0.debloques, 'vaisseau:salamandre', 'arme:arme-rayon'], faites: [...e0.faites, 'salamandre-1'] }
+  const s1 = branche('salamandre').missions[0]
+  let eb = { ...e0, debloques: [...e0.debloques, 'vaisseau:salamandre'] }
+  eb = noter(eb, 'salamandre', 'brulure', 50000, tout)
+  eb = noter(eb, 'chasseur', 'brulure', 50000, tout)
+  eb = noter(eb, 'salamandre', 'brulure', 40000, tout)
+  es = { ...es, debloques: [...es.debloques, 'peau:salamandre/givre'], faites: [...es.faites, 'salamandre-2'] }
+  const s3 = branche('salamandre').missions[2]
+  es = noter(es, 'salamandre', 'coffresPartie', 2, tout)
+  es = noter(es, 'salamandre', 'coffresPartie', 1, tout)
+  verifier(`la Salamandre : « ${texteDe(s1)} », ${progresDe(eb, s1)} en la pilotant (90000 : le Chasseur ne compte pas) ; « ${texteDe(s3)} », ${progresDe(es, s3)} (2, le plus grand)`,
+    progresDe(eb, s1) === 90000 && progresDe(es, s3) === 2 && texteDe(s3) === 'Trouver 3 coffres dans une même partie')
+}
+
 if (echecs > 0) throw new Error(`${echecs} vérification(s) en échec`)

@@ -454,7 +454,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /** LA PARTIE EN COURS, pour les missions « dans une même partie » (remise à zéro au décollage — voir `demarrer`). */
-  let partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map<string, number>(), vieperdue: false }
+  let partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map<string, number>(), vieperdue: false, coffres: 0, brulure: 0 }
   let missionsGardeesA = -10
   /** Les branches dont la mission active est accomplie (à réclamer). */
   const branchesAReclamer = (e: EtatMissions): string[] =>
@@ -567,7 +567,21 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       case 'perdu':
         P.vieperdue = true
         return
+      // (LES COFFRES TROUVÉS DANS LA PARTIE — Keko, 14/12, le Napalm de la Salamandre)
+      case 'coffreOuvert':
+        P.coffres = (P.coffres ?? 0) + 1
+        noterUneMission('coffresPartie', P.coffres)
+        return
     }
+  }
+  /** LES DÉGÂTS DE BRÛLURE, pour les missions (Keko, 14/12, le Rayon thermique de la Salamandre) : ce qui s'est ajouté au compte de la partie (`Monde.attaques`) depuis la dernière fois. */
+  function noterLaBrulureDesMissions(): void {
+    const P = partiePourLesMissions
+    const fait = Math.floor(m.attaques?.brulure?.degats ?? 0)
+    const nouveau = fait - (P.brulure ?? 0)
+    if (nouveau < 1) return
+    P.brulure = fait
+    noterUneMission('brulure', nouveau)
   }
   /** UNE CARTE PRISE, pour les missions : une nouvelle arme, ou une amélioration d'une arme (ses cartes, ses variations). */
   function noterLaCarteDesMissions(ta: Talent): void {
@@ -1592,7 +1606,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     distanceComptee = 0
     // (… pas une partie reprise — voir `reprendreLaPartie`)
     if (!enReprise) compter('vols', 1)
-    partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false }
+    partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false, coffres: 0, brulure: 0 }
     pucesDues.clear()
     pucesVues.clear()
     pucesEnAttente.length = 0
@@ -27299,6 +27313,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   function celebrer(r: ReturnType<typeof avancerLeMonde>): void {
     if (VORTEX_ && !dessinDuSecond && !enApercu) avancerLeBancDesMissions()
+    if (VORTEX_ && !dessinDuSecond && !enApercu) noterLaBrulureDesMissions()
     if (VORTEX_ && !dessinDuSecond && !enApercu && !estInvite) ouvrirLesPucesDues()
     for (const ev of r.evenements) {
       // (LES MISSIONS DU VORTEX : ce que fait le pilote de cet écran — voir `noterLesEvenementsDeMission`)

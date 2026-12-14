@@ -31,6 +31,8 @@ export type Compteur =
   | 'evenements'
   | 'asteroides'
   | 'violets'
+  /** LES DÉGÂTS DE L'ÉTAT BRÛLURE (la page les lit sur `Monde.attaques`). */
+  | 'brulure'
   /** (… DANS UNE MÊME PARTIE : la page donne le compte de la partie en cours, on garde le plus grand) */
   | 'ennemisPartie'
   | 'evenementsPartie'
@@ -38,11 +40,12 @@ export type Compteur =
   | 'niveauSansVie'
   | 'nouvellesArmesPartie'
   | 'ameliorationsPartie'
+  | 'coffresPartie'
   /** (… DIFFÉRENTS : la page donne l'espèce) */
   | 'miniBossDifferents'
   | 'typesDEvenements'
 
-export const DE_LA_PARTIE: Compteur[] = ['ennemisPartie', 'evenementsPartie', 'niveauPartie', 'niveauSansVie', 'nouvellesArmesPartie', 'ameliorationsPartie']
+export const DE_LA_PARTIE: Compteur[] = ['ennemisPartie', 'evenementsPartie', 'niveauPartie', 'niveauSansVie', 'nouvellesArmesPartie', 'ameliorationsPartie', 'coffresPartie']
 export const ESPECES: Compteur[] = ['miniBossDifferents', 'typesDEvenements']
 
 /** Ce qu'une mission débloque : un vaisseau, une arme (sur son vaisseau), une apparence (`modele/id`). */
@@ -84,7 +87,11 @@ export const BRANCHES: Branche[] = [
   deblocage('kraken', 'Kraken', undefined, 'miniBossDifferents', 2, 'kraken', true),
   deblocage('sentinelle', 'Sentinelle', undefined, 'nouvellesArmesPartie', 3, 'sentinelle', true),
   deblocage('prisme', 'Prisme', undefined, 'typesDEvenements', 6, 'prisme', true),
-  suite('salamandre', 'Salamandre', [['asteroides', 30, arme('arme-rayon')], ['niveauPartie', 30, peau('salamandre', 'givre')], ['colosse', 2, arme('arme-napalm')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
+  // (LA SALAMANDRE, SES ARMES — Keko, 14/12 : le Rayon thermique, « infliger des dégâts avec l'état brûlure, l'équivalent des
+  // 3 000 ennemis du Chasseur » — 150 000, de moi : une partie de la Salamandre en fait de l'ordre de 100 000 à 200 000, à
+  // mesurer au tableau des dégâts ; d'abord 30 astéroïdes — ; le Napalm, « trouver 3 coffres dans une même partie », d'abord
+  // vaincre le colosse 2 fois)
+  suite('salamandre', 'Salamandre', [['brulure', 150000, arme('arme-rayon')], ['niveauPartie', 30, peau('salamandre', 'givre')], ['coffresPartie', 3, arme('arme-napalm')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
   suite('ingenieur', 'Ingénieur', [['asteroides', 40, arme('arme-scie')], ['niveauPartie', 30, peau('ingenieur', 'desert')], ['evenements', 12, arme('arme-fleau')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('ingenieur', 'marine')], ['boss', 1, peau('ingenieur', 'rouille')]]),
   suite('kraken', 'Kraken', [['ennemisPartie', 2500, arme('arme-nuee')], ['niveauPartie', 30, peau('kraken', 'volcan')], ['nouvellesArmesPartie', 3, arme('arme-rejetons')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('kraken', 'toxique')], ['boss', 1, peau('kraken', 'ivoire')]]),
   deblocage('vouivre', 'Vouivre', 'vaisseau:kraken', 'ennemis', 10000, 'vouivre'),
@@ -200,6 +207,8 @@ export function texteDe(mi: Mission): string {
     case 'typesDEvenements': return `Résoudre ${n} événements différents`
     case 'asteroides': return `Détruire ${n} astéroïdes`
     case 'violets': return `Ramasser ${n} cristaux violets`
+    case 'brulure': return `Infliger ${n} dégâts de brûlure`
+    case 'coffresPartie': return s ? `Trouver ${n} coffres dans une même partie` : 'Trouver un coffre'
     case 'niveauPartie': return `Atteindre le niveau ${n} dans une partie`
     case 'niveauSansVie': return `Atteindre le niveau ${n} sans perdre de vie`
     case 'nouvellesArmesPartie': return `Obtenir ${n} nouvelles armes dans une même partie`
