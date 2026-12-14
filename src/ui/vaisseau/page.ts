@@ -23735,13 +23735,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.line(gx + Math.cos(a0) * G.rayon, gy + Math.sin(a0) * G.rayon, gx + Math.cos(a1) * G.rayon, gy + Math.sin(a1) * G.rayon, B[3], 0.35 + 0.2 * bat)
       }
       for (const e of m.ennemis) {
-        if (e.protegePar !== g.id) continue
+        if (e.soignePar !== g.id) continue
         const ex = e.corps.x - camera.x + W / 2
         const ey = e.corps.y - camera.y + centreY()
         p.line(gx, gy, ex, ey, B[2], 0.45)
         const u = (t * 1.6 + e.id * 0.37) % 1
         p.glow(gx + (ex - gx) * u, gy + (ey - gy) * u, 4, B[4], 0.6)
         p.rect(Math.round(gx + (ex - gx) * u), Math.round(gy + (ey - gy) * u), 1, 1, B[4])
+        // (LE « + » ROUGE DU SOIN — Keko, 14/12 : « les plus et l'effet visuel en rouge » : deux croix qui montent et
+        // s'effacent au-dessus de lui, l'une après l'autre)
+        for (const d of [0, 0.5]) {
+          const v = (t * 1.1 + e.id * 0.29 + d) % 1
+          const px = Math.round(ex + (d === 0 ? -3 : 3))
+          const py = Math.round(ey - rayonDe(CONF, e) - 3 - v * 9)
+          const a = v < 0.2 ? v / 0.2 : 1 - (v - 0.2) / 0.8
+          p.glow(px, py, 4, B[3], 0.4 * a)
+          p.rect(px - 2, py, 5, 1, B[4], a)
+          p.rect(px, py - 2, 1, 5, B[4], a)
+        }
       }
     }
   }
@@ -23883,7 +23894,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (UN SEGMENT PROTÉGÉ DU LÉVIATHAN : dans son bouclier rouge — voir `bouclierAutour` ; le segment qui cesse de l'être
         // voit le sien se briser)
         // (… ET UN ALLIÉ SOUS LE BOUCLIER D'UN GARDIEN, le même — voir `invasion.gardien`)
-        if (e.segment !== undefined || e.protegePar !== undefined || boucliersVus.has(e.id)) {
+        if (e.segment !== undefined || boucliersVus.has(e.id)) {
           const protege = e.invincible === true
           if (boucliersVus.get(e.id) === true && !protege) {
             jouer('bouclierBrise', { dx: b.x - v.x, dy: b.y - v.y })
@@ -23911,7 +23922,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         // (… PAS PENDANT QU'IL NAÎT DU TROU NOIR — Keko, 12/12, les FPS à son apparition : MESURÉ, ses seize boucliers, un
         // cinquième de l'image ; il est tout entier invincible et encore petit, ils paraissent quand il est sorti)
-        if ((e.segment !== undefined || e.protegePar !== undefined) && e.invincible === true && !(e.segment !== undefined && m.serpent?.naissance !== undefined))
+        if (e.segment !== undefined && e.invincible === true && !(e.segment !== undefined && m.serpent?.naissance !== undefined))
           bouclierAutour(p, sx, sy, Math.round(rayonDe(CONF, e) * 1.9 * echelleDuDessin + 8), e.id, (q) => dessinerUnInsecte(q, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t))
         else dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
         // (LE GARDIEN : son cœur bat en rouge, le générateur de ses boucliers)
@@ -27629,7 +27640,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // rouges — pas un son de chair, pas de blanc : il ne prend rien — Keko, 01/12)
           // (… ET SUR UN ALLIÉ D'UN GARDIEN, le même — Keko, 04/12 : les protégés sont visés comme les autres, « en montrant que
           // ça ne leur fait rien »)
-          if (VORTEX && m.ennemis.some((e) => e.id === ev.id && (e.segment !== undefined || e.protegePar !== undefined) && e.invincible === true)) {
+          if (VORTEX && m.ennemis.some((e) => e.id === ev.id && e.segment !== undefined && e.invincible === true)) {
             impactsDuBouclier.set(ev.id, { x: ev.x, y: ev.y, t0: t })
             if (t - bouclierSonneA > 0.08) {
               bouclierSonneA = t

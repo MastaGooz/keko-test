@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, protegerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, soignerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -7084,25 +7084,23 @@ for (const vortex of [true, false]) {
     }
     verifier(`les capsules : ${n} semées (${K.nombre}) pour ${K.objectif} à récupérer ; ramassées une à une, réussi (${gagne})`, n === K.nombre && n > K.objectif && gagne)
   }
-  // LE GARDIEN (Keko, 03/12) : ses alliés proches sous son bouclier, invincibles, leur vie revient ; le lointain et un autre
-  // gardien non ; le gardien abattu, plus de bouclier
+  // LE GARDIEN (Keko, 14/12 : il soigne au lieu de protéger) : l'allié proche entamé regagne 4 % de sa vie pleine par seconde,
+  // jamais au-delà, sans être invincible ; le lointain et un autre gardien non
   {
     const cg = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false } } as ConfigVaisseau
     const wg = nouveauMonde(cg, 51)
     const G = cg.invasion.gardien
-    const ins = (id: number, x: number, sorte?: SorteDInsecte): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y: 0, cap: 0 }, pv: 100, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }) })
+    const ins = (id: number, x: number, sorte?: SorteDInsecte): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x, y: 0, cap: 0 }, pv: 100, pv0: 100, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }) })
     wg.ennemis = [ins(1, 0, 'gardien'), ins(2, 30), ins(3, G.rayon + 80), ins(4, -30, 'gardien')]
-    protegerParLesGardiens(cg, wg)
-    const [g, pres, loin, autre] = wg.ennemis
+    const [, pres, loin, autre] = wg.ennemis
     pres.pv = 40
-    protegerParLesGardiens(cg, wg)
-    const revenue = pres.pv
-    // (une explosion l'entame ET abat les gardiens à la même image : ce qu'il a pris sous le bouclier lui revient)
-    pres.pv = 30
-    wg.ennemis = wg.ennemis.filter((e) => e.id !== 1 && e.id !== 4)
-    protegerParLesGardiens(cg, wg)
-    const apres = pres.pv
-    verifier(`le gardien : l'allié à 30 protégé (entamé à 40, sa vie revient à ${revenue}) ; à ${G.rayon + 80}, non (${loin.invincible === true}) ; un autre gardien, non (${autre.invincible === true}) ; les gardiens abattus avec lui entamé à 30, il ne l'est plus (${pres.invincible === true}) et sa vie revient à ${apres}`, g.invincible !== true && revenue === 100 && apres === 100 && loin.invincible !== true && autre.invincible !== true && pres.invincible !== true && pres.protegePar === undefined)
+    loin.pv = 40
+    autre.pv = 40
+    for (let i = 0; i < 60; i++) soignerParLesGardiens(cg, wg, 1 / 60)
+    const uneSeconde = pres.pv
+    for (let i = 0; i < 60 * 30; i++) soignerParLesGardiens(cg, wg, 1 / 60)
+    verifier(`le gardien soigne : l'allié à 30, de 40 à ${uneSeconde.toFixed(1)} en 1 s (48 : deux gardiens, deux soins), puis ${pres.pv} au plus (100), invincible ${pres.invincible === true} ; à ${G.rayon + 80}, ${loin.pv} (40) ; un autre gardien, ${autre.pv} (40)`,
+      Math.abs(uneSeconde - 48) < 1e-6 && pres.pv === 100 && pres.invincible !== true && loin.pv === 40 && autre.pv === 40)
   }
   // LA COURSE (Keko, 03/12) : dix portes ; traverser une autre que la prochaine ne compte pas, passer à côté non plus ;
   // les dix dans l'ordre, c'est gagné
@@ -8386,56 +8384,8 @@ for (const vortex of [true, false]) {
   verifier(`la progression de la partie : ${vus.join(' ; ')} ; le boss, ${ids.join(' et ')} ; une réussie, ${w.progression?.reussis} carte due — au niveau 1, le choix propose ${dues.filter((ta) => ta.rarete === 'speciale').length} spéciales`, purge && vus.includes('Commence zone 17') && vus.some((x) => x.startsWith('Reussi zone')) && vus.some((x) => x.startsWith('Commence defense')) && vus.some((x) => x.startsWith('Rate defense')) && vus.some((x) => x.startsWith('Rate portails')) && vus.some((x) => x.startsWith('Rate couveuse')) && vus.some((x) => x.startsWith('Reussi miniBoss')) && vus.findIndex((x) => x.startsWith('Commence miniBoss')) === 4 && vus.findIndex((x) => x.startsWith('Commence portails')) < vus.findIndex((x) => x.startsWith('Reussi miniBoss')) && w.progression?.resultats[2] === 'reussi' && ids.length === VAISSEAU.invasion.serpent.anneaux + 1 && ids.every((x) => x === 'serpent') && dues.some((ta) => ta.rarete === 'speciale'))
 }
 
-// L'ALLIÉ D'UN GARDIEN, VISÉ COMME LES AUTRES (Keko, 04/12 : « le joueur cible automatiquement le gardien, vu que les autres
-// sont protégés, et il ne sert littéralement à rien ») : l'allié protégé, plus près du vaisseau que son gardien, est visé et
-// touché — sans perdre de vie — ; le gardien, plus loin, n'est pas visé
-{
-  const canon = { id: 'canon', cadence: 0.1, degats: 50, portee: 400, vitesse: 1e4, vie: 1, dispersion: 0, guide: false, infaillible: true }
-  const cfg = { ...VAISSEAU, coque: 1e12, armes: [canon] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, ennemi: { ...VAISSEAU.ennemi, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
-  const w = nouveauMonde(cfg, 86)
-  w.invasion.prochainA = 1e9
-  w.prochainColosseA = 1e9
-  w.prochaineAverseA = 1e9
-  w.intouchableJusque = Infinity
-  const corps = (x: number) => ({ ...nouveauVaisseau(), x, y: 0 })
-  const allie: Ennemi = { id: 8800, corps: corps(90), pv: 600, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9 }
-  const gardien: Ennemi = { ...allie, id: 8801, corps: corps(150), sorte: 'gardien' }
-  w.ennemis.push(allie, gardien)
-  let surAllie = 0
-  let surGardien = 0
-  let protege = false
-  for (let i = 0; i < 60 * 2; i++) {
-    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-    for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiTouche') e.id === allie.id ? surAllie++ : e.id === gardien.id ? surGardien++ : 0
-    protege ||= allie.invincible === true
-  }
-  verifier(`l'allié d'un gardien : protégé (${protege}), visé et touché ${surAllie} fois, sa vie intacte (${allie.pv}) ; le gardien, plus loin, touché ${surGardien} fois`, protege && surAllie > 5 && allie.pv === 600 && surGardien === 0 && w.ennemis.includes(allie))
-}
-
-// SOUS LE BOUCLIER, NI ÉTAT NI CONTRÔLE, ET LE BOUCLIER POSÉ DISSIPE TOUT (Keko, 06/12 : « le bouclier doit immuniser au
-// contrôle, aux effets d'état, aux dégâts ; et quand il est appliqué, il dissipe tout ») : l'allié arrive brûlant, gelé,
-// rongé ; sous le bouclier, il n'a plus rien, et les tirs qui brûlent, gèlent et électrocutent ne lui posent rien
-{
-  const canon = { id: 'canon', cadence: 0.1, degats: 50, portee: 400, vitesse: 1e4, vie: 1, dispersion: 0, guide: false, infaillible: true, incendiaire: { duree: 6, dps: 20 }, gel: { duree: 6, ralenti: 0.5 }, electrocution: { duree: 6, chance: 0.2, degats: 60, saut: 50 } }
-  const cfg = { ...VAISSEAU, coque: 1e12, armes: [canon] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, ennemi: { ...VAISSEAU.ennemi, poussee: 0, vitesseMax: 0 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
-  const w = nouveauMonde(cfg, 87)
-  w.invasion.prochainA = 1e9
-  w.prochainColosseA = 1e9
-  w.prochaineAverseA = 1e9
-  w.intouchableJusque = Infinity
-  const corps = (x: number) => ({ ...nouveauVaisseau(), x, y: 0 })
-  const allie: Ennemi = { id: 8900, corps: corps(90), pv: 600, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, bruleA: 100, dpsBrulure: 20, geleA: 100, ralenti: 0.5, acide: { jusque: 100, dps: 10, bonus: 0.2 }, figeA: 100, fige: 'glace' }
-  const gardien: Ennemi = { ...allie, id: 8901, corps: corps(150), sorte: 'gardien', bruleA: undefined, dpsBrulure: undefined, geleA: undefined, ralenti: undefined, acide: undefined, figeA: undefined, fige: undefined }
-  w.ennemis.push(allie, gardien)
-  let touche = 0
-  let etat = false
-  for (let i = 0; i < 60 * 2; i++) {
-    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-    for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiTouche' && e.id === allie.id) touche++
-    etat ||= allie.bruleA !== undefined || allie.geleA !== undefined || allie.acide !== undefined || allie.figeA !== undefined || allie.electrocute !== undefined
-  }
-  verifier(`sous le bouclier d'un gardien : touché ${touche} fois par des tirs qui brûlent, gèlent et électrocutent, sa vie intacte (${allie.pv}) ; ses états d'avant dissipés, aucun posé (${!etat})`, allie.invincible === true && touche > 5 && allie.pv === 600 && !etat)
-}
+// (L'ALLIÉ D'UN GARDIEN SOUS SON BOUCLIER, visé et touché sans perdre de vie, sans état : retirés avec le bouclier — Keko,
+// 14/12 : le gardien soigne, voir `soignerParLesGardiens`)
 
 // LES BOUCLIERS DU LÉVIATHAN (Keko, 01/12) : un segment protégé se verrouille ; verrouillé, les armes le visent et le
 // touchent, sans qu'il perde de vie ; SANS VERROU AUSSI, le plus proche (Keko, 04/12 : « on rend les ennemis protégés

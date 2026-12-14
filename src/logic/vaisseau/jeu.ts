@@ -797,9 +797,12 @@ export const VAISSEAU = {
      * une roche, ni un autre gardien —, ses `protege` plus proches au plus, est sous son bouclier : INVINCIBLE comme un
      * segment protégé du Léviathan (les armes ne le voient pas, ses tirs le traversent ; sa vie revient). Il faut l'abattre
      * d'abord. `max` gardiens à la fois par joueur. *Chiffres de moi.*
+     * (… IL SOIGNE AU LIEU DE PROTÉGER — Keko, 14/12 : « plutôt que rendre invincible, ce qui peut être un peu frustrant, il
+     * soigne sur la durée toutes les cibles dans son cercle » : tout allié à `rayon` — mêmes exclus, sans limite de nombre —
+     * regagne `soin` de sa vie pleine par seconde, jamais au-delà ; plus d'invincibilité. Le dessin en rouge, « + » compris.)
      */
     // (… AU NIVEAU 70 — Keko, 04/12 : « le gardien devrait apparaître au niveau 70 » ; d'abord 75)
-    gardien: { vie: 96, /** (×8 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 12) */ taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, /** (niveau 70 → 48 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.02, rayon: 80, protege: 8, garde: 120, /** (UN À LA FOIS — Keko, 13/12 ; d'abord 2) */ max: 1 },
+    gardien: { vie: 96, /** (×8 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 12) */ taille: 2.6, vitesse: 26 / 40, morsure: 1, butin: 20, /** (niveau 70 → 48 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.02, rayon: 80, /** (4 % DE SA VIE PLEINE PAR SECONDE — Keko, 14/12 ; d'abord `protege: 8`, le bouclier) */ soin: 0.04, garde: 120, /** (UN À LA FOIS — Keko, 13/12 ; d'abord 2) */ max: 1 },
     /**
      * LE SCINDEUR (Keko, 13/12 : « au-dessus des autres monstres qu'on a déjà, late game ») : un corps à corps qui, abattu,
      * SE COUPE EN DEUX plus petits, qui se coupent à leur tour une fois — un, deux, quatre (`scission.generations`). Chaque
@@ -2567,9 +2570,8 @@ export type Ennemi = {
   segment?: { rang: number; taille: number; pvMax: number; /** Né du trou noir : la plus grande taille qu'il a eue (voir `croissanceDuSegment`). */ croissance?: number }
   /** INVINCIBLE : ses points de vie reviennent, il ne meurt pas, les armes ne le visent pas d'elles-mêmes (le Léviathan, sauf sa queue). */
   invincible?: boolean
-  /** SOUS LE BOUCLIER D'UN GARDIEN (voir `invasion.gardien`) : lequel ; et la vie qu'il avait en y entrant (elle lui revient). */
-  protegePar?: number
-  pvGarde?: number
+  /** SOIGNÉ PAR UN GARDIEN À CE PAS (voir `invasion.gardien`) : lequel — il n'était pas à sa vie pleine. */
+  soignePar?: number
   /** Quand ce segment du Léviathan a craché, à la salve (il rougit avant et pâlit après, au dessin). */
   crachatA?: number
   /** UN MINI-BOSS : quand son mouvement (le bond, la téléportation) est de nouveau prêt, et LE PILOTE QU'IL A PRIS POUR CIBLE en bondissant sur lui (à plusieurs — voir `colosse.attaques.bond`). */
@@ -3802,7 +3804,8 @@ export function lierLesVies(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void 
     const j = jumeauDuTisseur(m, e)
     if (j === null || e.id > j.id) continue
     const base = e.pvLie !== undefined && j.pvLie === e.pvLie ? e.pvLie : Math.min(e.pv, j.pv)
-    const vie = base - Math.max(0, base - e.pv) - Math.max(0, base - j.pv)
+    // (CE QUE CHACUN A GAGNÉ COMPTE AUSSI — le soin d'un gardien, 14/12)
+    const vie = e.pv + j.pv - base
     e.pv = j.pv = e.pvLie = j.pvLie = vie
     if (vie <= 0) abattreLEnnemi(c, m, e, ev)
   }
@@ -11887,37 +11890,22 @@ function menerLesDrones(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
 }
 
 /**
- * LES BOUCLIERS DES GARDIENS (voir `invasion.gardien`), refaits à chaque image : chaque gardien couvre ses alliés à sa
- * portée, les plus proches d'abord ; couvert, un allié est invincible (`Ennemi.invincible`, comme un segment protégé du
- * Léviathan) et retrouve la vie qu'il avait en y entrant — ce qui l'a entamé entre-temps (un état, le verrouillé) ne
- * compte pas. Sorti de portée, ou son gardien abattu, il redevient vulnérable.
+ * LES SOINS DES GARDIENS (voir `invasion.gardien`), à chaque pas : tout allié à la portée d'un gardien — pas un grand, une
+ * roche, un nid, un segment ni un autre gardien — regagne `soin` de sa vie pleine (`pv0`) par seconde, jamais au-delà ; deux
+ * gardiens sur lui, deux soins. `soignePar` dit, pour le dessin, qui l'a soigné à ce pas.
  */
-export function protegerParLesGardiens(c: ConfigVaisseau, m: Monde): void {
+export function soignerParLesGardiens(c: ConfigVaisseau, m: Monde, dt: number): void {
   const G = c.invasion.gardien
-  const gardes = new Map<number, number>()
-  for (const e of m.ennemis)
-    if (e.protegePar !== undefined) {
-      gardes.set(e.id, e.pvGarde ?? e.pv)
-      // (… CE QU'IL A PRIS SOUS LE BOUCLIER LUI EST RENDU AVANT QU'IL TOMBE — Keko, 03/12 : « un kamikaze explose dans la zone
-      // du gardien : le gardien est tué, et les ennemis subissent aussi les dégâts, alors qu'au moment de l'explosion ils
-      // étaient encore invincibles » : le gardien mort dans la même image, ils perdaient leur bouclier avec ces dégâts)
-      e.pv = Math.max(e.pv, e.pvGarde ?? e.pv)
-      e.protegePar = undefined
-      e.pvGarde = undefined
-      e.invincible = undefined
-    }
+  for (const e of m.ennemis) e.soignePar = undefined
   for (const g of m.ennemis) {
     if (g.sorte !== 'gardien' || g.parti === true) continue
-    const proches = m.ennemis
-      .filter((e) => e !== g && e.sorte !== 'gardien' && e.sorte !== 'nid' && e.asteroide === undefined && e.segment === undefined && e.grand !== true && e.parti !== true && e.invincible !== true && Math.hypot(e.corps.x - g.corps.x, e.corps.y - g.corps.y) <= G.rayon + rayonDe(c, e))
-      .sort((a, b) => Math.hypot(a.corps.x - g.corps.x, a.corps.y - g.corps.y) - Math.hypot(b.corps.x - g.corps.x, b.corps.y - g.corps.y))
-      .slice(0, G.protege)
-    for (const e of proches) {
-      e.invincible = true
-      e.protegePar = g.id
-      e.pvGarde = gardes.get(e.id) ?? e.pv
-      e.pv = Math.max(e.pv, e.pvGarde)
-      dissiperLesEtats(e)
+    for (const e of m.ennemis) {
+      if (e === g || e.sorte === 'gardien' || e.sorte === 'nid' || e.asteroide !== undefined || e.segment !== undefined || e.grand === true || e.parti === true) continue
+      if (Math.hypot(e.corps.x - g.corps.x, e.corps.y - g.corps.y) > G.rayon + rayonDe(c, e)) continue
+      e.pv0 ??= e.pv
+      if (e.pv >= e.pv0) continue
+      e.pv = Math.min(e.pv0, e.pv + G.soin * e.pv0 * dt)
+      e.soignePar = g.id
     }
   }
 }
@@ -12450,7 +12438,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // (… SAUF LE VERROUILLÉ — Keko, 01/12 : son bouclier prend les coups, sans dégâts — sa vie revient, voir `abattreLEnnemi`)
   // (UNE FOIS PAR PAS, pas une fois par pilote — Keko, 04/12, le banc à quatre vaisseaux : MESURÉ, 7 % de l'image sur un
   // processeur de téléphone, refaite au tour de chacun ; le tour du premier la pose pour tous)
-  if (!seul) protegerParLesGardiens(c, m)
+  if (!seul) soignerParLesGardiens(c, m, dt)
   // (… PUIS TOUS, VISÉS ET TOUCHÉS COMME LES AUTRES — Keko, 04/12 : « il faut absolument que les alliés protégés et les
   // segments du boss protégés prennent des tirs automatiques, comme des ennemis normaux ; là, le joueur cible automatiquement
   // le gardien, vu que les autres sont protégés, et il ne sert littéralement à rien ; sur le boss, je cible automatiquement

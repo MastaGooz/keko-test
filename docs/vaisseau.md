@@ -11907,6 +11907,14 @@ Keko : « un nouvel ennemi qui arrive encore en dernier par rapport aux autres, 
 
 Keko : « si un kamikaze explose dans la zone du gardien, le gardien est tué et les ennemis subissent aussi les dégâts du kamikaze ; au moment de l'explosion, ils sont encore invincibles ». La cause : l'explosion entamait les alliés couverts et abattait le gardien dans la même image ; à l'image suivante, le bouclier tombait avant que leur vie leur soit rendue. Deux corrections : l'explosion d'une larve ne touche plus un ennemi sous bouclier (gardien ou segment du Léviathan) ; et un allié qui perd son bouclier, pour quelque raison que ce soit, retrouve d'abord la vie qu'il avait en y entrant — ce qu'il a pris sous le bouclier ne lui reste pas.
 
+### Le gardien soigne au lieu de protéger (14/12)
+
+Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustrant, il soigne sur la durée toutes les cibles dans son cercle » ; « les plus et l'effet visuel doivent être en rouge ».
+- LE SOIN : tout allié à 80 de lui (`gardien.rayon` ; mêmes exclus : un grand, une roche, un nid, un segment, un autre gardien), SANS LIMITE DE NOMBRE, regagne 4 % de sa vie pleine par seconde (`gardien.soin`, `pv0`), jamais au-delà ; deux gardiens, deux soins (`soignerParLesGardiens`, `Ennemi.soignePar`). PLUS D'INVINCIBILITÉ (`protege`, `protegePar`, `pvGarde` retirés).
+- LES TISSEURS : leur vie liée compte aussi ce que chacun gagne (`lierLesVies`).
+- LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
+- *Le 4 % est de moi.*
+
 ### L'essai de Lumina SFX, sur le railgun seul (03/12)
 
 Keko : « tu connais Lumina SFX ? — un skill pour le son » ; « fais une vérification de sécurité évidemment avant » ; puis « fais le test uniquement pour le son du railgun ». LUMINA SFX (LuminaBench, github.com/LuminaBench/lumina-sfx, version 1.5.0) : un skill de Claude Code, 2 882 bruitages en recettes TypeScript, rendus en WAV hors ligne.
