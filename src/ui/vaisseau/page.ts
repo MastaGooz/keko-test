@@ -13492,9 +13492,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LE TISSEUR — Keko, 13/12, voir `invasion.tisseur` : un fuseau, sa sphère au cœur — le bout du fil, qui rougit quand il
     // se tend —, deux capteurs ; ni arme ni nez)
     tisseur: { vue: 1.5, coque: [[3.4, 0], [2.2, 1.2], [0.4, 2.4], [-1.2, 2.2], [-2.6, 1.4], [-3.4, 0]], pli: -99, aretes: 0.8, joints: [-1.8], yeux: [[1.8, 1.3]], queues: [[0, 6, 0.75]], arme: 'aucune', nez: 0, sphere: [0, 1.2] },
-    // (LE CLIGNOTEUR — Keko, 14/12, voir `invasion.clignoteur` : une fléchette effilée, une sphère au cœur — elle bat en
-    // rouge quand il annonce son saut —, deux paires d'yeux)
-    clignoteur: { vue: 1.5, coque: [[3.8, 0], [1.4, 0.9], [-0.4, 2.6], [-1.2, 1.2], [-3, 1.7], [-2.4, 0]], pli: 0.2, joints: [-0.9], yeux: [[2.2, 0.6], [0.2, 1.8]], queues: [[0, 6, 0.7]], arme: 'mandibules', nez: 2.4, sphere: [-0.3, 0.9] },
+    // (LE CLIGNOTEUR — Keko, 14/12, voir `invasion.clignoteur` ; d'abord une fléchette, puis « une forme plus originale,
+    // circulaire, en mode soucoupe, toujours dans le style de nos ennemis » : UNE SOUCOUPE d'acier ronde à trois faces, deux
+    // joints en travers, une couronne de rivets et six capteurs sur le bord, sa sphère au cœur — cyan, rouge quand il annonce
+    // son saut ; ni arme ni queue ; ELLE TOURNE SUR ELLE-MÊME, de plus en plus vite pendant l'annonce)
+    clignoteur: { vue: 1.5, coque: [[3.3, 0.0], [3.14, 1.02], [2.67, 1.94], [1.94, 2.67], [1.02, 3.14], [0.0, 3.3], [-1.02, 3.14], [-1.94, 2.67], [-2.67, 1.94], [-3.14, 1.02], [-3.3, 0.0]], pli: -99, aretes: 1.2, joints: [1.9, -1.9], yeux: [[2.6, 1.6], [0, 3], [-2.6, 1.6]], queues: [], arme: 'aucune', nez: 0, sphere: [0, 1.25], rivets: [[1.6, 2.5], [-1.6, 2.5], [2.9, 0.6], [-2.9, 0.6]] },
     cuirassier: { vue: 1.8, coque: [[3.4, 0], [3, 1.2], [1.8, 1.8], [2.6, 4.4], [0.5, 3], [-0.4, 5], [-1.8, 3.1], [-3.4, 3.4], [-5.6, 2.6], [-4.2, 0.9], [-3.3, 0]], pli: 0.4, aretes: 1.35, joints: [-0.6, -1.9, -3.1], yeux: [[2.2, 0.8], [2.2, 1.7], [1.3, 2.6]], queues: [[-2, 7, 0.9], [-0.7, 8, 0.9], [0.7, 8, 0.9], [2, 7, 0.9]], arme: 'scies', nez: 3 },
   }
   /** LA TÊTE DU LÉVIATHAN (voir `TRAQUEURS.serpent`) : une tête anguleuse et longue, ses mâchoires d'acier, sa sphère, deux capteurs par côté. */
@@ -23776,6 +23778,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /**
+   * LA SOUCOUPE DU CLIGNOTEUR TOURNE (voir `TRAQUEURS.clignoteur`) : un tour toutes les 2 s, et pendant l'annonce de son saut
+   * elle s'emballe, jusqu'à cinq fois plus vite à la fin (l'angle intégré, pour ne pas sauter).
+   */
+  const toupies = new Map<number, { a: number; t: number }>()
+  function toupieDuClignoteur(e: Ennemi): number {
+    const k = toupies.get(e.id) ?? { a: e.id, t: m.t }
+    const u = e.clignote === undefined ? 0 : Math.min(1, (m.t - e.clignote.depuis) / CONF.invasion.clignoteur.saut.annonce)
+    k.a += Math.max(0, m.t - k.t) * Math.PI * (1 + 4 * u * u)
+    k.t = m.t
+    toupies.set(e.id, k)
+    if (toupies.size > 64) toupies.delete(toupies.keys().next().value as number)
+    return k.a
+  }
+  /**
    * LES FILS DES TISSEURS (voir `invasion.tisseur`), sous les ennemis, en rouge — un télégraphe d'ennemi : pendant qu'il se
    * tend, des pointillés qui battent et deux étincelles qui partent des deux bouts et se rejoignent au milieu ; tendu, un
    * trait plein de deux pixels, son cœur clair, une lueur qui court dessus et un frisson qui le fait vibrer.
@@ -23905,6 +23921,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         segmentDuDessin = e.segment ?? null
         idDuDessin = e.id
         echelleDuDessin = (kn < 1 ? cranDeNaissance(kn) : 1) * (e.sorte === 'scindeur' ? (e.echelle ?? 1) : 1)
+        // (LE CLIGNOTEUR : sa sphère rougit pendant qu'il annonce son saut — voir `invasion.clignoteur`)
+        if (e.sorte === 'clignoteur') viseeDuDessin = e.clignote === undefined ? -1 : Math.min(1, (m.t - e.clignote.depuis) / CONF.invasion.clignoteur.saut.annonce)
         // (LE TISSEUR : sa sphère rougit quand son fil se tend — voir `invasion.tisseur`)
         if (e.sorte === 'tisseur') {
           const fl = filsDesTisseurs(CONF, m).find((f) => f.a === e || f.b === e)
@@ -23943,11 +23961,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // cinquième de l'image ; il est tout entier invincible et encore petit, ils paraissent quand il est sorti)
         if (e.segment !== undefined && e.invincible === true && !(e.segment !== undefined && m.serpent?.naissance !== undefined))
           bouclierAutour(p, sx, sy, Math.round(rayonDe(CONF, e) * 1.9 * echelleDuDessin + 8), e.id, (q) => dessinerUnInsecte(q, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t))
-        else dessinerUnInsecte(p, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
+        else dessinerUnInsecte(p, sx, sy, e.sorte === 'clignoteur' ? toupieDuClignoteur(e) : b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
         // (LE GARDIEN : son cœur bat en rouge, le générateur de ses boucliers)
         if (e.sorte === 'gardien') p.glow(sx, sy, 10, ROUGE_DU_BOUCLIER[3], 0.35 + 0.25 * Math.sin(t * 5 + e.id))
-        // (LE CLIGNOTEUR QUI ANNONCE SON SAUT : son cœur bat en rouge, de plus en plus vite — voir `invasion.clignoteur`)
-        if (e.clignote !== undefined) p.glow(sx, sy, 9, TOILE[4], 0.4 + 0.35 * Math.sin((m.t - e.clignote.depuis) * (10 + 30 * (m.t - e.clignote.depuis))))
         // (LE SEGMENT VULNÉRABLE DU LÉVIATHAN : sa vie dessous — Keko, 01/12 : « afficher la barre de vie du segment
         // vulnérable » ; celle de tout le boss reste en haut)
         if (e.segment !== undefined && e.invincible !== true && echelleDuDessin >= 1) dessinerUneJauge(p, sx, sy + rayonDe(CONF, e) + 4, Math.max(14, Math.round(rayonDe(CONF, e) * 1.2)), e.pv / e.segment.pvMax, ROUGE[5], ROUGE[3], false)

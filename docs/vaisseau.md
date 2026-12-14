@@ -11922,6 +11922,7 @@ Keko : « j'aimerais bien un 4e ennemi spécial, vu qu'on en a 4 de chaque » ; 
 - 40 fois la vie d'un petit (2 400), 2 au plus à la fois, 10 points.
 - À L'ESSAI, HORS DU FLOT : `&clignoteurs=P`, `&seules=clignoteur`. Pas encore de son (il se fera avec Lumina).
 - LE DESSIN : une fléchette effilée, une sphère au cœur, des mandibules (`TRAQUEURS.clignoteur`) ; au bestiaire.
+- … EN SOUCOUPE (Keko, 14/12 : « une forme un peu plus originale ? circulaire, en mode soucoupe, mais toujours dans le style graphique de nos ennemis ») : une soucoupe d'acier ronde à trois faces, deux joints en travers, une couronne de rivets, six capteurs sur le bord, sa sphère au cœur — cyan, ROUGE PENDANT L'ANNONCE ; ni arme ni queue. ELLE TOURNE SUR ELLE-MÊME, un tour toutes les 2 s, jusqu'à cinq fois plus vite à la fin de l'annonce (`toupieDuClignoteur`).
 - *Tous les chiffres sont de moi.*
 
 ### L'essai de Lumina SFX, sur le railgun seul (03/12)
