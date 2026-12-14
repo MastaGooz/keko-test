@@ -13126,13 +13126,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // respire, des grains de vide qui s'en détachent)
     const dephase = m.phase === 'vol' && m.t < m.dephaseJusque
     // (REVENU, IL NE CLIGNOTE PAS : un bouclier d'or l'entoure — voir plus bas)
-    const renait = m.phase === 'vol' && m.t < m.renaitJusque
+    // (… NI SOUS LA BULLE D'OR DE RÉACTIF, la même — voir `Monde.bulleJusque`)
+    const bulleJusque = Math.max(m.renaitJusque, m.bulleJusque ?? -100)
+    const renait = m.phase === 'vol' && m.t < bulleJusque
     const clignote = !dephase && !renait && m.phase === 'vol' && m.t < m.intouchableJusque && Math.floor((m.intouchableJusque - m.t) / 0.07) % 2 === 1
     // LE BOUCLIER D'OR DU RETOUR (Keko, 21/11 : « deux secondes d'invincibilité complète, avec une animation dorée autour de
     // son vaisseau en mode bouclier ») : une bulle d'or qui respire, son bord qui scintille, deux éclats qui en font le
     // tour ; elle se dissout la dernière demi-seconde (en clignotant : la fin approche)
     if (renait) {
-      const reste = m.renaitJusque - m.t
+      const reste = bulleJusque - m.t
       const E = echelleVue()
       const sx = v.x - camera.x + W / 2
       const sy = v.y - camera.y + centreY()

@@ -11915,6 +11915,10 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Réactif sous la bulle d'or (14/12)
+
+Keko : « quand on a la carte spéciale de l'Empire qui rend invulnérable brièvement quand on ramasse du blindage, plutôt que l'animation de clignotement de l'invulnérabilité qui suit la prise de dégâts, la petite bulle dorée qu'on a après avoir choisi une carte ; c'est plus clair ». Ramasser une plaque avec Réactif pose `Monde.bulleJusque` (1 s) à côté de `intouchableJusque` : le vaisseau ne clignote pas, il est dans la bulle d'or du retour, qui clignote sa dernière demi-seconde. Rien que le dessin — la bulle du retour, elle (`renaitJusque`), fait aussi traverser et retient de la tempête.
+
 ### Le coffre s'ouvre tout de suite (14/12)
 
 Keko : « quand je le tue, la barre de vie disparaît, mais le coffre garde la même image brièvement avant de s'ouvrir ; il faudrait que ce soit plus rapide, pour qu'on comprenne bien que ça y est, il est détruit ». L'animation de `keko/coffre` commence par 0,8 s de secousses avant que le couvercle saute (`T_OPEN`) : détruit, elle part maintenant de 0,72 s (`AVANCE_DE_L_OUVERTURE`) — le couvercle saute 0,08 s après le coup. La puce sort d'autant plus tôt, et se prend d'autant plus tôt (`coffres.puceApres` 3,4 → 2,7 s, toujours une fois l'animation effacée).

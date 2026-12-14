@@ -2730,6 +2730,8 @@ export type Monde = {
   plaqueCasseeA: number
   /** Jusqu'à quel instant le joueur revenu est invincible et passe au travers de tout — voir `invasion.retour` ; -100 : rien. */
   renaitJusque: number
+  /** JUSQU'À QUAND LA BULLE D'OR SE MONTRE sans le retour (Réactif — voir `ConfigVaisseau.intouchableALaPlaque`) : rien que le dessin, l'invulnérabilité est `intouchableJusque`. */
+  bulleJusque?: number
   /** LA RÉANIMATION EN COURS (voir `invasion.retour.charge`) : l'instant où elle a commencé ; absente, on attend encore. */
   reveilA?: number
   /** LE FANTÔME DU PILOTE ABATTU, à plusieurs (voir `invasion.retour.fantome`) : où il est, sa vitesse, son cap ; absent hors de l'attente. */
@@ -12072,7 +12074,12 @@ function gagnerLaPepite(c: ConfigVaisseau, m: Monde, p: Pepite, ev: Evenement[])
       m.plaques[k] = true
       ev.push({ type: 'plaqueReparee', k })
       // (… ET UN INSTANT INTOUCHABLE, avec Réactif — voir `ConfigVaisseau.intouchableALaPlaque`)
-      if (c.intouchableALaPlaque > 0) m.intouchableJusque = Math.max(m.intouchableJusque, m.t + c.intouchableALaPlaque)
+      // (… SOUS LA BULLE D'OR, pas en clignotant — Keko, 14/12 : « plutôt que l'animation de clignotement qui suit la prise de
+      // dégâts, la petite bulle dorée qu'on a après avoir choisi une carte ; c'est plus clair » : `bulleJusque`)
+      if (c.intouchableALaPlaque > 0) {
+        m.intouchableJusque = Math.max(m.intouchableJusque, m.t + c.intouchableALaPlaque)
+        m.bulleJusque = Math.max(m.bulleJusque ?? -100, m.t + c.intouchableALaPlaque)
+      }
     }
     return
   }
@@ -13596,7 +13603,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve', 'leurreA', 'vestigeBonus'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'bulleJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve', 'leurreA', 'vestigeBonus'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */
