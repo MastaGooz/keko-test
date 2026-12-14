@@ -454,7 +454,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /** LA PARTIE EN COURS, pour les missions « dans une même partie » (remise à zéro au décollage — voir `demarrer`). */
-  let partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map<string, number>(), vieperdue: false, coffres: 0, brulure: 0, asteroides: 0 }
+  let partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map<string, number>(), vieperdue: false, coffres: 0, brulure: 0, asteroides: 0, tourelles: 0 }
   let missionsGardeesA = -10
   /** Les branches dont la mission active est accomplie (à réclamer). */
   const branchesAReclamer = (e: EtatMissions): string[] =>
@@ -584,9 +584,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const P = partiePourLesMissions
     const fait = Math.floor(m.attaques?.brulure?.degats ?? 0)
     const nouveau = fait - (P.brulure ?? 0)
-    if (nouveau < 1) return
-    P.brulure = fait
-    noterUneMission('brulure', nouveau)
+    if (nouveau >= 1) {
+      P.brulure = fait
+      noterUneMission('brulure', nouveau)
+    }
+    // (… ET LES ENNEMIS ABATTUS PAR LES TOURELLES — Keko, 14/12, la Scie de l'Ingénieur)
+    const tues = m.attaques?.tourelle?.tues ?? 0
+    if (tues > (P.tourelles ?? 0)) {
+      noterUneMission('tuesTourelles', tues - (P.tourelles ?? 0))
+      P.tourelles = tues
+    }
   }
   /** UNE CARTE PRISE, pour les missions : une nouvelle arme, ou une amélioration d'une arme (ses cartes, ses variations). */
   function noterLaCarteDesMissions(ta: Talent): void {
@@ -1611,7 +1618,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     distanceComptee = 0
     // (… pas une partie reprise — voir `reprendreLaPartie`)
     if (!enReprise) compter('vols', 1)
-    partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false, coffres: 0, brulure: 0, asteroides: 0 }
+    partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false, coffres: 0, brulure: 0, asteroides: 0, tourelles: 0 }
     pucesDues.clear()
     pucesVues.clear()
     pucesEnAttente.length = 0

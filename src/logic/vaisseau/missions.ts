@@ -33,6 +33,8 @@ export type Compteur =
   | 'violets'
   /** LES DÉGÂTS DE L'ÉTAT BRÛLURE (la page les lit sur `Monde.attaques`). */
   | 'brulure'
+  /** LES ENNEMIS ABATTUS PAR LES TOURELLES (la page les lit sur `Monde.attaques`). */
+  | 'tuesTourelles'
   /** (… DANS UNE MÊME PARTIE : la page donne le compte de la partie en cours, on garde le plus grand) */
   | 'ennemisPartie'
   | 'evenementsPartie'
@@ -93,8 +95,10 @@ export const BRANCHES: Branche[] = [
   // mesurer au tableau des dégâts ; d'abord 30 astéroïdes — ; le Napalm, « trouver 3 coffres dans une même partie », d'abord
   // vaincre le colosse 2 fois)
   suite('salamandre', 'Salamandre', [['brulure', 150000, arme('arme-rayon')], ['niveauPartie', 30, peau('salamandre', 'givre')], ['coffresPartie', 3, arme('arme-napalm')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
-  // (LA SCIE DE L'INGÉNIEUR : 40 astéroïdes DANS UNE SEULE PARTIE — Keko, 14/12 ; d'abord 40 en tout)
-  suite('ingenieur', 'Ingénieur', [['asteroidesPartie', 40, arme('arme-scie')], ['niveauPartie', 30, peau('ingenieur', 'desert')], ['evenements', 12, arme('arme-fleau')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('ingenieur', 'marine')], ['boss', 1, peau('ingenieur', 'rouille')]]),
+  // (LES ARMES DE L'INGÉNIEUR — Keko, 14/12 : la Scie, « abattre un certain nombre d'ennemis avec les tourelles ; 3 000 pour le
+  // Chasseur, uniquement avec les tourelles, un peu moins » — 2 000, de moi ; le Fléau, « 40 astéroïdes dans une même partie :
+  // avec la scie, c'est beaucoup plus facile qu'avec les tourelles » ; d'abord 40 astéroïdes en tout et 12 événements)
+  suite('ingenieur', 'Ingénieur', [['tuesTourelles', 2000, arme('arme-scie')], ['niveauPartie', 30, peau('ingenieur', 'desert')], ['asteroidesPartie', 40, arme('arme-fleau')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('ingenieur', 'marine')], ['boss', 1, peau('ingenieur', 'rouille')]]),
   suite('kraken', 'Kraken', [['ennemisPartie', 2500, arme('arme-nuee')], ['niveauPartie', 30, peau('kraken', 'volcan')], ['nouvellesArmesPartie', 3, arme('arme-rejetons')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('kraken', 'toxique')], ['boss', 1, peau('kraken', 'ivoire')]]),
   deblocage('vouivre', 'Vouivre', 'vaisseau:kraken', 'ennemis', 10000, 'vouivre'),
   deblocage('devoreur', 'Dévoreur', 'vaisseau:kraken', 'colosse', 4, 'mante'),
@@ -211,6 +215,7 @@ export function texteDe(mi: Mission): string {
     case 'asteroidesPartie': return `Détruire ${n} astéroïdes dans une même partie`
     case 'violets': return `Ramasser ${n} cristaux violets`
     case 'brulure': return `Infliger ${n} dégâts de brûlure`
+    case 'tuesTourelles': return `Abattre ${n} ennemis avec les tourelles`
     case 'coffresPartie': return s ? `Trouver ${n} coffres dans une même partie` : 'Trouver un coffre'
     case 'niveauPartie': return `Atteindre le niveau ${n} dans une partie`
     case 'niveauSansVie': return `Atteindre le niveau ${n} sans perdre de vie`
