@@ -792,7 +792,7 @@ export const VAISSEAU = {
     // (… UN TÉLÉGRAPHE UN PEU PLUS LONG — Keko, 03/12 : « l'ennemi le plus menaçant du jeu dès qu'il apparaît ; son côté
     // sniper rend le rayon très difficile à éviter » : la visée 1,1 → 1,35 s, et la bande figée avant le tir 0,3 → 0,45 s —
     // le temps de sortir de la bande ; elle vise toujours où sera le vaisseau)
-    rayonneur: { /** (LA COURBE DES VIES — Keko, 14/12 : « les monstres ont un peu trop de points de vie » ; une référence qui monte de 38 % par palier, 180 au premier — le contact à 100 %, la distance à 50, le kamikaze 40, les tisseurs 50 chacun, le clignoteur 80, le gardien 100, le scindeur entier 60 ; d'abord 64) */ vie: 27, /** (×8 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 8) */ taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, /** (niveau 60 → 44 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 44, plein: 44, minute: 0, palier: 5, part: 0.03, /** (2 au plus à la fois par joueur, à part des autres tireurs — Keko, 04/12) */ max: 2, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.35, verrou: 0.45, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
+    rayonneur: { /** (LA COURBE DES VIES — Keko, 14/12 : « les monstres ont un peu trop de points de vie » ; une référence qui monte de 38 % par palier, 180 au premier — le contact à 100 %, la distance à 50, le kamikaze 40, les tisseurs 50 chacun, le clignoteur 80, le gardien 100, le scindeur entier 60 ; d'abord 64) */ vie: 27, /** (×8 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 8) */ taille: 3, vitesse: 30 / 40, morsure: 1.5, butin: 10, /** (niveau 60 → 44 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 44, plein: 44, minute: 0, palier: 5, part: 0.03, /** (2 au plus à la fois par joueur, à part des autres tireurs — Keko, 04/12) */ max: 2, tir: { portee: 210, garde: 150, cadence: 4.5, charge: 1.35, /** (0,45 → 0,6 — Keko, 14/12, voir `anticipe`) */ verrou: 0.6, /** (LA PART DU CHEMIN DU VAISSEAU QU'IL ANTICIPE — Keko, 14/12 : « leur capacité à anticiper la trajectoire rend l'évitement de leur laser, dans la mêlée et la folie du combat, très difficile ; il me touche 4 fois sur 5 » : la moitié, comme le spectre ; d'abord tout) */ anticipe: 0.5, longueur: 620, largeur: 12, degats: 3, vitesse: 0, vie: 0, eventail: { n: 1, ecart: 0 } } },
     /**
      * LE GARDIEN, LE DERNIER À PARAÎTRE (Keko, 03/12 : « un nouvel ennemi qui arrive en dernier par rapport aux autres, et qui
      * donne un bouclier, dans le style du bouclier du boss, à tous ses alliés autour de lui ») : un drone qui ne mord presque
@@ -946,7 +946,7 @@ export const VAISSEAU = {
      * les arrêtent à l'infini pour gagner la prime ») : une partie vide ne rapporte que son niveau 1 ; `parPoint` crédit par point d'insecte ;
      * `parPointDeRoche` par point de roche ; `miniBoss` et `boss` chacun, à toute l'équipe. *De moi, à rejuger.*
      */
-    /** (DIVISÉE PAR VINGT — Keko, 11/12, l'option A : le gain d'une partie de Spell Brigade, ~500 contre ~10 000 ; d'abord parNiveau 10, carreNiveau 0,25, parPoint 0,1, parPointDeRoche 0,5, miniBoss 100, boss 400) */ /** (… LES ROCHES ×12 — Keko, 12/12 : « les astéroïdes ne donnent pas assez de crédits : avec 12, seulement 1 crédit, avec 4, rien — une ligne inutile » : une roche, ~3 points, valait 0,08 crédit ; elle en vaut un, à peu près) */ recompense: { parNiveau: 0.5, carreNiveau: 0.0125, parPoint: 0.005, parPointDeRoche: 0.3, miniBoss: 5, boss: 20 },
+    /** (DIVISÉE PAR VINGT — Keko, 11/12, l'option A : le gain d'une partie de Spell Brigade, ~500 contre ~10 000 ; d'abord parNiveau 10, carreNiveau 0,25, parPoint 0,1, parPointDeRoche 0,5, miniBoss 100, boss 400) */ /** (… LES ROCHES ×12 — Keko, 12/12 : « les astéroïdes ne donnent pas assez de crédits : avec 12, seulement 1 crédit, avec 4, rien — une ligne inutile » : une roche, ~3 points, valait 0,08 crédit ; elle en vaut un, à peu près) */ recompense: { parNiveau: 0.5, carreNiveau: 0.0125, parPoint: 0.005, parPointDeRoche: 0.3, /** (5 → 25, et le boss 20 → 50 — Keko, 14/12 : « le 5 du mini-boss paraît vraiment anecdotique ; si on réussit à le tuer, que ce soit vraiment significatif ») */ miniBoss: 25, boss: 50 },
     /**
      * LA VIE DU PORTAIL (Keko, 14/11 : « elle s'exprime en pourcentage : il commence à 100 %, et s'il atteint 0 c'est
      * la fin de la partie ; pour l'instant les ennemis lui enlèvent 1 % à chaque fois qu'ils passent ») : `viePortail`
@@ -3713,7 +3713,11 @@ export function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evene
   if (c.invasion.active && !sansButin) {
     if (ro !== undefined) m.tableau = { ...m.tableau, roches: m.tableau.roches + 1, pointsDeRoches: m.tableau.pointsDeRoches + pointsDeLaRoche(c, ro.rayon) }
     else if (e.grand === true) {
-      if (e.boss === true) m.invasion.boss += 1
+      // (LE LÉVIATHAN NE COMPTE QU'ABATTU TOUT ENTIER — Keko, 14/12 : « je n'ai pas tué le boss et j'ai eu les crédits du
+      // boss » : chaque anneau abattu comptait un boss ; seul le dernier compte)
+      if (e.segment !== undefined && m.ennemis.some((o) => o.segment !== undefined && o.sorte === e.sorte)) {
+        // (un anneau, pas le dernier : rien)
+      } else if (e.boss === true) m.invasion.boss += 1
       else m.invasion.miniBoss += 1
     } else m.tableau = { ...m.tableau, insectes: m.tableau.insectes + 1, points: m.tableau.points + pointsDeLInsecte(c, e) }
   }
@@ -5306,7 +5310,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
       const ry = e.sorte === 'rayonneur' ? I.rayonneur.tir : undefined
       // (LE RAYONNEUR : sa bande suit le vaisseau, sauf ses `verrou` dernières secondes — voir `invasion.rayonneur`)
       if (ry !== undefined && e.viseA !== undefined && !fige && m.t < e.viseA - ry.verrou) {
-        const reste = e.viseA - m.t
+        const reste = (e.viseA - m.t) * ry.anticipe
         const px = v.x + v.vx * reste - b.x
         const py = v.y + v.vy * reste - b.y
         const d = Math.hypot(px, py) || 1

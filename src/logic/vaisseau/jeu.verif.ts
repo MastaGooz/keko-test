@@ -7648,11 +7648,11 @@ for (const vortex of [true, false]) {
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, armes: [] }
   const rien = recompenseDeFin(cfg, 1, tableauVide(), { miniBoss: 0, boss: 0 })
-  // (une partie de niveau 100 bien remplie : 6 000 insectes, un sur six cornu, un sur trente cuirassier, 150 roches, 4 mini-boss, 1 boss)
+  // (une partie de niveau 100 bien remplie : 6 000 insectes, un sur six cornu, un sur trente cuirassier, 150 roches, 4 mini-boss, 1 boss) (… les grands relevés — Keko, 14/12 : 600 → 800 au plus)
   const pts = 6000 * (0.5 * 2 + 0.3 * 1) + 1000 * 5 + 200 * 15
   const gros = recompenseDeFin(cfg, 100, { insectes: 7200, points: pts, roches: 150, pointsDeRoches: 150 * 6 }, { miniBoss: 4, boss: 1 })
   const dix = recompenseDeFin(cfg, 10, { insectes: 250, points: 450, roches: 6, pointsDeRoches: 30 }, { miniBoss: 0, boss: 0 })
-  verifier(`la récompense : niveau 1 sans rien, ${rien.total} ; niveau 10 ordinaire, ${dix.total} ; niveau 100 bien rempli, ${gros.total} (${gros.lignes.map((l) => `${l.quoi} ${l.credits}`).join(', ')})`, rien.total === 1 && rien.lignes.every((l) => l.quoi !== ('base' as string)) && dix.total > 7 && dix.total < 30 && gros.total > 150 && gros.total < 600)
+  verifier(`la récompense : niveau 1 sans rien, ${rien.total} ; niveau 10 ordinaire, ${dix.total} ; niveau 100 bien rempli, ${gros.total} (${gros.lignes.map((l) => `${l.quoi} ${l.credits}`).join(', ')})`, rien.total === 1 && rien.lignes.every((l) => l.quoi !== ('base' as string)) && dix.total > 7 && dix.total < 30 && gros.total > 150 && gros.total < 800)
   // (le coup fatal : à deux, une roche et un insecte abattus au tour du second sont à lui ; un grand, à l'équipe)
   const w = nouveauMonde(cfg, 3)
   ajouterUnPilote(cfg, w, 60, 0)
@@ -9077,6 +9077,21 @@ for (const vortex of [true, false]) {
   const cl = w.ennemis.find((o) => o.id === 9801)!
   const d = roche === undefined ? 0 : Math.hypot(cl.corps.x - roche.corps.x, cl.corps.y - roche.corps.y)
   verifier(`le clignoteur ne surgit pas dans une roche : à ${d.toFixed(1)} de son centre (au moins ${20 + rayonDe(ck, cl)})`, surgi && d >= 20 + rayonDe(ck, cl))
+}
+
+// LE LÉVIATHAN NE PAIE QU'ABATTU TOUT ENTIER (Keko, 14/12 : « je n'ai pas tué le boss et j'ai eu les crédits du boss ») :
+// trois anneaux abattus l'un après l'autre, le boss ne compte qu'au dernier
+{
+  const cb = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const wb = nouveauMonde(cb, 70)
+  const anneau = (id: number, rang: number): Ennemi => ({ id, corps: { ...nouveauVaisseau(), x: 300 + rang * 20, y: 0 }, pv: 1, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), sorte: 'serpent', grand: true, boss: true, segment: { rang, taille: 1, pvMax: 1 } })
+  wb.ennemis = [anneau(9901, 0), anneau(9902, 1), anneau(9903, 2)]
+  const comptes: number[] = []
+  for (const id of [9903, 9902, 9901]) {
+    abattreLEnnemi(cb, wb, wb.ennemis.find((e) => e.id === id)!, [])
+    comptes.push(wb.invasion.boss)
+  }
+  verifier(`le Léviathan paie abattu tout entier : boss comptés anneau après anneau ${comptes.join(', ')} (0, 0, 1)`, comptes.join() === '0,0,1')
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

@@ -11915,6 +11915,12 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Les grands paient, le Léviathan entier, le rayonneur moins précis (14/12)
+
+- LES GRANDS À LA FIN (Keko : « 40 pour les astéroïdes, 70 pour les ennemis, 60 pour les niveaux, et à côté le 5 du mini-boss paraît vraiment anecdotique ; si on réussit à le tuer, que ce soit vraiment significatif ») : `recompense.miniBoss` 5 → 25, `recompense.boss` 20 → 50 (triplés par la maîtrise « Crédits »).
+- LE LÉVIATHAN NE PAIE QU'ABATTU TOUT ENTIER (Keko : « je n'ai pas tué le boss et j'ai eu les crédits du boss ») : chaque anneau abattu comptait un boss (`boss: true` sur tous) ; seul le dernier anneau compte (`abattreLEnnemi`).
+- LE RAYONNEUR MOINS PRÉCIS (Keko : « leur capacité à anticiper la trajectoire rend l'évitement très difficile dans la mêlée ; il me touche 4 fois sur 5 ») : sa bande ne vise plus que LA MOITIÉ du chemin que fera le vaisseau d'ici le tir (`rayonneur.tir.anticipe` 0,5, comme le spectre ; d'abord tout), et elle se fige plus tôt — 0,45 → 0,6 s avant le tir, le temps d'en sortir. Ni sa visée (1,35 s) ni ses dégâts ne changent.
+
 ### Le son des cristaux, plus doux et sans montée (14/12)
 
 Keko : « les sons de ramassage des cristaux un petit peu trop forts par rapport aux autres sons ; les joueurs se sont plaints de l'augmentation du pitch avec le ramassage de plusieurs cristaux d'affilée… peut-être qu'au lieu d'augmenter le pitch à chaque ramassage, on peut randomiser un peu ». Ce qui se passait : quatre crans qui montaient à chaque prise (la quinte la 5 – mi 6 jusqu'à mi 6 – si 6, près de 2 000 Hz), et repartaient du bas en boucle — un aimant faisait une sirène qui grimpait.

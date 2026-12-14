@@ -52,7 +52,7 @@ verifier('acquises, elles passent à la configuration ; au niveau 5, non', cM.ma
 verifier('l’Armure maîtrisée : l’invincibilité après un coup, doublée ; la Réanimation : l’invincibilité du retour, doublée', cM.invulnerabilite === 2 * C0.invulnerabilite && cM.invasion.retour.invincible === 2 * C0.invasion.retour.invincible)
 verifier('Attraction maîtrisée : les aimants tombent deux fois plus souvent', Math.abs(cM.invasion.aimant - 2 * C0.invasion.aimant) < 1e-12 && configAvecLArbre(C0, { aimant: 5 }).invasion.aimant === C0.invasion.aimant)
 const cC = configAvecLArbre(C0, { credits: 6 })
-verifier('les Crédits maîtrisés : les mini-boss et les boss paient triple', recompenseDeFin(cC, 1, tableau, { miniBoss: 1, boss: 1 }).total - recompenseDeFin(cC, 1, tableau, { miniBoss: 0, boss: 0 }).total === Math.round(3 * (C0.invasion.recompense.miniBoss + C0.invasion.recompense.boss) * (1 + cC.primeDeCredits)))
+verifier('les Crédits maîtrisés : les mini-boss et les boss paient triple', recompenseDeFin(cC, 1, tableau, { miniBoss: 1, boss: 1 }).total - recompenseDeFin(cC, 1, tableau, { miniBoss: 0, boss: 0 }).total === Math.round(3 * C0.invasion.recompense.miniBoss * (1 + cC.primeDeCredits)) + Math.round(3 * C0.invasion.recompense.boss * (1 + cC.primeDeCredits))) // (arrondis ligne par ligne, comme la récompense)
 const commune = carte({ sorte: 'armes' }, 'degats', 'commune')
 verifier('un cran plus rare : commune → peu commune ; la légendaire reste', unCranPlusRare(commune).rarete === 'peuCommune' && unCranPlusRare(carte({ sorte: 'armes' }, 'degats', 'legendaire')).rarete === 'legendaire')
 const t0 = { ...triNeuf({ relances: 1, bannissements: 1, verrous: 1 }) }
