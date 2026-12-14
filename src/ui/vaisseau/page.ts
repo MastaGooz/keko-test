@@ -5879,7 +5879,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   let panneauDeFin: 'stats' | 'degats' | null = null
   /** Le nom d'une source de dégâts (voir `blesser` dans `jeu.ts`) : l'arme, ou ce qui n'en est pas une. */
-  const NOMS_DES_SOURCES: Record<string, string> = { brulure: 'Brûlure', corrosion: 'Corrosion', electrocution: 'Électrocution', poison: 'Poison', averse: 'Astéroïdes', kamikaze: 'Kamikazes', collision: 'Collisions', retour: 'Retour', bombe: 'Bombe' }
+  const NOMS_DES_SOURCES: Record<string, string> = { brulure: 'Brûlure', corrosion: 'Corrosion', electrocution: 'Électrocution', poison: 'Poison', averse: 'Astéroïdes', kamikaze: 'Tir ennemi', collision: 'Collisions', retour: 'Retour', bombe: 'Bombe' }
   const nomDeLaSource = (id: string): string => NOMS_DES_SOURCES[id] ?? (armeDeLaCarte(id).nom || id)
   /**
    * LE TABLEAU DES DÉGÂTS (voir `panneauDeFin`, `Monde.attaques`) : une ligne par attaque, de la plus forte à la plus faible —
@@ -5910,37 +5910,48 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // colonnes, dégâts et %, une seule, le chiffre avec le pourcentage à côté » —, puis les tués)
     const xTues = x0 + pw - 10
     const xDeg = xTues - 34
-    const droite = (mot: string, x: number, y: number, ton: boolean | 'ivoire' | 'cristal', police: Police = TEXTE): void => motEnRelief(p, mot, x - largeurDe(mot, police) / 2, y, ton, police)
+    type Ton = boolean | 'ivoire' | 'cristal' | 'rouge'
+    const droite = (mot: string, x: number, y: number, ton: Ton, police: Police = TEXTE): void => motEnRelief(p, mot, x - largeurDe(mot, police) / 2, y, ton, police)
     // (la part la plus large, pour que les dégâts s'alignent tous à sa gauche ; le total n'en a pas — Keko : « pas la peine
     // de mettre 100 % »)
     const lPart = Math.max(0, ...vues.map(([, a]) => largeurDe(partEnTexte(a.degats), TEXTE)))
-    const ligne = (nom: string, degats: number, part: string, nTues: number, y: number, police: Police): void => {
+    const xDg = xDeg - (lPart > 0 ? lPart + 4 : 0)
+    // (LES TITRES CENTRÉS SUR LEUR COLONNE, ET LE TOTAL DES DÉGÂTS AUSSI — Keko, 14/12 : « pas bien aligné » : la colonne des
+    // dégâts va du plus large des chiffres à la plus large des parts ; celle des tués, du plus large des tués à son bord)
+    const lDg = Math.max(largeurDe(montantCourt(total).toUpperCase(), GRAS), ...vues.map(([, a]) => largeurDe(montantCourt(a.degats).toUpperCase(), TEXTE)))
+    const cDeg = (xDg - lDg + xDeg) / 2
+    const lTues = Math.max(largeurDe(montantCourt(tues).toUpperCase(), GRAS), ...vues.map(([, a]) => largeurDe(montantCourt(a.tues).toUpperCase(), TEXTE)))
+    const cTues = xTues - lTues / 2
+    const centre = (mot: string, x: number, y: number, ton: Ton, police: Police = TEXTE): void => motEnRelief(p, mot, x, y, ton, police)
+    // (LES ENNEMIS ENTRE EUX EN ROUGE, LES ASTÉROÏDES EN GRIS — Keko, 14/12 : « qu'on comprenne que ce sont des dégâts infligés
+    // par les ennemis à eux-mêmes ; mets cette ligne en rouge, et les astéroïdes dans une autre couleur »)
+    const ligne = (nom: string, degats: number, part: string, nTues: number, y: number, police: Police, total = false, ton: Ton | null = null): void => {
       // (un nom trop long pour sa place, coupé d'un point — « Lance-grenades » contre la colonne des dégâts)
       const dg = montantCourt(degats).toUpperCase()
-      const xDg = xDeg - (lPart > 0 ? lPart + 4 : 0)
-      const place = xDg - largeurDe(dg, police) - 6 - (x0 + 8)
+      const place = xDg - lDg - 6 - (x0 + 8)
       let dit = nom
       while (dit.length > 3 && largeurDe(dit, police) > place) dit = `${dit.slice(0, dit.endsWith('.') ? -2 : -1).trimEnd()}.`
-      motEnRelief(p, dit, x0 + 8 + largeurDe(dit, police) / 2, y, 'ivoire', police)
-      droite(dg, xDg, y, true, police)
-      if (part !== '') droite(part, xDeg, y, 'cristal', police)
-      droite(montantCourt(nTues).toUpperCase(), xTues, y, true, police)
+      motEnRelief(p, dit, x0 + 8 + largeurDe(dit, police) / 2, y, ton ?? 'ivoire', police)
+      if (total) centre(dg, cDeg, y, true, police)
+      else droite(dg, xDg, y, ton ?? true, police)
+      if (part !== '') droite(part, xDeg, y, ton ?? 'cristal', police)
+      droite(montantCourt(nTues).toUpperCase(), xTues, y, ton ?? true, police)
     }
     let y = yP + 6
-    droite('Dégâts', xDeg, y, 'ivoire')
-    droite('Tués', xTues, y, 'ivoire')
+    centre('Dégâts', cDeg, y, 'ivoire')
+    centre('Tués', cTues, y, 'ivoire')
     y += L
     if (vues.length === 0) {
       motEnRelief(p, 'Aucun dégât', W / 2, y, 'ivoire', TEXTE)
       y += L
     }
     for (const [id, a] of vues) {
-      ligne(nomDeLaSource(id), a.degats, partEnTexte(a.degats), a.tues, y, TEXTE)
+      ligne(nomDeLaSource(id), a.degats, partEnTexte(a.degats), a.tues, y, TEXTE, false, id === 'kamikaze' ? 'rouge' : id === 'averse' ? false : null)
       y += L
     }
     p.rect(x0 + 8, y + 1, pw - 16, 1, PEPITE[2], 0.8)
     y += 5
-    ligne('Total', total, '', tues, y, GRAS)
+    ligne('Total', total, '', tues, y, GRAS, true)
     bouton(p, W - 56, 8, 50, 15, 'RETOUR', true, () => (panneauDeFin = null), 'retour')
   }
   /** Les lignes montrées : la prime, le niveau, les insectes, les roches ; les grands de l'équipe, s'il y en a eu. */
@@ -6631,7 +6642,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * entre le jaune et le marron est trop fort, le marron est trop foncé ») : le haut lit n'est plus un filet presque
    * blanc mais le ton clair du dégradé, et le bas du dégradé comme le dessous sont remontés d'un brun sombre à un ocre.
    */
-  function motEnRelief(p: Peintre, s: string, x: number, y: number, or: boolean | 'ivoire' | 'violet' | 'cristal' | 'grave', f: Police = GRAS, reflet: number | null = null, echelle = 1): void {
+  function motEnRelief(p: Peintre, s: string, x: number, y: number, or: boolean | 'ivoire' | 'violet' | 'cristal' | 'grave' | 'rouge', f: Police = GRAS, reflet: number | null = null, echelle = 1): void {
     const mot = spell(s, f) as { letters: { g: unknown; x: number }[]; w: number }
     const e = echelle
     const items = mot.letters.filter((L) => L.g).map((L) => ({ g: L.g, x: Math.round(x - (mot.w * e) / 2) + L.x * e, y: Math.round(y) - decalage(f) * e, sx: e, sy: e }))
@@ -6644,7 +6655,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // vert presque noir contre le cerne. Le ton du bas et le dessous sont maintenant à peine plus sombres que le milieu.)
     // (« grave » : la lettre GRAVÉE dans l'or d'un bouton — Keko, 12/12 : « le bouton Décoller a le texte en jaune alors que
     // le bouton est jaune » : un brun sombre, plus sombre en haut, la lèvre claire de la gravure dessous)
-    const st = or === 'grave'
+    // (« rouge » : ce que les ennemis se font entre eux, dans le tableau des dégâts de la fin)
+    const st = or === 'rouge'
+      ? { fill: [N.hex('#c0303a'), N.hex('#e04a4a'), N.hex('#ff8a7a')], edge: N.hex('#ffc0b0'), under: N.hex('#8a1a22'), outline: N.hex('#1a0508'), shadow: 0 }
+      : or === 'grave'
       ? { fill: [N.hex('#5a3210'), N.hex('#3f210a'), N.hex('#2c1606')], edge: N.hex('#2c1606'), under: N.hex('#ffe68a'), outline: N.hex('#9a6214'), shadow: 0 }
       : or === 'cristal'
       ? { fill: [N.hex('#22c8a0'), TEINTES_MINERAI.cristal[2], TEINTES_MINERAI.cristal[3]], edge: TEINTES_MINERAI.cristal[3], under: N.hex('#14a884'), outline: N.hex('#04120e'), shadow: 0 }
