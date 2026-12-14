@@ -6924,7 +6924,7 @@ for (const vortex of [true, false]) {
     // (… EN TROIS CATÉGORIES, LE MINI-BOSS HORS DU COMPTE — Keko, 13/12, voir `invasion.flot` : un de plus par catégorie à
     // chaque événement ; le rang 2, le mini-boss, ne fait pas monter le palier)
     // (… PUIS UN PAR UN, AU MILIEU DES INTERVALLES AUSSI — Keko, 13/12)
-    ['cornu', 'cracheur', 'larve', 'eventreur', 'cracheurLourd', 'tisseur', 'scindeur', 'mortier,gardien', 'cuirassier', 'rayonneur'].every((x, i) => nouvelles(i + 1).join() === x) && parFini.join() === '1,2,3,3,4,5' && parBarre.join() === '1,2,3,4,5,6,7,8,9,10' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
+    ['cornu', 'cracheur', 'larve', 'eventreur', 'cracheurLourd,clignoteur', 'tisseur', 'scindeur', 'mortier,gardien', 'cuirassier', 'rayonneur'].every((x, i) => nouvelles(i + 1).join() === x) && parFini.join() === '1,2,3,3,4,5' && parBarre.join() === '1,2,3,4,5,6,7,8,9,10' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
@@ -9016,8 +9016,8 @@ for (const vortex of [true, false]) {
   const pd = (s: SorteDInsecte): number => partDe(VAISSEAU, s, 10)
   const somme = SORTES_D_INSECTES.reduce((t, s) => t + pd(s), 0)
   const petit = 1 - somme
-  verifier(`le flot en fin de partie : petit ${(petit * 100).toFixed(1)} %, cornu ${(pd('cornu') * 100).toFixed(1)}, cuirassier ${(pd('cuirassier') * 100).toFixed(1)}, rayonneur ${(pd('rayonneur') * 100).toFixed(1)}, kamikaze ${(pd('larve') * 100).toFixed(1)}, gardien ${(pd('gardien') * 100).toFixed(1)}`,
-    Math.abs(petit - 0.065) < 1e-9 && Math.abs(pd('cuirassier') - 0.052) < 1e-9 && Math.abs(pd('rayonneur') - 0.03) < 1e-9 && Math.abs(pd('larve') - 0.05) < 1e-9 && Math.abs(pd('gardien') - 0.02) < 1e-9 && pd('moucheron') === 0)
+  verifier(`le flot en fin de partie : petit ${(petit * 100).toFixed(1)} %, cornu ${(pd('cornu') * 100).toFixed(1)}, cuirassier ${(pd('cuirassier') * 100).toFixed(1)}, rayonneur ${(pd('rayonneur') * 100).toFixed(1)}, kamikaze ${(pd('larve') * 100).toFixed(1)}, clignoteur ${(pd('clignoteur') * 100).toFixed(1)}, gardien ${(pd('gardien') * 100).toFixed(1)}`,
+    Math.abs(petit - 0.065) < 1e-9 && Math.abs(pd('cuirassier') - 0.052) < 1e-9 && Math.abs(pd('rayonneur') - 0.03) < 1e-9 && Math.abs(pd('larve') - 0.04) < 1e-9 && Math.abs(pd('clignoteur') - 0.02) < 1e-9 && Math.abs(pd('gardien') - 0.015) < 1e-9 && pd('moucheron') === 0)
 }
 
 // LE CLIGNOTEUR (Keko, 14/12, à l'essai) : à portée, il annonce son saut, puis surgit au centre du cercle une seconde plus
@@ -9050,6 +9050,29 @@ for (const vortex of [true, false]) {
   const fuit = essai(true)
   verifier(`le clignoteur : annonce (${reste.annonces}), surgit (${reste.surgi}) à ${reste.pres.toFixed(0)} du vaisseau resté, touché (${reste.touche}) ; sorti du cercle, touché (${fuit.touche})`,
     reste.annonces === 1 && reste.surgi && reste.touche && reste.pres < K.rayon && fuit.surgi && !fuit.touche)
+}
+// … ET IL NE SURGIT JAMAIS DANS UNE ROCHE (Keko, 14/12) : une roche posée sur le vaisseau pendant l'annonce, il surgit à son bord
+{
+  const ck = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const w = nouveauMonde(ck, 69)
+  w.invasion.prochainA = 1e9
+  const { x, y } = w.vaisseau
+  w.ennemis = [{ id: 9801, corps: { ...nouveauVaisseau(), x: x + 100, y, cap: Math.PI }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 0.01, butin: 0, cargaison: cargaisonVide(), sorte: 'clignoteur', mordA: 1e9 }]
+  let surgi = false
+  let roche: Ennemi | undefined
+  for (let i = 0; i < 90 && !surgi; i++) {
+    for (const e of avancerLeMonde(ck, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+      if (e.type === 'clignoteurAnnonce') {
+        roche = { id: 9802, corps: { ...nouveauVaisseau(), x: e.x + 3, y: e.y }, pv: 1e9, fait: 'marche', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), grand: true, asteroide: { rayon: 20, graine: 1, angle0: 0, vitesseAngulaire: 0, pvMax: 1e9 } }
+        w.ennemis.push(roche)
+      }
+      if (e.type === 'clignoteurSurgit') surgi = true
+    }
+    w.vaisseau = { ...w.vaisseau, vx: 0, vy: 0 }
+  }
+  const cl = w.ennemis.find((o) => o.id === 9801)!
+  const d = roche === undefined ? 0 : Math.hypot(cl.corps.x - roche.corps.x, cl.corps.y - roche.corps.y)
+  verifier(`le clignoteur ne surgit pas dans une roche : à ${d.toFixed(1)} de son centre (au moins ${20 + rayonDe(ck, cl)})`, surgi && d >= 20 + rayonDe(ck, cl))
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

@@ -845,12 +845,14 @@ export const VAISSEAU = {
      * boss (voir `palierDeLaPartie`). Dans l'ordre : le cracheur ; le kamikaze et le cornu à 50 % ; l'éventreur ; le
      * cracheur lourd ; les tisseurs ; le scindeur ; le mortier et le gardien ; le cuirassier ; le rayonneur. Les parts de fin
      * de partie sont celles d'avant.)
+     * (… LE CLIGNOTEUR, LE DEUXIÈME SPÉCIAL — Keko, 14/12 : « après les kamikazes » : au palier 5, avec le cracheur lourd ; les
+     * spéciaux en fin de partie, du flot : kamikaze 4 %, clignoteur 2, tisseurs 2,5, gardien 1,5 ; d'abord 5, 3, 2 sans lui)
      */
     flot: {
       categories: [[1, 0, 0], [0.9, 0.1, 0], [0.85, 0.1, 0.05], [0.85, 0.1, 0.05], [0.8, 0.15, 0.05], [0.77, 0.15, 0.08], [0.77, 0.15, 0.08], [0.7, 0.2, 0.1], [0.7, 0.2, 0.1], [0.65, 0.25, 0.1]] as number[][],
       contact: { cornu: [0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], eventreur: [0, 0, 0, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], scindeur: [0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.12, 0.12], cuirassier: [0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08] } as Partial<Record<SorteDInsecte, number[]>>,
       distance: { cracheur: [0, 1, 1, 1, 0.6, 0.6, 0.6, 0.45, 0.45, 0.4], cracheurLourd: [0, 0, 0, 0, 0.4, 0.4, 0.4, 0.3, 0.3, 0.28], mortier: [0, 0, 0, 0, 0, 0, 0, 0.25, 0.25, 0.2], rayonneur: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.12] } as Partial<Record<SorteDInsecte, number[]>>,
-      speciaux: { larve: [0, 0, 1, 1, 1, 0.6, 0.6, 0.5, 0.5, 0.5], tisseur: [0, 0, 0, 0, 0, 0.4, 0.4, 0.3, 0.3, 0.3], gardien: [0, 0, 0, 0, 0, 0, 0, 0.2, 0.2, 0.2] } as Partial<Record<SorteDInsecte, number[]>>,
+      speciaux: { larve: [0, 0, 1, 1, 0.7, 0.45, 0.45, 0.4, 0.4, 0.4], clignoteur: [0, 0, 0, 0, 0.3, 0.25, 0.25, 0.2, 0.2, 0.2], tisseur: [0, 0, 0, 0, 0, 0.3, 0.3, 0.25, 0.25, 0.25], gardien: [0, 0, 0, 0, 0, 0, 0, 0.15, 0.15, 0.15] } as Partial<Record<SorteDInsecte, number[]>>,
     },
     /**
      * LE CLIGNOTEUR (Keko, 14/12 : « fais un essai avec le clignoteur » — un quatrième spécial) : il s'approche ; à
@@ -859,9 +861,9 @@ export const VAISSEAU = {
      * tard, il SURGIT au centre du cercle : tout vaisseau dedans prend `saut.degats` morsures. Ensuite il mord comme les
      * autres, jusqu'au saut suivant, `saut.recharge` plus tard. UN SEUL SAUT ANNONCÉ À LA FOIS (deux qui tombaient
      * ensemble au même endroit abattaient le Chasseur d'un coup). Figé, son annonce attend ; sous givre, elle ralentit. À
-     * L'ESSAI : hors du flot (`&clignoteurs=P`, `&seules=clignoteur`). *Chiffres de moi.*
+     * L'ESSAI, puis DANS LE FLOT (Keko, 14/12 : le deuxième spécial, voir `invasion.flot`). *Chiffres de moi.*
      */
-    clignoteur: { vie: 40, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 12, niveau: 48, plein: 48, minute: 0, palier: 99, part: 0, max: 2, saut: { portee: 170, min: 45, rayon: 24, annonce: 1, anticipe: 0.6, degats: 2.5, recharge: 5, premier: 1.5 } },
+    clignoteur: { /** (40 → 21 : il arrive au palier 5 — un spécial, entre le cracheur lourd, 18, et l'éventreur, 24) */ vie: 21, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 12, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0, max: 2, saut: { portee: 170, min: 45, rayon: 24, annonce: 1, anticipe: 0.6, degats: 2.5, recharge: 5, premier: 1.5 } },
     tisseur: { vie: 112, taille: 2.2, vitesse: 27 / 40, morsure: 1.5, butin: 11, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 4, fil: { portee: 190, ecart: 110, charge: 0.8, degats: 2, epaisseur: 4, cadence: 1, cherche: 220 } },
     cracheurLourd: { vie: 18, /** (×3 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 6) */ taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, minute: 0, palier: 3, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
@@ -5184,8 +5186,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     const K = I.clignoteur.saut
     if (e.clignote === undefined && e.tirA === 0) e.tirA = m.t + K.premier
     if (e.clignote === undefined && !fige && enVol && !abattu && e.fait === 'aggro' && dj <= K.portee && dj >= K.min && m.t >= e.tirA && !m.ennemis.some((o) => o.clignote !== undefined)) {
-      const x = v.x + v.vx * K.annonce * K.anticipe
-      const y = v.y + v.vy * K.annonce * K.anticipe
+      const { x, y } = pointDuSaut(c, m, e, v.x + v.vx * K.annonce * K.anticipe, v.y + v.vy * K.annonce * K.anticipe)
       e.clignote = { x, y, depuis: m.t }
       ev.push({ type: 'clignoteurAnnonce', id: e.id, x, y })
     }
@@ -5193,7 +5194,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
       if (fige) e.clignote.depuis += dt
       e.corps = { ...b, vx: 0, vy: 0 }
       if (m.t - e.clignote.depuis < K.annonce) return []
-      const { x, y } = e.clignote
+      // (… REPRIS À L'ARRIVÉE : une roche a pu dériver sur le cercle pendant l'annonce)
+      const { x, y } = pointDuSaut(c, m, e, e.clignote.x, e.clignote.y)
       e.clignote = undefined
       e.tirA = m.t + K.recharge
       e.corps = { ...b, x, y, vx: 0, vy: 0 }
@@ -5528,6 +5530,33 @@ function givreDesAttaques(m: Monde, e: Ennemi): number {
 export const PART_DES_ROCHES_A_LA_CHARGE = 0.5
 /** LE COLOSSE EN L'AIR, dans son bond (voir `colosse.attaques.bond`) : il ne mord ni ne heurte. */
 export const enLAir = (e: Ennemi): boolean => e.attaque?.sorte === 'bond' && e.attaque.phase === 'agit'
+/**
+ * OÙ SURGIT UN CLIGNOTEUR (voir `invasion.clignoteur` ; Keko, 14/12 : « s'il se téléporte et qu'un autre ennemi ou un
+ * astéroïde se place sur sa zone, ça va pas buger ? ») : dans l'arène, jamais dans la tempête ; HORS DE TOUTE ROCHE — posé
+ * sur une, il en sort par le bord le plus proche. Sur un autre ennemi, rien à faire : ils s'écartent l'un de l'autre comme
+ * toujours (`ecarterLesInsectes`).
+ */
+function pointDuSaut(c: ConfigVaisseau, m: Monde, e: Ennemi, x0: number, y0: number): Vecteur {
+  const r = rayonDe(c, e)
+  let { x, y } = dansLArenePour(c, x0, y0, r + c.invasion.clignoteur.saut.rayon)
+  for (let tour = 0; tour < 3; tour++) {
+    let dedans = false
+    for (const o of m.ennemis) {
+      if (o.asteroide === undefined) continue
+      const dx = x - o.corps.x
+      const dy = y - o.corps.y
+      const d = Math.hypot(dx, dy)
+      const min = o.asteroide.rayon + r + 1
+      if (d >= min) continue
+      dedans = true
+      const a = d > 0.001 ? Math.atan2(dy, dx) : tire(m.graine, e.id, 74) * Math.PI * 2
+      x = o.corps.x + Math.cos(a) * min
+      y = o.corps.y + Math.sin(a) * min
+    }
+    if (!dedans) break
+  }
+  return { x, y }
+}
 /** Un point ramené dans l'arène, à `marge` de la tempête (le cercle du bond). */
 function dansLArenePour(c: ConfigVaisseau, x: number, y: number, marge: number): Vecteur {
   const d = Math.hypot(x, y)
