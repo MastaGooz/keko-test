@@ -57,4 +57,11 @@ verifier('les textes : à l’infinitif, l’espace insécable des milliers', te
 
 verifier('la progression totale : 0 au départ, une mission faite sur toutes ensuite', progressionTotale(e0) === 0 && Math.abs(progressionTotale(r!.etat) - 1 / BRANCHES.reduce((n, b) => n + b.missions.length, 0)) < 1e-9)
 
+// DEUX QUÊTES UNIQUES (Keko, 14/12) : les événements d'une partie débloquent l'Ingénieur, les mini-boss la Salamandre — aucune
+// autre mission ne les compte ; ET DANS CHAQUE SUITE, UNE ARME, UNE APPARENCE, UNE ARME, UNE APPARENCE
+const usages = (c: string): string[] => BRANCHES.flatMap((b) => b.missions.filter((mi) => mi.compteur === c).map((mi) => mi.id))
+const alternees = BRANCHES.filter((b) => b.vaisseau !== undefined).every((b) => b.missions.slice(0, 4).map((mi) => mi.recompense.sorte).join() === 'arme,peau,arme,peau')
+verifier(`deux quêtes uniques : les événements d'une partie ${usages('evenementsPartie').join()} (debloquer-ingenieur), les mini-boss ${usages('miniBoss').join()} (debloquer-salamandre) ; chaque suite alterne arme et apparence (${alternees})`,
+  usages('evenementsPartie').join() === 'debloquer-ingenieur' && usages('miniBoss').join() === 'debloquer-salamandre' && alternees)
+
 if (echecs > 0) throw new Error(`${echecs} vérification(s) en échec`)

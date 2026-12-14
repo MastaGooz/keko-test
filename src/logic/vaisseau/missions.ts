@@ -69,17 +69,20 @@ export const BRANCHES: Branche[] = [
   // l'Ingénieur aux astéroïdes)
   deblocage('salamandre', 'Salamandre', undefined, 'miniBoss', 1, 'salamandre'),
   deblocage('ingenieur', 'Ingénieur', undefined, 'evenementsPartie', 4, 'ingenieur'),
+  // (… ET CES DEUX QUÊTES SONT UNIQUES — Keko, 14/12 : « réussir 4 événements dans une même partie et tuer un mini-boss :
+  // des quêtes uniques, on ne les réutilise pas » : plus aucune autre mission ne compte les événements d'une partie ni les
+  // mini-boss — l'Ingénieur, la Sentinelle et le Dévoreur en avaient ; voir `missions.verif.ts`)
   // (LE PREMIER VAISSEAU DE CHAQUE RACE, PAS « LA RACE » — Keko, 12/12 : « une quête pour le premier vaisseau de chaque race,
   // pas besoin de dire qu'on débloque la race » ; MASQUÉES POUR L'INSTANT)
   deblocage('kraken', 'Kraken', undefined, 'miniBossDifferents', 2, 'kraken', true),
   deblocage('sentinelle', 'Sentinelle', undefined, 'nouvellesArmesPartie', 3, 'sentinelle', true),
   deblocage('prisme', 'Prisme', undefined, 'typesDEvenements', 6, 'prisme', true),
   suite('salamandre', 'Salamandre', [['asteroides', 30, arme('arme-rayon')], ['nouvellesArmesPartie', 2, peau('salamandre', 'givre')], ['colosse', 2, arme('arme-napalm')], ['niveauPartie', 40, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
-  suite('ingenieur', 'Ingénieur', [['evenementsPartie', 4, arme('arme-scie')], ['ennemis', 8000, peau('ingenieur', 'desert')], ['miniBoss', 4, arme('arme-fleau')], ['ameliorationsPartie', 10, peau('ingenieur', 'marine')], ['boss', 3, peau('ingenieur', 'rouille')]]),
+  suite('ingenieur', 'Ingénieur', [['asteroides', 40, arme('arme-scie')], ['ennemis', 8000, peau('ingenieur', 'desert')], ['evenements', 12, arme('arme-fleau')], ['ameliorationsPartie', 10, peau('ingenieur', 'marine')], ['boss', 3, peau('ingenieur', 'rouille')]]),
   suite('kraken', 'Kraken', [['ennemisPartie', 2500, arme('arme-nuee')], ['spectre', 2, peau('kraken', 'volcan')], ['nouvellesArmesPartie', 3, arme('arme-rejetons')], ['evenements', 15, peau('kraken', 'toxique')], ['boss', 1, peau('kraken', 'ivoire')]]),
   deblocage('vouivre', 'Vouivre', 'vaisseau:kraken', 'ennemis', 10000, 'vouivre'),
-  deblocage('devoreur', 'Dévoreur', 'vaisseau:kraken', 'miniBoss', 5, 'mante'),
-  suite('sentinelle', 'Sentinelle', [['niveauSansVie', 30, arme('arme-chaine')], ['asteroides', 40, peau('sentinelle', 'jade')], ['miniBoss', 3, arme('arme-aura')], ['evenementsPartie', 4, peau('sentinelle', 'obsidienne')], ['boss', 2, peau('sentinelle', 'corail')]]),
+  deblocage('devoreur', 'Dévoreur', 'vaisseau:kraken', 'colosse', 4, 'mante'),
+  suite('sentinelle', 'Sentinelle', [['niveauSansVie', 30, arme('arme-chaine')], ['asteroides', 40, peau('sentinelle', 'jade')], ['spectre', 2, arme('arme-aura')], ['evenements', 12, peau('sentinelle', 'obsidienne')], ['boss', 2, peau('sentinelle', 'corail')]]),
   deblocage('frimas', 'Frimas', 'vaisseau:sentinelle', 'ameliorationsPartie', 10, 'frimas'),
   deblocage('pulsar', 'Pulsar', 'vaisseau:sentinelle', 'evenements', 15, 'pulsar'),
   suite('prisme', 'Prisme', [['violets', 50, arme('arme-cristaux')], ['ameliorationsPartie', 8, peau('prisme', 'saphir')], ['colosse', 3, arme('arme-rail')], ['niveauPartie', 40, peau('prisme', 'amethyste')], ['boss', 1, peau('prisme', 'onyx')]]),

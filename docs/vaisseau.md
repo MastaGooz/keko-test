@@ -11919,7 +11919,9 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 
 - « HANGAR » EN MÉTAL CLAIR à la fin (Keko : « une texture un peu différente, que Rejouer et Hangar se distinguent » des « Stats » et « Dégâts », restés en acier).
 - LES TITRES DE MISSION SUR TROIS LIGNES (Keko : « les textes des quêtes ne s'affichent pas entièrement ; augmenter la hauteur du panneau s'il faut trois lignes ») : coupés à deux, ils vont jusqu'à trois et la carte grandit (`hauteurDUneMissionDuVortex`, mesurée dans la lettre ordinaire qui les écrit, plus dans la grasse).
-- ÉCHANGÉS (Keko : « détruire 50 astéroïdes, c'est hyper facile, alors que faire 4 événements dans une partie, ce n'est pas évident ») : L'INGÉNIEUR se débloque en réussissant 4 événements dans une même partie, LA SALAMANDRE en vainquant un mini-boss (d'abord la Salamandre aux 4 événements, l'Ingénieur aux 50 astéroïdes). La première mission de la suite de l'Ingénieur est encore « 4 événements dans une partie ».
+- ÉCHANGÉS (Keko : « détruire 50 astéroïdes, c'est hyper facile, alors que faire 4 événements dans une partie, ce n'est pas évident ») : L'INGÉNIEUR se débloque en réussissant 4 événements dans une même partie, LA SALAMANDRE en vainquant un mini-boss (d'abord la Salamandre aux 4 événements, l'Ingénieur aux 50 astéroïdes). 
+- … ET CES DEUX QUÊTES SONT UNIQUES (Keko : « réussir 4 événements dans une même partie et tuer un mini-boss doivent être des quêtes uniques ; on ne les réutilise pas ») : plus aucune autre mission ne compte les événements d'une partie ni les mini-boss. L'Ingénieur : « Détruire 40 astéroïdes » (la scie, d'abord 4 événements dans une partie), « Réussir 12 événements » (le fléau, d'abord 4 mini-boss) ; la Sentinelle : 2 spectres (d'abord 3 mini-boss), 12 événements (d'abord 4 dans une partie) ; le Dévoreur : 4 colosses (d'abord 5 mini-boss). Chiffres de moi.
+- L'ORDRE DANS CHAQUE SUITE, une arme, une apparence, une arme, une apparence (Keko) : c'était déjà le cas partout, la cinquième est une apparence ; `missions.verif.ts` le vérifie.
 
 ### La fin : Victoire ou Game over, les stats et les dégâts par attaque (14/12)
 
