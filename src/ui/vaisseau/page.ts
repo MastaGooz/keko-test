@@ -25636,6 +25636,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * voie ; détruit, l'animation entière se joue (`coffreOuvert`) et la puce en sort.
    */
   const coffresFx = new Map<number, { fx: Instance; depuis: number }>()
+  /**
+   * (DÉTRUIT, IL S'OUVRE TOUT DE SUITE — Keko, 14/12 : « la barre de vie disparaît, mais le coffre garde la même image
+   * brièvement avant de s'ouvrir ; que ce soit plus rapide, qu'on comprenne bien qu'il est détruit » : l'animation commençait
+   * par ses 0,8 s de secousses avant le couvercle ; elle part de 0,72 s — le couvercle saute 0,08 s après le coup. La puce
+   * sort d'autant plus tôt, et se prend d'autant plus tôt — voir `coffres.puceApres`)
+   */
+  const AVANCE_DE_L_OUVERTURE = 0.72
   /** Les coffres qui s'ouvrent (l'animation entière), peints avec les coffres : sous le vaisseau. */
   let ouverturesDeCoffre: { fx: Instance; x: number; y: number }[] = []
   function dessinerLesCoffres(dt: number): void {
@@ -26529,7 +26536,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       else if (pe.soin === true) dessinerSoin(p, pe.x, pe.y, t, vieVerte() ? SOIN_VERT : SOIN_OR, pe.graine)
       // (LA PUCE D'UN COFFRE — voir `invasion.coffres` : elle sort quand le couvercle s'ouvre, et monte)
       else if (pe.puce === true) {
-        const age = m.t - (pe.neeA ?? m.t) - 0.8
+        const age = m.t - (pe.neeA ?? m.t) - (0.8 - AVANCE_DE_L_OUVERTURE)
         if (age >= 0) dessinerPuce(p, pe.x, pe.y, t, age, pe.graine)
       } else dessinerPepiteDuVortex(p, pe, t, XP)
     dessinerLAimantPris(p)
@@ -27179,7 +27186,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         case 'coffreOuvert':
           // (DÉTRUIT, IL S'OUVRE : l'animation entière du coffre du dépôt — la puce sort quand le couvercle s'ouvre)
           // (… DESSOUS LE VAISSEAU, elle aussi — Keko, 12/12 : « toujours au-dessus quand il s'ouvre » : sa liste à elle, voir `dessinerLesCoffres`)
-          ouverturesDeCoffre.push({ fx: N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), seed: 3 + (ev.id % 7) }), x: ev.x, y: ev.y })
+          {
+            const fx = N.createFx(COFFRE_FX as Module, { x: ev.x - camera.x + W / 2, y: ev.y - camera.y + centreY(), seed: 3 + (ev.id % 7) })
+            for (let k = 0; k < 18; k++) fx.update(AVANCE_DE_L_OUVERTURE / 18)
+            ouverturesDeCoffre.push({ fx, x: ev.x, y: ev.y })
+          }
           if (!dessinDuSecond) {
             jouerUnNouveauSon('coffreOuverture')
             secousse = Math.max(secousse, 0.4)

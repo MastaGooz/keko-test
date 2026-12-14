@@ -11915,6 +11915,10 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Le coffre s'ouvre tout de suite (14/12)
+
+Keko : « quand je le tue, la barre de vie disparaît, mais le coffre garde la même image brièvement avant de s'ouvrir ; il faudrait que ce soit plus rapide, pour qu'on comprenne bien que ça y est, il est détruit ». L'animation de `keko/coffre` commence par 0,8 s de secousses avant que le couvercle saute (`T_OPEN`) : détruit, elle part maintenant de 0,72 s (`AVANCE_DE_L_OUVERTURE`) — le couvercle saute 0,08 s après le coup. La puce sort d'autant plus tôt, et se prend d'autant plus tôt (`coffres.puceApres` 3,4 → 2,7 s, toujours une fois l'animation effacée).
+
 ### Les grands paient, le Léviathan entier, le rayonneur moins précis (14/12)
 
 - LES GRANDS À LA FIN (Keko : « 40 pour les astéroïdes, 70 pour les ennemis, 60 pour les niveaux, et à côté le 5 du mini-boss paraît vraiment anecdotique ; si on réussit à le tuer, que ce soit vraiment significatif ») : `recompense.miniBoss` 5 → 25, `recompense.boss` 20 → 50 (triplés par la maîtrise « Crédits »).
