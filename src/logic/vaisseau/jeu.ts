@@ -544,7 +544,7 @@ export const VAISSEAU = {
     // d'abord, cela annulait l'explosion —, elle lâche son butin et laisse UN CADAVRE (`Monde.larvesMortes`) qui s'amorce à
     // l'instant, ou garde le compte déjà lancé, et explose de même. Morte dans la tempête, elle ne laisse rien.)
     // (… ET L'EXPLOSION BLESSE AUSSI LES ENNEMIS — Keko, 28/11 : « il faudrait que les explosions fassent également des
-    // dégâts aux ennemis » : tout insecte dans la zone — pas une roche — perd `auxInsectes` fois la vie d'un petit insecte ;
+    // dégâts aux ennemis » : tout insecte dans la zone — pas une roche — perd la vie d'un cornu (voir plus bas) ;
     // abattu ainsi, il lâche son butin, et une autre larve y laisse son cadavre, qui explosera à son tour : une chaîne,
     // d'un délai à l'autre. *Chiffre de moi.*)
     // (… PLUS GROSSE, PLUS RARE, TROIS AU PLUS — Keko, 28/11 : « augmente un peu la taille des insectes explosifs, ils sont
@@ -561,7 +561,10 @@ export const VAISSEAU = {
     // d'un petit (120 : les petits et les larves en meurent))
     // (… AU NIVEAU 5 — Keko, 04/12 ; ses PV et son explosion essayés à 150 et 100, revenus à 120 et 150 ; et 200 AUX AUTRES
     // ENNEMIS — Keko : « remets-lui les dégâts de 200 sur les autres ennemis » : `auxInsectes` 2 → 10/3 du petit, qui a 60)
-    larve: { vie: 2, /** (PAS ×2 COMME SON PALIER — 06/12 : son explosion, la vie d'un petit ×10/3, n'abattrait plus une autre larve, et la chaîne tomberait) */ taille: 1.8, vitesse: 46 / 40, morsure: 3, butin: 2, niveau: 5, plein: 5, minute: 0, palier: 2, part: 0.05, max: 3, explosion: { declenche: 55, rayon: 84, delai: 0.9, auxInsectes: 10 / 3 } },
+    // (… LA VIE EXACTE DU CORNU — Keko, 14/12 : « diminuer les dégâts de l'explosion du kamikaze au PV exact du cornu : on
+    // s'assure que le cornu est tué, mais on limite les dégâts sur les autres monstres » : 200 → 180, lue sur `cornu.vie` —
+    // plus de `auxInsectes` —, et fois les joueurs, comme sa vie)
+    larve: { vie: 2, /** (PAS ×2 COMME SON PALIER — 06/12 : son explosion, la vie d'un petit ×10/3, n'abattrait plus une autre larve, et la chaîne tomberait) */ taille: 1.8, vitesse: 46 / 40, morsure: 3, butin: 2, niveau: 5, plein: 5, minute: 0, palier: 2, part: 0.05, max: 3, explosion: { declenche: 55, rayon: 84, delai: 0.9 } },
     /**
      * LE CRACHEUR, L'INSECTE QUI TIRE (Keko, 28/11 : « un ennemi qui tire un projectile, dans les tons du télégraphe, rouge,
      * mais un peu plus en avant, qu'on comprenne bien que c'est un projectile. L'ennemi s'approche ; quand il est à portée de
@@ -6912,7 +6915,7 @@ function ebranler(c: ConfigVaisseau, m: Monde, e0: Ennemi, quantite: number, ev:
  */
 function soufflerLesInsectes(c: ConfigVaisseau, m: Monde, x: number, y: number, ev: Evenement[], sauf?: Ennemi): void {
   const ex = c.invasion.larve.explosion
-  const degats = c.ennemi.pv * ex.auxInsectes
+  const degats = c.ennemi.pv * c.invasion.cornu.vie * vieAPlusieurs(c, m)
   // (en morsures : `invasion.morsure` est multipliée par la vie des vaisseaux au vortex — voir les traits ennemis)
   const auxRoches = c.invasion.larve.morsure * c.derive.tirEnnemi
   for (const o of [...m.ennemis]) {

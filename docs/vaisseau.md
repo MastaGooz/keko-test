@@ -11922,6 +11922,7 @@ Keko : « les monstres ont un peu trop de points de vie quand je joue ; je dépe
 - EN POINTS : petit 60 ; cornu 240 → 180 ; cracheur 180 → 120 ; kamikaze 120 ; éventreur 1 440 → 480 ; cracheur lourd 1 080 → 330 ; clignoteur 1 260 → 540 ; tisseurs 3 360 → 450 chacun ; scindeur 4 800 → 750 (1 640 en tout) ; mortier 4 200 → 840 ; gardien 5 760 → 1 680 ; cuirassier 4 500 → 2 400 (Keko : « c'est ok ») ; rayonneur 3 840 → 1 620.
 - LE MINI-BOSS ET LE BOSS ÷2 (Keko : « on divise par 2 la vie du mini-boss et du boss ») : colosse 31 080 → 15 540, spectre 25 920 → 12 960, Léviathan tête 24 000 → 12 000, anneaux 9 600 → 4 800.
 - Ce qui ne bouge pas, et pèse donc plus : l'explosion d'un kamikaze sur les insectes (200 : elle abat maintenant un cornu et un cracheur), celle du retour (1 800).
+- … L'EXPLOSION DU KAMIKAZE SUR LES INSECTES, À LA VIE EXACTE DU CORNU (Keko : « on s'assure que le cornu est tué, mais on limite les dégâts sur les autres monstres ») : 200 → 180, lue sur `cornu.vie` (plus de `explosion.auxInsectes`), fois les joueurs comme sa vie.
 
 ### Les spéciaux : les bas de gamme plus souvent, et un plafond qui monte (14/12)
 
