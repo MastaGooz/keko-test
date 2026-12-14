@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, soignerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { blesser, abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, soignerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -9092,6 +9092,42 @@ for (const vortex of [true, false]) {
     comptes.push(wb.invasion.boss)
   }
   verifier(`le Léviathan paie abattu tout entier : boss comptés anneau après anneau ${comptes.join(', ')} (0, 0, 1)`, comptes.join() === '0,0,1')
+}
+
+// LES DÉGÂTS PAR ATTAQUE (Keko, 14/12) : ce qui entame compte, pas au-delà de la vie qui restait, pas une roche ; le dernier
+// coup fait le tueur
+{
+  const ca = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const wa = nouveauMonde(ca, 71)
+  const ins: Ennemi = { id: 9951, corps: { ...nouveauVaisseau(), x: 300, y: 0 }, pv: 100, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), mordA: 1e9 }
+  const roc: Ennemi = { ...ins, id: 9952, grand: true, asteroide: { rayon: 10, graine: 1, angle0: 0, vitesseAngulaire: 0, pvMax: 100 } }
+  wa.ennemis = [ins, roc]
+  blesser(wa, ins, 70, 'canon')
+  blesser(wa, ins, 50, 'brulure')
+  blesser(wa, roc, 50, 'canon')
+  if (ins.pv <= 0) abattreLEnnemi(ca, wa, ins, [])
+  const A = wa.attaques ?? {}
+  verifier(`les dégâts par attaque : le canon ${A.canon?.degats} (70), la brûlure ${A.brulure?.degats} (30 : la vie qui restait), tuée par elle (${A.brulure?.tues}), la roche ne compte pas`,
+    A.canon?.degats === 70 && A.canon.tues === 0 && A.brulure?.degats === 30 && A.brulure.tues === 1)
+}
+// LA VICTOIRE (Keko, 14/12) : le boss abattu, la partie finit `victoire.apres` secondes plus tard
+{
+  const cv = { ...VAISSEAU, coque: 1e12, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const wv = nouveauMonde(cv, 72)
+  wv.invasion.prochainA = 1e9
+  wv.prochainColosseA = 1e9
+  wv.prochaineAverseA = 1e9
+  wv.intouchableJusque = Infinity
+  wv.progression = { temps: 0, prochain: 5, reussis: 0, resultats: [], enCours: { sorte: 'boss', rang: 5, x: 0, y: 0, ids: [], debut: 0 } }
+  let finA = -1
+  let avant = false
+  for (let i = 0; i < 60 * 7 && finA < 0; i++) {
+    avancerLeMonde(cv, wv, 1 / 60, { x: 0, y: 0 })
+    if (wv.invasion.finie) finA = wv.t
+    if (wv.t < cv.invasion.victoire.apres - 0.1 && wv.invasion.finie) avant = true
+  }
+  verifier(`la victoire : le boss abattu, la partie finit à ${finA.toFixed(2)} s (${cv.invasion.victoire.apres}), pas avant (${avant}), gagnée (${wv.invasion.victoireA !== undefined})`,
+    !avant && Math.abs(finA - cv.invasion.victoire.apres) < 0.1 && wv.invasion.victoireA !== undefined)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

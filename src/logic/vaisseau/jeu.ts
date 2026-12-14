@@ -1038,6 +1038,8 @@ export const VAISSEAU = {
      * tant qu'un coffre attend, le suivant attend aussi ; sa fenêtre passée, il est perdu. Sa vie, `vie` (fois `vieAPlusieurs`).
      */
     coffres: { active: true as boolean, fenetres: [[0.05, 0.12], [0.55, 0.62], [0.88, 0.95]] as [number, number][], distanceMin: 400, distanceMax: 600, marge: 60, /** (la caisse fait 30 × 22) */ rayon: 14, /** (2 500 → 5 000 — Keko, 12/12 : « double les PV du coffre » ; puis 600, DIX PETITS — Keko, 14/12 : « réduire très nettement, à peu près 10 petits ») */ vie: 600, /** LA PUCE NE SE PREND QU'UNE FOIS BIEN VISIBLE, LE COFFRE DISPARU (Keko, 12/12 ; l'animation du coffre s'efface à 3,3 s — voir la page ; d'abord 0,9 s, le couvercle ouvert ; 3,4 → 2,7 — Keko, 14/12 : l'animation part de 0,72 s, il s'ouvre tout de suite, voir `AVANCE_DE_L_OUVERTURE` dans la page) */ puceApres: 2.7, /** Elle se prend coque contre son boîtier (la puce fait 26 pixels, pattes comprises) ; 7 → 11 — Keko, 12/12 : « c'est trop peu » (la marge des objets fait 16). */ contact: 11 },
+    /** LA VICTOIRE : la partie finit `apres` secondes après le boss abattu (voir `menerLaProgression`). *Les 5 s sont de moi.* */
+    victoire: { apres: 5 },
     progression: { active: true as boolean, /** (LES ÉVÉNEMENTS SUR TOUTE LA CARTE — Keko, 04/12 : « les faire spawn dans la map, indépendamment de la position du joueur ; ne jamais les faire spawn en superposition avec le contour du vortex ; on essaie d'occuper tout l'espace » : chacun tiré dans l'arène, sa zone à `margeDuBord` au moins de la tempête ; ce qu'il sème, réparti sur toute l'arène — voir `poserAuRang` ; faux, autour du vaisseau à leurs distances, comme avant — `&pres`) */ surLaCarte: true as boolean, margeDuBord: 40, duree: 900, etapes: [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6] as number[] /* (… À PAS ÉGAUX — Keko, 02/12 : « l'écart entre les événements le même qu'entre les événements et le mini-boss ; cinq étapes réparties de manière uniforme » : un sixième de barre entre chacune, et jusqu'au boss) */, miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules', 'anneaux'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
       // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
       // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
@@ -2589,6 +2591,8 @@ export type Ennemi = {
   segment?: { rang: number; taille: number; pvMax: number; /** Né du trou noir : la plus grande taille qu'il a eue (voir `croissanceDuSegment`). */ croissance?: number }
   /** INVINCIBLE : ses points de vie reviennent, il ne meurt pas, les armes ne le visent pas d'elles-mêmes (le Léviathan, sauf sa queue). */
   invincible?: boolean
+  /** LA SOURCE DU DERNIER COUP QUI L'A ENTAMÉ (voir `blesser`) : celle qui le tue. */
+  dernierCoup?: string
   /** SOIGNÉ PAR UN GARDIEN À CE PAS (voir `invasion.gardien`) : lequel — il n'était pas à sa vie pleine. */
   soignePar?: number
   /** Quand ce segment du Léviathan a craché, à la salve (il rougit avant et pâlit après, au dessin). */
@@ -2730,6 +2734,8 @@ export type Monde = {
   plaqueCasseeA: number
   /** Jusqu'à quel instant le joueur revenu est invincible et passe au travers de tout — voir `invasion.retour` ; -100 : rien. */
   renaitJusque: number
+  /** LES DÉGÂTS ET LES ENNEMIS TUÉS PAR ATTAQUE (voir `blesser`). */
+  attaques?: Record<string, CompteDUneAttaque>
   /** JUSQU'À QUAND LA BULLE D'OR SE MONTRE sans le retour (Réactif — voir `ConfigVaisseau.intouchableALaPlaque`) : rien que le dessin, l'invulnérabilité est `intouchableJusque`. */
   bulleJusque?: number
   /** LA RÉANIMATION EN COURS (voir `invasion.retour.charge`) : l'instant où elle a commencé ; absente, on attend encore. */
@@ -2747,7 +2753,7 @@ export type Monde = {
   /** La prochaine roche qui dérive (voir `derive`). */
   prochaineDeriveA: number
   /** L'invasion : la vague en cours, ce qu'il lui reste à faire naître, l'instant de la prochaine naissance, ceux qui ont traversé le portail, ceux qu'on a abattus. */
-  invasion: { vague: number; aNaitre: number; prochainA: number; passes: number; abattus: number; /** L'expérience du niveau en cours, le niveau (1 au départ), l'instant du retour d'un joueur abattu. */ xp: number; niveau: number; retourA: number; /** La vie du portail, en pour cent ; à zéro, la partie est finie. */ vie: number; /** Les vies de l'équipage (voir `invasion.vies`). */ vies: number; /** LA RECHARGE D'UNE VIE (voir `invasion.recharge`) : ses secondes écoulées, et combien de vies elle a déjà rendues. */ recharge?: number; recharges?: number; /** Les mini-boss et les boss abattus, par toute l'équipe (voir `invasion.recompense`). */ miniBoss: number; boss: number; finie: boolean; /** Les cadrans d'où vient la vague en cours (0 : est-sud, puis en tournant), et combien de ses insectes sont nés. */ cadrans: number[]; nes: number }
+  invasion: { vague: number; aNaitre: number; prochainA: number; passes: number; abattus: number; /** L'expérience du niveau en cours, le niveau (1 au départ), l'instant du retour d'un joueur abattu. */ xp: number; niveau: number; retourA: number; /** La vie du portail, en pour cent ; à zéro, la partie est finie. */ vie: number; /** Les vies de l'équipage (voir `invasion.vies`). */ vies: number; /** LA RECHARGE D'UNE VIE (voir `invasion.recharge`) : ses secondes écoulées, et combien de vies elle a déjà rendues. */ recharge?: number; recharges?: number; /** Les mini-boss et les boss abattus, par toute l'équipe (voir `invasion.recompense`). */ miniBoss: number; boss: number; finie: boolean; /** LE BOSS ABATTU : l'instant où la partie finira, gagnée (voir `invasion.victoire`). */ victoireA?: number; /** Les cadrans d'où vient la vague en cours (0 : est-sud, puis en tournant), et combien de ses insectes sont nés. */ cadrans: number[]; nes: number }
   tirs: Tir[]
   /** Les obus du joueur, et l'instant où chaque arme montée peut tirer à nouveau. */
   obus: Obus[]
@@ -3027,7 +3033,7 @@ export type Balise = { id: number; x: number; y: number; nee: number; arme: numb
 export type Scie = { id: number; arme: number; x: number; y: number; vx: number; vy: number; cap0: number; lancee: number; revient: boolean; touches: number[]; /** LA TOUPIE : depuis quand elle tourne sur place, sa dernière frappe, ceux qu'elle a déjà meulés (pour l'Affûtage). */ toupie?: { depuis: number; ticA: number; meules: number[] }; /** UNE MINI-SCIE DU BOOMERANG (voir `Arme.scie.boomerang`) : la scie d'où elle part (elle y revient), son origine — celle de la scie, suivie tant qu'elle vole —, son cap de départ, son côté. */ mini?: { de: number; ox: number; oy: number; cap: number; cote: number }; /** L'ENTAILLE : ceux qu'elle a coupés à l'aller (Toupie comprise) dans ce lancer (voir `Arme.scie.entaille`). */ aller?: number[]; /** LA FRONDE : elle a été relancée par l'arrière (sa seconde course). */ relancee?: boolean; /** L'AFFÛTAGE : combien d'insectes elle a coupés dans ce lancer. */ affute?: number }
 
 /** Une flaque de feu au sol (voir `Arme.napalm`). */
-export type Flaque = { id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
+export type Flaque = { /** L'arme qui l'a posée (voir `blesser`). */ arme?: string; id: number; x: number; y: number; nee: number; rayon: number; duree: number; dps: number; brulure: number; dpsBrulure: number; /** Posée par la Comète, sur le passage (voir `Arme.flamme.chemin`). */ chemin?: boolean; /** ELLE TIRE SES CRITIQUES (le napalm — voir `TIC_DE_LA_FLAQUE`). */ critique?: boolean; /** Semée par une torche : ses critiques n'en rallument pas (voir `Arme.napalm.torche`). */ deTorche?: boolean; /** Elle finit en volcan (voir `Arme.napalm.volcan`) ; `volcanParti` : son onde est partie. */ volcan?: { portee: number; duree: number; part: number }; volcanParti?: boolean; /** UN BORD DE FLAQUE, pas un cercle (le napalm — Keko, 07/12 : « une forme flaque plutôt qu'un cercle, comme les flaques de dissolution ») : la règle et le dessin lisent `formeDeLaFlaque`. */ irreguliere?: boolean; /** LÉGÈRE comme celles de la Comète, sans en être (le Brûlis du rayon — Keko, 06/12 : « un peu dense ; on ne voit rien dedans »). */ leger?: boolean; /** UNE DÉCHIRURE DE L'ESPACE, pas du feu, dans ce sens (le Brûlis du rayon — Keko, 07/12 : « des traînées de la texture du laser, comme si le laser avait un peu déchiré l'espace sous son passage » ; elle brûle toujours) : seul le dessin change. */ dechirure?: number }
 
 /** Une tourelle posée dans le monde (voir `Arme.pose`). */
 export type Tourelle = { id: number; x: number; y: number; nee: number; cap: number; tirA: number; arme: number; /** LANCÉE : d'où, quand ; elle se déploie à `nee` (avant, elle vole). */ x0: number; y0: number; lancee: number; deployee: boolean; /** Un canon lourd (voir `Arme.pose.bastion`). */ lourde?: boolean; /** Elle roule, dans ce sens (voir `Arme.pose.propulseurs`) ; `roule` : à cet instant. */ route?: number; roule?: number; /** EN FIN DE VIE, ELLE CHARGE (les Propulseurs et l'Autodestruction) : depuis cet instant. */ charge?: number; /** Sa prochaine salve (voir `Arme.pose.barrage`). */ salveA?: number }
@@ -3607,6 +3613,23 @@ function eclaterLaRoche(c: ConfigVaisseau, m: Monde, a: Asteroide, ev: Evenement
   }
 }
 
+/**
+ * LES DÉGÂTS PAR ATTAQUE (Keko, 14/12 : « à la fin, un tableau avec chaque arme, les dégâts qu'elle a faits, en chiffres et
+ * en pourcentage des dégâts totaux, et le nombre d'ennemis qu'elle a tués ») : tout coup porté à un ennemi passe par ici,
+ * avec sa SOURCE — l'identifiant de l'arme, ou un état (`brulure`, `corrosion`, `electrocution`, `poison`), ou autre chose
+ * (`averse`, `kamikaze`, `collision`, `retour`, `bombe`). Ne compte que ce qui entame vraiment : pas une roche, pas un
+ * invincible, pas au-delà de la vie qui restait. Le dernier qui l'a touché est noté : c'est lui qui le tue
+ * (`Monde.attaques`, au pilote dont c'est le tour).
+ */
+export type CompteDUneAttaque = { degats: number; tues: number }
+export function blesser(m: Monde, e: Ennemi, degats: number, source: string | undefined): void {
+  if (source !== undefined && degats > 0 && e.pv > 0 && e.asteroide === undefined && e.invincible !== true) {
+    const a = ((m.attaques ??= {})[source] ??= { degats: 0, tues: 0 })
+    a.degats += Math.min(degats, e.pv)
+    e.dernierCoup = source
+  }
+  e.pv -= degats
+}
 /** Un choc abîme la roche heurtée de tant de points ; elle éclate si elle n'en peut plus. */
 function abimerLaRoche(c: ConfigVaisseau, m: Monde, choc: Choc, points: number, ev: Evenement[]): void {
   if (points <= 0) return
@@ -3706,7 +3729,7 @@ export function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evene
     for (const o of [...m.ennemis]) {
       if (o.asteroide !== undefined || Math.hypot(o.corps.x - e.corps.x, o.corps.y - e.corps.y) > r + rayonDe(c, o)) continue
       brulerAuContact(c, m, o, 6, c.brulureDesEtats > 0 ? c.brulureDesEtats : e.dpsBrulure ?? 0)
-      o.pv -= B.degats * (1 + c.renforts.feu)
+      blesser(m, o, B.degats * (1 + c.renforts.feu), 'brulure')
       ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
       if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
     }
@@ -3722,6 +3745,8 @@ export function abattreLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evene
       } else if (e.boss === true) m.invasion.boss += 1
       else m.invasion.miniBoss += 1
     } else m.tableau = { ...m.tableau, insectes: m.tableau.insectes + 1, points: m.tableau.points + pointsDeLInsecte(c, e) }
+    // (SON TUEUR : la source du dernier coup — voir `blesser`)
+    if (ro === undefined && e.dernierCoup !== undefined) ((m.attaques ??= {})[e.dernierCoup] ??= { degats: 0, tues: 0 }).tues += 1
   }
   purger(c, m, e.corps.x, e.corps.y, ev)
   // (UNE ROCHE QUI DÉRIVE éclate comme une roche, et rend ses pépites — voir `derive`)
@@ -5863,7 +5888,7 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
         o.horsArmeA = m.t
         const choc = A.choc * (r.rayon / 10) ** 2 * (Math.hypot(a.dx * A.vitesse - o.corps.vx, a.dy * A.vitesse - o.corps.vy) / A.vitesse)
         const encaisse = (): void => {
-          o.pv -= choc
+          blesser(m, o, choc, 'averse')
           ev.push({ type: 'ennemiTouche', id: o.id, x: q.x, y: q.y, critique: false })
           if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
         }
@@ -6046,10 +6071,18 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
     ev.push({ type: 'evenementReussi', sorte: 'miniBoss', rang: mb.rang, x: g?.corps.x ?? v.x, y: g?.corps.y ?? v.y })
     pr.miniBoss = null
   }
+  // (LA VICTOIRE — Keko, 14/12 : « quelques secondes après avoir tué le boss — que l'animation de sa destruction soit bien
+  // complète —, on termine la partie, on met « Victoire » et le tableau des crédits » : `victoire.apres` secondes après)
+  if (m.invasion.victoireA !== undefined && !m.invasion.finie && m.t >= m.invasion.victoireA) {
+    m.invasion.finie = true
+    ev.push({ type: 'fin', vague: m.invasion.vague })
+    return
+  }
   const en = pr.enCours
   const finir = (ok: boolean): void => {
     pr.resultats[en!.rang] = ok ? 'reussi' : 'rate'
     if (ok) pr.reussis += 1
+    if (ok && en!.sorte === 'boss') m.invasion.victoireA ??= m.t + c.invasion.victoire.apres
     ev.push({ type: ok ? 'evenementReussi' : 'evenementRate', sorte: en!.sorte, rang: en!.rang, x: en!.x, y: en!.y })
     // (les assaillants qui restent chassent le vaisseau, comme les autres)
     for (const e of m.ennemis) if (e.assaut === true) e.assaut = undefined
@@ -6930,7 +6963,7 @@ function soufflerLesInsectes(c: ConfigVaisseau, m: Monde, x: number, y: number, 
     // gardien au même instant : il était protégé quand elle a soufflé — Keko, 03/12)
     if (o.invincible === true) continue
     if (o.asteroide !== undefined) o.horsArmeA = m.t
-    o.pv -= o.asteroide !== undefined ? auxRoches : degats
+    blesser(m, o, o.asteroide !== undefined ? auxRoches : degats, 'kamikaze')
     ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
     if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
   }
@@ -7165,7 +7198,7 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
       if (contreJoueur > 0) encaisser(c, m, choc.x, choc.y, contreJoueur, ev)
       const contreRival = protege ? 0 : coutDuChoc(c, choc, c.collision.degatsEnnemi)
       if (contreRival > 0) {
-        e.pv -= contreRival
+        blesser(m, e, contreRival, 'collision')
         ev.push({ type: 'ennemiTouche', id: e.id, x: choc.x, y: choc.y, critique: false })
       }
     }
@@ -7288,7 +7321,7 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
   // (LA COMÈTE : une flaque de feu là où l'on passe, dès qu'aucune des siennes n'est à `pas` — voir `Arme.flamme.chemin`)
   const ch = fl.chemin
   if (ch !== undefined && m.phase === 'vol' && !m.flaques.some((f) => f.chemin === true && Math.hypot(f.x - v.x, f.y - v.y) < ch.pas)) {
-    m.flaques.push({ id: m.prochainId++, x: v.x, y: v.y, nee: m.t, rayon: ch.rayon, duree: ch.duree, dps: ch.dps, brulure: fl.brulure, dpsBrulure: fl.dpsBrulure, chemin: true })
+    m.flaques.push({ arme: arme.id, id: m.prochainId++, x: v.x, y: v.y, nee: m.t, rayon: ch.rayon, duree: ch.duree, dps: ch.dps, brulure: fl.brulure, dpsBrulure: fl.dpsBrulure, chemin: true })
   }
   // (LE CHALUMEAU : un seul insecte à la portée du jet, la flamme se resserre — voir `Arme.flamme.jet`)
   const jt = fl.jet
@@ -7348,14 +7381,14 @@ function cracherLaFlamme(c: ConfigVaisseau, m: Monde, arme: Arme, fl: NonNullabl
     for (let k = 0; k < Math.floor(coups); k++) {
       const critique = critiqueTire(c, m, arme, e)
       const coup = arme.degats * fort * TIC_DE_LA_FLAMME * (critique ? facteurSur(c, m, arme, e) : 1)
-      e.pv -= coup
+      blesser(m, e, coup, arme.id)
       // (LA CALCINATION : le critique brûle encore, en plus — voir `Arme.flamme.calcination`)
       const ca = fl.calcination
       if (critique && ca !== undefined && e.asteroide === undefined && !sousSonBouclier(e)) (e.calcinations ??= []).push({ dps: (coup * ca.part) / ca.duree, fin: m.t + ca.duree })
       if (critique) ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
     }
     // (hors de l'équipage d'armes, un pas sans coups entiers : la part, sans critique)
-    e.pv -= arme.degats * fort * TIC_DE_LA_FLAMME * (coups - Math.floor(coups))
+    blesser(m, e, arme.degats * fort * TIC_DE_LA_FLAMME * (coups - Math.floor(coups)), arme.id)
     brulerAuContact(c, m, e, fl.brulure, fl.dpsBrulure)
     // (LA FONTE : il fond tant qu'il est dans la flamme — un souffle de marge, la flamme tique par coups)
     if (fl.fonte !== undefined && e.asteroide === undefined && !sousSonBouclier(e)) e.fonte = { jusque: m.t + 0.2, bonus: fl.fonte.bonus }
@@ -7373,7 +7406,7 @@ function mener_L_Electricite(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
         if (Math.hypot(e.corps.x - v.x, e.corps.y - v.y) > au.rayon + rayonDe(c, e)) continue
         // (elle électrocute ce qui est dedans ; ses dégâts, sans cesse, ne sont pas des coups directs : ils ne font pas sauter d'arc)
         if (a.electrocution !== undefined) electrocuter(c, m, e, a.electrocution, ev)
-        e.pv -= au.dps * dt
+        blesser(m, e, au.dps * dt, a?.id)
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
       }
     const ch = a.chaine
@@ -7412,7 +7445,7 @@ function mener_L_Electricite(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     touches.forEach((e, k) => {
       const critique = critiqueTire(c, m, a, e)
       effetsDuCoup(c, m, a, e, ev)
-      e.pv -= (a.degats * Math.pow(ch.attenuation, k)) * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, (a.degats * Math.pow(ch.attenuation, k)) * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     })
@@ -7485,7 +7518,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
         s.touches.push(e.id)
         if (a.corrosif !== undefined) ronger(c, m, e, { ...a.corrosif, dps: 0 }, ev)
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-        e.pv -= a.degats * bm.part * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * bm.part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         ev.push({ type: 'scieCoupe', x: e.corps.x, y: e.corps.y })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -7512,7 +7545,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       if (sc.entaille === undefined || s.aller === undefined || !s.aller.includes(e.id)) return
       s.aller = s.aller.filter((x) => x !== e.id)
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= coup() * sc.entaille.part * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, coup() * sc.entaille.part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       ev.push({ type: 'entailleOuverte', id: e.id, x: e.corps.x, y: e.corps.y, cap: Math.atan2(s.vy, s.vx), critique })
     }
@@ -7531,7 +7564,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
               if (Math.hypot(e.corps.x - s.x, e.corps.y - s.y) > tp.rayon + rayonDe(c, e)) continue
               if (a.corrosif !== undefined) ronger(c, m, e, { ...a.corrosif, dps: 0 }, ev)
               const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-              e.pv -= coup() * (critique ? facteurSur(c, m, a, e) : 1)
+              blesser(m, e, coup() * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
               ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
               ev.push({ type: 'scieCoupe', x: e.corps.x, y: e.corps.y })
               if (critique) boomerang(e)
@@ -7563,7 +7596,7 @@ function menerLesScies(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       // (LE VITRIOL : la coupe ronge — voir `Arme.corrosif`)
       if (a.corrosif !== undefined) ronger(c, m, e, { ...a.corrosif, dps: 0 }, ev)
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= coup() * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, coup() * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       // (L'ENTAILLE : coupé à l'aller, recoupé au retour — la coupe bonus)
       if (s.revient) rouvrir(e)
       else entailler(e)
@@ -7638,13 +7671,13 @@ function menerLeGivre(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]):
     }
     if (venin !== undefined) {
       if (e.asteroide === undefined && !sousSonBouclier(e)) e.poisonA = m.t + 0.4
-      e.pv -= venin.dps * dt
+      blesser(m, e, venin.dps * dt, c.armes[venin.arme]?.id)
       // (LA TRAÎNÉE CORROSIVE RONGE : qui y est est vulnérable — voir `ronger`)
       if (venin.corrosion !== undefined) ronger(c, m, e, { duree: venin.corrosion.duree, dps: 0, bonus: venin.corrosion.bonus }, ev)
     }
     if (pire !== undefined) {
       geler(c, m, e, 0.25, pire.ralenti, ev)
-      e.pv -= pire.dps * dt
+      blesser(m, e, pire.dps * dt, c.armes[pire.arme]?.id)
     }
     if (pire === undefined && venin === undefined) continue
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -7680,7 +7713,7 @@ function lancerLesNovas(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       if (Math.hypot(e.corps.x - o.x, e.corps.y - o.y) > front + rayonDe(c, e)) continue
       o.frappes.push(e.id)
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       geler(c, m, e, nv.gel.duree, nv.gel.ralenti, ev, true)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -7734,13 +7767,13 @@ function brulerLEnnemi(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number): void
   // (LA FOURNAISE : sur une flaque de napalm, sa brûlure fait plus — voir `Arme.napalm.fournaise` ; « sur » : à cette image
   // ou la précédente, les flaques brûlant après lui)
   const fo = e.surNapalmA !== undefined && m.t - e.surNapalmA <= dt * 1.5 ? c.armes.find((a) => a.napalm?.fournaise !== undefined)?.napalm?.fournaise : undefined
-  if (c.brulureDesEtats > 0 || (e.bruleA ?? 0) - m.t < (e.dureeBrulure ?? 0) - dt * 1.5) e.pv -= (e.dpsBrulure ?? 0) * dt * (fo?.facteur ?? 1)
+  if (c.brulureDesEtats > 0 || (e.bruleA ?? 0) - m.t < (e.dureeBrulure ?? 0) - dt * 1.5) blesser(m, e, (e.dpsBrulure ?? 0) * dt * (fo?.facteur ?? 1), 'brulure')
 }
 /** LES CALCINATIONS FONT LEURS DÉGÂTS, toutes ensemble, et s'éteignent à leur fin (voir `Arme.flamme.calcination`). */
 function calcinerLEnnemi(m: Monde, e: Ennemi, dt: number): void {
   const cs = e.calcinations
   if (cs === undefined) return
-  for (const k of cs) e.pv -= k.dps * Math.max(0, Math.min(dt, k.fin - (m.t - dt)))
+  for (const k of cs) blesser(m, e, k.dps * Math.max(0, Math.min(dt, k.fin - (m.t - dt))), 'brulure')
   const reste = cs.filter((k) => k.fin > m.t)
   if (reste.length === 0) delete e.calcinations
   else e.calcinations = reste
@@ -7810,7 +7843,7 @@ function menerLesTornades(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
     for (const e of [...m.ennemis]) {
       if (Math.hypot(e.corps.x - tn.x, e.corps.y - tn.y) > to.rayon + rayonDe(c, e) * 0.5) continue
       geler(c, m, e, 0.25, to.ralenti, ev)
-      e.pv -= to.dps * dt
+      blesser(m, e, to.dps * dt, c.armes[tn.arme]?.id)
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
   }
@@ -8019,7 +8052,7 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
           if (Math.hypot(e.corps.x - s.x, e.corps.y - s.y) > r + rayonDe(c, e)) continue
           const critique = critiqueTire(c, m, a, e)
           effetsDuCoup(c, m, a, e, ev)
-          e.pv -= a.degats * cc.part * (1 + (s.charge ?? 0)) * (critique ? facteurSur(c, m, a, e) : 1)
+          blesser(m, e, a.degats * cc.part * (1 + (s.charge ?? 0)) * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
           ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
           if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
         }
@@ -8061,7 +8094,7 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       if (si === undefined) {
         // (`largeur` 0 : TOUTE LA ZONE DE LA BOULE — Keko, 24/11 : « une traînée dont la largeur est égale à la zone totale de la
         // bobine ; beaucoup moins de dégâts, mais beaucoup plus large » : son rayon, Grande bobine et cartes « Portée » comprises)
-        si = { parSegment: true, balle: s.id, segments: [], nee: m.t, duree: tr.duree, dps: tr.dps, largeur: tr.largeur > 0 ? tr.largeur : sp.rayon, ...(a.electrocution === undefined ? {} : { electrocution: a.electrocution }) }
+        si = { arme: a.id, parSegment: true, balle: s.id, segments: [], nee: m.t, duree: tr.duree, dps: tr.dps, largeur: tr.largeur > 0 ? tr.largeur : sp.rayon, ...(a.electrocution === undefined ? {} : { electrocution: a.electrocution }) }
         m.sillons.push(si)
       }
       const der = si.segments[si.segments.length - 1]
@@ -8128,7 +8161,7 @@ function menerLesSpheres(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       const frapper = (e: Ennemi, de: { x: number; y: number }, part: number): void => {
         const critique = critiqueTire(c, m, a, e)
         effetsDuCoup(c, m, a, e, ev)
-        e.pv -= a.degats * (1 + (s.charge ?? 0)) * part * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * (1 + (s.charge ?? 0)) * part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         // (ACCUMULATEUR : un critique la charge pour la suite — voir `Arme.sphere.accumulateur`)
         if (critique && sp.accumulateur !== undefined) {
           s.charge = (s.charge ?? 0) + sp.accumulateur
@@ -8229,7 +8262,7 @@ function menerLesMeteores(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (e0 !== undefined) {
       const e = e0
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
@@ -8295,7 +8328,7 @@ function menerLesPuits(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     for (const e of [...m.ennemis]) {
       if (Math.hypot(e.corps.x - p.x, e.corps.y - p.y) > pu.eclat + rayonDe(c, e)) continue
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
@@ -8343,7 +8376,7 @@ function tirerLesRails(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     for (const e of touches) {
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
       effetsDuCoup(c, m, a, e, ev)
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
@@ -8561,7 +8594,7 @@ function menerLesTentacules(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void 
 function coupDeTentacule(c: ConfigVaisseau, m: Monde, a: Arme, i: number, e: Ennemi, ox: number, oy: number, ev: Evenement[], part = 1, deBouture = false): void {
   const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
   effetsDuCoup(c, m, a, e, ev)
-  e.pv -= Math.max(1, Math.round(a.degats * part)) * (critique ? facteurSur(c, m, a, e) : 1)
+  blesser(m, e, Math.max(1, Math.round(a.degats * part)) * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
   ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
   if (critique && !deBouture && a.bouture !== undefined && e.pv > 0) bouturer(c, m, a.bouture, i, e, ox, oy, ev)
   // (L'ENVERGURE, déployée à fond, REPOUSSE — voir `Arme.deploiement.recul`)
@@ -8849,7 +8882,7 @@ function appelerLaFoudre(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
  */
 function foudroyer(c: ConfigVaisseau, m: Monde, e: Ennemi, ev: Evenement[]): void {
   ev.push({ type: 'foudreDuCiel', id: e.id, x: e.corps.x, y: e.corps.y })
-  e.pv -= ELEMENTAIRES.foudre.degats * (1 + c.renforts.electrocution)
+  blesser(m, e, ELEMENTAIRES.foudre.degats * (1 + c.renforts.electrocution), 'electrocution')
   ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: false })
   if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
 }
@@ -8882,7 +8915,7 @@ function propagerLElectrocution(c: ConfigVaisseau, m: Monde, ev: Evenement[]): v
       ev.push({ type: 'arcDElectrocution', de: x.id, vers: proche.id, x0: x.x, y0: x.y, x1: proche.corps.x, y1: proche.corps.y })
       electrocuter(c, m, proche, { duree: Math.max(0, x.jusque - m.t), chance: x.chance, degats: x.degats, saut: x.saut }, ev)
       // (au vortex, l'arc fait partout la même chose — voir `ConfigVaisseau.arcDElectrocution`)
-      proche.pv -= (c.arcDElectrocution > 0 ? c.arcDElectrocution : x.degats) * (1 + c.renforts.electrocution)
+      blesser(m, proche, (c.arcDElectrocution > 0 ? c.arcDElectrocution : x.degats) * (1 + c.renforts.electrocution), 'electrocution')
       ev.push({ type: 'ennemiTouche', id: proche.id, x: proche.corps.x, y: proche.corps.y, critique: false })
       if (proche.pv <= 0) abattreLEnnemi(c, m, proche, ev)
     }
@@ -8968,7 +9001,7 @@ function cracherLAcide(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
       if (!dansLeCone(e.corps.x, e.corps.y, b.x, b.y, cap, cr.cone, a.portee, rayonDe(c, e))) continue
       ronger(c, m, e, cr.acide, ev)
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
@@ -8986,8 +9019,8 @@ function cracherLAcide(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     const ronge = e.acide !== undefined && e.acide.jusque > m.t
     const empoisonne = e.poison !== undefined && e.poison.jusque > m.t
     if (!ronge && !empoisonne) continue
-    if (ronge) e.pv -= e.acide!.dps * dt
-    if (empoisonne) e.pv -= e.poison!.dps * dt
+    if (ronge) blesser(m, e, e.acide!.dps * dt, 'corrosion')
+    if (empoisonne) blesser(m, e, e.poison!.dps * dt, 'poison')
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
   }
 }
@@ -9029,7 +9062,7 @@ function menerLesParasites(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenemen
         p.x = hote.corps.x
         p.y = hote.corps.y
         if (pa.acide !== undefined) ronger(c, m, hote, pa.acide, ev)
-        hote.pv -= pa.dps * dt
+        blesser(m, hote, pa.dps * dt, a?.id)
         if (hote.pv <= 0) abattreLEnnemi(c, m, hote, ev)
         return true
       }
@@ -9111,7 +9144,7 @@ function menerLesChutes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     for (const e of [...m.ennemis]) {
       if (Math.hypot(e.corps.x - ch.x, e.corps.y - ch.y) > ch.rayon + rayonDe(c, e)) continue
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= a.degats * ch.part * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * ch.part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -9197,7 +9230,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         f.frappesContre[e.id] = m.t
         f.frappesChaine[e.id] = m.t
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-        e.pv -= a.degats * cp.part * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * cp.part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         if (critique) appelerLAverse(m, i, fl, e)
         if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
         ev.push({ type: 'fleauFrappe', x: e.corps.x, y: e.corps.y })
@@ -9220,7 +9253,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           f.enclume[e.id] = { n, a: m.t }
           forge = Math.min(fl.enclume.max, Math.pow(fl.enclume.pas, n))
         }
-        e.pv -= a.degats * forge * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * forge * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         // (L'AVERSE : un critique appelle une petite masse du ciel sur lui — voir `Arme.fleau.averse`)
         if (critique) appelerLAverse(m, i, fl, e)
         // (LA GRÊLE : la masse givre — voir `Arme.gel`)
@@ -9239,7 +9272,7 @@ function menerLesFleaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       f.frappesChaine[e.id] = m.t
       const critique = critiqueTire(c, m, a, e)
       // (LA CHAÎNE LOURDE frappe à une part de la masse — voir `Arme.fleau.chaine.lourde`)
-      e.pv -= (fl.chaine.lourde !== undefined ? a.degats * fl.chaine.lourde : fl.chaine.degats) * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, (fl.chaine.lourde !== undefined ? a.degats * fl.chaine.lourde : fl.chaine.degats) * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       // (… ET LA CHAÎNE AUSSI APPELLE L'AVERSE — Keko, 08/12 : « que l'effet critique se déclenche pour le fléau, pour la
       // chaîne et pour le contrepoids aussi »)
       if (critique) appelerLAverse(m, i, fl, e)
@@ -9292,7 +9325,7 @@ function menerLesMines(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       if (mi.corrosion !== undefined) ronger(c, m, e, { duree: mi.corrosion.duree, dps: 0, bonus: mi.corrosion.bonus }, ev)
       else if (mi.poison !== undefined) empoisonner(m, e, mi.poison)
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
@@ -9313,7 +9346,7 @@ function majorerParLAcide(c: ConfigVaisseau, m: Monde, avant: Map<Ennemi, [numbe
     if (!m.ennemis.includes(e)) continue
     const perdu = pv0 - e.pv
     if (perdu <= 0) continue
-    e.pv -= perdu * bonus
+    blesser(m, e, perdu * bonus, 'corrosion')
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
   }
 }
@@ -9403,7 +9436,7 @@ function menerLesFollets(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     // affecté par brûlure, ils infligent des dégâts directs à la place »)
     if ((e.bruleA ?? -1) > m.t) {
       const critique = critiqueTire(c, m, a, e)
-      e.pv -= a.degats * fo.part * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * fo.part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
     } else brulerAuContact(c, m, e, fl.brulure, fl.dpsBrulure)
     fs.splice(k, 1)
@@ -9438,7 +9471,7 @@ function menerLesDeferlantes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
       if (dist > re + 1 && Math.abs(ecartDAngle(d.cap, Math.atan2(e.corps.y - d.y, e.corps.x - d.x))) > d.cone + Math.atan2(re, Math.max(1, dist))) continue
       d.touches.push(e.id)
       const critique = critiqueTire(c, m, a, e)
-      e.pv -= a.degats * de.part * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * de.part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.asteroide === undefined) brulerAuContact(c, m, e, a.flamme?.brulure ?? 0, a.flamme?.dpsBrulure ?? 0)
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -9511,7 +9544,7 @@ function menerLesRejetons(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
         for (const e of [...m.ennemis]) {
           if ((e.asteroide === undefined && e.pv <= 0) || dist(e) > sc.rayon + rayonDe(c, e)) continue
           const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-          e.pv -= force * (critique ? facteurSur(c, m, a, e) : 1)
+          blesser(m, e, force * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
           effetsDuCoup(c, m, a, e, ev)
           ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
           if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -9577,7 +9610,7 @@ function menerLesRejetons(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
       for (const e of touches) {
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
         unCritique ||= critique
-        e.pv -= a.degats * force * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * force * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         // (son élément : les Abyssaux givrent)
         effetsDuCoup(c, m, a, e, ev)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
@@ -9638,7 +9671,7 @@ function menerLesEpines(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       if (b.touches.includes(e.id) || Math.hypot(e.corps.x - b.x, e.corps.y - b.y) > rayonDe(c, e) + ep.largeur) continue
       b.touches.push(e.id)
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, b.id * 31 + e.id, 12))
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       ev.push({ type: 'transperce', id: e.id, x: e.corps.x, y: e.corps.y })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -9780,7 +9813,7 @@ function menerLesCoupes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       for (const e of [...m.ennemis]) {
         if (!dansLaForme(f, e.corps.x, e.corps.y, rayonDe(c, e))) continue
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, co.id * 31 + e.id * 7 + Math.round(co.prochain * 100), 12))
-        e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
       }
@@ -9792,7 +9825,7 @@ function menerLesCoupes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     for (const e of [...m.ennemis]) {
       if (Math.hypot(e.corps.x - co.x, e.corps.y - co.y) > rayonDe(c, e)) continue
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, co.id * 31 + e.id * 7, 64))
-      e.pv -= cp.fin * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, cp.fin * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       touches++
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -9844,7 +9877,7 @@ function menerLesDes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     for (const e of [...m.ennemis]) {
       if (Math.hypot(e.corps.x - dd.x, e.corps.y - dd.y) > zone + rayonDe(c, e)) continue
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, dd.id * 31 + e.id * 7, 12))
-      e.pv -= a.degats * dd.face * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * dd.face * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
@@ -9913,7 +9946,7 @@ function menerLesHypercubes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void 
     for (const e of [...m.ennemis]) {
       if (Math.hypot(e.corps.x - h.x1, e.corps.y - h.y1) > rayon + rayonDe(c, e)) continue
       const critique = critiqueSur(c, m, a, e, () => tire(m.graine, h.id * 31 + e.id * 7 + h.contacts, 12))
-      e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
@@ -10002,7 +10035,7 @@ function menerLesOeufs(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     if (proie !== undefined && dist(proie) <= rayonDe(c, proie) + 3 && m.t >= w.mordA) {
       w.mordA = m.t + po.cadence
       const critique = critiqueTire(c, m, c.armes[w.arme], proie)
-      proie.pv -= po.morsure * (critique ? facteurSur(c, m, c.armes[w.arme], proie) : 1)
+      blesser(m, proie, po.morsure * (critique ? facteurSur(c, m, c.armes[w.arme], proie) : 1), c.armes[w.arme]?.id)
       ev.push({ type: 'morsureMiniVer', id: proie.id, x: proie.corps.x, y: proie.corps.y })
       ev.push({ type: 'ennemiTouche', id: proie.id, x: proie.corps.x, y: proie.corps.y, critique })
       if (proie.pv <= 0) abattreLEnnemi(c, m, proie, ev)
@@ -10040,7 +10073,7 @@ function menerLeDrain(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]):
     for (const l of m.liens.filter((x) => x.arme === i)) {
       const e = m.ennemis.find((x) => x.id === l.cible)
       if (e === undefined) continue
-      e.pv -= dr.dps * dt
+      blesser(m, e, dr.dps * dt, c.armes[i]?.id)
       // (… PLUS DE PURGE — Keko, 19/11 : « on va supprimer le bonus de purge de l'intrication » : la vie prise ne revient
       // plus au vaisseau ; un insecte qu'elle abat purge comme les autres)
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -10087,7 +10120,7 @@ function menerLesVrilles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     // (UN GRAND S'ARRACHE : sorti de son allonge, il prend un coup et elle le lâche)
     if (proie !== undefined && dist(proie) > allonge) {
       const critique = critiqueTire(c, m, a, proie)
-      proie.pv -= vr.arrache * (critique ? facteurSur(c, m, a, proie) : 1)
+      blesser(m, proie, vr.arrache * (critique ? facteurSur(c, m, a, proie) : 1), a?.id)
       ev.push({ type: 'arrache', id: r.id, x: proie.corps.x, y: proie.corps.y })
       ev.push({ type: 'ennemiTouche', id: proie.id, x: proie.corps.x, y: proie.corps.y, critique })
       if (proie.pv <= 0) abattreLEnnemi(c, m, proie, ev)
@@ -10114,7 +10147,7 @@ function menerLesVrilles(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     }
     // (ELLE SERRE : un petit ne bouge plus ; tous perdent leur vie)
     if (proie.grand !== true && !sousSonBouclier(proie)) proie.tenuA = m.t + 0.1
-    proie.pv -= vr.dps * dt
+    blesser(m, proie, vr.dps * dt, a?.id)
     if (m.t - r.signaleA >= vr.periode) {
       r.signaleA = m.t
       ev.push({ type: 'serre', id: proie.id, x: proie.corps.x, y: proie.corps.y })
@@ -10169,7 +10202,7 @@ function menerLesNuees(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
     if (fe !== undefined && mordus.length === 0) n.croissance = Math.max(0, n.croissance - (fe.max * dt) / fe.fonte)
     for (const e of mordus) {
       const part = (nu.budget * (1 + n.croissance)) / mordus.length
-      e.pv -= part * dt
+      blesser(m, e, part * dt, a?.id)
       if (signale) {
         ev.push({ type: 'morsure', id: e.id, x: e.corps.x, y: e.corps.y })
         coupDeNuee(c, m, a, i, e, part * nu.periode, ev, true)
@@ -10227,7 +10260,7 @@ function menerLesNuees(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[])
         r.pose = Math.hypot(proie.corps.x - r.x, proie.corps.y - r.y) <= prise + 0.5
         if (r.pose) {
           const part = nu.budget * re.part
-          proie.pv -= part * dt
+          blesser(m, proie, part * dt, a?.id)
           if (m.t - r.mordA >= nu.periode) {
             r.mordA = m.t
             ev.push({ type: 'morsure', id: proie.id, x: proie.corps.x, y: proie.corps.y })
@@ -10249,7 +10282,7 @@ function coupDeNuee(c: ConfigVaisseau, m: Monde, a: Arme, i: number, e: Ennemi, 
   if (e.asteroide !== undefined) return
   effetsDuCoup(c, m, a, e, ev)
   if (!critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))) return
-  e.pv -= tic * (facteurSur(c, m, a, e) - 1)
+  blesser(m, e, tic * (facteurSur(c, m, a, e) - 1), a?.id)
   ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
   if (pond && a.eclosion !== undefined && !sousSonBouclier(e)) e.oeuf = { jusque: m.t + a.eclosion.delai, arme: i }
 }
@@ -10265,7 +10298,7 @@ function menerLesPetitsNuages(c: ConfigVaisseau, m: Monde, dt: number, ev: Evene
     const mordus = m.ennemis.filter((e) => e.pv > 0 && Math.hypot(e.corps.x - n.x, e.corps.y - n.y) <= rayon + rayonDe(c, e))
     for (const e of mordus) {
       const part = budget / mordus.length
-      e.pv -= part * dt
+      blesser(m, e, part * dt, a?.id)
       if (signale) {
         ev.push({ type: 'morsure', id: e.id, x: e.corps.x, y: e.corps.y })
         coupDeNuee(c, m, a, i, e, part * nu.periode, ev, pond)
@@ -10452,7 +10485,7 @@ function menerLesBalises(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     if (ba.irradie !== undefined)
       for (const e of dessus) {
         if (!m.ennemis.includes(e)) continue
-        e.pv -= ba.irradie.dps * dt
+        blesser(m, e, ba.irradie.dps * dt, c.armes[b.arme]?.id)
         if (!sousSonBouclier(e)) e.irradie = { jusque: m.t + 0.12 }
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
       }
@@ -10461,7 +10494,7 @@ function menerLesBalises(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       for (const e of dessus) {
         if (!m.ennemis.includes(e)) continue
         const critique = critiqueSur(c, m, a, e, () => tire(m.graine, m.prochainId++, 12))
-        e.pv -= a.degats * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
       }
@@ -10497,7 +10530,7 @@ function canaliserLeRayon(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
   }
   const depuis = m.canal !== null && m.canal.cible === cible.id ? m.canal.depuis : m.t
   m.canal = { arme: i, cible: cible.id, depuis, x: cible.corps.x, y: cible.corps.y, chauffe: 1 }
-  cible.pv -= ca.dps * dt
+  blesser(m, cible, ca.dps * dt, a?.id)
   brulerAuContact(c, m, cible, ca.brulure, ca.dpsBrulure)
   if (cible.pv <= 0) {
     abattreLEnnemi(c, m, cible, ev)
@@ -10516,7 +10549,7 @@ function concentrerLesFaisceaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Eve
     if (e === undefined || Math.hypot(e.corps.x - v.x, e.corps.y - v.y) > a.portee * 1.5 + rayonDe(c, e)) return false
     const ronge = f.dps * Math.min(dt, co.duree - (m.t - dt - f.nee))
     const toucher = (x: Ennemi, part: number): void => {
-      x.pv -= ronge * part
+      blesser(m, x, ronge * part, a?.id)
       if (a.gel !== undefined) geler(c, m, x, 0.3, a.gel.ralenti, ev)
       if (a.incendiaire !== undefined) enflammer(c, m, x, a.incendiaire)
       if (a.corrosif !== undefined) ronger(c, m, x, { ...a.corrosif, dps: 0 }, ev)
@@ -10529,7 +10562,7 @@ function concentrerLesFaisceaux(c: ConfigVaisseau, m: Monde, dt: number, ev: Eve
       if (a.zone === undefined) return
       for (const g of m.ennemis) {
         if (g === x || Math.hypot(g.corps.x - x.corps.x, g.corps.y - x.corps.y) > a.zone.rayon + rayonDe(c, g)) continue
-        g.pv -= ronge * part * (a.zone.part ?? 1)
+        blesser(m, g, ronge * part * (a.zone.part ?? 1), a?.id)
         // (la zone continue ronge aussi, avec la Corrosion — Keko, 23/11)
         if (a.corrosif !== undefined) ronger(c, m, g, { ...a.corrosif, dps: 0 }, ev)
         zonePerdue.push(g)
@@ -10584,7 +10617,7 @@ function menerLesOndes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       if (o.brule !== undefined) enflammer(c, m, e, o.brule)
       if (o.electrocution !== undefined) electrocuter(c, m, e, o.electrocution, ev, true)
       const critique = critiqueTire(c, m, a, e)
-      e.pv -= o.degats * (critique ? facteurSur(c, m, a, e) : 1)
+      blesser(m, e, o.degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
       // (l'onde du Volcan est du napalm : ses critiques allument une torche)
       if (critique && o.arme === 'napalm') allumerUneTorche(c, m, e)
@@ -10595,7 +10628,7 @@ function menerLesOndes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
 }
 /** UN SILLON ÉLECTRIQUE (voir `Arme.sillon`) : la balle qui le trace, sa course, sa naissance et sa durée, ce qu'il fait, son gel. */
 // (`parSegment` : chaque bout s'éteint `duree` après sa pose, `t` — la traînée d'une boule tesla, voir `Arme.sphere.trainee`)
-export type Sillon = { parSegment?: boolean; balle: number; segments: { x0: number; y0: number; x1: number; y1: number; t?: number }[]; nee: number; duree: number; dps: number; largeur: number; gel?: { duree: number; ralenti: number }; electrocution?: { duree: number; chance: number; degats: number; saut: number } }
+export type Sillon = { /** L'arme qui l'a tracé (voir `blesser`). */ arme?: string; parSegment?: boolean; balle: number; segments: { x0: number; y0: number; x1: number; y1: number; t?: number }[]; nee: number; duree: number; dps: number; largeur: number; gel?: { duree: number; ralenti: number }; electrocution?: { duree: number; chance: number; degats: number; saut: number } }
 /** LES SILLONS (voir `Arme.sillon`) : tout insecte dedans perd leurs dégâts par seconde, une fois par sillon, et gèle s'il gèle ; puis ils s'éteignent. */
 function menerLesSillons(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): void {
   // (une traînée de boule : ses bouts s'éteignent un à un ; elle reste tant qu'il en reste, ou que sa boule vit)
@@ -10611,7 +10644,7 @@ function menerLesSillons(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     for (const e of m.ennemis) {
       const r = rayonDe(c, e) + si.largeur
       if (!si.segments.some((g) => distanceAuSegment(e.corps.x, e.corps.y, g.x0, g.y0, g.x1, g.y1) <= r)) continue
-      e.pv -= si.dps * dt
+      blesser(m, e, si.dps * dt, si.arme)
       if (si.gel !== undefined) geler(c, m, e, si.gel.duree, si.gel.ralenti, ev)
       // (un sillon électrique électrocute — la carte « Électrique » du railgun ; ses dégâts, sans cesse, ne font pas sauter d'arc)
       if (si.electrocution !== undefined) electrocuter(c, m, e, si.electrocution, ev)
@@ -10727,7 +10760,7 @@ function menerLesBalisesLaser(c: ConfigVaisseau, m: Monde, dt: number, ev: Evene
             if (Math.hypot(e.corps.x - b.x, e.corps.y - b.y) > dc.rayon + rayonDe(c, e)) continue
             if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
             const critique = critiqueTire(c, m, a, e)
-            e.pv -= a.degats * dc.part * (critique ? facteurSur(c, m, a, e) : 1)
+            blesser(m, e, a.degats * dc.part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
             ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
             if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
           }
@@ -10751,7 +10784,7 @@ function menerLesBalisesLaser(c: ConfigVaisseau, m: Monde, dt: number, ev: Evene
     // (LA FOCALISATION : ses dégâts montent jusqu'à sa fin — voir `lien.focale` ; sans la carte, ×1)
     const fd = focaleDuLien(c, m, b).degats
     for (const e of ennemisDuLien(c, m, b)) {
-      e.pv -= a.degats * fd * dt
+      blesser(m, e, a.degats * fd * dt, a?.id)
       if (a.gel !== undefined) geler(c, m, e, 0.3, a.gel.ralenti, ev)
       if (a.incendiaire !== undefined) enflammer(c, m, e, a.incendiaire)
       // (SES CRITIQUES : toutes les `TIC_DU_LIEN` secondes passées dans le rayon — la première au bout d'un tic)
@@ -10763,7 +10796,7 @@ function menerLesBalisesLaser(c: ConfigVaisseau, m: Monde, dt: number, ev: Evene
         // qu'elle le puisse » : le rayon gelait sans cesse, sans jamais tirer le Gel profond ; il le tire une fois par tic)
         if (a.gel !== undefined) geler(c, m, e, 0.3, a.gel.ralenti, ev, true)
         if (critiqueTire(c, m, a, e)) {
-          e.pv -= a.degats * fd * TIC_DU_LIEN * (facteurSur(c, m, a, e) - 1)
+          blesser(m, e, a.degats * fd * TIC_DU_LIEN * (facteurSur(c, m, a, e) - 1), a?.id)
           ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
           // (L'ÉCLATEMENT : il explose — après le rayon, pour ne pas changer ce qu'il traverse en le parcourant)
           if (li.eclat !== undefined) eclats.push(e)
@@ -10790,7 +10823,7 @@ function menerLesBalisesLaser(c: ConfigVaisseau, m: Monde, dt: number, ev: Evene
         vus[e.id] = po.passe
         if (a.gel !== undefined) geler(c, m, e, a.gel.duree, a.gel.ralenti, ev, true)
         const critique = critiqueTire(c, m, a, e)
-        e.pv -= a.degats * on.part * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * on.part * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
       }
@@ -10847,7 +10880,7 @@ function harponner(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): vo
         ev.push({ type: 'harponPlante', x: e.corps.x, y: e.corps.y, id: e.id, ...(hp.langue !== undefined ? { langue: true } : {}) })
         const critique = critiqueTire(c, m, a, e)
         if (hp.langue !== undefined) effetsDuCoup(c, m, a, e, ev)
-        e.pv -= a.degats * hp.impact * (critique ? facteurSur(c, m, a, e) : 1)
+        blesser(m, e, a.degats * hp.impact * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (hp.langue !== undefined && critique && a.bouture !== undefined && e.pv > 0) bouturer(c, m, a.bouture, i, e, v.x, v.y, ev)
         if (e.pv <= 0) {
@@ -10871,7 +10904,7 @@ function harponner(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]): vo
     // (la langue garde son élément sur sa proie : l'électrocution de la Méduse, relancée avant qu'elle ne s'éteigne)
     if (hp.langue !== undefined && a.electrocution !== undefined && (e.electrocute === undefined || e.electrocute.jusque - m.t < 1)) effetsDuCoup(c, m, a, e, ev)
     const part = Math.min(1, (m.t - h.plante) / hp.montee)
-    e.pv -= a.degats * (1 + (hp.max - 1) * part) * dt
+    blesser(m, e, a.degats * (1 + (hp.max - 1) * part) * dt, a?.id)
     // (les cartes : le câble gèle et ralentit, enflamme ce qu'il tient ; à sa mort, des éclats)
     if (a.gel !== undefined) geler(c, m, e, 0.3, a.gel.ralenti, ev)
     if (a.incendiaire !== undefined) enflammer(c, m, e, a.incendiaire)
@@ -11029,7 +11062,7 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
         const critique = critiqueTire(c, m, c.armes[b.arme], e)
         // (LE CRESCENDO : la force du trait, qui monte à chaque cible qu'il touche)
         const force = trait.force ?? 1
-        e.pv -= bl.degats * force * (critique ? facteurSur(c, m, c.armes[b.arme], e) : 1)
+        blesser(m, e, bl.degats * force * (critique ? facteurSur(c, m, c.armes[b.arme], e) : 1), c.armes[b.arme]?.id)
         if (bl.crescendo !== undefined) trait.force = Math.min(bl.crescendo.max, force + bl.crescendo.pas)
         brulerAuContact(c, m, e, bl.brulure, bl.dpsBrulure)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
@@ -11047,7 +11080,7 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
           const q2 = pointDuTrait(trait.pts, Math.min(long, dq + 1))
           const q1 = pointDuTrait(trait.pts, Math.max(0, dq - 1))
           const sens = Math.atan2(q2.y - q1.y, q2.x - q1.x)
-          m.flaques.push({ id: m.prochainId++, x: q.x, y: q.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure, leger: true, dechirure: sens })
+          m.flaques.push({ arme: c.armes[b.arme]?.id, id: m.prochainId++, x: q.x, y: q.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure, leger: true, dechirure: sens })
         }
       }
     }
@@ -11077,7 +11110,7 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (ecart > ouverture + marge) continue
     b.touches.push(e.id)
     const critique = critiqueTire(c, m, c.armes[b.arme], e)
-    e.pv -= bl.degats * (critique ? facteurSur(c, m, c.armes[b.arme], e) : 1)
+    blesser(m, e, bl.degats * (critique ? facteurSur(c, m, c.armes[b.arme], e) : 1), c.armes[b.arme]?.id)
     brulerAuContact(c, m, e, bl.brulure, bl.dpsBrulure)
     ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -11091,7 +11124,7 @@ function menerLeRayon(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
       for (const u of tr.distances ?? [1]) {
         const x = v.x + Math.cos(an) * bl.longueur * u
         const y = v.y + Math.sin(an) * bl.longueur * u
-        m.flaques.push({ id: m.prochainId++, x, y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure })
+        m.flaques.push({ arme: c.armes[b.arme]?.id, id: m.prochainId++, x, y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure })
       }
     }
   }
@@ -11140,14 +11173,14 @@ function menerLesPiliers(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
     const tr = bl.trainee
     if (tr !== undefined) {
       for (; (p.posees ?? 0) * tr.pas <= (p.parcouru ?? 0); p.posees = (p.posees ?? 0) + 1) {
-        m.flaques.push({ id: m.prochainId++, x: p.x, y: p.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure, leger: true, dechirure: p.cap ?? 0 })
+        m.flaques.push({ arme: c.armes[i]?.id, id: m.prochainId++, x: p.x, y: p.y, nee: m.t, rayon: tr.rayon, duree: tr.duree, dps: tr.dps, brulure: tr.brulure, dpsBrulure: tr.dpsBrulure, leger: true, dechirure: p.cap ?? 0 })
       }
     }
     for (; p.ticA <= m.t; p.ticA += pi.tic) {
       for (const e of [...m.ennemis]) {
         if (e.pv <= 0 || Math.hypot(e.corps.x - p.x, e.corps.y - p.y) > pi.rayon + rayonDe(c, e)) continue
         const critique = critiqueTire(c, m, c.armes[i], e)
-        e.pv -= Math.max(1, Math.round(bl.degats * pi.part)) * (critique ? facteurSur(c, m, c.armes[i], e) : 1)
+        blesser(m, e, Math.max(1, Math.round(bl.degats * pi.part)) * (critique ? facteurSur(c, m, c.armes[i], e) : 1), c.armes[i]?.id)
         brulerAuContact(c, m, e, bl.brulure, bl.dpsBrulure)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -11179,7 +11212,7 @@ function menerLesTorches(c: ConfigVaisseau, m: Monde): void {
     ;(tc.x = e.corps.x), (tc.y = e.corps.y)
     if (tc.parcouru < to.pas) continue
     tc.parcouru = 0
-    m.flaques.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, nee: m.t, rayon: na.rayon * to.part, duree: to.vie, dps: na.dps, brulure: na.brulure, dpsBrulure: na.dpsBrulure, irreguliere: true, critique: true, deTorche: true })
+    m.flaques.push({ arme: c.armes.find((a) => a.napalm?.torche !== undefined)?.id, id: m.prochainId++, x: e.corps.x, y: e.corps.y, nee: m.t, rayon: na.rayon * to.part, duree: to.vie, dps: na.dps, brulure: na.brulure, dpsBrulure: na.dpsBrulure, irreguliere: true, critique: true, deTorche: true })
   }
 }
 /**
@@ -11200,7 +11233,7 @@ function menerLesGouttes(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
     if (vise !== undefined) {
       const a = c.armes[g.arme]
       const critique = a !== undefined && critiqueTire(c, m, a, vise)
-      vise.pv -= g.degats * (critique && a !== undefined ? facteurSur(c, m, a, vise) : 1)
+      blesser(m, vise, g.degats * (critique && a !== undefined ? facteurSur(c, m, a, vise) : 1), a?.id)
       brulerAuContact(c, m, vise, g.brulure, g.dpsBrulure)
       if (critique) allumerUneTorche(c, m, vise)
       ev.push({ type: 'ennemiTouche', id: vise.id, x: vise.corps.x, y: vise.corps.y, critique })
@@ -11236,7 +11269,7 @@ function menerLesEtincelles(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
       for (const e of [...m.ennemis]) {
         if (e.pv <= 0 || Math.hypot(e.corps.x - s.x, e.corps.y - s.y) > et.taille + rayonDe(c, e)) continue
         const critique = critiqueTire(c, m, c.armes[i], e)
-        e.pv -= Math.max(1, Math.round(bl.degats * et.part)) * (critique ? facteurSur(c, m, c.armes[i], e) : 1)
+        blesser(m, e, Math.max(1, Math.round(bl.degats * et.part)) * (critique ? facteurSur(c, m, c.armes[i], e) : 1), c.armes[i]?.id)
         brulerAuContact(c, m, e, bl.brulure, bl.dpsBrulure)
         ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
         if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
@@ -11278,7 +11311,7 @@ function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
     // (un bord irrégulier — le napalm : son rayon dans la direction de l'insecte, voir `formeDeLaFlaque`)
     for (const g of m.flaques) if (Math.hypot(e.corps.x - g.x, e.corps.y - g.y) <= g.rayon * (g.irreguliere === true ? formeDeLaFlaque(g.id, Math.atan2(e.corps.y - g.y, e.corps.x - g.x)) : 1) + rayonDe(c, e) * 0.5 && (f === undefined || g.dps > f.dps)) f = g
     if (f === undefined) continue
-    e.pv -= f.dps * dt
+    blesser(m, e, f.dps * dt, f.arme)
     brulerAuContact(c, m, e, f.brulure, f.dpsBrulure)
     // (SES CRITIQUES — voir `TIC_DE_LA_FLAQUE` ; la première au bout d'un tic)
     const na = f.critique === true ? c.armes.find((x) => x.napalm !== undefined) : undefined
@@ -11292,7 +11325,7 @@ function brulerLesFlaques(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
         if (m.t >= cf.a) {
           cf.a = m.t + TIC_DE_LA_FLAQUE
           if (critiqueTire(c, m, na, e)) {
-            e.pv -= f.dps * TIC_DE_LA_FLAQUE * (facteurSur(c, m, na, e) - 1)
+            blesser(m, e, f.dps * TIC_DE_LA_FLAQUE * (facteurSur(c, m, na, e) - 1), na?.id)
             ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: true })
             if (f.deTorche !== true) allumerUneTorche(c, m, e)
           }
@@ -11600,7 +11633,7 @@ function souffler(c: ConfigVaisseau, m: Monde, o: Obus, x: number, y: number, to
     if (o.electrocution !== undefined) electrocuter(c, m, e, o.electrocution, ev, true)
     if (a?.corrosif !== undefined) ronger(c, m, e, { ...a.corrosif, dps: 0 }, ev)
     const critique = critiqueTire(c, m, a, e)
-    e.pv -= degats * (critique ? facteurSur(c, m, a, e) : 1)
+    blesser(m, e, degats * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
     ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
   }
@@ -11620,7 +11653,7 @@ function exploser(c: ConfigVaisseau, m: Monde, x: number, y: number, zone: { ray
     if (critique) critiques.push(e)
     // (L'ÉPICENTRE : au cœur, `facteur` fois — voir `Arme.epicentre`)
     const coeur = zone.coeur !== undefined && Math.hypot(e.corps.x - x, e.corps.y - y) <= zone.coeur.rayon + rayonDe(c, e) ? zone.coeur.facteur : 1
-    e.pv -= zone.degats * coeur * (critique ? facteurSur(c, m, a, e) : 1)
+    blesser(m, e, zone.degats * coeur * (critique ? facteurSur(c, m, a, e) : 1), a?.id)
     ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
     if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
   }
@@ -11960,7 +11993,7 @@ function menerLesDrones(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     if (a.eclair === true) {
       const critique = critiqueTire(c, m, a, cible)
       if (a.electrocution !== undefined) electrocuter(c, m, cible, a.electrocution, ev, true)
-      cible.pv -= a.degats * (critique ? facteurSur(c, m, a, cible) : 1)
+      blesser(m, cible, a.degats * (critique ? facteurSur(c, m, a, cible) : 1), a?.id)
       ev.push({ type: 'arc', x0: d.x, y0: d.y, x1: cible.corps.x, y1: cible.corps.y, drone: k, id: cible.id })
       ev.push({ type: 'ennemiTouche', id: cible.id, x: cible.corps.x, y: cible.corps.y, critique })
       if (cible.pv <= 0) abattreLEnnemi(c, m, cible, ev)
@@ -12241,7 +12274,7 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
       // coffres ; je veux qu'elle fasse des dégâts à tout » : les roches et les coffres aussi ; d'abord épargnés)
       if (Math.hypot(e.corps.x - o.x, e.corps.y - o.y) > I.retour.rayon + rayonDe(c, e)) continue
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: false })
-      e.pv -= degats
+      blesser(m, e, degats, 'retour')
       if (e.pv <= 0) {
         e.horsArmeA = m.t
         abattreLEnnemi(c, m, e, ev)
@@ -13029,7 +13062,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     if (o.sillon !== undefined && (o.x !== ox || o.y !== oy)) {
       let si = m.sillons.find((x) => x.balle === o.id)
       if (si === undefined) {
-        si = { balle: o.id, segments: [], nee: m.t, duree: o.sillon.duree, dps: o.sillon.dps, largeur: o.sillon.largeur, ...(o.sillon.gel === undefined ? {} : { gel: o.sillon.gel }), ...(o.sillon.electrocution === undefined ? {} : { electrocution: o.sillon.electrocution }) }
+        si = { arme: o.arme, balle: o.id, segments: [], nee: m.t, duree: o.sillon.duree, dps: o.sillon.dps, largeur: o.sillon.largeur, ...(o.sillon.gel === undefined ? {} : { gel: o.sillon.gel }), ...(o.sillon.electrocution === undefined ? {} : { electrocution: o.sillon.electrocution }) }
         m.sillons.push(si)
         ev.push({ type: 'sillon', x: ox, y: oy, gel: o.sillon.gel !== undefined, electrique: o.sillon.electrocution !== undefined })
       }
@@ -13050,7 +13083,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     if (fini && o.napalm !== undefined) {
       const { rebonds, gouttes, eruption, ...nap } = o.napalm
       const idF = m.prochainId++
-      m.flaques.push({ id: idF, x: o.x, y: o.y, nee: m.t, ...nap, irreguliere: true, critique: true })
+      m.flaques.push({ arme: o.arme, id: idF, x: o.x, y: o.y, nee: m.t, ...nap, irreguliere: true, critique: true })
       ev.push({ type: 'flaque', x: o.x, y: o.y, rayon: o.napalm.rayon })
       // (L'ÉRUPTION : une colonne de feu jaillit de la flaque à l'impact, et frappe ce qui est sur elle — voir
       // `Arme.napalm.eruption`)
@@ -13059,7 +13092,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         for (const e of [...m.ennemis]) {
           if (e.pv <= 0 || Math.hypot(e.corps.x - o.x, e.corps.y - o.y) > o.napalm.rayon * formeDeLaFlaque(idF, Math.atan2(e.corps.y - o.y, e.corps.x - o.x)) + rayonDe(c, e) * 0.5) continue
           const critique = a !== undefined && critiqueTire(c, m, a, e)
-          e.pv -= Math.max(1, Math.round(o.napalm.dps * eruption.part)) * (critique && a !== undefined ? facteurSur(c, m, a, e) : 1)
+          blesser(m, e, Math.max(1, Math.round(o.napalm.dps * eruption.part)) * (critique && a !== undefined ? facteurSur(c, m, a, e) : 1), a?.id)
           brulerAuContact(c, m, e, o.napalm.brulure, o.napalm.dpsBrulure)
           if (critique) allumerUneTorche(c, m, e)
           ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique })
@@ -13107,7 +13140,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         if (o.ronge !== undefined) ronger(c, m, e, { ...o.ronge, dps: 0 }, ev)
         if (o.electrocution !== undefined) electrocuter(c, m, e, o.electrocution, ev, true)
         const coup = coupDObus(c, m, o, e)
-        e.pv -= coup.degats
+        blesser(m, e, coup.degats, o.arme)
         if (coup.critique) designer(m, e, o.designation, ev)
         // (UN CRITIQUE QUI EXÉCUTE abat net ce qui n'est ni grand ni roche — voir `Arme.execute` ; s'il en réchappait, la page
         // le montre)
@@ -13143,7 +13176,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         if (o.ronge !== undefined) ronger(c, m, e, { ...o.ronge, dps: 0 }, ev)
         if (o.electrocution !== undefined) electrocuter(c, m, e, o.electrocution, ev, true)
         const coup = coupDObus(c, m, o, e)
-        e.pv -= coup.degats
+        blesser(m, e, coup.degats, o.arme)
         if (coup.critique) designer(m, e, o.designation, ev)
         if (coup.critique && o.execute === true && e.asteroide === undefined && e.grand !== true && e.pv > 0) {
           e.pv = 0
@@ -13256,7 +13289,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       const visee = o.silo?.leger === true ? m.ennemis.find((e) => e.id === o.silo!.cible && e.pv > 0 && Math.hypot(e.corps.x - o.x, e.corps.y - o.y) <= rayonDe(c, e) + 1.5) : undefined
       if (visee !== undefined) {
         const coup = coupDObus(c, m, o, visee)
-        visee.pv -= coup.degats
+        blesser(m, visee, coup.degats, o.arme)
         if (coup.critique) designer(m, visee, o.designation, ev)
         ev.push({ type: 'ennemiTouche', id: visee.id, x: o.x, y: o.y, critique: coup.critique })
         if (coup.critique) coller(c, m, o, visee)
@@ -13326,7 +13359,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     for (const a of asteroidesVisibles(c, m, b.x, b.y, c.bombe.rayon + c.champ.rayonMax)) if (Math.hypot(b.x - a.x, b.y - a.y) - a.rayon <= c.bombe.rayon) eclaterLaRoche(c, m, a, ev)
     for (const e of [...m.ennemis]) {
       if (Math.hypot(e.corps.x - b.x, e.corps.y - b.y) > c.bombe.rayon + rayonDe(c, e)) continue
-      e.pv -= c.bombe.degats
+      blesser(m, e, c.bombe.degats, 'bombe')
       ev.push({ type: 'ennemiTouche', id: e.id, x: e.corps.x, y: e.corps.y, critique: false })
       if (e.pv <= 0) abattreLEnnemi(c, m, e, ev)
     }
@@ -13603,7 +13636,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
  * La règle d'un vaisseau ne change pas : le pilote dont c'est le tour est DANS le monde — ses champs sont ceux de
  * `Monde` —, les autres attendent dans `equipage.pilotes` ; `prendreLaMain` les échange.
  */
-export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'bulleJusque', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve', 'leurreA', 'vestigeBonus'] as const
+export const CHAMPS_DU_PILOTE = ['phase', 'vaisseau', 'coque', 'coqueMax', 'tableau', 'bouclier', 'plaques', 'intouchableJusque', 'corruption', 'dephaseJusque', 'plaqueCasseeA', 'renaitJusque', 'bulleJusque', 'attaques', 'reveilA', 'fantome', 'toucheA', 'forage', 'forages', 'tirs', 'obus', 'armesA', 'extraction', 'sorti', 'boostA', 'bombes', 'charges', 'verrou', 'crache', 'jet', 'jetCap', 'chauffe', 'chauffeA', 'bouffeeA', 'deferlantes', 'follets', 'folletsA', 'drones', 'tourelles', 'flaques', 'balayage', 'piliers', 'pilierA', 'etincelles', 'gouttes', 'rayonVu', 'canal', 'harpons', 'rafales', 'rafaleDesAiles', 'salveDesAiles', 'emballements', 'tracantes', 'faisceaux', 'sillons', 'balisesLaser', 'scies', 'balises', 'givres', 'tornades', 'novas', 'echardes', 'spheres', 'puits', 'meteores', 'tentacules', 'fouets', 'boutures', 'eclosions', 'nueesFilles', 'deploiement', 'nuees', 'rejetons', 'flaquesAcides', 'mines', 'fleaux', 'parasites', 'brochettes', 'hypercubes', 'coupes', 'des', 'oeufs', 'miniVers', 'liens', 'vrilles', 'tenaciteUsee', 'ancre', 'cristauxRecents', 'festinReserve', 'leurreA', 'vestigeBonus'] as const
 /** Un pilote qui attend son tour : ses champs du monde, l'instant de son retour s'il est abattu, les morsures qu'il doit encaisser. */
 export type Pilote = Pick<Monde, (typeof CHAMPS_DU_PILOTE)[number]> & { retourA: number; morsures: { x: number; y: number; degats: number }[] }
 /** Les pilotes (celui dont c'est le tour, `actif`, a sa place gardée mais périmée : il est dans le monde). */

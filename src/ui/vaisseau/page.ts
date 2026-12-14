@@ -5833,6 +5833,72 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const HEURES_DE_LA_FIN = { titre: 0.35, lignes: 0.85, ecart: 0.38, compte: 0.32, total: 0.35, compteTotal: 0.9, boutons: 0.5 }
   /** Ce que l'écran a déjà fait sonner ou jaillir (une fois chacun). */
   let finSonnee = { titre: false, lignes: 0, frappe: false, tic: 0 }
+  /**
+   * LES PANNEAUX DE LA FIN (Keko, 14/12 : « le bouton stats, qui permette de consulter, comme en partie, notre équipement, nos
+   * statistiques et ce qu'on a amélioré ; et un autre bouton sur lequel on peut constater les dégâts infligés par chaque
+   * attaque ») : l'arsenal (`dessinerLArsenal`), ou le tableau des dégâts (`dessinerLesDegatsDeLaFin`) ; « Retour » revient
+   * aux crédits.
+   */
+  let panneauDeFin: 'stats' | 'degats' | null = null
+  /** Le nom d'une source de dégâts (voir `blesser` dans `jeu.ts`) : l'arme, ou ce qui n'en est pas une. */
+  const NOMS_DES_SOURCES: Record<string, string> = { brulure: 'Brûlure', corrosion: 'Corrosion', electrocution: 'Électrocution', poison: 'Poison', averse: 'Astéroïdes', kamikaze: 'Kamikazes', collision: 'Collisions', retour: 'Retour', bombe: 'Bombe' }
+  const nomDeLaSource = (id: string): string => NOMS_DES_SOURCES[id] ?? (armeDeLaCarte(id).nom || id)
+  /**
+   * LE TABLEAU DES DÉGÂTS (voir `panneauDeFin`, `Monde.attaques`) : une ligne par attaque, de la plus forte à la plus faible —
+   * son nom, ses dégâts (en court : « 12,4K », « 1,2M »), leur part du total, les ennemis qu'elle a tués —, puis le total.
+   */
+  function dessinerLesDegatsDeLaFin(p: Peintre): void {
+    motEnRelief(p, 'Dégâts', W / 2, 30, true, TITRE)
+    const lignes = Object.entries(m.attaques ?? {}).filter(([, a]) => a.degats >= 1 || a.tues > 0).sort((a, b) => b[1].degats - a[1].degats)
+    const total = lignes.reduce((t0, [, a]) => t0 + a.degats, 0)
+    const tues = lignes.reduce((t0, [, a]) => t0 + a.tues, 0)
+    const L = 11
+    const pw = Math.min(W - 12, 230)
+    const x0 = Math.round((W - pw) / 2)
+    const place = Math.max(1, Math.floor((H - 60 - 16 - 3 * L) / L))
+    const vues = lignes.slice(0, place)
+    const hp = (Math.max(1, vues.length) + 3) * L + 10
+    const yP = 50
+    p.rect(x0, yP, pw, hp, N.hex('#0e0b16'), 0.9)
+    p.rect(x0, yP, pw, 1, PEPITE[1], 0.8)
+    p.rect(x0, yP + hp - 1, pw, 1, PEPITE[1], 0.8)
+    p.rect(x0, yP, 1, hp, PEPITE[1], 0.5)
+    p.rect(x0 + pw - 1, yP, 1, hp, PEPITE[1], 0.5)
+    // (les colonnes, calées à droite : dégâts, part, tués)
+    const xTues = x0 + pw - 10
+    const xPart = xTues - 34
+    const xDeg = xPart - 36
+    const droite = (mot: string, x: number, y: number, ton: boolean | 'ivoire' | 'cristal', police: Police = TEXTE): void => motEnRelief(p, mot, x - largeurDe(mot, police) / 2, y, ton, police)
+    const ligne = (nom: string, degats: number, part: string, nTues: number, y: number, police: Police): void => {
+      // (un nom trop long pour sa place, coupé d'un point — « Lance-grenades » contre la colonne des dégâts)
+      const dg = montantCourt(degats).toUpperCase()
+      const place = xDeg - largeurDe(dg, police) - 6 - (x0 + 8)
+      let dit = nom
+      while (dit.length > 3 && largeurDe(dit, police) > place) dit = `${dit.slice(0, dit.endsWith('.') ? -2 : -1).trimEnd()}.`
+      motEnRelief(p, dit, x0 + 8 + largeurDe(dit, police) / 2, y, 'ivoire', police)
+      droite(dg, xDeg, y, true, police)
+      droite(part, xPart, y, 'cristal', police)
+      droite(montantCourt(nTues).toUpperCase(), xTues, y, true, police)
+    }
+    let y = yP + 6
+    droite('Dégâts', xDeg, y, 'ivoire')
+    droite('%', xPart, y, 'ivoire')
+    droite('Tués', xTues, y, 'ivoire')
+    y += L
+    if (vues.length === 0) {
+      motEnRelief(p, 'Aucun dégât', W / 2, y, 'ivoire', TEXTE)
+      y += L
+    }
+    for (const [id, a] of vues) {
+      const pc = total > 0 ? (a.degats / total) * 100 : 0
+      ligne(nomDeLaSource(id), a.degats, `${pc >= 10 || pc === 0 ? Math.round(pc) : pc.toFixed(1).replace('.', ',')} %`, a.tues, y, TEXTE)
+      y += L
+    }
+    p.rect(x0 + 8, y + 1, pw - 16, 1, PEPITE[2], 0.8)
+    y += 5
+    ligne('Total', total, '100 %', tues, y, GRAS)
+    bouton(p, W - 56, 8, 50, 15, 'RETOUR', true, () => (panneauDeFin = null), 'retour')
+  }
   /** Les lignes montrées : la prime, le niveau, les insectes, les roches ; les grands de l'équipe, s'il y en a eu. */
   const lignesMontrees = (r: { lignes: LigneDeRecompense[] }): LigneDeRecompense[] => r.lignes.filter((l) => l.quoi === 'niveau' || l.quoi === 'insectes' || l.quoi === 'roches' || l.nombre > 0)
   const NOMS_DES_LIGNES: Record<LigneDeRecompense['quoi'], string> = { niveau: 'Niveau', insectes: 'Ennemis', roches: 'Astéroïdes', miniBoss: 'Mini-boss', boss: 'Boss' } // (sans « (équipe) » — Keko, 22/11)
@@ -5859,6 +5925,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       sauver()
       finSonnee = { titre: false, lignes: 0, frappe: false, tic: 0 }
       piecesDeLaFin.length = 0
+      panneauDeFin = null
+    }
+    // (LES PANNEAUX DE LA FIN — voir `panneauDeFin` ; par-dessus le voile, les crédits déjà versés)
+    if (panneauDeFin !== null) {
+      p.rect(0, 0, W, H, NUIT, 0.92)
+      zones = []
+      if (panneauDeFin === 'stats') {
+        motEnRelief(p, 'Vos stats', W / 2, 30, true, TITRE)
+        bouton(p, W - 56, 8, 50, 15, 'RETOUR', true, () => {
+          panneauDeFin = null
+          arsenal = null
+        }, 'retour')
+        zoneDeLArsenal = null
+        dessinerLArsenal(p, 50, H - 16)
+        zone(0, 0, W, H, () => ((arsenal = { arme: null }), (defilArsenal = 0)), null)
+      } else {
+        dessinerLesDegatsDeLaFin(p)
+        zone(0, 0, W, H, () => {}, null)
+      }
+      return
     }
     const rc = recompense
     const lignes = lignesMontrees(rc)
@@ -5872,14 +5958,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const L = 11
     const pw = Math.min(W - 12, 210)
     const x0 = Math.round((W - pw) / 2)
-    const hauteur = 26 + lignes.length * L + 8 + 32 + 8 + 17
+    const hauteur = 26 + lignes.length * L + 8 + 32 + 8 + 17 + 21
     const yTitre = Math.max(4, Math.round((H - hauteur) / 2)) + 4
     // LE TITRE : il tombe d'en haut, frappe, tremble un instant
     const ut = Math.min(1, tau / H0.titre)
     const chute = Math.round(-(1 - ut) * (1 - ut) * 40)
     const apres = tau - H0.titre
     const tremble = apres >= 0 && apres < 0.25 ? Math.round(Math.sin(apres * 70) * 2 * (1 - apres / 0.25)) : 0
-    if (tau >= 0.05) motEnRelief(p, CONF.invasion.sansPortail ? 'Partie terminée' : 'Portail perdu', W / 2 + tremble, yTitre + chute, true, TITRE)
+    // (« VICTOIRE » SI LE BOSS EST TOMBÉ, « GAME OVER » SINON — Keko, 14/12 : d'abord « Partie terminée » dans les deux cas)
+    if (tau >= 0.05) motEnRelief(p, !CONF.invasion.sansPortail ? 'Portail perdu' : m.invasion.victoireA !== undefined ? 'Victoire' : 'Game over', W / 2 + tremble, yTitre + chute, true, TITRE)
     if (!finSonnee.titre && tau >= H0.titre) {
       finSonnee.titre = true
       jouer('frappe')
@@ -5986,7 +6073,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
     // LES BOUTONS, l'un à côté de l'autre (à distance, pas de « Rejouer » : on rentre ensemble au hangar, et on repart de là)
     const ensemble = estHote || estInvite
-    const yB = Math.min(H - 21, yP + hp + 8)
+    const yB = Math.min(H - 42, yP + hp + 8)
     if (tau >= T.boutons) {
       const ub = sortie((tau - T.boutons) / 0.25)
       const dy = Math.round((1 - ub) * 6)
@@ -6006,6 +6093,15 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         reserveDeTalents = 0
         enJeu = false
       }, 'retour', 'acier')
+      // (… ET DESSOUS, LES STATS ET LES DÉGÂTS — voir `panneauDeFin`)
+      const bs = largeurDe('Dégâts', GRAS) + 26
+      const xs = Math.round(W / 2 - (2 * bs + 6) / 2)
+      bouton(p, xs, yB + dy + 21, bs, 17, 'Stats', true, () => {
+        panneauDeFin = 'stats'
+        arsenal = { arme: null }
+        defilArsenal = 0
+      }, 'clic', 'acier')
+      bouton(p, xs + bs + 6, yB + dy + 21, bs, 17, 'Dégâts', true, () => (panneauDeFin = 'degats'), 'clic', 'acier')
       zone(0, 0, W, H, () => {}, null)
     } else zone(0, 0, W, H, () => {
       // (UNE TAPE SAUTE AU BOUT : les lignes comptées, le total frappé, les boutons là)
@@ -29698,6 +29794,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           m.tableau = { insectes: n * 70, points: n * 130, roches: Math.round(n * 1.5), pointsDeRoches: Math.round(n * 8) }
           m.invasion.miniBoss = Math.floor(n / 25)
           m.invasion.boss = Math.floor(n / 60)
+          // (… ET SES DÉGÂTS PAR ATTAQUE, faits pour lui aussi — voir `panneauDeFin` ; `&victoire` : la partie gagnée)
+          m.attaques = Object.fromEntries([...CONF.armes.map((a) => a.id), 'brulure', 'averse', 'kamikaze'].map((id, k) => [id, { degats: Math.round((n * 9000) / (k + 1) ** 1.6), tues: Math.round((n * 60) / (k + 1) ** 1.4) }]))
+          if (parametres.has('victoire')) m.invasion.victoireA = m.t
           m.invasion.finie = true
           r.evenements.push({ type: 'fin', vague: 0 })
         }
