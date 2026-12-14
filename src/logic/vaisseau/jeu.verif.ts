@@ -8294,7 +8294,7 @@ for (const vortex of [true, false]) {
     w.prochaineAverseA = 1e9
     const max: Record<string, number> = {}
     let petits = 0
-    const groupes: Record<string, (s?: SorteDInsecte) => boolean> = { rayonneur: (s) => s === 'rayonneur', cuirassier: (s) => s === 'cuirassier', gardien: (s) => s === 'gardien', larve: (s) => s === 'larve', tireurs: (s) => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier', speciaux: (s) => s === 'rayonneur' || s === 'cuirassier' || s === 'gardien' || s === 'larve' }
+    const groupes: Record<string, (s?: SorteDInsecte) => boolean> = { speciaux3: (s) => s === 'larve' || s === 'clignoteur' || s === 'gardien', rayonneur: (s) => s === 'rayonneur', cuirassier: (s) => s === 'cuirassier', gardien: (s) => s === 'gardien', larve: (s) => s === 'larve', tireurs: (s) => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier', speciaux: (s) => s === 'rayonneur' || s === 'cuirassier' || s === 'gardien' || s === 'larve' }
     for (let k = 0; k < 60 * 20; k++) {
       w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
       avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
@@ -8308,6 +8308,10 @@ for (const vortex of [true, false]) {
   const I = VAISSEAU.invasion
   verifier(`les plafonds par joueur : rayonneurs ${sp.max.rayonneur} (${I.rayonneur.max}), cuirassiers ${sp.max.cuirassier} (${I.cuirassier.max}), gardiens ${sp.max.gardien} (${I.gardien.max}), larves ${sp.max.larve} (${I.larve.max}) ; des tireurs au plus ${ti.max.tireurs} (${I.tireursMax}), les rayonneurs à part (${ti.max.rayonneur}) ; des petits à leur place (${sp.petits}, ${ti.petits})`,
     sp.max.rayonneur <= I.rayonneur.max && sp.max.cuirassier <= I.cuirassier.max && sp.max.gardien <= I.gardien.max && sp.max.larve <= I.larve.max && ti.max.tireurs === I.tireursMax && ti.max.rayonneur === I.rayonneur.max && sp.petits > 0 && ti.petits > 0)
+  // (… ET LES SPÉCIAUX, `flot.speciauxMax` en vie à la fois — Keko, 14/12 : 3 au premier palier, de plus en plus ensuite)
+  const sx = flot({ larve: 0.3, clignoteur: 0.3, gardien: 0.3 })
+  const SM = I.flot.speciauxMax
+  verifier(`les spéciaux en vie à la fois, au premier palier : ${sx.max.speciaux3} (${SM[0]}) ; le plafond monte, ${SM.join(' → ')}`, sx.max.speciaux3 === SM[0] && SM.every((x, i) => i === 0 || x >= SM[i - 1]) && SM[SM.length - 1] > SM[0])
 }
 
 // LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 — voir `invasion.spectre`) : le rayon large, la rafale de trois, puis la
@@ -9017,7 +9021,7 @@ for (const vortex of [true, false]) {
   const somme = SORTES_D_INSECTES.reduce((t, s) => t + pd(s), 0)
   const petit = 1 - somme
   verifier(`le flot en fin de partie : petit ${(petit * 100).toFixed(1)} %, cornu ${(pd('cornu') * 100).toFixed(1)}, cuirassier ${(pd('cuirassier') * 100).toFixed(1)}, rayonneur ${(pd('rayonneur') * 100).toFixed(1)}, kamikaze ${(pd('larve') * 100).toFixed(1)}, clignoteur ${(pd('clignoteur') * 100).toFixed(1)}, gardien ${(pd('gardien') * 100).toFixed(1)}`,
-    Math.abs(petit - 0.065) < 1e-9 && Math.abs(pd('cuirassier') - 0.052) < 1e-9 && Math.abs(pd('rayonneur') - 0.03) < 1e-9 && Math.abs(pd('larve') - 0.04) < 1e-9 && Math.abs(pd('clignoteur') - 0.02) < 1e-9 && Math.abs(pd('gardien') - 0.015) < 1e-9 && pd('moucheron') === 0)
+    Math.abs(petit - 0.065) < 1e-9 && Math.abs(pd('cuirassier') - 0.052) < 1e-9 && Math.abs(pd('rayonneur') - 0.03) < 1e-9 && Math.abs(pd('larve') - 0.04) < 1e-9 && Math.abs(pd('clignoteur') - 0.03) < 1e-9 && Math.abs(pd('tisseur') - 0.018) < 1e-9 && Math.abs(pd('gardien') - 0.012) < 1e-9 && pd('moucheron') === 0)
 }
 
 // LE CLIGNOTEUR (Keko, 14/12, à l'essai) : à portée, il annonce son saut, puis surgit au centre du cercle une seconde plus

@@ -11915,6 +11915,12 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Les spéciaux : les bas de gamme plus souvent, et un plafond qui monte (14/12)
+
+Keko : « il faudrait que les chances du clignoteur soient supérieures à celles du tisseur ; plus de chances d'avoir les ennemis low tier, moins les high tier, comme le gardien et le tisseur. De plus, un cap maximal de 3 ennemis spéciaux à la fois, et que ce cap augmente au fur et à mesure de la partie. »
+- LA TABLE DES SPÉCIAUX (`invasion.flot.speciaux`) : palier 5, kamikaze 70 %, clignoteur 30 ; 6–7, 45 / 35, tisseurs 20 ; 8–10, 40 / 30 / 18, gardien 12. En fin de partie, du flot : kamikaze 4 %, clignoteur 3, tisseurs 1,8, gardien 1,2.
+- LE PLAFOND DES SPÉCIAUX EN VIE À LA FOIS (`flot.speciauxMax`, par palier) : 3 jusqu'au palier 5, 4 aux paliers 6–7, 5 aux 8–9, 6 au 10. Une paire de tisseurs compte pour un ; les cadavres de larves ne comptent pas (ils ont leur plafond à eux). Au plafond, le spécial cède sa place à une sorte au contact, comme les autres plafonds. Chaque sorte garde le sien. *La montée est de moi.*
+
 ### Le clignoteur, un quatrième spécial à l'essai (14/12)
 
 Keko : « j'aimerais bien un 4e ennemi spécial, vu qu'on en a 4 de chaque » ; parmi le Clignoteur, le Harponneur, le Semeur et le Mimique : « fais un essai avec le clignoteur, qu'on voit ce que ça donne ». `invasion.clignoteur`.

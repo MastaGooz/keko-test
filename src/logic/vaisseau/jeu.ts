@@ -847,12 +847,16 @@ export const VAISSEAU = {
      * de partie sont celles d'avant.)
      * (… LE CLIGNOTEUR, LE DEUXIÈME SPÉCIAL — Keko, 14/12 : « après les kamikazes » : au palier 5, avec le cracheur lourd ; les
      * spéciaux en fin de partie, du flot : kamikaze 4 %, clignoteur 2, tisseurs 2,5, gardien 1,5 ; d'abord 5, 3, 2 sans lui)
+     * (… LES BAS DE GAMME PLUS SOUVENT — Keko, 14/12 : « plus de chances d'avoir les low tier, moins les high tier, comme le
+     * gardien et le tisseur » : kamikaze 4 %, clignoteur 3, tisseurs 1,8, gardien 1,2 ; et `speciauxMax`)
      */
     flot: {
       categories: [[1, 0, 0], [0.9, 0.1, 0], [0.85, 0.1, 0.05], [0.85, 0.1, 0.05], [0.8, 0.15, 0.05], [0.77, 0.15, 0.08], [0.77, 0.15, 0.08], [0.7, 0.2, 0.1], [0.7, 0.2, 0.1], [0.65, 0.25, 0.1]] as number[][],
       contact: { cornu: [0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], eventreur: [0, 0, 0, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], scindeur: [0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.12, 0.12], cuirassier: [0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08] } as Partial<Record<SorteDInsecte, number[]>>,
       distance: { cracheur: [0, 1, 1, 1, 0.6, 0.6, 0.6, 0.45, 0.45, 0.4], cracheurLourd: [0, 0, 0, 0, 0.4, 0.4, 0.4, 0.3, 0.3, 0.28], mortier: [0, 0, 0, 0, 0, 0, 0, 0.25, 0.25, 0.2], rayonneur: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.12] } as Partial<Record<SorteDInsecte, number[]>>,
-      speciaux: { larve: [0, 0, 1, 1, 0.7, 0.45, 0.45, 0.4, 0.4, 0.4], clignoteur: [0, 0, 0, 0, 0.3, 0.25, 0.25, 0.2, 0.2, 0.2], tisseur: [0, 0, 0, 0, 0, 0.3, 0.3, 0.25, 0.25, 0.25], gardien: [0, 0, 0, 0, 0, 0, 0, 0.15, 0.15, 0.15] } as Partial<Record<SorteDInsecte, number[]>>,
+      speciaux: { larve: [0, 0, 1, 1, 0.7, 0.45, 0.45, 0.4, 0.4, 0.4], clignoteur: [0, 0, 0, 0, 0.3, 0.35, 0.35, 0.3, 0.3, 0.3], tisseur: [0, 0, 0, 0, 0, 0.2, 0.2, 0.18, 0.18, 0.18], gardien: [0, 0, 0, 0, 0, 0, 0, 0.12, 0.12, 0.12] } as Partial<Record<SorteDInsecte, number[]>>,
+      /** (LES SPÉCIAUX EN VIE À LA FOIS, par palier — Keko, 14/12 : « un cap maximal de 3 ennemis spéciaux à la fois, qui augmente au fur et à mesure de la partie » ; une paire de tisseurs compte pour un, une larve vivante pour un ; au plafond, le spécial cède sa place au contact) */
+      speciauxMax: [3, 3, 3, 3, 3, 4, 4, 5, 5, 6] as number[],
     },
     /**
      * LE CLIGNOTEUR (Keko, 14/12 : « fais un essai avec le clignoteur » — un quatrième spécial) : il s'approche ; à
@@ -4597,6 +4601,13 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   if (tireur(sorte) && combien(tireur) >= c.invasion.tireursMax) sorte = undefined
   // (LES RAYONNEURS, LES CUIRASSIERS, LES GARDIENS, chacun son `max` au plus à la fois par joueur)
   for (const s of ['rayonneur', 'cuirassier', 'gardien', 'clignoteur'] as const) if (sorte === s && combien((x) => x === s) >= c.invasion[s].max) sorte = undefined
+  // (LES SPÉCIAUX, `flot.speciauxMax` au plus en vie à la fois, selon le palier — une paire de tisseurs compte pour un)
+  const special = (s?: SorteDInsecte): boolean => s !== undefined && c.invasion.flot.speciaux[s] !== undefined
+  if (special(sorte) && seules === undefined) {
+    const SM = c.invasion.flot.speciauxMax
+    const vivants = combien((x) => special(x) && x !== 'tisseur') + Math.ceil(combien((x) => x === 'tisseur') / 2)
+    if (vivants >= SM[Math.min(SM.length - 1, Math.max(0, palier - 1))]) sorte = undefined
+  }
   // (LE SCINDEUR : seuls ses entiers comptent ; LES TISSEURS naissent par deux — voir `invasion.scindeur`, `invasion.tisseur` ;
   // hors des spéciaux, ils ont leurs plafonds à eux)
   const scindeursPleins = m.ennemis.filter((x) => x.sorte === 'scindeur' && x.scission === undefined).length >= c.invasion.scindeur.max
