@@ -6178,14 +6178,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         enJeu = false
         demarrer()
       }, 'achat')
-      // (… ou retour au hangar — EN VERT, Keko, 14/12 : « une texture un peu différente, que Rejouer et Hangar se
+      // (… ou retour au hangar — EN OR COMME « REJOUER », Keko, 14/12 : « une texture un peu différente, que Rejouer et Hangar se
       // distinguent » des « Stats » et « Dégâts » dessous, restés en acier ; le métal gris essayé d'abord : « moche, grisé, on
-      // dirait un bouton qu'on ne peut pas cliquer » ; l'acier clair aussi, trop pâle)
+      // dirait un bouton qu'on ne peut pas cliquer » ; l'acier clair aussi, trop pâle ; le vert, « pas fan » : « au pire, en jaune comme Rejouer »)
       bouton(p, ensemble ? xb : xb + bw + 6, yB + dy, bh, 17, 'Hangar', true, () => {
         choixDeTalent = null
         reserveDeTalents = 0
         enJeu = false
-      }, 'retour', 'vert')
+      }, 'retour', 'or')
       // (… ET DESSOUS, LES STATS ET LES DÉGÂTS — voir `panneauDeFin`)
       const bs = largeurDe('Dégâts', GRAS) + 26
       const xs = Math.round(W / 2 - (2 * bs + 6) / 2)
