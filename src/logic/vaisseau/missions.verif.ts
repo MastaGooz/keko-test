@@ -1,7 +1,8 @@
 /**
  * Vérifications des missions du vortex, sans navigateur.
  */
-import { progressionTotale, aReclamer, aVenir, BRANCHES, brancheVisible, cleDe, estDebloque, lireMissions, missionActive, missionsNeuves, noter, progresDe, reclamer, texteDe, type Pret } from './missions.ts'
+import { VAISSEAU } from './jeu.ts'
+import { TYPES_D_EVENEMENTS, progressionTotale, aReclamer, aVenir, BRANCHES, brancheVisible, cleDe, estDebloque, lireMissions, missionActive, missionsNeuves, noter, progresDe, reclamer, texteDe, type Pret } from './missions.ts'
 
 let echecs = 0
 function verifier(quoi: string, vrai: boolean): void {
@@ -53,7 +54,7 @@ verifier('un vaisseau pas prêt : son déblocage n’a pas de mission active, et
 // RELU SANS CONFIANCE
 const lu = lireMissions({ debloques: ['vaisseau:kraken', 3], faites: ['chasseur-1', 'zut'], progres: { 'chasseur-2': 12, zut: 4, 'chasseur-3': -1 }, especes: { miniBossDifferents: ['colosse', 'colosse', 2] } })
 verifier('relu sans confiance : le Chasseur toujours débloqué, les inconnues tombent, les espèces sans doublon', lu.debloques.join() === 'vaisseau:chasseur,vaisseau:kraken' && lu.faites.join() === 'chasseur-1' && JSON.stringify(lu.progres) === '{"chasseur-2":12}' && lu.especes.miniBossDifferents.join() === 'colosse' && JSON.stringify(lireMissions(null)) === JSON.stringify(missionsNeuves()))
-verifier('les textes : à l’infinitif, l’espace insécable des milliers', texteDe(branche('chasseur').missions[0]) === 'Abattre 3 000 ennemis' && texteDe(branche('debloquer-prisme').missions[0]) === 'Réussir 6 types d’événements différents')
+verifier('les textes : à l’infinitif, l’espace insécable des milliers', texteDe(branche('chasseur').missions[0]) === 'Abattre 3 000 ennemis' && texteDe(branche('debloquer-prisme').missions[0]) === 'Résoudre 6 événements différents')
 
 verifier('la progression totale : 0 au départ, une mission faite sur toutes ensuite', progressionTotale(e0) === 0 && Math.abs(progressionTotale(r!.etat) - 1 / BRANCHES.reduce((n, b) => n + b.missions.length, 0)) < 1e-9)
 
@@ -63,5 +64,14 @@ const usages = (c: string): string[] => BRANCHES.flatMap((b) => b.missions.filte
 const alternees = BRANCHES.filter((b) => b.vaisseau !== undefined).every((b) => b.missions.slice(0, 4).map((mi) => mi.recompense.sorte).join() === 'arme,peau,arme,peau')
 verifier(`deux quêtes uniques : les événements d'une partie ${usages('evenementsPartie').join()} (debloquer-ingenieur), les mini-boss ${usages('miniBoss').join()} (debloquer-salamandre) ; chaque suite alterne arme et apparence (${alternees})`,
   usages('evenementsPartie').join() === 'debloquer-ingenieur' && usages('miniBoss').join() === 'debloquer-salamandre' && alternees)
+
+// LES APPARENCES, LES MÊMES QUÊTES POUR TOUS (Keko, 14/12) : la première au niveau 30 dans une partie, l'avant-dernière
+// chaque sorte d'événement réussie, la dernière un boss ; et ces sortes sont bien celles de la partie
+const quetesDesPeaux = BRANCHES.filter((b) => b.vaisseau !== undefined).every((b) => {
+  const [p1, p2, p3] = [b.missions[1], b.missions[3], b.missions[4]]
+  return p1.compteur === 'niveauPartie' && p1.cible === 30 && p2.compteur === 'typesDEvenements' && p2.cible === TYPES_D_EVENEMENTS && p3.compteur === 'boss' && p3.cible === 1
+})
+const sortes = VAISSEAU.invasion.progression.ordre.filter((x) => x !== 'miniBoss').length
+verifier(`les apparences de chaque vaisseau : niveau 30, ${TYPES_D_EVENEMENTS} événements différents (${sortes} sortes dans la partie), un boss (${quetesDesPeaux})`, quetesDesPeaux && sortes === TYPES_D_EVENEMENTS)
 
 if (echecs > 0) throw new Error(`${echecs} vérification(s) en échec`)

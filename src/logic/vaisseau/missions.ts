@@ -62,8 +62,15 @@ const deblocage = (id: string, titre: string, visible: string | undefined, compt
 /** LE PREMIER VAISSEAU, ouvert d'emblée avec sa première arme et ses apparences libres. */
 export const PREMIER = 'chasseur'
 
+/** LES SORTES D'ÉVÉNEMENTS de la partie (`invasion.progression.ordre`, sans le mini-boss — `missions.verif.ts` le vérifie). */
+export const TYPES_D_EVENEMENTS = 8
+
+// (LES APPARENCES DE CHAQUE VAISSEAU, LES MÊMES QUÊTES — Keko, 14/12 : « pour tous les véhicules : le premier skin, atteindre le
+// niveau 30 ; l'avant-dernier, réussir chacun des différents événements — « résoudre X événements différents », au cas où on
+// en rajoute ; le dernier, vaincre un boss » ; les armes gardent chacune la leur ; les Missions du Chasseur, améliorer 6 fois
+// une même arme, d'abord 8 : « dur, surtout pour le premier »)
 export const BRANCHES: Branche[] = [
-  suite('chasseur', 'Chasseur', [['ennemis', 3000, arme('arme-mitrailleuse')], ['niveauPartie', 30, peau('chasseur', 'jungle')], ['ameliorationsPartie', 8, arme('arme-minimissiles')], ['evenements', 10, peau('chasseur', 'polaire')], ['boss', 1, peau('chasseur', 'pourpre')]]),
+  suite('chasseur', 'Chasseur', [['ennemis', 3000, arme('arme-mitrailleuse')], ['niveauPartie', 30, peau('chasseur', 'jungle')], ['ameliorationsPartie', 6, arme('arme-minimissiles')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('chasseur', 'polaire')], ['boss', 1, peau('chasseur', 'pourpre')]]),
   // (ÉCHANGÉS — Keko, 14/12 : « détruire 50 astéroïdes, c'est hyper facile, alors que 4 événements dans une partie, ce n'est
   // pas évident » : l'Ingénieur aux quatre événements, la Salamandre à un mini-boss ; d'abord la Salamandre aux événements,
   // l'Ingénieur aux astéroïdes)
@@ -77,15 +84,15 @@ export const BRANCHES: Branche[] = [
   deblocage('kraken', 'Kraken', undefined, 'miniBossDifferents', 2, 'kraken', true),
   deblocage('sentinelle', 'Sentinelle', undefined, 'nouvellesArmesPartie', 3, 'sentinelle', true),
   deblocage('prisme', 'Prisme', undefined, 'typesDEvenements', 6, 'prisme', true),
-  suite('salamandre', 'Salamandre', [['asteroides', 30, arme('arme-rayon')], ['nouvellesArmesPartie', 2, peau('salamandre', 'givre')], ['colosse', 2, arme('arme-napalm')], ['niveauPartie', 40, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
-  suite('ingenieur', 'Ingénieur', [['asteroides', 40, arme('arme-scie')], ['ennemis', 8000, peau('ingenieur', 'desert')], ['evenements', 12, arme('arme-fleau')], ['ameliorationsPartie', 10, peau('ingenieur', 'marine')], ['boss', 3, peau('ingenieur', 'rouille')]]),
-  suite('kraken', 'Kraken', [['ennemisPartie', 2500, arme('arme-nuee')], ['spectre', 2, peau('kraken', 'volcan')], ['nouvellesArmesPartie', 3, arme('arme-rejetons')], ['evenements', 15, peau('kraken', 'toxique')], ['boss', 1, peau('kraken', 'ivoire')]]),
+  suite('salamandre', 'Salamandre', [['asteroides', 30, arme('arme-rayon')], ['niveauPartie', 30, peau('salamandre', 'givre')], ['colosse', 2, arme('arme-napalm')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
+  suite('ingenieur', 'Ingénieur', [['asteroides', 40, arme('arme-scie')], ['niveauPartie', 30, peau('ingenieur', 'desert')], ['evenements', 12, arme('arme-fleau')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('ingenieur', 'marine')], ['boss', 1, peau('ingenieur', 'rouille')]]),
+  suite('kraken', 'Kraken', [['ennemisPartie', 2500, arme('arme-nuee')], ['niveauPartie', 30, peau('kraken', 'volcan')], ['nouvellesArmesPartie', 3, arme('arme-rejetons')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('kraken', 'toxique')], ['boss', 1, peau('kraken', 'ivoire')]]),
   deblocage('vouivre', 'Vouivre', 'vaisseau:kraken', 'ennemis', 10000, 'vouivre'),
   deblocage('devoreur', 'Dévoreur', 'vaisseau:kraken', 'colosse', 4, 'mante'),
-  suite('sentinelle', 'Sentinelle', [['niveauSansVie', 30, arme('arme-chaine')], ['asteroides', 40, peau('sentinelle', 'jade')], ['spectre', 2, arme('arme-aura')], ['evenements', 12, peau('sentinelle', 'obsidienne')], ['boss', 2, peau('sentinelle', 'corail')]]),
+  suite('sentinelle', 'Sentinelle', [['niveauSansVie', 30, arme('arme-chaine')], ['niveauPartie', 30, peau('sentinelle', 'jade')], ['spectre', 2, arme('arme-aura')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('sentinelle', 'obsidienne')], ['boss', 1, peau('sentinelle', 'corail')]]),
   deblocage('frimas', 'Frimas', 'vaisseau:sentinelle', 'ameliorationsPartie', 10, 'frimas'),
   deblocage('pulsar', 'Pulsar', 'vaisseau:sentinelle', 'evenements', 15, 'pulsar'),
-  suite('prisme', 'Prisme', [['violets', 50, arme('arme-cristaux')], ['ameliorationsPartie', 8, peau('prisme', 'saphir')], ['colosse', 3, arme('arme-rail')], ['niveauPartie', 40, peau('prisme', 'amethyste')], ['boss', 1, peau('prisme', 'onyx')]]),
+  suite('prisme', 'Prisme', [['violets', 50, arme('arme-cristaux')], ['niveauPartie', 30, peau('prisme', 'saphir')], ['colosse', 3, arme('arme-rail')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('prisme', 'amethyste')], ['boss', 1, peau('prisme', 'onyx')]]),
   deblocage('tesseract', 'Tesseract', 'vaisseau:prisme', 'spectre', 3, 'tesseract'),
   deblocage('neant', 'Néant', 'vaisseau:prisme', 'asteroides', 80, 'neant'),
 ]
@@ -190,7 +197,7 @@ export function texteDe(mi: Mission): string {
     case 'spectre': return s ? `Vaincre le spectre ${n} fois` : 'Vaincre le spectre'
     case 'evenements': return `Réussir ${n} événements`
     case 'evenementsPartie': return `Réussir ${n} événements dans une même partie`
-    case 'typesDEvenements': return `Réussir ${n} types d’événements différents`
+    case 'typesDEvenements': return `Résoudre ${n} événements différents`
     case 'asteroides': return `Détruire ${n} astéroïdes`
     case 'violets': return `Ramasser ${n} cristaux violets`
     case 'niveauPartie': return `Atteindre le niveau ${n} dans une partie`
