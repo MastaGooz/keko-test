@@ -11917,6 +11917,10 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Les flèches des buts, de près et à la fin (14/12)
+
+Keko : « pour les objectifs qui n'ont pas de flèche sur leur position — les tourelles à détruire, les capsules à ramasser, les astéroïdes d'or —, mettre la flèche à une certaine distance d'un objectif, ou dans les 30 dernières secondes : beaucoup de frustration des joueurs qui n'ont pas réussi leur objectif parce qu'ils ont passé du temps dans la carte à chercher sans rien trouver ». Ces buts étaient tus exprès, la relique Détecteur seule les montrait. Maintenant, sans elle (`dessinerLeDetecteur(p, false)`) : la flèche d'or d'un but, son symbole au bout, paraît au bord dès que le vaisseau en est à 420 au plus (`PRES_D_UN_BUT`), et celles de TOUS les buts restants dans les 30 dernières secondes de l'événement (`FIN_D_UN_BUT`). Le Détecteur montre toujours tout, tout le temps, et les coffres. *420 et 30 s de moi (30 s, de Keko).*
+
 ### La courbe d'expérience adoucie, la recherche doublée (14/12)
 
 - L'EXPÉRIENCE (Keko : « satisfait du niveau qu'on atteint en fin de partie ; on prend les niveaux un peu trop vite au début et trop lentement vers la fin ») : chaque niveau 6 % plus cher que le précédent (d'abord 8 %), `xpCourbe.facteur` 34 → 80 — l'expérience de l'ancien niveau 55 (27 270) mène toujours au 55. Le niveau 10 demande 60 points au lieu de 39 (atteindre le 10 en demande 1,5 fois plus), le 20 166 au lieu de 118, le 40 698 au lieu de 655 ; le 50 1 309 au lieu de 1 448, le 55 1 776 au lieu de 2 141. Les spéciales des niveaux 10, 20, 30 tombent donc un peu plus tard.

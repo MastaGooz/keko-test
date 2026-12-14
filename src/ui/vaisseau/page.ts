@@ -20254,8 +20254,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * DÉTECTEUR, la relique (Keko, 13/12 — voir `ConfigVaisseau.detecteur`) : hors de l'écran, une flèche vers chaque coffre
    * (cyan, son symbole) et vers les buts des quêtes de recherche — les tourelles des nids, les roches et l'or, les capsules
    * (d'or, le symbole de l'événement) — que les flèches de la barre taisent exprès.
+   * SANS LUI (`tous` faux — Keko, 14/12 : « beaucoup de frustration des joueurs qui n'ont pas accompli leur objectif parce
+   * qu'ils ont passé du temps à chercher sans rien trouver ; mettre la flèche à une certaine distance d'un objectif, ou dans
+   * les 30 dernières secondes ») : la flèche d'un but de la quête paraît quand le vaisseau en est à `PRES_D_UN_BUT` au plus,
+   * et celles de tous les buts restants dans les `FIN_D_UN_BUT` dernières secondes de l'événement ; pas de coffres.
    */
-  function dessinerLeDetecteur(p: Peintre): void {
+  const PRES_D_UN_BUT = 420
+  const FIN_D_UN_BUT = 30
+  function dessinerLeDetecteur(p: Peintre, tous = true): void {
     if (m.phase !== 'vol') return
     p.place(0, 0)
     const e = couvreApplique ? 2 : 1
@@ -20268,11 +20274,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       dessinerUneFleche(p, ou.x, ou.y, a, corps[2], corps[4], 0.45)
       dessinerUneIcone(p, ou.x - Math.cos(a) * 14 * e, ou.y - Math.sin(a) * 14 * e, motif, { '#': corps[3], o: corps[0] }, e)
     }
-    for (const g of m.ennemis) if (g.asteroide?.coffre === true) fleche(g.corps.x, g.corps.y, CYAN_DU_DETECTEUR, SYMBOLE_COFFRE)
+    if (tous) for (const g of m.ennemis) if (g.asteroide?.coffre === true) fleche(g.corps.x, g.corps.y, CYAN_DU_DETECTEUR, SYMBOLE_COFFRE)
     const en = m.progression?.enCours
     if (en === undefined || en === null || (en.sorte !== 'nids' && en.sorte !== 'or' && en.sorte !== 'capsules')) return
     const lieux = [...lieuxDeLEvenement(en), ...(en.sorte === 'or' ? en.objets.map((o) => ({ x: o.x, y: o.y })) : [])]
-    for (const l of lieux) fleche(l.x, l.y, OR_DES_OBJECTIFS, symboleDe(en.sorte))
+    const finit = en.fin - m.t <= FIN_D_UN_BUT
+    for (const l of lieux) if (tous || finit || Math.hypot(l.x - m.vaisseau.x, l.y - m.vaisseau.y) <= PRES_D_UN_BUT) fleche(l.x, l.y, OR_DES_OBJECTIFS, symboleDe(en.sorte))
   }
   /**
    * UNE BANDE DE RAYON (le rayonneur, le spectre) : de (x0, y0) dans la direction (dx, dy), longue de `L`, large de `largeur`
@@ -30610,7 +30617,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… PAS DE FLÈCHE NI D'ANNONCE POUR UN COFFRE — Keko, 12/12 : « n'indique pas qu'un coffre a spawn ni sa position via
     // flèche, c'est secret » : elles sont retirées, `git log` les garde)
     if (VORTEX) dessinerLesMarqueurs(p)
-    if (VORTEX && CONF.detecteur) dessinerLeDetecteur(p)
+    if (VORTEX) dessinerLeDetecteur(p, CONF.detecteur)
     // (le second abattu : son compte du retour, sur son épave)
     chacunDesAutres(() => dessinerLeRetour(p))
     if (VORTEX && !CONF.invasion.sansPortail) dessinerLAnnonceDeLaVague(p)
