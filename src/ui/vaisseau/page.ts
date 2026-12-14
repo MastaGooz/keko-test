@@ -4799,7 +4799,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLeChoixDeTalent(p: Peintre): void {
     const ch = choixDeTalent
     if (ch === null) {
-      arsenal = null
+      // (… SAUF SI LES STATS SONT OUVERTES ailleurs — Keko, 14/12 : « dans l'écran des stats de la fin, je ne peux pas cliquer
+      // sur l'arme » : sans choix de cartes, l'arme regardée retombait à rien à chaque image, en pause comme à la fin)
+      if (!statsEnPause && panneauDeFin !== 'stats') arsenal = null
       outilDuChoix = null
       cartesVues = []
       return
@@ -6176,13 +6178,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         enJeu = false
         demarrer()
       }, 'achat')
-      // (… ou retour au hangar — EN MÉTAL CLAIR, Keko, 14/12 : « une texture un peu différente, que Rejouer et Hangar se
-      // distinguent » des « Stats » et « Dégâts » dessous, restés en acier)
+      // (… ou retour au hangar — EN VERT, Keko, 14/12 : « une texture un peu différente, que Rejouer et Hangar se
+      // distinguent » des « Stats » et « Dégâts » dessous, restés en acier ; le métal gris essayé d'abord : « moche, grisé, on
+      // dirait un bouton qu'on ne peut pas cliquer » ; l'acier clair aussi, trop pâle)
       bouton(p, ensemble ? xb : xb + bw + 6, yB + dy, bh, 17, 'Hangar', true, () => {
         choixDeTalent = null
         reserveDeTalents = 0
         enJeu = false
-      }, 'retour', 'metal')
+      }, 'retour', 'vert')
       // (… ET DESSOUS, LES STATS ET LES DÉGÂTS — voir `panneauDeFin`)
       const bs = largeurDe('Dégâts', GRAS) + 26
       const xs = Math.round(W / 2 - (2 * bs + 6) / 2)

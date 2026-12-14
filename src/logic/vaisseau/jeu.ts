@@ -3617,7 +3617,7 @@ function eclaterLaRoche(c: ConfigVaisseau, m: Monde, a: Asteroide, ev: Evenement
  * LES DÉGÂTS PAR ATTAQUE (Keko, 14/12 : « à la fin, un tableau avec chaque arme, les dégâts qu'elle a faits, en chiffres et
  * en pourcentage des dégâts totaux, et le nombre d'ennemis qu'elle a tués ») : tout coup porté à un ennemi passe par ici,
  * avec sa SOURCE — l'identifiant de l'arme, ou un état (`brulure`, `corrosion`, `electrocution`, `poison`), ou autre chose
- * (`averse`, `kamikaze`, `collision`, `retour`, `bombe`). Ne compte que ce qui entame vraiment : pas une roche, pas un
+ * (`averse`, `kamikaze`, `retour`, `bombe` ; les collisions, plus — Keko, 14/12). Ne compte que ce qui entame vraiment : pas une roche, pas un
  * invincible, pas au-delà de la vie qui restait. Le dernier qui l'a touché est noté : c'est lui qui le tue
  * (`Monde.attaques`, au pilote dont c'est le tour).
  */
@@ -5908,6 +5908,7 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
           encaisse()
           briser()
         } else {
+          blesser(m, o, Math.max(0, o.pv), 'averse') // (la vague l'abat net : ce qui lui restait compte pour elle — Keko, 14/12 : « je n'ai pas eu la ligne astéroïdes »)
           o.pv = Math.min(o.pv, 0)
           abattreLEnnemi(c, m, o, ev)
         }
@@ -7205,7 +7206,7 @@ function heurterLesVaisseaux(c: ConfigVaisseau, m: Monde, ev: Evenement[]): bool
       if (contreJoueur > 0) encaisser(c, m, choc.x, choc.y, contreJoueur, ev)
       const contreRival = protege ? 0 : coutDuChoc(c, choc, c.collision.degatsEnnemi)
       if (contreRival > 0) {
-        blesser(m, e, contreRival, 'collision')
+        blesser(m, e, contreRival, undefined) // (hors du tableau de la fin — Keko, 14/12 : « la collision, on s'en fout »)
         ev.push({ type: 'ennemiTouche', id: e.id, x: choc.x, y: choc.y, critique: false })
       }
     }
@@ -9367,7 +9368,7 @@ function achever(c: ConfigVaisseau, m: Monde, avant: Map<Ennemi, number>, ev: Ev
     if (!m.ennemis.includes(e) || e.pv >= pv || e.pv <= 0 || e.grand === true || e.asteroide !== undefined) continue
     if (e.pv >= 0.1 * (e.pv0 ?? pv)) continue
     ev.push({ type: 'execution', x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e) })
-    e.pv = 0
+    blesser(m, e, e.pv, e.dernierCoup)
     abattreLEnnemi(c, m, e, ev)
   }
 }
@@ -13152,7 +13153,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         // (UN CRITIQUE QUI EXÉCUTE abat net ce qui n'est ni grand ni roche — voir `Arme.execute` ; s'il en réchappait, la page
         // le montre)
         if (coup.critique && o.execute === true && e.asteroide === undefined && e.grand !== true && e.pv > 0) {
-          e.pv = 0
+          blesser(m, e, e.pv, o.arme)
           ev.push({ type: 'execution', x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e) })
         }
         ev.push({ type: 'ennemiTouche', id: e.id, x: ba === undefined ? o.x : e.corps.x, y: ba === undefined ? o.y : e.corps.y, critique: coup.critique })
@@ -13186,7 +13187,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
         blesser(m, e, coup.degats, o.arme)
         if (coup.critique) designer(m, e, o.designation, ev)
         if (coup.critique && o.execute === true && e.asteroide === undefined && e.grand !== true && e.pv > 0) {
-          e.pv = 0
+          blesser(m, e, e.pv, o.arme)
           ev.push({ type: 'execution', x: e.corps.x, y: e.corps.y, rayon: rayonDe(c, e) })
         }
         ev.push({ type: 'ennemiTouche', id: e.id, x: o.x, y: o.y, critique: coup.critique })
