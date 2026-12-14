@@ -27396,7 +27396,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             ouverturesDeCoffre.push({ fx, x: ev.x, y: ev.y })
           }
           if (!dessinDuSecond) {
-            jouerUnNouveauSon('coffreOuverture')
+            // (… CALÉ SUR L'ANIMATION, QUI SAUTE SES SECOUSSES — Keko, 14/12 : « le son d'ouverture arrive trop tard par rapport à
+            // l'ouverture » : le son saute les mêmes 0,72 s, ses pinces claquent avec le couvercle)
+            jouerUnNouveauSon('coffreOuverture', 1, AVANCE_DE_L_OUVERTURE)
             secousse = Math.max(secousse, 0.4)
           }
           break

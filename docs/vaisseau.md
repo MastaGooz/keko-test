@@ -11960,7 +11960,7 @@ Keko : « quand on a la carte spéciale de l'Empire qui rend invulnérable briè
 
 ### Le coffre s'ouvre tout de suite (14/12)
 
-Keko : « quand je le tue, la barre de vie disparaît, mais le coffre garde la même image brièvement avant de s'ouvrir ; il faudrait que ce soit plus rapide, pour qu'on comprenne bien que ça y est, il est détruit ». L'animation de `keko/coffre` commence par 0,8 s de secousses avant que le couvercle saute (`T_OPEN`) : détruit, elle part maintenant de 0,72 s (`AVANCE_DE_L_OUVERTURE`) — le couvercle saute 0,08 s après le coup. La puce sort d'autant plus tôt, et se prend d'autant plus tôt (`coffres.puceApres` 3,4 → 2,7 s, toujours une fois l'animation effacée).
+Keko : « quand je le tue, la barre de vie disparaît, mais le coffre garde la même image brièvement avant de s'ouvrir ; il faudrait que ce soit plus rapide, pour qu'on comprenne bien que ça y est, il est détruit ». L'animation de `keko/coffre` commence par 0,8 s de secousses avant que le couvercle saute (`T_OPEN`) : détruit, elle part maintenant de 0,72 s (`AVANCE_DE_L_OUVERTURE`) — le couvercle saute 0,08 s après le coup. La puce sort d'autant plus tôt, et se prend d'autant plus tôt (`coffres.puceApres` 3,4 → 2,7 s, toujours une fois l'animation effacée). LE SON AUSSI (Keko : « le son d'ouverture arrive trop tard par rapport à l'ouverture ») : il saute les mêmes 0,72 s (`jouerUnNouveau(…, depuis)`), ses pinces claquent avec le couvercle.
 
 ### Les grands paient, le Léviathan entier, le rayonneur moins précis (14/12)
 

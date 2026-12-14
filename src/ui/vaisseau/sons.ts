@@ -367,7 +367,8 @@ try {
   // ces sons se taisent
 }
 /** Joue un son nouveau de Lumina (voir `NOUVEAUX_LUMINA`), d'un coup, à `volume` (0 à 1). */
-export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): void {
+/** (`depuis` : le son part de tant de secondes dans son fichier — le coffre, dont l'animation saute son début.) */
+export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1, depuis = 0): void {
   try {
     // (plusieurs prises : jouées tour à tour)
     const prises = (nouveauxLumina.get(nom) ?? []).filter((x) => x !== undefined)
@@ -388,7 +389,7 @@ export function jouerUnNouveau(nom: keyof typeof NOUVEAUX_LUMINA, volume = 1): v
       filtre.Q.value = 0.5
       source.connect(filtre).connect(gain).connect(sortieDe(ctx))
     } else source.connect(gain).connect(sortieDe(ctx))
-    source.start()
+    source.start(0, Math.min(depuis, Math.max(0, b.duration - 0.01)))
   } catch {
     // un son raté ne casse rien
   }
