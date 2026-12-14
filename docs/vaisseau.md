@@ -11915,6 +11915,14 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### La courbe des vies, et les grands divisés par deux (14/12)
+
+Keko : « les monstres ont un peu trop de points de vie quand je joue ; je dépends énormément des vagues d'astéroïdes et des kamikazes pour infliger des dégâts » ; « du petit au cornu ×4, puis ×6 pour l'éventreur… recalcule la courbe, que le rapport entre deux tiers d'une même faction soit cohérent » ; « la mêlée plus résistante, la distance plus fragile ; le kamikaze assez fragile, le clignoteur un peu plus costaud, les tisseurs assez fragiles, le gardien le plus tanky des spéciaux ».
+- UNE RÉFÉRENCE QUI MONTE DE 38 % PAR PALIER, 180 au premier (3 270 au dixième), lue au palier d'arrivée de chaque sorte : le contact à 100 %, la distance à 50 ; le kamikaze 40 (gardé à 120 : en dessous, son explosion n'abattrait plus une autre larve), les tisseurs 50 chacun, le clignoteur 80, le gardien 100 ; le scindeur entier 60 — avec ses moitiés et ses quarts, 1,3 fois la référence à abattre.
+- EN POINTS : petit 60 ; cornu 240 → 180 ; cracheur 180 → 120 ; kamikaze 120 ; éventreur 1 440 → 480 ; cracheur lourd 1 080 → 330 ; clignoteur 1 260 → 540 ; tisseurs 3 360 → 450 chacun ; scindeur 4 800 → 750 (1 640 en tout) ; mortier 4 200 → 840 ; gardien 5 760 → 1 680 ; cuirassier 4 500 → 2 400 (Keko : « c'est ok ») ; rayonneur 3 840 → 1 620.
+- LE MINI-BOSS ET LE BOSS ÷2 (Keko : « on divise par 2 la vie du mini-boss et du boss ») : colosse 31 080 → 15 540, spectre 25 920 → 12 960, Léviathan tête 24 000 → 12 000, anneaux 9 600 → 4 800.
+- Ce qui ne bouge pas, et pèse donc plus : l'explosion d'un kamikaze sur les insectes (200 : elle abat maintenant un cornu et un cracheur), celle du retour (1 800).
+
 ### Les spéciaux : les bas de gamme plus souvent, et un plafond qui monte (14/12)
 
 Keko : « il faudrait que les chances du clignoteur soient supérieures à celles du tisseur ; plus de chances d'avoir les ennemis low tier, moins les high tier, comme le gardien et le tisseur. De plus, un cap maximal de 3 ennemis spéciaux à la fois, et que ce cap augmente au fur et à mesure de la partie. »
