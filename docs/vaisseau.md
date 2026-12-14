@@ -11915,6 +11915,15 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Le clignoteur, un quatrième spécial à l'essai (14/12)
+
+Keko : « j'aimerais bien un 4e ennemi spécial, vu qu'on en a 4 de chaque » ; parmi le Clignoteur, le Harponneur, le Semeur et le Mimique : « fais un essai avec le clignoteur, qu'on voit ce que ça donne ». `invasion.clignoteur`.
+- IL SE TÉLÉPORTE : à 170 du vaisseau au plus (45 au moins), sa recharge passée, il ANNONCE son saut — un cercle rouge au sol de 24, là où le vaisseau sera dans 0,6 s s'il garde sa course, qui se remplit en 1 s, une croix au centre, son cœur qui bat en rouge — puis SURGIT au centre : tout vaisseau dans le cercle prend 2,5 morsures. Il mord ensuite comme les autres ; 5 s jusqu'au saut suivant (1,5 s avant le premier). Figé, l'annonce attend ; sous givre, elle ralentit. Un seul saut annoncé à la fois (deux qui tombaient ensemble abattaient le Chasseur). Événements `clignoteurAnnonce`, `clignoteurSurgit` (un éclair au départ et à l'arrivée, des étincelles rouges).
+- 40 fois la vie d'un petit (2 400), 2 au plus à la fois, 10 points.
+- À L'ESSAI, HORS DU FLOT : `&clignoteurs=P`, `&seules=clignoteur`. Pas encore de son (il se fera avec Lumina).
+- LE DESSIN : une fléchette effilée, une sphère au cœur, des mandibules (`TRAQUEURS.clignoteur`) ; au bestiaire.
+- *Tous les chiffres sont de moi.*
+
 ### L'essai de Lumina SFX, sur le railgun seul (03/12)
 
 Keko : « tu connais Lumina SFX ? — un skill pour le son » ; « fais une vérification de sécurité évidemment avant » ; puis « fais le test uniquement pour le son du railgun ». LUMINA SFX (LuminaBench, github.com/LuminaBench/lumina-sfx, version 1.5.0) : un skill de Claude Code, 2 882 bruitages en recettes TypeScript, rendus en WAV hors ligne.

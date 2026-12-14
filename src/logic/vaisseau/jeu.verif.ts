@@ -9020,4 +9020,36 @@ for (const vortex of [true, false]) {
     Math.abs(petit - 0.065) < 1e-9 && Math.abs(pd('cuirassier') - 0.052) < 1e-9 && Math.abs(pd('rayonneur') - 0.03) < 1e-9 && Math.abs(pd('larve') - 0.05) < 1e-9 && Math.abs(pd('gardien') - 0.02) < 1e-9 && pd('moucheron') === 0)
 }
 
+// LE CLIGNOTEUR (Keko, 14/12, à l'essai) : à portée, il annonce son saut, puis surgit au centre du cercle une seconde plus
+// tard ; le vaisseau resté dedans est touché, celui qui en est sorti ne l'est pas
+{
+  const ck = { ...VAISSEAU, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true } } as ConfigVaisseau
+  const K = ck.invasion.clignoteur.saut
+  const essai = (fuir: boolean): { annonces: number; surgi: boolean; touche: boolean; pres: number } => {
+    const w = nouveauMonde(ck, fuir ? 68 : 67)
+    w.invasion.prochainA = 1e9
+    const { x, y } = w.vaisseau
+    w.ennemis = [{ id: 9701, corps: { ...nouveauVaisseau(), x: x + 100, y, cap: Math.PI }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 0.01, butin: 0, cargaison: cargaisonVide(), sorte: 'clignoteur', mordA: 1e9 }]
+    let annonces = 0
+    let surgi = false
+    let touche = false
+    for (let i = 0; i < 90 && !surgi; i++) {
+      for (const e of avancerLeMonde(ck, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+        if (e.type === 'clignoteurAnnonce') {
+          annonces++
+          if (fuir) w.vaisseau = { ...w.vaisseau, x: w.vaisseau.x, y: w.vaisseau.y + K.rayon * 3 }
+        }
+        if (e.type === 'clignoteurSurgit') (surgi = true), (touche = e.touche)
+      }
+      if (!fuir || annonces === 0) w.vaisseau = { ...w.vaisseau, vx: 0, vy: 0 }
+    }
+    const e = w.ennemis.find((o) => o.id === 9701)!
+    return { annonces, surgi, touche, pres: Math.hypot(e.corps.x - x, e.corps.y - y) }
+  }
+  const reste = essai(false)
+  const fuit = essai(true)
+  verifier(`le clignoteur : annonce (${reste.annonces}), surgit (${reste.surgi}) à ${reste.pres.toFixed(0)} du vaisseau resté, touché (${reste.touche}) ; sorti du cercle, touché (${fuit.touche})`,
+    reste.annonces === 1 && reste.surgi && reste.touche && reste.pres < K.rayon && fuit.surgi && !fuit.touche)
+}
+
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

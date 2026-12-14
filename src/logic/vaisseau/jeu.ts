@@ -852,6 +852,16 @@ export const VAISSEAU = {
       distance: { cracheur: [0, 1, 1, 1, 0.6, 0.6, 0.6, 0.45, 0.45, 0.4], cracheurLourd: [0, 0, 0, 0, 0.4, 0.4, 0.4, 0.3, 0.3, 0.28], mortier: [0, 0, 0, 0, 0, 0, 0, 0.25, 0.25, 0.2], rayonneur: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.12] } as Partial<Record<SorteDInsecte, number[]>>,
       speciaux: { larve: [0, 0, 1, 1, 1, 0.6, 0.6, 0.5, 0.5, 0.5], tisseur: [0, 0, 0, 0, 0, 0.4, 0.4, 0.3, 0.3, 0.3], gardien: [0, 0, 0, 0, 0, 0, 0, 0.2, 0.2, 0.2] } as Partial<Record<SorteDInsecte, number[]>>,
     },
+    /**
+     * LE CLIGNOTEUR (Keko, 14/12 : « fais un essai avec le clignoteur » — un quatrième spécial) : il s'approche ; à
+     * `saut.portee` du vaisseau (pas plus près que `saut.min`), sa recharge passée, il ANNONCE son saut — un cercle rouge au
+     * sol, de `saut.rayon`, là où le vaisseau sera dans `saut.anticipe` × `saut.annonce` secondes — puis, `saut.annonce` plus
+     * tard, il SURGIT au centre du cercle : tout vaisseau dedans prend `saut.degats` morsures. Ensuite il mord comme les
+     * autres, jusqu'au saut suivant, `saut.recharge` plus tard. UN SEUL SAUT ANNONCÉ À LA FOIS (deux qui tombaient
+     * ensemble au même endroit abattaient le Chasseur d'un coup). Figé, son annonce attend ; sous givre, elle ralentit. À
+     * L'ESSAI : hors du flot (`&clignoteurs=P`, `&seules=clignoteur`). *Chiffres de moi.*
+     */
+    clignoteur: { vie: 40, taille: 2, vitesse: 30 / 40, morsure: 1.5, butin: 12, niveau: 48, plein: 48, minute: 0, palier: 99, part: 0, max: 2, saut: { portee: 170, min: 45, rayon: 24, annonce: 1, anticipe: 0.6, degats: 2.5, recharge: 5, premier: 1.5 } },
     tisseur: { vie: 112, taille: 2.2, vitesse: 27 / 40, morsure: 1.5, butin: 11, niveau: 48, plein: 48, minute: 0, palier: 5, part: 0.03, max: 4, fil: { portee: 190, ecart: 110, charge: 0.8, degats: 2, epaisseur: 4, cadence: 1, cherche: 220 } },
     cracheurLourd: { vie: 18, /** (×3 — Keko, 06/12 : la vie croît par palier, ×2 / ×3 / ×5 / ×8 ; d'abord 6) */ taille: 2.7, vitesse: 28 / 40, morsure: 2, butin: 12, /** (niveau 30 → 27 : la courbe exponentielle, au même moment de la partie — 04/12, voir `xpCourbe`) */ niveau: 27, plein: 27, minute: 0, palier: 3, part: 0.03, tir: { portee: 115, garde: 75, cadence: 3.8, charge: 0.65, vitesse: 95, vie: 2.6, degats: 2, eventail: { n: 3, ecart: 0.32 } } },
     /**
@@ -916,7 +926,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, serpent: 20, eventreur: 9, nid: 12, gardien: 15, scindeur: 6, tisseur: 12, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, serpent: 20, eventreur: 9, nid: 12, gardien: 15, clignoteur: 10, scindeur: 6, tisseur: 12, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -2661,6 +2671,8 @@ export type Ennemi = {
   /** UN TISSEUR (voir `invasion.tisseur`) : celui à qui il est lié ; et, sur le premier des deux, depuis quand leur fil est tendu. */
   lien?: number
   filDepuis?: number
+  /** LE SAUT ANNONCÉ D'UN CLIGNOTEUR (voir `invasion.clignoteur`) : où il surgira, et depuis quand c'est annoncé. */
+  clignote?: { x: number; y: number; depuis: number }
   /** LA VIE LIÉE D'UN TISSEUR (voir `lierLesVies`) : celle de la paire, à la dernière mise en commun. */
   pvLie?: number
   /** UN GRAND : un mini-boss, un boss (aucun encore) — une vrille le saisit sans l'immobiliser. */
@@ -3219,6 +3231,9 @@ export type Evenement =
   | { type: 'scindeurCoupe'; x: number; y: number; cap: number; rayon: number }
   /** Le fil d'une paire de tisseurs se tend, tombe, frappe un vaisseau (voir `invasion.tisseur`). */
   | { type: 'filTendu'; x: number; y: number }
+  /** Un clignoteur annonce son saut, puis surgit (voir `invasion.clignoteur`) ; `de` : d'où il part. */
+  | { type: 'clignoteurAnnonce'; id: number; x: number; y: number }
+  | { type: 'clignoteurSurgit'; id: number; x: number; y: number; de: { x: number; y: number }; touche: boolean }
   | { type: 'filCoupe'; x: number; y: number }
   | { type: 'filFrappe'; x: number; y: number }
   | { type: 'larveExplose'; x: number; y: number; rayon: number; touche: boolean }
@@ -3950,8 +3965,8 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
 export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.segment?.taille ?? (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)) * (e.echelle ?? 1)
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur' | 'nid' | 'gardien' | 'scindeur' | 'tisseur'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'serpent', 'eventreur', 'nid', 'gardien', 'scindeur', 'tisseur']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur' | 'nid' | 'gardien' | 'scindeur' | 'tisseur' | 'clignoteur'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'serpent', 'eventreur', 'nid', 'gardien', 'scindeur', 'tisseur', 'clignoteur']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
 export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : e.sorte === 'rayonneur' ? c.invasion.rayonneur.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */
@@ -4579,7 +4594,7 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   const tireur = (s?: SorteDInsecte): boolean => s === 'cracheur' || s === 'cracheurLourd' || s === 'mortier'
   if (tireur(sorte) && combien(tireur) >= c.invasion.tireursMax) sorte = undefined
   // (LES RAYONNEURS, LES CUIRASSIERS, LES GARDIENS, chacun son `max` au plus à la fois par joueur)
-  for (const s of ['rayonneur', 'cuirassier', 'gardien'] as const) if (sorte === s && combien((x) => x === s) >= c.invasion[s].max) sorte = undefined
+  for (const s of ['rayonneur', 'cuirassier', 'gardien', 'clignoteur'] as const) if (sorte === s && combien((x) => x === s) >= c.invasion[s].max) sorte = undefined
   // (LE SCINDEUR : seuls ses entiers comptent ; LES TISSEURS naissent par deux — voir `invasion.scindeur`, `invasion.tisseur` ;
   // hors des spéciaux, ils ont leurs plafonds à eux)
   const scindeursPleins = m.ennemis.filter((x) => x.sorte === 'scindeur' && x.scission === undefined).length >= c.invasion.scindeur.max
@@ -5133,6 +5148,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     // (… ET LE TÉLÉGRAPHE DE LA LARVE — Keko, 01/12 : « le givre doit aussi ralentir le remplissage des télégraphes, la
     // charge, le rayon ou l'explosion du kamikaze » ; d'abord la larve en était exclue)
     if (e.amorceA !== undefined) e.amorceA += retard
+    if (e.clignote !== undefined) e.clignote.depuis += retard
   }
   // (FIGÉ, TOUT EST FIGÉ — Keko, 01/12 : « si un télégraphe est en cours et qu'on le gèle, tout est gelé, et il reprend à la
   // fin » : la recharge du tir aussi, pas seulement sa visée)
@@ -5160,6 +5176,37 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
         soufflerLesInsectes(c, m, b.x, b.y, ev, e)
         abattreLEnnemi(c, m, e, ev, true)
       }
+      return []
+    }
+  }
+  // LE CLIGNOTEUR (voir `invasion.clignoteur`) : à portée, il annonce son saut ; l'annonce passée, il surgit dans le cercle
+  if (e.sorte === 'clignoteur') {
+    const K = I.clignoteur.saut
+    if (e.clignote === undefined && e.tirA === 0) e.tirA = m.t + K.premier
+    if (e.clignote === undefined && !fige && enVol && !abattu && e.fait === 'aggro' && dj <= K.portee && dj >= K.min && m.t >= e.tirA && !m.ennemis.some((o) => o.clignote !== undefined)) {
+      const x = v.x + v.vx * K.annonce * K.anticipe
+      const y = v.y + v.vy * K.annonce * K.anticipe
+      e.clignote = { x, y, depuis: m.t }
+      ev.push({ type: 'clignoteurAnnonce', id: e.id, x, y })
+    }
+    if (e.clignote !== undefined) {
+      if (fige) e.clignote.depuis += dt
+      e.corps = { ...b, vx: 0, vy: 0 }
+      if (m.t - e.clignote.depuis < K.annonce) return []
+      const { x, y } = e.clignote
+      e.clignote = undefined
+      e.tirA = m.t + K.recharge
+      e.corps = { ...b, x, y, vx: 0, vy: 0 }
+      e.mordA = m.t + I.cadenceMorsure
+      let touche = false
+      for (const q of vaisseauxEnVol(m)) {
+        if (Math.hypot(q.v.x - x, q.v.y - y) > K.rayon + c.rayon) continue
+        touche = true
+        const degats = I.morsure * K.degats * faiblesseDe(c, m, e)
+        if (m.equipage === undefined || q.k === m.equipage.actif) encaisser(c, m, q.v.x, q.v.y, degats, ev)
+        else m.equipage.pilotes[q.k].morsures.push({ x: q.v.x, y: q.v.y, degats })
+      }
+      ev.push({ type: 'clignoteurSurgit', id: e.id, x, y, de: { x: b.x, y: b.y }, touche })
       return []
     }
   }
