@@ -11915,6 +11915,13 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Le son des cristaux, plus doux et sans montée (14/12)
+
+Keko : « les sons de ramassage des cristaux un petit peu trop forts par rapport aux autres sons ; les joueurs se sont plaints de l'augmentation du pitch avec le ramassage de plusieurs cristaux d'affilée… peut-être qu'au lieu d'augmenter le pitch à chaque ramassage, on peut randomiser un peu ». Ce qui se passait : quatre crans qui montaient à chaque prise (la quinte la 5 – mi 6 jusqu'à mi 6 – si 6, près de 2 000 Hz), et repartaient du bas en boucle — un aimant faisait une sirène qui grimpait.
+- PLUS DE MONTÉE : la quinte mi 5 – si 5 (une octave sous la plus haute d'avant), en CINQ VARIANTES à ±1 demi-ton près, TIRÉES AU HASARD, jamais la même deux fois de suite (`ramasse` dans `synthe.ts`, `HASARD` dans `sons.ts`).
+- PLUS DOUX : le niveau 0,21 → 0,13 (−4 dB), la note du haut plus courte (0,26 → 0,2 s). Toujours 4 voix à la fois au plus.
+- C'est le son existant retravaillé, pas un son nouveau : il reste composé par `synthe.ts`.
+
 ### La courbe des vies, et les grands divisés par deux (14/12)
 
 Keko : « les monstres ont un peu trop de points de vie quand je joue ; je dépends énormément des vagues d'astéroïdes et des kamikazes pour infliger des dégâts » ; « du petit au cornu ×4, puis ×6 pour l'éventreur… recalcule la courbe, que le rapport entre deux tiers d'une même faction soit cohérent » ; « la mêlée plus résistante, la distance plus fragile ; le kamikaze assez fragile, le clignoteur un peu plus costaud, les tisseurs assez fragiles, le gardien le plus tanky des spéciaux ».

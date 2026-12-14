@@ -533,14 +533,23 @@ export function reveiller(): void {
 }
 
 /**
- * LES VARIANTES : un son très répété (la pépite, la mitrailleuse) a plusieurs tampons, joués à la suite — la pépite
+ * LES VARIANTES : un son très répété (la pépite, la mitrailleuse) a plusieurs tampons, joués à la suite (la pépite, au hasard depuis le 14/12 — voir `HASARD`) ; d'abord la pépite
  * monte d'un cran à chaque prise et repart du bas après un silence. (Pas de `playbackRate` : l'appareil de Keko ne
  * sait pas piloter la vitesse de lecture.)
  */
 const tours = new Map<Son, { v: number; t: number }>()
+/** (… LA PÉPITE NE MONTE PLUS, ELLE TIRE SA VARIANTE AU HASARD, jamais la même deux fois de suite — Keko, 14/12 : « au lieu d'augmenter le pitch à chaque ramassage, randomiser un peu le pitch ») */
+const HASARD: ReadonlySet<Son> = new Set<Son>(['ramasse'])
 function varianteSuivante(son: Son, t: number): number {
   const n = ARCADE ? 1 : variantesDe(son)
   if (n === 1) return 0
+  if (HASARD.has(son)) {
+    const avant = tours.get(son)?.v ?? -1
+    let v = Math.floor(Math.random() * n)
+    if (v === avant) v = (v + 1 + Math.floor(Math.random() * (n - 1))) % n
+    tours.set(son, { v, t })
+    return v
+  }
   const dernier = tours.get(son)
   const v = dernier === undefined || t - dernier.t > 1.2 ? 0 : (dernier.v + 1) % n
   tours.set(son, { v, t })

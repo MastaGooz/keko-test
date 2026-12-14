@@ -312,12 +312,16 @@ const RECETTES = {
     },
   },
   /** une pépite monte à bord : deux notes de maillet, une quinte qui monte — quatre hauteurs qui se suivent */
+  // (… PLUS DOUX, PLUS GRAVE, ET PLUS DE MONTÉE — Keko, 14/12 : « un peu trop forts par rapport aux autres sons ; les joueurs
+  // se sont plaints de l'augmentation du pitch au ramassage de plusieurs cristaux d'affilée » : quatre crans qui montaient
+  // jusqu'au si 6 à chaque prise ; maintenant la quinte mi 5 – si 5, une octave plus bas que la plus haute, en cinq variantes
+  // à ±1 demi-ton près, TIRÉES AU HASARD (voir `HASARD` dans `sons.ts`) ; le niveau 0,21 → 0,13, et la note du haut plus courte)
   ramasse: {
-    duree: 0.7, niveau: 0.21, salle: [0.4, 0.16], variantes: 4,
+    duree: 0.6, niveau: 0.13, salle: [0.4, 0.16], variantes: 5,
     faire: (m, _h, v) => {
-      const [bas, haut] = [[LA5, MI6], [SI5, FAD6], [RE6, LA6], [MI6, SI6]][v]
-      note(m, 0, 0.6, -0.15, { f: bas, d: 0.09, partiels: MAILLET })
-      note(m, 0.045, 1, 0.15, { f: haut, d: 0.26, partiels: MAILLET })
+      const k = [0.944, 0.972, 1, 1.029, 1.059][v]
+      note(m, 0, 0.6, -0.15, { f: MI5 * k, d: 0.08, partiels: MAILLET })
+      note(m, 0.045, 1, 0.15, { f: SI5 * k, d: 0.2, partiels: MAILLET })
     },
   },
   /**
