@@ -11917,6 +11917,11 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### La courbe d'expérience adoucie, la recherche doublée (14/12)
+
+- L'EXPÉRIENCE (Keko : « satisfait du niveau qu'on atteint en fin de partie ; on prend les niveaux un peu trop vite au début et trop lentement vers la fin ») : chaque niveau 6 % plus cher que le précédent (d'abord 8 %), `xpCourbe.facteur` 34 → 80 — l'expérience de l'ancien niveau 55 (27 270) mène toujours au 55. Le niveau 10 demande 60 points au lieu de 39 (atteindre le 10 en demande 1,5 fois plus), le 20 166 au lieu de 118, le 40 698 au lieu de 655 ; le 50 1 309 au lieu de 1 448, le 55 1 776 au lieu de 2 141. Les spéciales des niveaux 10, 20, 30 tombent donc un peu plus tard.
+- LA RECHERCHE COÛTE LE DOUBLE (Keko : « 180 à 200 crédits au tout début, et ça me permet d'acheter trois améliorations sur un même truc ; 25 en coût d'entrée, c'est beaucoup trop faible ; au minimum doubler ») : `PRIX_DE_BASE` 25 → 50 — une case 50, 100, 200, 350, 550, la maîtrise 800 ; l'arbre entier, 41 000. Le remboursement rend au prix d'aujourd'hui.
+
 ### Les plaques moins fréquentes (14/12)
 
 Keko : « le taux de drop des plaques de blindage est trop élevé ». La chance suivait la vie de l'insecte (`invasion.plaque` 0,4 % par vie d'un petit) : petit 0,4 %, cornu 1,2, éventreur 3,2, gardien 11,2, cuirassier 16 %, et chacun des sept morceaux du scindeur 5 % — estimé à une quinzaine de plaques par minute en fin de partie. MAINTENANT, À LA RACINE DE SA VIE, ET RIEN DES MORCEAUX DU SCINDEUR (`chanceDObjet`, que la plaque et les objets de race partagent) : petit 0,4 %, cornu 0,7, cracheur et kamikaze 0,6, lourd 0,9, éventreur 1,1, clignoteur 1,2, scindeur entier 1,4, mortier 1,5, tisseur 1,5, rayonneur 2,1, gardien 2,1, cuirassier 2,5 % — de l'ordre de trois par minute en fin de partie (estimé sur les parts du flot, à juger en jeu). La Récupération la multiplie toujours.

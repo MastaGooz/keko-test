@@ -379,8 +379,10 @@ verifier('une fraction de bouclier prend sa part du coup, la coque le reste', zb
       while (pts >= xpDuNiveau(cfg, n)) (pts -= xpDuNiveau(cfg, n), n++)
       return n
     }
-    const [a20, a75] = [niveauAvec(874), niveauAvec(16607)]
-    verifier(`la courbe d'expérience : l'ancien niveau 20 mène au ${a20}, l'ancien 75 au ${a75} ; les trois premiers niveaux ${[1, 2, 3].map((n) => xpDuNiveau(cfg, n)).join(', ')}`, a20 === 20 && a75 >= 48 && a75 <= 51 && xpDuNiveau(cfg, 1) === 5 && xpDuNiveau(cfg, 3) <= 12)
+    // (… MOINS VITE AU DÉBUT, LE MÊME NIVEAU AU BOUT — Keko, 14/12 : l'expérience du niveau 10 de la courbe d'avant (198)
+    // mène avant le 10 ; celle de son niveau 55 (27 270), toujours au 55)
+    const [a10, a55] = [niveauAvec(198 + 5), niveauAvec(27270)]
+    verifier(`la courbe d'expérience : l'ancien niveau 10 mène au ${a10}, l'ancien 55 au ${a55} ; les trois premiers niveaux ${[1, 2, 3].map((n) => xpDuNiveau(cfg, n)).join(', ')}`, a10 >= 7 && a10 <= 9 && a55 >= 54 && a55 <= 56 && xpDuNiveau(cfg, 1) === 5)
   }
   // LA VIE DU PORTAIL : chaque insecte passé lui enlève un pour cent ; à zéro, la partie est finie et plus rien n'avance
   const fragile = { ...cfg, invasion: { ...cfg.invasion, viePortail: 2 } }
@@ -6465,7 +6467,7 @@ for (const vortex of [true, false]) {
     const r = avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     if (r.evenements.some((e) => e.type === 'aimant')) pris = true
   }
-  verifier(`l'aimant pris, les pépites lointaines (jusqu'à 700) arrivent : ${w.pepites.length} restent, ${w.invasion.xp} points au niveau ${w.invasion.niveau} (9 depuis le niveau 2 à 5 : le 3 coûte 8)`, pris && w.pepites.length === 0 && w.invasion.niveau === 3 && w.invasion.xp === 1)
+  verifier(`l'aimant pris, les pépites lointaines (jusqu'à 700) arrivent : ${w.pepites.length} restent, ${w.invasion.xp} points au niveau ${w.invasion.niveau} (9 depuis le niveau 2 à 5 : le 3 coûte 10 depuis le 14/12)`, pris && w.pepites.length === 0 && w.invasion.niveau === 2 && w.invasion.xp === 9)
   // (la chance de l'aimant : sur mille insectes abattus, mesurée par le tirage de la règle)
   let aimants = 0
   for (let id = 1; id <= 3000; id++) if (tire(id, 35) < cfg.invasion.aimant) aimants++

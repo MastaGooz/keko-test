@@ -403,7 +403,13 @@ export const VAISSEAU = {
      * 60 au 44, le 100 au 57. Les ennemis qui arrivent au-delà du 20 sont passés aux niveaux qui tombent au même moment de
      * la partie — voir `cracheurLourd`, `cuirassier`, `mortier`, `rayonneur`, `gardien`, `continu.vivantsNiveau`.)
      */
-    xpCourbe: { facteur: 34, taux: 0.08 },
+    // (… MOINS VITE AU DÉBUT, PLUS VITE À LA FIN, LE MÊME NIVEAU AU BOUT — Keko, 14/12 : « je suis satisfait du niveau qu'on
+    // atteint en fin de partie ; par contre on prend les niveaux un peu trop vite au début et trop lentement vers la fin : à la
+    // fin, on a l'impression de ramasser énormément de cristaux sans prendre de niveau » : chaque niveau 6 % plus cher que le
+    // précédent, d'abord 8 ; le facteur 34 → 80, pour que l'expérience du niveau 55 d'alors (27 270) mène toujours au 55.
+    // CALCULÉ : le niveau 10 demande 60 au lieu de 39 (il faut 1,5 fois plus pour l'atteindre), le 20 166 au lieu de 118, le
+    // 40 698 au lieu de 655 ; le 50 1 309 au lieu de 1 448, le 55 1 776 au lieu de 2 141)
+    xpCourbe: { facteur: 80, taux: 0.06 },
     /**
      * À PLUSIEURS (Keko, 04/12, après la répartition des ennemis — voir `Ennemi.pour` : « l'XP nécessaire multipliée par le
      * nombre de joueurs ; et la vie des mini-boss et boss également multipliée par le nombre de joueurs, si ce n'est plus :
