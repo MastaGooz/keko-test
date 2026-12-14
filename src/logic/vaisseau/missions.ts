@@ -64,8 +64,11 @@ export const PREMIER = 'chasseur'
 
 export const BRANCHES: Branche[] = [
   suite('chasseur', 'Chasseur', [['ennemis', 3000, arme('arme-mitrailleuse')], ['niveauPartie', 30, peau('chasseur', 'jungle')], ['ameliorationsPartie', 8, arme('arme-minimissiles')], ['evenements', 10, peau('chasseur', 'polaire')], ['boss', 1, peau('chasseur', 'pourpre')]]),
-  deblocage('salamandre', 'Salamandre', undefined, 'evenementsPartie', 4, 'salamandre'),
-  deblocage('ingenieur', 'Ingénieur', undefined, 'asteroides', 50, 'ingenieur'),
+  // (ÉCHANGÉS — Keko, 14/12 : « détruire 50 astéroïdes, c'est hyper facile, alors que 4 événements dans une partie, ce n'est
+  // pas évident » : l'Ingénieur aux quatre événements, la Salamandre à un mini-boss ; d'abord la Salamandre aux événements,
+  // l'Ingénieur aux astéroïdes)
+  deblocage('salamandre', 'Salamandre', undefined, 'miniBoss', 1, 'salamandre'),
+  deblocage('ingenieur', 'Ingénieur', undefined, 'evenementsPartie', 4, 'ingenieur'),
   // (LE PREMIER VAISSEAU DE CHAQUE RACE, PAS « LA RACE » — Keko, 12/12 : « une quête pour le premier vaisseau de chaque race,
   // pas besoin de dire qu'on débloque la race » ; MASQUÉES POUR L'INSTANT)
   deblocage('kraken', 'Kraken', undefined, 'miniBossDifferents', 2, 'kraken', true),

@@ -30,9 +30,9 @@ verifier('accomplie (bornée à sa cible), elle se réclame : la mitrailleuse d�
 e = noter(r!.etat, 'chasseur', 'niveauPartie', 22, tout)
 e = noter(e, 'chasseur', 'niveauPartie', 18, tout)
 verifier('dans une partie, on garde le plus grand (22, pas 40)', progresDe(e, branche('chasseur').missions[1]) === 22)
-e = noter(e0, 'salamandre', 'evenementsPartie', 4, tout)
+e = noter(e0, 'salamandre', 'miniBoss', 1, tout)
 const rs = reclamer(e, 'debloquer-salamandre', tout)
-verifier('quatre événements dans une partie, avec n’importe quel vaisseau : la Salamandre ; son panneau de déblocage disparaît, sa suite paraît', rs !== null && estDebloque(rs.etat, { sorte: 'vaisseau', id: 'salamandre' }) && !visibles(rs.etat).includes('debloquer-salamandre') && visibles(rs.etat).includes(',salamandre'))
+verifier('un mini-boss vaincu, avec n’importe quel vaisseau : la Salamandre ; son panneau de déblocage disparaît, sa suite paraît', rs !== null && estDebloque(rs.etat, { sorte: 'vaisseau', id: 'salamandre' }) && !visibles(rs.etat).includes('debloquer-salamandre') && visibles(rs.etat).includes(',salamandre'))
 
 // LES ESPÈCES : différentes, comptées depuis le début
 e = noter(e0, 'chasseur', 'miniBossDifferents', 0, tout, 'colosse')

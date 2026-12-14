@@ -6150,12 +6150,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         enJeu = false
         demarrer()
       }, 'achat')
-      // (… ou retour au hangar)
+      // (… ou retour au hangar — EN MÉTAL CLAIR, Keko, 14/12 : « une texture un peu différente, que Rejouer et Hangar se
+      // distinguent » des « Stats » et « Dégâts » dessous, restés en acier)
       bouton(p, ensemble ? xb : xb + bw + 6, yB + dy, bh, 17, 'Hangar', true, () => {
         choixDeTalent = null
         reserveDeTalents = 0
         enJeu = false
-      }, 'retour', 'acier')
+      }, 'retour', 'metal')
       // (… ET DESSOUS, LES STATS ET LES DÉGÂTS — voir `panneauDeFin`)
       const bs = largeurDe('Dégâts', GRAS) + 26
       const xs = Math.round(W / 2 - (2 * bs + 6) / 2)
@@ -11291,7 +11292,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   const CREUX_DU_BAC = N.hex('#0b0914')
   function hauteurDUneMissionDuVortex(c: CarteDeMission, fini: boolean): number {
     const mo = c.mo!
-    const lt = Math.min(2, replier(mo.titre, W - 50, GRAS).length)
+    // (… JUSQU'À TROIS LIGNES, la carte grandit — Keko, 14/12 : « les textes des quêtes ne s'affichent pas entièrement » : le
+    // titre était coupé à deux lignes ; et mesuré dans sa police, la lettre ordinaire, pas la grasse)
+    const lt = Math.min(3, replier(mo.titre, W - 50, TEXTE).length)
     const nd = mo.dit === '' ? 0 : replier(mo.dit, W - 24).length
     return 6 + Math.max(22, lt * 10) + (nd > 0 ? 4 + nd * 9 : 0) + 7 + (fini ? 15 : 6) + 7 + 17 + 5
   }
@@ -11341,13 +11344,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       p.rect(5, y + 2, 2, h - 4, enAttente ? COQUE[2] : T[1])
       p.rect(5, y + 2, 1, h - 4, enAttente ? COQUE[3] : T[2])
       // 1. LE PUITS (le châssis du vaisseau de la branche) ET L'OBJECTIF, centré sur lui
-      const hh = Math.max(22, Math.min(2, replier(mo.titre, W - 50, TEXTE).length) * 10)
+      const hh = Math.max(22, Math.min(3, replier(mo.titre, W - 50, TEXTE).length) * 10)
       const yp = y + 6 + Math.round((hh - 22) / 2)
       plaque(p, 10, yp, 22, 22, 'creux')
       p.glow(21, yp + 11, 13, T[1], enAttente ? 0.1 : 0.3)
       const chassis = mo.navire === undefined ? undefined : pieceDe(modeleDeVaisseau(mo.navire).serie.montees.coque)
       if (chassis !== undefined) dessinerLePictogramme(p, chassis, 21, yp + 11, 22, 22)
-      const lignes = replier(mo.titre, W - 50, TEXTE).slice(0, 2)
+      const lignes = replier(mo.titre, W - 50, TEXTE).slice(0, 3)
       // (le haut des capitales ; une ligne fait 7 de haut, deux font 17 : centrées sur le puits)
       const ht = lignes.length * 10 - 3
       const yt = y + 6 + Math.round((hh - ht) / 2)

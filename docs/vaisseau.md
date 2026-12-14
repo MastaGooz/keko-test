@@ -11915,6 +11915,12 @@ Keko : « plutôt que rendre invincible, ce qui peut être un petit peu frustran
 - LE DESSIN, EN ROUGE : le cercle et le voile restent ; le lien et son étincelle vont à chaque allié SOIGNÉ (pas à sa vie pleine), deux « + » rouges montent et s'effacent au-dessus de lui ; plus de bouclier sur lui.
 - *Le 4 % est de moi.*
 
+### Le bouton Hangar, les titres de mission, l'Ingénieur et la Salamandre (14/12)
+
+- « HANGAR » EN MÉTAL CLAIR à la fin (Keko : « une texture un peu différente, que Rejouer et Hangar se distinguent » des « Stats » et « Dégâts », restés en acier).
+- LES TITRES DE MISSION SUR TROIS LIGNES (Keko : « les textes des quêtes ne s'affichent pas entièrement ; augmenter la hauteur du panneau s'il faut trois lignes ») : coupés à deux, ils vont jusqu'à trois et la carte grandit (`hauteurDUneMissionDuVortex`, mesurée dans la lettre ordinaire qui les écrit, plus dans la grasse).
+- ÉCHANGÉS (Keko : « détruire 50 astéroïdes, c'est hyper facile, alors que faire 4 événements dans une partie, ce n'est pas évident ») : L'INGÉNIEUR se débloque en réussissant 4 événements dans une même partie, LA SALAMANDRE en vainquant un mini-boss (d'abord la Salamandre aux 4 événements, l'Ingénieur aux 50 astéroïdes). La première mission de la suite de l'Ingénieur est encore « 4 événements dans une partie ».
+
 ### La fin : Victoire ou Game over, les stats et les dégâts par attaque (14/12)
 
 Keko : « à la place de « Partie terminée », « Game over » si le joueur s'est fait tuer, « Victoire » s'il a tué le boss ; quelques secondes après le kill du boss — que l'animation de sa destruction soit bien complète —, on termine la partie » ; « dans le tableau des crédits, le bouton stats, comme en partie ; et un autre bouton : les dégâts infligés par chaque attaque, en chiffres et en pourcentage des dégâts totaux, une ligne pour le total, des K et des M, et les kills ».
