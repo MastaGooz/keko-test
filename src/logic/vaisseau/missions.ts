@@ -41,11 +41,12 @@ export type Compteur =
   | 'nouvellesArmesPartie'
   | 'ameliorationsPartie'
   | 'coffresPartie'
+  | 'asteroidesPartie'
   /** (… DIFFÉRENTS : la page donne l'espèce) */
   | 'miniBossDifferents'
   | 'typesDEvenements'
 
-export const DE_LA_PARTIE: Compteur[] = ['ennemisPartie', 'evenementsPartie', 'niveauPartie', 'niveauSansVie', 'nouvellesArmesPartie', 'ameliorationsPartie', 'coffresPartie']
+export const DE_LA_PARTIE: Compteur[] = ['ennemisPartie', 'evenementsPartie', 'niveauPartie', 'niveauSansVie', 'nouvellesArmesPartie', 'ameliorationsPartie', 'coffresPartie', 'asteroidesPartie']
 export const ESPECES: Compteur[] = ['miniBossDifferents', 'typesDEvenements']
 
 /** Ce qu'une mission débloque : un vaisseau, une arme (sur son vaisseau), une apparence (`modele/id`). */
@@ -92,7 +93,8 @@ export const BRANCHES: Branche[] = [
   // mesurer au tableau des dégâts ; d'abord 30 astéroïdes — ; le Napalm, « trouver 3 coffres dans une même partie », d'abord
   // vaincre le colosse 2 fois)
   suite('salamandre', 'Salamandre', [['brulure', 150000, arme('arme-rayon')], ['niveauPartie', 30, peau('salamandre', 'givre')], ['coffresPartie', 3, arme('arme-napalm')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('salamandre', 'soufre')], ['boss', 1, peau('salamandre', 'magma')]]),
-  suite('ingenieur', 'Ingénieur', [['asteroides', 40, arme('arme-scie')], ['niveauPartie', 30, peau('ingenieur', 'desert')], ['evenements', 12, arme('arme-fleau')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('ingenieur', 'marine')], ['boss', 1, peau('ingenieur', 'rouille')]]),
+  // (LA SCIE DE L'INGÉNIEUR : 40 astéroïdes DANS UNE SEULE PARTIE — Keko, 14/12 ; d'abord 40 en tout)
+  suite('ingenieur', 'Ingénieur', [['asteroidesPartie', 40, arme('arme-scie')], ['niveauPartie', 30, peau('ingenieur', 'desert')], ['evenements', 12, arme('arme-fleau')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('ingenieur', 'marine')], ['boss', 1, peau('ingenieur', 'rouille')]]),
   suite('kraken', 'Kraken', [['ennemisPartie', 2500, arme('arme-nuee')], ['niveauPartie', 30, peau('kraken', 'volcan')], ['nouvellesArmesPartie', 3, arme('arme-rejetons')], ['typesDEvenements', TYPES_D_EVENEMENTS, peau('kraken', 'toxique')], ['boss', 1, peau('kraken', 'ivoire')]]),
   deblocage('vouivre', 'Vouivre', 'vaisseau:kraken', 'ennemis', 10000, 'vouivre'),
   deblocage('devoreur', 'Dévoreur', 'vaisseau:kraken', 'colosse', 4, 'mante'),
@@ -206,6 +208,7 @@ export function texteDe(mi: Mission): string {
     case 'evenementsPartie': return `Réussir ${n} événements dans une même partie`
     case 'typesDEvenements': return `Résoudre ${n} événements différents`
     case 'asteroides': return `Détruire ${n} astéroïdes`
+    case 'asteroidesPartie': return `Détruire ${n} astéroïdes dans une même partie`
     case 'violets': return `Ramasser ${n} cristaux violets`
     case 'brulure': return `Infliger ${n} dégâts de brûlure`
     case 'coffresPartie': return s ? `Trouver ${n} coffres dans une même partie` : 'Trouver un coffre'

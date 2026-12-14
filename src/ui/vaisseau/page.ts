@@ -454,7 +454,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /** LA PARTIE EN COURS, pour les missions « dans une même partie » (remise à zéro au décollage — voir `demarrer`). */
-  let partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map<string, number>(), vieperdue: false, coffres: 0, brulure: 0 }
+  let partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map<string, number>(), vieperdue: false, coffres: 0, brulure: 0, asteroides: 0 }
   let missionsGardeesA = -10
   /** Les branches dont la mission active est accomplie (à réclamer). */
   const branchesAReclamer = (e: EtatMissions): string[] =>
@@ -546,7 +546,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         }
         return
       case 'eclat':
-        if (ev.parLeJoueur === true) noterUneMission('asteroides', 1)
+        if (ev.parLeJoueur === true) {
+          noterUneMission('asteroides', 1)
+          // (… ET DANS LA PARTIE — Keko, 14/12, la Scie de l'Ingénieur)
+          P.asteroides = (P.asteroides ?? 0) + 1
+          noterUneMission('asteroidesPartie', P.asteroides)
+        }
         return
       case 'ramasse':
         if (ev.par === 'joueur' && ev.super === true) noterUneMission('violets', 1)
@@ -1606,7 +1611,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     distanceComptee = 0
     // (… pas une partie reprise — voir `reprendreLaPartie`)
     if (!enReprise) compter('vols', 1)
-    partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false, coffres: 0, brulure: 0 }
+    partiePourLesMissions = { ennemis: 0, evenements: 0, armes: 0, ameliorations: new Map(), vieperdue: false, coffres: 0, brulure: 0, asteroides: 0 }
     pucesDues.clear()
     pucesVues.clear()
     pucesEnAttente.length = 0
