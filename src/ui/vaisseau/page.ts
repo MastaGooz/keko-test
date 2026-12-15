@@ -13762,33 +13762,28 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * L'ACIER DES MINI-BOSS, ROUILLE (Keko, 29/11 : « une teinte pour les différencier des autres : une pour la mêlée, une
    * pour la distance, une pour les mini-boss — pourquoi pas un peu rougeâtre ») : le même acier, ses tons tirés vers le
    * rouge sombre d'une rouille — le bleu passé au rouge, un peu moins de vert —, à 80 % ; assez loin du rouge vif des
-   * télégraphes, qui reste le danger.
+   * télégraphes, qui reste le danger. (… PASSÉE AUX SPÉCIAUX — Keko, 15/12 : les grands ont pris le noir pétrole.)
    */
   const METAL_DES_GRANDS = ['#0b0607', '#160e0e', '#241818', '#352525', '#4c3636', '#6a4e4d', '#957475', '#cda7ad'].map((c) => N.hex(c))
   /**
    * L'ACIER DU BOSS, NOIR PÉTROLE (Keko, 15/12 : « un acier noir / pétrole un peu original ») : presque noir dans ses
    * ombres, un bleu-vert profond au milieu, et des reflets d'huile — le pétrole qui vire au sarcelle, puis à une pointe
    * irisée vers le violet sur les arêtes les plus claires. Le Léviathan seul ; les mini-boss gardent la rouille.
+   * (… ET LES MINI-BOSS AUSSI — Keko, 15/12 : « cette couleur également pour les mini-boss, et la couleur des mini-boss
+   * actuels aux monstres spéciaux » : tous les grands en pétrole ; la rouille passe aux spéciaux, le vert est retiré)
    */
   const METAL_DU_BOSS = ['#020406', '#050b0e', '#081418', '#0c1f25', '#123038', '#19474f', '#2f7a80', '#a6b8e0'].map((c) => N.hex(c))
   /**
-   * L'ACIER DES SPÉCIAUX, VERDÂTRE (Keko, 15/12 : « pour les monstres spéciaux — le kamikaze, celui qui se téléporte, le
-   * tisseur, le gardien —, une nouvelle teinte, légèrement verdâtre ») : le même acier, le vert relevé, le bleu et le rouge
-   * un peu tirés vers lui — aussi léger que le violet des tireurs.
+   * L'ACIER D'UNE SORTE (Keko, 15/12 : « on garde le gris bleuté pour la mêlée, le violet pour les tireurs ») : les grands
+   * — les mini-boss et le Léviathan — en noir pétrole, les spéciaux en rouille, ceux qui ont une bouche en violet, la mêlée
+   * en gris bleuté.
    */
-  const METAL_DES_SPECIAUX = ['#060a08', '#0c1310', '#141f1a', '#1f2f28', '#2d4339', '#445e51', '#6c8a7a', '#a9c6b6'].map((c) => N.hex(c))
-  /**
-   * L'ACIER D'UNE SORTE (Keko, 15/12 : « on garde le gris bleuté pour la mêlée, le violet pour les tireurs, une teinte
-   * verdâtre pour les spéciaux, et on passe tous les mini-boss en acier rouillé ») : les grands — les mini-boss et le
-   * Léviathan — en rouille, les spéciaux en vert, ceux qui ont une bouche en violet, la mêlée en gris bleuté.
-   */
+  // (… LES GRANDS EN PÉTROLE, LES SPÉCIAUX EN ROUILLE — Keko, 15/12, le jour même ; le vert d'abord essayé pour les spéciaux)
   const metalDeLaSorte = (sorte: SorteDInsecte | undefined): number[] =>
-    sorte === 'serpent'
+    sorte === 'serpent' || sorte === 'colosse' || sorte === 'spectre' || sorte === 'citadelle'
       ? METAL_DU_BOSS
-      : sorte === 'colosse' || sorte === 'spectre' || sorte === 'citadelle'
-      ? METAL_DES_GRANDS
       : sorte === 'larve' || sorte === 'clignoteur' || sorte === 'tisseur' || sorte === 'gardien'
-        ? METAL_DES_SPECIAUX
+        ? METAL_DES_GRANDS
         : sorte !== undefined && TRAQUEURS[sorte]?.bouches !== undefined
           ? METAL_DES_TIREURS
           : METAL_DE_LA_TRAME
@@ -24713,7 +24708,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // boule de son acier hérissée de huit pics, qui tourne, son cœur rouge au milieu comme sa sphère, une lueur et une
         // traînée ; là où il finira, la place qu'elle prendra — son cercle, qui se referme à l'arrivée)
         const r = tr.gros ?? 5
-        const M = METAL_DES_GRANDS
+        const M = METAL_DU_BOSS
         const tour = m.t * 5 + tr.id
         for (let q = 6; q >= 1; q--) p.circle(tr.x - ux * q * 4, tr.y - uy * q * 4, r * (0.85 - q * 0.1), TOILE[3], 0.5 - q * 0.06)
         p.glow(tr.x, tr.y, r * 1.9, TOILE[4], 0.35)
@@ -29002,7 +28997,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouerUnNouveau('spectreTeleport', volumeDUnGrand(undefined, ev.x, ev.y))
           for (let i = 0; i < 12; i++) {
             const a = R.range(0, Math.PI * 2)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.15, 0.3), i % 3 === 0 ? N.WHITE : METAL_DES_GRANDS[6], 1, 1.5)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.15, 0.3), i % 3 === 0 ? N.WHITE : METAL_DU_BOSS[6], 1, 1.5)
           }
           break
         case 'rayonTire':
@@ -29136,7 +29131,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               for (let i = 0; i < 16; i++) {
                 const a = R.range(0, Math.PI * 2)
                 const vi = R.range(40, 100)
-                etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.2, 0.4), i % 3 === 0 ? METAL_DES_GRANDS[6] : i % 3 === 1 ? N.WHITE : TOILE[4], 1, 1.5)
+                etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.2, 0.4), i % 3 === 0 ? METAL_DU_BOSS[6] : i % 3 === 1 ? N.WHITE : TOILE[4], 1, 1.5)
               }
             }
           }
@@ -29865,8 +29860,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // de braises rouges ni de scorie ; l'éclair des capteurs, les débris de sa coque, quelques étincelles électriques)
             flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4, c: [N.WHITE, CAPTEUR_AU_REPOS[2], CAPTEUR_AU_REPOS[1], CAPTEUR_AU_REPOS[0], METAL_DE_LA_TRAME[2]] })
             // (… DES DÉBRIS DE SA COQUE, AVEC LE ROUGE — Keko, 30/11 : « rajoute des petits débris de la couleur du vaisseau ») :
-            // des éclats et des plaques de son acier à lui — bleuté, violacé pour ceux qui tirent, verdâtre pour les spéciaux,
-            // rouille pour les grands —,
+            // des éclats et des plaques de son acier à lui — bleuté, violacé pour ceux qui tirent, rouille pour les spéciaux,
+            // noir pétrole pour les grands —,
             // plus nombreux qu'il est gros, qui tournent et ralentissent ; quelques-uns rougis, chauffés par le court-circuit)
             const metal = metalDeLaSorte(ev.sorte)
             const ech = Math.max(1, (ev.rayon ?? CONF.ennemi.rayon) / CONF.ennemi.rayon)

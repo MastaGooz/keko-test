@@ -14750,3 +14750,8 @@ tous les mini-boss en acier rouillé rougeâtre. »
   profond au milieu, et sur les arêtes les plus claires un reflet d'huile qui
   vire au violet ; le Léviathan seul — sa coque peinte d'avance, ses débris,
   ses plaques arrachées ; les mini-boss gardent la rouille.
+- **Puis le pétrole à tous les grands, la rouille aux spéciaux** (Keko : « cette
+  couleur également pour les mini-boss, et la couleur des mini-boss actuels aux
+  monstres spéciaux ») : colosse, spectre, citadelle et Léviathan en noir
+  pétrole (le saut de la citadelle aussi) ; larve, clignoteur, tisseur et
+  gardien en rouille ; le vert des spéciaux est retiré.
