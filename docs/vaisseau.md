@@ -14656,3 +14656,15 @@ cône.
 d'avant, quitte à lui rajouter des pics ») : la coque large revient, sans chenilles, HÉRISSÉE DE PICS d'acier — six par
 flanc sous son bord, rabattus vers l'arrière, et une crête sur son dos (`pics`, `peindreLesPics`) ; la foreuse reste à plat.
 
+
+### Le spectre rhabillé : une raie à la pince du rayonneur (15/12)
+
+Keko : « on garde sa téléportation, le triple rayon et le gros rayon ; on
+retravaille son visuel : le rapprocher de l'ancien colosse, l'espèce de raie
+manta, fusionné avec le rayonneur — l'avant du rayonneur avec ses deux
+mandibules, et le corps du colosse d'avant ». Seule la forme change
+(`TRAQUEURS.spectre`) : le nez effilé du rayonneur et son émetteur en pince ;
+derrière, les grandes ailes rabattues de l'ancien colosse, ses joints en
+chevrons, un pli en travers, l'échancrure et quatre queues ; la sphère
+reculée au cœur (au nez, elle cachait l'avant), un capteur au nez et un au
+bout de chaque aile. L'acier violet des grands reste, la règle ne bouge pas.

@@ -13634,7 +13634,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LE SPECTRE, LE SECOND MINI-BOSS — Keko, 29/11, voir `invasion.spectre` : un grand drone de tireur, l'acier violet,
     // une coque large en croissant ouvert vers l'avant, ses deux cornes, une grosse sphère au cœur, et l'émetteur en pince
     // du rayonneur au creux du croissant ; cinq capteurs)
-    spectre: { vue: 1.4, coque: [[2.4, 0], [3.4, 1.1], [4.4, 2.6], [2.6, 3.4], [0.4, 4.2], [-2, 3.8], [-3.8, 2.6], [-4.6, 1.1], [-3.8, 0]], pli: -99, aretes: 1.3, joints: [-0.6, -2.4], yeux: [[3.6, 2.4], [0.8, 3.6], [-2.6, 3]], queues: [[-1.2, 7, 0.9], [0, 8, 0.9], [1.2, 7, 0.9]], arme: 'emetteur', nez: 2.2, sphere: [-0.8, 1.79], bouches: [[6.4, 0]] },
+    // (… UNE RAIE À LA PINCE DU RAYONNEUR — Keko, 15/12 : « retravailler son visuel ; le rapprocher de l'ancien visuel du
+    // colosse, l'espèce de raie manta, fusionné avec le rayonneur : l'avant du rayonneur, avec ses deux mandibules, et le
+    // corps du colosse d'avant » : le nez effilé du rayonneur et son émetteur en pince ; derrière, les deux grandes ailes
+    // rabattues de l'ancien colosse, ses joints en chevrons, un pli en travers, l'échancrure à la queue ; la sphère au cœur,
+    // un capteur au nez et un au bout de chaque aile)
+    spectre: { vue: 1.4, coque: [[4.8, 0], [3.3, 1.1], [1.8, 1.8], [1.3, 3.4], [-0.2, 5.9], [-1.6, 6.8], [-2.2, 5.2], [-2.4, 3], [-3.6, 2.3], [-4.7, 1.1], [-4, 0]], pli: 1, chevrons: -0.55, aretes: 1.3, joints: [0.4, -1.3, -2.8], yeux: [[3.4, 0.7], [-1.4, 6.1]], queues: [[-1.4, 7, 0.9], [1.4, 7, 0.9], [-0.45, 8, 0.9], [0.45, 8, 0.9]], arme: 'emetteur', nez: 2.4, sphere: [-1.5, 1.79], bouches: [[6.4, 0]] },
     // (LE RAYONNEUR, le tireur à rayon — Keko, 29/11 : voir `invasion.rayonneur` : une coque longue et fine à trois faces,
     // l'acier violet des tireurs, sa sphère au milieu, et devant elle L'ÉMETTEUR — deux longues branches parallèles,
     // une lentille au bout, entre lesquelles le rayon se forme ; en visant, elles rougissent de la base à la pointe)
