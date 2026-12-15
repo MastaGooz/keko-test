@@ -20563,19 +20563,40 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // au bout ; le même mécanisme que celui des ennemis de mêlée qui chargent »)
         if (at.sorte === 'charge') dessinerUnCouloirDeCharge(p, e.corps.x, e.corps.y, at.dx, at.dy, R.longueur * (1 - (1 - Math.min(1, age / 0.12)) ** 3), R.largeur / 2, Math.max(0, Math.min(1, age / prep)), age >= prep - R.verrou)
         else if (at.sens !== undefined) {
-          // (… LE RAYON QUI BALAIE, LA TÊTE SEULE : la bande où il partira, et l'arc qu'il balaiera, au bout de sa portée)
+          // (… LE RAYON QUI BALAIE, LA TÊTE SEULE — Keko, 15/12 : « le télégraphe doit être toute la zone balayée, pas
+          // uniquement le rayon » : le secteur entier, de son bord de départ à son bord d'arrivée, qui se remplit de la tête
+          // vers la portée ; le bord de départ plus vif, et des tirets qui courent sur l'arc dans le sens du balayage)
           const B = SA.souffle.tete.balayage
           const a0 = Math.atan2(at.dy, at.dx) - at.sens * (B / 2)
+          const a1 = a0 + at.sens * B
           const u = Math.max(0, Math.min(1, age / prep))
+          const fige = age >= prep - R.verrou
+          const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
+          const vif = alerte ? TOILE[6] : TOILE[4]
           const ox = e.corps.x + Math.cos(e.corps.cap) * r0
           const oy = e.corps.y + Math.sin(e.corps.cap) * r0
-          dessinerUneBande(p, ox, oy, Math.cos(a0), Math.sin(a0), R.longueur, R.largeur, u, age >= prep - R.verrou)
-          const n = 24
+          const L = R.longueur + R.largeur / 2
+          const ouvre = 1 - (1 - Math.min(1, age / 0.15)) ** 3
+          const n = 32
+          const secteur = (rayon: number): number[][] => {
+            const pts: number[][] = [[ox, oy]]
+            for (let q = 0; q <= n; q++) {
+              const aa = a0 + (at.sens! * B * q) / n
+              pts.push([ox + Math.cos(aa) * rayon, oy + Math.sin(aa) * rayon])
+            }
+            return pts
+          }
+          p.poly(secteur(L * ouvre), TOILE[3], 0.1 + 0.06 * u)
+          p.poly(secteur(L * u), TOILE[3], 0.14 + 0.1 * u)
+          const al = 0.5 + 0.4 * u
+          p.line(ox, oy, ox + Math.cos(a0) * L * ouvre, oy + Math.sin(a0) * L * ouvre, vif, al)
+          if (fige) p.line(ox + 1, oy, ox + 1 + Math.cos(a0) * L, oy + Math.sin(a0) * L, vif, al * 0.6)
+          p.line(ox, oy, ox + Math.cos(a1) * L * ouvre, oy + Math.sin(a1) * L * ouvre, vif, al * 0.6)
           for (let q = 0; q < n; q++) {
-            if (q / n > u) break
+            if ((((q - Math.floor(m.t * 14)) % 3) + 3) % 3 === 0) continue
             const aa = a0 + (at.sens * B * q) / n
-            const ab = a0 + (at.sens * B * (q + 0.6)) / n
-            p.line(ox + Math.cos(aa) * R.longueur, oy + Math.sin(aa) * R.longueur, ox + Math.cos(ab) * R.longueur, oy + Math.sin(ab) * R.longueur, TOILE[4], 0.4 + 0.4 * u)
+            const ab = a0 + (at.sens * B * (q + 1)) / n
+            p.line(ox + Math.cos(aa) * L * ouvre, oy + Math.sin(aa) * L * ouvre, ox + Math.cos(ab) * L * ouvre, oy + Math.sin(ab) * L * ouvre, vif, al)
           }
         } else dessinerUneBande(p, e.corps.x + Math.cos(e.corps.cap) * r0, e.corps.y + Math.sin(e.corps.cap) * r0, at.dx, at.dy, R.longueur, R.largeur, Math.max(0, Math.min(1, age / prep)), age >= prep - R.verrou)
         p.place(0, 0)
