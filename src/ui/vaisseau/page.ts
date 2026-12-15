@@ -13765,7 +13765,26 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * télégraphes, qui reste le danger.
    */
   const METAL_DES_GRANDS = ['#0b0607', '#160e0e', '#241818', '#352525', '#4c3636', '#6a4e4d', '#957475', '#cda7ad'].map((c) => N.hex(c))
-  /** L'acier du traqueur qu'on peint — posé au début de son dessin (voir `METAL_DES_TIREURS`). */
+  /**
+   * L'ACIER DES SPÉCIAUX, VERDÂTRE (Keko, 15/12 : « pour les monstres spéciaux — le kamikaze, celui qui se téléporte, le
+   * tisseur, le gardien —, une nouvelle teinte, légèrement verdâtre ») : le même acier, le vert relevé, le bleu et le rouge
+   * un peu tirés vers lui — aussi léger que le violet des tireurs.
+   */
+  const METAL_DES_SPECIAUX = ['#060a08', '#0c1310', '#141f1a', '#1f2f28', '#2d4339', '#445e51', '#6c8a7a', '#a9c6b6'].map((c) => N.hex(c))
+  /**
+   * L'ACIER D'UNE SORTE (Keko, 15/12 : « on garde le gris bleuté pour la mêlée, le violet pour les tireurs, une teinte
+   * verdâtre pour les spéciaux, et on passe tous les mini-boss en acier rouillé ») : les grands — les mini-boss et le
+   * Léviathan — en rouille, les spéciaux en vert, ceux qui ont une bouche en violet, la mêlée en gris bleuté.
+   */
+  const metalDeLaSorte = (sorte: SorteDInsecte | undefined): number[] =>
+    sorte === 'colosse' || sorte === 'spectre' || sorte === 'citadelle' || sorte === 'serpent'
+      ? METAL_DES_GRANDS
+      : sorte === 'larve' || sorte === 'clignoteur' || sorte === 'tisseur' || sorte === 'gardien'
+        ? METAL_DES_SPECIAUX
+        : sorte !== undefined && TRAQUEURS[sorte]?.bouches !== undefined
+          ? METAL_DES_TIREURS
+          : METAL_DE_LA_TRAME
+  /** L'acier du traqueur qu'on peint — posé au début de son dessin (voir `metalDeLaSorte`). */
   let metalDuDessin = METAL_DE_LA_TRAME
   /** Ses capteurs : un vert cyan au repos, le rouge des télégraphes à l'attaque. */
   const CAPTEUR_AU_REPOS = ['#0e4a40', '#2ad6b0', '#a8fff0'].map((c) => N.hex(c))
@@ -13866,7 +13885,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const vx = v.x - camera.x + W / 2
     const vy = v.y - camera.y + centreY()
     // (le colosse a l'acier de la trame, celui de sa famille de mêlée — Keko, 15/12)
-    metalDuDessin = sorte === 'spectre' || sorte === 'serpent' ? METAL_DES_GRANDS : f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+    metalDuDessin = metalDeLaSorte(sorte)
     // (sa coque change de forme — le colosse qui replie ou ouvre ses ailes : peinte pour de bon, pas gardée)
     let deforme = false
     // (le colosse : son cœur rougit pour toute attaque, télégraphe compris)
@@ -24686,7 +24705,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // boule de son acier hérissée de huit pics, qui tourne, son cœur rouge au milieu comme sa sphère, une lueur et une
         // traînée ; là où il finira, la place qu'elle prendra — son cercle, qui se referme à l'arrivée)
         const r = tr.gros ?? 5
-        const M = METAL_DES_TIREURS
+        const M = METAL_DES_GRANDS
         const tour = m.t * 5 + tr.id
         for (let q = 6; q >= 1; q--) p.circle(tr.x - ux * q * 4, tr.y - uy * q * 4, r * (0.85 - q * 0.1), TOILE[3], 0.5 - q * 0.06)
         p.glow(tr.x, tr.y, r * 1.9, TOILE[4], 0.35)
@@ -28975,7 +28994,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           jouerUnNouveau('spectreTeleport', volumeDUnGrand(undefined, ev.x, ev.y))
           for (let i = 0; i < 12; i++) {
             const a = R.range(0, Math.PI * 2)
-            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.15, 0.3), i % 3 === 0 ? N.WHITE : METAL_DES_TIREURS[6], 1, 1.5)
+            etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * R.range(40, 100), Math.sin(a) * R.range(40, 100), R.range(0.15, 0.3), i % 3 === 0 ? N.WHITE : METAL_DES_GRANDS[6], 1, 1.5)
           }
           break
         case 'rayonTire':
@@ -29109,7 +29128,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
               for (let i = 0; i < 16; i++) {
                 const a = R.range(0, Math.PI * 2)
                 const vi = R.range(40, 100)
-                etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.2, 0.4), i % 3 === 0 ? METAL_DES_TIREURS[6] : i % 3 === 1 ? N.WHITE : TOILE[4], 1, 1.5)
+                etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.2, 0.4), i % 3 === 0 ? METAL_DES_GRANDS[6] : i % 3 === 1 ? N.WHITE : TOILE[4], 1, 1.5)
               }
             }
           }
@@ -29838,9 +29857,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // de braises rouges ni de scorie ; l'éclair des capteurs, les débris de sa coque, quelques étincelles électriques)
             flashs.push({ x: ev.x, y: ev.y, t0: t, r: 4, c: [N.WHITE, CAPTEUR_AU_REPOS[2], CAPTEUR_AU_REPOS[1], CAPTEUR_AU_REPOS[0], METAL_DE_LA_TRAME[2]] })
             // (… DES DÉBRIS DE SA COQUE, AVEC LE ROUGE — Keko, 30/11 : « rajoute des petits débris de la couleur du vaisseau ») :
-            // des éclats et des plaques de son acier à lui — bleuté, violacé pour ceux qui tirent, rouille pour les grands —,
+            // des éclats et des plaques de son acier à lui — bleuté, violacé pour ceux qui tirent, verdâtre pour les spéciaux,
+            // rouille pour les grands —,
             // plus nombreux qu'il est gros, qui tournent et ralentissent ; quelques-uns rougis, chauffés par le court-circuit)
-            const metal = ev.sorte === 'spectre' || ev.sorte === 'serpent' ? METAL_DES_GRANDS : ev.sorte !== undefined && TRAQUEURS[ev.sorte]?.bouches !== undefined ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+            const metal = metalDeLaSorte(ev.sorte)
             const ech = Math.max(1, (ev.rayon ?? CONF.ennemi.rayon) / CONF.ennemi.rayon)
             const nb = Math.round(7 + 3 * ech)
             for (let i = 0; i < nb; i++) {

@@ -14727,3 +14727,21 @@ le projectile est détruit et lui est téléporté à l'endroit final. »
   rouges sur les canons ») : la bombe — celle du mortier aussi — est unie, elle
   enfle et bat encore avant d'éclater ; la bordée n'a plus de télégraphe que
   ses bouches qui rougissent.
+
+### Les quatre aciers (15/12)
+
+Keko : « on garde le gris acier bleuté pour la mêlée, le gris teinté de violet
+pour les tireurs ; pour les spéciaux — le kamikaze, celui qui se téléporte, le
+tisseur, le gardien —, une nouvelle teinte, légèrement verdâtre ; et on passe
+tous les mini-boss en acier rouillé rougeâtre. »
+
+- **Une seule règle**, `metalDeLaSorte` (`ui/vaisseau/page.ts`), lue par le
+  dessin de la coque et par ses débris : les grands (colosse, spectre,
+  citadelle, Léviathan) en rouille (`METAL_DES_GRANDS`), les spéciaux (larve,
+  clignoteur, tisseur, gardien) en vert (`METAL_DES_SPECIAUX`, aussi léger que le
+  violet), ceux qui ont une bouche en violet, le reste en gris bleuté. Avant, la
+  rouille était donnée au spectre et au Léviathan seuls : le colosse était gris,
+  la citadelle violette.
+- Le projectile du saut de la citadelle et ses éclats passent à la rouille
+  avec elle.
+- *Le scindeur reste gris* : il n'était pas dans la liste de Keko.
