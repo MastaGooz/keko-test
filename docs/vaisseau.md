@@ -14714,3 +14714,10 @@ le projectile est détruit et lui est téléporté à l'endroit final. »
   encore), rayon 16, éclats de 7 ; le saut, rayon 15, une boule de son acier à
   huit pics qui tourne, son cœur rouge au milieu ; à son départ, l'onde des
   bonds et une gerbe d'éclats.
+- **Puis rapetissée, ses canons refaits** (Keko : « un peu trop grosse comparée
+  aux autres ; des canons moins longs, plus petits, sur les côtés, par exemple 4,
+  d'où sortent les projectiles — là ils sortent du milieu du boss, les canons
+  ne font que décorer ») : `vue` 1,6 au lieu de 1,9 ; QUATRE PETITS CANONS PAR
+  FLANC, posés sur son bord (`bordee.canons` : la bouche en unités de `taille`
+  et l'angle du tir), et la bordée part de chaque bouche
+  (`bouchesDeLaBordee`), deux boules en éventail par canon.

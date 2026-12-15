@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { maitrise, STATIONNAIRE, boucheDansLeMonde, remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, filsDesTisseurs, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, porteeDuVerrou, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { maitrise, STATIONNAIRE, boucheDansLeMonde, remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, filsDesTisseurs, butinDeLaRoche, pointDeRetour, rayonDe, bouchesDeLaBordee, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, porteeDuVerrou, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -13616,7 +13616,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** L'USURE (le Léviathan) : la part de la coque en plaques de rouille plus sombres, et ses piqûres (voir `peindreUneCoque`). */ usure?: number; /** DES RIVETS sur la coque, en miroir (voir `peindreUneCoque`). */ rivets?: [number, number][]; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; /** LES SCIES : leur écart à l'axe (2,1 par défaut). */ ecartScies?: number; /** UNE FOREUSE AU NEZ, en plus de l'arme (le colosse : ses scies ET sa foreuse), à plat, couchée vers l'avant (voir `peindreUneForeusePlate`). */ foreuse?: boolean; /** DES PICS d'acier : base en (u, w), pointe à (du, dw) d'elle, en miroir ; `dessus` 1 : sur la coque (une crête), 0 : sous son bord (voir `peindreLesPics`). */ pics?: [number, number, number, number, number][]; /** LE CANON ROND : son rayon (1,85 par défaut — le mortier). */ canonRond?: number; /** DES CANONS LATÉRAUX, aux angles de la bordée de la citadelle : leur base à cette distance de l'axe (voir `peindreLesCanonsLateraux`). */ lateraux?: number; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** L'USURE (le Léviathan) : la part de la coque en plaques de rouille plus sombres, et ses piqûres (voir `peindreUneCoque`). */ usure?: number; /** DES RIVETS sur la coque, en miroir (voir `peindreUneCoque`). */ rivets?: [number, number][]; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; /** LES SCIES : leur écart à l'axe (2,1 par défaut). */ ecartScies?: number; /** UNE FOREUSE AU NEZ, en plus de l'arme (le colosse : ses scies ET sa foreuse), à plat, couchée vers l'avant (voir `peindreUneForeusePlate`). */ foreuse?: boolean; /** DES PICS d'acier : base en (u, w), pointe à (du, dw) d'elle, en miroir ; `dessus` 1 : sur la coque (une crête), 0 : sous son bord (voir `peindreLesPics`). */ pics?: [number, number, number, number, number][]; /** LE CANON ROND : son rayon (1,85 par défaut — le mortier). */ canonRond?: number; /** DES CANONS LATÉRAUX, aux bouches de la bordée de la citadelle : leur longueur (voir `peindreLesCanonsLateraux`). */ lateraux?: number; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (LES TIREURS DE LA TRAME — Keko, 28/11 : « propose-moi quelque chose pour ceux qui tirent ; les mêmes tons, les mêmes
     // couleurs » ; la règle déjà posée : « centrés sur une sphère qui devient rouge quand ils tirent ». LA VIGIE, le cracheur :
@@ -13658,7 +13658,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // à l'avant, plusieurs canons sur les côtés » : la fourche du mortier en forteresse — deux bras d'acier qui enserrent UN
     // CANON ROND plus gros, des flancs larges et crénelés, une poupe en deux tours ; sur chaque flanc DEUX CANONS LATÉRAUX,
     // aux angles de sa bordée, qui rougissent quand elle la prépare ; la sphère des tireurs en arrière, ses rivets)
-    citadelle: { vue: 1.9, coque: [[0.2, 0], [2.4, 2.9], [4.4, 3.3], [4.3, 4.4], [2.2, 5], [1.2, 6], [-1, 6.4], [-2.8, 5.8], [-3.6, 4.6], [-5.2, 4], [-6, 2.2], [-4.8, 1], [-5.6, 0]], pli: -99, aretes: 1.4, joints: [-0.8, -3.4], rivets: [[1.2, 4.6], [-2.2, 4.9], [-4.6, 2.9]], yeux: [[3.6, 3.8], [-5, 3.2]], queues: [[-1.5, 7, 0.9], [0, 8, 0.9], [1.5, 7, 0.9]], arme: 'mortier', canonRond: 2.4, lateraux: 5.2, nez: 2.6, sphere: [-2.6, 1.5], bouches: [[4.4, 0]] },
+    // (… UN PEU MOINS GROSSE — Keko, 15/12 : « un peu trop grosse comparée aux autres » ; d'abord 1,9)
+    citadelle: { vue: 1.6, coque: [[0.2, 0], [2.4, 2.9], [4.4, 3.3], [4.3, 4.4], [2.2, 5], [1.2, 6], [-1, 6.4], [-2.8, 5.8], [-3.6, 4.6], [-5.2, 4], [-6, 2.2], [-4.8, 1], [-5.6, 0]], pli: -99, aretes: 1.4, joints: [-0.8, -3.4], rivets: [[1.2, 4.6], [-2.2, 4.9], [-4.6, 2.9]], yeux: [[3.6, 3.8], [-5, 3.2]], queues: [[-1.5, 7, 0.9], [0, 8, 0.9], [1.5, 7, 0.9]], arme: 'mortier', canonRond: 2.4, lateraux: 1.6, nez: 2.6, sphere: [-2.6, 1.5], bouches: [[4.4, 0]] },
     // (… LE TRIANGLE RETOURNÉ — Keko, 28/11 : « inverser le sens du triangle du corps du plus petit » : large devant, en pointe derrière)
     petit: { vue: 2, coque: [[2.6, 0], [2.5, 2.1], [0.8, 2.1], [-2.4, 0.9], [-4, 0]], pli: 0.6, joints: [-1], yeux: [[2, 0.7]], queues: [[0, 6, 0.75]], arme: 'mandibules', nez: 3 },
     cornu: { vue: 1.45, coque: [[3.6, 0], [2.2, 1.4], [0.4, 2.6], [-2, 2.4], [-3.2, 1], [-2.6, 0]], pli: 0.4, joints: [-0.9, -2.1], yeux: [[2.2, 0.5], [1.4, 1]], queues: [[-0.8, 6, 0.75], [0.8, 6, 0.75]], arme: 'pinces', nez: 2.4 },
@@ -13921,7 +13922,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // les deux tiers avant dépassent »)
     if (!blanchi && f.arme === 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
     // (SES CANONS LATÉRAUX, sous la coque : seule leur bouche dépasse — la citadelle)
-    if (!blanchi && f.lateraux !== undefined) peindreLesCanonsLateraux(p, ecran, f.lateraux, S)
+    if (!blanchi && f.lateraux !== undefined) peindreLesCanonsLateraux(p, ecran, f.lateraux, f.vue, S)
     // (SES PICS sous le bord de la coque — le colosse)
     if (!blanchi && f.pics !== undefined) peindreLesPics(p, ecran, f.pics, 0)
     // SA COQUE : gardée en image par cap
@@ -14436,29 +14437,34 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * par angle de sa bordée, de l'intérieur de la coque jusqu'à `base` + 2,8 ; cerné, une arête claire, une bouche sombre.
    * Pendant la préparation de la bordée, ils reculent un peu et leurs bouches rougissent ; à chaque vague, ils crachent.
    */
-  function peindreLesCanonsLateraux(p: Peintre, ecran: (u: number, w: number) => [number, number], base: number, S: number): void {
+  function peindreLesCanonsLateraux(p: Peintre, ecran: (u: number, w: number) => [number, number], long: number, vue: number, S: number): void {
     const M = metalDuDessin
     const at = m.ennemis.find((e) => e.sorte === 'citadelle')?.attaque
     const age = at === undefined ? 0 : m.t - at.depuis
     const prepare = at?.sorte === 'bordee' && at.phase === 'prepare' ? Math.min(1, age / (at.prep ?? 1)) : at?.sorte === 'bordee' && at.phase === 'agit' ? 1 : 0
     const recul = 0.35 * prepare
+    // (… QUATRE PETITS CANONS PAR FLANC, la bouche là où la bordée part — Keko, 15/12 ; les bouches sont en unités de `taille` :
+    // en unités de coque, ÷ vue)
+    const k = 1 / vue
     for (const sg of [-1, 1])
-      for (const an of CONF.invasion.citadelle.attaques.bordee.angles) {
+      for (const [bu, bw, an] of CONF.invasion.citadelle.attaques.bordee.canons) {
         const cu = Math.cos(an)
         const cw = sg * Math.sin(an)
-        const d0 = base - 1.6 - recul
-        const d1 = base + 2.8 - recul
+        const u1 = bu * k - cu * recul
+        const w1 = sg * bw * k - cw * recul
+        const d0 = -long
+        const d1 = 0
         const n = Math.max(3, Math.round((d1 - d0) * S))
-        const rr = Math.max(0.8, 0.7 * S)
+        const rr = Math.max(0.8, 0.42 * S)
         for (const passe of [0, 1])
           for (let q = 0; q <= n; q++) {
             const d = d0 + ((d1 - d0) * q) / n
-            const [px, py] = ecran(cu * d, cw * d)
+            const [px, py] = ecran(u1 + cu * d, w1 + cw * d)
             rond(p, px, py, passe === 0 ? rr + 0.6 : rr, passe === 0 ? M[0] : M[q % 4 === 0 ? 3 : 5])
             if (passe === 1 && rr >= 1) p.px(Math.round(px - rr * 0.4), Math.round(py - rr * 0.4), M[7])
           }
         // (la bouche : une bague claire, le trou sombre — rouge en préparation)
-        const [mx, my] = ecran(cu * d1, cw * d1)
+        const [mx, my] = ecran(u1, w1)
         rond(p, mx, my, rr * 1.15, M[6])
         rond(p, mx, my, rr * 0.6, prepare > 0 ? capteurEnAttaque()[prepare > 0.6 ? 0 : 1] : M[1])
         if (prepare > 0) p.glow(mx, my, 2 + 4 * prepare, TOILE[4], 0.25 + 0.4 * prepare)
@@ -20442,14 +20448,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // (rien : le projectile seul)
     } else if (at.sorte === 'bordee') {
       const B = A.bordee
-      for (const sg of [-1, 1])
-        for (const an of B.angles)
-          for (let q = 0; q < B.parCanon; q++) {
-            const a = e.corps.cap + sg * an + (q - (B.parCanon - 1) / 2) * B.eventail
-            const l = (5 + 16 * u) * ouvre
-            const rb = r0 * 0.95
-            p.line(x + Math.cos(a) * rb, y + Math.sin(a) * rb, x + Math.cos(a) * (rb + l), y + Math.sin(a) * (rb + l), q === 1 ? vif : TOILE[3], 0.5 + 0.5 * u)
-          }
+      // (de la bouche de chaque canon, les traits de son éventail)
+      for (const bo of bouchesDeLaBordee(CONF, e))
+        for (let q = 0; q < B.parCanon; q++) {
+          const a = bo.a + (q - (B.parCanon - 1) / 2) * B.eventail
+          const l = (4 + 12 * u) * ouvre
+          p.line(bo.x + Math.cos(a) * 2, bo.y + Math.sin(a) * 2, bo.x + Math.cos(a) * (2 + l), bo.y + Math.sin(a) * (2 + l), vif, 0.5 + 0.5 * u)
+        }
     } else {
       const R = r0 + 4
       const L = Math.hypot(at.x0 - x, at.y0 - y) - r0 - R

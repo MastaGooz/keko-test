@@ -808,7 +808,7 @@ export const VAISSEAU = {
     citadelle: { vie: 230, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0,
       attaques: { premiere: 2, pause: 1.2, repos: 0.5, garde: 110, loin: 230,
         obus: { prepare: 1.3, verrou: 0.4, vitesse: 85, vie: 4, degats: 5, gros: 16, eclat: { pres: 80, n: 10, vitesse: 90, vie: 1.6, degats: 2, gros: 7 } },
-        bordee: { prepare: 1, vagues: 2, ecart: 0.45, angles: [1.25, 1.9], parCanon: 3, eventail: 0.22, vitesse: 80, vie: 3.2, degats: 2, gros: 5 },
+        bordee: { prepare: 1, vagues: 2, ecart: 0.45, /** (QUATRE PETITS CANONS PAR FLANC — Keko, 15/12 : « les projectiles sortent du milieu du boss, les canons sont juste là pour décorer » : la bouche de chacun (avant, côté) en unités de `taille`, côté droit, en miroir, et son angle au cap ; d'abord deux longs canons à 1,25 et 1,9) */ canons: [[5.63, 9.33, 1.35], [1.71, 11.28, 1.5], [-2.77, 11.5, 1.7], [-5.71, 9.81, 1.95]] as [number, number, number][], parCanon: 2, eventail: 0.25, vitesse: 80, vie: 3.2, degats: 2, gros: 5 },
         saut: { prepare: 0.9, vitesse: 260, degats: 3, gros: 15, min: 90, max: 140, angle: 1.2, recharge: 12 } } },
     /**
      * LE MORTIER (Keko, 29/11 : « un nouveau tireur, plus gros que celui qui tire trois boules ; un vrai gros canon ; il tire
@@ -6091,15 +6091,12 @@ function menerLaCitadelle(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   if (at.phase === 'agit' && at.sorte === 'bordee') {
     // (LA BORDÉE : chaque canon latéral, son éventail ; la vague suivante décalée d'une demi-maille)
     const B = A.bordee
-    const r0 = rayonDe(c, e) * 0.8
     while (at.vagues < B.vagues && age >= at.vagues * B.ecart) {
-      for (const sg of [-1, 1])
-        for (const an of B.angles) {
-          const ac = b.cap + sg * an
-          for (let q = 0; q < B.parCanon; q++) {
-            const a = ac + (q - (B.parCanon - 1) / 2 + (at.vagues % 2) * 0.5) * B.eventail
-            m.tirs.push({ id: m.prochainId++, x: b.x + Math.cos(ac) * r0, y: b.y + Math.sin(ac) * r0, vx: Math.cos(a) * B.vitesse, vy: Math.sin(a) * B.vitesse, vie: B.vie, degats: c.invasion.morsure * B.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: B.gros })
-          }
+      // (… de la bouche de chaque canon, plus du milieu du corps)
+      for (const bo of bouchesDeLaBordee(c, e))
+        for (let q = 0; q < B.parCanon; q++) {
+          const a = bo.a + (q - (B.parCanon - 1) / 2 + (at.vagues % 2) * 0.5) * B.eventail
+          m.tirs.push({ id: m.prochainId++, x: bo.x, y: bo.y, vx: Math.cos(a) * B.vitesse, vy: Math.sin(a) * B.vitesse, vie: B.vie, degats: c.invasion.morsure * B.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: B.gros })
         }
       at.vagues += 1
       ev.push({ type: 'colosseSalve', id: e.id, x: b.x, y: b.y })
@@ -6114,6 +6111,13 @@ function menerLaCitadelle(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   }
   if (age >= A.repos) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
   return true
+}
+/** LES BOUCHES DES CANONS LATÉRAUX DE LA CITADELLE (voir `citadelle.attaques.bordee.canons`), dans le monde, et l'angle de leur tir. */
+export function bouchesDeLaBordee(c: ConfigVaisseau, e: Ennemi): { x: number; y: number; a: number }[] {
+  const r = c.invasion.citadelle.taille
+  const ca = Math.cos(e.corps.cap)
+  const sa = Math.sin(e.corps.cap)
+  return [-1, 1].flatMap((sg) => c.invasion.citadelle.attaques.bordee.canons.map(([u, w, an]) => ({ x: e.corps.x + (u * ca - sg * w * sa) * r, y: e.corps.y + (u * sa + sg * w * ca) * r, a: e.corps.cap + sg * an })))
 }
 /** LE SAUT DE LA CITADELLE FINIT (voir `citadelle.attaques.saut`) : elle se téléporte là où son projectile a fini, dans l'arène. */
 function atterrirLaCitadelle(c: ConfigVaisseau, m: Monde, tr: Tir, ev: Evenement[]): void {
