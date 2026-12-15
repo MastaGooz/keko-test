@@ -13639,7 +13639,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // corps du colosse d'avant » : le nez effilé du rayonneur et son émetteur en pince ; derrière, les deux grandes ailes
     // rabattues de l'ancien colosse, ses joints en chevrons, un pli en travers, l'échancrure à la queue ; la sphère au cœur,
     // un capteur au nez et un au bout de chaque aile)
-    spectre: { vue: 1.4, coque: [[4.8, 0], [3.3, 1.1], [1.8, 1.8], [1.3, 3.4], [-0.2, 5.9], [-1.6, 6.8], [-2.2, 5.2], [-2.4, 3], [-3.6, 2.3], [-4.7, 1.1], [-4, 0]], pli: 1, chevrons: -0.55, aretes: 1.3, joints: [0.4, -1.3, -2.8], yeux: [[3.4, 0.7], [-1.4, 6.1]], queues: [[-1.4, 7, 0.9], [1.4, 7, 0.9], [-0.45, 8, 0.9], [0.45, 8, 0.9]], arme: 'emetteur', nez: 2.4, sphere: [-1.5, 1.79], bouches: [[6.4, 0]] },
+    spectre: { vue: 1.9, coque: [[4.8, 0], [3.3, 1.1], [1.8, 1.8], [1.3, 3.4], [-0.2, 5.9], [-1.6, 6.8], [-2.2, 5.2], [-2.4, 3], [-3.6, 2.3], [-4.7, 1.1], [-4, 0]], pli: 1, chevrons: -0.55, aretes: 1.3, joints: [0.4, -1.3, -2.8], yeux: [[3.4, 0.7], [-1.4, 6.1]], queues: [[-1.4, 7, 0.9], [1.4, 7, 0.9], [-0.45, 8, 0.9], [0.45, 8, 0.9]], arme: 'emetteur', nez: 2.4, sphere: [-1.5, 1.4], bouches: [[6.4, 0]] },
     // (LE RAYONNEUR, le tireur à rayon — Keko, 29/11 : voir `invasion.rayonneur` : une coque longue et fine à trois faces,
     // l'acier violet des tireurs, sa sphère au milieu, et devant elle L'ÉMETTEUR — deux longues branches parallèles,
     // une lentille au bout, entre lesquelles le rayon se forme ; en visant, elles rougissent de la base à la pointe)

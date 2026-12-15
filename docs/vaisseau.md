@@ -14668,3 +14668,8 @@ derrière, les grandes ailes rabattues de l'ancien colosse, ses joints en
 chevrons, un pli en travers, l'échancrure et quatre queues ; la sphère
 reculée au cœur (au nez, elle cachait l'avant), un capteur au nez et un au
 bout de chaque aile. L'acier violet des grands reste, la règle ne bouge pas.
+
+*Puis grandi* (Keko : « beaucoup trop petit ; à peu près dans les mêmes
+proportions que l'autre ») : MESURÉ côte à côte (`&bestiaire=colosse,spectre`),
+le colosse ~100 pixels, le spectre ~70 ; `vue` 1,4 → 1,9, et sa sphère 1,79 →
+1,4 pour garder la même taille à l'écran.
