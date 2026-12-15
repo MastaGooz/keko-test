@@ -14673,3 +14673,35 @@ bout de chaque aile. L'acier violet des grands reste, la règle ne bouge pas.
 proportions que l'autre ») : MESURÉ côte à côte (`&bestiaire=colosse,spectre`),
 le colosse ~100 pixels, le spectre ~70 ; `vue` 1,4 → 1,9, et sa sphère 1,79 →
 1,4 pour garder la même taille à l'écran.
+
+### La citadelle, le troisième mini-boss (15/12)
+
+Keko : « on se base sur le délire du mortier : un gros canon à l'avant,
+plusieurs canons sur les côtés. Première attaque, il crache une grosse boule,
+plus grosse que celle du mortier, qui se sépare en plusieurs autres boules,
+encore une fois plus grosses que les boules normales. Deuxième attaque, celle
+du colosse d'avant, où il tire des boules sur les côtés, par ses canons
+latéraux. Son déplacement : il tire un projectile spécial qui fait des dégâts
+s'il touche un astéroïde ou un joueur ; s'il touche, ou s'il arrive en bout de
+course — il vise un endroit relativement proche du joueur, dans son écran —,
+le projectile est détruit et lui est téléporté à l'endroit final. »
+
+- **La règle** (`invasion.citadelle`, `menerLaCitadelle`) : comme le spectre,
+  elle approche à `garde` (110) et tient sa place ; tour à tour L'OBUS (la
+  bombe du mortier, rayon 12 au lieu de 7, dix éclats de 5,5 au lieu de 3,3),
+  LA BORDÉE (deux canons par flanc, à 72° et 109° de son cap, trois boules en
+  éventail chacun, deux vagues décalées d'une demi-maille) et LE SAUT (un point
+  à 90–140 du vaisseau, du côté d'où elle vient ; recharge 12 s, toujours quand
+  le vaisseau est à plus de 230). Le projectile du saut est un tir ennemi comme
+  les autres (`Tir.saut`) : roche, vaisseau ou bout de course, il finit, et
+  `atterrirLaCitadelle` la pose là. Étourdie, un saut déjà tiré va au bout.
+- **Le dessin** (`TRAQUEURS.citadelle`) : la fourche du mortier en forteresse,
+  le canon rond plus gros (`canonRond`), les canons latéraux sous la coque
+  (`lateraux`, `peindreLesCanonsLateraux`), rouges pendant la bordée ; ses
+  télégraphes (`dessinerLesTelegraphesDeLaCitadelle`) : une visée en tirets
+  pour l'obus, les traits de l'éventail pour la bordée, le couloir et le cercle
+  d'arrivée pour le saut — le cercle reste sous le projectile en vol.
+- **Les sons** sont ceux des grands (préparation, bordée, téléportation) :
+  aucun son nouveau.
+- Elle entre dans le tirage du mini-boss (`colosse.ordre`). *Le nom et tous
+  les chiffres sont de moi.*

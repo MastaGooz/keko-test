@@ -648,7 +648,7 @@ export const VAISSEAU = {
     // (… TROIS FOIS PLUS DE VIE POUR LES DEUX MINI-BOSS — Keko, 02/12 : « je les ai vraiment tués très très vite ; il faut
     // rajouter beaucoup de points de vie aux mini-boss » : le colosse 60 → 180, le spectre 50 → 150)
     // (… ENCORE TROIS FOIS — Keko, 02/12 : « encore un peu trop faible ; il a explosé d'un coup » : 180 → 540, 150 → 450)
-    colosse: { /** (÷2 — Keko, 14/12 : « on divise par 2 la vie du mini-boss et du boss » ; d'abord 518) */ vie: 259, /** (−20 % — Keko, 06/12 : « le mini-boss devrait être nerf » ; d'abord 540 ; puis +20 %, 432 → 518, le flot arrêté pendant lui — voir `continu.pendantLesGrands`) */ taille: 4, /** (… À LA VITESSE DU CORNU — Keko, 15/12 : « qu'il se rapproche du joueur en permanence, à une vitesse de déplacement normale » ; d'abord 24 / 40) */ vitesse: 35 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
+    colosse: { /** (÷2 — Keko, 14/12 : « on divise par 2 la vie du mini-boss et du boss » ; d'abord 518) */ vie: 259, /** (−20 % — Keko, 06/12 : « le mini-boss devrait être nerf » ; d'abord 540 ; puis +20 %, 432 → 518, le flot arrêté pendant lui — voir `continu.pendantLesGrands`) */ taille: 4, /** (… À LA VITESSE DU CORNU — Keko, 15/12 : « qu'il se rapproche du joueur en permanence, à une vitesse de déplacement normale » ; d'abord 24 / 40) */ vitesse: 35 / 40, morsure: 4, butin: 60, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0, /** (SELON LE NIVEAU — Keko, 29/11 : « le miniboss m'explose, il apparaît, je suis niveau 9 » : le premier au niveau `apparait`, puis tous les `tousNiveaux` niveaux, jamais moins de `tous` secondes après le précédent ; d'abord à 2 min 30 de vol) */ apparait: 30, tousNiveaux: 10, premier: 0, tous: 180, /** (PLUS AU NIVEAU — Keko, 02/12 : ils ne naissent plus qu'à l'événement du milieu de la partie, voir `progression.miniBoss` ; `&colosse`, `&spectre` les rendent) */ seulEnEvenement: true as boolean, /** Les mini-boss, à tour de rôle (voir `spectre`). */ ordre: ['colosse', 'spectre', 'citadelle'] as SorteDInsecte[], stagger: { max: 100, givre: 5, givrePas: 0.25, gel: 30, etourdi: 25, duree: 3, fonte: 4, repit: 2 },
       // (SES ATTAQUES — Keko, 28/11 : « il faudrait qu'il ait au moins 2 ou 3 attaques différentes, comme une charge avec un
       // télégraphe qui indique un trait large, le couloir de sa charge ; pourquoi pas un tir » : voir `menerLeColosse`. Il
       // se tient à `garde` du vaisseau ; `pause` secondes après chaque attaque (la première à `premiere`), s'il voit le
@@ -787,6 +787,29 @@ export const VAISSEAU = {
         rafale: { n: 3, prepare: 0.9, suite: 0.65, verrou: 0.4, largeur: 12, longueur: 700, degats: 3 },
         // (… UNE RECHARGE DE 15 S, et À PLUSIEURS, sur LE PLUS LOIN — Keko, 12/12, comme le bond du colosse)
         teleport: { prepare: 1.1, min: 110, max: 160, recharge: 15 } } },
+    /**
+     * LA CITADELLE, LE TROISIÈME MINI-BOSS (Keko, 15/12 : « on se base sur le délire du mortier : un gros canon à l'avant,
+     * plusieurs canons sur les côtés ») : elle approche à `garde`, s'y tient (recule en deçà), et tour à tour :
+     * - L'OBUS (`obus`) : « il crache une grosse boule, plus grosse que celle du mortier, qui se sépare en plusieurs autres
+     *   boules, encore une fois plus grosses que les boules normales ; l'attaque du mortier, à plus grande échelle » — son
+     *   gros canon vise `prepare` secondes (il suit le vaisseau, puis se fige les `verrou` dernières), et la bombe part :
+     *   `gros` de rayon, elle éclate comme celle du mortier (à `eclat.pres` du vaisseau, ou au bout de sa course) en
+     *   `eclat.n` éclats de `eclat.gros` de rayon ;
+     * - LA BORDÉE (`bordee`) : « celle du colosse d'avant, où il tire des boules sur les côtés, par ses canons latéraux » —
+     *   chaque canon latéral (à `angles` de son cap, de chaque côté) tire `parCanon` boules en éventail, `vagues` fois, la
+     *   suivante décalée d'une demi-maille ;
+     * - LE SAUT (`saut`), SON MOUVEMENT : « il tire un projectile spécial qui fait des dégâts s'il touche un astéroïde ou un
+     *   joueur ; s'il touche, ou s'il arrive en bout de course — il vise un endroit relativement proche du joueur, dans son
+     *   écran —, le projectile est détruit, et lui est téléporté à l'endroit final du projectile » : un point à `min`–`max`
+     *   du vaisseau, du côté d'où elle vient (± `angle`), dans l'arène ; sa recharge passée, une fois sur trois, et
+     *   TOUJOURS quand le vaisseau est à plus de `loin` (à plusieurs, près du plus loin, comme le spectre).
+     * *Chiffres de moi.*
+     */
+    citadelle: { vie: 230, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0,
+      attaques: { premiere: 2, pause: 1.2, repos: 0.5, garde: 110, loin: 230,
+        obus: { prepare: 1.3, verrou: 0.4, vitesse: 85, vie: 4, degats: 5, gros: 12, eclat: { pres: 80, n: 10, vitesse: 90, vie: 1.6, degats: 2, gros: 5.5 } },
+        bordee: { prepare: 1, vagues: 2, ecart: 0.45, angles: [1.25, 1.9], parCanon: 3, eventail: 0.22, vitesse: 80, vie: 3.2, degats: 2, gros: 5 },
+        saut: { prepare: 0.9, vitesse: 260, degats: 3, gros: 6, min: 90, max: 140, angle: 1.2, recharge: 12 } } },
     /**
      * LE MORTIER (Keko, 29/11 : « un nouveau tireur, plus gros que celui qui tire trois boules ; un vrai gros canon ; il tire
      * une boule beaucoup plus grosse, qui se sépare en plusieurs petites en fin de course — quand elle arrive à une certaine
@@ -965,7 +988,7 @@ export const VAISSEAU = {
      * le cornu, le cuirassier ; une roche, `roche` points par unité de rayon (au moins `rocheMin`). Ne compte que LE COUP
      * FATAL, au pilote qui le porte (voir `Monde.tableau`). *De moi, à rejuger.*
      */
-    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, serpent: 20, eventreur: 9, nid: 12, gardien: 15, clignoteur: 10, scindeur: 6, tisseur: 12, roche: 0.25, rocheMin: 2 },
+    points: { insecte: 2, moucheron: 1, cornu: 5, cuirassier: 15, larve: 3, cracheur: 4, cracheurLourd: 10, mortier: 20, rayonneur: 12, colosse: 50, spectre: 50, citadelle: 50, serpent: 20, eventreur: 9, nid: 12, gardien: 15, clignoteur: 10, scindeur: 6, tisseur: 12, roche: 0.25, rocheMin: 2 },
     /**
      * LA RÉCOMPENSE DE FIN DE PARTIE, EN CRÉDITS (Keko, 22/11 : « une récompense qui dépend du niveau, commun, mais unique
      * pour chaque joueur, car elle prend en compte ses kills — chaque monstre un score en points — et les astéroïdes qu'il a
@@ -2591,7 +2614,7 @@ export type Pepite = { id: number; x: number; y: number; vx: number; vy: number;
 export type Choc = { x: number; y: number; force: number; asteroide: number; /** Le vaisseau a TRAVERSÉ la roche, trop légère pour lui : la part de sa vitesse qu'il y a laissée (roche ÷ vaisseau). */ perce?: number }
 /** Un trait tiré par l'ennemi. */
 /** (un trait du rival armé porte les dégâts de son arme, son nom, et s'il est guidé — absents : le trait d'avant, un point) */
-export type Tir = { id: number; x: number; y: number; vx: number; vy: number; vie: number; degats?: number; guide?: boolean; arme?: string; /** Intercepté (voir `Arme.interception`) : il tombe à cet instant, quand la balle l'atteint. */ intercepteA?: number; /** Une bombe de mortier : son rayon. */ gros?: number; /** … et son éclatement : arrivée à `pres` du vaisseau, `n` éclats (voir `invasion.mortier`). */ eclat?: { pres: number; n: number; vitesse: number; vie: number; degats: number }; /** IL TRAVERSE TOUT (le boulet du Léviathan) : ce qu'il a déjà blessé — les roches, le vaisseau — et la distance du vaisseau au-delà de laquelle il s'efface. */ transperce?: { roches: number[]; vaisseau: boolean; horsDeVue: number } }
+export type Tir = { id: number; x: number; y: number; vx: number; vy: number; vie: number; degats?: number; guide?: boolean; arme?: string; /** Intercepté (voir `Arme.interception`) : il tombe à cet instant, quand la balle l'atteint. */ intercepteA?: number; /** Une bombe de mortier : son rayon. */ gros?: number; /** … et son éclatement : arrivée à `pres` du vaisseau, `n` éclats (voir `invasion.mortier`). */ eclat?: { pres: number; n: number; vitesse: number; vie: number; degats: number; /** Le rayon des éclats (la citadelle : plus gros que les crachats). */ gros?: number }; /** LE SAUT DE LA CITADELLE : son id — là où ce tir finit, elle se téléporte (voir `citadelle.attaques.saut`). */ saut?: number; /** IL TRAVERSE TOUT (le boulet du Léviathan) : ce qu'il a déjà blessé — les roches, le vaisseau — et la distance du vaisseau au-delà de laquelle il s'efface. */ transperce?: { roches: number[]; vaisseau: boolean; horsDeVue: number } }
 /** Un obus du joueur : un trait qui porte des dégâts, de l'arme qui l'a tiré ; guidé, il tourne vers le rival. */
 export type Obus = Tir & { degats: number; guide: boolean; arme: string; /** Tiré par cette tourelle (voir `Arme.pose`) ; `coordonne` : par la Coordination, il n'en relance pas. */ tourelle?: number; coordonne?: boolean; /** Ses ricochets qui restent (voir `Arme.ricochet`), ceux qu'il a déjà touchés (il ne les retouche pas en repartant). */ rebonds?: { n: number; portee: number; part: number }; deja?: number[]; /** Ses dégâts sans le coup critique : un rebond retire le sien (voir `Arme.ricochet`). */ brut?: number; /** Ce qu'il enflamme (voir `Arme.incendiaire`). */ brule?: { duree: number; dps: number }; /** Les éclats de son explosion (voir `Arme.fragments`). */ fragments?: { nombre: number; degats: number; vitesse: number; vie: number }; /** L'insecte auquel il est accroché (voir `Arme.infaillible`). */ verrou?: number; /** Un coup critique (le passif du labo) : ses dégâts sont déjà multipliés. */ critique?: boolean; /** Il explose (voir `Arme.zone`) ; son cœur frappe plus fort (voir `Arme.epicentre`). */ zone?: { rayon: number; degats: number; coeur?: { rayon: number; facteur: number } }; /** Il gèle ce qu'il touche (voir `Arme.gel`). */ gel?: { duree: number; ralenti: number }; /** Il ronge ce qu'il touche (voir `Arme.corrosif`). */ ronge?: { duree: number; bonus: number }; /** Il électrocute ce qu'il touche (voir `Arme.electrocution`). */ electrocution?: { duree: number; chance: number; degats: number; saut: number }; /** Il détone sur un coup critique (voir `Arme.detonation`). */ detonation?: { rayon: number; part: number }; /** Sa SURCHAUFFE, de 0 à 1 (voir `Arme.surchauffe`) : il grossit et blanchit avec elle. */ chauffe?: number; /** Critique, il exécute (voir `Arme.execute`). */ execute?: boolean; /** Il laisse un sillon (voir `Arme.sillon`) : sa durée, ce qu'il fait par seconde, sa largeur, son gel. */ sillon?: { duree: number; dps: number; largeur: number; gel?: { duree: number; ralenti: number }; electrocution?: { duree: number; chance: number; degats: number; saut: number } }; /** Il traverse (voir `Arme.salve`) : les insectes déjà touchés. */ perce?: number[]; /** Une balle de railgun (voir `Arme.balle`) : la part de ses dégâts qu'elle garde à chaque insecte traversé, son calibre. */ balle?: { part: number; calibre: number }; /** Il se brise au premier insecte touché en petits fragments, en cône derrière lui (voir `Arme.salve`). */ eclatement?: { nombre: number; cone: number; vitesse: number; vie: number; degats: number }; /** Un missile d'essaim (voir `Arme.essaim`) : sa cible, sa naissance, sa vitesse de départ, et comment il fonce. */ traque?: { cible: number; nee: number; v0: number; acces: number; pointe: number; braquage: number; chaos: number; pas: number; calme: number; reprise: number; /** Son plus petit rayon de virage (voir `traquer`) ; sans lui, il braque sur place. */ virage?: number; /** L'instant où il a repris une autre cible (la sienne morte) : son chaos repart de là. */ depuis?: number }; /** Une boule de napalm, lancée en cloche (voir `Arme.napalm`) : sa durée de vol au départ ; elle ne touche rien en vol. */ napalm?: NonNullable<Arme['napalm']>; vie0?: number; /** Un obus tiré en cloche (voir `Arme.cloche`) : il ne touche rien en vol, il explose en retombant. */ cloche?: boolean; /** Une grenade à retardement (voir `Arme.minuterie`) : son frein par seconde ; elle ne touche rien, elle explose au bout de sa vie. */ minuterie?: number; /** Il lâche des mini-obus au sommet de sa cloche (voir `Arme.grappe`). */ grappe?: { nombre: number; part: number; zone: number; ecart: number }; /** Ses critiques d'explosion en déclenchent de petites (voir `Arme.replique`). */ replique?: { rayon: number; part: number }; /** Sa taille à l'écran (un mini-obus de la grappe : 0,6). */ taille?: number; /** Son élément gagne toute sa zone quand il éclate, même au contact (l'obusier et ses drones — voir `elementsDansLaZone`). */ embrase?: boolean; /** Son explosion libère une onde de choc (voir `Arme.onde`). */ onde?: { portee: number; part: number; duree: number }; /** Une grenade téléguidée (voir `Arme.teleguidage`) : sa vitesse de chasse ; sa proie, et le côté de sa courbe. */ teleguidage?: { vitesse: number; cible?: number; courbe?: number }; /** Une grenade qui devient une mine (voir `Arme.amorce`) ; `armee`, elle l'est. */ amorce?: { duree: number; bonus: number; armee?: boolean }; /** Ses critiques d'explosion étourdissent (voir `Arme.etourdissement`). */ etourdissement?: { duree: number }; /** Il explose en chapelet (voir `Arme.chapelet`) ; `cap`, le sens de la ligne, posé à la première explosion. */ chapelet?: { nombre: number; delai: number; ecart: number; taille: number; part: number; cap?: number }; /** Ses critiques désignent (voir `Arme.designation`). */ designation?: { duree: number; bonus: number }; /** Ses critiques ripostent (voir `Arme.riposte`). */ riposte?: { nombre: number; part: number; vitesse: number }; /** Ses critiques rebondissent (voir `Arme.rebond`) : combien de fois encore. */ rebond?: { portee: number; reste: number }; /** Son explosion souffle un cône devant elle (voir `Arme.souffle`). */ souffle?: { allonge: number; ouverture: number; part: number }; /** Ses impacts critiques collent une mine (voir `Arme.ventouse`). */ ventouse?: { delai: number; rayon: number; part: number }; /** UN MISSILE DE SILO (voir `Arme.silo`) : sa cible, la durée de sa montée, et là où il retombera (la cible, tant qu'elle vit) ; `leger`, un missile de base tiré par le haut (voir `Arme.parLeHaut`) : son explosion est la sienne ; `dx`, `dy`, son point de chute à côté du centre de la cible. */ silo?: { cible: number; montee: number; tx: number; ty: number; leger?: boolean; dx?: number; dy?: number }; /** UNE MINE COLLÉE (voir `Arme.ventouse`) : l'insecte qu'elle suit, et sa place sur lui. */ collee?: { cible: number; dx: number; dy: number }; /** Une traçante (voir `Arme.tracante`) : elle se dessine en grosse balle lumineuse. */ tracante?: boolean; /** Une balle de Gatling (voir `Arme.gatling`) : elle se dessine en trait. */ trait?: boolean; /** UN OBUS DE LA TRIANGULATION SUR UN VRAI GROUPE (voir `Arme.triangulation`, `GROUPE_TRIANGULE`) : la page marque son point de chute. */ triangule?: boolean; /** Son BOUT PORTANT, de 0 à 1 (voir `Arme.boutPortant`) : elle se dessine plus vive. */ pres?: number; /** Combien d'insectes il touche au plus en traversant (voir `Arme.traverse`). */ traverse?: number; /** Une explosion suivante d'un chapelet (voir `Arme.chapelet`) : elle attend là où elle éclatera, rien ne se dessine. */ echo?: boolean; /** Un petit missile de l'escorte (voir `Arme.missiles`) : il se dessine en missile. */ missile?: boolean; /** Il implose avant d'exploser (voir `Arme.implosion`) ; `partie` : il a commencé. */ implosion?: { duree: number; etendue: number; part: number; partie?: boolean } }
 /** Une bombe en vol (la capacité active d'essai). */
@@ -2690,7 +2713,7 @@ export type Ennemi = {
   staggerGivreA?: number
   stunA?: number
   /** L'ATTAQUE EN COURS DU COLOSSE (voir `menerLeColosse`) : laquelle, sa phase et depuis quand, sa direction et son départ, s'il a touché, combien de vagues parties. */
-  attaque?: { sorte: 'charge' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[] }
+  attaque?: { sorte: 'charge' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee' | 'obus' | 'bordee' | 'saut'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[] }
   /** Quand le colosse pourra attaquer, et combien d'attaques il a lancées. */
   attaqueA?: number
   coups?: number
@@ -3273,6 +3296,9 @@ export type Evenement =
   /** Le spectre prépare sa téléportation (`x`, `y` : où il ira), puis s'y téléporte (`x0`, `y0` : d'où il part). */
   | { type: 'spectrePrepare'; id: number; sorte: 'large' | 'rafale' | 'teleport'; x: number; y: number }
   | { type: 'spectreTeleporte'; id: number; x0: number; y0: number; x: number; y: number }
+  /** La citadelle prépare une attaque (`x`, `y` : le point de son saut), puis saute là où son projectile a fini (`x0`, `y0` : d'où elle part). */
+  | { type: 'citadellePrepare'; id: number; sorte: 'obus' | 'bordee' | 'saut'; x: number; y: number }
+  | { type: 'citadelleSaute'; id: number; x0: number; y0: number; x: number; y: number }
   /** Une tempête d'astéroïdes est annoncée : son télégraphe commence (voir `invasion.averse`). */
   | { type: 'averseAnnoncee'; id: number; x0: number; y0: number; dx: number; dy: number; longueur: number }
   /** Ses roches partent, au bout de son télégraphe. */
@@ -4049,8 +4075,8 @@ function faireNaitreUnEnnemi(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void
 export const rayonDe = (c: ConfigVaisseau, e: Ennemi): number => e.asteroide?.rayon ?? c.ennemi.rayon * (e.segment?.taille ?? (e.sorte === undefined ? 1 : c.invasion[e.sorte].taille)) * (e.echelle ?? 1)
 /** Les sortes d'insectes autres que le petit : le moucheron (le menu fretin), le cornu (milieu de gamme), le cuirassier (blindé). */
 // (… et la larve explosive — Keko, 28/11, voir `invasion.larve`)
-export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'serpent' | 'eventreur' | 'nid' | 'gardien' | 'scindeur' | 'tisseur' | 'clignoteur'
-export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'serpent', 'eventreur', 'nid', 'gardien', 'scindeur', 'tisseur', 'clignoteur']
+export type SorteDInsecte = 'moucheron' | 'cornu' | 'cuirassier' | 'larve' | 'cracheur' | 'cracheurLourd' | 'mortier' | 'rayonneur' | 'colosse' | 'spectre' | 'citadelle' | 'serpent' | 'eventreur' | 'nid' | 'gardien' | 'scindeur' | 'tisseur' | 'clignoteur'
+export const SORTES_D_INSECTES: SorteDInsecte[] = ['moucheron', 'cornu', 'cuirassier', 'larve', 'cracheur', 'cracheurLourd', 'mortier', 'rayonneur', 'colosse', 'spectre', 'citadelle', 'serpent', 'eventreur', 'nid', 'gardien', 'scindeur', 'tisseur', 'clignoteur']
 /** LE TIR D'UN CRACHEUR, simple ou lourd (voir `invasion.cracheur`, `invasion.cracheurLourd`) ; un autre insecte n'en a pas. */
 export const tirDuCracheur = (c: ConfigVaisseau, e: Ennemi) => (e.sorte === 'cracheur' ? c.invasion.cracheur.tir : e.sorte === 'cracheurLourd' ? c.invasion.cracheurLourd.tir : e.sorte === 'mortier' ? c.invasion.mortier.tir : e.sorte === 'rayonneur' ? c.invasion.rayonneur.tir : undefined)
 /** Un butin de `total` points en gemmes (voir `invasion.gemmes`) : les plus grosses d'abord. */
@@ -4714,7 +4740,7 @@ function faireNaitreUnInsecte(c: ConfigVaisseau, m: Monde, ev: Evenement[], forc
   if (seules !== undefined && seules.length > 0 && (sorte === undefined || !seules.includes(sorte))) return
   const e: Ennemi = { id: m.prochainId++, corps: { ...nouveauVaisseau(), x, y, cap: Math.atan2(o.y - y, o.x - x) }, pv: c.ennemi.pv * (sorte === undefined ? 1 : c.invasion[sorte].vie), fait: c.invasion.sansPortail ? 'aggro' : 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: cargaisonVide(), ...(sorte === undefined ? {} : { sorte }), ...(pour === undefined || force !== undefined ? {} : { pour }) }
   // (LE COLOSSE est un grand — voir `invasion.colosse`)
-  if (sorte === 'colosse' || sorte === 'spectre') e.grand = true
+  if (sorte === 'colosse' || sorte === 'spectre' || sorte === 'citadelle') e.grand = true
   // (… SA VIE, FOIS LES JOUEURS — tout ennemi, voir `vieAPlusieurs`)
   e.pv *= vieAPlusieurs(c, m)
   m.ennemis.push(e)
@@ -5010,7 +5036,7 @@ export function vivantsMaxDe(c: ConfigVaisseau, m: Monde): number {
 export function calmeDesGrands(c: ConfigVaisseau, m: Monde): number {
   const G = c.invasion.continu.pendantLesGrands
   if (m.serpent !== undefined || m.trouNoir !== undefined) return G.boss
-  if (m.ennemis.some((e) => e.sorte === 'colosse' || e.sorte === 'spectre')) return G.miniBoss
+  if (m.ennemis.some((e) => e.sorte === 'colosse' || e.sorte === 'spectre' || e.sorte === 'citadelle')) return G.miniBoss
   const en = m.progression?.enCours
   if (en != null && en.sorte !== 'boss' && en.sorte !== 'miniBoss') return G.evenement
   return 1
@@ -5306,7 +5332,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   // LE COLOSSE ATTAQUE (voir `invasion.colosse.attaques`) : pendant une attaque, c'est elle qui le mène
   // (… ET LE CUIRASSIER, SA CHARGE — voir `invasion.cuirassier.attaques`)
   // (UN MINI-BOSS ESQUIVE LES VAGUES D'ASTÉROÏDES, AVANT TOUT — voir `fuiteDeLAverse`)
-  if (e.grand === true && (e.sorte === 'colosse' || e.sorte === 'spectre') && !fige) {
+  if (e.grand === true && (e.sorte === 'colosse' || e.sorte === 'spectre' || e.sorte === 'citadelle') && !fige) {
     const fuite = fuiteDeLAverse(c, m, b.x, b.y, rayonDe(c, e))
     if (fuite !== null) {
       const k = gabaritDInsecte(c, e).vitesse * I.averse.esquive
@@ -5317,6 +5343,8 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
   if ((e.sorte === 'colosse' || e.sorte === 'cuirassier') && menerLeColosse(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
   // (LE SPECTRE, SES RAYONS ET SA TÉLÉPORTATION — voir `invasion.spectre`)
   if (e.sorte === 'spectre' && menerLeSpectre(c, m, e, dt, ev, enVol && !abattu, fige, v, cible?.k)) return []
+  // (LA CITADELLE, SON OBUS, SA BORDÉE ET SON SAUT — voir `invasion.citadelle`)
+  if (e.sorte === 'citadelle' && menerLaCitadelle(c, m, e, dt, ev, enVol && !abattu, fige, v)) return []
   // (LE FIL DES TISSEURS — voir `invasion.tisseur`)
   if (e.sorte === 'tisseur') menerLeFil(c, m, e, fige, ev)
   let direction: Vecteur
@@ -5438,6 +5466,7 @@ function conduireLInsecte(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev
     // (LE COLOSSE tient sa place à sa garde, entre deux attaques — voir `invasion.colosse.attaques`)
     if (e.sorte === 'colosse' && dj < I.colosse.attaques.garde) direction = { x: direction.x * 0.1, y: direction.y * 0.1 }
     if (e.sorte === 'spectre' && dj < I.spectre.attaques.garde) direction = { x: -direction.x * 0.3, y: -direction.y * 0.3 }
+    if (e.sorte === 'citadelle' && dj < I.citadelle.attaques.garde) direction = { x: -direction.x * 0.3, y: -direction.y * 0.3 }
     // (LE GARDIEN se tient en retrait, derrière les siens — voir `invasion.gardien`)
     if (e.sorte === 'gardien') direction = dj < I.gardien.garde ? { x: -direction.x * 0.5, y: -direction.y * 0.5 } : dj < I.gardien.garde + 40 ? { x: direction.x * 0.1, y: direction.y * 0.1 } : direction
     // (LES TISSEURS : côte à côte, chacun de son côté, à `fil.ecart` l'un de l'autre, le fil en travers de la route du
@@ -5986,6 +6015,115 @@ function menerLesAverses(c: ConfigVaisseau, m: Monde, ev: Evenement[]): void {
   // (finie : la dernière roche au bout de la droite)
   m.averses = m.averses.filter((a) => m.t - a.nee < A.telegraphe + Math.max(...a.roches.map((r) => r.retard)) + (a.longueur + A.rayonMax * 4) / A.vitesse + 0.1)
   m.ennemis = m.ennemis.filter((e) => e.averse === undefined || e.parti !== true)
+}
+/**
+ * LES ATTAQUES DE LA CITADELLE (voir `invasion.citadelle.attaques`) : rend vrai tant qu'une attaque la mène. `vise` : le
+ * vaisseau qu'elle chasse est en vol. Étourdie, l'attaque en cours est perdue — sauf un saut déjà tiré : elle ira où il finit.
+ */
+function menerLaCitadelle(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: Evenement[], vise: boolean, fige: boolean, v: Vaisseau): boolean {
+  const A = c.invasion.citadelle.attaques
+  const b = e.corps
+  if (fige) {
+    if (e.attaque !== undefined && !(e.attaque.sorte === 'saut' && e.attaque.phase === 'agit')) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
+    return false
+  }
+  const dj = Math.hypot(v.x - b.x, v.y - b.y) || 1
+  e.attaqueA ??= m.t + A.premiere
+  if (e.attaque === undefined) {
+    if (!vise || m.t < e.attaqueA) return false
+    const n = e.coups ?? 0
+    // (loin du vaisseau, ou une fois sur trois, sa recharge passée : le saut ; sinon l'obus et la bordée, tour à tour)
+    const pret = m.t >= (e.mouvementA ?? 0)
+    const auLoin = pret ? plusLoinDe(m, b) : null
+    const sorte: 'obus' | 'bordee' | 'saut' = pret && ((auLoin?.d ?? dj) > A.loin || n % 3 === 2) ? 'saut' : n % 3 === 1 ? 'bordee' : 'obus'
+    e.coups = n + 1
+    let x0 = b.x
+    let y0 = b.y
+    let vers: Vecteur = v
+    if (sorte === 'saut') {
+      e.mouvementA = m.t + A.saut.recharge
+      if (auLoin !== null && m.equipage !== undefined) (e.focus = auLoin.k), (vers = auLoin.v)
+      const an = Math.atan2(b.y - vers.y, b.x - vers.x) + (tire(m.graine, e.id, 93, n) * 2 - 1) * A.saut.angle
+      const d = A.saut.min + (A.saut.max - A.saut.min) * tire(m.graine, e.id, 94, n)
+      ;({ x: x0, y: y0 } = dansLArenePour(c, vers.x + Math.cos(an) * d, vers.y + Math.sin(an) * d, rayonDe(c, e)))
+      vers = { x: x0, y: y0 }
+    }
+    const d0 = Math.hypot(vers.x - b.x, vers.y - b.y) || 1
+    e.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (vers.x - b.x) / d0, dy: (vers.y - b.y) / d0, x0, y0, touche: false, vagues: 0, prep: A[sorte].prepare }
+    ev.push({ type: 'citadellePrepare', id: e.id, sorte, x: x0, y: y0 })
+  }
+  const at = e.attaque
+  const age = m.t - at.depuis
+  e.corps = { ...b, vx: b.vx * Math.exp(-6 * dt), vy: b.vy * Math.exp(-6 * dt) }
+  if (at.phase === 'prepare') {
+    const prep = at.prep ?? 1
+    // (l'obus suit le vaisseau, puis se fige ; le saut vise son point ; elle pivote vers eux — la bordée, de flanc, ne vise pas)
+    if (at.sorte === 'obus' && vise && age < prep - A.obus.verrou) (at.dx = (v.x - b.x) / dj), (at.dy = (v.y - b.y) / dj)
+    if (at.sorte === 'saut') {
+      const d = Math.hypot(at.x0 - b.x, at.y0 - b.y) || 1
+      ;(at.dx = (at.x0 - b.x) / d), (at.dy = (at.y0 - b.y) / d)
+    }
+    if (at.sorte !== 'bordee') {
+      const ec = ecartDAngle(b.cap, Math.atan2(at.dy, at.dx))
+      e.corps = { ...e.corps, cap: b.cap + Math.sign(ec) * Math.min(Math.abs(ec), 4 * dt) }
+    }
+    if (age < prep) return true
+    const r0 = rayonDe(c, e)
+    const x0 = e.corps.x + at.dx * r0
+    const y0 = e.corps.y + at.dy * r0
+    const f = faiblesseDe(c, m, e)
+    if (at.sorte === 'obus') {
+      const O = A.obus
+      const ec = O.eclat
+      m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: at.dx * O.vitesse, vy: at.dy * O.vitesse, vie: O.vie, degats: c.invasion.morsure * O.degats * f, arme: 'bombe', gros: O.gros, eclat: { pres: ec.pres, n: ec.n, vitesse: ec.vitesse, vie: ec.vie, degats: c.invasion.morsure * ec.degats * f, gros: ec.gros } })
+      ev.push({ type: 'cracheurCrache', id: e.id, x: x0, y: y0 })
+      ;(at.phase = 'repos'), (at.depuis = m.t)
+    } else if (at.sorte === 'saut') {
+      // (LE PROJECTILE DU SAUT : il file vers son point et y finit — avant, s'il touche une roche ou un vaisseau)
+      const S = A.saut
+      const L = Math.hypot(at.x0 - x0, at.y0 - y0)
+      m.tirs.push({ id: m.prochainId++, x: x0, y: y0, vx: at.dx * S.vitesse, vy: at.dy * S.vitesse, vie: L / S.vitesse, degats: c.invasion.morsure * S.degats * f, arme: 'saut', gros: S.gros, saut: e.id })
+      ev.push({ type: 'cracheurCrache', id: e.id, x: x0, y: y0 })
+      ;(at.phase = 'agit'), (at.depuis = m.t)
+    } else (at.phase = 'agit'), (at.depuis = m.t)
+    return true
+  }
+  if (at.phase === 'agit' && at.sorte === 'bordee') {
+    // (LA BORDÉE : chaque canon latéral, son éventail ; la vague suivante décalée d'une demi-maille)
+    const B = A.bordee
+    const r0 = rayonDe(c, e) * 0.8
+    while (at.vagues < B.vagues && age >= at.vagues * B.ecart) {
+      for (const sg of [-1, 1])
+        for (const an of B.angles) {
+          const ac = b.cap + sg * an
+          for (let q = 0; q < B.parCanon; q++) {
+            const a = ac + (q - (B.parCanon - 1) / 2 + (at.vagues % 2) * 0.5) * B.eventail
+            m.tirs.push({ id: m.prochainId++, x: b.x + Math.cos(ac) * r0, y: b.y + Math.sin(ac) * r0, vx: Math.cos(a) * B.vitesse, vy: Math.sin(a) * B.vitesse, vie: B.vie, degats: c.invasion.morsure * B.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: B.gros })
+          }
+        }
+      at.vagues += 1
+      ev.push({ type: 'colosseSalve', id: e.id, x: b.x, y: b.y })
+    }
+    if (at.vagues >= B.vagues) (at.phase = 'repos'), (at.depuis = m.t)
+    return true
+  }
+  if (at.phase === 'agit' && at.sorte === 'saut') {
+    // (elle attend son projectile, immobile ; perdu sans finir — il n'y en a plus —, elle reste où elle est)
+    if (!m.tirs.some((tr) => tr.saut === e.id)) (at.phase = 'repos'), (at.depuis = m.t)
+    return true
+  }
+  if (age >= A.repos) (e.attaque = undefined), (e.attaqueA = m.t + A.pause)
+  return true
+}
+/** LE SAUT DE LA CITADELLE FINIT (voir `citadelle.attaques.saut`) : elle se téléporte là où son projectile a fini, dans l'arène. */
+function atterrirLaCitadelle(c: ConfigVaisseau, m: Monde, tr: Tir, ev: Evenement[]): void {
+  if (tr.saut === undefined) return
+  const g = m.ennemis.find((e) => e.id === tr.saut)
+  if (g === undefined) return
+  const { x, y } = dansLArenePour(c, tr.x, tr.y, rayonDe(c, g))
+  ev.push({ type: 'citadelleSaute', id: g.id, x0: g.corps.x, y0: g.corps.y, x, y })
+  g.corps = { ...g.corps, x, y, vx: 0, vy: 0 }
+  if (g.attaque?.sorte === 'saut') (g.attaque.phase = 'repos'), (g.attaque.depuis = m.t)
 }
 /**
  * LES ATTAQUES DU SPECTRE (voir `invasion.spectre.attaques`) : rend vrai tant qu'une attaque le mène. `vise` : le vaisseau
@@ -6989,7 +7127,7 @@ function menerLesColosses(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement
     m.prochainColosseA = m.t + co.tous
     m.prochainColosseNiveau = m.invasion.niveau + co.tousNiveaux
     // (… À TOUR DE RÔLE, LE COLOSSE ET LE SPECTRE — voir `colosse.ordre`)
-    if (!m.ennemis.some((e) => e.sorte === 'colosse' || e.sorte === 'spectre')) {
+    if (!m.ennemis.some((e) => e.sorte === 'colosse' || e.sorte === 'spectre' || e.sorte === 'citadelle')) {
       const ordre = co.ordre
       faireNaitreUnInsecte(c, m, ev, ordre[(m.grandsNes ?? 0) % ordre.length])
       m.grandsNes = (m.grandsNes ?? 0) + 1
@@ -13530,6 +13668,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     // (INTERCEPTÉ : la balle l'atteint, il tombe — une bombe, sans éclater ; voir `Arme.interception`)
     if (tr.intercepteA !== undefined && m.t >= tr.intercepteA) {
       ev.push({ type: 'projectileAbattu', x: tr.x, y: tr.y, bombe: tr.eclat !== undefined })
+      atterrirLaCitadelle(c, m, tr, ev)
       m.tirs.splice(i, 1)
       continue
     }
@@ -13551,7 +13690,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
       const a0 = Math.atan2(tr.vy, tr.vx) + (tr.id % 2) * (Math.PI / ec.n)
       for (let q = 0; q < ec.n; q++) {
         const a = a0 + (q / ec.n) * Math.PI * 2
-        m.tirs.push({ id: m.prochainId++, x: tr.x, y: tr.y, vx: Math.cos(a) * ec.vitesse, vy: Math.sin(a) * ec.vitesse, vie: ec.vie, degats: ec.degats, arme: 'crachat' })
+        m.tirs.push({ id: m.prochainId++, x: tr.x, y: tr.y, vx: Math.cos(a) * ec.vitesse, vy: Math.sin(a) * ec.vitesse, vie: ec.vie, degats: ec.degats, arme: 'crachat', ...(ec.gros !== undefined ? { gros: ec.gros } : {}) })
       }
       ev.push({ type: 'bombeEclate', x: tr.x, y: tr.y })
     }
@@ -13591,6 +13730,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
     // (le boulet s'efface loin de l'écran)
     if (tr.transperce !== undefined && Math.hypot(tr.x - v.x, tr.y - v.y) > tr.transperce.horsDeVue) fini = true
     if (!fini && tr.transperce === undefined) for (const a of asteroidesVisibles(c, m, tr.x, tr.y, c.champ.rayonMax + 2)) if (Math.hypot(tr.x - a.x, tr.y - a.y) <= a.rayon) fini = true
+    if (fini) atterrirLaCitadelle(c, m, tr, ev)
     if (fini) m.tirs.splice(i, 1)
   }
 

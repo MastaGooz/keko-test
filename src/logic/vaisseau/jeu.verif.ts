@@ -8379,6 +8379,62 @@ for (const vortex of [true, false]) {
   verifier(`le spectre : ${larges.length} rayons larges, ${fins} fins (en rafales de ${A.rafale.n}), ${sauts.length} téléportations, à ${sauts.join(', ')} du vaisseau (${A.teleport.min} à ${A.teleport.max}) ; le vaisseau immobile touché (${perdu}) ; les mini-boss tour à tour : ${nes.join(', ')}`, larges.length >= 1 && fins >= A.rafale.n && fins % A.rafale.n === 0 && sauts.length >= 1 && sauts.every((d) => d >= A.teleport.min - 1 && d <= A.teleport.max + 1) && perdu > 0 && nes[0] === 'colosse' && nes[1] === 'spectre')
 }
 
+// LA CITADELLE, LE TROISIÈME MINI-BOSS (Keko, 15/12 — voir `invasion.citadelle`) : l'obus qui éclate en gros éclats, la
+// bordée de ses canons latéraux, puis le saut — à bonne distance du vaisseau ; et un saut qui touche un vaisseau sur sa
+// course : il le blesse, et elle se téléporte là, pas au bout
+{
+  const cfg = { ...VAISSEAU, coque: 1e9, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const A = cfg.invasion.citadelle.attaques
+  const monde = (graine: number, x: number): Monde => {
+    const w = nouveauMonde(cfg, graine)
+    w.invasion.prochainA = 1e9
+    w.prochainColosseA = 1e9
+    w.prochaineAverseA = 1e9
+    w.ennemis.push({ id: 995, corps: { ...nouveauVaisseau(), x, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, mordA: 1e9, sorte: 'citadelle', grand: true })
+    return w
+  }
+  const w = monde(73, 150)
+  const vus = new Set<number>()
+  let obus = 0
+  let eclats = 0
+  let bordees = 0
+  const sauts: number[] = []
+  for (let k = 0; k < 60 * 16; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+      if (ev.type === 'colosseSalve' && ev.id === 995) bordees += 1
+      if (ev.type === 'citadelleSaute') sauts.push(Math.round(Math.hypot(ev.x, ev.y)))
+    }
+    for (const tr of w.tirs) {
+      if (vus.has(tr.id)) continue
+      vus.add(tr.id)
+      if (tr.arme === 'bombe' && tr.gros === A.obus.gros) obus += 1
+      if (tr.arme === 'crachat' && tr.gros === A.obus.eclat.gros) eclats += 1
+    }
+  }
+  // (le saut touche un vaisseau sur sa course : le vaisseau posé au milieu du couloir dès qu'elle le prépare)
+  const w2 = monde(74, 400)
+  let milieu: { x: number; y: number } | null = null
+  let point: { x: number; y: number } | null = null
+  let pose: { x: number; y: number } | null = null
+  for (let k = 0; k < 60 * 14 && pose === null; k++) {
+    w2.vaisseau = { ...w2.vaisseau, ...(milieu ?? { x: 0, y: 0 }), vx: 0, vy: 0 }
+    for (const ev of avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 }).evenements) {
+      if (ev.type === 'citadellePrepare' && ev.sorte === 'saut' && milieu === null) {
+        const g = w2.ennemis.find((e) => e.id === 995)!
+        point = { x: ev.x, y: ev.y }
+        milieu = { x: (g.corps.x + ev.x) / 2, y: (g.corps.y + ev.y) / 2 }
+      }
+      if (ev.type === 'citadelleSaute') pose = { x: ev.x, y: ev.y }
+    }
+  }
+  const perdu2 = 1e9 - w2.coque
+  const pres = pose !== null && milieu !== null && Math.hypot(pose.x - milieu.x, pose.y - milieu.y) < 25
+  const loinDuPoint = pose !== null && point !== null && Math.hypot(pose.x - point.x, pose.y - point.y) > 25
+  verifier(`la citadelle : ${obus} obus (${eclats} gros éclats), ${bordees} vagues de bordée, ${sauts.length} sauts, à ${sauts.join(', ')} du vaisseau (${A.saut.min} à ${A.saut.max}) ; un saut sur un vaisseau : il le blesse (${perdu2}) et elle se pose sur lui (${pres && loinDuPoint})`,
+    obus >= 1 && eclats >= A.obus.eclat.n && bordees >= A.bordee.vagues && sauts.length >= 1 && sauts.every((d) => d >= A.saut.min - 1 && d <= A.saut.max + 1) && perdu2 > 0 && pres && loinDuPoint)
+}
+
 // LA PROGRESSION DE LA PARTIE (Keko, 29/11 — voir `invasion.progression`) : la barre en 100 s ; à 20 s, LA PURGE — des
 // insectes abattus dans sa zone la réussissent ; à 40 s de barre — elle s'arrête pendant un événement —, LA DÉFENSE — sans arme, les assaillants détruisent le relais :
 // ratée ; à 100 s, LE BOSS — le Léviathan ; un événement réussi rend une carte spéciale due
