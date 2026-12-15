@@ -13774,7 +13774,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   // (… MOINS VERDÂTRE — Keko, 15/12 : le bleu-vert tiré à mi-chemin d'un bleu nuit — tout bleu, il se confondait avec le gris bleuté de la mêlée ; d'abord
   // '#081418', '#0c1f25', '#123038', '#19474f', '#2f7a80' au milieu)
-  const METAL_DU_BOSS = ['#030406', '#050a0f', '#09131a', '#0e1d26', '#142c38', '#1c4150', '#356e7f', '#a6b4e0'].map((c) => N.hex(c))
+  // (… DES REFLETS VIOLACÉS — Keko, 15/12 : « pas une teinte, juste des reflets de lumière » : les deux tons les plus clairs —
+  // les faces tournées vers la lampe, les arêtes, les chanfreins, le reflet — virent au violet — le plus clair franchement, l'autre à peine ; le corps reste pétrole ;
+  // d'abord '#356e7f' et '#a6b4e0')
+  const METAL_DU_BOSS = ['#030406', '#050a0f', '#09131a', '#0e1d26', '#142c38', '#1c4150', '#384f7c', '#bba6f2'].map((c) => N.hex(c))
   /**
    * L'ACIER D'UNE SORTE (Keko, 15/12 : « on garde le gris bleuté pour la mêlée, le violet pour les tireurs ») : les grands
    * — les mini-boss et le Léviathan — en noir pétrole, les spéciaux en rouille, ceux qui ont une bouche en violet, la mêlée

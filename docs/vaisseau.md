@@ -14757,3 +14757,8 @@ tous les mini-boss en acier rouillé rougeâtre. »
   gardien en rouille ; le vert des spéciaux est retiré.
 - **Moins verdâtre** (Keko) : le pétrole tiré à mi-chemin d'un bleu nuit —
   essayé tout bleu, il se confondait avec le gris bleuté de la mêlée.
+- **Des reflets violacés** (Keko : « pas une teinte, juste des reflets de
+  lumière ») : les deux tons les plus clairs de `METAL_DU_BOSS` — ceux des
+  arêtes, des chanfreins, des faces sous la lampe et du reflet — virent au
+  violet, le plus clair franchement, l'autre à peine ; le corps reste pétrole.
+  Les deux franchement violets, essayés d'abord, teignaient les faces éclairées.
