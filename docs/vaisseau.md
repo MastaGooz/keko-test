@@ -14652,3 +14652,7 @@ dont les patins défilent (`chenilles`, `peindreLesChenilles`) ; LA FOREUSE est 
 l'avant, ses filets en bandes obliques qui filent vers la pointe (`peindreUneForeusePlate`) — celle de l'éventreur garde son
 cône.
 
+**Le bulldozer retiré** (Keko : « bof les deux bonbonnes sur le côté, ça lui donne un corps fin ; je préférais la structure
+d'avant, quitte à lui rajouter des pics ») : la coque large revient, sans chenilles, HÉRISSÉE DE PICS d'acier — six par
+flanc sous son bord, rabattus vers l'arrière, et une crête sur son dos (`pics`, `peindreLesPics`) ; la foreuse reste à plat.
+
