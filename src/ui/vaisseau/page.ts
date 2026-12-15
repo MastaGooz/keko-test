@@ -13766,6 +13766,12 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    */
   const METAL_DES_GRANDS = ['#0b0607', '#160e0e', '#241818', '#352525', '#4c3636', '#6a4e4d', '#957475', '#cda7ad'].map((c) => N.hex(c))
   /**
+   * L'ACIER DU BOSS, NOIR PÉTROLE (Keko, 15/12 : « un acier noir / pétrole un peu original ») : presque noir dans ses
+   * ombres, un bleu-vert profond au milieu, et des reflets d'huile — le pétrole qui vire au sarcelle, puis à une pointe
+   * irisée vers le violet sur les arêtes les plus claires. Le Léviathan seul ; les mini-boss gardent la rouille.
+   */
+  const METAL_DU_BOSS = ['#020406', '#050b0e', '#081418', '#0c1f25', '#123038', '#19474f', '#2f7a80', '#a6b8e0'].map((c) => N.hex(c))
+  /**
    * L'ACIER DES SPÉCIAUX, VERDÂTRE (Keko, 15/12 : « pour les monstres spéciaux — le kamikaze, celui qui se téléporte, le
    * tisseur, le gardien —, une nouvelle teinte, légèrement verdâtre ») : le même acier, le vert relevé, le bleu et le rouge
    * un peu tirés vers lui — aussi léger que le violet des tireurs.
@@ -13777,7 +13783,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * Léviathan — en rouille, les spéciaux en vert, ceux qui ont une bouche en violet, la mêlée en gris bleuté.
    */
   const metalDeLaSorte = (sorte: SorteDInsecte | undefined): number[] =>
-    sorte === 'colosse' || sorte === 'spectre' || sorte === 'citadelle' || sorte === 'serpent'
+    sorte === 'serpent'
+      ? METAL_DU_BOSS
+      : sorte === 'colosse' || sorte === 'spectre' || sorte === 'citadelle'
       ? METAL_DES_GRANDS
       : sorte === 'larve' || sorte === 'clignoteur' || sorte === 'tisseur' || sorte === 'gardien'
         ? METAL_DES_SPECIAUX
@@ -13840,7 +13848,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // peint dans `metalDuDessin`, que seul le dessin d'un ennemi pose ; peintes d'avance, elles prenaient l'acier du dernier
     // insecte dessiné)
     const avant = metalDuDessin
-    metalDuDessin = METAL_DES_GRANDS
+    metalDuDessin = METAL_DU_BOSS
     const t0 = performance.now()
     while (performance.now() - t0 < budget) {
       if (chantier === null) {
@@ -22016,7 +22024,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   function dessinerLesMorceauxDuLeviathan(p: Peintre): void {
     morceauxDuLeviathan = morceauxDuLeviathan.filter((o) => t - o.t0 < o.vie)
     if (morceauxDuLeviathan.length === 0) return
-    const M = METAL_DES_GRANDS
+    const M = METAL_DU_BOSS
     for (const o of morceauxDuLeviathan) {
       const age = t - o.t0
       const d = (1 - Math.exp(-FREIN_DES_MORCEAUX * age)) / FREIN_DES_MORCEAUX
@@ -22069,7 +22077,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (let i = 0; i < 14 * force; i++) {
       const a = R.range(0, Math.PI * 2)
       const vit = R.range(40, 140) * (0.7 + 0.3 * force)
-      morceaux.add({ kind: N.B.SHARD, x: x + Math.cos(a) * rayon * 0.4, y: y + Math.sin(a) * rayon * 0.4, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, g: 0, drag: 1.1, bounce: 0, life: R.range(0.8, 1.6), a: R.range(0, Math.PI * 2), va: R.range(-12, 12), s: R.range(2, 4.5), c: METAL_DES_GRANDS[3 + Math.floor(R.next() * 5)] })
+      morceaux.add({ kind: N.B.SHARD, x: x + Math.cos(a) * rayon * 0.4, y: y + Math.sin(a) * rayon * 0.4, vx: Math.cos(a) * vit, vy: Math.sin(a) * vit, g: 0, drag: 1.1, bounce: 0, life: R.range(0.8, 1.6), a: R.range(0, Math.PI * 2), va: R.range(-12, 12), s: R.range(2, 4.5), c: METAL_DU_BOSS[3 + Math.floor(R.next() * 5)] })
     }
     secousse = Math.max(secousse, 0.5 + 0.35 * force)
     if (typeof navigator.vibrate === 'function') vibrer(30 + 30 * force)

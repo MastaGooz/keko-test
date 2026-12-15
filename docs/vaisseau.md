@@ -14745,3 +14745,8 @@ tous les mini-boss en acier rouillé rougeâtre. »
 - Le projectile du saut de la citadelle et ses éclats passent à la rouille
   avec elle.
 - *Le scindeur reste gris* : il n'était pas dans la liste de Keko.
+- **Le boss à part, en noir pétrole** (Keko : « un acier noir / pétrole un peu
+  original ») : `METAL_DU_BOSS`, presque noir dans ses ombres, un bleu-vert
+  profond au milieu, et sur les arêtes les plus claires un reflet d'huile qui
+  vire au violet ; le Léviathan seul — sa coque peinte d'avance, ses débris,
+  ses plaques arrachées ; les mini-boss gardent la rouille.
