@@ -762,7 +762,8 @@ export const VAISSEAU = {
          * `vitesse`, son corps entier, à `vitesseSeul`, un seul anneau. Sa tête frappe `degats` morsures, une fois par pilote ;
          * son corps mord au contact. Voir `cercleDeLEtreinte`. *Chiffres de moi.*
          */
-        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 60, breche: [0.18, 0.45], vitesse: 320, vitesseSeul: 520, degats: 4 },
+        // (… LA BRÈCHE PLUS GRANDE, LE CORPS ENTIER — Keko, 15/12 : « quand le ver est intact, c'est un peu petit » : 18 → 25 %, et 45 → 50 % à un anneau)
+        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 60, breche: [0.25, 0.5], vitesse: 320, vitesseSeul: 520, degats: 4 },
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
         // (… LA CHARGE DE LA TÊTE SEULE — Keko, 15/12 : tant qu'il a un corps, c'est l'étreinte ; tête seule, cinq courses

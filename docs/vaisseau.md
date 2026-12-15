@@ -14793,6 +14793,10 @@ rapide. OK pour tes propositions » (les phases).
   de 145 ; le vaisseau immobile au centre n'est jamais touché. Le télégraphe
   ne trace que l'arc, deux crans aux bords de la brèche — qui s'ouvre
   derrière son point d'entrée, là d'où il vient.
+  **Puis la brèche plus grande, le corps entier** (Keko : « quand le ver est
+  intact, c'est un peu petit ») : 18 → 25 %, 45 → 50 % à un anneau ; mesuré,
+  corps entier, un cercle de 141 et une brèche de 188 (d'abord 112) ; sept
+  anneaux, 96 et 197.
 - **Le rayon chargé par ses anneaux** (`souffle`, `parAnneau`) : l'énergie
   remonte le corps, chaque anneau rougit à son tour de la queue à la tête.
   Corps entier : 2,1 s de charge, 50 de large, 4,5 morsures ; trois anneaux :
