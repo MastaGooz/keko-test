@@ -14644,3 +14644,11 @@ attaque, la première à 1,5 s. Pas d'attaque nouvelle pendant une tempête d'as
 plus). L'onde reprend l'éclat du bond qui retombe (`colosseOnde`) ; la super charge, le son et la gerbe de la charge : pas
 de son nouveau. *Les chiffres sont de moi.*
 
+**Retouché le même jour** (Keko : « entre ses attaques, le boss ne bouge pas ; la foreuse, on dirait qu'elle monte vers le
+haut — on est en vue top-down ; il ressemble trop au monstre qui charge ») : il avance à la vitesse du cornu (24/40 →
+35/40) et ne reste plus que 0,25 s immobile après une attaque (0,7) ; SON CORPS devient un BULLDOZER de la trame — une
+grande lame en croissant plus large que lui, une scie à chaque corne, un fût long et étroit, une CHENILLE sur chaque flanc
+dont les patins défilent (`chenilles`, `peindreLesChenilles`) ; LA FOREUSE est peinte À PLAT, un triangle couché vers
+l'avant, ses filets en bandes obliques qui filent vers la pointe (`peindreUneForeusePlate`) — celle de l'éventreur garde son
+cône.
+

@@ -13615,7 +13615,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** L'USURE (le Léviathan) : la part de la coque en plaques de rouille plus sombres, et ses piqûres (voir `peindreUneCoque`). */ usure?: number; /** DES RIVETS sur la coque, en miroir (voir `peindreUneCoque`). */ rivets?: [number, number][]; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; /** LES SCIES : leur écart à l'axe (2,1 par défaut). */ ecartScies?: number; /** UNE FOREUSE AU NEZ, en plus de l'arme (le colosse : ses scies ET sa foreuse). */ foreuse?: boolean; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** L'USURE (le Léviathan) : la part de la coque en plaques de rouille plus sombres, et ses piqûres (voir `peindreUneCoque`). */ usure?: number; /** DES RIVETS sur la coque, en miroir (voir `peindreUneCoque`). */ rivets?: [number, number][]; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; /** LES SCIES : leur écart à l'axe (2,1 par défaut). */ ecartScies?: number; /** UNE FOREUSE AU NEZ, en plus de l'arme (le colosse : ses scies ET sa foreuse), à plat, couchée vers l'avant (voir `peindreUneForeusePlate`). */ foreuse?: boolean; /** DES CHENILLES sur les flancs, sous la coque : de `u0` à `u1`, centrées à `w`, de demi-largeur `l` (voir `peindreLesChenilles`). */ chenilles?: [number, number, number, number]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (LES TIREURS DE LA TRAME — Keko, 28/11 : « propose-moi quelque chose pour ceux qui tirent ; les mêmes tons, les mêmes
     // couleurs » ; la règle déjà posée : « centrés sur une sphère qui devient rouge quand ils tirent ». LA VIGIE, le cracheur :
@@ -13687,11 +13687,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… LE BOSS DES MONSTRES DE MÊLÉE — Keko, 15/12 : « son aspect ne va pas ; plus proche des monstres qui chargent, avec
     // les deux scies à l'avant ; pas juste le monstre qui charge en plus gros : une identité visuelle propre, mais qu'on
     // comprenne qu'il est de la famille des petits, des cornus, des éventreurs et des cuirassiers ; pourquoi pas la scie ou la
-    // foreuse, voire les deux » : LE BROYEUR-ROI — l'acier de la trame, plus de sphère ; une proue massive, deux épaules en
-    // pointe vers l'avant comme le cuirassier, les écailles d'armure de l'éventreur sur les flancs, des rivets, une poupe
-    // large à deux nacelles ; au nez, LA FOREUSE de l'éventreur, ET DE PART ET D'AUTRE LES DEUX SCIES du cuirassier, plus
-    // écartées ; quatre queues épaisses ; ses capteurs rougissent et ses lames s'emballent pour toute attaque)
-    colosse: { vue: 1.5, coque: [[4.4, 0], [4.1, 1.3], [2.6, 2.1], [3.4, 4.7], [1.6, 5.5], [0.4, 4.4], [-0.8, 6], [-2.6, 5.2], [-3.4, 3.8], [-5.4, 4.2], [-6.4, 2.6], [-5, 1.1], [-4.4, 0]], ecailles: 2, pli: 0.6, aretes: 1.5, joints: [-0.5, -2, -3.6], rivets: [[1.6, 2.6], [-2.4, 3.2], [-4.6, 2.5]], yeux: [[3.4, 0.5], [3.1, 1.2], [2.2, 3.6]], queues: [[-2.4, 8, 1], [-0.8, 9, 1], [0.8, 9, 1], [2.4, 8, 1]], arme: 'scies', ecartScies: 3, foreuse: true, nez: 4.4 },
+    // foreuse, voire les deux » : l'acier de la trame, plus de sphère, ses capteurs cyan qui rougissent, ses queues de
+    // vertèbres, les scies du cuirassier et la foreuse de l'éventreur)
+    // (… UN ENGIN DE CHANTIER, PAS UN CUIRASSIER PLUS GROS — Keko, 15/12 : « il ressemble trop au monstre qui charge, c'est le
+    // même avec une foreuse ; change son corps pour lui donner un peu plus d'originalité » : LE BROYEUR-ROI devient un
+    // bulldozer de la trame — à l'avant, UNE GRANDE LAME en croissant, plus large que lui, une scie à chaque corne ; derrière,
+    // un fût étroit et long, ses rivets ; sur chaque flanc, UNE CHENILLE qui tourne (`chenilles`) ; la foreuse au milieu de la
+    // lame, couchée vers l'avant)
+    colosse: { vue: 1.5, coque: [[3.3, 0], [3.4, 1.4], [3.1, 3], [2.4, 4.5], [1.7, 4.6], [1.9, 3.1], [1.3, 2.2], [0.6, 1.8], [-3, 1.8], [-3.6, 2.2], [-4.6, 1.7], [-5.2, 0.7], [-4.8, 0]], pli: 1.6, aretes: 0.9, joints: [-0.6, -2.2], rivets: [[2.4, 3.6], [-1.4, 1.3], [-3.8, 1.5]], yeux: [[2.6, 0.8], [2.7, 2.2], [-4.4, 1.2]], queues: [[-1.6, 8, 1], [-0.5, 9, 1], [0.5, 9, 1], [1.6, 8, 1]], arme: 'scies', ecartScies: 4, foreuse: true, chenilles: [-4.2, 0.6, 3, 1.15], nez: 3.3 },
     // (LE GARDIEN, le dernier venu — Keko, 03/12, voir `invasion.gardien` : un bastion trapu, large et arrondi comme un écu,
     // ses rivets, une grosse sphère au cœur — le générateur de son bouclier, voir `dessinerLesGardiens` —, ni arme ni nez)
     gardien: { vue: 1.4, coque: [[3, 0], [2.7, 1.7], [1.5, 3], [-0.6, 3.5], [-2.4, 2.9], [-3.4, 1.6], [-3, 0]], pli: -99, aretes: 1.1, joints: [-1.6], yeux: [[2.2, 1.5], [0.2, 3]], queues: [[-1, 6, 0.8], [1, 6, 0.8]], arme: 'aucune', nez: 0, sphere: [-0.1, 1.55], rivets: [[1.2, 2.4], [-1.8, 2.3]] },
@@ -13899,6 +13902,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (LES SCIES, sous la coque : seul leur avant dépasse — Keko, 28/11 : « rentre un peu les lames à l'intérieur, que seuls
     // les deux tiers avant dépassent »)
     if (!blanchi && f.arme === 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
+    // (SES CHENILLES, sous la coque — le colosse ; elles tournent plus vite quand il attaque)
+    if (!blanchi && f.chenilles !== undefined) peindreLesChenilles(p, ecran, f.chenilles, S, temps * (attaque ? 2.5 : 1))
     // SA COQUE : gardée en image par cap
     // (… LES GRANDES AUSSI, EN 240 POSES — Keko, 29/11 : « au moment où le mini-boss apparaît, de grosses baisses de FPS » :
     // MESURÉ, la scène du colosse avec le laser, le railgun et l'escorte — 33 images par seconde, et les deux tiers du temps
@@ -13949,7 +13954,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // SON ARME, au nez
     if (f.arme !== 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
     // (… ET SA FOREUSE, entre ses scies — le colosse)
-    if (f.foreuse === true) peindreUneArme(p, ecran, { ...f, arme: 'foreuse' }, S, temps, attaque)
+    if (f.foreuse === true) peindreUneForeusePlate(p, ecran, f.nez - 0.4, 4, 1.6, S, temps, attaque)
     // SA SPHÈRE (les tireurs) : cyan au repos ; rouge, et de plus en plus vive, quand il vise
     if (f.sphere) {
       const [cx, cy] = ecran(f.sphere[0], 0)
@@ -14359,6 +14364,81 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           N.sparkle(p, cx + Math.cos(an) * rs, cy + Math.sin(an) * rs, 2.5, TOILE[4], TOILE[3], 0.6)
         }
       }
+    }
+  }
+  /** Le repère local d'un dessin : l'origine à l'écran, et le cap (cos, sin) — pour peindre pixel par pixel dans (u, w). */
+  function repereDe(ecran: (u: number, w: number) => [number, number], S: number): { ox: number; oy: number; ca: number; sa: number } {
+    const [ox, oy] = ecran(0, 0)
+    const [ax, ay] = ecran(1, 0)
+    return { ox, oy, ca: (ax - ox) / S, sa: (ay - oy) / S }
+  }
+  /**
+   * LA FOREUSE À PLAT (le colosse — Keko, 15/12 : « on dirait qu'elle monte vers le haut ; on est en vue top-down, je la veux
+   * vraiment pointée vers l'avant du véhicule ») : vue de dessus, couchée sur l'axe — un TRIANGLE effilé de `u0` à `u0 + L`,
+   * large de `demi` à sa base ; dedans, les filets de la vis en bandes obliques qui filent vers la pointe (elle tourne : vite
+   * en attaque) ; un flanc dans la lumière, l'autre dans l'ombre ; le cerne ; une étincelle rouge à la pointe en attaque.
+   */
+  function peindreUneForeusePlate(p: Peintre, ecran: (u: number, w: number) => [number, number], u0: number, L: number, demi: number, S: number, temps: number, attaque: boolean): void {
+    const M = metalDuDessin
+    const { ox, oy, ca, sa } = repereDe(ecran, S)
+    const [cx, cy] = ecran(u0 + L / 2, 0)
+    const RR = (Math.hypot(L / 2, demi) + 0.6) * S
+    const tour = temps * (attaque ? 9 : 3)
+    const e = 1 / S
+    p.shade(cx - RR, cy - RR, cx + RR, cy + RR, (px, py) => {
+      const dx = px - ox
+      const dy = py - oy
+      const a = (dx * ca + dy * sa) / S
+      const w = (-dx * sa + dy * ca) / S
+      if (a < u0 || a > u0 + L) return 0
+      const lim = demi * (1 - (a - u0) / L)
+      if (Math.abs(w) > lim) return 0
+      // (le cerne, et l'arrière de la vis)
+      if (Math.abs(w) > lim - e * 1.1 || a < u0 + e) return M[0]
+      // (la pointe claire)
+      if ((a - u0) / L > 0.85) return M[7]
+      // (les filets : des bandes obliques — vues de dessus, la spirale d'une vis — qui avancent vers la pointe)
+      const filet = (((a * 1.6 + Math.abs(w) * 1.1 - tour) % 1) + 1) % 1
+      if (filet < 0.18) return M[1]
+      // (un flanc éclairé, l'autre dans l'ombre)
+      const cote = w / Math.max(lim, 0.01)
+      return M[cote < -0.35 ? 6 : cote > 0.35 ? 3 : filet < 0.4 ? 6 : 5]
+    })
+    if (attaque) {
+      const [px, py] = ecran(u0 + L, 0)
+      N.sparkle(p, px, py, 3, TOILE[4], TOILE[3], 0.6)
+    }
+  }
+  /**
+   * LES CHENILLES (le colosse — Keko, 15/12, voir `TRAQUEURS.colosse`) : sur chaque flanc, une bande de `u0` à `u1`, centrée
+   * à `wc`, de demi-largeur `l`, aux bouts arrondis ; ses PATINS en travers qui défilent vers l'arrière (il avance) ; un
+   * rail clair sur son bord intérieur ; le cerne.
+   */
+  function peindreLesChenilles(p: Peintre, ecran: (u: number, w: number) => [number, number], ch: [number, number, number, number], S: number, temps: number): void {
+    const M = metalDuDessin
+    const [u0, u1, wc, l] = ch
+    const { ox, oy, ca, sa } = repereDe(ecran, S)
+    const e = 1 / S
+    for (const sg of [-1, 1]) {
+      const [cx, cy] = ecran((u0 + u1) / 2, sg * wc)
+      const RR = (Math.hypot((u1 - u0) / 2, l) + 0.6) * S
+      p.shade(cx - RR, cy - RR, cx + RR, cy + RR, (px, py) => {
+        const dx = px - ox
+        const dy = py - oy
+        const a = (dx * ca + dy * sa) / S
+        const w = (-dx * sa + dy * ca) / S - sg * wc
+        // (une gélule : les bouts en demi-cercles)
+        const ac = Math.max(u0 + l, Math.min(u1 - l, a))
+        const d = Math.hypot(a - ac, w)
+        if (d > l) return 0
+        if (d > l - e * 1.1) return M[0]
+        // (les patins : une bande sombre tous les 0,7, qui défile vers l'arrière)
+        const pas = ((((a + temps * 2.2) / 0.7) % 1) + 1) % 1
+        if (pas < 0.28) return M[1]
+        // (le rail, sur le bord intérieur)
+        if (-sg * w > l * 0.55) return M[5]
+        return M[w * -sg > 0 ? 4 : 3]
+      })
     }
   }
   /**
