@@ -807,9 +807,9 @@ export const VAISSEAU = {
      */
     citadelle: { vie: 230, taille: 4, vitesse: 26 / 40, morsure: 3, butin: 50, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0,
       attaques: { premiere: 2, pause: 1.2, repos: 0.5, garde: 110, loin: 230,
-        obus: { prepare: 1.3, verrou: 0.4, vitesse: 85, vie: 4, degats: 5, gros: 12, eclat: { pres: 80, n: 10, vitesse: 90, vie: 1.6, degats: 2, gros: 5.5 } },
+        obus: { prepare: 1.3, verrou: 0.4, vitesse: 85, vie: 4, degats: 5, gros: 16, eclat: { pres: 80, n: 10, vitesse: 90, vie: 1.6, degats: 2, gros: 7 } },
         bordee: { prepare: 1, vagues: 2, ecart: 0.45, angles: [1.25, 1.9], parCanon: 3, eventail: 0.22, vitesse: 80, vie: 3.2, degats: 2, gros: 5 },
-        saut: { prepare: 0.9, vitesse: 260, degats: 3, gros: 6, min: 90, max: 140, angle: 1.2, recharge: 12 } } },
+        saut: { prepare: 0.9, vitesse: 260, degats: 3, gros: 15, min: 90, max: 140, angle: 1.2, recharge: 12 } } },
     /**
      * LE MORTIER (Keko, 29/11 : « un nouveau tireur, plus gros que celui qui tire trois boules ; un vrai gros canon ; il tire
      * une boule beaucoup plus grosse, qui se sépare en plusieurs petites en fin de course — quand elle arrive à une certaine

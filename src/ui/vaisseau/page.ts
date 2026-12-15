@@ -20418,8 +20418,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     }
   }
   /**
-   * LES TÉLÉGRAPHES DE LA CITADELLE (Keko, 15/12 — voir `invasion.citadelle`), rouges comme tous : L'OBUS, une ligne de visée
-   * en tirets du canon vers le vaisseau, qui se fige ; LA BORDÉE, de chaque canon latéral les traits de son éventail, qui
+   * LES TÉLÉGRAPHES DE LA CITADELLE (Keko, 15/12 — voir `invasion.citadelle`), rouges comme tous : L'OBUS N'EN A PAS (Keko,
+   * 15/12 : « pas besoin de ligne qui avertit sur la trajectoire, on fait juste le projectile » ; son canon rougit) ; LA BORDÉE, de chaque canon latéral les traits de son éventail, qui
    * s'allongent ; LE SAUT, le couloir de son projectile, en tirets, et à son bout la place qu'elle prendra — le cercle du
    * spectre qui se téléporte, de sa taille, qui se remplit.
    */
@@ -20439,10 +20439,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       for (let l = 0; l < L; l += 8) p.line(x0 + dx * l, y0 + dy * l, x0 + dx * Math.min(L, l + 4), y0 + dy * Math.min(L, l + 4), vif, a)
     }
     if (at.sorte === 'obus') {
-      const fige = age >= prep - A.obus.verrou
-      const d = Math.hypot(v.x - x, v.y - y)
-      tirets(x + at.dx * r0, y + at.dy * r0, at.dx, at.dy, Math.max(0, d - r0) * ouvre, 0.45 + 0.45 * u)
-      if (fige) tirets(x + at.dx * r0 - at.dy, y + at.dy * r0 + at.dx, at.dx, at.dy, Math.max(0, d - r0) * ouvre, 0.3)
+      // (rien : le projectile seul)
     } else if (at.sorte === 'bordee') {
       const B = A.bordee
       for (const sg of [-1, 1])
@@ -24686,18 +24683,36 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         continue
       }
       if (tr.arme === 'saut') {
-        // (LE PROJECTILE DU SAUT DE LA CITADELLE — voir `citadelle.attaques.saut` : une boule rouge vif cerclée d'une mire qui
-        // tourne, une traînée de grains ; là où il finira, la place qu'elle prendra — son cercle, qui se referme à l'arrivée)
+        // (LE PROJECTILE DU SAUT DE LA CITADELLE — voir `citadelle.attaques.saut` ; Keko, 15/12 : « un énorme projectile, une
+        // boule avec des petits pics qui tourne sur elle-même, pour qu'on comprenne que c'est le vaisseau qui est dedans » : une
+        // boule de son acier hérissée de huit pics, qui tourne, son cœur rouge au milieu comme sa sphère, une lueur et une
+        // traînée ; là où il finira, la place qu'elle prendra — son cercle, qui se referme à l'arrivée)
         const r = tr.gros ?? 5
-        for (let q = 5; q >= 1; q--) p.circle(tr.x - ux * q * 3.5, tr.y - uy * q * 3.5, r * (0.6 - q * 0.08), TOILE[3], 0.55 - q * 0.08)
-        p.glow(tr.x, tr.y, r * 3, TOILE[4], 0.6)
-        p.circle(tr.x, tr.y, r + 1, TOILE[1])
-        p.circle(tr.x, tr.y, r, TOILE[4])
-        p.circle(tr.x - 0.8, tr.y - 0.8, r * 0.45, N.WHITE)
-        for (let q = 0; q < 3; q++) {
-          const a = m.t * 6 + (q * Math.PI * 2) / 3
-          p.line(tr.x + Math.cos(a) * (r + 3), tr.y + Math.sin(a) * (r + 3), tr.x + Math.cos(a + 0.7) * (r + 3), tr.y + Math.sin(a + 0.7) * (r + 3), TOILE[6], 0.9)
+        const M = METAL_DES_TIREURS
+        const tour = m.t * 5 + tr.id
+        for (let q = 6; q >= 1; q--) p.circle(tr.x - ux * q * 4, tr.y - uy * q * 4, r * (0.85 - q * 0.1), TOILE[3], 0.5 - q * 0.06)
+        p.glow(tr.x, tr.y, r * 1.9, TOILE[4], 0.35)
+        const pic = (q: number, ext: number, lg: number): number[][] => {
+          const a = tour + (q * Math.PI * 2) / 8
+          return [
+            [tr.x + Math.cos(a - lg) * r * 0.8, tr.y + Math.sin(a - lg) * r * 0.8],
+            [tr.x + Math.cos(a) * (r + 9 + ext), tr.y + Math.sin(a) * (r + 9 + ext)],
+            [tr.x + Math.cos(a + lg) * r * 0.8, tr.y + Math.sin(a + lg) * r * 0.8],
+          ]
         }
+        for (let q = 0; q < 8; q++) p.poly(pic(q, 1.2, 0.34), M[0])
+        for (let q = 0; q < 8; q++) p.poly(pic(q, 0, 0.26), q % 2 === 0 ? M[7] : M[6])
+        p.circle(tr.x, tr.y, r + 1, M[0])
+        p.circle(tr.x, tr.y, r, M[4])
+        p.circle(tr.x - r * 0.2, tr.y - r * 0.2, r * 0.75, M[5])
+        for (let q = 0; q < 8; q++) {
+          const a = tour + ((q + 0.5) * Math.PI * 2) / 8
+          p.px(tr.x + Math.cos(a) * r * 0.72, tr.y + Math.sin(a) * r * 0.72, M[6])
+        }
+        p.circle(tr.x, tr.y, r * 0.5, TOILE[1])
+        p.circle(tr.x, tr.y, r * 0.42, TOILE[4])
+        p.circle(tr.x - r * 0.12, tr.y - r * 0.12, r * 0.2, N.WHITE)
+        p.glow(tr.x, tr.y, r * 0.9, TOILE[5], 0.5 + 0.3 * Math.sin(m.t * 14))
         const g = m.ennemis.find((e) => e.id === tr.saut)
         if (g !== undefined) {
           const fx = tr.x + tr.vx * Math.max(0, tr.vie)
@@ -29091,7 +29106,20 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // (… et la tourelle aussi, sans secousse — voir `invasion.nid.tir`)
           const sorteQuiCrache = m.ennemis.find((e) => e.id === ev.id)?.sorte
           if (sorteQuiCrache === 'mortier') (flashs.push({ x: ev.x, y: ev.y, t0: t, r: 9 }), secouer(0.8))
-          else if (sorteQuiCrache === 'citadelle') (flashs.push({ x: ev.x, y: ev.y, t0: t, r: 13 }), secouer(1.2))
+          else if (sorteQuiCrache === 'citadelle') {
+            flashs.push({ x: ev.x, y: ev.y, t0: t, r: 13 })
+            secouer(1.2)
+            // (… LE SAUT PART — Keko, 15/12 : « à son apparition, un petit effet, des particules ou une petite onde légère » :
+            // l'onde des bonds, et une gerbe d'éclats de son acier et de rouge)
+            if (m.ennemis.find((e) => e.id === ev.id)?.attaque?.sorte === 'saut') {
+              ondesDuBond.push({ x: ev.x, y: ev.y, r: 34, t0: t })
+              for (let i = 0; i < 16; i++) {
+                const a = R.range(0, Math.PI * 2)
+                const vi = R.range(40, 100)
+                etincelles.ajouter('etincelle', ev.x, ev.y, Math.cos(a) * vi, Math.sin(a) * vi, R.range(0.2, 0.4), i % 3 === 0 ? METAL_DES_TIREURS[6] : i % 3 === 1 ? N.WHITE : TOILE[4], 1, 1.5)
+              }
+            }
+          }
           else if (sorteQuiCrache === 'nid') flashs.push({ x: ev.x, y: ev.y, t0: t, r: 7 })
           for (let i = 0; i < 4; i++) {
             const a = R.range(0, Math.PI * 2)

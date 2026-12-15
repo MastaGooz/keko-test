@@ -14705,3 +14705,12 @@ le projectile est détruit et lui est téléporté à l'endroit final. »
   aucun son nouveau.
 - Elle entre dans le tirage du mini-boss (`colosse.ordre`). *Le nom et tous
   les chiffres sont de moi.*
+- **Retouchée le jour même** (Keko : « pas besoin de ligne qui avertit sur la
+  trajectoire du gros projectile, on fait juste le projectile ; grossis-le, et
+  ses sous-projectiles ; le projectile du saut est trop petit : un énorme
+  projectile, une boule avec des petits pics qui tourne sur elle-même, pour
+  qu'on comprenne que c'est le vaisseau qui est dedans ; à son apparition, des
+  particules ou une petite onde légère ») : l'obus sans visée (son canon rougit
+  encore), rayon 16, éclats de 7 ; le saut, rayon 15, une boule de son acier à
+  huit pics qui tourne, son cœur rouge au milieu ; à son départ, l'onde des
+  bonds et une gerbe d'éclats.
