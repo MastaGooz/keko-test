@@ -7857,37 +7857,58 @@ for (const vortex of [true, false]) {
   verifier(`le givre ralentit les attaques : un cracheur crache toutes les ${sain.toFixed(2)} s (${attendu.toFixed(2)}), sous givre à 0,5 toutes les ${gele.toFixed(2)} s (${(2 * attendu).toFixed(2)})`, Math.abs(sain - attendu) < 0.05 && Math.abs(gele - 2 * attendu) < 0.1)
 }
 
-// LE BOND DU COLOSSE (Keko, 12/12 — voir `colosse.attaques.bond`) : le vaisseau loin, il se ramasse, s'élève, plane sans
-// heurter jusqu'au cercle figé là où était le vaisseau, et retombe : le vaisseau resté dans le cercle est frappé
+// LA SUPER CHARGE DU COLOSSE (Keko, 15/12 — voir `colosse.attaques.ruee` ; le bond mis de côté) : le vaisseau loin, il
+// trace son couloir vers un point près de lui, pas dessus, et le parcourt sans s'élever ; le vaisseau immobile n'est pas
+// percuté — le couloir s'arrête avant lui
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const R = cfg.invasion.colosse.attaques.ruee
   const w = nouveauMonde(cfg, 6)
   w.invasion.prochainA = 1e9
   w.prochainColosseA = 1e9
   w.prochaineAverseA = 1e9
-  const co: Ennemi = { id: 950, corps: { ...nouveauVaisseau(), x: 320, y: 0 }, pv: 1e12, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true }
+  const co: Ennemi = { id: 950, corps: { ...nouveauVaisseau(), x: 320, y: 0 }, pv: 1e12, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true, mordA: 1e9 }
   w.ennemis.push(co)
   const sortes: string[] = []
-  let atterri: { x: number; y: number; touche: boolean } | null = null
+  let fin: { x: number; y: number } | null = null
   let enLAirVu = false
-  for (let i = 0; i < 60 * 8 && atterri === null; i++) {
+  const coque0 = w.coque + w.bouclier
+  for (let i = 0; i < 60 * 6 && fin === null; i++) {
     w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
-      if (ev.type === 'colossePrepare') sortes.push(ev.sorte)
-      if (ev.type === 'colosseAtterrit') atterri = { x: ev.x, y: ev.y, touche: ev.touche }
-    }
+    const court = co.attaque?.sorte === 'ruee' && co.attaque.phase === 'agit'
+    for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'colossePrepare') sortes.push(ev.sorte)
     if (enLAir(co)) enLAirVu = true
+    if (court && co.attaque?.phase === 'repos') fin = { x: co.corps.x, y: co.corps.y }
   }
-  verifier(`le bond du colosse : loin (320), il bondit (${sortes[0]}), plane (${enLAirVu}) et retombe sur le vaisseau (${atterri === null ? '—' : Math.round(Math.hypot(atterri.x, atterri.y))} du vaisseau), qu'il frappe (${atterri?.touche})`, sortes[0] === 'bond' && enLAirVu && atterri !== null && Math.hypot(atterri.x, atterri.y) < 1 && atterri.touche)
+  const d = fin === null ? -1 : Math.hypot(fin.x, fin.y)
+  verifier(`la super charge du colosse : loin (320), il la lance (${sortes[0]}), sans s'élever (${!enLAirVu}), et s'arrête à ${d.toFixed(0)} du vaisseau (${R.pres} à ${R.ecart}) ; immobile, le vaisseau n'est pas percuté (${coque0 - (w.coque + w.bouclier)} perdu)`, sortes[0] === 'ruee' && !enLAirVu && d >= R.pres - 2 && d <= R.ecart + 2 && coque0 === w.coque + w.bouclier)
+  // (… et celui qui passe sur son couloir pendant la course est percuté)
+  const w2 = nouveauMonde(cfg, 6)
+  w2.invasion.prochainA = 1e9
+  w2.prochainColosseA = 1e9
+  w2.prochaineAverseA = 1e9
+  const co2: Ennemi = { ...co, id: 951, corps: { ...nouveauVaisseau(), x: 320, y: 0 }, attaque: undefined, attaqueA: undefined, mouvementA: undefined }
+  w2.ennemis.push(co2)
+  const c0 = w2.coque + w2.bouclier
+  let percute = false
+  for (let i = 0; i < 60 * 6 && !percute; i++) {
+    const at = co2.attaque
+    // (le vaisseau se pose sur le couloir dès que la course part, au milieu)
+    const surLeCouloir = at?.sorte === 'ruee' && at.phase === 'agit' && at.longueur !== undefined
+    w2.vaisseau = surLeCouloir ? { ...w2.vaisseau, x: at.x0 + at.dx * at.longueur! * 0.6, y: at.y0 + at.dy * at.longueur! * 0.6, vx: 0, vy: 0 } : { ...w2.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
+    if (w2.coque + w2.bouclier < c0) percute = true
+  }
+  verifier(`… le vaisseau posé sur son couloir pendant la course est percuté (${percute})`, percute)
 }
 
 // À PLUSIEURS (Keko, 12/12 : « un cd de 15 s pour la téléportation et le bond ; en multi, le mini-boss cible le joueur le
 // plus loin avec ça pour changer le focus ; vérifie que le boss change régulièrement de cible parmi les joueurs à portée ») :
-// le colosse, près du premier, bondit sur le second, loin, et le garde pour cible ; pas d'autre bond avant 15 s ; le
-// Léviathan passe d'un pilote à l'autre
+// le colosse, près du premier, lance sa super charge vers le second, loin, et le garde pour cible ; pas d'autre avant sa
+// recharge ; le Léviathan passe d'un pilote à l'autre
 {
   const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e12, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
-  const BD = cfg.invasion.colosse.attaques.bond
+  const R = cfg.invasion.colosse.attaques.ruee
   const w = nouveauMonde(cfg, 7)
   w.invasion.prochainA = 1e9
   w.prochainColosseA = 1e9
@@ -7895,13 +7916,14 @@ for (const vortex of [true, false]) {
   ajouterUnPilote(cfg, w, 420, 0)
   const co: Ennemi = { id: 960, corps: { ...nouveauVaisseau(), x: -60, y: 0 }, pv: 1e12, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true }
   w.ennemis.push(co)
-  const bonds: { t: number; x: number }[] = []
-  for (let i = 0; i < 60 * 14; i++) {
-    const r = avancerLEquipage([cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
-    for (const l of r.evenements) for (const ev of l) if (ev.type === 'colosseAtterrit') bonds.push({ t: w.t, x: ev.x })
-    co.corps = co.attaque?.sorte === 'bond' ? co.corps : { ...co.corps, x: co.focus === 1 ? co.corps.x : -60 }
+  const ruees: { t: number; x: number; y: number }[] = []
+  for (let i = 0; i < 60 * (R.recharge - 1); i++) {
+    const court = co.attaque?.sorte === 'ruee' && co.attaque.phase === 'agit'
+    avancerLEquipage([cfg, cfg], w, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
+    if (court && co.attaque?.phase === 'repos') ruees.push({ t: w.t, x: co.corps.x, y: co.corps.y })
   }
-  verifier(`à plusieurs, le colosse bondit sur le plus loin (retombé à x ${bonds[0]?.x.toFixed(0)}, le second pilote à 420) et le garde pour cible (${co.focus}) ; un seul bond en 14 s, la recharge est de ${BD.recharge} s (${bonds.length})`, bonds.length === 1 && Math.abs((bonds[0]?.x ?? 0) - 420) < 2 && co.focus === 1)
+  const d2 = ruees.length === 0 ? -1 : Math.hypot(ruees[0].x - 420, ruees[0].y)
+  verifier(`à plusieurs, la super charge du colosse va vers le plus loin (arrivé à ${d2.toFixed(0)} du second pilote) et le garde pour cible (${co.focus}) ; une seule en ${R.recharge - 1} s, sa recharge est de ${R.recharge} s (${ruees.length})`, ruees.length === 1 && d2 >= R.pres - 2 && d2 <= R.ecart + 2 && co.focus === 1)
   // (le Léviathan, entre deux pilotes à portée)
   const w2 = nouveauMonde(cfg, 8)
   w2.invasion.prochainA = 1e9
@@ -7957,7 +7979,7 @@ for (const vortex of [true, false]) {
   const gw = nouveauMonde(cfg, 5)
   gw.invasion.prochainA = 1e9
   gw.prochainColosseA = 1e9
-  const cible: Ennemi = { id: 940, corps: { ...nouveauVaisseau(), x: 200 /* (pas plus loin : au-delà de 260, il bondit — voir `colosse.attaques.bond`) */, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true, mordA: 1e9 }
+  const cible: Ennemi = { id: 940, corps: { ...nouveauVaisseau(), x: 200 /* (pas plus loin : au-delà de 220, il lance sa super charge — voir `colosse.attaques.ruee`) */, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true, mordA: 1e9 }
   gw.ennemis.push(cible)
   const givre: Arme = { id: 'givre', cadence: 0.05, degats: 1, portee: 400, vitesse: 2000, vie: 1, dispersion: 0, guide: false, gel: { duree: 2, ralenti: 0.5 } } as Arme
   const cg = { ...cfg, armes: [givre] }
@@ -7981,55 +8003,59 @@ for (const vortex of [true, false]) {
   verifier(`… le gel net remplit plus que le givre (${st.gel} contre ${st.givre}), l'étourdissement ${st.etourdi}`, st.gel > st.givre && st.etourdi > st.givre && gelNet.etourdissement?.duree === 1)
 }
 
-// LES ATTAQUES DU COLOSSE (Keko, 28/11 — voir `invasion.colosse.attaques`) : loin, il charge dans son couloir et percute le
-// vaisseau qui y reste, pas celui qui en sort ; puis il crache ses couronnes ; plus d'onde
+// LES ATTAQUES DU COLOSSE (Keko, 28/11 ; refait le 15/12 — voir `invasion.colosse.attaques`) : hors de la portée de son
+// onde, il charge — deux courses — dans son couloir et percute le vaisseau qui y reste, pas celui qui en sort ; arrivé
+// près de lui, il se concentre et son ONDE frappe autour de lui ; plus de salve
 {
   // (une coque sans fond : ses morsures tueraient le vaisseau immobile avant la fin)
   const cfg: ConfigVaisseau = { ...VAISSEAU, coque: 1e6, armes: [], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, ennemi: { ...VAISSEAU.ennemi, apparait: 1e9 }, derive: { ...VAISSEAU.derive, active: false }, arene: { ...VAISSEAU.arene, active: false } }
   const A = cfg.invasion.colosse.attaques
-  const jouer = (depart: number, duree: number, esquive = false, coups = 0) => {
+  const jouer = (depart: number, duree: number, esquive = false, fuitLOnde = false) => {
     const w = nouveauMonde(cfg, 5)
     w.invasion.prochainA = 1e9
     w.prochainColosseA = 1e9
-    const co: Ennemi = { id: 950, corps: { ...nouveauVaisseau(), x: depart, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true, mordA: 1e9, coups }
+    const co: Ennemi = { id: 950, corps: { ...nouveauVaisseau(), x: depart, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true, mordA: 1e9, /* (il attaque tout de suite, sans poursuivre d'abord) */ attaqueA: 0 }
     w.ennemis.push(co)
     const coque0 = w.coque + w.bouclier
     const ev: Evenement[] = []
     let x0 = 0
     let xMin = Infinity
-    let crachats = 0
-    let perduAvantSalve = -1
+    let perduAvantOnde = -1
     let premiereFinie = -1
     let perduPremiere = -1
     let esquiveFaite = false
+    const ondes: boolean[] = []
     for (let i = 0; i < 60 * duree; i++) {
       // (l'esquive : un pas de côté une fois le couloir figé — avant, il la suivrait)
       const at = co.attaque
       const fige = at?.sorte === 'charge' && ((at.phase === 'prepare' && w.t - at.depuis >= (at.prep ?? A.charge.prepare) - A.charge.verrou) || at.phase === 'agit')
       if (fige && premiereFinie < 0) esquiveFaite = true
-      w.vaisseau = { ...w.vaisseau, x: 0, y: esquive && esquiveFaite ? 40 : 0, vx: 0, vy: 0 }
+      // (fuir l'onde : loin de lui dès qu'il se concentre)
+      const fuit = fuitLOnde && at?.sorte === 'onde'
+      w.vaisseau = { ...w.vaisseau, x: fuit ? co.corps.x - A.onde.rayon - 40 : 0, y: esquive && esquiveFaite ? 40 : 0, vx: 0, vy: 0 }
       for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
         ev.push(e)
         if (e.type === 'colosseCharge') x0 = co.corps.x
-        if (e.type === 'colosseSalve' && perduAvantSalve < 0) perduAvantSalve = coque0 - (w.coque + w.bouclier)
+        if (e.type === 'colossePrepare' && e.sorte === 'onde' && perduAvantOnde < 0) perduAvantOnde = coque0 - (w.coque + w.bouclier)
+        if (e.type === 'colosseOnde') ondes.push(e.touche)
       }
       xMin = Math.min(xMin, co.corps.x)
       if (premiereFinie < 0 && x0 !== 0 && co.attaque?.phase !== 'agit') (premiereFinie = i), (perduPremiere = coque0 - (w.coque + w.bouclier))
-      crachats = Math.max(crachats, w.tirs.filter((t) => t.arme === 'crachat').length)
     }
-    return { ev, x0, xMin, crachats, perduAvantSalve, perduPremiere, perdu: coque0 - (w.coque + w.bouclier), sortes: ev.flatMap((e) => (e.type === 'colossePrepare' ? [e.sorte] : [])) }
+    return { ev, x0, xMin, ondes, perduAvantOnde, perduPremiere, perdu: coque0 - (w.coque + w.bouclier), sortes: ev.flatMap((e) => (e.type === 'colossePrepare' ? [e.sorte] : [])) }
   }
-  const loin = jouer(140, 13)
-  verifier(`le colosse loin : ses attaques ${loin.sortes.join(', ')} (deux courses, puis la salve) ; sa dernière course part de ${loin.x0.toFixed(0)} et le porte jusqu'à ${loin.xMin.toFixed(0)}, il percute le vaisseau (${loin.perduAvantSalve} perdu) ; sa salve : ${loin.crachats} crachats en vol (${A.salve.n * A.salve.vagues})`, loin.sortes.slice(0, 3).join() === 'charge,charge,salve' && loin.perduAvantSalve > 0 && loin.crachats >= A.salve.n * A.salve.vagues - 1)
+  const loin = jouer(140, 8)
+  verifier(`le colosse hors de portée de son onde : ses attaques ${loin.sortes.join(', ')} (deux courses, puis l'onde) ; sa dernière course part de ${loin.x0.toFixed(0)} et le porte jusqu'à ${loin.xMin.toFixed(0)}, il percute le vaisseau (${loin.perduAvantOnde} perdu) ; son onde le frappe (${loin.ondes.join(', ')})`, loin.sortes.slice(0, 3).join() === 'charge,charge,onde' && loin.perduAvantOnde > 0 && loin.ondes[0] === true)
   const esquive = jouer(140, 5, true)
   verifier(`… le vaisseau qui sort du couloir une fois qu'il est figé n'est pas percuté par cette course (${esquive.perduPremiere} perdu)`, esquive.ev.some((e) => e.type === 'colosseCharge') && esquive.perduPremiere === 0)
+  const pres = jouer(80, 4, false, true)
+  verifier(`… près (80), il se concentre d'abord (${pres.sortes[0]}) ; le vaisseau qui sort du cercle (${A.onde.rayon}) n'est pas frappé (${pres.ondes.join(', ')})`, pres.sortes[0] === 'onde' && pres.ondes[0] === false)
   {
     // (UN VAISSEAU QUI FILE EN TRAVERS, à 45 : le couloir vise où il sera — il est percuté)
     const w = nouveauMonde(cfg, 5)
     w.invasion.prochainA = 1e9
     w.prochainColosseA = 1e9
     w.ennemis.push({ id: 951, corps: { ...nouveauVaisseau(), x: 150, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, sorte: 'colosse', grand: true, mordA: 1e9 })
-    // (et une roche sur sa route, qu'il fera éclater, et un insecte qu'il traversera)
     const coque0 = w.coque + w.bouclier
     let charges = 0
     for (let i = 0; i < 60 * 5 && charges === 0; i++) {

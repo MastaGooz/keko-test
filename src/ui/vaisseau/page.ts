@@ -13615,7 +13615,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * s'anime, les capteurs rougissent. La coque se garde en image par cap (les petits) ; les queues, l'arme et les capteurs
    * se peignent à chaque image. Les noms sont de moi.
    */
-  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** L'USURE (le Léviathan) : la part de la coque en plaques de rouille plus sombres, et ses piqûres (voir `peindreUneCoque`). */ usure?: number; /** DES RIVETS sur la coque, en miroir (voir `peindreUneCoque`). */ rivets?: [number, number][]; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
+  type FormeDeTraqueur = { vue: number; coque: [number, number][]; pli: number; /** LES TIREURS : leur sphère (`u`, rayon) et leurs bouches, en unités de coque (voir `dessinerLesVisees`). */ sphere?: [number, number]; bouches?: [number, number][]; /** Des ÉCAILLES d'armure sur chaque flanc, qui se chevauchent : combien (voir `peindreLesEcailles`). */ ecailles?: number; /** L'USURE (le Léviathan) : la part de la coque en plaques de rouille plus sombres, et ses piqûres (voir `peindreUneCoque`). */ usure?: number; /** DES RIVETS sur la coque, en miroir (voir `peindreUneCoque`). */ rivets?: [number, number][]; /** Deux arêtes à ± cette distance au lieu d'une au milieu : trois faces sur le dos (voir `peindreUneCoque`). */ aretes?: number; /** LES JOINTS EN CHEVRONS : ils reculent de tant par unité d'écart à l'axe (négatif : ils avancent) (voir `peindreUneCoque`). */ chevrons?: number; joints: number[]; yeux: [number, number][]; queues: [number, number, number][]; /** LES SCIES : leur écart à l'axe (2,1 par défaut). */ ecartScies?: number; /** UNE FOREUSE AU NEZ, en plus de l'arme (le colosse : ses scies ET sa foreuse). */ foreuse?: boolean; arme: 'mandibules' | 'pinces' | 'foreuse' | 'scies' | 'noyau' | 'canon' | 'triple' | 'mortier' | 'emetteur' | 'aucune'; nez: number }
   const TRAQUEURS: Partial<Record<SorteDInsecte | 'petit', FormeDeTraqueur>> = {
     // (LES TIREURS DE LA TRAME — Keko, 28/11 : « propose-moi quelque chose pour ceux qui tirent ; les mêmes tons, les mêmes
     // couleurs » ; la règle déjà posée : « centrés sur une sphère qui devient rouge quand ils tirent ». LA VIGIE, le cracheur :
@@ -13684,7 +13684,14 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (… SES JOINTS EN CHEVRONS — Keko, 29/11 : « sur les ailes du colosse, les traits sont dans l'axe des ailes ; changer
     // les rainures pour casser un peu et les mettre en avant » : ils AVANCENT de 0,55 par unité d'écart à l'axe — en travers
     // de l'aile en flèche, ils filent vers l'avant ; dans l'autre sens, ils sortaient des ailes — `chevrons`)
-    colosse: { vue: 1.3, coque: [[6.6, 0], [4.6, 1.4], [2.6, 2.2], [2.2, 4.2], [0.4, 7.6], [-1.4, 8.6], [-2.2, 6.4], [-2.4, 3.4], [-3.8, 2.6], [-5, 1.2], [-4.4, 0]], pli: 1.2, chevrons: -0.55, aretes: 1.5, joints: [0.2, -1.6, -3.2], yeux: [[4.8, 0], [3.8, 0.9], [-0.6, 7.4]], queues: [[-1.6, 8, 1], [1.6, 8, 1], [-0.5, 10, 1], [0.5, 10, 1]], arme: 'aucune', nez: 6.6, sphere: [0.2, 1.92] },
+    // (… LE BOSS DES MONSTRES DE MÊLÉE — Keko, 15/12 : « son aspect ne va pas ; plus proche des monstres qui chargent, avec
+    // les deux scies à l'avant ; pas juste le monstre qui charge en plus gros : une identité visuelle propre, mais qu'on
+    // comprenne qu'il est de la famille des petits, des cornus, des éventreurs et des cuirassiers ; pourquoi pas la scie ou la
+    // foreuse, voire les deux » : LE BROYEUR-ROI — l'acier de la trame, plus de sphère ; une proue massive, deux épaules en
+    // pointe vers l'avant comme le cuirassier, les écailles d'armure de l'éventreur sur les flancs, des rivets, une poupe
+    // large à deux nacelles ; au nez, LA FOREUSE de l'éventreur, ET DE PART ET D'AUTRE LES DEUX SCIES du cuirassier, plus
+    // écartées ; quatre queues épaisses ; ses capteurs rougissent et ses lames s'emballent pour toute attaque)
+    colosse: { vue: 1.5, coque: [[4.4, 0], [4.1, 1.3], [2.6, 2.1], [3.4, 4.7], [1.6, 5.5], [0.4, 4.4], [-0.8, 6], [-2.6, 5.2], [-3.4, 3.8], [-5.4, 4.2], [-6.4, 2.6], [-5, 1.1], [-4.4, 0]], ecailles: 2, pli: 0.6, aretes: 1.5, joints: [-0.5, -2, -3.6], rivets: [[1.6, 2.6], [-2.4, 3.2], [-4.6, 2.5]], yeux: [[3.4, 0.5], [3.1, 1.2], [2.2, 3.6]], queues: [[-2.4, 8, 1], [-0.8, 9, 1], [0.8, 9, 1], [2.4, 8, 1]], arme: 'scies', ecartScies: 3, foreuse: true, nez: 4.4 },
     // (LE GARDIEN, le dernier venu — Keko, 03/12, voir `invasion.gardien` : un bastion trapu, large et arrondi comme un écu,
     // ses rivets, une grosse sphère au cœur — le générateur de son bouclier, voir `dessinerLesGardiens` —, ni arme ni nez)
     gardien: { vue: 1.4, coque: [[3, 0], [2.7, 1.7], [1.5, 3], [-0.6, 3.5], [-2.4, 2.9], [-3.4, 1.6], [-3, 0]], pli: -99, aretes: 1.1, joints: [-1.6], yeux: [[2.2, 1.5], [0.2, 3]], queues: [[-1, 6, 0.8], [1, 6, 0.8]], arme: 'aucune', nez: 0, sphere: [-0.1, 1.55], rivets: [[1.2, 2.4], [-1.8, 2.3]] },
@@ -13842,7 +13849,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (IL ATTAQUE quand il est tout près du vaisseau : ses capteurs rougissent, son arme s'anime)
     const vx = v.x - camera.x + W / 2
     const vy = v.y - camera.y + centreY()
-    metalDuDessin = sorte === 'colosse' || sorte === 'spectre' || sorte === 'serpent' ? METAL_DES_GRANDS : f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+    // (le colosse a l'acier de la trame, celui de sa famille de mêlée — Keko, 15/12)
+    metalDuDessin = sorte === 'spectre' || sorte === 'serpent' ? METAL_DES_GRANDS : f.bouches ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
     // (sa coque change de forme — le colosse qui replie ou ouvre ses ailes : peinte pour de bon, pas gardée)
     let deforme = false
     // (le colosse : son cœur rougit pour toute attaque, télégraphe compris)
@@ -13878,32 +13886,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       viseeDuDessin = at === undefined ? -1 : at.phase === 'prepare' ? Math.min(1, age / (at.prep ?? 1)) : Math.max(0, 1 - age / 0.5)
       if (viseeDuDessin <= 0 && at?.phase !== 'prepare') viseeDuDessin = -1
     }
-    if (sorte === 'colosse') {
-      const rg = rougeDuColosse()
-      viseeDuDessin = rg > 0 ? rg : -1
-      // (… ET POUR CHARGER, IL REPLIE SES AILES — Keko, 29/11 : « conserver une animation durant la charge : elle replie ses
-      // ailes sur les côtés pour gagner en aérodynamisme » : ce qui dépasse du fuselage (au-delà de 2,2) se rabat contre lui et
-      // file en arrière, capteurs des ailes compris ; sa coque est peinte à chaque image, rien à garder)
-      const sr = serreDuColosse()
-      if (sr > 0) {
-        const replie = ([u, w]: [number, number]): [number, number] => (w <= 2.2 ? [u, w] : [u - (w - 2.2) * 0.45 * sr, 2.2 + (w - 2.2) * (1 - 0.68 * sr)])
-        f = { ...f, coque: f.coque.map(replie), yeux: f.yeux.map(replie) }
-        deforme = true
-      }
-      // (… ET POUR SA SALVE, IL S'OUVRE — Keko, 29/11 : « une animation sur son corps quand il se prépare et qu'il tire, un
-      // léger changement de forme » : pendant la préparation ses ailes s'écartent et s'avancent, son cœur enfle ; à chaque
-      // couronne tirée, la coque se contracte d'un coup — les ailes se rabattent un instant, le cœur bat)
-      const { ouvre, coup } = salveDuColosse()
-      if (ouvre > 0 || coup > 0) {
-        const ecarte = ([u, w]: [number, number]): [number, number] => (w <= 2.2 ? [u, w] : [u + (w - 2.2) * 0.14 * ouvre, 2.2 + (w - 2.2) * (1 + 0.2 * ouvre - 0.22 * coup)])
-        f = { ...f, coque: f.coque.map(ecarte), yeux: f.yeux.map(ecarte), sphere: f.sphere && [f.sphere[0], f.sphere[1] * (1 + 0.25 * ouvre + 0.2 * coup)] }
-        deforme = true
-      }
-    }
     if (f.arme === 'noyau') return peindreUnNoyau(p, x, y, cap + phase, S, t + phase, Math.hypot(x - vx, y - vy) <= 60, blanchi)
     const r = sorte === undefined ? CONF.ennemi.rayon : rayonDe(CONF, { sorte } as Ennemi)
     // (un tireur, lui, attaque quand il VISE)
-    const attaque = f.sphere ? viseeDuDessin >= 0 : (sorte === 'cuirassier' && chargeDuDessin) || (m.phase === 'vol' && Math.hypot(x - vx, y - vy) <= r + CONF.rayon + 14)
+    const attaque = f.sphere ? viseeDuDessin >= 0 : ((sorte === 'cuirassier' || sorte === 'colosse') && chargeDuDessin) || (m.phase === 'vol' && Math.hypot(x - vx, y - vy) <= r + CONF.rayon + 14)
     const temps = t + phase
     const ca = Math.cos(cap)
     const sa = Math.sin(cap)
@@ -13962,6 +13948,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (blanchi) return
     // SON ARME, au nez
     if (f.arme !== 'scies') peindreUneArme(p, ecran, f, S, temps, attaque)
+    // (… ET SA FOREUSE, entre ses scies — le colosse)
+    if (f.foreuse === true) peindreUneArme(p, ecran, { ...f, arme: 'foreuse' }, S, temps, attaque)
     // SA SPHÈRE (les tireurs) : cyan au repos ; rouge, et de plus en plus vive, quand il vise
     if (f.sphere) {
       const [cx, cy] = ecran(f.sphere[0], 0)
@@ -14341,7 +14329,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const rapproche = attaque ? 0.5 : 0
       for (const sg of [-1, 1]) {
         // (enchâssées dans la coque, de part et d'autre du nez : le tiers arrière sous elle)
-        const centre: [number, number] = [nez - 0.3, sg * (2.1 - rapproche * 0.4 + 0.1 * Math.sin(temps * 2 + sg))]
+        const centre: [number, number] = [nez - 0.3, sg * ((f.ecartScies ?? 2.1) - rapproche * 0.4 + 0.1 * Math.sin(temps * 2 + sg))]
         const [cx, cy] = ecran(centre[0], centre[1])
         const rs = 1.7 * S
         const a0 = sg * tour
@@ -14927,16 +14915,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
     // (… ET POUR BONDIR — voir `colosse.attaques.bond`)
     return at?.sorte !== 'charge' && at?.sorte !== 'bond' ? 0 : at.phase === 'prepare' ? Math.min(1, (m.t - at.depuis) / 0.5) : at.phase === 'agit' ? 1 : Math.max(0, 1 - (m.t - at.depuis) / 0.4)
-  }
-  /** Sa salve : `ouvre` (0 à 1) monte pendant la préparation, tient pendant le tir, retombe après ; `coup` (0 à 1) bat à chaque couronne. */
-  function salveDuColosse(): { ouvre: number; coup: number } {
-    const at = m.ennemis.find((e) => e.sorte === 'colosse')?.attaque
-    if (at?.sorte !== 'salve') return { ouvre: 0, coup: 0 }
-    const sv = CONF.invasion.colosse.attaques.salve
-    const age = m.t - at.depuis
-    if (at.phase === 'prepare') return { ouvre: Math.min(1, age / sv.prepare), coup: 0 }
-    if (at.phase === 'agit') return { ouvre: 1, coup: Math.max(0, 1 - (age % sv.ecart) / 0.15) }
-    return { ouvre: Math.max(0, 1 - age / 0.5), coup: Math.max(0, 1 - age / 0.15) }
   }
   function peindreLeColosse(p: Peintre, x: number, y: number, cap: number, blanchi: boolean): void {
     const rouge = rougeDuColosse()
@@ -22185,25 +22163,32 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     for (const e of m.ennemis) {
       const at = e.attaque
       // (… et celui de la charge du cuirassier — voir `invasion.cuirassier.attaques`)
-      if ((e.sorte !== 'colosse' && e.sorte !== 'cuirassier') || at === undefined || at.phase !== 'prepare' || at.sorte === 'bond') continue
+      if ((e.sorte !== 'colosse' && e.sorte !== 'cuirassier') || at === undefined || at.phase !== 'prepare' || (at.sorte !== 'charge' && at.sorte !== 'ruee' && at.sorte !== 'onde')) continue
       const A = e.sorte === 'cuirassier' ? CONF.invasion.cuirassier.attaques : CONF.invasion.colosse.attaques
       p.place(W / 2 - camera.x, centreY() - camera.y)
-      const prep = at.sorte === 'charge' ? (at.prep ?? A.charge.prepare) : A.salve.prepare
+      const O = CONF.invasion.colosse.attaques.onde
+      const prep = at.sorte === 'onde' ? O.prepare : (at.prep ?? A.charge.prepare)
       const u = Math.max(0, Math.min(1, (m.t - at.depuis) / prep))
-      // (la charge figée : ses bords s'épaississent d'un trait — il ne visera plus)
-      const fige = at.sorte === 'charge' && m.t - at.depuis >= prep - A.charge.verrou
       const ouvre = 1 - (1 - Math.min(1, (m.t - at.depuis) / 0.12)) ** 3
-      const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
-      const vif = alerte ? TOILE[6] : TOILE[4]
-      if (at.sorte === 'charge') dessinerUnCouloirDeCharge(p, e.corps.x, e.corps.y, at.dx, at.dy, (at.longueur ?? A.charge.longueur) * ouvre, rayonDe(CONF, e) * A.charge.couloir, u, fige)
-      else {
-        const sv = A.salve
-        const r0 = rayonDe(CONF, e) + 3
-        for (let q = 0; q < sv.n * 2; q++) {
-          const an = Math.atan2(at.dy, at.dx) + (q * Math.PI) / sv.n
-          const l = (4 + 10 * u) * ouvre
-          p.line(e.corps.x + Math.cos(an) * r0, e.corps.y + Math.sin(an) * r0, e.corps.x + Math.cos(an) * (r0 + l), e.corps.y + Math.sin(an) * (r0 + l), q % 2 === 0 ? vif : TOILE[3], 0.5 + 0.5 * u)
+      if (at.sorte === 'onde') {
+        // (L'ONDE DE CHOC — Keko, 15/12, voir `colosse.attaques.onde` : comme le kamikaze, le cercle de sa zone au trait fin, un
+        // disque translucide qui le remplit du centre vers le bord, qui bat en clair sur la fin ; et IL SE CONCENTRE : deux
+        // anneaux qui courent du bord vers lui)
+        const R = O.rayon * ouvre
+        const alerte = u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
+        const { x, y } = e.corps
+        p.disc(x, y, R, (d) => (d > u - 1.5 / R ? (alerte ? TOILE[6] : TOILE[4]) : TOILE[3]), (d) => (d > u ? 0 : d > u - 1.5 / R ? 0.7 : 0.14 + 0.08 * u))
+        p.ring(x, y, R, 1, alerte ? TOILE[6] : TOILE[4], 0.55 + 0.45 * u)
+        const r0 = rayonDe(CONF, e)
+        for (let k = 0; k < 2; k++) {
+          const w = 1 - ((m.t * 1.6 + k / 2) % 1)
+          p.ring(x, y, r0 + (R - r0) * w, 1, TOILE[5], 0.25 + 0.35 * (1 - w))
         }
+      } else {
+        // (la charge figée : ses bords s'épaississent d'un trait — il ne visera plus ; la super charge l'est d'emblée, vers
+        // son point — voir `colosse.attaques.ruee`)
+        const fige = at.sorte === 'ruee' || m.t - at.depuis >= prep - A.charge.verrou
+        dessinerUnCouloirDeCharge(p, e.corps.x, e.corps.y, at.dx, at.dy, (at.longueur ?? A.charge.longueur) * ouvre, rayonDe(CONF, e) * A.charge.couloir, u, fige)
       }
       p.place(0, 0)
     }
@@ -28657,7 +28642,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           // ramasse avant un tir ; le cuirassier garde le bip « designe »)
           const e = m.ennemis.find((x) => x.id === ev.id)
           // (… LE BOND se prépare comme une charge : il se ramasse en grognant)
-          if (e?.grand === true) jouerUnNouveau(ev.sorte === 'bond' || (ev.sorte === 'charge' && (ev.attaque ?? 'charge') === 'charge') ? 'grandPrepareCharge' : 'grandPrepareTir', volumeDUnGrand(e, ev.x, ev.y))
+          if (e?.grand === true) jouerUnNouveau(ev.sorte === 'bond' || ev.sorte === 'ruee' || (ev.sorte === 'charge' && (ev.attaque ?? 'charge') === 'charge') ? 'grandPrepareCharge' : 'grandPrepareTir', volumeDUnGrand(e, ev.x, ev.y))
           else jouer('designe', { dx: ev.x - v.x, dy: ev.y - v.y })
           break
         }
@@ -28690,6 +28675,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           }
           break
         }
+        // (L'ONDE DE CHOC DU COLOSSE éclate comme son bond retombait — voir `colosse.attaques.onde`)
+        case 'colosseOnde':
         case 'colosseAtterrit': {
           // (IL RETOMBE : un écrasement, l'écran tremble, un éclair, une onde qui court jusqu'au bord du cercle, des éclats)
           jouerUnNouveau('colosseAtterrit', volumeDUnGrand(m.ennemis.find((e) => e.id === ev.id), ev.x, ev.y))
@@ -29603,7 +29590,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             // (… DES DÉBRIS DE SA COQUE, AVEC LE ROUGE — Keko, 30/11 : « rajoute des petits débris de la couleur du vaisseau ») :
             // des éclats et des plaques de son acier à lui — bleuté, violacé pour ceux qui tirent, rouille pour les grands —,
             // plus nombreux qu'il est gros, qui tournent et ralentissent ; quelques-uns rougis, chauffés par le court-circuit)
-            const metal = ev.sorte === 'colosse' || ev.sorte === 'spectre' || ev.sorte === 'serpent' ? METAL_DES_GRANDS : ev.sorte !== undefined && TRAQUEURS[ev.sorte]?.bouches !== undefined ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
+            const metal = ev.sorte === 'spectre' || ev.sorte === 'serpent' ? METAL_DES_GRANDS : ev.sorte !== undefined && TRAQUEURS[ev.sorte]?.bouches !== undefined ? METAL_DES_TIREURS : METAL_DE_LA_TRAME
             const ech = Math.max(1, (ev.rayon ?? CONF.ennemi.rayon) / CONF.ennemi.rayon)
             const nb = Math.round(7 + 3 * ech)
             for (let i = 0; i < nb; i++) {

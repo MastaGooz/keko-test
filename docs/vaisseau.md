@@ -14616,3 +14616,31 @@ Les parts de fin de partie ne changent pas ; chaque nouveau venu prend la sienne
 Sans la barre, un palier toutes les 90 secondes.
 
 **L’explosion du retour frappe tout** (Keko, 13/12 : « l’animation de respawn ne fait pas de dégâts aux astéroïdes et aux coffres ; je veux qu’elle fasse des dégâts à tout ») : les roches qui dérivent, les roches d’or, les coffres aussi (3 600, `retour.degats`) ; d’abord épargnés.
+
+### Le colosse refait : le boss des monstres de mêlée (15/12)
+
+Keko : « on va faire un rework total des mini-boss ; le colosse s'inspire des monstres qui chargent ; il faut que ce soit le
+boss des monstres de mêlée — pas juste le monstre qui charge en plus gros, une identité visuelle propre, mais qu'on comprenne
+qu'il est de la famille des petits, des cornus, des éventreurs et des cuirassiers ; pourquoi pas la scie ou la foreuse,
+voire les deux ».
+
+**Le visuel** (`TRAQUEURS.colosse`) : LE BROYEUR-ROI — l'acier bleuté de la trame (plus le métal rosé des grands), plus de
+sphère ; une proue massive, des épaules en pointe comme le cuirassier, les écailles de l'éventreur sur les flancs, des
+rivets, une poupe large ; au nez LA FOREUSE de l'éventreur entre LES DEUX SCIES du cuirassier, plus écartées (`ecartScies`,
+`foreuse`) ; quatre queues. Pour toute attaque, télégraphe compris, ses capteurs rougissent et ses lames s'emballent. Les
+ailes qui se repliaient et la coque qui s'ouvrait pour la salve sont retirées.
+
+**Son cycle** (`menerLeColosse`, `colosse.attaques`), deux attaques et un mouvement comme le spectre :
+
+| | quand | ce qu'elle fait |
+|---|---|---|
+| l'onde de choc | le vaisseau à 100, prête (recharge 4 s) | il s'arrête 1,3 s, un disque rouge de 130 se remplit autour de lui, deux anneaux y courent vers lui ; puis elle frappe tout vaisseau dedans (5 morsures) et les roches |
+| la charge | hors de portée de l'onde, à 220, prête (recharge 6 s) | inchangée : deux courses qui visent où sera le vaisseau |
+| la super charge | le vaisseau à plus de 220, prête (recharge 10 s) | un point entre 55 et 80 du vaisseau, de son côté (±1 rad), jamais dessus ; le couloir s'y trace 1 s, puis il le parcourt à 460 et percute chaque vaisseau qu'il traverse (3 morsures, une fois) ; à plusieurs, vers le plus loin |
+
+Sinon il POURSUIT le vaisseau (jusqu'au contact, `garde` 24 ; d'abord il se tenait à 70). 0,8 s de pause après chaque
+attaque, la première à 1,5 s. Pas d'attaque nouvelle pendant une tempête d'astéroïdes : ses courses la traverseraient.
+**La salve est retirée** ; **le bond est mis de côté** pour un prochain mini-boss (sa règle reste, le colosse ne le lance
+plus). L'onde reprend l'éclat du bond qui retombe (`colosseOnde`) ; la super charge, le son et la gerbe de la charge : pas
+de son nouveau. *Les chiffres sont de moi.*
+

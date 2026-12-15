@@ -659,7 +659,13 @@ export const VAISSEAU = {
       // L'ONDE, une troisième — un cercle autour de lui — est retirée : Keko, « personne n'est jamais aussi près de ce boss,
       // elle ne se lance quasiment jamais, et quand elle se lance, on est beaucoup trop en danger ». Étourdi, l'attaque en
       // cours est perdue.)
-      attaques: { premiere: 2.5, pause: 2.2, vue: 220, garde: 70, repos: 0.7, charge: { prepare: 1.1, verrou: 0.35, longueur: 150, depasse: 70, longueurMax: 280, vitesse: 320, degats: 5, enchaine: 2, prepareSuite: 0.6, couloir: 1 },
+      // (… LE REWORK DU 15/12 — Keko : « le boss des monstres de mêlée ; il garde sa charge ; on enlève les projectiles tout
+      // autour de lui : il se concentre et génère une onde de choc rouge autour de lui ; plutôt que le bond — on le garde pour
+      // un prochain mini-boss —, une super charge vers un point proche du joueur à l'écran ». SON CYCLE : il POURSUIT le
+      // vaisseau ; à `onde.portee`, l'ONDE si elle est prête ; hors de cette portée et à `vue`, LA CHARGE (deux courses) si
+      // elle est prête ; plus loin que `ruee.loin`, LA SUPER CHARGE. Chacune a sa recharge (`recharge`, depuis son départ) ;
+      // `pause` après chaque attaque. La salve est retirée)
+      attaques: { premiere: 1.5, pause: 0.8, vue: 220, garde: 24, repos: 0.7, charge: { prepare: 1.1, verrou: 0.35, longueur: 150, depasse: 70, longueurMax: 280, vitesse: 320, degats: 5, enchaine: 2, prepareSuite: 0.6, couloir: 1, /** (Keko, 15/12 : « quand la charge est en rechargement, il tente de se rapprocher pour faire son attaque de zone ») */ recharge: 6 },
       // (… LA CHARGE REFAITE — Keko, 28/11 : « elle ne touche absolument jamais un vaisseau en mouvement ; est-ce qu'on peut
       // pas la rendre plus dangereuse ? » : son couloir SUIT le vaisseau pendant le télégraphe, en visant où il sera — sa
       // vitesse comptée sur le temps de la course — et ne se FIGE que les `verrou` dernières secondes ; il va jusqu'à
@@ -667,7 +673,22 @@ export const VAISSEAU = {
       // retélégraphiée `prepareSuite` secondes, du point d'arrivée. « Qu'elle traverse tous les autres ennemis, et détruise
       // les astéroïdes sur sa course » : en course, il ne s'écarte de personne — ce sont eux qui s'écartent
       // (`ecarterLesInsectes`) —, et une roche qu'il touche éclate.)
-      salve: { prepare: 0.8, n: 12, vagues: 2, ecart: 0.4, vitesse: 75, vie: 3, degats: 2 },
+      /**
+       * L'ONDE DE CHOC (Keko, 15/12 : « il se concentre et génère une onde de choc rouge autour de lui ; un télégraphe, et une
+       * fois rempli, une grosse zone autour de lui — assez grosse, le joueur ne va pas rester collé au boss ») : le vaisseau
+       * à `portee`, il s'arrête `prepare` secondes — un disque rouge de `rayon` se remplit autour de lui —, puis l'onde
+       * frappe tout vaisseau dedans (`degats` morsures) et les roches. *Chiffres de moi.*
+       */
+      onde: { portee: 100, rayon: 130, prepare: 1.3, degats: 5, recharge: 4 },
+      /**
+       * LA SUPER CHARGE, SON MOUVEMENT (Keko, 15/12 : « un point proche du joueur à l'écran, pas sur le joueur ni trop proche
+       * de lui ; un télégraphe du mini-boss à ce point ; il percute tout ce qui se trouve sur son passage ; ce n'est pas une
+       * grosse menace, elle ne vise pas le joueur ») : le vaisseau à plus de `loin`, sa recharge passée, il choisit un point
+       * entre `pres` et `ecart` du vaisseau, de son côté à ±`angle` rad ; le couloir s'y trace `prepare` secondes, puis il le
+       * parcourt à `vitesse` : chaque vaisseau qu'il percute encaisse `degats` morsures, une fois. À PLUSIEURS, vers LE PLUS
+       * LOIN, qu'il prend pour cible (comme le bond). *Chiffres de moi.*
+       */
+      ruee: { loin: 220, prepare: 1, vitesse: 460, degats: 3, pres: 55, ecart: 80, angle: 1, recharge: 10 },
       /**
        * LE BOND, SA TROISIÈME (Keko, 12/12 : « donner au mini-boss qui ne se téléporte pas une capacité de mouvement ; le
        * spectre a deux attaques et la téléportation, lui n'a que la charge et la salve — une asymétrie » ; le bond choisi parmi
@@ -679,6 +700,7 @@ export const VAISSEAU = {
       // (… UNE RECHARGE DE 15 S — Keko, 12/12 : « un cd assez long, 15 s, pour la téléportation et le bond, que le mini-boss
       // ne colle pas tout le temps » ; À PLUSIEURS, il bondit sur LE PLUS LOIN et le prend pour cible — « pour changer le
       // focus » —, voir `Ennemi.focus`)
+      // (… MIS DE CÔTÉ — Keko, 15/12 : « on le garde pour un prochain mini-boss » ; le colosse ne le lance plus, sa règle reste)
       bond: { loin: 260, prepare: 0.6, vol: 1.1, rayon: 46, degats: 5, recharge: 15 } } },
     /**
      * LE LÉVIATHAN, LE PREMIER BOSS (Keko, 29/11 : « un premier essai de boss : un énorme serpent mécanique ; pour le tuer, il
@@ -2606,6 +2628,9 @@ export type Ennemi = {
   /** UN MINI-BOSS : quand son mouvement (le bond, la téléportation) est de nouveau prêt, et LE PILOTE QU'IL A PRIS POUR CIBLE en bondissant sur lui (à plusieurs — voir `colosse.attaques.bond`). */
   mouvementA?: number
   focus?: number
+  /** LE COLOSSE : quand sa charge, et son onde, sont de nouveau prêtes (voir `colosse.attaques`). */
+  chargeA?: number
+  ondeA?: number
   /** UN ASSAILLANT DE LA DÉFENSE : il va au relais, pas au vaisseau (voir `invasion.progression.defense`). */
   assaut?: boolean
   /** … qui chasse le joueur venu à sa portée, plutôt que le dispositif (voir `defense.chasse`). */
@@ -2663,7 +2688,7 @@ export type Ennemi = {
   staggerGivreA?: number
   stunA?: number
   /** L'ATTAQUE EN COURS DU COLOSSE (voir `menerLeColosse`) : laquelle, sa phase et depuis quand, sa direction et son départ, s'il a touché, combien de vagues parties. */
-  attaque?: { sorte: 'charge' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond'; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[] }
+  attaque?: { sorte: 'charge' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[] }
   /** Quand le colosse pourra attaquer, et combien d'attaques il a lancées. */
   attaqueA?: number
   coups?: number
@@ -3202,12 +3227,14 @@ export type Evenement =
   | { type: 'stagger'; id: number; x: number; y: number }
   /** Le colosse prépare une attaque, charge, crache une couronne (voir `menerLeColosse`). */
   // (`attaque` : celle du Léviathan, dont la charge, le souffle et le boulet se télégraphient tous en « charge » — pour son son)
-  | { type: 'colossePrepare'; id: number; sorte: 'charge' | 'salve' | 'bond'; x: number; y: number; attaque?: string }
+  | { type: 'colossePrepare'; id: number; sorte: 'charge' | 'salve' | 'bond' | 'onde' | 'ruee'; x: number; y: number; attaque?: string }
   /** LE COLOSSE S'ÉLÈVE pour son bond, et RETOMBE — là, dans le cercle de `rayon` ; `touche` : le vaisseau y était (voir `colosse.attaques.bond`). */
   | { type: 'colosseBondit'; id: number; x: number; y: number }
   | { type: 'colosseAtterrit'; id: number; x: number; y: number; rayon: number; touche: boolean }
   | { type: 'colosseCharge'; id: number; x: number; y: number }
   | { type: 'colosseSalve'; id: number; x: number; y: number }
+  /** L'ONDE DE CHOC DU COLOSSE, autour de lui, de `rayon` ; `touche` : un vaisseau y était (voir `colosse.attaques.onde`). */
+  | { type: 'colosseOnde'; id: number; x: number; y: number; rayon: number; touche: boolean }
   | { type: 'cracheurCrache'; id: number; x: number; y: number }
   /** La bombe d'un mortier éclate (voir `invasion.mortier`). */
   | { type: 'bombeEclate'; x: number; y: number }
@@ -4916,7 +4943,7 @@ function ecarterLesInsectes(c: ConfigVaisseau, m: Monde): void {
   }
   // (… ET LE COLOSSE EN CHARGE : il ne s'écarte de personne, ce sont eux qui s'écartent — voir `invasion.colosse.attaques`)
   // (… ET LE LÉVIATHAN, toujours : il suit sa trace, ses anneaux se chevauchent — voir `invasion.serpent`)
-  const tenu = (e: Ennemi): boolean => ((e.tenuA ?? -1) > m.t && e.grand !== true) || (e.attaque?.sorte === 'charge' && e.attaque.phase === 'agit') || e.segment !== undefined || e.sorte === 'nid'
+  const tenu = (e: Ennemi): boolean => ((e.tenuA ?? -1) > m.t && e.grand !== true) || ((e.attaque?.sorte === 'charge' || e.attaque?.sorte === 'ruee') && e.attaque.phase === 'agit') || e.segment !== undefined || e.sorte === 'nid'
   // (le rayon de chacun, une fois — Keko, 04/12, le banc à quatre : des centaines d'insectes, chacun comparé à ses voisins)
   const rayons = new Map<Ennemi, number>()
   const rayonDeE = (e: Ennemi): number => {
@@ -5647,25 +5674,41 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   const dj = Math.hypot(v.x - b.x, v.y - b.y) || 1
   e.attaqueA ??= m.t + A.premiere
   if (e.attaque === undefined) {
-    // (LE BOND, LOIN DU VAISSEAU — voir `colosse.attaques.bond` ; le colosse seul, sa recharge passée ; à plusieurs, LE PLUS
-    // LOIN des vaisseaux en vol)
-    const BD = I.colosse.attaques.bond
+    const AC = I.colosse.attaques
+    // (LA SUPER CHARGE, LOIN DU VAISSEAU — voir `colosse.attaques.ruee` ; le colosse seul, sa recharge passée ; à plusieurs,
+    // LE PLUS LOIN des vaisseaux en vol)
     const pret = e.sorte === 'colosse' && m.t >= (e.mouvementA ?? 0)
     const auLoin = pret ? plusLoinDe(m, b) : null
-    const loin = pret && (auLoin?.d ?? dj) > BD.loin
-    // (… SANS ATTENDRE SON HEURE : loin, il bondit tout de suite — comme le spectre se téléporte)
-    if (!vise || (m.t < e.attaqueA && !loin) || (dj > A.vue && !loin)) return false
+    const loin = pret && (auLoin?.d ?? dj) > AC.ruee.loin
+    // (… SANS ATTENDRE SON HEURE : loin, il part tout de suite — comme le spectre se téléporte)
+    if (!vise || (m.t < e.attaqueA && !loin)) return false
+    // (… PAS PENDANT UNE TEMPÊTE D'ASTÉROÏDES : il l'esquive — voir `fuiteDeLAverse` —, et ses courses la traverseraient)
+    if (e.sorte === 'colosse' && (m.averses ?? []).length > 0) return false
+    // (LE CYCLE DU COLOSSE — voir `colosse.attaques` : l'onde de près, la charge plus loin, chacune à sa recharge ; sinon il
+    // poursuit le vaisseau ; le cuirassier, la charge seule, à `vue`)
+    const sorte: 'charge' | 'onde' | 'ruee' | null =
+      e.sorte !== 'colosse' ? (dj <= A.vue ? 'charge' : null)
+      : loin ? 'ruee'
+      : dj <= AC.onde.portee ? (m.t >= (e.ondeA ?? 0) ? 'onde' : null)
+      : dj <= A.vue && m.t >= (e.chargeA ?? 0) ? 'charge' : null
+    if (sorte === null) return false
     const n = e.coups ?? 0
-    // (tour à tour la charge, la salve et le bond — le bond en recharge, la charge à sa place ; le cuirassier, la charge seule)
-    const cycle = (['charge', 'salve', 'bond'] as const)[n % 3]
-    const sorte: 'charge' | 'salve' | 'bond' = e.sorte !== 'colosse' ? 'charge' : loin ? 'bond' : cycle === 'bond' && !pret ? 'charge' : cycle
     e.coups = n + 1
-    let vers: Vecteur = v
-    if (sorte === 'bond') {
-      e.mouvementA = m.t + BD.recharge
+    if (e.sorte === 'colosse' && sorte === 'charge') e.chargeA = m.t + AC.charge.recharge
+    if (sorte === 'onde') e.ondeA = m.t + AC.onde.recharge
+    e.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0 }
+    if (sorte === 'ruee') {
+      // (son point : près du vaisseau visé, de son côté, jamais dessus — le couloir s'arrête avant lui)
+      const R = AC.ruee
+      e.mouvementA = m.t + R.recharge
+      let vers: Vecteur = v
       if (auLoin !== null && m.equipage !== undefined) (e.focus = auLoin.k), (vers = auLoin.v)
+      const a = Math.atan2(b.y - vers.y, b.x - vers.x) + (tire(m.graine, e.id, 310 + n) * 2 - 1) * R.angle
+      const d = R.pres + tire(m.graine, e.id, 410 + n) * (R.ecart - R.pres)
+      const pt = dansLArenePour(c, vers.x + Math.cos(a) * d, vers.y + Math.sin(a) * d, rayonDe(c, e))
+      const L = Math.hypot(pt.x - b.x, pt.y - b.y) || 1
+      e.attaque = { ...e.attaque, dx: (pt.x - b.x) / L, dy: (pt.y - b.y) / L, longueur: L, prep: R.prepare, cible: pt, percutes: [] }
     }
-    e.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, ...(sorte === 'bond' ? { cible: { x: vers.x, y: vers.y } } : {}) }
     ev.push({ type: 'colossePrepare', id: e.id, sorte, x: b.x, y: b.y })
   }
   const at = e.attaque
@@ -5673,7 +5716,7 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
   if (at.phase === 'prepare') {
     // (LA CHARGE VISE : tant qu'elle n'est pas figée, son couloir suit le vaisseau, là où il sera à son arrivée)
     const ch = A.charge
-    const prep = at.sorte === 'charge' ? (at.prep ?? ch.prepare) : at.sorte === 'bond' ? I.colosse.attaques.bond.prepare : A.salve.prepare
+    const prep = at.sorte === 'charge' || at.sorte === 'ruee' ? (at.prep ?? ch.prepare) : at.sorte === 'bond' ? I.colosse.attaques.bond.prepare : I.colosse.attaques.onde.prepare
     // (LE BOND VISE : son cercle suit le vaisseau, dans l'arène)
     if (at.sorte === 'bond' && vise) at.cible = dansLArenePour(c, v.x, v.y, rayonDe(c, e))
     if (at.sorte === 'charge' && age < prep - ch.verrou && vise) {
@@ -5686,13 +5729,13 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
       at.longueur = Math.max(ch.longueur, Math.min(ch.longueurMax, d + ch.depasse))
     }
     // (immobile, tourné vers son couloir — ou vers le vaisseau)
-    e.corps = { ...b, vx: 0, vy: 0, cap: at.sorte === 'charge' ? Math.atan2(at.dy, at.dx) : Math.atan2(v.y - b.y, v.x - b.x) }
+    e.corps = { ...b, vx: 0, vy: 0, cap: at.sorte === 'charge' || at.sorte === 'ruee' ? Math.atan2(at.dy, at.dx) : Math.atan2(v.y - b.y, v.x - b.x) }
     if (age < prep) return true
     at.phase = 'agit'
     at.depuis = m.t
     at.x0 = b.x
     at.y0 = b.y
-    if (at.sorte === 'charge') ev.push({ type: 'colosseCharge', id: e.id, x: b.x, y: b.y })
+    if (at.sorte === 'charge' || at.sorte === 'ruee') ev.push({ type: 'colosseCharge', id: e.id, x: b.x, y: b.y })
     if (at.sorte === 'bond') ev.push({ type: 'colosseBondit', id: e.id, x: b.x, y: b.y })
     return true
   }
@@ -5718,15 +5761,44 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     ;(at.phase = 'repos'), (at.depuis = m.t)
     return true
   }
-  if (at.phase === 'agit' && at.sorte === 'charge') {
+  if (at.phase === 'agit' && at.sorte === 'onde') {
+    // (L'ONDE : tout vaisseau dans son rayon, et les roches — voir `colosse.attaques.onde`)
+    const O = I.colosse.attaques.onde
+    e.corps = { ...b, vx: 0, vy: 0 }
+    let touche = false
+    for (const q of vaisseauxEnVol(m)) {
+      if (Math.hypot(q.v.x - b.x, q.v.y - b.y) > O.rayon + c.rayon) continue
+      touche = true
+      blesserLePilote(c, m, q.k, q.v.x, q.v.y, I.morsure * O.degats * faiblesseDe(c, m, e), ev)
+    }
+    for (const o of [...m.ennemis]) {
+      if (o.asteroide === undefined || o.pv <= 0 || Math.hypot(o.corps.x - b.x, o.corps.y - b.y) > O.rayon + o.asteroide.rayon) continue
+      o.horsArmeA = m.t
+      o.pv -= o.asteroide.pvMax * (o.asteroide.solidite ?? 1) * PART_DES_ROCHES_A_LA_CHARGE
+      ev.push({ type: 'ennemiTouche', id: o.id, x: o.corps.x, y: o.corps.y, critique: false })
+      if (o.pv <= 0) abattreLEnnemi(c, m, o, ev)
+    }
+    ev.push({ type: 'colosseOnde', id: e.id, x: b.x, y: b.y, rayon: O.rayon, touche })
+    ;(at.phase = 'repos'), (at.depuis = m.t)
+    return true
+  }
+  if (at.phase === 'agit' && (at.sorte === 'charge' || at.sorte === 'ruee')) {
     // (il file dans son couloir ; le vaisseau qu'il percute encaisse, une fois ; au bout, ou au bord de la tempête, il s'arrête)
     const ch = A.charge
+    const ruee = at.sorte === 'ruee' ? I.colosse.attaques.ruee : null
     // (sous givre, sa course aussi ralentit — voir `givreDesAttaques`)
-    const vit = ch.vitesse * givreDesAttaques(m, e)
+    const vit = (ruee?.vitesse ?? ch.vitesse) * givreDesAttaques(m, e)
     const pas = vit * dt
     e.corps = { ...b, x: b.x + at.dx * pas, y: b.y + at.dy * pas, vx: at.dx * vit, vy: at.dy * vit, cap: Math.atan2(at.dy, at.dx) }
     // (… dans toute la largeur de son couloir — voir `charge.couloir`)
-    if (!at.touche && vise && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) * ch.couloir + c.rayon) (at.touche = true), frapper(ch.degats)
+    if (ruee === null && !at.touche && vise && Math.hypot(v.x - e.corps.x, v.y - e.corps.y) <= rayonDe(c, e) * ch.couloir + c.rayon) (at.touche = true), frapper(ch.degats)
+    // (LA SUPER CHARGE percute CHAQUE vaisseau sur sa course, une fois — voir `colosse.attaques.ruee`)
+    if (ruee !== null)
+      for (const q of vaisseauxEnVol(m)) {
+        if ((at.percutes ?? []).includes(q.k) || Math.hypot(q.v.x - e.corps.x, q.v.y - e.corps.y) > rayonDe(c, e) + c.rayon) continue
+        ;(at.percutes ??= []).push(q.k)
+        blesserLePilote(c, m, q.k, q.v.x, q.v.y, I.morsure * ruee.degats * faiblesseDe(c, m, e), ev)
+      }
     // (LES ROCHES SUR SA COURSE ÉCLATENT)
     // (… PLUS D'UN COUP — Keko, 07/12 : « parfois il y a des astéroïdes énormes, détruits en un coup par ces monstres ;
     // qu'ils leur infligent de gros dégâts, mais sans one-shot un astéroïde gigantesque » : chaque course frappe une roche
@@ -5742,8 +5814,8 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
     const auBord = c.arene.active && Math.hypot(e.corps.x, e.corps.y) > c.arene.rayon - rayonDe(c, e)
     if (Math.hypot(e.corps.x - at.x0, e.corps.y - at.y0) >= (at.longueur ?? ch.longueur) || auBord) {
       e.corps = { ...e.corps, vx: 0, vy: 0 }
-      // (ELLE ENCHAÎNE : une course de plus, retélégraphiée de là où il est arrivé)
-      if (at.vagues + 1 < ch.enchaine && !auBord) {
+      // (ELLE ENCHAÎNE : une course de plus, retélégraphiée de là où il est arrivé — pas la super charge)
+      if (ruee === null && at.vagues + 1 < ch.enchaine && !auBord) {
         at.vagues += 1
         at.phase = 'prepare'
         at.depuis = m.t
@@ -5753,23 +5825,6 @@ function menerLeColosse(c: ConfigVaisseau, m: Monde, e: Ennemi, dt: number, ev: 
         ev.push({ type: 'colossePrepare', id: e.id, sorte: 'charge', x: e.corps.x, y: e.corps.y })
       } else (at.phase = 'repos'), (at.depuis = m.t)
     }
-    return true
-  }
-  if (at.phase === 'agit' && at.sorte === 'salve') {
-    // (les couronnes, l'une après l'autre ; la première a un crachat droit sur le vaisseau, la suivante est décalée d'une demi-maille)
-    const sv = A.salve
-    e.corps = { ...b, vx: 0, vy: 0 }
-    while (at.vagues < sv.vagues && age >= at.vagues * sv.ecart) {
-      const a0 = Math.atan2(at.dy, at.dx) + (at.vagues % 2) * (Math.PI / sv.n)
-      const r0 = rayonDe(c, e) * 0.8
-      for (let q = 0; q < sv.n; q++) {
-        const a = a0 + (q * Math.PI * 2) / sv.n
-        m.tirs.push({ id: m.prochainId++, x: b.x + Math.cos(a) * r0, y: b.y + Math.sin(a) * r0, vx: Math.cos(a) * sv.vitesse, vy: Math.sin(a) * sv.vitesse, vie: sv.vie, degats: I.morsure * sv.degats * faiblesseDe(c, m, e), arme: 'crachat' })
-      }
-      at.vagues += 1
-      ev.push({ type: 'colosseSalve', id: e.id, x: b.x, y: b.y })
-    }
-    if (at.vagues >= sv.vagues) (at.phase = 'repos'), (at.depuis = m.t)
     return true
   }
   // (le repos : immobile, puis la pause avant la suivante)
