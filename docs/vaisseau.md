@@ -14721,3 +14721,9 @@ le projectile est détruit et lui est téléporté à l'endroit final. »
   FLANC, posés sur son bord (`bordee.canons` : la bouche en unités de `taille`
   et l'angle du tir), et la bordée part de chaque bouche
   (`bouchesDeLaBordee`), deux boules en éventail par canon.
+- **Sans quartiers ni traits** (Keko : « enlève les traits à l'intérieur de la
+  grosse boule qui se sépare, comme des quartiers ; une boule uniforme, et
+  elle se divise quand même ; pour la bordée, ne trace pas de petits traits
+  rouges sur les canons ») : la bombe — celle du mortier aussi — est unie, elle
+  enfle et bat encore avant d'éclater ; la bordée n'a plus de télégraphe que
+  ses bouches qui rougissent.

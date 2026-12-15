@@ -12,7 +12,7 @@
  */
 import './vaisseau.css'
 import * as noyau from 'pixelfx'
-import { maitrise, STATIONNAIRE, boucheDansLeMonde, remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, filsDesTisseurs, butinDeLaRoche, pointDeRetour, rayonDe, bouchesDeLaBordee, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, porteeDuVerrou, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
+import { maitrise, STATIONNAIRE, boucheDansLeMonde, remettreUnPilote, ciblesDeLaBobine, impactsDuRayon, positionDuMiroir, longueurDuTrait, pointDuTrait, dureeDeLaRecharge, TIC_DE_LA_FLAMME, frontDeLaDeferlante, type Pilote, vieAPlusieurs, gemmesSerties, courbeDuCircuit, vieDUnNid, rangSansLeMiniBoss, ELEMENTAIRES, DETECTION_DE_LA_MINE, phasesDeLaFlaque, formeDeLaFlaque, FONDU_DE_LA_FLAQUE, FORME_MIN, FORME_MAX, type EvenementDeLaPartie, croissanceDuSegment, type SorteDEvenement, TRAJECTOIRE_DU_MISSILE, anneauMagnetique, rayonDeLOnde, ennemisDuLien, ajouterUnPilote, avancerLEquipage, prendreLaMain, type SorteDInsecte, SORTES_D_INSECTES, tirDuCracheur, gabaritDInsecte, filsDesTisseurs, butinDeLaRoche, pointDeRetour, rayonDe, rocheDeLaTempete, vieMultipliee, degatsMultiplies, placeDeLEcharde, frontDeLaNova, ancreDansLeMonde, RETRAIT_DU_FOUET, DEPLOIEMENT_DU_FOUET, balayageDuFouet, zoneDuDe, coupeDUnCube, formeDeLaCoupe, liesAuDrain, encaisser, type Ennemi, type Evenement, type Monde, impactDuRayon, asteroidesVisibles, avancerLeMonde, finDuTrio, lancerLaBombe, porteeDeLaBombe, cargaisonVide, larguer, centreQuiSuit, directionDuManche, MANCHE, MINERAIS, nouveauMonde, partDeLaPostcombustion, postcombustion, rechargeDeLaPostcombustion, solidite, stationDeLaCase, stationLaPlusProche, tire, totalDe, VAISSEAU as C, type Cargaison, type ConfigVaisseau, type Minerai, type Forage, type Vaisseau, type Vecteur, xpDuNiveau, ennemiLePlusProche, ennemiVerrouille, porteeDuVerrou, chauffeDuDrone, emballementDe, focaleDuLien,ondeDuLien,verrouiller, angleDuBalayage, aPlusieurs, alliesAuRetour, doyenDesAbattus, recompenseDeFin, type LigneDeRecompense } from '../../logic/vaisseau/jeu.ts'
 import { PIECES, ETALONS as ETALONS_DU_BANC, acheter, ajouterLesPiecesDEssai, capacite, poidsTotal, POIDS_SERIE, configDuHangar, demonter, demonterA, EMPLACEMENTS, estMontee, FICHES_MINERAI, foreuseMontee, hangarNeuf, jaugesDe, montantCourt, monteeA, monter, monterA, peutAcheter, peutMonter, perdreLesMontees, estDeBase, exemplaires, libres, pieceDe, piecesDe, placeLourde, possede, aimantMonte, radarMonte, type Jauge, type Piece, type Sorte } from '../../logic/vaisseau/hangar.ts'
 import { drawWord, spell } from 'pixelfx/fx/ui/_lib'
 import { firePuff, hotFirst, smokePuff } from 'pixelfx/fx/fire/_lib'
@@ -20425,13 +20425,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   /**
    * LES TÉLÉGRAPHES DE LA CITADELLE (Keko, 15/12 — voir `invasion.citadelle`), rouges comme tous : L'OBUS N'EN A PAS (Keko,
-   * 15/12 : « pas besoin de ligne qui avertit sur la trajectoire, on fait juste le projectile » ; son canon rougit) ; LA BORDÉE, de chaque canon latéral les traits de son éventail, qui
+   * 15/12 : « pas besoin de ligne qui avertit sur la trajectoire, on fait juste le projectile » ; son canon rougit) ; LA BORDÉE
+   * NON PLUS (ses bouches rougissent) ; d'abord, de chaque canon latéral les traits de son éventail, qui
    * s'allongent ; LE SAUT, le couloir de son projectile, en tirets, et à son bout la place qu'elle prendra — le cercle du
    * spectre qui se téléporte, de sa taille, qui se remplit.
    */
   function dessinerLesTelegraphesDeLaCitadelle(p: Peintre, e: Ennemi): void {
     const at = e.attaque!
-    const A = CONF.invasion.citadelle.attaques
     const prep = at.prep ?? 1
     const age = m.t - at.depuis
     const u = Math.max(0, Math.min(1, age / prep))
@@ -20447,14 +20447,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     if (at.sorte === 'obus') {
       // (rien : le projectile seul)
     } else if (at.sorte === 'bordee') {
-      const B = A.bordee
-      // (de la bouche de chaque canon, les traits de son éventail)
-      for (const bo of bouchesDeLaBordee(CONF, e))
-        for (let q = 0; q < B.parCanon; q++) {
-          const a = bo.a + (q - (B.parCanon - 1) / 2) * B.eventail
-          const l = (4 + 12 * u) * ouvre
-          p.line(bo.x + Math.cos(a) * 2, bo.y + Math.sin(a) * 2, bo.x + Math.cos(a) * (2 + l), bo.y + Math.sin(a) * (2 + l), vif, 0.5 + 0.5 * u)
-        }
+      // (rien non plus — Keko, 15/12 : « ne trace pas de petits traits rouges sur les canons » ; leurs bouches rougissent)
     } else {
       const R = r0 + 4
       const L = Math.hypot(at.x0 - x, at.y0 - y) - r0 - R
@@ -24731,8 +24724,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       if (tr.arme === 'bombe') {
         // (LA BOMBE DU MORTIER — Keko, 29/11 : « une boule beaucoup plus grosse, qui éclate en plusieurs petites » : le crachat
         // en grand — cerne sombre, rouge vif, cœur clair, lueur, une traînée —, qui tourne ; à l'approche de l'éclatement elle
-        // enfle, bat de plus en plus vite et se fend de traits blancs, un par éclat à venir)
-        // (… elle se fend à l'approche du vaisseau — elle éclate à `eclat.pres` de lui — ou au bout de sa course)
+        // enfle et bat de plus en plus vite, à l'approche du vaisseau — elle éclate à `eclat.pres` de lui — ou au bout de sa course)
+        // (… UNIE, SANS QUARTIERS — Keko, 15/12 : « enlève les traits à l'intérieur de la boule qui se sépare, comme des
+        // quartiers ; une boule uniforme, et elle se divise quand même » ; d'abord un trait par éclat à venir, blanc à la fin)
         const r = tr.gros ?? 5
         const reste = Math.hypot(tr.x - v.x, tr.y - v.y) - (tr.eclat?.pres ?? 0)
         const k = Math.max(0, 1 - reste / 35, 1 - tr.vie / 0.5)
@@ -24744,12 +24738,6 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         p.circle(tr.x, tr.y, R_, TOILE[3])
         p.circle(tr.x + ux * 0.6, tr.y + uy * 0.6, R_ * 0.75, TOILE[4])
         p.circle(tr.x + ux * 1.2 - 0.8, tr.y + uy * 1.2 - 0.8, R_ * 0.35, TOILE[6])
-        const n = tr.eclat?.n ?? 8
-        const a0 = Math.atan2(tr.vy, tr.vx) + (tr.id % 2) * (Math.PI / n)
-        for (let q = 0; q < n; q++) {
-          const a = a0 + (q / n) * Math.PI * 2 + m.t * 1.5 * (1 - k)
-          p.line(tr.x + Math.cos(a) * R_ * 0.35, tr.y + Math.sin(a) * R_ * 0.35, tr.x + Math.cos(a) * R_, tr.y + Math.sin(a) * R_, k > 0.3 ? N.WHITE : TOILE[1], k > 0.3 ? k : 0.6)
-        }
         continue
       }
       if (tr.arme === 'crachat') {
