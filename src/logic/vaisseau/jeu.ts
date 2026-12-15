@@ -720,7 +720,7 @@ export const VAISSEAU = {
     // (… BIEN PLUS SOLIDE — Keko, 02/12 : « je l'ai complètement anéanti ; il manque énormément de points de vie » : chaque
     // anneau 20 → 80, la tête 40 → 200 — quatre et cinq fois)
     serpent: { /** (÷2 — Keko, 14/12 : « on divise par 2 la vie du mini-boss et du boss » ; d'abord 160) */ vie: 80, /** (×2, la tête aussi — Keko, 06/12 : « le boss est trop facile, je le détruis » ; d'abord 80 et 200) */ taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0,
-      anneaux: 15, /** (÷2 — Keko, 14/12 ; d'abord 400) */ vieTete: 200, /** (… PLUS ESPACÉS — Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches » : 40 → 54, ils se touchent sans se recouvrir — mesuré en capture, un anneau est dessiné 1,35 fois plus large que 40) */ ecart: 54, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
+      anneaux: 15, /** (L'ESSAI `&anneaux=N` — Keko, 15/12, ses phases à juger : il naît avec ses N premiers anneaux seulement, les autres déjà tombés) */ enVie: 99, /** (÷2 — Keko, 14/12 ; d'abord 400) */ vieTete: 200, /** (… PLUS ESPACÉS — Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches » : 40 → 54, ils se touchent sans se recouvrir — mesuré en capture, un anneau est dessiné 1,35 fois plus large que 40) */ ecart: 54, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
       /**
        * IL NAÎT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 : « pour le boss, c'est compliqué car il est vraiment gros ;
        * on s'inspire de l'animation Black Hole de PixelFX : un énorme trou noir au centre de l'arène, duquel sort le boss ») :
@@ -743,9 +743,27 @@ export const VAISSEAU = {
        * `Monde.serpent.cible`) ; son corps, sa charge et son souffle blessent chacun de ceux qu'ils touchent. */
       cible: { tenue: 8, portee: 500 },
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
+        /**
+         * SES TROIS PHASES (Keko, 15/12 : « le rayon et la charge ne dépendent ni de son corps ni des phases du boss ; c'est
+         * deux problèmes à corriger ») : 1, LE CORPS ENTIER — plus de `moitie` de ses anneaux —, lent et lourd ; 2, ENTAMÉ, il
+         * nage à `nage[1]` et ENCHAÎNE SES ATTAQUES DEUX PAR DEUX (`enchaine` secondes entre les deux d'une paire) ; 3, LA TÊTE
+         * SEULE, frénétique : plus de salve ni de boulet (plus d'anneau, plus de queue), la charge en courses droites et
+         * rapides, le rayon court qui balaie, `pauseTete` entre deux. *Chiffres de moi.*
+         */
+        phases: { moitie: 0.5, nage: [1, 1.2, 1.5], enchaine: 0.5, pauseTete: 1.1 },
+        /**
+         * L'ÉTREINTE, SA CHARGE TANT QU'IL A UN CORPS (Keko, 15/12) : un cercle de `rayon` se marque autour de sa cible
+         * `prepare` secondes (il la suit, puis se fige ses `verrou` dernières) ; il y fonce à `vitesse`, en fait le tour, puis
+         * le resserre — `tours` tours en tout, le premier à `rayon`, le reste jusqu'à `serre` fois lui. Son corps suit sa
+         * trace : LE CERCLE A LA LONGUEUR DE SON CORPS — entier, presque fermé ; chaque anneau tué y ouvre un trou. Sa tête
+         * frappe `degats` morsures, une fois par pilote ; son corps mord au contact. *Chiffres de moi.*
+         */
+        etreinte: { prepare: 1.4, verrou: 0.4, rayon: 110, vitesse: 320, tours: 1.75, serre: 0.5, degats: 4 },
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
-        charge: { prepare: 1.3, verrou: 0.4, longueur: 460, vitesse: 380, degats: 4, enchaine: 3, prepareSuite: 0.7 },
+        // (… LA CHARGE DE LA TÊTE SEULE — Keko, 15/12 : tant qu'il a un corps, c'est l'étreinte ; tête seule, cinq courses
+        // rapides : d'abord 1,3 s de télégraphe, 380 de vitesse, trois courses, 0,7 s entre deux)
+        charge: { prepare: 0.9, verrou: 0.3, longueur: 460, vitesse: 460, degats: 4, enchaine: 5, prepareSuite: 0.45 },
         /** (… PLUS RAPIDES — Keko, 30/11 : « l'attaque la plus inutile du boss, on n'est jamais touché » : 110 → 170 ; les
          * vaisseaux plafonnent entre 70 et 105 ; puis « augmente encore la vitesse des projectiles du boss » : 240) */
         salve: { prepare: 0.9, pas: 0.07, vitesse: 240, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },
@@ -765,7 +783,14 @@ export const VAISSEAU = {
         // 150 ; elle blesse UNE FOIS ce qu'elle traverse — le vaisseau, chaque roche — et s'en va, effacée à `horsDeVue` du
         // vaisseau — plus loin que le bord de l'écran — ou au bout de `vie`)
         boulet: { prepare: 1.4, vitesse: 120, vie: 12, degats: 5, gros: 24, portee: 150, premiere: 4, recharge: 6, horsDeVue: 330 },
-        souffle: { prepare: 1.5, verrou: 0.5, largeur: 40, longueur: 700, degats: 4, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26, /** (IL SE FIGE LE TEMPS DU RAYON — Keko, 29/11 : « la naissance du rayon reste au même endroit alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon » : le dessin dure autant) */ tenue: 0.9 } } },
+        /**
+         * LE RAYON CHARGÉ PAR SES ANNEAUX (Keko, 15/12 : « un rayon lent et très puissant ; moins il y a d'anneaux, moins il est
+         * puissant, mais plus il est rapide ») : l'énergie remonte son corps de la queue à la tête, chaque anneau s'allume à son
+         * tour ; `prepare`, `largeur` et `degats`, plus `parAnneau` par anneau en vie (le corps entier : 2,1 s, 50 de large, 4,5
+         * morsures ; un anneau : 0,7 s, 16, 1,7). LA TÊTE SEULE (`tete`) : un rayon court qui BALAIE `balayage` radians le
+         * temps de sa `tenue`. D'abord 1,5 s, 40 de large, 4 morsures, quel que soit le corps. *Chiffres de moi.*
+         */
+        souffle: { prepare: 0.6, verrou: 0.5, largeur: 14, longueur: 700, degats: 1.5, parAnneau: { prepare: 0.1, largeur: 2.4, degats: 0.2 }, tete: { prepare: 0.7, longueur: 480, largeur: 16, degats: 1.5, balayage: 1.6, /** (il ne le prépare qu'à cette distance de sa cible — MESURÉ : au bout de ses courses, sa tête est à 350–420 du vaisseau et mettait près de 5 s à revenir à 200 ; d'abord un rayon court, 300, qui balayait hors de portée) */ portee: 450 }, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26, /** (IL SE FIGE LE TEMPS DU RAYON — Keko, 29/11 : « la naissance du rayon reste au même endroit alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon » : le dessin dure autant) */ tenue: 0.9 } } },
     /**
      * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —
      * soit un très large, soit trois d'affilée en rafale ; et il a la capacité de se téléporter près du joueur, pas trop près,
@@ -2713,7 +2738,7 @@ export type Ennemi = {
   staggerGivreA?: number
   stunA?: number
   /** L'ATTAQUE EN COURS DU COLOSSE (voir `menerLeColosse`) : laquelle, sa phase et depuis quand, sa direction et son départ, s'il a touché, combien de vagues parties. */
-  attaque?: { sorte: 'charge' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee' | 'obus' | 'bordee' | 'saut'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[] }
+  attaque?: { sorte: 'charge' | 'etreinte' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee' | 'obus' | 'bordee' | 'saut'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[]; /** L'ÉTREINTE DU LÉVIATHAN (voir `serpent.attaques.etreinte`) : le centre de son cercle (`cible`), s'il en fait déjà le tour, l'angle de sa tête, son sens, l'angle parcouru. LE SOUFFLE balayé : `angle`, son départ, `sens`. */ tourne?: boolean; angle?: number; sens?: number; parcouru?: number; /** LE SOUFFLE DU LÉVIATHAN (voir `serpent.attaques.souffle`) : sa largeur et ses dégâts, à son corps. */ largeur?: number; degats?: number }
   /** Quand le colosse pourra attaquer, et combien d'attaques il a lancées. */
   attaqueA?: number
   coups?: number
@@ -2986,7 +3011,7 @@ export type Monde = {
   leurres?: { x: number; y: number; cap: number; neA: number; jusque: number; k: number }[]
   /** LA TÉNACITÉ A DÉJÀ SERVI dans cette partie (voir `TENACITE`) — à chaque pilote la sienne. */
   tenaciteUsee?: boolean
-  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
+  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** SA PHASE (voir `serpent.attaques.phases`) : 1 le corps entier, 2 entamé, 3 la tête seule. */ phase?: 1 | 2 | 3; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
@@ -3379,6 +3404,8 @@ export type Evenement =
   | { type: 'trouNoir'; x: number; y: number }
   | { type: 'trouNoirEffondre'; x: number; y: number; rayon: number }
   | { type: 'serpentSort'; x: number; y: number }
+  /** LE LÉVIATHAN CHANGE DE PHASE (voir `serpent.attaques.phases`). */
+  | { type: 'serpentPhase'; id: number; x: number; y: number; phase: number }
   /** La foudre tombe du ciel sur un insecte électrocuté (« Foudre » — voir `foudroyer`). */
   | { type: 'foudreDuCiel'; id: number; x: number; y: number }
   | { type: 'oeufsLaches'; x: number; y: number; n: number }
@@ -6825,7 +6852,7 @@ export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[
   const trace: Vecteur[] = []
   for (let d = 0; d <= longueur; d += 3) trace.push(trou !== undefined ? { x: hx, y: hy } : { x: hx - Math.cos(cap) * d, y: hy - Math.sin(cap) * d })
   const ids: number[] = []
-  for (let k = 0; k <= n; k++) {
+  for (let k = 0; k <= Math.min(n, S.enVie); k++) {
     const taille = tailleDuSegment(S, k)
     // (… fois les joueurs — voir `vieAPlusieurs`)
     const pv = c.ennemi.pv * (k === 0 ? S.vieTete : S.vie) * vieAPlusieurs(c, m)
@@ -6904,6 +6931,14 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     if (e.invincible === true) (e.pv = e.segment!.pvMax), dissiperLesEtats(e)
   })
   const tete = vivants[0].segment!.rang === 0 ? vivants[0] : null
+  // SA PHASE (voir `serpent.attaques.phases`) : au nombre de ses anneaux en vie ; quand elle change, il le dit
+  const anneauxEnVie = vivants.length - (tete !== null ? 1 : 0)
+  const phase: 1 | 2 | 3 = anneauxEnVie === 0 ? 3 : anneauxEnVie > S.anneaux * A.phases.moitie ? 1 : 2
+  if (se.phase !== undefined && phase > se.phase) {
+    const o = (tete ?? vivants[0]).corps
+    ev.push({ type: 'serpentPhase', id: (tete ?? vivants[0]).id, x: o.x, y: o.y, phase })
+  }
+  se.phase = phase
   // SA CIBLE (voir `serpent.cible`) : à plusieurs, le suivant des vaisseaux en vol à portée, toutes les `tenue` secondes, entre
   // deux attaques ; seul, le vaisseau
   const volants = vaisseauxEnVol(m)
@@ -6927,9 +6962,10 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     const etourdi = tete !== null && (tete.figeA ?? -1) > m.t
     se.bouletA ??= m.t + B.premiere
     if (se.naissance !== undefined) se.bouletA = Math.max(se.bouletA, m.t + B.premiere)
-    if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
+    // (… PLUS DE BOULET, LA TÊTE SEULE : plus de queue — voir `serpent.attaques.phases`)
+    if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id || phase === 3)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
     if (se.boulet === undefined) {
-      if (enVol && !etourdi && se.naissance === undefined && m.t >= se.bouletA && volants.some((x) => Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) <= B.portee)) {
+      if (enVol && !etourdi && phase < 3 && se.naissance === undefined && m.t >= se.bouletA && volants.some((x) => Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) <= B.portee)) {
         se.boulet = { depuis: m.t, id: queue.id }
         ev.push({ type: 'bouletSeCharge', id: queue.id, x: queue.corps.x, y: queue.corps.y })
       }
@@ -6954,7 +6990,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     const nait = se.naissance !== undefined
     const attend = nait && m.t < se.naissance!.debut
     if (nait) tete.attaqueA = Math.max(tete.attaqueA, m.t + A.premiere)
-    let vitesse = attend ? 0 : S.vitesseNage * (nait ? S.trou.vitesse : 1)
+    let vitesse = attend ? 0 : S.vitesseNage * (nait ? S.trou.vitesse : A.phases.nage[phase - 1])
     let vers: number | null = null
     const at = tete.attaque
     if (fige) {
@@ -6966,12 +7002,22 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       const ox = v.x + Math.cos(se.tour) * S.orbite
       const oy = v.y + Math.sin(se.tour) * S.orbite
       vers = Math.atan2(oy - b.y, ox - b.x)
-      if (enVol && m.t >= tete.attaqueA) {
+      // (… LA TÊTE SEULE, LOIN, REVIENT DROIT SUR SA CIBLE — voir `serpent.attaques.phases` : au bout de ses courses, elle
+      // s'éloignait encore en suivant son orbite)
+      if (phase === 3 && dj > S.orbite * 2) vers = Math.atan2(v.y - b.y, v.x - b.x)
+      if (enVol && m.t >= tete.attaqueA && !(phase === 3 && (tete.coups ?? 0) % 2 === 1 && dj > A.souffle.tete.portee)) {
         const n = tete.coups ?? 0
         // (TROIS ATTAQUES : le boulet de la queue n'en est plus — voir `serpent.attaques.boulet`)
-        const sorte = (['charge', 'salve', 'large'] as const)[n % 3]
+        // (… L'ÉTREINTE TANT QU'IL A UN CORPS ; LA TÊTE SEULE, la charge et le rayon — voir `serpent.attaques.phases`)
+        const sorte = phase === 3 ? (['charge', 'large'] as const)[n % 2] : (['etreinte', 'salve', 'large'] as const)[n % 3]
         tete.coups = n + 1
-        tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep: sorte === 'charge' ? A.charge.prepare : sorte === 'salve' ? A.salve.prepare : A.souffle.prepare }
+        // (LE RAYON, À SON CORPS — voir `serpent.attaques.souffle`)
+        const SO = A.souffle
+        const prep = sorte === 'charge' ? A.charge.prepare : sorte === 'etreinte' ? A.etreinte.prepare : sorte === 'salve' ? A.salve.prepare : phase === 3 ? SO.tete.prepare : SO.prepare + SO.parAnneau.prepare * anneauxEnVie
+        tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep }
+        if (sorte === 'large')
+          Object.assign(tete.attaque, phase === 3 ? { longueur: SO.tete.longueur, largeur: SO.tete.largeur, degats: SO.tete.degats, sens: n % 4 < 2 ? 1 : -1 } : { longueur: SO.longueur, largeur: SO.largeur + SO.parAnneau.largeur * anneauxEnVie, degats: SO.degats + SO.parAnneau.degats * anneauxEnVie })
+        if (sorte === 'etreinte') tete.attaque.cible = { x: v.x, y: v.y }
         ev.push({ type: 'colossePrepare', id: tete.id, sorte: sorte === 'salve' ? 'salve' : 'charge', x: b.x, y: b.y, attaque: sorte })
       }
     } else {
@@ -6980,7 +7026,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       if (at.phase === 'prepare') {
         // (il ralentit et se tourne vers sa cible ; la bande vise où sera le vaisseau, puis se fige)
         vitesse = S.vitesseNage * 0.35
-        const R = at.sorte === 'charge' ? A.charge : at.sorte === 'large' ? A.souffle : null
+        const R = at.sorte === 'charge' ? A.charge : at.sorte === 'large' ? { verrou: Math.min(A.souffle.verrou, prep / 2) } : at.sorte === 'etreinte' ? A.etreinte : null
         if (R !== null && age < prep - R.verrou) {
           const reste = (prep - age) * A.anticipe
           const px = v.x + v.vx * reste - b.x
@@ -6988,6 +7034,15 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           const d = Math.hypot(px, py) || 1
           at.dx = px / d
           at.dy = py / d
+          // (L'ÉTREINTE : son cercle suit la cible, et reste dans l'arène)
+          if (at.sorte === 'etreinte') {
+            let cx = v.x + v.vx * reste
+            let cy = v.y + v.vy * reste
+            const dc = Math.hypot(cx, cy)
+            const max = c.arene.rayon - A.etreinte.rayon - 40
+            if (c.arene.active && dc > max) (cx *= max / dc), (cy *= max / dc)
+            at.cible = { x: cx, y: cy }
+          }
         }
         vers = Math.atan2(at.dy, at.dx)
         if (age >= prep) {
@@ -6995,8 +7050,19 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           at.depuis = m.t
           at.x0 = b.x
           at.y0 = b.y
-          if (at.sorte === 'charge') ev.push({ type: 'colosseCharge', id: tete.id, x: b.x, y: b.y })
-          if (at.sorte === 'large') {
+          if (at.sorte === 'charge' || at.sorte === 'etreinte') ev.push({ type: 'colosseCharge', id: tete.id, x: b.x, y: b.y })
+          if (at.sorte === 'etreinte') (at.tourne = false), (at.roches = [])
+          if (at.sorte === 'large' && phase === 3) {
+            // (LA TÊTE SEULE : son rayon BALAIE — il part d'un côté de la visée, voir la phase `agit`)
+            const a0 = Math.atan2(at.dy, at.dx) - (at.sens ?? 1) * (A.souffle.tete.balayage / 2)
+            at.angle = a0
+            at.dx = Math.cos(a0)
+            at.dy = Math.sin(a0)
+            at.roches = []
+            se.cap = a0
+            const r0 = rayonDe(c, tete) * A.souffle.depuis
+            ev.push({ type: 'rayonTire', id: tete.id, x: b.x + Math.cos(se.cap) * r0, y: b.y + Math.sin(se.cap) * r0, dx: at.dx, dy: at.dy, longueur: at.longueur ?? A.souffle.tete.longueur, largeur: at.largeur })
+          } else if (at.sorte === 'large') {
             // (LE SOUFFLE, instantané, de sa gueule)
             const r0 = rayonDe(c, tete) * A.souffle.depuis
             const x0 = b.x + Math.cos(se.cap) * r0
@@ -7006,14 +7072,14 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
               const px = x.v.x - x0
               const py = x.v.y - y0
               const s = px * at.dx + py * at.dy
-              if (s >= -c.rayon && s <= A.souffle.longueur + c.rayon && Math.abs(px * at.dy - py * at.dx) <= A.souffle.largeur / 2 + c.rayon) blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * A.souffle.degats * faiblesseDe(c, m, tete), ev)
+              if (s >= -c.rayon && s <= (at.longueur ?? A.souffle.longueur) + c.rayon && Math.abs(px * at.dy - py * at.dx) <= (at.largeur ?? A.souffle.largeur) / 2 + c.rayon) blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * (at.degats ?? A.souffle.degats) * faiblesseDe(c, m, tete), ev)
             }
-            ev.push({ type: 'rayonTire', id: tete.id, x: x0, y: y0, dx: at.dx, dy: at.dy, longueur: A.souffle.longueur, largeur: A.souffle.largeur })
+            ev.push({ type: 'rayonTire', id: tete.id, x: x0, y: y0, dx: at.dx, dy: at.dy, longueur: at.longueur ?? A.souffle.longueur, largeur: at.largeur ?? A.souffle.largeur })
             ;(at.phase = 'repos'), (at.depuis = m.t)
           }
         }
       } else if (at.phase === 'agit' && at.sorte === 'charge') {
-        // (LA CHARGE : il file droit dans son couloir ; la tête qui percute le vaisseau le frappe, une fois)
+        // (LA CHARGE : il file droit dans son couloir ; la tête qui percute le vaisseau le frappe, une fois — la tête seule)
         vitesse = A.charge.vitesse
         vers = Math.atan2(at.dy, at.dx)
         se.cap = vers
@@ -7034,6 +7100,66 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
             ev.push({ type: 'colossePrepare', id: tete.id, sorte: 'charge', x: b.x, y: b.y })
           } else (at.phase = 'repos'), (at.depuis = m.t)
         }
+      } else if (at.phase === 'agit' && at.sorte === 'etreinte') {
+        // (L'ÉTREINTE — voir `serpent.attaques.etreinte` : il fonce au cercle, en fait le tour, puis le resserre ; sa tête
+        // va droit au point voulu, son corps suit sa trace)
+        const E = A.etreinte
+        const ce = at.cible ?? { x: v.x, y: v.y }
+        if (at.tourne !== true) {
+          const a0 = Math.atan2(b.y - ce.y, b.x - ce.x)
+          const ex = ce.x + Math.cos(a0) * E.rayon
+          const ey = ce.y + Math.sin(a0) * E.rayon
+          if (Math.hypot(ex - b.x, ey - b.y) <= E.vitesse * dt || Math.hypot(b.x - ce.x, b.y - ce.y) <= E.rayon) {
+            // (le cercle atteint : il tourne dans le sens où va déjà sa tête)
+            at.tourne = true
+            at.angle = a0
+            at.parcouru = 0
+            at.sens = Math.cos(se.cap) * -Math.sin(a0) + Math.sin(se.cap) * Math.cos(a0) >= 0 ? 1 : -1
+          } else {
+            se.cap = Math.atan2(ey - b.y, ex - b.x)
+            vitesse = E.vitesse
+          }
+        }
+        if (at.tourne === true) {
+          const tour = Math.PI * 2
+          const total = E.tours * tour
+          const rayonA = (q: number): number => E.rayon * (1 - (1 - E.serre) * Math.max(0, Math.min(1, (q - tour) / Math.max(0.01, total - tour))))
+          const dq = (E.vitesse * dt) / rayonA(at.parcouru ?? 0)
+          at.parcouru = (at.parcouru ?? 0) + dq
+          at.angle = (at.angle ?? 0) + (at.sens ?? 1) * dq
+          const rr = rayonA(at.parcouru)
+          const tx = ce.x + Math.cos(at.angle) * rr
+          const ty = ce.y + Math.sin(at.angle) * rr
+          se.cap = Math.atan2(ty - b.y, tx - b.x)
+          vitesse = Math.hypot(tx - b.x, ty - b.y) / Math.max(1e-6, dt)
+          if (at.parcouru >= total) (at.phase = 'repos'), (at.depuis = m.t)
+        }
+        // (sa tête frappe chacun qu'elle percute, une fois)
+        for (const x of volants)
+          if (!(at.roches ?? []).includes(-1 - x.k) && Math.hypot(x.v.x - b.x, x.v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.roches ??= []).push(-1 - x.k), blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * E.degats * faiblesseDe(c, m, tete), ev)
+        // (au plus dix secondes : qu'il ne tourne pas sans fin s'il n'atteint pas son cercle)
+        if (age > 10) (at.phase = 'repos'), (at.depuis = m.t)
+      } else if (at.phase === 'agit' && at.sorte === 'large') {
+        // (LE RAYON QUI BALAIE, LA TÊTE SEULE : immobile, il tourne avec son rayon, qui blesse chacun qu'il touche une fois)
+        vitesse = 0
+        const T = A.souffle.tenue
+        const u = Math.min(1, age / T)
+        const a = (at.angle ?? 0) + (at.sens ?? 1) * A.souffle.tete.balayage * u * u * (3 - 2 * u)
+        at.dx = Math.cos(a)
+        at.dy = Math.sin(a)
+        se.cap = a
+        const r0 = rayonDe(c, tete) * A.souffle.depuis
+        const x0 = b.x + Math.cos(a) * r0
+        const y0 = b.y + Math.sin(a) * r0
+        const L = at.longueur ?? A.souffle.tete.longueur
+        for (const x of volants) {
+          if ((at.roches ?? []).includes(-1 - x.k)) continue
+          const px = x.v.x - x0
+          const py = x.v.y - y0
+          const s2 = px * at.dx + py * at.dy
+          if (s2 >= -c.rayon && s2 <= L + c.rayon && Math.abs(px * at.dy - py * at.dx) <= (at.largeur ?? A.souffle.tete.largeur) / 2 + c.rayon) (at.roches ??= []).push(-1 - x.k), blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * (at.degats ?? A.souffle.tete.degats) * faiblesseDe(c, m, tete), ev)
+        }
+        if (age >= T) (at.phase = 'repos'), (at.depuis = m.t - T)
       } else if (at.phase === 'agit' && at.sorte === 'salve') {
         // (LA SALVE DORSALE : chaque anneau crache vers le vaisseau, l'un après l'autre, de la tête à la queue)
         while (at.vagues < vivants.length && age >= at.vagues * A.salve.pas) {
@@ -7048,13 +7174,17 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       } else if (at.sorte === 'large' && age < A.souffle.tenue) {
         // (LE SOUFFLE : immobile tant que le rayon est là, le corps aussi)
         vitesse = 0
-      } else if (age >= A.repos + (at.sorte === 'large' ? A.souffle.tenue : 0)) (tete.attaque = undefined), (tete.attaqueA = m.t + A.pause)
+      } else if (age >= A.repos + (at.sorte === 'large' ? A.souffle.tenue : 0)) {
+        // (… DEUX PAR DEUX, ENTAMÉ ; VITE, LA TÊTE SEULE — voir `serpent.attaques.phases`)
+        tete.attaque = undefined
+        tete.attaqueA = m.t + (phase === 3 ? A.phases.pauseTete : phase === 2 && (tete.coups ?? 0) % 2 === 1 ? A.phases.enchaine : A.pause)
+      }
     }
     // (il tourne vers son cap voulu, de `virage` au plus — la charge, droit ; et reste dans l'arène)
     if (c.arene.active && vitesse > 0 && Math.hypot(b.x, b.y) > c.arene.rayon - 120) vers = Math.atan2(-b.y, -b.x)
-    if (vers !== null && !attend && !(at?.phase === 'agit' && at.sorte === 'charge')) {
+    if (vers !== null && !attend && !(at?.phase === 'agit' && (at.sorte === 'charge' || at.sorte === 'etreinte' || at.sorte === 'large'))) {
       const ec = Math.atan2(Math.sin(vers - se.cap), Math.cos(vers - se.cap))
-      se.cap += Math.sign(ec) * Math.min(Math.abs(ec), S.virage * dt * (at?.phase === 'prepare' ? 2.5 : 1))
+      se.cap += Math.sign(ec) * Math.min(Math.abs(ec), S.virage * dt * (at?.phase === 'prepare' ? 2.5 : 1) * (phase === 3 ? 2.5 : 1))
     }
     tete.corps = { ...b, x: b.x + Math.cos(se.cap) * vitesse * dt, y: b.y + Math.sin(se.cap) * vitesse * dt, vx: Math.cos(se.cap) * vitesse, vy: Math.sin(se.cap) * vitesse, cap: se.cap }
     // (la trace : un point tous les 3 parcourus)

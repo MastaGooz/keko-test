@@ -14762,3 +14762,39 @@ tous les mini-boss en acier rouillé rougeâtre. »
   arêtes, des chanfreins, des faces sous la lampe et du reflet — virent au
   violet, le plus clair franchement, l'autre à peine ; le corps reste pétrole.
   Les deux franchement violets, essayés d'abord, teignaient les faces éclairées.
+
+### Le Léviathan repensé : l'étreinte, le rayon chargé, trois phases (15/12)
+
+Keko : « on a déjà deux attaques qui dépendent de son corps, les projectiles
+multiples et la grosse boule tirée par l'anneau vulnérable. À côté, il a le
+rayon laser et la charge ; ces deux attaques ne dépendent pas de son corps, ni
+des phases du boss. » Choisi parmi mes propositions : « OK pour l'étreinte. OK
+pour le rayon chargé par les anneaux. On passe d'un rayon lent et très
+puissant ; moins il y a d'anneaux, moins il est puissant, mais plus il est
+rapide. OK pour tes propositions » (les phases).
+
+- **L'étreinte** (`serpent.attaques.etreinte`), sa charge tant qu'il a un
+  corps : un cercle rouge de 110 se marque autour du vaisseau (1,4 s, il le
+  suit puis se fige) ; la tête y fonce, en fait le tour puis le resserre
+  jusqu'à 55, 1,75 tour en tout. Son corps suit sa trace : *le cercle a la
+  longueur de son corps* — entier, il se ferme (mesuré : les quinze anneaux
+  autour du vaisseau au bout du premier tour) ; chaque anneau tué y ouvre un
+  trou. Sa tête frappe une fois, le corps mord au contact. Un vaisseau
+  immobile y meurt (capture) : on en sort, ou on traverse.
+- **Le rayon chargé par ses anneaux** (`souffle`, `parAnneau`) : l'énergie
+  remonte le corps, chaque anneau rougit à son tour de la queue à la tête.
+  Corps entier : 2,1 s de charge, 50 de large, 4,5 morsures ; trois anneaux :
+  0,9 s, 21, 2,1. D'abord 1,5 s, 40, 4 quel que soit le corps.
+- **Les phases** (`phases`, `Monde.serpent.phase`, l'événement
+  `serpentPhase` : un éclair, deux ondes, une secousse, une gerbe rouge — aucun
+  son nouveau) : 1, plus de la moitié des anneaux, lent et lourd ; 2, il nage
+  ×1,2 et enchaîne ses attaques deux par deux (0,5 s entre les deux) ; 3, LA
+  TÊTE SEULE : ni salve ni boulet (plus d'anneau, plus de queue), cinq
+  courses droites rapides (la charge d'avant, 0,9 s puis 0,45 s de
+  télégraphe, 460 de vitesse), un rayon fin qui BALAIE 1,6 rad en 0,9 s
+  (480 de long, la bande de départ et l'arc au télégraphe), 1,1 s entre deux ;
+  elle tourne 2,5 fois plus vite et, loin, revient droit — mesuré : au bout de
+  ses courses elle mettait près de 5 s à revenir à portée.
+- `&anneaux=N` le fait naître avec N anneaux (7 : la phase 2 ; 0 : la tête
+  seule), `&intouchable` garde le vaisseau de tout coup. *Tous les chiffres
+  sont de moi.*

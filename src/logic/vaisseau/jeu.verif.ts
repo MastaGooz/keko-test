@@ -8499,7 +8499,8 @@ for (const vortex of [true, false]) {
     let touches = 0
     for (let i = 0; i < 60 * 2; i++) {
       w.vaisseau = { ...w.vaisseau, x: tete.corps.x + 60, y: tete.corps.y, vx: 0, vy: 0 }
-      for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiTouche' && e.id === tete.id) touches++
+      // (… UN SEGMENT PROTÉGÉ, pas forcément la tête — Keko, 15/12 : l'étreinte enroule son corps autour du vaisseau)
+      for (const e of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) if (e.type === 'ennemiTouche' && ids.slice(0, -1).includes(e.id)) touches++
     }
     // (… LA TÊTE TOUCHÉE VERROUILLE L'ANNEAU VULNÉRABLE — Keko, 14/12, voir `verrouiller`)
     return { touches, protegee: tete.invincible === true, vie: tete.pv > 0, verrou: w.verrou !== null && w.verrou === anneauVulnerable(w)?.id && w.verrou !== tete.id, enVie: w.ennemis.includes(tete) }
@@ -8520,7 +8521,7 @@ for (const vortex of [true, false]) {
   const sortes = new Set<string>()
   let dmin = 1e9
   let dmax = 0
-  // (TROIS CHARGES D'AFFILÉE avant la salve — Keko, 30/11, voir `charge.enchaine`)
+  // (L'ÉTREINTE avant la salve — Keko, 15/12, voir `serpent.attaques.etreinte` ; d'abord trois charges d'affilée)
   let charges = 0
   let salves = 0
   for (let k = 0; k < 60 * 20; k++) {
@@ -8542,7 +8543,7 @@ for (const vortex of [true, false]) {
   const vivants = ids.filter((id) => w.ennemis.some((e) => e.id === id))
   avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const avantDerniere = w.ennemis.find((e) => e.id === ids[ids.length - 2])!
-  verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true}) ; ${charges} charges d'affilée (3), puis la salve (${salves > 0})`, charges === 3 && salves > 0 && dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
+  verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true}) ; l'étreinte (${charges}), puis la salve (${salves > 0})`, charges === 1 && salves > 0 && dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
 }
 
 // LA JAUGE DU LÉVIATHAN EST CELLE DE SA TÊTE (Keko, 10/12 : « quand je tapais sur les segments du boss, je ne faisais pas
@@ -8566,6 +8567,81 @@ for (const vortex of [true, false]) {
   const tete = w.ennemis.find((e) => e.id === ids[0])!
   const queue = w.ennemis.find((e) => e.id === ids.at(-1))
   verifier(`la jauge du Léviathan : le fléau givrant sur sa queue remplit celle de sa tête (${(tete.stagger ?? 0).toFixed(0)}, ou étourdie : ${(tete.stunA ?? 0) > w.t}), pas celle de la queue (${queue?.stagger ?? 0})`, ((tete.stagger ?? 0) > 0 || (tete.stunA ?? 0) > w.t) && (queue?.stagger ?? 0) === 0)
+}
+
+// LE LÉVIATHAN REPENSÉ (Keko, 15/12 — voir `serpent.attaques.phases`, `etreinte`, `souffle`) : L'ÉTREINTE — sa tête fait le
+// tour du vaisseau puis serre, son corps enroulé autour de lui ; LE RAYON CHARGÉ PAR SES ANNEAUX — plus lent, plus large et
+// plus fort avec son corps entier qu'avec trois anneaux ; SES PHASES — il les annonce, et la tête seule n'a plus ni salve ni
+// boulet, charge droit et balaie de son rayon
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const A = cfg.invasion.serpent.attaques
+  const E = A.etreinte
+  const w = nouveauMonde(cfg, 91)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const ids = faireNaitreLeSerpent(cfg, w, [])
+  // (le vaisseau immobile au centre : la première attaque est l'étreinte)
+  let rMin = 1e9
+  let rTour = 0
+  let tours = 0
+  let enroules = 0
+  for (let k = 0; k < 60 * 14; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    const tete = w.ennemis.find((e) => e.id === ids[0])!
+    const at = tete.attaque
+    if (at?.sorte === 'etreinte' && at.tourne === true && at.cible !== undefined) {
+      const d = Math.hypot(tete.corps.x - at.cible.x, tete.corps.y - at.cible.y)
+      if ((at.parcouru ?? 0) < Math.PI * 2) rTour = Math.max(rTour, d)
+      rMin = Math.min(rMin, d)
+      tours = Math.max(tours, (at.parcouru ?? 0) / (Math.PI * 2))
+      // (au bout du premier tour, ses anneaux sont autour du vaisseau)
+      if (Math.abs((at.parcouru ?? 0) - Math.PI * 2) < 0.1) enroules = ids.slice(1).filter((id) => { const e = w.ennemis.find((x) => x.id === id)!; return Math.abs(Math.hypot(e.corps.x - at.cible!.x, e.corps.y - at.cible!.y) - E.rayon) < 25 }).length
+    }
+  }
+  verifier(`l'étreinte du Léviathan : ${tours.toFixed(2)} tours (${E.tours}), à ${Math.round(rTour)} au premier (${E.rayon}), serrés jusqu'à ${Math.round(rMin)} (${E.rayon * E.serre}) ; au bout du premier tour, ${enroules} anneaux sur ${ids.length - 1} enroulés autour du vaisseau`,
+    Math.abs(tours - E.tours) < 0.05 && Math.abs(rTour - E.rayon) < 6 && Math.abs(rMin - E.rayon * E.serre) < 6 && enroules >= 10)
+  // (LE RAYON, À SON CORPS : on le lit sur l'attaque qu'il prépare ; puis la tête seule)
+  const rayon = (garder: number): { prep: number; largeur: number; degats: number; sortes: string[]; boulets: number; phases: number[]; balaie: boolean } => {
+    const w2 = nouveauMonde(cfg, 92)
+    w2.invasion.prochainA = 1e9
+    w2.prochainColosseA = 1e9
+    w2.prochaineAverseA = 1e9
+    const ids2 = faireNaitreLeSerpent(cfg, w2, [])
+    for (let k = 0; k < 60 * 2; k++) avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 })
+    const r = { prep: 0, largeur: 0, degats: 0, sortes: [] as string[], boulets: 0, phases: [] as number[], balaie: false }
+    for (let k = ids2.length - 1; k > garder; k--) {
+      const e = w2.ennemis.find((x) => x.id === ids2[k])
+      if (e !== undefined) e.pv = 0
+      for (let q = 0; q < 2; q++) for (const ev of avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'serpentPhase') r.phases.push(ev.phase)
+    }
+    let cap0: number | null = null
+    for (let k = 0; k < 60 * 40; k++) {
+      w2.vaisseau = { ...w2.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+      for (const ev of avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 }).evenements) {
+        if (ev.type === 'colossePrepare' && ev.id === ids2[0]) r.sortes.push(ev.attaque ?? ev.sorte)
+        if (ev.type === 'serpentTire' && ev.gros === true) r.boulets++
+        if (ev.type === 'serpentPhase') r.phases.push(ev.phase)
+      }
+      const at = w2.ennemis.find((e) => e.id === ids2[0])?.attaque
+      if (at?.sorte === 'large' && at.phase === 'prepare' && r.prep === 0) (r.prep = at.prep ?? 0), (r.largeur = at.largeur ?? 0), (r.degats = at.degats ?? 0)
+      if (at?.sorte === 'large' && at.phase === 'agit') {
+        const a = Math.atan2(at.dy, at.dx)
+        cap0 ??= a
+        if (Math.abs(Math.atan2(Math.sin(a - cap0), Math.cos(a - cap0))) > 1) r.balaie = true
+      }
+    }
+    return r
+  }
+  const plein = rayon(ids.length - 1)
+  const trois = rayon(3)
+  const seule = rayon(0)
+  verifier(`… le rayon à son corps : entier, ${plein.prep.toFixed(1)} s, ${plein.largeur.toFixed(0)} de large, ${plein.degats.toFixed(1)} morsures ; trois anneaux, ${trois.prep.toFixed(1)} s, ${trois.largeur.toFixed(0)}, ${trois.degats.toFixed(1)}`,
+    plein.prep > trois.prep && plein.largeur > trois.largeur && plein.degats > trois.degats)
+  verifier(`… ses phases annoncées (trois anneaux : ${trois.phases.join(', ') || 'aucune'} ; la tête seule : ${seule.phases.join(', ')}) ; la tête seule : ${[...new Set(seule.sortes)].join(', ')}, ${seule.boulets} boulet, son rayon balaie (${seule.balaie})`,
+    trois.phases.join() === '2' && seule.phases.join() === '2,3' && seule.sortes.length >= 2 && seule.sortes.every((x) => x === 'charge' || x === 'large') && seule.boulets === 0 && seule.balaie)
 }
 
 // LE BOULET DU LÉVIATHAN (Keko, 03/12 — voir `serpent.attaques.boulet`) : sa quatrième attaque, après le souffle ; une
