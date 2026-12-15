@@ -14755,3 +14755,5 @@ tous les mini-boss en acier rouillé rougeâtre. »
   monstres spéciaux ») : colosse, spectre, citadelle et Léviathan en noir
   pétrole (le saut de la citadelle aussi) ; larve, clignoteur, tisseur et
   gardien en rouille ; le vert des spéciaux est retiré.
+- **Moins verdâtre** (Keko) : le pétrole tiré à mi-chemin d'un bleu nuit —
+  essayé tout bleu, il se confondait avec le gris bleuté de la mêlée.

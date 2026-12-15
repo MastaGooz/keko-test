@@ -13772,7 +13772,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * (… ET LES MINI-BOSS AUSSI — Keko, 15/12 : « cette couleur également pour les mini-boss, et la couleur des mini-boss
    * actuels aux monstres spéciaux » : tous les grands en pétrole ; la rouille passe aux spéciaux, le vert est retiré)
    */
-  const METAL_DU_BOSS = ['#020406', '#050b0e', '#081418', '#0c1f25', '#123038', '#19474f', '#2f7a80', '#a6b8e0'].map((c) => N.hex(c))
+  // (… MOINS VERDÂTRE — Keko, 15/12 : le bleu-vert tiré à mi-chemin d'un bleu nuit — tout bleu, il se confondait avec le gris bleuté de la mêlée ; d'abord
+  // '#081418', '#0c1f25', '#123038', '#19474f', '#2f7a80' au milieu)
+  const METAL_DU_BOSS = ['#030406', '#050a0f', '#09131a', '#0e1d26', '#142c38', '#1c4150', '#356e7f', '#a6b4e0'].map((c) => N.hex(c))
   /**
    * L'ACIER D'UNE SORTE (Keko, 15/12 : « on garde le gris bleuté pour la mêlée, le violet pour les tireurs ») : les grands
    * — les mini-boss et le Léviathan — en noir pétrole, les spéciaux en rouille, ceux qui ont une bouche en violet, la mêlée
