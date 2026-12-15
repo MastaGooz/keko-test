@@ -8575,34 +8575,50 @@ for (const vortex of [true, false]) {
 // boulet, charge droit et balaie de son rayon
 {
   const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
-  const A = cfg.invasion.serpent.attaques
-  const E = A.etreinte
-  const w = nouveauMonde(cfg, 91)
-  w.invasion.prochainA = 1e9
-  w.prochainColosseA = 1e9
-  w.prochaineAverseA = 1e9
-  const ids = faireNaitreLeSerpent(cfg, w, [])
-  // (le vaisseau immobile au centre : la première attaque est l'étreinte)
-  let rMin = 1e9
-  let rTour = 0
-  let tours = 0
-  let enroules = 0
-  for (let k = 0; k < 60 * 14; k++) {
-    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
-    const tete = w.ennemis.find((e) => e.id === ids[0])!
-    const at = tete.attaque
-    if (at?.sorte === 'etreinte' && at.tourne === true && at.cible !== undefined) {
-      const d = Math.hypot(tete.corps.x - at.cible.x, tete.corps.y - at.cible.y)
-      if ((at.parcouru ?? 0) < Math.PI * 2) rTour = Math.max(rTour, d)
-      rMin = Math.min(rMin, d)
-      tours = Math.max(tours, (at.parcouru ?? 0) / (Math.PI * 2))
-      // (au bout du premier tour, ses anneaux sont autour du vaisseau)
-      if (Math.abs((at.parcouru ?? 0) - Math.PI * 2) < 0.1) enroules = ids.slice(1).filter((id) => { const e = w.ennemis.find((x) => x.id === id)!; return Math.abs(Math.hypot(e.corps.x - at.cible!.x, e.corps.y - at.cible!.y) - E.rayon) < 25 }).length
+  // (le vaisseau immobile au centre : la première attaque est l'étreinte — son corps entier, puis sept anneaux)
+  const etreinte = (garder: number): { r: number; arc: number; vitesse: number; mesure: number; parcouru: number; breche: number; touche: boolean } => {
+    const w1 = nouveauMonde(cfg, 91)
+    w1.invasion.prochainA = 1e9
+    w1.prochainColosseA = 1e9
+    w1.prochaineAverseA = 1e9
+    const ids1 = faireNaitreLeSerpent(cfg, w1, [])
+    for (let k = ids1.length - 1; k > garder; k--) {
+      const e = w1.ennemis.find((x) => x.id === ids1[k])
+      if (e !== undefined) e.pv = 0
+      avancerLeMonde(cfg, w1, 1 / 60, { x: 0, y: 0 })
+      avancerLeMonde(cfg, w1, 1 / 60, { x: 0, y: 0 })
     }
+    const r = { r: 0, arc: 0, vitesse: 0, mesure: 0, parcouru: 0, breche: 0, touche: false }
+    const coque0 = w1.coque
+    for (let k = 0; k < 60 * 14 && r.breche === 0; k++) {
+      w1.vaisseau = { ...w1.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+      avancerLeMonde(cfg, w1, 1 / 60, { x: 0, y: 0 })
+      const tete = w1.ennemis.find((e) => e.id === ids1[0])!
+      const at = tete.attaque
+      if (at?.sorte === 'etreinte' && at.cercle !== undefined) Object.assign(r, at.cercle)
+      if (at?.sorte === 'etreinte' && at.tourne === true && at.cible !== undefined) {
+        r.mesure = Math.max(r.mesure, Math.hypot(tete.corps.x - at.cible.x, tete.corps.y - at.cible.y))
+        r.parcouru = at.parcouru ?? 0
+      }
+      // (l'arc fini : la plus large brèche entre deux segments voisins autour du centre, bord à bord)
+      if (at?.sorte === 'etreinte' && at.phase === 'repos' && at.cible !== undefined) {
+        const ce = at.cible
+        const segs = ids1.map((id) => w1.ennemis.find((x) => x.id === id)).filter((e): e is Ennemi => e !== undefined && Math.hypot(e.corps.x - ce.x, e.corps.y - ce.y) < r.r + 40)
+        const an = segs.map((e) => ({ a: Math.atan2(e.corps.y - ce.y, e.corps.x - ce.x), r: rayonDe(cfg, e) })).sort((p1, p2) => p1.a - p2.a)
+        for (let q = 0; q < an.length; q++) {
+          const p2 = an[(q + 1) % an.length]
+          const da = (p2.a - an[q].a + Math.PI * 4) % (Math.PI * 2) || Math.PI * 2
+          r.breche = Math.max(r.breche, da * r.r - an[q].r - p2.r)
+        }
+      }
+    }
+    r.touche = w1.coque < coque0
+    return r
   }
-  verifier(`l'étreinte du Léviathan : ${tours.toFixed(2)} tours (${E.tours}), à ${Math.round(rTour)} au premier (${E.rayon}), serrés jusqu'à ${Math.round(rMin)} (${E.rayon * E.serre}) ; au bout du premier tour, ${enroules} anneaux sur ${ids.length - 1} enroulés autour du vaisseau`,
-    Math.abs(tours - E.tours) < 0.05 && Math.abs(rTour - E.rayon) < 6 && Math.abs(rMin - E.rayon * E.serre) < 6 && enroules >= 10)
+  const plein = etreinte(99)
+  const sept = etreinte(7)
+  verifier(`l'étreinte du Léviathan : corps entier, un cercle de ${Math.round(plein.r)} (mesuré ${Math.round(plein.mesure)}), son arc ${(plein.parcouru / Math.PI / 2).toFixed(2)} tour, à ${plein.vitesse}, une brèche de ${Math.round(plein.breche)} bord à bord ; sept anneaux : ${Math.round(sept.r)}, ${(sept.arc / Math.PI / 2).toFixed(2)} tour, à ${sept.vitesse}, brèche de ${Math.round(sept.breche)} ; le vaisseau au centre jamais touché (${!plein.touche && !sept.touche})`,
+    Math.abs(plein.mesure - plein.r) < 4 && plein.parcouru < Math.PI * 2 && Math.abs(plein.parcouru - plein.arc) < 0.1 && plein.r > sept.r && sept.vitesse > plein.vitesse && sept.arc < plein.arc && plein.breche > 4 * cfg.rayon && sept.breche > plein.breche && !plein.touche && !sept.touche)
   // (LE RAYON, À SON CORPS : on le lit sur l'attaque qu'il prépare ; puis la tête seule)
   const rayon = (garder: number): { prep: number; largeur: number; degats: number; sortes: string[]; boulets: number; phases: number[]; balaie: boolean } => {
     const w2 = nouveauMonde(cfg, 92)
@@ -8635,11 +8651,11 @@ for (const vortex of [true, false]) {
     }
     return r
   }
-  const plein = rayon(ids.length - 1)
+  const entier = rayon(99)
   const trois = rayon(3)
   const seule = rayon(0)
-  verifier(`… le rayon à son corps : entier, ${plein.prep.toFixed(1)} s, ${plein.largeur.toFixed(0)} de large, ${plein.degats.toFixed(1)} morsures ; trois anneaux, ${trois.prep.toFixed(1)} s, ${trois.largeur.toFixed(0)}, ${trois.degats.toFixed(1)}`,
-    plein.prep > trois.prep && plein.largeur > trois.largeur && plein.degats > trois.degats)
+  verifier(`… le rayon à son corps : entier, ${entier.prep.toFixed(1)} s, ${entier.largeur.toFixed(0)} de large, ${entier.degats.toFixed(1)} morsures ; trois anneaux, ${trois.prep.toFixed(1)} s, ${trois.largeur.toFixed(0)}, ${trois.degats.toFixed(1)}`,
+    entier.prep > trois.prep && entier.largeur > trois.largeur && entier.degats > trois.degats)
   verifier(`… ses phases annoncées (trois anneaux : ${trois.phases.join(', ') || 'aucune'} ; la tête seule : ${seule.phases.join(', ')}) ; la tête seule : ${[...new Set(seule.sortes)].join(', ')}, ${seule.boulets} boulet, son rayon balaie (${seule.balaie})`,
     trois.phases.join() === '2' && seule.phases.join() === '2,3' && seule.sortes.length >= 2 && seule.sortes.every((x) => x === 'charge' || x === 'large') && seule.boulets === 0 && seule.balaie)
 }

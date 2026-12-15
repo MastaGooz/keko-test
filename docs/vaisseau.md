@@ -14781,6 +14781,18 @@ rapide. OK pour tes propositions » (les phases).
   autour du vaisseau au bout du premier tour) ; chaque anneau tué y ouvre un
   trou. Sa tête frappe une fois, le corps mord au contact. Un vaisseau
   immobile y meurt (capture) : on en sort, ou on traverse.
+- **L'étreinte ne ferme jamais le cercle** (le même jour, Keko : « un cercle
+  d'autant plus large qu'il y a d'anneaux ; toujours un espace pour que le
+  joueur puisse sortir ; plus le boss perd d'anneaux, plus cet espace est
+  grand, mais plus il tourne vite ») : plus de tour fermé ni de serrage. La
+  tête entre au point du cercle en face d'elle et décrit `1 − brèche` du
+  cercle, la brèche de 18 % (corps entier) à 45 % (un anneau) ; le rayon est
+  la longueur du corps sur cet arc (au moins 60), sa vitesse de 320 à 520
+  (`cercleDeLEtreinte`). Mesuré : corps entier, un cercle de 129, 0,82 tour,
+  une brèche de 112 bord à bord ; sept anneaux, 87, 0,68 tour, 427, une brèche
+  de 145 ; le vaisseau immobile au centre n'est jamais touché. Le télégraphe
+  ne trace que l'arc, deux crans aux bords de la brèche — qui s'ouvre
+  derrière son point d'entrée, là d'où il vient.
 - **Le rayon chargé par ses anneaux** (`souffle`, `parAnneau`) : l'énergie
   remonte le corps, chaque anneau rougit à son tour de la queue à la tête.
   Corps entier : 2,1 s de charge, 50 de large, 4,5 morsures ; trois anneaux :
