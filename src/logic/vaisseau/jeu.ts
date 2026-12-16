@@ -771,7 +771,10 @@ export const VAISSEAU = {
         // corps fois `ampleur`, au moins `rayonMin` (60 → 170) ; il fonce à sa place à `approche` ; il tourne de `vitesse` à
         // `vitesseSeul` (d'abord 320 et 520). Un vaisseau de base, 104 de vitesse, met 2 s à sortir d'un cercle de 200 ; à
         // +200 %, 0,7 s : il y passe à peine)
-        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 170, ampleur: 1.4, approche: 650, breche: [0.25, 0.5], vitesse: 190, vitesseSeul: 300, degats: 4, duree: 15 },
+        // (… IL REFERME LE CERCLE D'UN TRAIT, PUIS RALENTIT — Keko, 16/12 : « si on élargit le cercle, le boss met plus
+        // longtemps à le remplir, donc le joueur peut quand même s'échapper » : son premier arc à `pose`, près d'une seconde ;
+        // un vaisseau de base n'y fait qu'une centaine, le bord est à 200 ; ensuite, `vitesse` à `vitesseSeul`. *900 est de moi*)
+        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 170, ampleur: 1.4, approche: 650, pose: 900, breche: [0.25, 0.5], vitesse: 190, vitesseSeul: 300, degats: 4, duree: 15 },
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
         // (… LA CHARGE DE LA TÊTE SEULE — Keko, 15/12 : tant qu'il a un corps, c'est l'étreinte ; tête seule, cinq courses
@@ -7164,7 +7167,8 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           }
         }
         if (at.tourne === true) {
-          const dq = (C.vitesse * dt) / C.r
+          // (le premier arc d'un trait, à `pose` ; puis il tourne à sa vitesse)
+          const dq = Math.min(((at.parcouru ?? 0) < C.arc ? E.pose : C.vitesse) * dt, Math.max(C.vitesse * dt, (C.arc - (at.parcouru ?? 0)) * C.r)) / C.r
           at.parcouru = (at.parcouru ?? 0) + dq
           at.angle = (at.angle ?? 0) + (at.sens ?? 1) * dq
           const tx = ce.x + Math.cos(at.angle) * C.r

@@ -8537,7 +8537,7 @@ for (const vortex of [true, false]) {
     for (const ev of r.evenements) if (ev.type === 'colosseCharge' && salves === 0) charges++
     const t0 = w.ennemis.find((e) => e.id === ids[0])!
     const d = Math.hypot(t0.corps.x, t0.corps.y)
-    if (k > 60 * 6 && !sorti) (dmin = Math.min(dmin, d)), (dmax = Math.max(dmax, d))
+    if (k > 60 * 3 && !sorti) (dmin = Math.min(dmin, d)), (dmax = Math.max(dmax, d))
   }
   const seg = ids.map((id) => w.ennemis.find((e) => e.id === id)!)
   const long = seg.slice(1).reduce((s2, e, i) => s2 + Math.hypot(e.corps.x - seg[i].corps.x, e.corps.y - seg[i].corps.y), 0)

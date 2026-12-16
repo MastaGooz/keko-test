@@ -14814,6 +14814,10 @@ rapide. OK pour tes propositions » (les phases).
   anneaux 170 — en portrait, l'anneau déborde des bords de la vue) ; il fonce
   à sa place à 650, puis tourne de 190 à 300 (d'abord 320 à 520). Un vaisseau
   à 104 met ~2 s à sortir, à +200 % ~0,7 s.
+  **Puis le cercle refermé d'un trait** (16/12, Keko : « si on élargit le
+  cercle, le boss met plus longtemps à le remplir, donc le joueur peut quand
+  même s'échapper ») : son premier arc à 900 (`etreinte.pose`, ~1 s), puis
+  190 à 300. Un vaisseau de base fait ~100 pendant la pose, le bord est à 200.
 - **L'arrivée du boss** (16/12, Keko : « dès qu'on arrive au boss, on coupe le
   flow, on laisse le joueur finir les monstres, et là on fait spawn le boss,
   pour un vrai combat épique ») : la barre de la partie au bout, le flot
