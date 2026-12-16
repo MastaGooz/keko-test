@@ -20512,41 +20512,32 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         dessinerLesTelegraphesDeLaCitadelle(p, e)
         continue
       }
-      if (e.sorte === 'serpent' && e.segment?.rang === 0 && at?.sorte === 'etreinte' && at.cible !== undefined && (at.phase === 'prepare' || (at.phase === 'agit' && at.tourne !== true))) {
-        // (L'ÉTREINTE — Keko, 15/12, voir `serpent.attaques.etreinte` : le cercle qu'il va faire autour de sa cible, de son
-        // rayon, qui se remplit du centre vers le bord, des tirets qui tournent autour, et le petit cercle où il serrera ;
-        // il s'estompe pendant qu'il fonce)
+      if (e.sorte === 'serpent' && e.segment?.rang === 0 && at?.sorte === 'etreinte' && at.cible !== undefined && (at.phase === 'prepare' || at.phase === 'agit')) {
+        // (L'ÉTREINTE — Keko, 16/12, voir `serpent.attaques.etreinte` : « un anneau en télégraphe, comme ça le joueur sait
+        // exactement l'anneau dans lequel le boss se déplace ; il fait la largeur de la tête ; on n'indique pas le trou » :
+        // L'ANNEAU ENTIER où passera sa tête, qui se remplit, ses deux bords en trait — d'abord l'arc seul, la brèche marquée
+        // de deux crans, et des stries vers le centre qu'on ne comprenait pas ; il reste, plus pâle, tant qu'il y tourne)
         const E = CONF.invasion.serpent.attaques.etreinte
         const prep = at.prep ?? 1
         const age = m.t - at.depuis
         const u = at.phase === 'prepare' ? Math.max(0, Math.min(1, age / prep)) : 1
         const ouvre = 1 - (1 - Math.min(1, (at.phase === 'prepare' ? age : 1) / 0.2)) ** 3
-        const fond = at.phase === 'prepare' ? 1 : 0.45
+        const fond = at.phase === 'prepare' ? 1 : 0.5
         const alerte = at.phase === 'prepare' && u > 0.75 && Math.sin((u - 0.75) * (50 + 90 * (u - 0.75))) > 0
         const vif = alerte ? TOILE[6] : TOILE[4]
         const { x: cx, y: cy } = at.cible
-        p.place(W / 2 - camera.x, centreY() - camera.y)
-        // (… SON ARC SEUL, LA BRÈCHE OUVERTE — Keko, 15/12 : « il laisse toujours un espace » : l'arc qu'il décrira, du point
-        // où il entre, dans son sens ; deux crans marquent la brèche)
         const C = at.cercle
         if (C !== undefined) {
-          const a0 = at.angle ?? 0
-          const sens = at.sens ?? 1
-          const rc = C.r * ouvre
-          const n = Math.max(12, Math.round(C.arc * 14))
+          p.place(W / 2 - camera.x, centreY() - camera.y)
+          const demi = rayonDe(CONF, e)
+          const ro = (C.r + demi) * ouvre
+          const ri = Math.max(0, C.r - demi) * ouvre
+          p.disc(cx, cy, ro, () => TOILE[3], (d) => (d * ro >= ri ? (0.1 + 0.14 * u) * fond : 0))
           const epais = age >= prep - E.verrou || at.phase !== 'prepare' ? 2 : 1
-          for (let q = 0; q < n; q++) {
-            const aa = a0 + (sens * C.arc * q) / n
-            const ab = a0 + (sens * C.arc * (q + 1)) / n
-            if (q / n <= u) p.line(cx + Math.cos(aa) * rc * 0.5, cy + Math.sin(aa) * rc * 0.5, cx + Math.cos(aa) * rc, cy + Math.sin(aa) * rc, TOILE[3], 0.12 * fond)
-            p.line(cx + Math.cos(aa) * rc, cy + Math.sin(aa) * rc, cx + Math.cos(ab) * rc, cy + Math.sin(ab) * rc, vif, (0.55 + 0.4 * u) * fond)
-            if (epais === 2) p.line(cx + Math.cos(aa) * (rc + 1), cy + Math.sin(aa) * (rc + 1), cx + Math.cos(ab) * (rc + 1), cy + Math.sin(ab) * (rc + 1), vif, 0.6 * fond)
-            // (des tirets qui courent dans son sens, dehors)
-            if ((q + Math.floor(m.t * 12) * sens) % 4 === 0) p.line(cx + Math.cos(aa) * (rc + 5), cy + Math.sin(aa) * (rc + 5), cx + Math.cos(ab) * (rc + 5), cy + Math.sin(ab) * (rc + 5), vif, 0.7 * fond)
-          }
-          for (const ab of [a0, a0 + sens * C.arc]) p.line(cx + Math.cos(ab) * (rc - 7), cy + Math.sin(ab) * (rc - 7), cx + Math.cos(ab) * (rc + 7), cy + Math.sin(ab) * (rc + 7), vif, 0.9 * fond)
+          p.ring(cx, cy, ro, epais, vif, (0.55 + 0.4 * u) * fond)
+          p.ring(cx, cy, ri, epais, vif, (0.55 + 0.4 * u) * fond)
+          p.place(0, 0)
         }
-        p.place(0, 0)
         continue
       }
       if (e.sorte === 'serpent' && e.segment?.rang === 0 && at !== undefined && at.phase === 'prepare' && (at.sorte === 'charge' || at.sorte === 'large')) {

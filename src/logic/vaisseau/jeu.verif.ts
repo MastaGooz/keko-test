@@ -7934,13 +7934,14 @@ for (const vortex of [true, false]) {
   const vus = new Set<number>()
   let changements = 0
   let avant = -1
-  for (let i = 0; i < 60 * 40; i++) {
+  // (… L'ÉTREINTE TOURNE TANT QU'UN PILOTE EST DANS L'ANNEAU — Keko, 16/12 : immobiles, ils y restent ; on regarde 80 s)
+  for (let i = 0; i < 60 * 80; i++) {
     avancerLEquipage([cfg, cfg], w2, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
     const k = w2.serpent?.cible?.k
     if (k !== undefined) vus.add(k)
     if (k !== undefined && k !== avant) (changements += avant >= 0 ? 1 : 0), (avant = k)
   }
-  verifier(`… le Léviathan change de cible : ${[...vus].join(' et ')} visés, ${changements} changements en 40 s (toutes les ${cfg.invasion.serpent.cible.tenue} s, entre deux attaques)`, vus.size === 2 && changements >= 3)
+  verifier(`… le Léviathan change de cible : ${[...vus].join(' et ')} visés, ${changements} changements en 80 s (toutes les ${cfg.invasion.serpent.cible.tenue} s, entre deux attaques)`, vus.size === 2 && changements >= 3)
 }
 
 // LE CRACHEUR LOURD (Keko, 28/11 — voir `invasion.cracheurLourd`) : trois crachats à la fois, en éventail, celui du
@@ -8524,15 +8525,19 @@ for (const vortex of [true, false]) {
   // (L'ÉTREINTE avant la salve — Keko, 15/12, voir `serpent.attaques.etreinte` ; d'abord trois charges d'affilée)
   let charges = 0
   let salves = 0
+  // (… L'ÉTREINTE TOURNE TANT QU'IL EST DANS L'ANNEAU — Keko, 16/12 : son arc décrit, le vaisseau en sort)
+  let sorti = false
   for (let k = 0; k < 60 * 20; k++) {
-    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    const at0 = w.ennemis.find((e) => e.id === ids[0])?.attaque
+    if (at0?.sorte === 'etreinte' && (at0.parcouru ?? 0) >= (at0.cercle?.arc ?? 7)) sorti = true
+    w.vaisseau = { ...w.vaisseau, x: sorti ? 600 : 0, y: 0, vx: 0, vy: 0 }
     const r = avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     for (const ev of r.evenements) if (ev.type === 'colossePrepare' || ev.type === 'rayonTire' || ev.type === 'cracheurCrache') sortes.add(ev.type)
     for (const ev of r.evenements) if (ev.type === 'serpentTire' && ev.gros !== true) salves++
     for (const ev of r.evenements) if (ev.type === 'colosseCharge' && salves === 0) charges++
     const t0 = w.ennemis.find((e) => e.id === ids[0])!
     const d = Math.hypot(t0.corps.x, t0.corps.y)
-    if (k > 60 * 6) (dmin = Math.min(dmin, d)), (dmax = Math.max(dmax, d))
+    if (k > 60 * 6 && !sorti) (dmin = Math.min(dmin, d)), (dmax = Math.max(dmax, d))
   }
   const seg = ids.map((id) => w.ennemis.find((e) => e.id === id)!)
   const long = seg.slice(1).reduce((s2, e, i) => s2 + Math.hypot(e.corps.x - seg[i].corps.x, e.corps.y - seg[i].corps.y), 0)
@@ -8576,7 +8581,8 @@ for (const vortex of [true, false]) {
 {
   const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
   // (le vaisseau immobile au centre : la première attaque est l'étreinte — son corps entier, puis sept anneaux)
-  const etreinte = (garder: number): { r: number; arc: number; vitesse: number; mesure: number; parcouru: number; breche: number; touche: boolean } => {
+  // (… IL TOURNE TANT QU'ON EST DANS L'ANNEAU — Keko, 16/12 : `rester` secondes au centre, puis le vaisseau en sort)
+  const etreinte = (garder: number, rester = 0): { r: number; arc: number; vitesse: number; mesure: number; parcouru: number; breche: number; touche: boolean } => {
     const w1 = nouveauMonde(cfg, 91)
     w1.invasion.prochainA = 1e9
     w1.prochainColosseA = 1e9
@@ -8590,8 +8596,13 @@ for (const vortex of [true, false]) {
     }
     const r = { r: 0, arc: 0, vitesse: 0, mesure: 0, parcouru: 0, breche: 0, touche: false }
     const coque0 = w1.coque
-    for (let k = 0; k < 60 * 14 && r.breche === 0; k++) {
-      w1.vaisseau = { ...w1.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    let tourneDepuis = -1
+    for (let k = 0; k < 60 * 30 && r.breche === 0; k++) {
+      const at0 = w1.ennemis.find((e) => e.id === ids1[0])?.attaque
+      if (at0?.sorte === 'etreinte' && at0.tourne === true && tourneDepuis < 0) tourneDepuis = w1.t
+      const sorti = tourneDepuis >= 0 && w1.t - tourneDepuis >= rester && (at0?.parcouru ?? 0) >= (at0?.cercle?.arc ?? 7)
+      if (!sorti) r.touche ||= w1.coque < coque0
+      w1.vaisseau = { ...w1.vaisseau, x: sorti ? 900 : 0, y: 0, vx: 0, vy: 0 }
       avancerLeMonde(cfg, w1, 1 / 60, { x: 0, y: 0 })
       const tete = w1.ennemis.find((e) => e.id === ids1[0])!
       const at = tete.attaque
@@ -8612,13 +8623,13 @@ for (const vortex of [true, false]) {
         }
       }
     }
-    r.touche = w1.coque < coque0
     return r
   }
   const plein = etreinte(99)
   const sept = etreinte(7)
-  verifier(`l'étreinte du Léviathan : corps entier, un cercle de ${Math.round(plein.r)} (mesuré ${Math.round(plein.mesure)}), son arc ${(plein.parcouru / Math.PI / 2).toFixed(2)} tour, à ${plein.vitesse}, une brèche de ${Math.round(plein.breche)} bord à bord ; sept anneaux : ${Math.round(sept.r)}, ${(sept.arc / Math.PI / 2).toFixed(2)} tour, à ${sept.vitesse}, brèche de ${Math.round(sept.breche)} ; le vaisseau au centre jamais touché (${!plein.touche && !sept.touche})`,
-    Math.abs(plein.mesure - plein.r) < 4 && plein.parcouru < Math.PI * 2 && Math.abs(plein.parcouru - plein.arc) < 0.1 && plein.r > sept.r && sept.vitesse > plein.vitesse && sept.arc < plein.arc && plein.breche > 4 * cfg.rayon && sept.breche > plein.breche && !plein.touche && !sept.touche)
+  const reste = etreinte(99, 6)
+  verifier(`l'étreinte du Léviathan : corps entier, un cercle de ${Math.round(plein.r)} (mesuré ${Math.round(plein.mesure)}), son arc ${(plein.parcouru / Math.PI / 2).toFixed(2)} tour, à ${plein.vitesse}, une brèche de ${Math.round(plein.breche)} bord à bord ; sept anneaux : ${Math.round(sept.r)}, ${(sept.arc / Math.PI / 2).toFixed(2)} tour, à ${sept.vitesse}, brèche de ${Math.round(sept.breche)} ; le vaisseau au centre jamais touché (${!plein.touche && !sept.touche}) ; resté 6 s dans l'anneau, il y a tourné ${(reste.parcouru / Math.PI / 2).toFixed(2)} tours, puis s'est arrêté (${reste.breche > 0})`,
+    Math.abs(plein.mesure - plein.r) < 4 && plein.parcouru < Math.PI * 2 && Math.abs(plein.parcouru - plein.arc) < 0.1 && plein.r > sept.r && sept.vitesse > plein.vitesse && sept.arc < plein.arc && plein.breche > 4 * cfg.rayon && sept.breche > plein.breche && !plein.touche && !sept.touche && reste.parcouru > Math.PI * 4 && reste.breche > 0)
   // (LE RAYON, À SON CORPS : on le lit sur l'attaque qu'il prépare ; puis la tête seule)
   const rayon = (garder: number): { prep: number; largeur: number; degats: number; sortes: string[]; boulets: number; phases: number[]; balaie: boolean } => {
     const w2 = nouveauMonde(cfg, 92)

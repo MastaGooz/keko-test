@@ -763,7 +763,8 @@ export const VAISSEAU = {
          * son corps mord au contact. Voir `cercleDeLEtreinte`. *Chiffres de moi.*
          */
         // (… LA BRÈCHE PLUS GRANDE, LE CORPS ENTIER — Keko, 15/12 : « quand le ver est intact, c'est un peu petit » : 18 → 25 %, et 45 → 50 % à un anneau)
-        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 60, breche: [0.25, 0.5], vitesse: 320, vitesseSeul: 520, degats: 4 },
+        // (… IL TOURNE TANT QU'UN PILOTE EST DANS L'ANNEAU — Keko, 16/12 —, `duree` secondes au plus)
+        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 60, breche: [0.25, 0.5], vitesse: 320, vitesseSeul: 520, degats: 4, duree: 15 },
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
         // (… LA CHARGE DE LA TÊTE SEULE — Keko, 15/12 : tant qu'il a un corps, c'est l'étreinte ; tête seule, cinq courses
@@ -7148,14 +7149,18 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           const ty = ce.y + Math.sin(at.angle) * C.r
           se.cap = Math.atan2(ty - b.y, tx - b.x)
           vitesse = Math.hypot(tx - b.x, ty - b.y) / Math.max(1e-6, dt)
-          // (l'arc décrit : il s'arrête avant la brèche, et repart nager)
-          if (at.parcouru >= C.arc) (at.phase = 'repos'), (at.depuis = m.t)
+          // (IL TOURNE TANT QU'UN PILOTE N'EN EST PAS SORTI — Keko, 16/12 : « qu'il continue de tourner dans l'anneau tant
+          // que le joueur n'est pas sorti » : son arc décrit au moins une fois, il s'arrête quand plus aucun n'est en deçà du
+          // bord extérieur de l'anneau ; d'abord, l'arc décrit une fois, il repartait nager. Sa tête frappe une fois par tour)
+          if (Math.floor(at.parcouru / (Math.PI * 2)) > Math.floor((at.parcouru - dq) / (Math.PI * 2))) at.roches = []
+          const dedans = volants.some((x) => Math.hypot(x.v.x - ce.x, x.v.y - ce.y) < C.r + rayonDe(c, tete) + c.rayon)
+          if (at.parcouru >= C.arc && !dedans) (at.phase = 'repos'), (at.depuis = m.t)
         }
         // (sa tête frappe chacun qu'elle percute, une fois)
         for (const x of volants)
           if (!(at.roches ?? []).includes(-1 - x.k) && Math.hypot(x.v.x - b.x, x.v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.roches ??= []).push(-1 - x.k), blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * E.degats * faiblesseDe(c, m, tete), ev)
-        // (au plus dix secondes : qu'il ne tourne pas sans fin s'il n'atteint pas son cercle)
-        if (age > 10) (at.phase = 'repos'), (at.depuis = m.t)
+        // (au plus `duree` secondes : qu'il ne tourne pas sans fin s'il n'atteint pas son cercle, ou si l'on reste dedans)
+        if (age > E.duree) (at.phase = 'repos'), (at.depuis = m.t)
       } else if (at.phase === 'agit' && at.sorte === 'large') {
         // (LE RAYON QUI BALAIE, LA TÊTE SEULE : immobile, il tourne avec son rayon, qui blesse chacun qu'il touche une fois)
         vitesse = 0

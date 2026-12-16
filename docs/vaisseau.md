@@ -14797,6 +14797,16 @@ rapide. OK pour tes propositions » (les phases).
   intact, c'est un peu petit ») : 18 → 25 %, 45 → 50 % à un anneau ; mesuré,
   corps entier, un cercle de 141 et une brèche de 188 (d'abord 112) ; sept
   anneaux, 96 et 197.
+  **Puis l'anneau entier, et il tourne tant qu'on y est** (16/12, Keko : « je
+  ne comprends pas à quoi ces stries correspondent ; un anneau en télégraphe,
+  comme ça le joueur sait exactement l'anneau dans lequel le boss se déplace,
+  de la largeur de la tête ; on n'indique pas le trou » ; « qu'il continue de
+  tourner dans l'anneau tant que le joueur n'est pas sorti ») : le télégraphe
+  est l'anneau complet, large comme la tête, ses deux bords en trait, qui
+  reste plus pâle pendant qu'il tourne. Son arc décrit une fois, la tête
+  continue tant qu'un pilote est en deçà du bord extérieur, 15 s au plus
+  (`etreinte.duree`) ; elle frappe une fois par tour. Mesuré : resté 6 s au
+  centre, 2,2 tours, puis il s'arrête quand on sort.
 - **Le rayon chargé par ses anneaux** (`souffle`, `parAnneau`) : l'énergie
   remonte le corps, chaque anneau rougit à son tour de la queue à la tête.
   Corps entier : 2,1 s de charge, 50 de large, 4,5 morsures ; trois anneaux :
