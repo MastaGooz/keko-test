@@ -14807,6 +14807,27 @@ rapide. OK pour tes propositions » (les phases).
   continue tant qu'un pilote est en deçà du bord extérieur, 15 s au plus
   (`etreinte.duree`) ; elle frappe une fois par tour. Mesuré : resté 6 s au
   centre, 2,2 tours, puis il s'arrête quand on sort.
+  **Puis plus large, et plus lent** (16/12, Keko : « le boss tourne trop vite,
+  le joueur ne peut pas sortir » ; « le joueur sort avant que le boss lui tourne
+  autour ; on élargit le cercle ; le boss se positionne rapidement, puis tourne
+  moins vite ») : le rayon du corps × 1,4, au moins 170 (corps entier 197, sept
+  anneaux 170 — en portrait, l'anneau déborde des bords de la vue) ; il fonce
+  à sa place à 650, puis tourne de 190 à 300 (d'abord 320 à 520). Un vaisseau
+  à 104 met ~2 s à sortir, à +200 % ~0,7 s.
+- **L'arrivée du boss** (16/12, Keko : « dès qu'on arrive au boss, on coupe le
+  flow, on laisse le joueur finir les monstres, et là on fait spawn le boss,
+  pour un vrai combat épique ») : la barre de la partie au bout, le flot
+  s'arrête (`continu.pendantLesGrands.boss` 0,35 → 0, et pendant tout le
+  boss) ; la tête de mort bat en rouge ; le boss naît quand plus un ennemi ne
+  vit, 60 s au plus (`arriveeDuBoss.attenteMax`, `Monde.progression.attente`).
+  `&serpent` le fait naître sans attendre, `&serpent&attente` attend.
+- **La barre du boss en bas** (16/12, Keko : « au lieu d'afficher la barre de
+  vie du boss comme celle du mini-boss, on remplace la barre de progression,
+  en bas, par une belle barre de boss ») : `dessinerLaBarreDuBoss` — la tête
+  de mort, le nom au-dessus, une barre épaisse cernée d'encre et de sang qui
+  s'ouvre puis se remplit à sa naissance, un reflet qui passe, une entaille
+  par anneau, les deux seuils de phase en or, la traîne jaune, le stagger
+  dessous. Plus de barre en haut pour lui.
 - **Le rayon chargé par ses anneaux** (`souffle`, `parAnneau`) : l'énergie
   remonte le corps, chaque anneau rougit à son tour de la queue à la tête.
   Corps entier : 2,1 s de charge, 50 de large, 4,5 morsures ; trois anneaux :

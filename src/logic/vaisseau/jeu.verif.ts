@@ -6926,7 +6926,7 @@ for (const vortex of [true, false]) {
     // (… EN TROIS CATÉGORIES, LE MINI-BOSS HORS DU COMPTE — Keko, 13/12, voir `invasion.flot` : un de plus par catégorie à
     // chaque événement ; le rang 2, le mini-boss, ne fait pas monter le palier)
     // (… PUIS UN PAR UN, AU MILIEU DES INTERVALLES AUSSI — Keko, 13/12)
-    ['cornu', 'cracheur', 'larve', 'eventreur', 'cracheurLourd,clignoteur', 'tisseur', 'scindeur', 'mortier,gardien', 'cuirassier', 'rayonneur'].every((x, i) => nouvelles(i + 1).join() === x) && parFini.join() === '1,2,3,3,4,5' && parBarre.join() === '1,2,3,4,5,6,7,8,9,10' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 42)
+    ['cornu', 'cracheur', 'larve', 'eventreur', 'cracheurLourd,clignoteur', 'tisseur', 'scindeur', 'mortier,gardien', 'cuirassier', 'rayonneur'].every((x, i) => nouvelles(i + 1).join() === x) && parFini.join() === '1,2,3,3,4,5' && parBarre.join() === '1,2,3,4,5,6,7,8,9,10' && cornuAttend && p1 === 40 && p100 === 120 && p150 === 120 && p50 > 105 && p50 < 115 && duo === 120 && quatuor === 120 && miniBoss === 60 && boss === 0 /* (le flot coupé au boss — Keko, 16/12) */)
 }
 
 // LES QUATRE ÉVÉNEMENTS, UN PAR RACE (Keko, 30/11 — voir `invasion.progression`) : la balise (un ennemi tué dans son
@@ -8574,6 +8574,26 @@ for (const vortex of [true, false]) {
   verifier(`la jauge du Léviathan : le fléau givrant sur sa queue remplit celle de sa tête (${(tete.stagger ?? 0).toFixed(0)}, ou étourdie : ${(tete.stunA ?? 0) > w.t}), pas celle de la queue (${queue?.stagger ?? 0})`, ((tete.stagger ?? 0) > 0 || (tete.stunA ?? 0) > w.t) && (queue?.stagger ?? 0) === 0)
 }
 
+// L'ARRIVÉE DU BOSS (Keko, 16/12 — voir `arriveeDuBoss`) : la barre au bout, le flot s'arrête ; le boss attend que le
+// dernier ennemi soit abattu, puis naît
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 0, continu: { ...VAISSEAU.invasion.continu, actif: true } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const P = cfg.invasion.progression
+  const w = nouveauMonde(cfg, 93)
+  w.progression = { temps: P.duree, prochain: P.etapes.length, reussis: 0, resultats: [], enCours: null }
+  w.invasion.prochainA = 0
+  w.ennemis.push({ id: 9950, corps: { ...nouveauVaisseau(), x: 300, y: 0 }, pv: 1e9, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 } })
+  for (let k = 0; k < 60 * 10; k++) {
+    w.vaisseau = { ...w.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+    avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  }
+  const pendant = w.ennemis.filter((e) => e.asteroide === undefined).length
+  const attend = w.serpent === undefined && w.progression.attente != null
+  w.ennemis = w.ennemis.filter((e) => e.id !== 9950)
+  for (let k = 0; k < 10; k++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  verifier(`l'arrivée du boss : la barre au bout, un ennemi en vie, 10 s plus tard ${pendant} ennemi (le flot coupé) et le boss attend (${attend}) ; le dernier abattu, il naît (${w.serpent !== undefined})`, pendant === 1 && attend && w.serpent !== undefined)
+}
+
 // LE LÉVIATHAN REPENSÉ (Keko, 15/12 — voir `serpent.attaques.phases`, `etreinte`, `souffle`) : L'ÉTREINTE — sa tête fait le
 // tour du vaisseau puis serre, son corps enroulé autour de lui ; LE RAYON CHARGÉ PAR SES ANNEAUX — plus lent, plus large et
 // plus fort avec son corps entier qu'avec trois anneaux ; SES PHASES — il les annonce, et la tête seule n'a plus ni salve ni
@@ -8629,7 +8649,7 @@ for (const vortex of [true, false]) {
   const sept = etreinte(7)
   const reste = etreinte(99, 6)
   verifier(`l'étreinte du Léviathan : corps entier, un cercle de ${Math.round(plein.r)} (mesuré ${Math.round(plein.mesure)}), son arc ${(plein.parcouru / Math.PI / 2).toFixed(2)} tour, à ${plein.vitesse}, une brèche de ${Math.round(plein.breche)} bord à bord ; sept anneaux : ${Math.round(sept.r)}, ${(sept.arc / Math.PI / 2).toFixed(2)} tour, à ${sept.vitesse}, brèche de ${Math.round(sept.breche)} ; le vaisseau au centre jamais touché (${!plein.touche && !sept.touche}) ; resté 6 s dans l'anneau, il y a tourné ${(reste.parcouru / Math.PI / 2).toFixed(2)} tours, puis s'est arrêté (${reste.breche > 0})`,
-    Math.abs(plein.mesure - plein.r) < 4 && plein.parcouru < Math.PI * 2 && Math.abs(plein.parcouru - plein.arc) < 0.1 && plein.r > sept.r && sept.vitesse > plein.vitesse && sept.arc < plein.arc && plein.breche > 4 * cfg.rayon && sept.breche > plein.breche && !plein.touche && !sept.touche && reste.parcouru > Math.PI * 4 && reste.breche > 0)
+    Math.abs(plein.mesure - plein.r) < 4 && plein.parcouru < Math.PI * 2 && Math.abs(plein.parcouru - plein.arc) < 0.1 && plein.r > sept.r && sept.vitesse > plein.vitesse && sept.arc < plein.arc && plein.breche > 4 * cfg.rayon && sept.breche > plein.breche && !plein.touche && !sept.touche && reste.parcouru > plein.arc + 0.5 && reste.breche > 0)
   // (LE RAYON, À SON CORPS : on le lit sur l'attaque qu'il prépare ; puis la tête seule)
   const rayon = (garder: number): { prep: number; largeur: number; degats: number; sortes: string[]; boulets: number; phases: number[]; balaie: boolean } => {
     const w2 = nouveauMonde(cfg, 92)

@@ -764,7 +764,14 @@ export const VAISSEAU = {
          */
         // (… LA BRÈCHE PLUS GRANDE, LE CORPS ENTIER — Keko, 15/12 : « quand le ver est intact, c'est un peu petit » : 18 → 25 %, et 45 → 50 % à un anneau)
         // (… IL TOURNE TANT QU'UN PILOTE EST DANS L'ANNEAU — Keko, 16/12 —, `duree` secondes au plus)
-        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 60, breche: [0.25, 0.5], vitesse: 320, vitesseSeul: 520, degats: 4, duree: 15 },
+        // (… UN CERCLE PLUS LARGE, IL S'Y POSE VITE, PUIS TOURNE MOINS VITE — Keko, 16/12 : « le boss tourne trop vite dans le
+        // cercle, le joueur ne peut pas sortir » ; « quand le télégraphe apparaît, le joueur peut facilement en sortir avant
+        // que le boss lui tourne autour ; on élargit le cercle pour que la position du joueur et le bord soient plus loin ; le
+        // boss va rapidement se positionner dans le cercle, et une fois en position, il tourne moins vite » : le rayon de son
+        // corps fois `ampleur`, au moins `rayonMin` (60 → 170) ; il fonce à sa place à `approche` ; il tourne de `vitesse` à
+        // `vitesseSeul` (d'abord 320 et 520). Un vaisseau de base, 104 de vitesse, met 2 s à sortir d'un cercle de 200 ; à
+        // +200 %, 0,7 s : il y passe à peine)
+        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 170, ampleur: 1.4, approche: 650, breche: [0.25, 0.5], vitesse: 190, vitesseSeul: 300, degats: 4, duree: 15 },
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
         // (… LA CHARGE DE LA TÊTE SEULE — Keko, 15/12 : tant qu'il a un corps, c'est l'étreinte ; tête seule, cinq courses
@@ -1079,7 +1086,7 @@ export const VAISSEAU = {
     // maximum d'aujourd'hui, étalé entre 1 et 100 » : `vivantsMin` au niveau 1, `vivantsMax` au niveau `vivantsNiveau`, en
     // ligne droite ; chaque joueur de plus, `vivantsParJoueur` de plus — voir `vivantsMaxDe` (PUIS PAR JOUEUR, 04/12 : chacun ce plafond, de son côté — voir `Ennemi.pour`). D'abord 120, fixe, quel que
     // soit l'équipage)
-    continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMin: 40, vivantsMax: 120, /** (100 → 57 : la courbe exponentielle, au même moment — 04/12, voir `xpCourbe`) */ vivantsNiveau: 57, /** (PENDANT UN GRAND, MOINS DE MONDE — Keko, 30/11 : « quand un mini-boss spawn, on diminue le nombre de monstres à côté pour centrer l'attention sur lui, on ralentit le rythme de spawn ; et durant le boss, pareil — sinon, impossible avec l'écran saturé » : le rythme du flot ET son plafond, multipliés par `miniBoss` tant qu'un mini-boss vit, par `boss` tant que le boss vit ou naît — voir `calmeDesGrands`) (… PLUS DE FLOT DU TOUT PENDANT LE MINI-BOSS — Keko, 06/12 : « on peut faire durer le combat du mini-boss à l'infini tant qu'on ne le tue pas, et engranger un maximum de cristaux » ; la rage, une durée, des ennemis sans cristaux écartés — « ça pénalise les builds d'endurance » — : « on arrête le flow pendant le mini-boss, et on augmente ses points de vie de 20 % » : 0,5 → 0) */ pendantLesGrands: { miniBoss: 0.5, /** (… ET PENDANT LE BOSS FINAL — Keko, 06/12 : « arrête également le flow pendant le boss final » : 0,35 → 0) (… LE FLOT REVIENT, RÉDUIT COMME AVANT, PENDANT L'UN ET L'AUTRE — Keko, 07/12 : « plutôt que d'annuler le flot pendant le mini-boss et le boss, remets-les à un rythme réduit exactement comme avant, mais on ne bloque pas le timer de progression » : 0,5 et 0,35 ; contre la ferme, c'est la barre qui avance — voir `Monde.progression.miniBoss`) */ boss: 0.35, /** (PENDANT UN OBJECTIF, UN PEU MOINS — Keko, 03/12 : « tellement d'ennemis que l'accomplissement des objectifs devient virtuellement impossible » ; « on réduit légèrement le flot d'ennemis durant les objectifs » : tant qu'un événement est en cours, hors mini-boss et boss. *De moi.*) */ evenement: 0.75 }, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
+    continu: { actif: false as boolean, debut: 0.4, montee: 0.35, max: 4.5, vivantsMin: 40, vivantsMax: 120, /** (100 → 57 : la courbe exponentielle, au même moment — 04/12, voir `xpCourbe`) */ vivantsNiveau: 57, /** (PENDANT UN GRAND, MOINS DE MONDE — Keko, 30/11 : « quand un mini-boss spawn, on diminue le nombre de monstres à côté pour centrer l'attention sur lui, on ralentit le rythme de spawn ; et durant le boss, pareil — sinon, impossible avec l'écran saturé » : le rythme du flot ET son plafond, multipliés par `miniBoss` tant qu'un mini-boss vit, par `boss` tant que le boss vit ou naît — voir `calmeDesGrands`) (… PLUS DE FLOT DU TOUT PENDANT LE MINI-BOSS — Keko, 06/12 : « on peut faire durer le combat du mini-boss à l'infini tant qu'on ne le tue pas, et engranger un maximum de cristaux » ; la rage, une durée, des ennemis sans cristaux écartés — « ça pénalise les builds d'endurance » — : « on arrête le flow pendant le mini-boss, et on augmente ses points de vie de 20 % » : 0,5 → 0) */ pendantLesGrands: { miniBoss: 0.5, /** (… ET PENDANT LE BOSS FINAL — Keko, 06/12 : « arrête également le flow pendant le boss final » : 0,35 → 0) (… LE FLOT REVIENT, RÉDUIT COMME AVANT, PENDANT L'UN ET L'AUTRE — Keko, 07/12 : « plutôt que d'annuler le flot pendant le mini-boss et le boss, remets-les à un rythme réduit exactement comme avant, mais on ne bloque pas le timer de progression » : 0,5 et 0,35 ; contre la ferme, c'est la barre qui avance — voir `Monde.progression.miniBoss`) (… PLUS DE FLOT DU TOUT AU BOSS — Keko, 16/12 : « dès qu'on arrive au boss, on coupe le flow, on laisse le joueur finir les monstres, et là on fait spawn le boss, pour un vrai combat épique » : 0,35 → 0, dès que la barre atteint le boss — voir `progression.attenteMax`) */ boss: 0, /** (PENDANT UN OBJECTIF, UN PEU MOINS — Keko, 03/12 : « tellement d'ennemis que l'accomplissement des objectifs devient virtuellement impossible » ; « on réduit légèrement le flot d'ennemis durant les objectifs » : tant qu'un événement est en cours, hors mini-boss et boss. *De moi.*) */ evenement: 0.75 }, devant: 0.6, cone: 0.9, recycle: 460, etalement: 0.2 },
     eviteRoche: 24,
     /** LES TIREURS — cracheurs, lourds, bombardiers — JAMAIS PLUS DE TANT À LA FOIS PAR JOUEUR (Keko, 29/11 : ils restent à distance et s'accumulent ; au-delà, un petit naît à leur place ; par joueur, et le rayonneur à part — Keko, 04/12). */
     tireursMax: 5,
@@ -1124,6 +1131,13 @@ export const VAISSEAU = {
     coffres: { active: true as boolean, fenetres: [[0.05, 0.12], [0.55, 0.62], [0.88, 0.95]] as [number, number][], distanceMin: 400, distanceMax: 600, marge: 60, /** (la caisse fait 30 × 22) */ rayon: 14, /** (2 500 → 5 000 — Keko, 12/12 : « double les PV du coffre » ; puis 600, DIX PETITS — Keko, 14/12 : « réduire très nettement, à peu près 10 petits ») */ vie: 600, /** LA PUCE NE SE PREND QU'UNE FOIS BIEN VISIBLE, LE COFFRE DISPARU (Keko, 12/12 ; l'animation du coffre s'efface à 3,3 s — voir la page ; d'abord 0,9 s, le couvercle ouvert ; 3,4 → 2,7 — Keko, 14/12 : l'animation part de 0,72 s, il s'ouvre tout de suite, voir `AVANCE_DE_L_OUVERTURE` dans la page) */ puceApres: 2.7, /** Elle se prend coque contre son boîtier (la puce fait 26 pixels, pattes comprises) ; 7 → 11 — Keko, 12/12 : « c'est trop peu » (la marge des objets fait 16). */ contact: 11 },
     /** LA VICTOIRE : la partie finit `apres` secondes après le boss abattu (voir `menerLaProgression`). *Les 5 s sont de moi.* */
     victoire: { apres: 5 },
+    /**
+     * L'ARRIVÉE DU BOSS (Keko, 16/12 : « dès qu'on arrive au boss, on coupe le flow, on laisse le joueur finir les monstres,
+     * et là on fait spawn le boss ») : la barre au bout, le flot s'arrête (`continu.pendantLesGrands.boss`) et le boss attend
+     * qu'il n'y ait plus un ennemi en vie — `attenteMax` secondes au plus, qu'un ennemi coincé ne bloque pas la partie
+     * (`Monde.progression.attente`). *Les 60 s sont de moi.*
+     */
+    arriveeDuBoss: { attenteMax: 60 },
     progression: { active: true as boolean, /** (LES ÉVÉNEMENTS SUR TOUTE LA CARTE — Keko, 04/12 : « les faire spawn dans la map, indépendamment de la position du joueur ; ne jamais les faire spawn en superposition avec le contour du vortex ; on essaie d'occuper tout l'espace » : chacun tiré dans l'arène, sa zone à `margeDuBord` au moins de la tempête ; ce qu'il sème, réparti sur toute l'arène — voir `poserAuRang` ; faux, autour du vaisseau à leurs distances, comme avant — `&pres`) */ surLaCarte: true as boolean, margeDuBord: 40, duree: 900, etapes: [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6] as number[] /* (… À PAS ÉGAUX — Keko, 02/12 : « l'écart entre les événements le même qu'entre les événements et le mini-boss ; cinq étapes réparties de manière uniforme » : un sixième de barre entre chacune, et jusqu'au boss) */, miniBoss: { rang: 2 }, ordre: ['zone', 'defense', 'portails', 'couveuse', 'nids', 'or', 'capsules', 'anneaux'] as SorteDEvenement[], melange: true as boolean, premierImpose: false as boolean,
       // (… PLUS FACILES — Keko, 29/11 : « les objectifs sont beaucoup trop difficiles ; la zone est beaucoup trop petite ; le
       // relais beaucoup trop difficile à défendre, on n'a pas assez de dégâts pour nettoyer » : la zone 75 → 120 de rayon, 18
@@ -2995,7 +3009,7 @@ export type Monde = {
    * LA PROGRESSION DE LA PARTIE (voir `invasion.progression`) : le prochain événement (0 à 3, puis 4, le boss ; 5, finie),
    * ce qu'ont donné les passés, l'événement en cours, et combien sont réussis (une carte spéciale chacun).
    */
-  progression?: { temps: number; prochain: number; reussis: number; resultats: ('reussi' | 'rate')[]; enCours: EvenementDeLaPartie | null; /** LE MINI-BOSS EN VIE, À CÔTÉ (Keko, 07/12 : « on ne bloque pas le timer de progression ; dès que le mini-boss apparaît, la jauge continue de se remplir jusqu'au prochain événement ») : son rang et ses ids ; il n'est pas `enCours`, la barre avance et l'événement suivant part à son heure ; abattu, son résultat va à son rang. */ miniBoss?: { rang: number; ids: number[] } | null; /** Les sortes tirées pour cette partie, dans leur ordre (voir `progression.melange`). */ tirage?: SorteDEvenement[] }
+  progression?: { temps: number; prochain: number; reussis: number; resultats: ('reussi' | 'rate')[]; enCours: EvenementDeLaPartie | null; /** LE MINI-BOSS EN VIE, À CÔTÉ (Keko, 07/12 : « on ne bloque pas le timer de progression ; dès que le mini-boss apparaît, la jauge continue de se remplir jusqu'au prochain événement ») : son rang et ses ids ; il n'est pas `enCours`, la barre avance et l'événement suivant part à son heure ; abattu, son résultat va à son rang. */ miniBoss?: { rang: number; ids: number[] } | null; /** LA BARRE AU BOSS, L'ARÈNE PAS ENCORE NETTOYÉE (voir `arriveeDuBoss`) : depuis quand on l'attend ; `null` une fois né. */ attente?: number | null; /** Les sortes tirées pour cette partie, dans leur ordre (voir `progression.melange`). */ tirage?: SorteDEvenement[] }
   /** Combien de mini-boss sont nés (leur tour — voir `colosse.ordre`). */
   grandsNes?: number
   /** LE LÉVIATHAN (voir `invasion.serpent`) : la trace de sa tête (des points tous les 3, la tête d'abord), son cap, ses segments (la tête d'abord), son orbite. */
@@ -5068,7 +5082,10 @@ export function vivantsMaxDe(c: ConfigVaisseau, m: Monde): number {
 /** LE FLOT S'APAISE PENDANT UN GRAND (voir `continu.pendantLesGrands`) : 1 sans grand ; moins pendant un mini-boss ; encore moins pendant le boss. */
 export function calmeDesGrands(c: ConfigVaisseau, m: Monde): number {
   const G = c.invasion.continu.pendantLesGrands
-  if (m.serpent !== undefined || m.trouNoir !== undefined) return G.boss
+  // (… ET DÈS QUE LA BARRE ATTEINT LE BOSS — voir `arriveeDuBoss`)
+  const P = c.invasion.progression
+  const auBoss = P.active && m.progression != null && m.progression.prochain >= P.etapes.length && m.progression.temps >= P.duree
+  if (m.serpent !== undefined || m.trouNoir !== undefined || auBoss) return G.boss
   if (m.ennemis.some((e) => e.sorte === 'colosse' || e.sorte === 'spectre' || e.sorte === 'citadelle')) return G.miniBoss
   const en = m.progression?.enCours
   if (en != null && en.sorte !== 'boss' && en.sorte !== 'miniBoss') return G.evenement
@@ -6480,6 +6497,11 @@ function menerLaProgression(c: ConfigVaisseau, m: Monde, dt: number, ev: Eveneme
     return { x, y }
   }
   if (rang >= P.etapes.length) {
+    // (… L'ARÈNE NETTOYÉE D'ABORD — voir `arriveeDuBoss` : le flot coupé, on attend le dernier ennemi)
+    pr.attente ??= m.t
+    const restent = m.ennemis.some((e) => e.asteroide === undefined)
+    if (restent && m.t - pr.attente < c.invasion.arriveeDuBoss.attenteMax) return
+    pr.attente = null
     // (LE BOSS : le Léviathan — voir `invasion.serpent` ; d'abord, en attendant, les deux mini-boss à la fois)
     // (… QUI NAÎT D'UN TROU NOIR AU CENTRE DE L'ARÈNE : le trou s'ouvre ici ; le boss y est déjà, ramassé en son centre, à
     // la taille zéro — il en sortira quand le trou se sera emballé, voir `invasion.serpent.trou`)
@@ -6928,7 +6950,7 @@ export function cercleDeLEtreinte(c: ConfigVaisseau, vivants: Ennemi[]): { r: nu
   const breche = E.breche[0] + (E.breche[1] - E.breche[0]) * (1 - k)
   const arc = Math.PI * 2 * (1 - breche)
   const L = placeDuSegment(S, queue.segment?.rang ?? 0) + rayonDe(c, queue)
-  return { r: Math.max(E.rayonMin, L / arc), arc, vitesse: E.vitesse + (E.vitesseSeul - E.vitesse) * (1 - k) }
+  return { r: Math.max(E.rayonMin, (L / arc) * E.ampleur), arc, vitesse: E.vitesse + (E.vitesseSeul - E.vitesse) * (1 - k) }
 }
 /**
  * LE LÉVIATHAN (voir `invasion.serpent`) : sa tête nage autour du vaisseau — ou mène une attaque —, ses anneaux suivent sa
@@ -7133,12 +7155,12 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           const a0 = at.angle ?? Math.atan2(b.y - ce.y, b.x - ce.x)
           const ex = ce.x + Math.cos(a0) * C.r
           const ey = ce.y + Math.sin(a0) * C.r
-          if (Math.hypot(ex - b.x, ey - b.y) <= C.vitesse * dt) {
+          if (Math.hypot(ex - b.x, ey - b.y) <= E.approche * dt) {
             at.tourne = true
             at.parcouru = 0
           } else {
             se.cap = Math.atan2(ey - b.y, ex - b.x)
-            vitesse = C.vitesse
+            vitesse = E.approche
           }
         }
         if (at.tourne === true) {
