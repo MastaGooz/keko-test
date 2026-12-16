@@ -30103,6 +30103,25 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         talentA = tReel
       }
     }
+    // (`&hasard=N` : N CARTES PRISES AU HASARD, sans écran, comme les niveaux 1 à N — les spéciales aux niveaux 10, 20… à
+    // leur place — Keko, 16/12 : « une partie qui simule la puissance de feu de fin de partie, pour tester le boss »)
+    if (VORTEX && parametres.has('hasard') && !choixDEssaiOuvert && enJeu && t - arriveA > 1.5 && choixDeTalent === null && !estInvite) {
+      choixDEssaiOuvert = true
+      const n = Math.max(1, Math.floor(Number(parametres.get('hasard')) || 50))
+      for (let k = 1; k <= n; k++) {
+        m.invasion.niveau = k
+        const ch = { aFaire: 1, rang: k }
+        const cartes = cartesDuChoix(ch, null)
+        if (cartes.length === 0) continue
+        const i = Math.floor(tire(graineDuVol + 4093, k, 17) * cartes.length) % cartes.length
+        const bassin = bassinDuChoix(null)
+        prendreLeTalent(cartes[i])
+        apresLaPriseDans(0, CONF, bassin, i)
+      }
+      m.invasion.niveau = n
+      m.coque = CONF.coque
+      m.bouclier = CONF.bouclier.points
+    }
     if (VORTEX && parametres.has('choix') && !choixDEssaiOuvert && enJeu && t - arriveA > 1.5 && choixDeTalent === null && !estInvite && (!(COOP || estHote) || autres.length > 0)) {
       choixDEssaiOuvert = true
       choixDeTalent = ouvrirLeChoix(0)
