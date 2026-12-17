@@ -11139,9 +11139,22 @@ function menerLesSillons(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
   })
   if (m.sillons.length === 0) return
   const touches: Ennemi[] = []
-  for (const si of m.sillons)
+  for (const si of m.sillons) {
+    // (la boîte de la traînée d'abord : un insecte loin d'elle ne se compare pas à chacun de ses bouts — Keko, 17/12, la
+    // bobine qui faisait ramer ; les mêmes touchés)
+    let bx0 = Infinity
+    let by0 = Infinity
+    let bx1 = -Infinity
+    let by1 = -Infinity
+    for (const g of si.segments) {
+      bx0 = Math.min(bx0, g.x0, g.x1)
+      by0 = Math.min(by0, g.y0, g.y1)
+      bx1 = Math.max(bx1, g.x0, g.x1)
+      by1 = Math.max(by1, g.y0, g.y1)
+    }
     for (const e of m.ennemis) {
       const r = rayonDe(c, e) + si.largeur
+      if (e.corps.x < bx0 - r || e.corps.x > bx1 + r || e.corps.y < by0 - r || e.corps.y > by1 + r) continue
       if (!si.segments.some((g) => distanceAuSegment(e.corps.x, e.corps.y, g.x0, g.y0, g.x1, g.y1) <= r)) continue
       blesser(m, e, si.dps * dt, si.arme)
       if (si.gel !== undefined) geler(c, m, e, si.gel.duree, si.gel.ralenti, ev)
@@ -11149,6 +11162,7 @@ function menerLesSillons(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[
       if (si.electrocution !== undefined) electrocuter(c, m, e, si.electrocution, ev)
       touches.push(e)
     }
+  }
   for (const e of touches) if (e.pv <= 0 && m.ennemis.includes(e)) abattreLEnnemi(c, m, e, ev)
 }
 /** Une balise laser de l'Empire (voir `Arme.lien`) : en vol, son élan et son temps de vol ; posée, l'instant où elle s'est posée. */

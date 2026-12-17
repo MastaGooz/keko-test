@@ -16192,16 +16192,27 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     // (DES PLAQUES TIRÉES DE L'INSTANT DE LEUR BOUT — Keko : « elle disparaît par à-coups, comme si elle se contractait » :
     // elles étaient semées tous les tant de chemin EN PARTANT DU PLUS VIEUX BOUT, et chaque bout qui s'éteignait décalait
     // toutes les plaques d'un coup. Une plaque par dixième de seconde de pose, maintenant : elle ne bouge plus de sa vie)
+    // (RIEN HORS DE LA VUE, ET MOINS DE PLAQUES — Keko, 17/12 : « un copain qui jouait la bobine tesla disait que son téléphone
+    // ramait à mort » : la grille couvrait toutes les traînées, hors de l'écran comprises, et une traînée large — toute la
+    // zone de la boule, 42 et plus — posait une plaque tous les 4 pixels de course : chaque pixel du ruban inscrit dix fois.
+    // Une plaque par TRANCHE de temps plus longue quand le ruban est large — leur bord ne festonne pas d'un demi-pixel —, et
+    // seuls les pixels de l'écran)
+    const vx0 = camera.x - W / 2
+    const vy0 = camera.y - centreY()
+    const vx1 = vx0 + W
+    const vy1 = vy0 + H
     const plaques: { x: number; y: number; r: number; k: number; demi: number }[] = []
     for (const si of m.sillons) {
       if (si.parSegment !== true || si.gel !== undefined) continue
       const demi = Math.max(6, si.largeur)
+      const duree = 0.1 * Math.max(1, Math.round(demi / 14))
       let avant = NaN
       for (const g of si.segments) {
         const pose = g.t ?? si.nee
-        const tranche = Math.floor(pose * 10)
+        const tranche = Math.floor(pose / duree)
         if (tranche === avant) continue
         avant = tranche
+        if (g.x0 + demi < vx0 || g.x0 - demi > vx1 || g.y0 + demi < vy0 || g.y0 - demi > vy1) continue
         const reste = si.duree - (m.t - pose)
         if (reste <= 0) continue
         // (elle rétrécit sur sa dernière seconde et pâlit sur sa dernière demie, en douceur)
@@ -16225,6 +16236,11 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       x1 = Math.max(x1, Math.ceil(q.x + q.r))
       y1 = Math.max(y1, Math.ceil(q.y + q.r))
     }
+    x0 = Math.max(x0, Math.floor(vx0))
+    y0 = Math.max(y0, Math.floor(vy0))
+    x1 = Math.min(x1, Math.ceil(vx1))
+    y1 = Math.min(y1, Math.ceil(vy1))
+    if (x1 < x0 || y1 < y0) return
     const lw = x1 - x0 + 1
     const lh = y1 - y0 + 1
     if (grilleDuSol.fond.length < lw * lh) grilleDuSol = { fond: new Float32Array(lw * lh * 2), vif: new Float32Array(lw * lh * 2) }
@@ -16254,7 +16270,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const t21 = t * 2.1
     for (let y = y0; y <= y1; y++) {
       const ligne = (y - y0) * lw - x0
-      const sy = Math.sin(y * 0.23 + t26) * 2.6
+      const sy = sinVite(y * 0.23 + t26) * 2.6
       for (let x = x0; x <= x1; x++) {
         const f = fond[ligne + x]
         if (f <= 0) continue
@@ -16264,8 +16280,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const k = f * f * vif[ligne + x]
         if (k <= 0.01) continue
         // (deux ondes tordues l'une par l'autre ; un terme lent de plus casse la régularité — sans lui, des écailles en
-        // rangées, VU en capture)
-        const veine = Math.abs(Math.sin(x * 0.41 + sy + Math.sin(x * 0.11 - y * 0.17) * 1.6) + Math.sin(y * 0.37 - x * 0.19 - t21 + Math.sin(x * 0.29 + y * 0.07) * 1.3))
+        // rangées, VU en capture ; le sinus en table, `sinVite`)
+        const veine = Math.abs(sinVite(x * 0.41 + sy + sinVite(x * 0.11 - y * 0.17) * 1.6) + sinVite(y * 0.37 - x * 0.19 - t21 + sinVite(x * 0.29 + y * 0.07) * 1.3))
         if (veine < 0.16) {
           const sur = Math.abs(((((x + y) * 0.7 + front) % 900) + 900) % 900 - 450) < 6
           // (`blend`, une vraie transparence : `dot` la trame, et les veines sortaient en pointillés — VU en capture)
@@ -17477,6 +17493,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const demi = Math.max(6, si.largeur)
         for (const [n, g] of si.segments.entries()) {
           if (n % 3 !== 0) continue
+          // (rien hors de la vue — Keko, 17/12, la bobine qui faisait ramer)
+          if (Math.abs(g.x0 - camera.x) > W / 2 + demi + 8 || Math.abs(g.y0 - camera.y) > H + demi) continue
           const k = fondu((m.t - (g.t ?? si.nee)) / si.duree)
           if (k <= 0) continue
           const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0) || 1
@@ -20551,22 +20569,95 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       const a = aq - (sens * L * k) / n
       return [cx + Math.cos(a) * (r + dr), cy + Math.sin(a) * (r + dr)]
     }
-    // (le ruban qui luit, la largeur de la tête)
-    for (let k = 0; k <= n; k += 2) {
+    // (RIEN HORS DE LA VUE — Keko, 17/12, la baisse de performance de l'encerclement : MESURÉ, ses lueurs parcouraient leur
+    // carré entier, hors de l'écran compris, tout autour du cercle ; seuls les pas dont le point est en vue se dessinent)
+    const marge = demi * 1.6
+    const vu = (k: number): boolean => {
       const [x, y] = pt(k, 0)
-      p.glow(x, y, demi * 1.3, TOILE[4], 0.16 * bat)
+      const sx = x - camera.x + W / 2
+      const sy = y - camera.y + centreY()
+      return sx > -marge && sx < W + marge && sy > -marge && sy < H + marge
     }
-    for (const dr of [-demi * 0.55, demi * 0.55]) for (let k = 0; k < n; k++) p.line(...pt(k, dr), ...pt(k + 1, dr), TOILE[3], 0.35 * bat)
+    const enVue = Array.from({ length: n + 1 }, (_, k) => vu(k))
+    // (le ruban qui luit, la largeur de la tête — EN UNE PASSE, rangée par rangée, les seuls pixels de l'arc en vue, PAR
+    // BLOCS DE 2 × 2 (une lueur douce n'en montre pas les marches) : d'abord une lueur ronde tous les 12 pixels du cercle,
+    // qui se recouvraient trois fois ; leur somme, le même profil. MESURÉ au banc : trois fois moins cher)
+    const g = demi * 1.3
+    const ox = W / 2 - camera.x
+    const oy = centreY() - camera.y
+    const scx = cx + ox
+    const scy = cy + oy
+    const kMax = 0.16 * bat * 1.45
+    p.place(0, 0)
+    for (let sy = 0; sy < H; sy += 2) {
+      const wy = sy + 1 - scy
+      if (Math.abs(wy) > r + g) continue
+      const xo = Math.sqrt((r + g) ** 2 - wy * wy)
+      const xi = Math.abs(wy) < r - g ? Math.sqrt((r - g) ** 2 - wy * wy) : 0
+      // (les deux moitiés de la rangée, en blocs pairs, sans se recouvrir — voir `anneauDeTelegraphe`)
+      const fin = Math.ceil(scx - xi) | 1
+      for (const [s0, s1] of [[Math.floor(scx - xo) & ~1, fin], [Math.max(fin + 1, Math.floor(scx + xi) & ~1), Math.ceil(scx + xo)]])
+        for (let sx = Math.max(0, s0); sx <= Math.min(W - 1, s1); sx += 2) {
+          const wx = sx + 1 - scx
+          const f = 1 - Math.abs(Math.sqrt(wx * wx + wy * wy) - r) / g
+          if (f <= 0) continue
+          let d = ((aq - Math.atan2(wy, wx)) * sens) % (Math.PI * 2)
+          if (d < 0) d += Math.PI * 2
+          if (d > L) continue
+          const k = kMax * f * f * f
+          p.light(sx, sy, TOILE[4], k)
+          p.light(sx + 1, sy, TOILE[4], k)
+          p.light(sx, sy + 1, TOILE[4], k)
+          p.light(sx + 1, sy + 1, TOILE[4], k)
+        }
+    }
+    p.place(ox, oy)
+    for (const dr of [-demi * 0.55, demi * 0.55]) for (let k = 0; k < n; k++) if (enVue[k] || enVue[k + 1]) p.line(...pt(k, dr), ...pt(k + 1, dr), TOILE[3], 0.35 * bat)
     // (trois éclairs qui serpentent, retirés à chaque image)
     const graine = Math.floor(t * 20)
     for (let f = 0; f < 3; f++) {
       let avant = pt(0, 0)
       for (let k = 1; k <= n; k++) {
+        if (!enVue[k - 1] && !enVue[k]) continue
         const h = Math.sin((k * 12.9898 + f * 78.233 + graine * 37.719) * 43758.5453)
         const ici = pt(k, (h - Math.floor(h) - 0.5) * demi * 1.3)
+        // (le point d'avant, sauté hors de la vue, se recalcule : l'éclair reste continu à son entrée)
+        if (!enVue[k - 1]) {
+          const h0 = Math.sin(((k - 1) * 12.9898 + f * 78.233 + graine * 37.719) * 43758.5453)
+          avant = k - 1 === 0 ? pt(0, 0) : pt(k - 1, (h0 - Math.floor(h0) - 0.5) * demi * 1.3)
+        }
         p.line(...avant, ...ici, f === 0 ? TOILE[6] : TOILE[5], (f === 0 ? 0.95 : 0.6) * bat)
         avant = ici
       }
+    }
+  }
+  /**
+   * UN ANNEAU DE TÉLÉGRAPHE, EN UNE PASSE (en pixels d'écran ; voir l'étreinte du Léviathan) : rangée par rangée, seuls les
+   * pixels de l'anneau EN VUE — entre `ri` et `ro`, légèrement remplis, et ses deux bords de `epais` pixels, en dedans de
+   * chaque cercle, comme `ring`. Le même dessin qu'un `disc` et deux `ring`, sans parcourir tout l'écran trois fois.
+   */
+  function anneauDeTelegraphe(p: Peintre, cx: number, cy: number, ri: number, ro: number, epais: number, plein: number, aPlein: number, bord: number, aBord: number): void {
+    if (ro <= 0) return
+    const rc = Math.max(0, ri - epais)
+    const pas = (s0: number, s1: number, sy: number, wy: number): void => {
+      for (let sx = Math.max(0, s0); sx <= Math.min(W - 1, s1); sx++) {
+        const wx = sx + 0.5 - cx
+        const d = Math.sqrt(wx * wx + wy * wy)
+        if (d > ro || d < rc) continue
+        if (d >= ri) p.blend(sx, sy, plein, aPlein)
+        if (d >= ro - epais || d <= ri) p.dot(sx, sy, bord, aBord)
+      }
+    }
+    for (let sy = 0; sy < H; sy++) {
+      const wy = sy + 0.5 - cy
+      if (Math.abs(wy) > ro) continue
+      const xo = Math.sqrt(ro * ro - wy * wy)
+      const xi = Math.abs(wy) < rc ? Math.sqrt(rc * rc - wy * wy) : 0
+      // (la seconde moitié commence après la première : sans dedans, elles se touchaient, et la colonne du centre était
+      // peinte deux fois — un trait vertical, VU en capture)
+      const fin = Math.ceil(cx - xi)
+      pas(Math.floor(cx - xo), fin, sy, wy)
+      pas(Math.max(fin + 1, Math.floor(cx + xi)), Math.ceil(cx + xo), sy, wy)
     }
   }
   function dessinerUneBande(p: Peintre, x0: number, y0: number, dx: number, dy: number, L: number, largeur: number, u: number, fige: boolean): void {
@@ -20657,14 +20748,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         const { x: cx, y: cy } = at.cible
         const C = at.cercle
         if (C !== undefined) {
-          p.place(W / 2 - camera.x, centreY() - camera.y)
           const demi = rayonDe(CONF, e)
           const ro = (C.r + demi) * ouvre
           const ri = Math.max(0, C.r - demi) * ouvre
-          p.disc(cx, cy, ro, () => TOILE[3], (d) => (d * ro >= ri ? (0.1 + 0.14 * u) * fond : 0))
           const epais = age >= prep - E.verrou || at.phase !== 'prepare' ? 2 : 1
-          p.ring(cx, cy, ro, epais, vif, (0.55 + 0.4 * u) * fond)
-          p.ring(cx, cy, ri, epais, vif, (0.55 + 0.4 * u) * fond)
+          // (EN UNE PASSE, LES SEULS PIXELS DE L'ANNEAU EN VUE — Keko, 17/12 : « une petite baisse de performance quand il fait
+          // son encerclement » : MESURÉ, ce télégraphe prenait 60 % de l'image — un disque plein de son rayon et deux cercles,
+          // chacun parcourant tout l'écran, une arc-tangente par pixel ; le même dessin, maintenant)
+          p.place(0, 0)
+          anneauDeTelegraphe(p, cx - camera.x + W / 2, cy - camera.y + centreY(), ri, ro, epais, TOILE[3], (0.1 + 0.14 * u) * fond, vif, (0.55 + 0.4 * u) * fond)
+          p.place(W / 2 - camera.x, centreY() - camera.y)
           if (at.phase === 'agit' && (at.trainee ?? 0) > 0) dessinerLAnneauElectrique(p, e, at, cx, cy, C.r, demi)
           p.place(0, 0)
         }

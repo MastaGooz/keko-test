@@ -14850,6 +14850,21 @@ rapide. OK pour tes propositions » (les phases).
   monte d'une quinte et se brise, sur le craquement de l'anneau), tout son corps
   secoué 0,45 s (3 pixels au plus, `TREMBLEMENT_DU_LEVIATHAN`), l'écran un peu, le
   téléphone 40 ms.
+- **L'encerclement et la traînée de la bobine allégés** (17/12, Keko : « une
+  petite baisse de performance quand il fait son encerclement » ; « un copain
+  qui jouait la bobine tesla, son téléphone ramait à mort ») : MESURÉ au
+  profileur, le télégraphe de l'étreinte prenait 60 % de l'image — un disque
+  plein de son rayon et deux cercles, chacun parcourant tout l'écran avec une
+  arc-tangente par pixel ; une seule passe sur les pixels de l'anneau en vue
+  (`anneauDeTelegraphe`), et la lueur de l'anneau électrique, qui était une
+  lueur ronde tous les 12 pixels, hors de l'écran comprises, en une passe par
+  blocs de 2 × 2 (trois fois moins chère au banc). 30 % de l'image après, et
+  1,8 fois plus d'images. Le sol électrique de la bobine ne calcule plus que
+  l'écran (sa grille couvrait toutes les traînées), pose moins de plaques quand
+  il est large (une par tranche de 0,1 s × largeur / 14 : chaque pixel était
+  inscrit dix fois) et lit ses sinus en table ; la règle ne compare plus aux
+  bouts d'une traînée l'insecte hors de sa boîte. Reste le plus cher du boss :
+  ses boucliers (≈ 30 %).
 - **Les effets finissent, le joueur abattu** (17/12, Keko : « quand je meurs,
   certains effets restent à l'infini », une fumée de l'onde de choc de
   l'obusier) : rien ne menait plus les ondes de choc ni les répliques une fois
