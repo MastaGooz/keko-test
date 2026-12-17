@@ -339,6 +339,8 @@ const NOUVEAUX_LUMINA = {
   leviathanSouffle: { fichiers: ['leviathan-souffle.wav'], gain: 0.7 },
   spectreTeleport: { fichiers: ['spectre-teleport.wav'], gain: 0.55 },
   leviathanCri: { fichiers: ['leviathan-cri.wav'], gain: 0.7 },
+  // (… ET SON CRI DE DOULEUR, un anneau détruit — Keko, 17/12 : « un petit cri » : `scripts/lumina/leviathan-blesse.ts`, 1,1 s)
+  leviathanBlesse: { fichiers: ['leviathan-blesse.wav'], gain: 0.6 },
   grandMort: { fichiers: ['grand-mort.wav'], gain: 0.7 },
   // (… ET LE COFFRE QUI S'OUVRE, LA PUCE PRISE — Keko, 12/12 : nos recettes `scripts/lumina/coffre-ouverture.ts`, calée sur
   // l'animation du coffre, 3,5 s, et `puce-prise.ts`, un arpège numérique qui monte, 0,8 s)
@@ -347,7 +349,7 @@ const NOUVEAUX_LUMINA = {
   // (… ET LA VICTOIRE — Keko, 14/12 : « un son différent pour la victoire » : `scripts/lumina/victoire.ts`, une montée de
   // cuivres, la timbale et l'accord de do majeur à la frappe du titre, 2,8 s)
   victoire: { fichiers: ['victoire.wav'], gain: 0.7 },
-} as Record<'coffreOuverture' | 'pucePrise' | 'victoire' | 'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'colosseCharge' | 'leviathanCharge' | 'leviathanBoulet' | 'colosseAtterrit' | 'grandSalve' | 'spectreRayon' | 'spectreGrandRayon' | 'leviathanSouffle' | 'spectreTeleport' | 'leviathanCri' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
+} as Record<'coffreOuverture' | 'pucePrise' | 'victoire' | 'reanimation' | 'coupeDeScie' | 'implosion' | 'deploiement' | 'annonceEvenement' | 'annonceGrand' | 'grandPrepareCharge' | 'grandPrepareTir' | 'grandCharge' | 'colosseCharge' | 'leviathanCharge' | 'leviathanBoulet' | 'colosseAtterrit' | 'grandSalve' | 'spectreRayon' | 'spectreGrandRayon' | 'leviathanSouffle' | 'spectreTeleport' | 'leviathanCri' | 'leviathanBlesse' | 'grandMort', { fichiers: string[]; gain: number; /** Un passe-bas à la lecture (Hz). */ passeBas?: number }>
 const nouveauxLumina = new Map<keyof typeof NOUVEAUX_LUMINA, AudioBuffer[]>()
 const prisesJouees = new Map<keyof typeof NOUVEAUX_LUMINA, number>()
 try {

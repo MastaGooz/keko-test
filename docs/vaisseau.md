@@ -14844,6 +14844,12 @@ rapide. OK pour tes propositions » (les phases).
   le rayon, la tête seule).
 - **Le télégraphe en bande a son bout fermé** (le rayon du Léviathan, ceux du
   spectre).
+- **Un anneau détruit, il crie et tremble** (17/12, Keko : « un petit cri, qu'il
+  vibre, un petit feedback un peu juicy ») : son cri de douleur en Lumina
+  (`scripts/lumina/leviathan-blesse.ts`, 1,1 s — sa gorge plus haute qui jaillit,
+  monte d'une quinte et se brise, sur le craquement de l'anneau), tout son corps
+  secoué 0,45 s (3 pixels au plus, `TREMBLEMENT_DU_LEVIATHAN`), l'écran un peu, le
+  téléphone 40 ms.
 - **Les effets finissent, le joueur abattu** (17/12, Keko : « quand je meurs,
   certains effets restent à l'infini », une fumée de l'onde de choc de
   l'obusier) : rien ne menait plus les ondes de choc ni les répliques une fois

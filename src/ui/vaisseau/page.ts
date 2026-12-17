@@ -22265,6 +22265,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
   }
   const ECLAT_DE_SPHERE = [N.hex('#5af0d8'), N.hex('#2ab8b0')]
   /** Un segment du Léviathan qui explose, de `force` 1 (un anneau) à 3 (la fin de la tête). */
+  /** Quand le dernier anneau du Léviathan a été détruit, et combien de secondes son corps tremble (voir `segmentDetruit`). *De moi.* */
+  let leviathanBlesseA = -10
+  const TREMBLEMENT_DU_LEVIATHAN = 0.45
   function exploserUnSegment(x: number, y: number, rayon: number, force: number, plaques = 0): void {
     if (plaques > 0) semerDesMorceaux(x, y, rayon, plaques, force)
     // (… EN PLASMA ROUGE, SA SIGNATURE — Keko, 29/11 : « des explosions de couleur rougeâtre, un peu signature, plutôt que
@@ -24491,8 +24494,10 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // fond, rien — voir `CRANS_DE_NAISSANCE`)
         const kn = croissanceDuSegment(CONF, m, e)
         if (kn < 0.08) continue
-        const sx = b.x - camera.x + W / 2
-        const sy = b.y - camera.y + centreY()
+        // (LE LÉVIATHAN BLESSÉ TREMBLE — voir `segmentDetruit` : chaque segment secoué au hasard, de moins en moins)
+        const tremblement = e.segment !== undefined ? Math.max(0, 1 - (t - leviathanBlesseA) / TREMBLEMENT_DU_LEVIATHAN) : 0
+        const sx = b.x - camera.x + W / 2 + (tremblement > 0 ? Math.round((R.next() - 0.5) * 6 * tremblement) : 0)
+        const sy = b.y - camera.y + centreY() + (tremblement > 0 ? Math.round((R.next() - 0.5) * 6 * tremblement) : 0)
         // (LE FLASH BLANC D'UN COUP, BEAUCOUP PLUS COURT — Keko, 21/11 : « quand je tire très vite, ils sont quasiment en
         // permanence blancs » : 0,1 s d'abord, deux images maintenant)
         const blanchi = t - (toucheEnnemiA.get(e.id) ?? -10) < 0.035
@@ -29752,7 +29757,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
             finDuLeviathan = { x: ev.x, y: ev.y, rayon: ev.rayon, cap: ev.cap, t0: t, prochaine: t, fini: false }
             jouerUnNouveau('grandMort')
           }
-          else exploserUnSegment(ev.x, ev.y, ev.rayon, 1, 6)
+          else {
+            exploserUnSegment(ev.x, ev.y, ev.rayon, 1, 6)
+            // (… ET IL CRIE ET TREMBLE TOUT ENTIER — Keko, 17/12 : « quand on détruit un segment du boss, qu'il fasse un petit cri
+            // et qu'il vibre, un petit feedback un peu juicy » : son cri de douleur, en Lumina ; son corps secoué
+            // `TREMBLEMENT_DU_LEVIATHAN` secondes — voir `dessinerLesEnnemis` —, l'écran un peu, le téléphone)
+            jouerUnNouveau('leviathanBlesse')
+            leviathanBlesseA = t
+            secouer(2.5, 0.3)
+            if (typeof navigator.vibrate === 'function') vibrer(40)
+          }
           break
         }
         case 'impactDuSilo': {
