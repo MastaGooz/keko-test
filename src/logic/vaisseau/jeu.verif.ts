@@ -7935,7 +7935,13 @@ for (const vortex of [true, false]) {
   let changements = 0
   let avant = -1
   // (… L'ÉTREINTE TOURNE TANT QU'UN PILOTE EST DANS L'ANNEAU — Keko, 16/12 : immobiles, ils y restent ; on regarde 80 s)
+  // (… L'ANNEAU FERMÉ NE FINIT QU'ANNEAU VULNÉRABLE CASSÉ — Keko, 17/12 : on le casse)
   for (let i = 0; i < 60 * 80; i++) {
+    const at2 = w2.ennemis.find((e) => e.id === w2.serpent?.ids[0])?.attaque
+    if (at2?.sorte === 'etreinte' && at2.ferme === true) {
+      const q = w2.ennemis.find((e) => e.id === at2.anneau)
+      if (q !== undefined) q.pv = 0
+    }
     avancerLEquipage([cfg, cfg], w2, 1 / 60, [{ x: 0, y: 0 }, { x: 0, y: 0 }], undefined, false)
     const k = w2.serpent?.cible?.k
     if (k !== undefined) vus.add(k)
@@ -8574,6 +8580,82 @@ for (const vortex of [true, false]) {
   verifier(`la jauge du Léviathan : le fléau givrant sur sa queue remplit celle de sa tête (${(tete.stagger ?? 0).toFixed(0)}, ou étourdie : ${(tete.stunA ?? 0) > w.t}), pas celle de la queue (${queue?.stagger ?? 0})`, ((tete.stagger ?? 0) > 0 || (tete.stunA ?? 0) > w.t) && (queue?.stagger ?? 0) === 0)
 }
 
+// LES ROCHES REBONDISSENT SUR LE LÉVIATHAN (Keko, 17/12 — voir `rebondirSurLeLeviathan`) : posée entre deux anneaux, et
+// lancée sur lui, une roche en est sortie, sa vitesse renvoyée ; l'anneau n'a pas bougé
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 95)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  const ids = faireNaitreLeSerpent(cfg, w, [])
+  for (let k = 0; k < 60 * 30 && w.serpent?.naissance !== undefined; k++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const [a, b] = [5, 6].map((k) => w.ennemis.find((e) => e.id === ids[k])!)
+  const nx = -(b.corps.y - a.corps.y)
+  const ny = b.corps.x - a.corps.x
+  const n = Math.hypot(nx, ny) || 1
+  const roche: Ennemi = { id: 9960, corps: { ...nouveauVaisseau(), x: (a.corps.x + b.corps.x) / 2 + (nx / n) * 4, y: (a.corps.y + b.corps.y) / 2 + (ny / n) * 4, vx: (-nx / n) * 80, vy: (-ny / n) * 80 }, pv: 500, fait: 'marche', roche: null, forage: null, tirA: 0, butin: 0, cargaison: { fer: 0, or: 0, cristal: 0 }, grand: true, asteroide: { rayon: 12, graine: 1, angle0: 0, vitesseAngulaire: 0, pvMax: 500 } }
+  w.ennemis.push(roche)
+  // (le vaisseau près d'elle : loin de lui, une roche qui s'éloigne quitte le champ)
+  w.vaisseau = { ...w.vaisseau, x: roche.corps.x + (nx / n) * 120, y: roche.corps.y + (ny / n) * 120, vx: 0, vy: 0 }
+  avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const [a2, b2] = [5, 6].map((k) => w.ennemis.find((e) => e.id === ids[k])!)
+  const ax = b2.corps.x - a2.corps.x
+  const ay = b2.corps.y - a2.corps.y
+  const u = Math.max(0, Math.min(1, ((roche.corps.x - a2.corps.x) * ax + (roche.corps.y - a2.corps.y) * ay) / (ax * ax + ay * ay)))
+  const d = Math.hypot(roche.corps.x - (a2.corps.x + ax * u), roche.corps.y - (a2.corps.y + ay * u))
+  const min = 12 + rayonDe(cfg, a2) * (1 - u) + rayonDe(cfg, b2) * u
+  const renvoyee = roche.corps.vx * (-nx / n) + roche.corps.vy * (-ny / n) <= 0
+  verifier(`les roches rebondissent sur le Léviathan : posée entre deux anneaux, elle en est sortie (${d.toFixed(1)} de son corps, ${min.toFixed(1)} au moins), sa vitesse renvoyée (${renvoyee})`, d >= min - 1 && renvoyee)
+}
+
+// L'ANNEAU ÉLECTRIQUE DU LÉVIATHAN (Keko, 17/12 — voir `serpent.attaques.etreinte`) : le tour fait, le vaisseau dedans,
+// l'anneau se ferme et ne finit plus de lui-même ; la queue y tire son boulet ; on le casse — l'anneau vulnérable abattu —,
+// ou on traverse l'électricité, blessé, et c'est fini
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const essai = (fin: 'reste' | 'casse' | 'traverse'): { ferme: number; fini: number; electrise: number; boulets: number; touche: boolean } => {
+    const w = nouveauMonde(cfg, 91)
+    w.invasion.prochainA = 1e9
+    w.prochainColosseA = 1e9
+    w.prochaineAverseA = 1e9
+    const ids = faireNaitreLeSerpent(cfg, w, [])
+    const r = { ferme: -1, fini: -1, electrise: 0, boulets: 0, touche: false }
+    let pos = { x: 0, y: 0 }
+    for (let k = 0; k < 60 * 30 && r.fini < 0; k++) {
+      const at = w.ennemis.find((e) => e.id === ids[0])?.attaque
+      if (at?.sorte === 'etreinte' && at.ferme === true && r.ferme < 0) r.ferme = w.t
+      if (r.ferme >= 0 && (at?.sorte !== 'etreinte' || at.phase !== 'agit')) r.fini = w.t
+      if (r.ferme >= 0 && w.t - r.ferme > 6 && at?.sorte === 'etreinte' && at.cible !== undefined && at.cercle !== undefined) {
+        if (fin === 'casse') {
+          const q = w.ennemis.find((e) => e.id === at.anneau)
+          if (q !== undefined) q.pv = 0
+        }
+        if (fin === 'traverse' && pos.x === 0 && pos.y === 0) {
+          // (au milieu de la traînée, sur le cercle ; puis dehors)
+          const q = w.ennemis.find((e) => e.id === ids[ids.length - 1])!
+          const aq = Math.atan2(q.corps.y - at.cible.y, q.corps.x - at.cible.x)
+          const a = aq - (at.sens ?? 1) * (at.trainee ?? 0) / 2
+          pos = { x: at.cible.x + Math.cos(a) * at.cercle.r, y: at.cible.y + Math.sin(a) * at.cercle.r }
+        } else if (fin === 'traverse') pos = { x: pos.x * 1.02, y: pos.y * 1.02 }
+      }
+      const coque0 = w.coque
+      w.vaisseau = { ...w.vaisseau, x: pos.x, y: pos.y, vx: 0, vy: 0 }
+      for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
+        if (ev.type === 'etreinteElectrise') r.electrise++
+        if (ev.type === 'serpentTire' && ev.gros === true && r.ferme >= 0) r.boulets++
+      }
+      if (r.ferme >= 0) r.touche ||= w.coque < coque0
+    }
+    return r
+  }
+  const reste = essai('reste')
+  const casse = essai('casse')
+  const traverse = essai('traverse')
+  verifier(`l'anneau électrique : fermé (${reste.ferme >= 0}), immobile dedans il dure (${reste.fini < 0 ? 'toujours' : (reste.fini - reste.ferme).toFixed(1) + ' s'}), le boulet de la queue y tire (${reste.boulets}) ; l'anneau vulnérable cassé, fini (${casse.fini >= 0}, ${casse.electrise} électrisé) ; l'électricité traversée, électrisé (${traverse.electrise}) et fini (${traverse.fini >= 0})`,
+    reste.ferme >= 0 && reste.fini < 0 && reste.boulets > 0 && casse.fini >= 0 && casse.electrise === 0 && traverse.electrise === 1 && traverse.fini >= 0)
+}
+
 // LES EFFETS FINISSENT, LE JOUEUR ABATTU (Keko, 17/12 : « quand je meurs, certains effets restent à l'infini ») : l'onde
 // de choc déjà partie s'éteint ; le sillon accroché au vaisseau part avec lui
 {
@@ -8680,7 +8762,9 @@ for (const vortex of [true, false]) {
     }
     let cap0: number | null = null
     for (let k = 0; k < 60 * 40; k++) {
-      w2.vaisseau = { ...w2.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+      // (… L'ANNEAU FERMÉ : le vaisseau en sort — Keko, 17/12)
+      const at2 = w2.ennemis.find((e) => e.id === ids2[0])?.attaque
+      w2.vaisseau = { ...w2.vaisseau, x: at2?.sorte === 'etreinte' && at2.ferme === true ? 900 : 0, y: 0, vx: 0, vy: 0 }
       for (const ev of avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 }).evenements) {
         if (ev.type === 'colossePrepare' && ev.id === ids2[0]) r.sortes.push(ev.attaque ?? ev.sorte)
         if (ev.type === 'serpentTire' && ev.gros === true) r.boulets++
@@ -8727,8 +8811,11 @@ for (const vortex of [true, false]) {
     const a = Math.atan2(q.corps.y, q.corps.x)
     const d = loin ? B.portee + 200 : B.portee / 2
     w.vaisseau = { ...w.vaisseau, x: q.corps.x + Math.cos(a) * d, y: q.corps.y + Math.sin(a) * d, vx: 0, vy: 0 }
+    // (… HORS DE L'ÉTREINTE : dedans, il vise à toute distance — Keko, 17/12)
+    const etr = w.ennemis.find((e) => e.id === ids[0])?.attaque
+    const enEtreinte = etr?.sorte === 'etreinte' && etr.phase !== 'repos'
     for (const ev of avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 }).evenements) {
-      if (ev.type === 'bouletSeCharge' && loin) charges++
+      if (ev.type === 'bouletSeCharge' && loin && !enEtreinte) charges++
       if (ev.type === 'serpentTire' && ev.gros === true) (boulets++, (deLaQueue &&= ev.id === ids[ids.length - 1]), (rayon = Math.max(0, ...w.tirs.map((t) => t.gros ?? 0))))
     }
     if ((w.ennemis.find((e) => e.id === ids[0])?.attaque?.sorte as string) === 'boulet') teteBoulet = true

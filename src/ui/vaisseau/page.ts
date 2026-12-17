@@ -20532,6 +20532,43 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
    * — ses deux bords fins, à peine remplie, qui se remplit de son départ vers son bout (`u`, 0 à 1) ; figée, ses bords
    * s'épaississent ; dans le dernier quart, elle bat en clair.
    */
+  /**
+   * L'ANNEAU ÉLECTRIQUE DU LÉVIATHAN (Keko, 17/12 : « la queue laisse une traînée d'électricité rouge derrière elle, qui
+   * relie la queue à la tête » — voir `serpent.attaques.etreinte`) : sur le cercle, de la queue vers l'arrière, sur
+   * `trainee` radians — un ruban rouge qui luit, et trois éclairs qui serpentent dedans, retirés à chaque image ; une fois
+   * l'anneau fermé, il bat.
+   */
+  function dessinerLAnneauElectrique(p: Peintre, tete: Ennemi, at: NonNullable<Ennemi['attaque']>, cx: number, cy: number, r: number, demi: number): void {
+    const ids = m.serpent?.ids ?? []
+    const queue = [...ids].reverse().map((id) => m.ennemis.find((x) => x.id === id)).find((x) => x !== undefined)
+    if (queue === undefined || queue === tete) return
+    const sens = at.sens ?? 1
+    const aq = Math.atan2(queue.corps.y - cy, queue.corps.x - cx)
+    const L = at.trainee ?? 0
+    const n = Math.max(4, Math.ceil((L * r) / 6))
+    const bat = at.ferme === true ? 0.75 + 0.25 * Math.sin(t * 12) : 1
+    const pt = (k: number, dr: number): [number, number] => {
+      const a = aq - (sens * L * k) / n
+      return [cx + Math.cos(a) * (r + dr), cy + Math.sin(a) * (r + dr)]
+    }
+    // (le ruban qui luit, la largeur de la tête)
+    for (let k = 0; k <= n; k += 2) {
+      const [x, y] = pt(k, 0)
+      p.glow(x, y, demi * 1.3, TOILE[4], 0.16 * bat)
+    }
+    for (const dr of [-demi * 0.55, demi * 0.55]) for (let k = 0; k < n; k++) p.line(...pt(k, dr), ...pt(k + 1, dr), TOILE[3], 0.35 * bat)
+    // (trois éclairs qui serpentent, retirés à chaque image)
+    const graine = Math.floor(t * 20)
+    for (let f = 0; f < 3; f++) {
+      let avant = pt(0, 0)
+      for (let k = 1; k <= n; k++) {
+        const h = Math.sin((k * 12.9898 + f * 78.233 + graine * 37.719) * 43758.5453)
+        const ici = pt(k, (h - Math.floor(h) - 0.5) * demi * 1.3)
+        p.line(...avant, ...ici, f === 0 ? TOILE[6] : TOILE[5], (f === 0 ? 0.95 : 0.6) * bat)
+        avant = ici
+      }
+    }
+  }
   function dessinerUneBande(p: Peintre, x0: number, y0: number, dx: number, dy: number, L: number, largeur: number, u: number, fige: boolean): void {
     const demi = largeur / 2
     const en = (l: number, cc: number): [number, number] => [x0 + dx * l - dy * cc, y0 + dy * l + dx * cc]
@@ -20541,9 +20578,13 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const a = 0.5 + 0.5 * u
     p.line(...en(0, -demi), ...en(L, -demi), vif, a)
     p.line(...en(0, demi), ...en(L, demi), vif, a)
+    // (… ET SON BOUT, FERMÉ — Keko, 17/12 : « le contour fait les longueurs, mais pas le petit bout à la fin ; comme tous les
+    // télégraphes, il a une fermeture »)
+    p.line(...en(L, -demi), ...en(L, demi), vif, a)
     if (fige) {
-      p.line(...en(0, -demi - 1), ...en(L, -demi - 1), vif, a * 0.6)
-      p.line(...en(0, demi + 1), ...en(L, demi + 1), vif, a * 0.6)
+      p.line(...en(0, -demi - 1), ...en(L + 1, -demi - 1), vif, a * 0.6)
+      p.line(...en(0, demi + 1), ...en(L + 1, demi + 1), vif, a * 0.6)
+      p.line(...en(L + 1, -demi - 1), ...en(L + 1, demi + 1), vif, a * 0.6)
     }
   }
   /**
@@ -20598,9 +20639,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         dessinerLesTelegraphesDeLaCitadelle(p, e)
         continue
       }
-      // (… LE TOUR FAIT, IL S'EFFACE — Keko, 17/12 : « une fois que le ver a fini de faire le tour du télégraphe, on l'enlève,
-      // et on le laisse faire le tour ; sinon le joueur se dit qu'il ne faut pas sortir de là »)
-      if (e.sorte === 'serpent' && e.segment?.rang === 0 && at?.sorte === 'etreinte' && at.cible !== undefined && (at.phase === 'prepare' || (at.phase === 'agit' && !(at.tourne === true && (at.parcouru ?? 0) >= Math.PI * 2)))) {
+      // (… LE TOUR FAIT, IL S'EFFAÇAIT — Keko, 17/12 ; puis, l'anneau électrique : « on remet le télégraphe de l'anneau comme il
+      // était, on arrête de l'enlever » — il reste tant que dure l'attaque)
+      if (e.sorte === 'serpent' && e.segment?.rang === 0 && at?.sorte === 'etreinte' && at.cible !== undefined && (at.phase === 'prepare' || at.phase === 'agit')) {
         // (L'ÉTREINTE — Keko, 16/12, voir `serpent.attaques.etreinte` : « un anneau en télégraphe, comme ça le joueur sait
         // exactement l'anneau dans lequel le boss se déplace ; il fait la largeur de la tête ; on n'indique pas le trou » :
         // L'ANNEAU ENTIER où passera sa tête, qui se remplit, ses deux bords en trait — d'abord l'arc seul, la brèche marquée
@@ -20624,6 +20665,7 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
           const epais = age >= prep - E.verrou || at.phase !== 'prepare' ? 2 : 1
           p.ring(cx, cy, ro, epais, vif, (0.55 + 0.4 * u) * fond)
           p.ring(cx, cy, ri, epais, vif, (0.55 + 0.4 * u) * fond)
+          if (at.phase === 'agit' && (at.trainee ?? 0) > 0) dessinerLAnneauElectrique(p, e, at, cx, cy, C.r, demi)
           p.place(0, 0)
         }
         continue
@@ -24535,7 +24577,8 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         // (… PAS PENDANT QU'IL NAÎT DU TROU NOIR — Keko, 12/12, les FPS à son apparition : MESURÉ, ses seize boucliers, un
         // cinquième de l'image ; il est tout entier invincible et encore petit, ils paraissent quand il est sorti)
         if (e.segment !== undefined && e.invincible === true && !(e.segment !== undefined && m.serpent?.naissance !== undefined))
-          bouclierAutour(p, sx, sy, Math.round(rayonDe(CONF, e) * 1.9 * echelleDuDessin + 8), e.id, (q) => dessinerUnInsecte(q, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t))
+          // (… LA TÊTE PLUS LARGE : ses mandibules dépassent — Keko, 17/12 : « elles sont coupées net au bout, selon leur orientation »)
+          bouclierAutour(p, sx, sy, Math.round(rayonDe(CONF, e) * (e.segment?.rang === 0 ? 2.4 : 1.9) * echelleDuDessin + 8), e.id, (q) => dessinerUnInsecte(q, sx, sy, b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t))
         else dessinerUnInsecte(p, sx, sy, e.sorte === 'clignoteur' ? toupieDuClignoteur(e) : b.cap, e.id * 1.7, blanchi, e.fait === 'aggro', undefined, e.sorte, e.acide !== undefined && e.acide.jusque > m.t, (e.geleA ?? -1) > m.t)
         // (LE GARDIEN : son cœur bat en rouge, le générateur de ses boucliers)
         if (e.sorte === 'gardien') p.glow(sx, sy, 10, ROUGE_DU_BOUCLIER[3], 0.35 + 0.25 * Math.sin(t * 5 + e.id))

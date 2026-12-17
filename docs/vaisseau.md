@@ -14823,6 +14823,27 @@ rapide. OK pour tes propositions » (les phases).
   une fois le tour fait, on enlève le télégraphe et on le laisse tourner ») :
   la pose est un tour entier à 900 (d'abord son arc seul, la brèche sans
   passage) ; l'anneau rouge disparaît ensuite, le ver continue de tourner.
+  **Puis l'anneau électrique** (17/12, Keko : « le bout de sa queue laisse une
+  traînée d'électricité rouge qui relie la queue à la tête ; le joueur ne peut
+  plus s'échapper ; il doit casser l'anneau vulnérable, ou traverser
+  l'électricité et prendre des dégâts » ; « tant qu'il y a un joueur en vie
+  dans l'anneau, l'attaque continue ») : le télégraphe reste tout du long ;
+  derrière la queue, sur le cercle, une traînée électrique (ce que la queue a
+  parcouru, la brèche une fois le tour fait), 3 morsures à la traverser. Le
+  tour fait : personne dedans, il reprend son cycle ; sinon l'anneau se FERME,
+  sans limite de temps, jusqu'à l'anneau vulnérable abattu ou plus aucun pilote
+  en vie dedans. Le boulet de la queue ne vise alors que les pilotes dedans, à
+  toute distance ; les pilotes dehors (à plusieurs) prennent la salve de tous
+  les anneaux, 1,5 s après puis toutes les 3,5 s (chiffres de moi).
+- **Les roches rebondissent sur le Léviathan** (17/12, Keko : « elles passent
+  entre ses anneaux ») : son corps est une chaîne de capsules d'un anneau au
+  suivant (`rebondirSurLeLeviathan`) ; la roche en sort et rebondit, lui ne
+  bouge pas.
+- **Les mandibules de sa tête ne sont plus coupées** : le carré où chaque
+  segment est recopié pour son bouclier était trop petit pour elles (×1,9 → ×2,4
+  le rayon, la tête seule).
+- **Le télégraphe en bande a son bout fermé** (le rayon du Léviathan, ceux du
+  spectre).
 - **Les effets finissent, le joueur abattu** (17/12, Keko : « quand je meurs,
   certains effets restent à l'infini », une fumée de l'onde de choc de
   l'obusier) : rien ne menait plus les ondes de choc ni les répliques une fois

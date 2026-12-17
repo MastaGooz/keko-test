@@ -774,7 +774,18 @@ export const VAISSEAU = {
         // (… IL REFERME LE CERCLE D'UN TRAIT, PUIS RALENTIT — Keko, 16/12 : « si on élargit le cercle, le boss met plus
         // longtemps à le remplir, donc le joueur peut quand même s'échapper » : son premier arc à `pose`, près d'une seconde ;
         // un vaisseau de base n'y fait qu'une centaine, le bord est à 200 ; ensuite, `vitesse` à `vitesseSeul`. *900 est de moi*)
-        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 170, ampleur: 1.4, approche: 650, pose: 900, breche: [0.25, 0.5], vitesse: 190, vitesseSeul: 300, degats: 4, duree: 15 },
+        // (… L'ANNEAU ÉLECTRIQUE — Keko, 17/12 : « à partir du moment où le boss rentre dans l'anneau, le bout de sa queue — l'anneau
+        // vulnérable — laisse une traînée d'électricité rouge qui relie la queue à la tête ; le joueur ne peut plus
+        // s'échapper ; s'il est sorti avant que le boss y soit placé, l'anneau disparaît et il reprend son cycle ; le joueur doit
+        // casser l'anneau vulnérable pour mettre fin à l'attaque, ou il traverse l'électricité, prend des dégâts, et c'est
+        // fini » ; puis « tant qu'il y a un joueur en vie dans l'anneau, l'attaque continue ») : derrière la queue, sur le
+        // cercle, la traînée (`Ennemi.attaque.trainee`) — sa longueur est ce que la queue a parcouru dans l'anneau, la brèche
+        // une fois le tour fait ; la traverser coûte `electricite.degats` morsures. Le tour fait, un pilote dedans : L'ANNEAU
+        // SE FERME (`ferme`) — plus de limite de temps ; fini quand l'anneau vulnérable du moment est abattu, ou qu'aucun
+        // pilote en vie n'est plus dedans. Fermé, les pilotes DEHORS (à plusieurs) prennent la salve de tous ses anneaux,
+        // `salve.premiere` secondes après, puis toutes les `salve.tous` ; personne dehors, pas de salve. Le boulet de la queue
+        // ne vise que les pilotes dedans (voir `boulet`). *Chiffres de moi.*
+        etreinte: { prepare: 1.4, verrou: 0.4, rayonMin: 170, ampleur: 1.4, approche: 650, pose: 900, breche: [0.25, 0.5], vitesse: 190, vitesseSeul: 300, degats: 4, duree: 15, electricite: { degats: 3 }, salve: { premiere: 1.5, tous: 3.5 } },
         /** (TROIS CHARGES D'AFFILÉE — Keko, 30/11 : « la charge est un peu facile à éviter ; trois charges qui s'enchaînent » :
          * au bout de son couloir, il en retélégraphie une autre, plus vite (`prepareSuite`), de là où il est arrivé) */
         // (… LA CHARGE DE LA TÊTE SEULE — Keko, 15/12 : tant qu'il a un corps, c'est l'étreinte ; tête seule, cinq courses
@@ -2761,7 +2772,7 @@ export type Ennemi = {
   staggerGivreA?: number
   stunA?: number
   /** L'ATTAQUE EN COURS DU COLOSSE (voir `menerLeColosse`) : laquelle, sa phase et depuis quand, sa direction et son départ, s'il a touché, combien de vagues parties. */
-  attaque?: { sorte: 'charge' | 'etreinte' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee' | 'obus' | 'bordee' | 'saut'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[]; /** L'ÉTREINTE DU LÉVIATHAN (voir `serpent.attaques.etreinte`) : le centre de son cercle (`cible`), s'il en fait déjà le tour, l'angle de sa tête, son sens, l'angle parcouru. LE SOUFFLE balayé : `angle`, son départ, `sens`. */ tourne?: boolean; angle?: number; sens?: number; parcouru?: number; /** Son cercle (voir `cercleDeLEtreinte`) : son rayon, l'arc que décrit sa tête, sa vitesse. */ cercle?: { r: number; arc: number; vitesse: number }; /** LE SOUFFLE DU LÉVIATHAN (voir `serpent.attaques.souffle`) : sa largeur et ses dégâts, à son corps. */ largeur?: number; degats?: number }
+  attaque?: { sorte: 'charge' | 'etreinte' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee' | 'obus' | 'bordee' | 'saut'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[]; /** L'ÉTREINTE DU LÉVIATHAN (voir `serpent.attaques.etreinte`) : le centre de son cercle (`cible`), s'il en fait déjà le tour, l'angle de sa tête, son sens, l'angle parcouru. LE SOUFFLE balayé : `angle`, son départ, `sens`. */ tourne?: boolean; angle?: number; sens?: number; parcouru?: number; /** L'ANNEAU ÉLECTRIQUE (voir `serpent.attaques.etreinte`) : la traînée derrière la queue, en radians du cercle ; l'anneau fermé, et l'anneau vulnérable qui l'a fermé ; sa salve vers les pilotes dehors — depuis quand elle part, et la prochaine. */ trainee?: number; ferme?: boolean; anneau?: number; salveDepuis?: number; salveA?: number; /** Son cercle (voir `cercleDeLEtreinte`) : son rayon, l'arc que décrit sa tête, sa vitesse. */ cercle?: { r: number; arc: number; vitesse: number }; /** LE SOUFFLE DU LÉVIATHAN (voir `serpent.attaques.souffle`) : sa largeur et ses dégâts, à son corps. */ largeur?: number; degats?: number }
   /** Quand le colosse pourra attaquer, et combien d'attaques il a lancées. */
   attaqueA?: number
   coups?: number
@@ -3163,6 +3174,8 @@ export type Evenement =
   | { type: 'serpentTire'; id: number; x: number; y: number; dx: number; dy: number; /** Le boulet de sa queue (voir `serpent.attaques.boulet`). */ gros?: boolean }
   /** LA QUEUE DU LÉVIATHAN COMMENCE À CHARGER SON BOULET (voir `serpent.attaques.boulet`) : pas un télégraphe, l'animation. */
   | { type: 'bouletSeCharge'; id: number; x: number; y: number }
+  /** UN PILOTE TRAVERSE L'ANNEAU ÉLECTRIQUE DU LÉVIATHAN (voir `serpent.attaques.etreinte`). */
+  | { type: 'etreinteElectrise'; x: number; y: number }
   | { type: 'ramasse'; x: number; y: number; par: 'joueur' | 'ennemi'; minerai: Minerai; /** Un cristal VIOLET (les missions du vortex). */ super?: boolean }
   /** Une pépite déposée à la station. */
   | { type: 'extrait'; x: number; y: number; pepites: number; cargaison: Cargaison }
@@ -4561,8 +4574,10 @@ function centreDuChamp(c: ConfigVaisseau, m: Monde): Vecteur {
 function heurterLesRoches(c: ConfigVaisseau, m: Monde): void {
   const roches = m.ennemis.filter((e) => e.asteroide !== undefined)
   if (roches.length === 0) return
+  rebondirSurLeLeviathan(c, m, roches)
   for (const e of m.ennemis) {
-    if (e.asteroide !== undefined) continue
+    // (… PAS LE LÉVIATHAN : c'est la roche qui rebondit sur lui — voir `rebondirSurLeLeviathan`)
+    if (e.asteroide !== undefined || e.segment !== undefined) continue
     for (const r of roches) {
       const dx = e.corps.x - r.corps.x
       const dy = e.corps.y - r.corps.y
@@ -4571,6 +4586,43 @@ function heurterLesRoches(c: ConfigVaisseau, m: Monde): void {
       if (d >= min) continue
       e.corps = { ...e.corps, x: r.corps.x + (dx / d) * min, y: r.corps.y + (dy / d) * min }
       break
+    }
+  }
+}
+
+/**
+ * LES ROCHES REBONDISSENT SUR LE LÉVIATHAN (Keko, 17/12 : « les astéroïdes passent entre ses anneaux ; qu'ils rebondissent
+ * sur le boss, car il est très massif, et qu'ils ne se glissent pas entre les anneaux ») : son corps est une chaîne de
+ * capsules, d'un anneau en vie au suivant ; une roche qui y entre en est sortie, et sa vitesse rebondit (`derive.rebond`).
+ * Lui ne bouge pas. Ni les coffres, ni les roches d'une tempête, qui ont leur course.
+ */
+function rebondirSurLeLeviathan(c: ConfigVaisseau, m: Monde, roches: Ennemi[]): void {
+  const se = m.serpent
+  if (se === undefined || se.naissance !== undefined) return
+  const segs = se.ids.map((id) => m.ennemis.find((e) => e.id === id)).filter((e): e is Ennemi => e !== undefined)
+  if (segs.length === 0) return
+  for (const r of roches) {
+    if (r.asteroide!.coffre === true || r.averse !== undefined) continue
+    const R = r.asteroide!.rayon
+    for (let k = 0; k < segs.length; k++) {
+      const a = segs[k]
+      const b = segs[Math.min(segs.length - 1, k + 1)]
+      const ax = b.corps.x - a.corps.x
+      const ay = b.corps.y - a.corps.y
+      const l2 = ax * ax + ay * ay
+      const u = l2 > 0 ? Math.max(0, Math.min(1, ((r.corps.x - a.corps.x) * ax + (r.corps.y - a.corps.y) * ay) / l2)) : 0
+      const px = a.corps.x + ax * u
+      const py = a.corps.y + ay * u
+      const min = R + rayonDe(c, a) * (1 - u) + rayonDe(c, b) * u
+      const dx = r.corps.x - px
+      const dy = r.corps.y - py
+      const d = Math.hypot(dx, dy)
+      if (d >= min) continue
+      const nx = d > 0.001 ? dx / d : 1
+      const ny = d > 0.001 ? dy / d : 0
+      const vn = r.corps.vx * nx + r.corps.vy * ny
+      const rebond = vn < 0 ? (1 + c.derive.rebond) * vn : 0
+      r.corps = { ...r.corps, x: px + nx * min, y: py + ny * min, vx: r.corps.vx - nx * rebond, vy: r.corps.vy - ny * rebond }
     }
   }
 }
@@ -7009,19 +7061,27 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     if (se.naissance !== undefined) se.bouletA = Math.max(se.bouletA, m.t + B.premiere)
     // (… PLUS DE BOULET, LA TÊTE SEULE : plus de queue — voir `serpent.attaques.phases`)
     if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id || phase === 3)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
+    // (… PENDANT L'ÉTREINTE, SUR LES PILOTES DANS L'ANNEAU, JAMAIS DEHORS — Keko, 17/12 : « on fait bien tirer la grosse boule
+    // sur le joueur ou les joueurs à l'intérieur de l'anneau ; elle ne doit jamais être tirée vers l'extérieur, même si un
+    // joueur passe près de la queue » : dedans, à toute distance ; dehors, jamais)
+    const et = tete?.attaque?.sorte === 'etreinte' && tete.attaque.cible !== undefined && tete.attaque.cercle !== undefined && tete.attaque.phase !== 'repos' ? tete.attaque : undefined
+    const visables = et === undefined ? volants.filter((x) => Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) <= B.portee) : volants.filter((x) => Math.hypot(x.v.x - et.cible!.x, x.v.y - et.cible!.y) < et.cercle!.r - rayonDe(c, tete!))
     if (se.boulet === undefined) {
-      if (enVol && !etourdi && phase < 3 && se.naissance === undefined && m.t >= se.bouletA && volants.some((x) => Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) <= B.portee)) {
+      if (enVol && !etourdi && phase < 3 && se.naissance === undefined && m.t >= se.bouletA && visables.length > 0) {
         se.boulet = { depuis: m.t, id: queue.id }
         ev.push({ type: 'bouletSeCharge', id: queue.id, x: queue.corps.x, y: queue.corps.y })
       }
     } else if (m.t - se.boulet.depuis >= B.prepare) {
       // (IL PART : de la queue, droit sur le vaisseau — à plusieurs, le plus proche d'elle)
       queue.crachatA = m.t
-      const vq = volants.reduce<Vaisseau>((p, x) => (Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) < Math.hypot(p.x - queue.corps.x, p.y - queue.corps.y) ? x.v : p), v)
+      const vq = (et === undefined ? volants : visables).reduce<Vaisseau | null>((p, x) => (p === null || Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) < Math.hypot(p.x - queue.corps.x, p.y - queue.corps.y) ? x.v : p), et === undefined ? v : null)
+      if (vq === null) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
+      else {
       const a0 = Math.atan2(vq.y - queue.corps.y, vq.x - queue.corps.x)
       m.tirs.push({ id: m.prochainId++, x: queue.corps.x, y: queue.corps.y, vx: Math.cos(a0) * B.vitesse, vy: Math.sin(a0) * B.vitesse, vie: B.vie, degats: c.invasion.morsure * B.degats * faiblesseDe(c, m, queue), arme: 'crachat', gros: B.gros, transperce: { roches: [], vaisseau: false, horsDeVue: B.horsDeVue } })
       ev.push({ type: 'serpentTire', id: queue.id, x: queue.corps.x, y: queue.corps.y, dx: Math.cos(a0), dy: Math.sin(a0), gros: true })
       ;(se.boulet = undefined), (se.bouletA = m.t + B.recharge)
+      }
     }
   }
   // LA TÊTE : elle nage, ou mène son attaque
@@ -7166,11 +7226,12 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
             vitesse = E.approche
           }
         }
+        const tour = Math.PI * 2
+        const queue = vivants[vivants.length - 1]
         if (at.tourne === true) {
           // (le premier TOUR ENTIER d'un trait, à `pose` — Keko, 17/12 : « qu'il fasse un tour complet, qu'aucune partie du
           // télégraphe ne soit pas touchée par son mouvement ; un joueur qui reste sur le télégraphe se fera toucher » ;
           // d'abord son arc seul, qui laissait la brèche sans passage ; puis il tourne à sa vitesse)
-          const tour = Math.PI * 2
           const dq = Math.min(((at.parcouru ?? 0) < tour ? E.pose : C.vitesse) * dt, Math.max(C.vitesse * dt, (tour - (at.parcouru ?? 0)) * C.r)) / C.r
           at.parcouru = (at.parcouru ?? 0) + dq
           at.angle = (at.angle ?? 0) + (at.sens ?? 1) * dq
@@ -7182,14 +7243,56 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           // que le joueur n'est pas sorti » : son arc décrit au moins une fois, il s'arrête quand plus aucun n'est en deçà du
           // bord extérieur de l'anneau ; d'abord, l'arc décrit une fois, il repartait nager. Sa tête frappe une fois par tour)
           if (Math.floor(at.parcouru / (Math.PI * 2)) > Math.floor((at.parcouru - dq) / (Math.PI * 2))) at.roches = []
-          const dedans = volants.some((x) => Math.hypot(x.v.x - ce.x, x.v.y - ce.y) < C.r + rayonDe(c, tete) + c.rayon)
-          if (at.parcouru >= tour && !dedans) (at.phase = 'repos'), (at.depuis = m.t)
+          const bord = C.r + rayonDe(c, tete) + c.rayon
+          const dedans = volants.some((x) => Math.hypot(x.v.x - ce.x, x.v.y - ce.y) < bord)
+          // (LA TRAÎNÉE ÉLECTRIQUE derrière la queue, sur le cercle — voir `etreinte.electricite` : ce que la queue a parcouru
+          // dans l'anneau, au plus la brèche entre elle et la tête)
+          const sens = at.sens ?? 1
+          const aq = Math.atan2(queue.corps.y - ce.y, queue.corps.x - ce.x)
+          const surLeCercle = queue !== tete && Math.abs(Math.hypot(queue.corps.x - ce.x, queue.corps.y - ce.y) - C.r) < 8
+          const corps = ((((at.angle ?? 0) - aq) * sens) % tour + tour) % tour
+          at.trainee = surLeCercle && at.parcouru > corps ? Math.min(tour - corps, at.parcouru - corps) : 0
+          if (at.trainee > 0)
+            for (const x of volants) {
+              if ((at.roches ?? []).includes(-1000 - x.k)) continue
+              if (Math.abs(Math.hypot(x.v.x - ce.x, x.v.y - ce.y) - C.r) > rayonDe(c, tete) + c.rayon) continue
+              const ax = Math.atan2(x.v.y - ce.y, x.v.x - ce.x)
+              if ((((aq - ax) * sens) % tour + tour) % tour > at.trainee) continue
+              ;(at.roches ??= []).push(-1000 - x.k)
+              blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * E.electricite.degats * faiblesseDe(c, m, tete), ev)
+              ev.push({ type: 'etreinteElectrise', x: x.v.x, y: x.v.y })
+            }
+          // (LE TOUR FAIT : personne dedans, il reprend son cycle ; quelqu'un, L'ANNEAU SE FERME, jusqu'à ce que l'anneau
+          // vulnérable du moment soit abattu, ou que plus aucun pilote en vie n'y soit)
+          if (at.parcouru >= tour) {
+            if (at.ferme !== true) {
+              if (!dedans) (at.phase = 'repos'), (at.depuis = m.t)
+              else (at.ferme = true), (at.anneau = queue.id), (at.salveA = m.t + E.salve.premiere)
+            } else if (!dedans || queue.id !== at.anneau) (at.phase = 'repos'), (at.depuis = m.t)
+          }
+          // (FERMÉ, LA SALVE DE SES ANNEAUX SUR LES PILOTES DEHORS — à plusieurs ; personne dehors, rien)
+          if (at.ferme === true && at.phase === 'agit') {
+            const dehors = volants.filter((x) => Math.hypot(x.v.x - ce.x, x.v.y - ce.y) >= bord)
+            if (at.salveDepuis === undefined && dehors.length > 0 && m.t >= (at.salveA ?? 0)) (at.salveDepuis = m.t), (at.vagues = 0)
+            if (at.salveDepuis !== undefined) {
+              while (dehors.length > 0 && at.vagues < vivants.length && m.t - at.salveDepuis >= at.vagues * A.salve.pas) {
+                const e = vivants[at.vagues]
+                const cible = dehors.reduce((p0, x) => (Math.hypot(x.v.x - e.corps.x, x.v.y - e.corps.y) < Math.hypot(p0.v.x - e.corps.x, p0.v.y - e.corps.y) ? x : p0))
+                e.crachatA = m.t
+                const a0 = Math.atan2(cible.v.y - e.corps.y, cible.v.x - e.corps.x)
+                m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: A.salve.gros })
+                ev.push({ type: 'serpentTire', id: e.id, x: e.corps.x, y: e.corps.y, dx: Math.cos(a0), dy: Math.sin(a0) })
+                at.vagues += 1
+              }
+              if (dehors.length === 0 || at.vagues >= vivants.length) (at.salveDepuis = undefined), (at.salveA = m.t + E.salve.tous)
+            }
+          }
         }
         // (sa tête frappe chacun qu'elle percute, une fois)
         for (const x of volants)
           if (!(at.roches ?? []).includes(-1 - x.k) && Math.hypot(x.v.x - b.x, x.v.y - b.y) <= rayonDe(c, tete) + c.rayon) (at.roches ??= []).push(-1 - x.k), blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * E.degats * faiblesseDe(c, m, tete), ev)
-        // (au plus `duree` secondes : qu'il ne tourne pas sans fin s'il n'atteint pas son cercle, ou si l'on reste dedans)
-        if (age > E.duree) (at.phase = 'repos'), (at.depuis = m.t)
+        // (au plus `duree` secondes : qu'il ne tourne pas sans fin s'il n'atteint pas son cercle — L'ANNEAU FERMÉ, sans limite)
+        if (at.ferme !== true && age > E.duree) (at.phase = 'repos'), (at.depuis = m.t)
       } else if (at.phase === 'agit' && at.sorte === 'large') {
         // (LE RAYON QUI BALAIE, LA TÊTE SEULE : immobile, il tourne avec son rayon, qui blesse chacun qu'il touche une fois)
         vitesse = 0
