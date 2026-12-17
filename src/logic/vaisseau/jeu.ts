@@ -745,12 +745,13 @@ export const VAISSEAU = {
       attaques: { premiere: 3, pause: 2.2, repos: 0.6, anticipe: 0.5,
         /**
          * SES TROIS PHASES (Keko, 15/12 : « le rayon et la charge ne dépendent ni de son corps ni des phases du boss ; c'est
-         * deux problèmes à corriger ») : 1, LE CORPS ENTIER — plus de `moitie` de ses anneaux —, lent et lourd ; 2, ENTAMÉ, il
+         * deux problèmes à corriger ») : 1, LE CORPS ENTIER — moins de `deuxieme` anneaux cassés (Keko, 17/12 : « au bout de 8
+         * anneaux cassés, on passe en phase 2 » ; d'abord `moitie` 0,5 de ses anneaux, le même seuil sur 15) —, lent et lourd ; 2, ENTAMÉ, il
          * nage à `nage[1]` et ENCHAÎNE SES ATTAQUES DEUX PAR DEUX (`enchaine` secondes entre les deux d'une paire) ; 3, LA TÊTE
          * SEULE, frénétique : plus de salve ni de boulet (plus d'anneau, plus de queue), la charge en courses droites et
          * rapides, le rayon court qui balaie, `pauseTete` entre deux. *Chiffres de moi.*
          */
-        phases: { moitie: 0.5, nage: [1, 1.2, 1.5], enchaine: 0.5, pauseTete: 1.1 },
+        phases: { deuxieme: 8, nage: [1, 1.2, 1.5], enchaine: 0.5, pauseTete: 1.1 },
         /**
          * L'ÉTREINTE, SA CHARGE TANT QU'IL A UN CORPS (Keko, 15/12) : un cercle se marque autour de sa cible `prepare`
          * secondes (il la suit, puis se fige ses `verrou` dernières) ; il y fonce, et le décrit — son corps suit sa trace.
@@ -6908,6 +6909,17 @@ function tailleDuSegment(S: ConfigVaisseau['invasion']['serpent'], k: number): n
   return k === 0 ? S.tailleTete : Math.round(2 * (S.tailleAnneau + ((S.tailleQueue - S.tailleAnneau) * (k - 1)) / Math.max(1, S.anneaux - 1))) / 2
 }
 /**
+ * LA VIE DU SEGMENT DE RANG `k` du Léviathan, en vies d'insecte : la tête, `vieTete` ; un anneau, PROPORTIONNELLE À SA TAILLE
+ * (Keko, 17/12 : « les anneaux du début sont plus petits que les derniers ; leur PV proportionnel à leur taille ») — `vie`
+ * à la taille moyenne des anneaux : la queue, fine, en a moins, ceux contre la tête plus, et le corps entier autant qu'avant.
+ */
+export function vieDuSegment(S: ConfigVaisseau['invasion']['serpent'], k: number): number {
+  if (k === 0) return S.vieTete
+  let somme = 0
+  for (let j = 1; j <= S.anneaux; j++) somme += tailleDuSegment(S, j)
+  return (S.vie * tailleDuSegment(S, k) * S.anneaux) / somme
+}
+/**
  * OÙ EST LE SEGMENT DE RANG `k` sur la trace, en distance derrière la tête (Keko, 29/11 : « les derniers anneaux semblent
  * détachés du reste du corps ») : `ecart` entre la tête et le premier anneau, puis un écart qui s'amincit AVEC les anneaux
  * (la moyenne des deux tailles, rapportée à `tailleAnneau`) — à pas fixe, la queue, deux fois plus fine, s'espaçait.
@@ -6938,7 +6950,7 @@ export function faireNaitreLeSerpent(c: ConfigVaisseau, m: Monde, ev: Evenement[
   for (let k = 0; k <= Math.min(n, S.enVie); k++) {
     const taille = tailleDuSegment(S, k)
     // (… fois les joueurs — voir `vieAPlusieurs`)
-    const pv = c.ennemi.pv * (k === 0 ? S.vieTete : S.vie) * vieAPlusieurs(c, m)
+    const pv = Math.round(c.ennemi.pv * vieDuSegment(S, k) * vieAPlusieurs(c, m))
     const q = trace[Math.min(trace.length - 1, Math.round(placeDuSegment(S, k) / 3))]
     const id = m.prochainId++
     m.ennemis.push({ id, corps: { ...nouveauVaisseau(), x: q.x, y: q.y, cap }, pv, fait: 'aggro', roche: null, forage: null, tirA: 1e9, butin: 0, cargaison: cargaisonVide(), mordA: 0, sorte: 'serpent', grand: true, boss: true, segment: { rang: k, taille, pvMax: pv } })
@@ -7035,7 +7047,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   const tete = vivants[0].segment!.rang === 0 ? vivants[0] : null
   // SA PHASE (voir `serpent.attaques.phases`) : au nombre de ses anneaux en vie ; quand elle change, il le dit
   const anneauxEnVie = vivants.length - (tete !== null ? 1 : 0)
-  const phase: 1 | 2 | 3 = anneauxEnVie === 0 ? 3 : anneauxEnVie > S.anneaux * A.phases.moitie ? 1 : 2
+  const phase: 1 | 2 | 3 = anneauxEnVie === 0 ? 3 : S.anneaux - anneauxEnVie < A.phases.deuxieme ? 1 : 2
   if (se.phase !== undefined && phase > se.phase) {
     const o = (tete ?? vivants[0]).corps
     ev.push({ type: 'serpentPhase', id: (tete ?? vivants[0]).id, x: o.x, y: o.y, phase })

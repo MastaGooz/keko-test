@@ -14850,6 +14850,14 @@ rapide. OK pour tes propositions » (les phases).
   monte d'une quinte et se brise, sur le craquement de l'anneau), tout son corps
   secoué 0,45 s (3 pixels au plus, `TREMBLEMENT_DU_LEVIATHAN`), l'écran un peu, le
   téléphone 40 ms.
+- **Les phases comptées en anneaux cassés, la vie des anneaux à leur taille**
+  (17/12, Keko : « au bout de 8 anneaux cassés, on passe en phase 2 » ; « leur
+  PV proportionnel à leur taille ») : `phases.deuxieme` 8 (d'abord `moitie`
+  0,5, le même seuil sur 15 anneaux) ; `vieDuSegment` — la queue (taille 4)
+  2 095, l'anneau contre la tête (taille 7) 3 665, le corps entier autant
+  qu'avant. Les entailles de sa barre suivent. Ce que fait la phase 2 reste à
+  trancher par Keko (aujourd'hui : il nage plus vite et enchaîne ses attaques
+  deux par deux).
 - **Un anneau abattu, le suivant vulnérable 0,5 s plus tard** (17/12, Keko :
   « l'explosion du respawn détruit un segment et endommage celui d'après ») :
   l'explosion frappe tous les anneaux d'une boucle ; l'anneau d'avant, encore

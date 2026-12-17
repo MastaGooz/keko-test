@@ -2,7 +2,7 @@
  * Vérifications du vaisseau, sans navigateur : le temps est injecté.
  */
 import { armeAmelioree, proposer } from './talents.ts'
-import { anneauVulnerable, blesser, abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, soignerParLesGardiens, cargaisonVide } from './jeu.ts'
+import { vieDuSegment, anneauVulnerable, blesser, abattreLEnnemi, filsDesTisseurs, lierLesVies, enLAir, remettreUnPilote, vaisseauxEnVol, vieAPlusieurs, ELEMENTAIRES, reductionDAffaiblissement, formeDeLaFlaque, formeDuGivre, faiblesseDe, menaceAIntercepter, intercepteur, croissanceDuSegment, type SorteDEvenement, type Monde, type Averse, vivantsMaxDe, SORTES_D_INSECTES, larvesDe, porteeTentaculaire, probaDeCritique, TRAJECTOIRE_DU_MISSILE, type Arme, placeDuDrone, recompenseDeFin, tableauVide, chanceDePlaque, ajouterUnPilote, avancerLEquipage, etatDuPilote, partDe, palierDeLaPartie, gabaritDInsecte, rayonDe, rocheDeLaTempete, vieMultipliee, cadenceDeLaVague, asteroideDeLaCase, coupeDUnCube, asteroidesAutour, avancer, avancerLeMonde, encaisser, purger, impactDuRayon, impactsDuRayon, lancerLaBombe, larguer, porteeDeLaBombe, MINERAIS, nouveauMonde, nouveauVaisseau, solidite, voler, totalDe, stationDeLaCase, stationLaPlusProche, VAISSEAU, verrouiller, ennemiLePlusProche, type ConfigVaisseau, type Ennemi, type Evenement, type Obus, type Vaisseau, xpDuNiveau, gemmesDuButin, tire, type Pepite, type SorteDInsecte, rocheDeLAverse, faireNaitreLeSerpent, tirerLesEvenements, poserLEvenement, vieDUnNid, superCristauxDe, gemmesSerties, cristauxDeLaViolette, soignerParLesGardiens, cargaisonVide } from './jeu.ts'
 import { acheter, configDuHangar, hangarNeuf, monter, pieceDe } from './hangar.ts'
 import { allegerLEnnemi, autourDe, depuisTexte, restaurerLEnnemi, retirerLesPilotes, retirerUnPilote, versTexte, vuDu, vuDuSecond } from './reseau.ts'
 
@@ -9464,6 +9464,35 @@ for (const vortex of [true, false]) {
   abattreLEnnemi(cl, wl, wl.ennemis.find((e) => e.id === 9962)!, [])
   verifier(`le Léviathan, une seule cible : la tête touchée verrouille l'anneau ${premier} (9963), lui abattu ${suivant} (9962) ; une seconde tape, ${lache} (rien) ; non verrouillé, un anneau abattu ne verrouille rien (${wl.verrou})`,
     premier === 9963 && suivant === 9962 && lache === null && wl.verrou === null)
+}
+
+// LA VIE DES ANNEAUX À LEUR TAILLE, ET LA PHASE 2 À 8 ANNEAUX CASSÉS (Keko, 17/12 — voir `vieDuSegment`, `phases.deuxieme`) :
+// la queue, la plus fine, a le moins de vie, l'anneau contre la tête le plus ; tous ensemble, autant qu'avant ; né, il est en
+// phase 1 ; sept anneaux cassés, toujours ; le huitième, la phase 2
+{
+  const S = VAISSEAU.invasion.serpent
+  const vies = Array.from({ length: S.anneaux }, (_, k) => vieDuSegment(S, k + 1))
+  const total = vies.reduce((x, y) => x + y, 0)
+  const croissante = vies.every((v, k) => k === 0 || v <= vies[k - 1])
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 98)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  w.intouchableJusque = Infinity
+  const ids = faireNaitreLeSerpent(cfg, w, [])
+  const pvQueue = w.ennemis.find((e) => e.id === ids[ids.length - 1])!.segment!.pvMax
+  const pvPremier = w.ennemis.find((e) => e.id === ids[1])!.segment!.pvMax
+  for (let i = 0; i < 60 * 8; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const phases: number[] = [w.serpent?.phase ?? 1]
+  for (let casses = 1; casses <= 8; casses++) {
+    const e = w.ennemis.find((o) => o.id === ids[ids.length - casses])
+    if (e !== undefined) e.pv = 0
+    for (let q = 0; q < 40; q++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+    phases.push(w.serpent?.phase ?? 1)
+  }
+  verifier(`la vie des anneaux du Léviathan à leur taille : de ${vies[0].toFixed(1)} (contre la tête, ${pvPremier}) à ${vies[vies.length - 1].toFixed(1)} (la queue, ${pvQueue}), ${total.toFixed(1)} en tout (${S.anneaux * S.vie} avant) ; les phases, anneau par anneau cassé : ${phases.join(' ')}`,
+    croissante && vies[0] > vies[vies.length - 1] && Math.abs(total - S.anneaux * S.vie) < 1e-6 && pvPremier > pvQueue && phases.slice(0, 8).every((p) => p === 1) && phases[8] === 2)
 }
 
 // UN ANNEAU ABATTU, LE SUIVANT VULNÉRABLE APRÈS `relais` SECONDES (Keko, 17/12 : l'explosion du retour en détruisait un et
