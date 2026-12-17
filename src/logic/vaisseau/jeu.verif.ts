@@ -8552,7 +8552,8 @@ for (const vortex of [true, false]) {
   seg[seg.length - 1].pv = 0
   avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const vivants = ids.filter((id) => w.ennemis.some((e) => e.id === id))
-  avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  // (… LE SUIVANT N'EST VULNÉRABLE QU'APRÈS `serpent.relais` — Keko, 17/12)
+  for (let q = 0; q < 40; q++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
   const avantDerniere = w.ennemis.find((e) => e.id === ids[ids.length - 2])!
   verifier(`le Léviathan : sa tête entre ${Math.round(dmin)} et ${Math.round(dmax)} du vaisseau, long de ${Math.round(long)}, ${[...sortes].join(', ')} ; la tête frappée garde sa vie (${seg[0].pv}), la queue abattue (${vivants.length} restent), l'anneau d'avant vulnérable (${avantDerniere.invincible !== true}) ; l'étreinte (${charges}), puis la salve (${salves > 0})`, charges === 1 && salves > 0 && dmin < 200 && long > 250 && sortes.has('colossePrepare') && sortes.has('rayonTire') && seg[0].pv === seg[0].segment!.pvMax && vivants.length === ids.length - 1 && avantDerniere.invincible !== true)
 }
@@ -8707,8 +8708,8 @@ for (const vortex of [true, false]) {
     for (let k = ids1.length - 1; k > garder; k--) {
       const e = w1.ennemis.find((x) => x.id === ids1[k])
       if (e !== undefined) e.pv = 0
-      avancerLeMonde(cfg, w1, 1 / 60, { x: 0, y: 0 })
-      avancerLeMonde(cfg, w1, 1 / 60, { x: 0, y: 0 })
+      // (… LE SUIVANT N'EST VULNÉRABLE QU'APRÈS `serpent.relais` — Keko, 17/12)
+      for (let q = 0; q < 40; q++) avancerLeMonde(cfg, w1, 1 / 60, { x: 0, y: 0 })
     }
     const r = { r: 0, arc: 0, vitesse: 0, mesure: 0, parcouru: 0, breche: 0, touche: false }
     const coque0 = w1.coque
@@ -8758,7 +8759,8 @@ for (const vortex of [true, false]) {
     for (let k = ids2.length - 1; k > garder; k--) {
       const e = w2.ennemis.find((x) => x.id === ids2[k])
       if (e !== undefined) e.pv = 0
-      for (let q = 0; q < 2; q++) for (const ev of avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'serpentPhase') r.phases.push(ev.phase)
+      // (… LE SUIVANT N'EST VULNÉRABLE QU'APRÈS `serpent.relais` — Keko, 17/12)
+      for (let q = 0; q < 40; q++) for (const ev of avancerLeMonde(cfg, w2, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'serpentPhase') r.phases.push(ev.phase)
     }
     let cap0: number | null = null
     for (let k = 0; k < 60 * 40; k++) {
@@ -8874,6 +8876,8 @@ for (const vortex of [true, false]) {
   const supers = () => w.pepites.filter((p) => p.super === true).length
   let avant = 0
   for (let k = ids.length - 1; k >= 0; k--) {
+    // (… LE SUIVANT N'EST VULNÉRABLE QU'APRÈS `serpent.relais` — Keko, 17/12)
+    if (k < ids.length - 1) for (let q = 0; q < 40; q++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     if (k === 0) avant = supers()
     const e = w.ennemis.find((o) => o.id === ids[k])
     if (e !== undefined) e.pv = 0
@@ -9460,6 +9464,39 @@ for (const vortex of [true, false]) {
   abattreLEnnemi(cl, wl, wl.ennemis.find((e) => e.id === 9962)!, [])
   verifier(`le Léviathan, une seule cible : la tête touchée verrouille l'anneau ${premier} (9963), lui abattu ${suivant} (9962) ; une seconde tape, ${lache} (rien) ; non verrouillé, un anneau abattu ne verrouille rien (${wl.verrou})`,
     premier === 9963 && suivant === 9962 && lache === null && wl.verrou === null)
+}
+
+// UN ANNEAU ABATTU, LE SUIVANT VULNÉRABLE APRÈS `relais` SECONDES (Keko, 17/12 : l'explosion du retour en détruisait un et
+// blessait le suivant) : un même coup qui abat la queue et touche l'anneau d'avant le laisse plein ; il reste protégé
+// `relais` secondes, puis vulnérable, sa vie entière. ET LE VERROU D'UN ANNEAU DISPARU PASSE À L'ANNEAU VULNÉRABLE (celui
+// d'un coéquipier, d'un invité : « qu'il ne soit pas déverrouillé de manière inopinée »)
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9, progression: { ...VAISSEAU.invasion.progression, active: false } }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 97)
+  w.invasion.prochainA = 1e9
+  w.prochainColosseA = 1e9
+  w.prochaineAverseA = 1e9
+  w.intouchableJusque = Infinity
+  const ids = faireNaitreLeSerpent(cfg, w, [])
+  for (let i = 0; i < 60 * 8; i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const queue = w.ennemis.find((e) => e.id === ids[ids.length - 1])!
+  const avant = w.ennemis.find((e) => e.id === ids[ids.length - 2])!
+  const vulnerableAvant = queue.invincible !== true
+  // (le verrou d'un autre pilote, gardé sur la queue : elle abattue par un autre coup)
+  const autre = queue.id
+  // (le même coup, sur les deux, dans l'ordre de l'explosion du retour)
+  for (const e of [queue, avant]) {
+    blesser(w, e, 1e9, 'retour')
+    if (e.pv <= 0) abattreLEnnemi(cfg, w, e, [])
+  }
+  w.verrou = autre
+  avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const verrouPasse = w.verrou === avant.id
+  const protegeTot = avant.invincible === true && avant.pv === avant.segment!.pvMax
+  for (let i = 0; i < Math.ceil(60 * (cfg.invasion.serpent.relais + 0.1)); i++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  const vulnerablePlein = avant.invincible !== true && avant.pv === avant.segment!.pvMax && w.ennemis.includes(avant)
+  verifier(`le relais du Léviathan : la queue vulnérable (${vulnerableAvant}), abattue avec l'anneau d'avant dans le même coup ; lui protégé et plein (${protegeTot}), puis vulnérable, plein, après ${cfg.invasion.serpent.relais} s (${vulnerablePlein}) ; le verrou d'un anneau disparu passe à l'anneau vulnérable (${verrouPasse})`,
+    vulnerableAvant && protegeTot && vulnerablePlein && verrouPasse)
 }
 
 if (echecs > 0) throw new Error(`${echecs} verification(s) en echec`)

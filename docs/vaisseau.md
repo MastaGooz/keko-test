@@ -14850,6 +14850,15 @@ rapide. OK pour tes propositions » (les phases).
   monte d'une quinte et se brise, sur le craquement de l'anneau), tout son corps
   secoué 0,45 s (3 pixels au plus, `TREMBLEMENT_DU_LEVIATHAN`), l'écran un peu, le
   téléphone 40 ms.
+- **Un anneau abattu, le suivant vulnérable 0,5 s plus tard** (17/12, Keko :
+  « l'explosion du respawn détruit un segment et endommage celui d'après ») :
+  l'explosion frappe tous les anneaux d'une boucle ; l'anneau d'avant, encore
+  protégé, perdait de la vie qui lui restait l'image suivante, vulnérable.
+  `serpent.relais` (0,5 s, de moi) : protégé jusque-là, il retrouve sa vie
+  entière. ET LE VERROU NE TOMBE PLUS (« qu'il ne soit pas déverrouillé de
+  manière inopinée ») : `abattreLEnnemi` le passait à l'anneau suivant pour le
+  seul pilote qui portait le coup ; celui d'un coéquipier, et celui de l'invité
+  relu de l'hôte, tombaient — `verrouApres` les passe aussi.
 - **L'encerclement et la traînée de la bobine allégés** (17/12, Keko : « une
   petite baisse de performance quand il fait son encerclement » ; « un copain
   qui jouait la bobine tesla, son téléphone ramait à mort ») : MESURÉ au

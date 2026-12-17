@@ -720,7 +720,7 @@ export const VAISSEAU = {
     // (… BIEN PLUS SOLIDE — Keko, 02/12 : « je l'ai complètement anéanti ; il manque énormément de points de vie » : chaque
     // anneau 20 → 80, la tête 40 → 200 — quatre et cinq fois)
     serpent: { /** (÷2 — Keko, 14/12 : « on divise par 2 la vie du mini-boss et du boss » ; d'abord 160) */ vie: 80, /** (×2, la tête aussi — Keko, 06/12 : « le boss est trop facile, je le détruis » ; d'abord 80 et 200) */ taille: 3, vitesse: 1, morsure: 3, butin: 30, niveau: 0, plein: 0, minute: 0, palier: 99, part: 0,
-      anneaux: 15, /** (L'ESSAI `&anneaux=N` — Keko, 15/12, ses phases à juger : il naît avec ses N premiers anneaux seulement, les autres déjà tombés) */ enVie: 99, /** (÷2 — Keko, 14/12 ; d'abord 400) */ vieTete: 200, /** (… PLUS ESPACÉS — Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches » : 40 → 54, ils se touchent sans se recouvrir — mesuré en capture, un anneau est dessiné 1,35 fois plus large que 40) */ ecart: 54, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
+      anneaux: 15, /** (UN ANNEAU ABATTU, LE SUIVANT N'EST VULNÉRABLE QUE `relais` SECONDES PLUS TARD — Keko, 17/12 : l'explosion du retour en détruisait un et blessait le suivant ; « mettre un petit temps entre le moment où le segment est détruit et l'autre devient vulnérable » ; de moi) */ relais: 0.5, /** (L'ESSAI `&anneaux=N` — Keko, 15/12, ses phases à juger : il naît avec ses N premiers anneaux seulement, les autres déjà tombés) */ enVie: 99, /** (÷2 — Keko, 14/12 ; d'abord 400) */ vieTete: 200, /** (… PLUS ESPACÉS — Keko, 01/12 : « les segments protégés masquent les vulnérables derrière eux ; toujours un point de contact, mais moins proches » : 40 → 54, ils se touchent sans se recouvrir — mesuré en capture, un anneau est dessiné 1,35 fois plus large que 40) */ ecart: 54, tailleTete: 8, tailleAnneau: 7, tailleQueue: 4, orbite: 150, vitesseNage: 78, virage: 1.3,
       /**
        * IL NAÎT D'UN TROU NOIR AU CENTRE DE L'ARÈNE (Keko, 30/11 : « pour le boss, c'est compliqué car il est vraiment gros ;
        * on s'inspire de l'animation Black Hole de PixelFX : un énorme trou noir au centre de l'arène, duquel sort le boss ») :
@@ -3045,7 +3045,7 @@ export type Monde = {
   leurres?: { x: number; y: number; cap: number; neA: number; jusque: number; k: number }[]
   /** LA TÉNACITÉ A DÉJÀ SERVI dans cette partie (voir `TENACITE`) — à chaque pilote la sienne. */
   tenaciteUsee?: boolean
-  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** SA PHASE (voir `serpent.attaques.phases`) : 1 le corps entier, 2 entamé, 3 la tête seule. */ phase?: 1 | 2 | 3; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean } }
+  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** SA PHASE (voir `serpent.attaques.phases`) : 1 le corps entier, 2 entamé, 3 la tête seule. */ phase?: 1 | 2 | 3; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean }; /** L'ANNEAU VULNÉRABLE, et l'heure où il l'est vraiment (voir `serpent.relais`). */ vulnerable?: { id: number; des: number } }
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
@@ -7023,8 +7023,13 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
   }
   // (SEUL LE DERNIER EN VIE EST VULNÉRABLE ; les autres, invincibles, retrouvent leur vie)
   // (… TOUS, TANT QU'IL NAÎT DU TROU NOIR — voir `invasion.serpent.trou`)
+  // (… ET LE NOUVEAU DERNIER NE L'EST QU'APRÈS `relais` SECONDES — voir `serpent.relais` : un coup qui en abat un ne blesse pas
+  // le suivant ; le premier, dès qu'il est né)
+  const dernier = vivants[vivants.length - 1]
+  if (se.vulnerable === undefined || !vivants.some((e) => e.id === se.vulnerable!.id)) se.vulnerable = { id: dernier.id, des: se.vulnerable === undefined ? m.t : m.t + S.relais }
+  else if (se.vulnerable.id !== dernier.id) se.vulnerable = { id: dernier.id, des: m.t }
   vivants.forEach((e, k) => {
-    e.invincible = k < vivants.length - 1 || se.naissance !== undefined ? true : undefined
+    e.invincible = k < vivants.length - 1 || se.naissance !== undefined || m.t < se.vulnerable!.des ? true : undefined
     if (e.invincible === true) (e.pv = e.segment!.pvMax), dissiperLesEtats(e)
   })
   const tete = vivants[0].segment!.rang === 0 ? vivants[0] : null
@@ -12568,6 +12573,15 @@ export function verrouiller(m: Monde, id: number): void {
   }
   m.verrou = m.verrou === vise.id ? null : vise.id
 }
+/**
+ * LE VERROU D'UN ENNEMI QUI N'EST PLUS : rien — sauf un anneau du Léviathan, dont le verrou passe à l'anneau vulnérable
+ * (Keko, 17/12 : « que le verrouillage passe au nouveau segment vulnérable automatiquement, et qu'il ne soit pas
+ * déverrouillé de manière inopinée » : `abattreLEnnemi` le passait au seul pilote qui portait le coup ; celui d'un
+ * coéquipier, et celui de l'invité — relu de l'hôte —, tombaient).
+ */
+export function verrouApres(m: Monde, id: number): number | null {
+  return m.serpent?.ids.includes(id) === true ? (anneauVulnerable(m)?.id ?? null) : null
+}
 /** L'ANNEAU VULNÉRABLE DU LÉVIATHAN : le dernier en vie (voir `menerLeSerpent`) ; null sans boss. */
 export function anneauVulnerable(m: Monde): Ennemi | null {
   const se = m.serpent
@@ -12963,7 +12977,7 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   if (m.phase !== 'vol') (m.harpons = []), (m.faisceaux = []), (m.balisesLaser = []), (m.sillons = []), (m.chutes = []), (m.deferlantes = []), (m.follets = [])
   // (le portail tombé, la partie est finie : plus rien n'avance)
   if (m.invasion.finie) return { chocs: [], evenements: ev }
-  if (m.verrou !== null && ennemiVerrouille(m) === null) m.verrou = null
+  if (m.verrou !== null && ennemiVerrouille(m) === null) m.verrou = verrouApres(m, m.verrou)
   if (m.phase !== 'vol') {
     if (c.invasion.active && m.phase === 'perdu') avancerSansLeJoueur(c, m, dt, ev, direction, seul)
     return { chocs: [], evenements: ev }
