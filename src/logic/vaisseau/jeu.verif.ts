@@ -8783,10 +8783,12 @@ for (const vortex of [true, false]) {
     return r
   }
   const entier = rayon(99)
+  const huit = rayon(8)
   const trois = rayon(3)
   const seule = rayon(0)
-  verifier(`… le rayon à son corps : entier, ${entier.prep.toFixed(1)} s, ${entier.largeur.toFixed(0)} de large, ${entier.degats.toFixed(1)} morsures ; trois anneaux, ${trois.prep.toFixed(1)} s, ${trois.largeur.toFixed(0)}, ${trois.degats.toFixed(1)}`,
-    entier.prep > trois.prep && entier.largeur > trois.largeur && entier.degats > trois.degats)
+  // (… LE MÊME EN PHASE 1, sept anneaux cassés — Keko, 17/12 — ; plus fin, plus rapide, moins fort en phase 2)
+  verifier(`… le rayon à son corps : entier, ${entier.prep.toFixed(1)} s, ${entier.largeur.toFixed(0)} de large, ${entier.degats.toFixed(1)} morsures ; sept anneaux cassés (phase 1), ${huit.prep.toFixed(1)} s, ${huit.largeur.toFixed(0)}, ${huit.degats.toFixed(1)} ; trois anneaux, ${trois.prep.toFixed(1)} s, ${trois.largeur.toFixed(0)}, ${trois.degats.toFixed(1)}`,
+    huit.prep === entier.prep && huit.largeur === entier.largeur && huit.degats === entier.degats && entier.prep > trois.prep && entier.largeur > trois.largeur && entier.degats > trois.degats)
   verifier(`… ses phases annoncées (trois anneaux : ${trois.phases.join(', ') || 'aucune'} ; la tête seule : ${seule.phases.join(', ')}) ; la tête seule : ${[...new Set(seule.sortes)].join(', ')}, ${seule.boulets} boulet, son rayon balaie (${seule.balaie})`,
     trois.phases.join() === '2' && seule.phases.join() === '2,3' && seule.sortes.length >= 2 && seule.sortes.every((x) => x === 'charge' || x === 'large') && seule.boulets === 0 && seule.balaie)
 }

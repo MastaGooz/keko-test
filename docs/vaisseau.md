@@ -14850,6 +14850,17 @@ rapide. OK pour tes propositions » (les phases).
   monte d'une quinte et se brise, sur le craquement de l'anneau), tout son corps
   secoué 0,45 s (3 pixels au plus, `TREMBLEMENT_DU_LEVIATHAN`), l'écran un peu, le
   téléphone 40 ms.
+- **La phase 2 redite** (17/12, Keko : « pendant la phase 1, le rayon reste le
+  même ; en phase 2, il devient moins épais mais plus rapide, un peu moins de
+  dégâts ; les projectiles et le laser un peu plus régulièrement ; le boss un
+  petit peu plus vite ; la grosse boule reste la même ; on remplace
+  l'encerclement par un autre mouvement phare ») : en phase 1, le rayon du
+  corps entier (2,1 s, 50 de large, 4,5 morsures) quels que soient les anneaux
+  cassés ; en phase 2, il suit les anneaux en vie (à 7 : 1,3 s, 31, 2,9 ; à 1 :
+  0,7 s, 16, 1,7) ; ses attaques toutes les `pauseDeux` 1,5 s au lieu de 2,2
+  (l'enchaînement deux par deux retiré) ; il nage à ×1,2 ; la salve, moins
+  nombreuse avec ses anneaux. L'encerclement reste en phase 2 EN ATTENDANT le
+  mouvement phare qui le remplacera, à choisir par Keko.
 - **Les phases comptées en anneaux cassés, la vie des anneaux à leur taille**
   (17/12, Keko : « au bout de 8 anneaux cassés, on passe en phase 2 » ; « leur
   PV proportionnel à leur taille ») : `phases.deuxieme` 8 (d'abord `moitie`

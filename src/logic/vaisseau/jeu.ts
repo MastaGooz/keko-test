@@ -746,12 +746,17 @@ export const VAISSEAU = {
         /**
          * SES TROIS PHASES (Keko, 15/12 : « le rayon et la charge ne dépendent ni de son corps ni des phases du boss ; c'est
          * deux problèmes à corriger ») : 1, LE CORPS ENTIER — moins de `deuxieme` anneaux cassés (Keko, 17/12 : « au bout de 8
-         * anneaux cassés, on passe en phase 2 » ; d'abord `moitie` 0,5 de ses anneaux, le même seuil sur 15) —, lent et lourd ; 2, ENTAMÉ, il
-         * nage à `nage[1]` et ENCHAÎNE SES ATTAQUES DEUX PAR DEUX (`enchaine` secondes entre les deux d'une paire) ; 3, LA TÊTE
+         * anneaux cassés, on passe en phase 2 » ; d'abord `moitie` 0,5 de ses anneaux, le même seuil sur 15) —, lent et lourd ; 2, ENTAMÉ, il nage à `nage[1]`, ses attaques plus souvent (`pauseDeux`), son rayon plus fin et plus rapide; 3, LA TÊTE
          * SEULE, frénétique : plus de salve ni de boulet (plus d'anneau, plus de queue), la charge en courses droites et
          * rapides, le rayon court qui balaie, `pauseTete` entre deux. *Chiffres de moi.*
          */
-        phases: { deuxieme: 8, nage: [1, 1.2, 1.5], enchaine: 0.5, pauseTete: 1.1 },
+        // (… LA PHASE 2 REDITE — Keko, 17/12 : « pendant la phase 1, le rayon reste le même ; quand on passe en phase 2, il
+        // devient moins épais mais plus rapide, et fait un peu moins de dégâts ; les projectiles et le laser se font un peu
+        // plus régulièrement ; le boss se déplace un petit peu plus vite ; la grosse boule reste la même » : LE RAYON DE LA
+        // PHASE 1 EST CELUI DU CORPS ENTIER, quels que soient les anneaux cassés ; en phase 2, il suit ses anneaux en vie
+        // (voir `souffle`) ; ses attaques à `pauseDeux` secondes au lieu de `pause` — l'enchaînement deux par deux, d'abord,
+        // est retiré ; il nage à `nage[1]`. *1,5 s est de moi*)
+        phases: { deuxieme: 8, nage: [1, 1.2, 1.5], pauseDeux: 1.5, pauseTete: 1.1 },
         /**
          * L'ÉTREINTE, SA CHARGE TANT QU'IL A UN CORPS (Keko, 15/12) : un cercle se marque autour de sa cible `prepare`
          * secondes (il la suit, puis se fige ses `verrou` dernières) ; il y fonce, et le décrit — son corps suit sa trace.
@@ -7135,10 +7140,12 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         tete.coups = n + 1
         // (LE RAYON, À SON CORPS — voir `serpent.attaques.souffle`)
         const SO = A.souffle
-        const prep = sorte === 'charge' ? A.charge.prepare : sorte === 'etreinte' ? A.etreinte.prepare : sorte === 'salve' ? A.salve.prepare : phase === 3 ? SO.tete.prepare : SO.prepare + SO.parAnneau.prepare * anneauxEnVie
+        // (… LE CORPS ENTIER EN PHASE 1 — voir `phases`)
+        const charge = phase === 1 ? S.anneaux : anneauxEnVie
+        const prep = sorte === 'charge' ? A.charge.prepare : sorte === 'etreinte' ? A.etreinte.prepare : sorte === 'salve' ? A.salve.prepare : phase === 3 ? SO.tete.prepare : SO.prepare + SO.parAnneau.prepare * charge
         tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep }
         if (sorte === 'large')
-          Object.assign(tete.attaque, phase === 3 ? { longueur: SO.tete.longueur, largeur: SO.tete.largeur, degats: SO.tete.degats, sens: n % 4 < 2 ? 1 : -1 } : { longueur: SO.longueur, largeur: SO.largeur + SO.parAnneau.largeur * anneauxEnVie, degats: SO.degats + SO.parAnneau.degats * anneauxEnVie })
+          Object.assign(tete.attaque, phase === 3 ? { longueur: SO.tete.longueur, largeur: SO.tete.largeur, degats: SO.tete.degats, sens: n % 4 < 2 ? 1 : -1 } : { longueur: SO.longueur, largeur: SO.largeur + SO.parAnneau.largeur * charge, degats: SO.degats + SO.parAnneau.degats * charge })
         // (L'ÉTREINTE : son cercle à son corps, son sens — l'un puis l'autre —, et d'où il y entre — voir `cercleDeLEtreinte`)
         if (sorte === 'etreinte') Object.assign(tete.attaque, { cible: { x: v.x, y: v.y }, cercle: cercleDeLEtreinte(c, vivants), sens: Math.floor(n / 3) % 2 === 0 ? 1 : -1, angle: Math.atan2(b.y - v.y, b.x - v.x) })
         ev.push({ type: 'colossePrepare', id: tete.id, sorte: sorte === 'salve' ? 'salve' : 'charge', x: b.x, y: b.y, attaque: sorte })
@@ -7346,9 +7353,9 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         // (LE SOUFFLE : immobile tant que le rayon est là, le corps aussi)
         vitesse = 0
       } else if (age >= A.repos + (at.sorte === 'large' ? A.souffle.tenue : 0)) {
-        // (… DEUX PAR DEUX, ENTAMÉ ; VITE, LA TÊTE SEULE — voir `serpent.attaques.phases`)
+        // (… PLUS SOUVENT, ENTAMÉ ; VITE, LA TÊTE SEULE — voir `serpent.attaques.phases`)
         tete.attaque = undefined
-        tete.attaqueA = m.t + (phase === 3 ? A.phases.pauseTete : phase === 2 && (tete.coups ?? 0) % 2 === 1 ? A.phases.enchaine : A.pause)
+        tete.attaqueA = m.t + (phase === 3 ? A.phases.pauseTete : phase === 2 ? A.phases.pauseDeux : A.pause)
       }
     }
     // (il tourne vers son cap voulu, de `virage` au plus — la charge, droit ; et reste dans l'arène)
