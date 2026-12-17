@@ -746,15 +746,15 @@ export const VAISSEAU = {
         /**
          * SES TROIS PHASES (Keko, 15/12 : « le rayon et la charge ne dépendent ni de son corps ni des phases du boss ; c'est
          * deux problèmes à corriger ») : 1, LE CORPS ENTIER — moins de `deuxieme` anneaux cassés (Keko, 17/12 : « au bout de 8
-         * anneaux cassés, on passe en phase 2 » ; d'abord `moitie` 0,5 de ses anneaux, le même seuil sur 15) —, lent et lourd ; 2, ENTAMÉ, il nage à `nage[1]`, ses attaques plus souvent (`pauseDeux`), son rayon plus fin et plus rapide; 3, LA TÊTE
+         * anneaux cassés, on passe en phase 2 » ; d'abord `moitie` 0,5 de ses anneaux, le même seuil sur 15) —, lent et lourd ; 2, ENTAMÉ, il nage à `nage[1]`, ses attaques plus souvent (`pauseDeux`), son rayon plus fin et plus rapide (`souffle.deux`) ; 3, LA TÊTE
          * SEULE, frénétique : plus de salve ni de boulet (plus d'anneau, plus de queue), la charge en courses droites et
          * rapides, le rayon court qui balaie, `pauseTete` entre deux. *Chiffres de moi.*
          */
         // (… LA PHASE 2 REDITE — Keko, 17/12 : « pendant la phase 1, le rayon reste le même ; quand on passe en phase 2, il
         // devient moins épais mais plus rapide, et fait un peu moins de dégâts ; les projectiles et le laser se font un peu
         // plus régulièrement ; le boss se déplace un petit peu plus vite ; la grosse boule reste la même » : LE RAYON DE LA
-        // PHASE 1 EST CELUI DU CORPS ENTIER, quels que soient les anneaux cassés ; en phase 2, il suit ses anneaux en vie
-        // (voir `souffle`) ; ses attaques à `pauseDeux` secondes au lieu de `pause` — l'enchaînement deux par deux, d'abord,
+        // PHASE 1 EST CELUI DU CORPS ENTIER, quels que soient les anneaux cassés ; en phase 2, un rayon fixe, plus fin et
+        // plus rapide (voir `souffle.deux`) ; ses attaques à `pauseDeux` secondes au lieu de `pause` — l'enchaînement deux par deux, d'abord,
         // est retiré ; il nage à `nage[1]`. *1,5 s est de moi*)
         phases: { deuxieme: 8, nage: [1, 1.2, 1.5], pauseDeux: 1.5, pauseTete: 1.1 },
         /**
@@ -823,7 +823,10 @@ export const VAISSEAU = {
          * morsures ; un anneau : 0,7 s, 16, 1,7). LA TÊTE SEULE (`tete`) : un rayon court qui BALAIE `balayage` radians le
          * temps de sa `tenue`. D'abord 1,5 s, 40 de large, 4 morsures, quel que soit le corps. *Chiffres de moi.*
          */
-        souffle: { prepare: 0.6, verrou: 0.5, largeur: 14, longueur: 700, degats: 1.5, parAnneau: { prepare: 0.1, largeur: 2.4, degats: 0.2 }, tete: { prepare: 0.7, longueur: 480, largeur: 16, degats: 1.5, balayage: 1.6, /** (il ne le prépare qu'à cette distance de sa cible — MESURÉ : au bout de ses courses, sa tête est à 350–420 du vaisseau et mettait près de 5 s à revenir à 200 ; d'abord un rayon court, 300, qui balayait hors de portée) */ portee: 450 }, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26, /** (IL SE FIGE LE TEMPS DU RAYON — Keko, 29/11 : « la naissance du rayon reste au même endroit alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon » : le dessin dure autant) */ tenue: 0.9 } } },
+        // (… FIXE EN PHASE 2 — Keko, 17/12 : « en phase 2, je ne veux pas que le rayon évolue au fur et à mesure des anneaux ;
+        // on le change pour un rayon plus fin mais plus rapide » : `deux`, quel que soit le nombre d'anneaux ; `parAnneau` ne
+        // sert plus qu'au corps entier de la phase 1. D'abord il suivait ses anneaux en vie. *Chiffres de moi*)
+        souffle: { prepare: 0.6, verrou: 0.5, largeur: 14, longueur: 700, degats: 1.5, parAnneau: { prepare: 0.1, largeur: 2.4, degats: 0.2 }, deux: { prepare: 1.2, largeur: 30, degats: 3.5 }, tete: { prepare: 0.7, longueur: 480, largeur: 16, degats: 1.5, balayage: 1.6, /** (il ne le prépare qu'à cette distance de sa cible — MESURÉ : au bout de ses courses, sa tête est à 350–420 du vaisseau et mettait près de 5 s à revenir à 200 ; d'abord un rayon court, 300, qui balayait hors de portée) */ portee: 450 }, /** (D'OÙ IL PART : la sphère de sa tête, à cette part de son rayon le long de son cap — Keko, 29/11 : « le souffle doit venir de la sphère verte sur la tête ») */ depuis: -0.26, /** (IL SE FIGE LE TEMPS DU RAYON — Keko, 29/11 : « la naissance du rayon reste au même endroit alors que la tête bouge ; le boss devrait rester immobile toute la durée du rayon » : le dessin dure autant) */ tenue: 0.9 } } },
     /**
      * LE SPECTRE, LE SECOND MINI-BOSS (Keko, 29/11 : « un autre mini-boss : il tire des rayons, un peu comme les rayonneurs —
      * soit un très large, soit trois d'affilée en rafale ; et il a la capacité de se téléporter près du joueur, pas trop près,
@@ -7140,12 +7143,12 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
         tete.coups = n + 1
         // (LE RAYON, À SON CORPS — voir `serpent.attaques.souffle`)
         const SO = A.souffle
-        // (… LE CORPS ENTIER EN PHASE 1 — voir `phases`)
-        const charge = phase === 1 ? S.anneaux : anneauxEnVie
-        const prep = sorte === 'charge' ? A.charge.prepare : sorte === 'etreinte' ? A.etreinte.prepare : sorte === 'salve' ? A.salve.prepare : phase === 3 ? SO.tete.prepare : SO.prepare + SO.parAnneau.prepare * charge
+        // (… LE CORPS ENTIER EN PHASE 1, LE RAYON FIXE `deux` EN PHASE 2 — voir `phases`)
+        const R1 = phase === 2 ? SO.deux : { prepare: SO.prepare + SO.parAnneau.prepare * S.anneaux, largeur: SO.largeur + SO.parAnneau.largeur * S.anneaux, degats: SO.degats + SO.parAnneau.degats * S.anneaux }
+        const prep = sorte === 'charge' ? A.charge.prepare : sorte === 'etreinte' ? A.etreinte.prepare : sorte === 'salve' ? A.salve.prepare : phase === 3 ? SO.tete.prepare : R1.prepare
         tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep }
         if (sorte === 'large')
-          Object.assign(tete.attaque, phase === 3 ? { longueur: SO.tete.longueur, largeur: SO.tete.largeur, degats: SO.tete.degats, sens: n % 4 < 2 ? 1 : -1 } : { longueur: SO.longueur, largeur: SO.largeur + SO.parAnneau.largeur * charge, degats: SO.degats + SO.parAnneau.degats * charge })
+          Object.assign(tete.attaque, phase === 3 ? { longueur: SO.tete.longueur, largeur: SO.tete.largeur, degats: SO.tete.degats, sens: n % 4 < 2 ? 1 : -1 } : { longueur: SO.longueur, largeur: R1.largeur, degats: R1.degats })
         // (L'ÉTREINTE : son cercle à son corps, son sens — l'un puis l'autre —, et d'où il y entre — voir `cercleDeLEtreinte`)
         if (sorte === 'etreinte') Object.assign(tete.attaque, { cible: { x: v.x, y: v.y }, cercle: cercleDeLEtreinte(c, vivants), sens: Math.floor(n / 3) % 2 === 0 ? 1 : -1, angle: Math.atan2(b.y - v.y, b.x - v.x) })
         ev.push({ type: 'colossePrepare', id: tete.id, sorte: sorte === 'salve' ? 'salve' : 'charge', x: b.x, y: b.y, attaque: sorte })

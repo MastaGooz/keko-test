@@ -14850,6 +14850,14 @@ rapide. OK pour tes propositions » (les phases).
   monte d'une quinte et se brise, sur le craquement de l'anneau), tout son corps
   secoué 0,45 s (3 pixels au plus, `TREMBLEMENT_DU_LEVIATHAN`), l'écran un peu, le
   téléphone 40 ms.
+- **Le rayon de la phase 2, fixe** (17/12, Keko : « en phase 2, je ne veux
+  pas que le rayon évolue au fur et à mesure des anneaux ; un rayon plus fin
+  mais plus rapide ») : `souffle.deux` — 1,2 s, 30 de large, 3,5 morsures —
+  de la première à la dernière cassure de la phase 2 (`parAnneau` ne sert plus
+  qu'au corps entier de la phase 1). *Chiffres de moi.* Les idées pour la
+  salve et l'attaque de la GRAVITATION (le mouvement phare de la phase 2 choisi
+  par Keko : les anneaux en essaim autour de la tête, le vulnérable au bord)
+  attendent son choix.
 - **La phase 2 redite** (17/12, Keko : « pendant la phase 1, le rayon reste le
   même ; en phase 2, il devient moins épais mais plus rapide, un peu moins de
   dégâts ; les projectiles et le laser un peu plus régulièrement ; le boss un
