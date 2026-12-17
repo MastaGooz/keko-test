@@ -8529,7 +8529,7 @@ for (const vortex of [true, false]) {
   let sorti = false
   for (let k = 0; k < 60 * 20; k++) {
     const at0 = w.ennemis.find((e) => e.id === ids[0])?.attaque
-    if (at0?.sorte === 'etreinte' && (at0.parcouru ?? 0) >= (at0.cercle?.arc ?? 7)) sorti = true
+    if (at0?.sorte === 'etreinte' && (at0.parcouru ?? 0) >= Math.PI * 2) sorti = true
     w.vaisseau = { ...w.vaisseau, x: sorti ? 600 : 0, y: 0, vx: 0, vy: 0 }
     const r = avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
     for (const ev of r.evenements) if (ev.type === 'colossePrepare' || ev.type === 'rayonTire' || ev.type === 'cracheurCrache') sortes.add(ev.type)
@@ -8572,6 +8572,20 @@ for (const vortex of [true, false]) {
   const tete = w.ennemis.find((e) => e.id === ids[0])!
   const queue = w.ennemis.find((e) => e.id === ids.at(-1))
   verifier(`la jauge du Léviathan : le fléau givrant sur sa queue remplit celle de sa tête (${(tete.stagger ?? 0).toFixed(0)}, ou étourdie : ${(tete.stunA ?? 0) > w.t}), pas celle de la queue (${queue?.stagger ?? 0})`, ((tete.stagger ?? 0) > 0 || (tete.stunA ?? 0) > w.t) && (queue?.stagger ?? 0) === 0)
+}
+
+// LES EFFETS FINISSENT, LE JOUEUR ABATTU (Keko, 17/12 : « quand je meurs, certains effets restent à l'infini ») : l'onde
+// de choc déjà partie s'éteint ; le sillon accroché au vaisseau part avec lui
+{
+  const cfg = { ...VAISSEAU, coque: 1e12, armes: [] as never[], champ: { ...VAISSEAU.champ, densite: 0 }, station: { ...VAISSEAU.station, portee: -1 }, arene: { ...VAISSEAU.arene, active: false }, invasion: { ...VAISSEAU.invasion, active: true, sansPortail: true, premiere: 1e9 }, derive: { ...VAISSEAU.derive, active: false } } as ConfigVaisseau
+  const w = nouveauMonde(cfg, 94)
+  w.invasion.prochainA = 1e9
+  w.ondes.push({ x: 0, y: 0, nee: 0, portee: 40, duree: 1, degats: 10, arme: 'x', deja: [] })
+  w.sillons.push({ nee: 0, duree: 1e9 } as never)
+  w.phase = 'perdu'
+  w.invasion.retourA = 1e9
+  for (let k = 0; k < 60 * 2; k++) avancerLeMonde(cfg, w, 1 / 60, { x: 0, y: 0 })
+  verifier(`les effets finissent, le joueur abattu : ${w.ondes.length} onde de choc, ${w.sillons.length} sillon après 2 s`, w.ondes.length === 0 && w.sillons.length === 0)
 }
 
 // L'ARRIVÉE DU BOSS (Keko, 16/12 — voir `arriveeDuBoss`) : la barre au bout, le flot s'arrête ; le boss attend que le
@@ -8620,7 +8634,7 @@ for (const vortex of [true, false]) {
     for (let k = 0; k < 60 * 30 && r.breche === 0; k++) {
       const at0 = w1.ennemis.find((e) => e.id === ids1[0])?.attaque
       if (at0?.sorte === 'etreinte' && at0.tourne === true && tourneDepuis < 0) tourneDepuis = w1.t
-      const sorti = tourneDepuis >= 0 && w1.t - tourneDepuis >= rester && (at0?.parcouru ?? 0) >= (at0?.cercle?.arc ?? 7)
+      const sorti = tourneDepuis >= 0 && w1.t - tourneDepuis >= rester && (at0?.parcouru ?? 0) >= Math.PI * 2
       if (!sorti) r.touche ||= w1.coque < coque0
       w1.vaisseau = { ...w1.vaisseau, x: sorti ? 900 : 0, y: 0, vx: 0, vy: 0 }
       avancerLeMonde(cfg, w1, 1 / 60, { x: 0, y: 0 })
@@ -8649,7 +8663,7 @@ for (const vortex of [true, false]) {
   const sept = etreinte(7)
   const reste = etreinte(99, 6)
   verifier(`l'étreinte du Léviathan : corps entier, un cercle de ${Math.round(plein.r)} (mesuré ${Math.round(plein.mesure)}), son arc ${(plein.parcouru / Math.PI / 2).toFixed(2)} tour, à ${plein.vitesse}, une brèche de ${Math.round(plein.breche)} bord à bord ; sept anneaux : ${Math.round(sept.r)}, ${(sept.arc / Math.PI / 2).toFixed(2)} tour, à ${sept.vitesse}, brèche de ${Math.round(sept.breche)} ; le vaisseau au centre jamais touché (${!plein.touche && !sept.touche}) ; resté 6 s dans l'anneau, il y a tourné ${(reste.parcouru / Math.PI / 2).toFixed(2)} tours, puis s'est arrêté (${reste.breche > 0})`,
-    Math.abs(plein.mesure - plein.r) < 4 && plein.parcouru < Math.PI * 2 && Math.abs(plein.parcouru - plein.arc) < 0.1 && plein.r > sept.r && sept.vitesse > plein.vitesse && sept.arc < plein.arc && plein.breche > 4 * cfg.rayon && sept.breche > plein.breche && !plein.touche && !sept.touche && reste.parcouru > plein.arc + 0.5 && reste.breche > 0)
+    Math.abs(plein.mesure - plein.r) < 4 && Math.abs(plein.parcouru - Math.PI * 2) < 0.1 && plein.r > sept.r && sept.vitesse > plein.vitesse && sept.arc < plein.arc && plein.breche > 4 * cfg.rayon && sept.breche > plein.breche && !plein.touche && !sept.touche && reste.parcouru > Math.PI * 2 + 0.5 && reste.breche > 0)
   // (LE RAYON, À SON CORPS : on le lit sur l'attaque qu'il prépare ; puis la tête seule)
   const rayon = (garder: number): { prep: number; largeur: number; degats: number; sortes: string[]; boulets: number; phases: number[]; balaie: boolean } => {
     const w2 = nouveauMonde(cfg, 92)

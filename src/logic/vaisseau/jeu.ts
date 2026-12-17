@@ -7167,8 +7167,11 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           }
         }
         if (at.tourne === true) {
-          // (le premier arc d'un trait, à `pose` ; puis il tourne à sa vitesse)
-          const dq = Math.min(((at.parcouru ?? 0) < C.arc ? E.pose : C.vitesse) * dt, Math.max(C.vitesse * dt, (C.arc - (at.parcouru ?? 0)) * C.r)) / C.r
+          // (le premier TOUR ENTIER d'un trait, à `pose` — Keko, 17/12 : « qu'il fasse un tour complet, qu'aucune partie du
+          // télégraphe ne soit pas touchée par son mouvement ; un joueur qui reste sur le télégraphe se fera toucher » ;
+          // d'abord son arc seul, qui laissait la brèche sans passage ; puis il tourne à sa vitesse)
+          const tour = Math.PI * 2
+          const dq = Math.min(((at.parcouru ?? 0) < tour ? E.pose : C.vitesse) * dt, Math.max(C.vitesse * dt, (tour - (at.parcouru ?? 0)) * C.r)) / C.r
           at.parcouru = (at.parcouru ?? 0) + dq
           at.angle = (at.angle ?? 0) + (at.sens ?? 1) * dq
           const tx = ce.x + Math.cos(at.angle) * C.r
@@ -7180,7 +7183,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           // bord extérieur de l'anneau ; d'abord, l'arc décrit une fois, il repartait nager. Sa tête frappe une fois par tour)
           if (Math.floor(at.parcouru / (Math.PI * 2)) > Math.floor((at.parcouru - dq) / (Math.PI * 2))) at.roches = []
           const dedans = volants.some((x) => Math.hypot(x.v.x - ce.x, x.v.y - ce.y) < C.r + rayonDe(c, tete) + c.rayon)
-          if (at.parcouru >= C.arc && !dedans) (at.phase = 'repos'), (at.depuis = m.t)
+          if (at.parcouru >= tour && !dedans) (at.phase = 'repos'), (at.depuis = m.t)
         }
         // (sa tête frappe chacun qu'elle percute, une fois)
         for (const x of volants)
@@ -12621,6 +12624,11 @@ function avancerSansLeJoueur(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenem
     menerLaRechargeDesVies(c, m, dt, ev)
     menerLeTrouNoir(c, m, ev)
     menerLeSerpent(c, m, dt, ev)
+    // (… ET CE QUI ÉTAIT DÉJÀ PARTI FINIT SA COURSE — Keko, 17/12 : « l'onde de choc du mortier restait à l'infini, une
+    // petite fumée, pendant que j'étais mort » : rien ne la menait plus, elle restait à sa portée)
+    menerLesOndes(c, m, ev)
+    lancerLesRepliques(c, m, ev)
+    if (m.leurres !== undefined) m.leurres = m.leurres.filter((l) => m.t < l.jusque)
     for (const e of [...m.ennemis]) {
       conduireLEnnemi(c, m, e, dt, ev)
       // (… ET LES BRÛLURES COURENT, le joueur abattu — voir `brulerLEnnemi`)
@@ -12833,6 +12841,9 @@ export function avancerLeMonde(c: ConfigVaisseau, m: Monde, dt: number, directio
   // flaques, givres, balises et tourelles partent avec lui)
   if (m.phase !== 'vol') (m.obus = []), (m.bombes = []), (m.tirs = []), (m.flaques = []), (m.givres = []), (m.balises = []), (m.tourelles = [])
   if (m.phase !== 'vol') (m.drones = []), (m.balayage = null), (m.piliers = []), (m.etincelles = []), (m.gouttes = []), (m.canal = null), (m.scies = []), (m.tornades = []), (m.novas = []), (m.echardes = []), (m.spheres = []), (m.puits = []), (m.meteores = []), (m.tentacules = []), (m.fouets = []), (m.boutures = []), (m.eclosions = []), (m.nueesFilles = []), (m.deploiement = 0), (m.nuees = []), (m.rejetons = []), (m.flaquesAcides = []), (m.mines = []), (m.fleaux = []), (m.parasites = []), (m.vrilles = []), (m.liens = []), (m.oeufs = []), (m.brochettes = []), (m.miniVers = []), (m.hypercubes = []), (m.des = []), (m.coupes = [])
+  // (… ET CELLES QUI RESTAIENT À L'ÉCRAN — Keko, 17/12 : « quand je meurs, certains effets restent à l'infini » : rien ne
+  // les menait plus, le joueur abattu)
+  if (m.phase !== 'vol') (m.harpons = []), (m.faisceaux = []), (m.balisesLaser = []), (m.sillons = []), (m.chutes = []), (m.deferlantes = []), (m.follets = [])
   // (le portail tombé, la partie est finie : plus rien n'avance)
   if (m.invasion.finie) return { chocs: [], evenements: ev }
   if (m.verrou !== null && ennemiVerrouille(m) === null) m.verrou = null

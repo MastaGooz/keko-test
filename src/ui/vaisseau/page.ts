@@ -20598,7 +20598,9 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
         dessinerLesTelegraphesDeLaCitadelle(p, e)
         continue
       }
-      if (e.sorte === 'serpent' && e.segment?.rang === 0 && at?.sorte === 'etreinte' && at.cible !== undefined && (at.phase === 'prepare' || at.phase === 'agit')) {
+      // (… LE TOUR FAIT, IL S'EFFACE — Keko, 17/12 : « une fois que le ver a fini de faire le tour du télégraphe, on l'enlève,
+      // et on le laisse faire le tour ; sinon le joueur se dit qu'il ne faut pas sortir de là »)
+      if (e.sorte === 'serpent' && e.segment?.rang === 0 && at?.sorte === 'etreinte' && at.cible !== undefined && (at.phase === 'prepare' || (at.phase === 'agit' && !(at.tourne === true && (at.parcouru ?? 0) >= Math.PI * 2)))) {
         // (L'ÉTREINTE — Keko, 16/12, voir `serpent.attaques.etreinte` : « un anneau en télégraphe, comme ça le joueur sait
         // exactement l'anneau dans lequel le boss se déplace ; il fait la largeur de la tête ; on n'indique pas le trou » :
         // L'ANNEAU ENTIER où passera sa tête, qui se remplit, ses deux bords en trait — d'abord l'arc seul, la brèche marquée

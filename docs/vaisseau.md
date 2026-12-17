@@ -14818,6 +14818,18 @@ rapide. OK pour tes propositions » (les phases).
   cercle, le boss met plus longtemps à le remplir, donc le joueur peut quand
   même s'échapper ») : son premier arc à 900 (`etreinte.pose`, ~1 s), puis
   190 à 300. Un vaisseau de base fait ~100 pendant la pose, le bord est à 200.
+  **Puis un tour entier, et le télégraphe s'efface** (17/12, Keko : « qu'il
+  fasse un tour complet, qu'aucune partie du télégraphe ne soit pas touchée ;
+  une fois le tour fait, on enlève le télégraphe et on le laisse tourner ») :
+  la pose est un tour entier à 900 (d'abord son arc seul, la brèche sans
+  passage) ; l'anneau rouge disparaît ensuite, le ver continue de tourner.
+- **Les effets finissent, le joueur abattu** (17/12, Keko : « quand je meurs,
+  certains effets restent à l'infini », une fumée de l'onde de choc de
+  l'obusier) : rien ne menait plus les ondes de choc ni les répliques une fois
+  mort ; elles finissent leur course (`avancerSansLeJoueur`). Les armes
+  accrochées au vaisseau qui restaient (harpons, faisceaux, balises laser,
+  sillons, chutes du fléau, flammes, follets) partent avec lui, comme les
+  autres.
 - **L'arrivée du boss** (16/12, Keko : « dès qu'on arrive au boss, on coupe le
   flow, on laisse le joueur finir les monstres, et là on fait spawn le boss,
   pour un vrai combat épique ») : la barre de la partie au bout, le flot
