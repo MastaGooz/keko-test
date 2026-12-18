@@ -8818,9 +8818,16 @@ for (const vortex of [true, false]) {
     let loinMax = 0
     const tireurs = new Set<number>()
     const lasers: number[] = []
-    for (let k = 0; k < 60 * 12; k++) {
+    let tirs3 = 0
+    let tirsDepuis = -1
+    let tirsJusque = -1
+    for (let k = 0; k < 60 * 16; k++) {
       w3.vaisseau = { ...w3.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
-      for (const ev of avancerLeMonde(cfg, w3, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'serpentTire' && ev.gros !== true && w3.serpent?.essaim !== undefined) tireurs.add(ev.id)
+      for (const ev of avancerLeMonde(cfg, w3, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'serpentTire' && ev.gros !== true && w3.serpent?.essaim !== undefined) {
+        tireurs.add(ev.id)
+        // (les tirs en régime, après le premier tour de l'essaim)
+        if (eclateA > 0 && w3.t - eclateA >= E.laser.premiere + 7 / E.tir.parSeconde) tirs3++, (tirsDepuis = tirsDepuis < 0 ? w3.t : tirsDepuis), (tirsJusque = w3.t)
+      }
       const es = w3.serpent?.essaim
       if (es === undefined) continue
       if (eclateA < 0) eclateA = w3.t
@@ -8844,8 +8851,9 @@ for (const vortex of [true, false]) {
     const vivants3 = ids3.map((id) => w3.ennemis.find((e) => e.id === id)).filter((e) => e !== undefined)
     const pas = vivants3.slice(1).map((e, k) => Math.hypot(e!.corps.x - vivants3[k]!.corps.x, e!.corps.y - vivants3[k]!.corps.y))
     const largeurs = lasers.filter((_, k) => k % 2 === 1)
-    verifier(`… l'essaim de la phase 2 : éclaté à ${eclateA.toFixed(1)} s, ses anneaux à ${Math.round(loinMax)} au plus de la tête (≤ ${E.rayon[1] + 70}, la tête nage), jamais chevauchés (au plus près ${ecartMin.toFixed(1)} bord à bord), ${tireurs.size} anneaux sur 7 ont tiré, ${largeurs.length} petits lasers (${largeurs.join(', ')} de large) ; l'anneau vulnérable abattu, recomposé en ${recompose.toFixed(2)} s, ses anneaux à ${Math.round(Math.min(...pas))}–${Math.round(Math.max(...pas))} l'un de l'autre`,
-      eclateA > 0 && loinMax <= E.rayon[1] + 70 && ecartMin > -2 && tireurs.size >= 5 && largeurs.length >= 3 && largeurs.every((x) => x === E.laser.largeur) && recompose > 0 && Math.max(...pas) < cfg.invasion.serpent.ecart * 1.3)
+    const parSeconde = (tirs3 - 1) / Math.max(0.01, tirsJusque - tirsDepuis)
+    verifier(`… l'essaim de la phase 2 : éclaté à ${eclateA.toFixed(1)} s, ses anneaux à ${Math.round(loinMax)} au plus de la tête (≤ ${E.rayon[1] + 70}, la tête nage), jamais chevauchés (au plus près ${ecartMin.toFixed(1)} bord à bord), ${tireurs.size} anneaux sur 7 ont tiré, ${parSeconde.toFixed(2)} tirs par seconde pour tout l'essaim (${E.tir.parSeconde} voulus), ${largeurs.length} petits lasers (${largeurs.join(', ')} de large) ; l'anneau vulnérable abattu, recomposé en ${recompose.toFixed(2)} s, ses anneaux à ${Math.round(Math.min(...pas))}–${Math.round(Math.max(...pas))} l'un de l'autre`,
+      eclateA > 0 && loinMax <= E.rayon[1] + 70 && ecartMin > -2 && tireurs.size >= 5 && Math.abs(parSeconde / E.tir.parSeconde - 1) < 0.35 && largeurs.length >= 3 && largeurs.every((x) => x === E.laser.largeur) && recompose > 0 && Math.max(...pas) < cfg.invasion.serpent.ecart * 1.3)
   }
 }
 

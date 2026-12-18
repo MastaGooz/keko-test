@@ -806,13 +806,16 @@ export const VAISSEAU = {
          * autour de la tête, puis l'essaim) : sa tête rougit `prepare` secondes, puis SON CORPS ÉCLATE — chaque anneau dérive
          * autour de la tête, entre `rayon[0]` et `rayon[1]` d'elle, chacun à son angle et à sa dérive (au plus `derive`
          * radians par seconde), à `vitesse` au plus, sans se chevaucher, en tournant sur lui-même ; il mord au contact.
-         * CHACUN TIRE pour lui : toutes les `tir.cadence` secondes (± un quart), sur le pilote le plus proche à `tir.portee`,
-         * une boule de la salve, après avoir rougi `tir.vise` secondes. LA TÊTE, elle, nage et tire `laser` — préparé
+         * CHACUN TIRE pour lui, sur le pilote le plus proche à `tir.portee`, une boule de la salve, après avoir rougi
+         * `tir.vise` secondes — (… `tir.parSeconde` TIRS PAR SECONDE POUR TOUT L'ESSAIM, Keko, 18/12 : « les segments tirent
+         * trop vite ; un nombre de tirs par seconde total, comme ça ça ne descend pas avec les anneaux qui meurent » : chaque
+         * anneau toutes les `anneaux ÷ parSeconde` secondes, ± un quart ; d'abord 2,6 s chacun). LA TÊTE, elle, nage et tire `laser` — préparé
          * `laser.prepare` secondes, `laser.pause` entre deux, le premier `laser.premiere` après l'éclatement. Fini quand
          * l'anneau vulnérable est abattu, ou plus aucun pilote en vol : les anneaux regagnent leur place à `retour`, la tête
-         * immobile, puis il reprend son cycle. Le boulet de la queue se tait. *Chiffres de moi.*
+         * immobile, puis il reprend son cycle. Le boulet de la queue ne part pas pendant l'essaim (… MAIS UN BOULET DÉJÀ EN
+         * CHARGE PART QUAND MÊME, de la queue éparpillée — Keko, 18/12 : « la boule est interrompue »). *Chiffres de moi.*
          */
-        essaim: { prepare: 1, rayon: [70, 175], derive: 0.6, vitesse: 150, retour: 380, tir: { cadence: 2.6, portee: 300, vise: 0.4 }, laser: { premiere: 1.2, pause: 1.6, prepare: 0.75, largeur: 14, degats: 2.5 } },
+        essaim: { prepare: 1, rayon: [70, 175], derive: 0.6, vitesse: 150, retour: 380, tir: { parSeconde: 1.5, portee: 300, vise: 0.4 }, laser: { premiere: 1.2, pause: 1.6, prepare: 0.75, largeur: 14, degats: 2.5 } },
         /** (… PLUS RAPIDES — Keko, 30/11 : « l'attaque la plus inutile du boss, on n'est jamais touché » : 110 → 170 ; les
          * vaisseaux plafonnent entre 70 et 105 ; puis « augmente encore la vitesse des projectiles du boss » : 240) */
         salve: { prepare: 0.9, pas: 0.07, vitesse: 240, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },
@@ -7101,7 +7104,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     se.bouletA ??= m.t + B.premiere
     if (se.naissance !== undefined) se.bouletA = Math.max(se.bouletA, m.t + B.premiere)
     // (… PLUS DE BOULET, LA TÊTE SEULE : plus de queue — voir `serpent.attaques.phases`)
-    if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id || phase === 3 || se.essaim !== undefined)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
+    if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id || phase === 3)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
     // (… PENDANT L'ÉTREINTE, SUR LES PILOTES DANS L'ANNEAU, JAMAIS DEHORS — Keko, 17/12 : « on fait bien tirer la grosse boule
     // sur le joueur ou les joueurs à l'intérieur de l'anneau ; elle ne doit jamais être tirée vers l'extérieur, même si un
     // joueur passe près de la queue » : dedans, à toute distance ; dehors, jamais)
@@ -7212,10 +7215,11 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           if (at.sorte === 'essaim') {
             const E = A.essaim
             const anneaux = vivants.filter((e) => e !== tete)
+            const cadence = anneaux.length / E.tir.parSeconde
             se.essaim = {
               depuis: m.t,
               anneau: anneaux[anneaux.length - 1]?.id ?? -1,
-              parts: anneaux.map((e) => ({ id: e.id, a: Math.atan2(e.corps.y - b.y, e.corps.x - b.x) + (tire(m.graine, e.id, 301, m.t) - 0.5) * 1.6, r: E.rayon[0] + (E.rayon[1] - E.rayon[0]) * Math.sqrt(tire(m.graine, e.id, 302, m.t)), w: (tire(m.graine, e.id, 303, m.t) < 0.5 ? -1 : 1) * E.derive * (0.4 + 0.6 * tire(m.graine, e.id, 304, m.t)), vx: 0, vy: 0, tirA: m.t + E.laser.premiere + E.tir.cadence * tire(m.graine, e.id, 305, m.t), tourne: (tire(m.graine, e.id, 306) - 0.5) * 3 }))
+              parts: anneaux.map((e) => ({ id: e.id, a: Math.atan2(e.corps.y - b.y, e.corps.x - b.x) + (tire(m.graine, e.id, 301, m.t) - 0.5) * 1.6, r: E.rayon[0] + (E.rayon[1] - E.rayon[0]) * Math.sqrt(tire(m.graine, e.id, 302, m.t)), w: (tire(m.graine, e.id, 303, m.t) < 0.5 ? -1 : 1) * E.derive * (0.4 + 0.6 * tire(m.graine, e.id, 304, m.t)), vx: 0, vy: 0, tirA: m.t + E.laser.premiere + cadence * tire(m.graine, e.id, 305, m.t), tourne: (tire(m.graine, e.id, 306) - 0.5) * 3 }))
             }
             tete.attaque = undefined
             tete.attaqueA = m.t + E.laser.premiere
@@ -7533,7 +7537,7 @@ function menerLEssaim(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[], 
       const a0 = Math.atan2(proche.v.y - e.corps.y, proche.v.x - e.corps.x)
       m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: A.salve.gros })
       ev.push({ type: 'serpentTire', id: e.id, x: e.corps.x, y: e.corps.y, dx: Math.cos(a0), dy: Math.sin(a0) })
-      x.tirA = m.t + E.tir.cadence * (0.75 + 0.5 * tire(m.graine, x.id, 307, m.t))
+      x.tirA = m.t + (es.parts.length / E.tir.parSeconde) * (0.75 + 0.5 * tire(m.graine, x.id, 307, m.t))
     }
   }
   if (es.retour === true && arrives) se.essaim = undefined

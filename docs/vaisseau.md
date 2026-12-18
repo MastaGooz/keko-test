@@ -14861,11 +14861,17 @@ rapide. OK pour tes propositions » (les phases).
   rougit 1 s, son corps éclate : chaque anneau dérive autour de la tête, de 70
   à 175 d'elle, à son angle et à sa dérive, en tournant sur lui-même, sans
   chevaucher les autres, et mord au contact ; chacun tire une boule de la
-  salve toutes les 2,6 s (± un quart) sur le pilote le plus proche à 300,
-  après avoir rougi 0,4 s. La tête nage et tire son petit laser (0,75 s, 14 de
+  salve sur le pilote le plus proche à 300, après avoir rougi 0,4 s — 1,5
+  TIRS PAR SECONDE POUR TOUT L'ESSAIM (18/12, Keko : « les segments tirent
+  trop vite ; un nombre de tirs par seconde total, comme ça ça ne descend pas
+  avec les anneaux qui meurent » : `tir.parSeconde`, chaque anneau toutes les
+  anneaux ÷ 1,5 s, ± un quart ; d'abord 2,6 s chacun, 2,7 tirs par seconde à
+  sept). La tête nage et tire son petit laser (0,75 s, 14 de
   large, 2,5 morsures, 1,6 s entre deux). L'anneau vulnérable abattu (ou plus
   personne en vol), les anneaux regagnent leur place à 380, la tête immobile,
-  puis le cycle reprend. Le boulet de la queue se tait pendant l'essaim. Il
+  puis le cycle reprend. Le boulet de la queue ne part pas pendant l'essaim,
+  mais un boulet déjà en charge part quand même, de la queue éparpillée
+  (18/12, Keko : « la boule est interrompue »). Il
   éclate à chaque tour du cycle tant qu'il a des anneaux. *Chiffres de moi.*
   `&serpent&anneaux=7` le montre. La salve de la phase 2 (moins de boules
   avec moins d'anneaux) attend encore le choix de Keko.
