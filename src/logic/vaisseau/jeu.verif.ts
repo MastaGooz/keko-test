@@ -8773,7 +8773,7 @@ for (const vortex of [true, false]) {
         if (ev.type === 'serpentPhase') r.phases.push(ev.phase)
       }
       const at = w2.ennemis.find((e) => e.id === ids2[0])?.attaque
-      if (at?.sorte === 'large' && at.phase === 'prepare' && r.prep === 0) (r.prep = at.prep ?? 0), (r.largeur = at.largeur ?? 0), (r.degats = at.degats ?? 0)
+      if (at?.sorte === 'large' && at.phase === 'prepare' && r.prep === 0 && w2.serpent?.essaim === undefined) (r.prep = at.prep ?? 0), (r.largeur = at.largeur ?? 0), (r.degats = at.degats ?? 0)
       if (at?.sorte === 'large' && at.phase === 'agit') {
         const a = Math.atan2(at.dy, at.dx)
         cap0 ??= a
@@ -8793,6 +8793,60 @@ for (const vortex of [true, false]) {
     deux7.prep === trois.prep && deux7.largeur === trois.largeur && deux7.degats === trois.degats && huit.prep === entier.prep && huit.largeur === entier.largeur && huit.degats === entier.degats && entier.prep > trois.prep && entier.largeur > trois.largeur && entier.degats > trois.degats)
   verifier(`… ses phases annoncées (trois anneaux : ${trois.phases.join(', ') || 'aucune'} ; la tête seule : ${seule.phases.join(', ')}) ; la tête seule : ${[...new Set(seule.sortes)].join(', ')}, ${seule.boulets} boulet, son rayon balaie (${seule.balaie})`,
     trois.phases.join() === '2' && seule.phases.join() === '2,3' && seule.sortes.length >= 2 && seule.sortes.every((x) => x === 'charge' || x === 'large') && seule.boulets === 0 && seule.balaie)
+
+  // L'ESSAIM DE LA PHASE 2 (Keko, 18/12 — voir `serpent.attaques.essaim`) : il éclate, ses anneaux dérivent autour de la tête
+  // sans se chevaucher et tirent chacun pour soi, la tête au petit laser ; l'anneau vulnérable abattu, il se recompose
+  {
+    const E = cfg.invasion.serpent.attaques.essaim
+    const w3 = nouveauMonde(cfg, 93)
+    w3.invasion.prochainA = 1e9
+    w3.prochainColosseA = 1e9
+    w3.prochaineAverseA = 1e9
+    const ids3 = faireNaitreLeSerpent(cfg, w3, [])
+    for (let k = 0; k < 60 * 2; k++) avancerLeMonde(cfg, w3, 1 / 60, { x: 0, y: 0 })
+    for (let k = ids3.length - 1; k > 7; k--) {
+      const e = w3.ennemis.find((x) => x.id === ids3[k])
+      if (e !== undefined) e.pv = 0
+      for (let q = 0; q < 40; q++) avancerLeMonde(cfg, w3, 1 / 60, { x: 0, y: 0 })
+    }
+    const tete3 = w3.ennemis.find((e) => e.id === ids3[0])!
+    tete3.attaque = undefined
+    tete3.coups = 0
+    tete3.attaqueA = w3.t
+    let eclateA = -1
+    let ecartMin = 1e9
+    let loinMax = 0
+    const tireurs = new Set<number>()
+    const lasers: number[] = []
+    for (let k = 0; k < 60 * 12; k++) {
+      w3.vaisseau = { ...w3.vaisseau, x: 0, y: 0, vx: 0, vy: 0 }
+      for (const ev of avancerLeMonde(cfg, w3, 1 / 60, { x: 0, y: 0 }).evenements) if (ev.type === 'serpentTire' && ev.gros !== true && w3.serpent?.essaim !== undefined) tireurs.add(ev.id)
+      const es = w3.serpent?.essaim
+      if (es === undefined) continue
+      if (eclateA < 0) eclateA = w3.t
+      const at = w3.ennemis.find((e) => e.id === ids3[0])?.attaque
+      if (at?.sorte === 'large' && at.phase === 'prepare' && !lasers.includes(at.depuis)) lasers.push(at.depuis), lasers.push(at.largeur ?? 0)
+      if (w3.t - eclateA < 2) continue
+      const corps = es.parts.map((x) => w3.ennemis.find((e) => e.id === x.id)!)
+      for (const a of corps) {
+        loinMax = Math.max(loinMax, Math.hypot(a.corps.x - tete3.corps.x, a.corps.y - tete3.corps.y))
+        for (const b of corps) if (a !== b) ecartMin = Math.min(ecartMin, Math.hypot(a.corps.x - b.corps.x, a.corps.y - b.corps.y) - rayonDe(cfg, a) - rayonDe(cfg, b))
+      }
+    }
+    const vulnerable = w3.ennemis.find((e) => e.id === w3.serpent?.essaim?.anneau)
+    if (vulnerable !== undefined) vulnerable.pv = 0
+    let recompose = -1
+    for (let k = 0; k < 60 * 4 && recompose < 0; k++) {
+      avancerLeMonde(cfg, w3, 1 / 60, { x: 0, y: 0 })
+      if (w3.serpent?.essaim === undefined) recompose = k / 60
+    }
+    // (recomposé : chaque anneau à sa place, l'écart d'un anneau au suivant)
+    const vivants3 = ids3.map((id) => w3.ennemis.find((e) => e.id === id)).filter((e) => e !== undefined)
+    const pas = vivants3.slice(1).map((e, k) => Math.hypot(e!.corps.x - vivants3[k]!.corps.x, e!.corps.y - vivants3[k]!.corps.y))
+    const largeurs = lasers.filter((_, k) => k % 2 === 1)
+    verifier(`… l'essaim de la phase 2 : éclaté à ${eclateA.toFixed(1)} s, ses anneaux à ${Math.round(loinMax)} au plus de la tête (≤ ${E.rayon[1] + 70}, la tête nage), jamais chevauchés (au plus près ${ecartMin.toFixed(1)} bord à bord), ${tireurs.size} anneaux sur 7 ont tiré, ${largeurs.length} petits lasers (${largeurs.join(', ')} de large) ; l'anneau vulnérable abattu, recomposé en ${recompose.toFixed(2)} s, ses anneaux à ${Math.round(Math.min(...pas))}–${Math.round(Math.max(...pas))} l'un de l'autre`,
+      eclateA > 0 && loinMax <= E.rayon[1] + 70 && ecartMin > -2 && tireurs.size >= 5 && largeurs.length >= 3 && largeurs.every((x) => x === E.laser.largeur) && recompose > 0 && Math.max(...pas) < cfg.invasion.serpent.ecart * 1.3)
+  }
 }
 
 // LE BOULET DU LÉVIATHAN (Keko, 03/12 — voir `serpent.attaques.boulet`) : sa quatrième attaque, après le souffle ; une

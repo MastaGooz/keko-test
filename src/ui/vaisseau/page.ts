@@ -13998,9 +13998,16 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
       // `serpent.attaques.boulet` ; hors du cycle de la tête depuis le 12/12)
       const bo = m.serpent?.boulet
       const apQueue = bo === undefined && at?.sorte !== 'salve' ? m.t - (m.ennemis.find((e) => e.id === idDuDessin)?.crachatA ?? -9) : 9
-      if (bo !== undefined && idDuDessin === bo.id) viseeDuDessin = Math.min(1, (m.t - bo.depuis) / CONF.invasion.serpent.attaques.boulet.prepare)
+      // (L'ESSAIM — voir `serpent.attaques.essaim` : chaque anneau détaché rougit avant SON tir, puis pâlit)
+      const part = m.serpent?.essaim?.parts.find((x) => x.id === idDuDessin)
+      if (part !== undefined) {
+        const avant = part.tirA - m.t
+        const ap = m.t - (m.ennemis.find((e) => e.id === idDuDessin)?.crachatA ?? -9)
+        const vise = CONF.invasion.serpent.attaques.essaim.tir.vise
+        viseeDuDessin = m.serpent?.essaim?.retour !== true && avant < vise ? 1 - avant / vise : ap < 0.25 ? 1 - ap / 0.25 : -1
+      } else if (bo !== undefined && idDuDessin === bo.id) viseeDuDessin = Math.min(1, (m.t - bo.depuis) / CONF.invasion.serpent.attaques.boulet.prepare)
       else if (apQueue < 0.3 && idDuDessin === m.serpent?.ids.filter((id) => m.ennemis.some((e) => e.id === id)).at(-1)) viseeDuDessin = 1 - apQueue / 0.3
-      else if (at?.sorte === 'large' && at.phase === 'prepare' && segmentDuDessin !== null && m.serpent !== undefined) {
+      else if (at?.sorte === 'large' && at.phase === 'prepare' && segmentDuDessin !== null && m.serpent !== undefined && m.serpent.essaim === undefined) {
         // (LE RAYON CHARGÉ PAR SES ANNEAUX — Keko, 15/12, voir `serpent.attaques.souffle` : l'énergie remonte le corps, de
         // la queue à la tête ; chaque anneau s'allume à son tour et le reste, la tête en dernier)
         const vivants = m.serpent.ids.filter((id) => m.ennemis.some((e) => e.id === id))

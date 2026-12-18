@@ -14850,6 +14850,25 @@ rapide. OK pour tes propositions » (les phases).
   monte d'une quinte et se brise, sur le craquement de l'anneau), tout son corps
   secoué 0,45 s (3 pixels au plus, `TREMBLEMENT_DU_LEVIATHAN`), l'écran un peu, le
   téléphone 40 ms.
+- **L'essaim, le mouvement phare de la phase 2** (18/12, Keko : « le boss se
+  sépare en plusieurs morceaux ; chaque morceau tire des projectiles
+  individuellement, comme des ennemis différents ; la tête tire des lasers plus
+  petits et plus rapides ; ils restent assez proches, un essaim ; le joueur
+  trouve l'anneau vulnérable en naviguant entre les débris ; un segment
+  détruit, le boss se recompose » ; d'abord une gravitation autour de la tête,
+  remplacée par lui avant d'être codée) : `serpent.attaques.essaim`, à la place
+  de l'étreinte dans le cycle de la phase 2 (essaim, salve, rayon). Sa tête
+  rougit 1 s, son corps éclate : chaque anneau dérive autour de la tête, de 70
+  à 175 d'elle, à son angle et à sa dérive, en tournant sur lui-même, sans
+  chevaucher les autres, et mord au contact ; chacun tire une boule de la
+  salve toutes les 2,6 s (± un quart) sur le pilote le plus proche à 300,
+  après avoir rougi 0,4 s. La tête nage et tire son petit laser (0,75 s, 14 de
+  large, 2,5 morsures, 1,6 s entre deux). L'anneau vulnérable abattu (ou plus
+  personne en vol), les anneaux regagnent leur place à 380, la tête immobile,
+  puis le cycle reprend. Le boulet de la queue se tait pendant l'essaim. Il
+  éclate à chaque tour du cycle tant qu'il a des anneaux. *Chiffres de moi.*
+  `&serpent&anneaux=7` le montre. La salve de la phase 2 (moins de boules
+  avec moins d'anneaux) attend encore le choix de Keko.
 - **Le rayon de la phase 2, fixe** (17/12, Keko : « en phase 2, je ne veux
   pas que le rayon évolue au fur et à mesure des anneaux ; un rayon plus fin
   mais plus rapide ») : `souffle.deux` — 1,2 s, 30 de large, 3,5 morsures —

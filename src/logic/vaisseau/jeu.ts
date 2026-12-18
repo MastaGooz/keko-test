@@ -797,6 +797,22 @@ export const VAISSEAU = {
         // (… LA CHARGE DE LA TÊTE SEULE — Keko, 15/12 : tant qu'il a un corps, c'est l'étreinte ; tête seule, cinq courses
         // rapides : d'abord 1,3 s de télégraphe, 380 de vitesse, trois courses, 0,7 s entre deux)
         charge: { prepare: 0.9, verrou: 0.3, longueur: 460, vitesse: 460, degats: 4, enchaine: 5, prepareSuite: 0.45 },
+        /**
+         * L'ESSAIM, LE MOUVEMENT PHARE DE LA PHASE 2, À LA PLACE DE L'ÉTREINTE (Keko, 18/12 : « le boss se sépare en plusieurs
+         * morceaux ; chaque morceau tire des projectiles individuellement, comme des ennemis différents ; la tête tire des
+         * lasers, plus petits et plus rapides, un peu moins forts que le laser du serpent ; le reste du corps se déplace et
+         * tire ; ils restent assez proches les uns des autres, un essaim ; le joueur trouve l'anneau vulnérable en naviguant
+         * entre les débris et le détruit ; une fois un segment détruit, le boss se recompose » ; d'abord une gravitation
+         * autour de la tête, puis l'essaim) : sa tête rougit `prepare` secondes, puis SON CORPS ÉCLATE — chaque anneau dérive
+         * autour de la tête, entre `rayon[0]` et `rayon[1]` d'elle, chacun à son angle et à sa dérive (au plus `derive`
+         * radians par seconde), à `vitesse` au plus, sans se chevaucher, en tournant sur lui-même ; il mord au contact.
+         * CHACUN TIRE pour lui : toutes les `tir.cadence` secondes (± un quart), sur le pilote le plus proche à `tir.portee`,
+         * une boule de la salve, après avoir rougi `tir.vise` secondes. LA TÊTE, elle, nage et tire `laser` — préparé
+         * `laser.prepare` secondes, `laser.pause` entre deux, le premier `laser.premiere` après l'éclatement. Fini quand
+         * l'anneau vulnérable est abattu, ou plus aucun pilote en vol : les anneaux regagnent leur place à `retour`, la tête
+         * immobile, puis il reprend son cycle. Le boulet de la queue se tait. *Chiffres de moi.*
+         */
+        essaim: { prepare: 1, rayon: [70, 175], derive: 0.6, vitesse: 150, retour: 380, tir: { cadence: 2.6, portee: 300, vise: 0.4 }, laser: { premiere: 1.2, pause: 1.6, prepare: 0.75, largeur: 14, degats: 2.5 } },
         /** (… PLUS RAPIDES — Keko, 30/11 : « l'attaque la plus inutile du boss, on n'est jamais touché » : 110 → 170 ; les
          * vaisseaux plafonnent entre 70 et 105 ; puis « augmente encore la vitesse des projectiles du boss » : 240) */
         salve: { prepare: 0.9, pas: 0.07, vitesse: 240, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },
@@ -2781,7 +2797,7 @@ export type Ennemi = {
   staggerGivreA?: number
   stunA?: number
   /** L'ATTAQUE EN COURS DU COLOSSE (voir `menerLeColosse`) : laquelle, sa phase et depuis quand, sa direction et son départ, s'il a touché, combien de vagues parties. */
-  attaque?: { sorte: 'charge' | 'etreinte' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee' | 'obus' | 'bordee' | 'saut'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[]; /** L'ÉTREINTE DU LÉVIATHAN (voir `serpent.attaques.etreinte`) : le centre de son cercle (`cible`), s'il en fait déjà le tour, l'angle de sa tête, son sens, l'angle parcouru. LE SOUFFLE balayé : `angle`, son départ, `sens`. */ tourne?: boolean; angle?: number; sens?: number; parcouru?: number; /** L'ANNEAU ÉLECTRIQUE (voir `serpent.attaques.etreinte`) : la traînée derrière la queue, en radians du cercle ; l'anneau fermé, et l'anneau vulnérable qui l'a fermé ; sa salve vers les pilotes dehors — depuis quand elle part, et la prochaine. */ trainee?: number; ferme?: boolean; anneau?: number; salveDepuis?: number; salveA?: number; /** Son cercle (voir `cercleDeLEtreinte`) : son rayon, l'arc que décrit sa tête, sa vitesse. */ cercle?: { r: number; arc: number; vitesse: number }; /** LE SOUFFLE DU LÉVIATHAN (voir `serpent.attaques.souffle`) : sa largeur et ses dégâts, à son corps. */ largeur?: number; degats?: number }
+  attaque?: { sorte: 'charge' | 'etreinte' | 'essaim' | 'salve' | 'large' | 'rafale' | 'teleport' | 'boulet' | 'bond' | 'onde' | 'ruee' | 'obus' | 'bordee' | 'saut'; /** La super charge : les pilotes déjà percutés. */ percutes?: number[]; /** Le bond : là où il retombera. */ cible?: Vecteur; phase: 'prepare' | 'agit' | 'repos'; depuis: number; dx: number; dy: number; x0: number; y0: number; touche: boolean; vagues: number; /** La charge : la longueur de son couloir, la durée de son télégraphe (la première, ou une suivante). */ longueur?: number; prep?: number; /** Les roches que cette course a déjà frappées (voir `PART_DES_ROCHES_A_LA_CHARGE`). */ roches?: number[]; /** L'ÉTREINTE DU LÉVIATHAN (voir `serpent.attaques.etreinte`) : le centre de son cercle (`cible`), s'il en fait déjà le tour, l'angle de sa tête, son sens, l'angle parcouru. LE SOUFFLE balayé : `angle`, son départ, `sens`. */ tourne?: boolean; angle?: number; sens?: number; parcouru?: number; /** L'ANNEAU ÉLECTRIQUE (voir `serpent.attaques.etreinte`) : la traînée derrière la queue, en radians du cercle ; l'anneau fermé, et l'anneau vulnérable qui l'a fermé ; sa salve vers les pilotes dehors — depuis quand elle part, et la prochaine. */ trainee?: number; ferme?: boolean; anneau?: number; salveDepuis?: number; salveA?: number; /** Son cercle (voir `cercleDeLEtreinte`) : son rayon, l'arc que décrit sa tête, sa vitesse. */ cercle?: { r: number; arc: number; vitesse: number }; /** LE SOUFFLE DU LÉVIATHAN (voir `serpent.attaques.souffle`) : sa largeur et ses dégâts, à son corps. */ largeur?: number; degats?: number }
   /** Quand le colosse pourra attaquer, et combien d'attaques il a lancées. */
   attaqueA?: number
   coups?: number
@@ -3054,7 +3070,7 @@ export type Monde = {
   leurres?: { x: number; y: number; cap: number; neA: number; jusque: number; k: number }[]
   /** LA TÉNACITÉ A DÉJÀ SERVI dans cette partie (voir `TENACITE`) — à chaque pilote la sienne. */
   tenaciteUsee?: boolean
-  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** SA PHASE (voir `serpent.attaques.phases`) : 1 le corps entier, 2 entamé, 3 la tête seule. */ phase?: 1 | 2 | 3; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean }; /** L'ANNEAU VULNÉRABLE, et l'heure où il l'est vraiment (voir `serpent.relais`). */ vulnerable?: { id: number; des: number } }
+  serpent?: { trace: Vecteur[]; cap: number; ids: number[]; tour: number; /** SA PHASE (voir `serpent.attaques.phases`) : 1 le corps entier, 2 entamé, 3 la tête seule. */ phase?: 1 | 2 | 3; /** Le pilote qu'il vise, jusqu'à quand (voir `serpent.cible`). */ cible?: { k: number; jusque: number }; /** LE BOULET DE LA QUEUE, hors du cycle de la tête (voir `serpent.attaques.boulet`) : celui qui se charge — depuis quand, sur quel anneau —, et l'heure où le prochain peut se charger. */ boulet?: { depuis: number; id: number }; bouletA?: number; /** IL NAÎT DU TROU NOIR (voir `invasion.serpent.trou`) : son centre, quand sa tête commence à en sortir, et si elle en est sortie (son cri). */ naissance?: { x: number; y: number; debut: number; sortie?: boolean }; /** L'ANNEAU VULNÉRABLE, et l'heure où il l'est vraiment (voir `serpent.relais`). */ vulnerable?: { id: number; des: number }; /** L'ESSAIM DE LA PHASE 2 (voir `serpent.attaques.essaim`) : depuis quand, l'anneau vulnérable qui le tient, chaque anneau détaché — son angle et sa distance à la tête, sa dérive, sa vitesse, son prochain tir, sa rotation — ; `retour` : il se recompose. */ essaim?: { depuis: number; anneau: number; retour?: boolean; parts: { id: number; a: number; r: number; w: number; vx: number; vy: number; tirA: number; tourne: number }[] } }
   /** LE TROU NOIR D'OÙ SORT LE BOSS (voir `invasion.serpent.trou`) : son centre, l'instant où il s'ouvre, celui où il se referme. */
   trouNoir?: { x: number; y: number; debut: number; fermeA?: number }
   /** LES CADAVRES DES LARVES EXPLOSIVES (voir `invasion.larve`) : où, tournés comment, amorcés depuis quand. */
@@ -7085,14 +7101,14 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
     se.bouletA ??= m.t + B.premiere
     if (se.naissance !== undefined) se.bouletA = Math.max(se.bouletA, m.t + B.premiere)
     // (… PLUS DE BOULET, LA TÊTE SEULE : plus de queue — voir `serpent.attaques.phases`)
-    if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id || phase === 3)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
+    if (se.boulet !== undefined && (etourdi || !enVol || se.boulet.id !== queue.id || phase === 3 || se.essaim !== undefined)) (se.boulet = undefined), (se.bouletA = m.t + B.recharge)
     // (… PENDANT L'ÉTREINTE, SUR LES PILOTES DANS L'ANNEAU, JAMAIS DEHORS — Keko, 17/12 : « on fait bien tirer la grosse boule
     // sur le joueur ou les joueurs à l'intérieur de l'anneau ; elle ne doit jamais être tirée vers l'extérieur, même si un
     // joueur passe près de la queue » : dedans, à toute distance ; dehors, jamais)
     const et = tete?.attaque?.sorte === 'etreinte' && tete.attaque.cible !== undefined && tete.attaque.cercle !== undefined && tete.attaque.phase !== 'repos' ? tete.attaque : undefined
     const visables = et === undefined ? volants.filter((x) => Math.hypot(x.v.x - queue.corps.x, x.v.y - queue.corps.y) <= B.portee) : volants.filter((x) => Math.hypot(x.v.x - et.cible!.x, x.v.y - et.cible!.y) < et.cercle!.r - rayonDe(c, tete!))
     if (se.boulet === undefined) {
-      if (enVol && !etourdi && phase < 3 && se.naissance === undefined && m.t >= se.bouletA && visables.length > 0) {
+      if (enVol && !etourdi && phase < 3 && se.naissance === undefined && se.essaim === undefined && m.t >= se.bouletA && visables.length > 0) {
         se.boulet = { depuis: m.t, id: queue.id }
         ev.push({ type: 'bouletSeCharge', id: queue.id, x: queue.corps.x, y: queue.corps.y })
       }
@@ -7135,17 +7151,21 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       // (… LA TÊTE SEULE, LOIN, REVIENT DROIT SUR SA CIBLE — voir `serpent.attaques.phases` : au bout de ses courses, elle
       // s'éloignait encore en suivant son orbite)
       if (phase === 3 && dj > S.orbite * 2) vers = Math.atan2(v.y - b.y, v.x - b.x)
-      if (enVol && m.t >= tete.attaqueA && !(phase === 3 && (tete.coups ?? 0) % 2 === 1 && dj > A.souffle.tete.portee)) {
+      // (… L'ESSAIM QUI SE RECOMPOSE : il attend, immobile — voir `serpent.attaques.essaim`)
+      if (se.essaim?.retour === true) vitesse = 0
+      if (enVol && m.t >= tete.attaqueA && se.essaim?.retour !== true && !(phase === 3 && (tete.coups ?? 0) % 2 === 1 && dj > A.souffle.tete.portee)) {
         const n = tete.coups ?? 0
         // (TROIS ATTAQUES : le boulet de la queue n'en est plus — voir `serpent.attaques.boulet`)
         // (… L'ÉTREINTE TANT QU'IL A UN CORPS ; LA TÊTE SEULE, la charge et le rayon — voir `serpent.attaques.phases`)
-        const sorte = phase === 3 ? (['charge', 'large'] as const)[n % 2] : (['etreinte', 'salve', 'large'] as const)[n % 3]
-        tete.coups = n + 1
+        // (… L'ESSAIM À SA PLACE EN PHASE 2 ; ÉCLATÉ, LA TÊTE NE TIRE QUE SON PETIT LASER, hors du cycle — voir `essaim`)
+        const eclate = se.essaim !== undefined
+        const sorte = eclate ? 'large' : phase === 3 ? (['charge', 'large'] as const)[n % 2] : phase === 2 ? (['essaim', 'salve', 'large'] as const)[n % 3] : (['etreinte', 'salve', 'large'] as const)[n % 3]
+        if (!eclate) tete.coups = n + 1
         // (LE RAYON, À SON CORPS — voir `serpent.attaques.souffle`)
         const SO = A.souffle
         // (… LE CORPS ENTIER EN PHASE 1, LE RAYON FIXE `deux` EN PHASE 2 — voir `phases`)
-        const R1 = phase === 2 ? SO.deux : { prepare: SO.prepare + SO.parAnneau.prepare * S.anneaux, largeur: SO.largeur + SO.parAnneau.largeur * S.anneaux, degats: SO.degats + SO.parAnneau.degats * S.anneaux }
-        const prep = sorte === 'charge' ? A.charge.prepare : sorte === 'etreinte' ? A.etreinte.prepare : sorte === 'salve' ? A.salve.prepare : phase === 3 ? SO.tete.prepare : R1.prepare
+        const R1 = eclate ? A.essaim.laser : phase === 2 ? SO.deux : { prepare: SO.prepare + SO.parAnneau.prepare * S.anneaux, largeur: SO.largeur + SO.parAnneau.largeur * S.anneaux, degats: SO.degats + SO.parAnneau.degats * S.anneaux }
+        const prep = sorte === 'charge' ? A.charge.prepare : sorte === 'etreinte' ? A.etreinte.prepare : sorte === 'salve' ? A.salve.prepare : sorte === 'essaim' ? A.essaim.prepare : phase === 3 ? SO.tete.prepare : R1.prepare
         tete.attaque = { sorte, phase: 'prepare', depuis: m.t, dx: (v.x - b.x) / dj, dy: (v.y - b.y) / dj, x0: b.x, y0: b.y, touche: false, vagues: 0, prep }
         if (sorte === 'large')
           Object.assign(tete.attaque, phase === 3 ? { longueur: SO.tete.longueur, largeur: SO.tete.largeur, degats: SO.tete.degats, sens: n % 4 < 2 ? 1 : -1 } : { longueur: SO.longueur, largeur: R1.largeur, degats: R1.degats })
@@ -7185,8 +7205,21 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           at.depuis = m.t
           at.x0 = b.x
           at.y0 = b.y
-          if (at.sorte === 'charge' || at.sorte === 'etreinte') ev.push({ type: 'colosseCharge', id: tete.id, x: b.x, y: b.y })
+          if (at.sorte === 'charge' || at.sorte === 'etreinte' || at.sorte === 'essaim') ev.push({ type: 'colosseCharge', id: tete.id, x: b.x, y: b.y })
           if (at.sorte === 'etreinte') (at.tourne = false), (at.roches = [])
+          // (L'ESSAIM : SON CORPS ÉCLATE — chaque anneau à son angle autour de la tête, à sa distance, à sa dérive ; la tête
+          // reprend sa nage, son premier laser bientôt — voir `serpent.attaques.essaim`)
+          if (at.sorte === 'essaim') {
+            const E = A.essaim
+            const anneaux = vivants.filter((e) => e !== tete)
+            se.essaim = {
+              depuis: m.t,
+              anneau: anneaux[anneaux.length - 1]?.id ?? -1,
+              parts: anneaux.map((e) => ({ id: e.id, a: Math.atan2(e.corps.y - b.y, e.corps.x - b.x) + (tire(m.graine, e.id, 301, m.t) - 0.5) * 1.6, r: E.rayon[0] + (E.rayon[1] - E.rayon[0]) * Math.sqrt(tire(m.graine, e.id, 302, m.t)), w: (tire(m.graine, e.id, 303, m.t) < 0.5 ? -1 : 1) * E.derive * (0.4 + 0.6 * tire(m.graine, e.id, 304, m.t)), vx: 0, vy: 0, tirA: m.t + E.laser.premiere + E.tir.cadence * tire(m.graine, e.id, 305, m.t), tourne: (tire(m.graine, e.id, 306) - 0.5) * 3 }))
+            }
+            tete.attaque = undefined
+            tete.attaqueA = m.t + E.laser.premiere
+          }
           if (at.sorte === 'large' && phase === 3) {
             // (LA TÊTE SEULE : son rayon BALAIE — il part d'un côté de la visée, voir la phase `agit`)
             const a0 = Math.atan2(at.dy, at.dx) - (at.sens ?? 1) * (A.souffle.tete.balayage / 2)
@@ -7358,7 +7391,7 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       } else if (age >= A.repos + (at.sorte === 'large' ? A.souffle.tenue : 0)) {
         // (… PLUS SOUVENT, ENTAMÉ ; VITE, LA TÊTE SEULE — voir `serpent.attaques.phases`)
         tete.attaque = undefined
-        tete.attaqueA = m.t + (phase === 3 ? A.phases.pauseTete : phase === 2 ? A.phases.pauseDeux : A.pause)
+        tete.attaqueA = m.t + (se.essaim !== undefined ? A.essaim.laser.pause : phase === 3 ? A.phases.pauseTete : phase === 2 ? A.phases.pauseDeux : A.pause)
       }
     }
     // (il tourne vers son cap voulu, de `virage` au plus — la charge, droit ; et reste dans l'arène)
@@ -7394,9 +7427,12 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
       placeIci.set(k, d)
     }
   }
+  // (… SAUF ÉCLATÉ EN ESSAIM — voir `serpent.attaques.essaim`)
+  if (se.essaim !== undefined) menerLEssaim(c, m, dt, ev, vivants, tete, volants)
   for (const e of vivants) {
     const k = e.segment!.rang
     if (k === 0 && tete !== null) continue
+    if (se.essaim?.parts.some((x) => x.id === e.id)) continue
     const i = Math.min(se.trace.length - 1, Math.round((placeIci.get(k) ?? placeDuSegment(S, k)) / 3))
     const q = se.trace[i]
     const avant = se.trace[Math.max(0, i - 2)]
@@ -7416,6 +7452,91 @@ function menerLeSerpent(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[]
           e.mordA = m.t + c.invasion.cadenceMorsure
           blesserLePilote(c, m, x.k, x.v.x, x.v.y, c.invasion.morsure * S.morsure * faiblesseDe(c, m, e), ev)
         }
+}
+/**
+ * L'ESSAIM DU LÉVIATHAN (voir `serpent.attaques.essaim`) : chaque anneau détaché dérive autour de la tête, à son angle et à sa
+ * distance, sans chevaucher les autres, et tire pour lui ; l'anneau vulnérable abattu, ou plus personne en vol, ils regagnent
+ * leur place sur la trace — tous arrivés, l'essaim est fini.
+ */
+function menerLEssaim(c: ConfigVaisseau, m: Monde, dt: number, ev: Evenement[], vivants: Ennemi[], tete: Ennemi | null, volants: { k: number; v: Vaisseau }[]): void {
+  const se = m.serpent!
+  const es = se.essaim!
+  const S = c.invasion.serpent
+  const E = S.attaques.essaim
+  const A = S.attaques
+  const queue = vivants[vivants.length - 1]
+  if (es.retour !== true && (tete === null || queue.id !== es.anneau || volants.length === 0)) es.retour = true
+  es.parts = es.parts.filter((x) => vivants.some((e) => e.id === x.id))
+  const parId = new Map(vivants.map((e) => [e.id, e]))
+  let arrives = true
+  for (const x of es.parts) {
+    const e = parId.get(x.id)!
+    let tx: number
+    let ty: number
+    let vmax: number
+    if (es.retour === true) {
+      // (IL SE RECOMPOSE : droit vers sa place sur la trace)
+      const i = Math.min(se.trace.length - 1, Math.round(placeDuSegment(S, e.segment!.rang) / 3))
+      ;(tx = se.trace[i].x), (ty = se.trace[i].y)
+      vmax = E.retour
+    } else {
+      // (sa place dans l'essaim : son angle dérive, sa distance ondule un peu)
+      x.a += x.w * dt
+      const r = x.r + Math.sin(m.t * 1.3 + x.id) * 12
+      const o = tete!.corps
+      ;(tx = o.x + Math.cos(x.a) * r), (ty = o.y + Math.sin(x.a) * r)
+      vmax = E.vitesse
+    }
+    const dx = tx - e.corps.x
+    const dy = ty - e.corps.y
+    const d = Math.hypot(dx, dy)
+    if (es.retour === true && d <= vmax * dt + 1) {
+      e.corps = { ...e.corps, x: tx, y: ty, vx: 0, vy: 0 }
+      x.vx = x.vy = 0
+      continue
+    }
+    if (es.retour === true) arrives = false
+    // (il y va en douceur : une vitesse voulue, bornée, vers laquelle il glisse ; au retour, droit)
+    const vv = es.retour === true ? vmax : Math.min(vmax, d * 2.5)
+    const k = es.retour === true ? 1 : Math.min(1, dt * 4)
+    x.vx += ((d > 0 ? (dx / d) * vv : 0) - x.vx) * k
+    x.vy += ((d > 0 ? (dy / d) * vv : 0) - x.vy) * k
+    e.corps = { ...e.corps, x: e.corps.x + x.vx * dt, y: e.corps.y + x.vy * dt, vx: x.vx, vy: x.vy, cap: es.retour === true ? Math.atan2(dy, dx) : e.corps.cap + x.tourne * dt }
+  }
+  // (ILS NE SE CHEVAUCHENT PAS : deux anneaux trop près s'écartent ; la tête les écarte, sans bouger)
+  if (es.retour !== true) {
+    const corps = es.parts.map((x) => parId.get(x.id)!)
+    for (let i = 0; i < corps.length; i++)
+      for (let j = i + 1; j <= corps.length; j++) {
+        const a = corps[i]
+        const b2 = j < corps.length ? corps[j] : tete!
+        const dx = a.corps.x - b2.corps.x
+        const dy = a.corps.y - b2.corps.y
+        const d = Math.hypot(dx, dy) || 1
+        const min = rayonDe(c, a) + rayonDe(c, b2) + 4
+        if (d >= min) continue
+        const pousse = (min - d) / (j < corps.length ? 2 : 1)
+        a.corps = { ...a.corps, x: a.corps.x + (dx / d) * pousse, y: a.corps.y + (dy / d) * pousse }
+        if (j < corps.length) b2.corps = { ...b2.corps, x: b2.corps.x - (dx / d) * pousse, y: b2.corps.y - (dy / d) * pousse }
+      }
+    // (CHACUN TIRE POUR LUI, sur le pilote le plus proche à portée)
+    for (const x of es.parts) {
+      if (m.t < x.tirA) continue
+      const e = parId.get(x.id)!
+      const dist = (y: { v: Vaisseau }): number => Math.hypot(y.v.x - e.corps.x, y.v.y - e.corps.y)
+      const proche = volants.filter((y) => dist(y) <= E.tir.portee).sort((y1, y2) => dist(y1) - dist(y2))[0]
+      if (proche === undefined) {
+        x.tirA = m.t + 0.3
+        continue
+      }
+      e.crachatA = m.t
+      const a0 = Math.atan2(proche.v.y - e.corps.y, proche.v.x - e.corps.x)
+      m.tirs.push({ id: m.prochainId++, x: e.corps.x, y: e.corps.y, vx: Math.cos(a0) * A.salve.vitesse, vy: Math.sin(a0) * A.salve.vitesse, vie: A.salve.vie, degats: c.invasion.morsure * A.salve.degats * faiblesseDe(c, m, e), arme: 'crachat', gros: A.salve.gros })
+      ev.push({ type: 'serpentTire', id: e.id, x: e.corps.x, y: e.corps.y, dx: Math.cos(a0), dy: Math.sin(a0) })
+      x.tirA = m.t + E.tir.cadence * (0.75 + 0.5 * tire(m.graine, x.id, 307, m.t))
+    }
+  }
+  if (es.retour === true && arrives) se.essaim = undefined
 }
 /** Le vaisseau en vol le plus loin de `b`, et sa distance (seul : le sien). */
 function plusLoinDe(m: Monde, b: Vecteur): { k: number; v: Vaisseau; d: number } | null {
