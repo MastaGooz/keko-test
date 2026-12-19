@@ -805,7 +805,8 @@ export const VAISSEAU = {
          * entre les débris et le détruit ; une fois un segment détruit, le boss se recompose » ; d'abord une gravitation
          * autour de la tête, puis l'essaim) : sa tête rougit `prepare` secondes, puis SON CORPS ÉCLATE — chaque anneau dérive
          * autour de la tête, entre `rayon[0]` et `rayon[1]` d'elle, chacun à son angle et à sa dérive (au plus `derive`
-         * radians par seconde), à `vitesse` au plus, sans se chevaucher, en tournant sur lui-même ; il mord au contact.
+         * radians par seconde), à `vitesse` au plus, sans se chevaucher, en tournant sur lui-même ; il mord au contact
+         * (… PLUS LENTS — Keko, 19/12 : « les anneaux se déplacent trop vite » : `derive` 0,6 → 0,3, `vitesse` 150 → 90).
          * CHACUN TIRE pour lui, sur le pilote le plus proche à `tir.portee`, une boule de la salve, après avoir rougi
          * `tir.vise` secondes — (… `tir.parSeconde` TIRS PAR SECONDE POUR TOUT L'ESSAIM, Keko, 18/12 : « les segments tirent
          * trop vite ; un nombre de tirs par seconde total, comme ça ça ne descend pas avec les anneaux qui meurent » : chaque
@@ -815,7 +816,7 @@ export const VAISSEAU = {
          * immobile, puis il reprend son cycle. Le boulet de la queue ne part pas pendant l'essaim (… MAIS UN BOULET DÉJÀ EN
          * CHARGE PART QUAND MÊME, de la queue éparpillée — Keko, 18/12 : « la boule est interrompue »). *Chiffres de moi.*
          */
-        essaim: { prepare: 1, rayon: [70, 175], derive: 0.6, vitesse: 150, retour: 380, tir: { parSeconde: 1.5, portee: 300, vise: 0.4 }, laser: { premiere: 1.2, pause: 1.6, prepare: 0.75, largeur: 14, degats: 2.5 } },
+        essaim: { prepare: 1, rayon: [70, 175], derive: 0.3, vitesse: 90, retour: 380, tir: { parSeconde: 1.5, portee: 300, vise: 0.4 }, laser: { premiere: 1.2, pause: 1.6, prepare: 0.75, largeur: 14, degats: 2.5 } },
         /** (… PLUS RAPIDES — Keko, 30/11 : « l'attaque la plus inutile du boss, on n'est jamais touché » : 110 → 170 ; les
          * vaisseaux plafonnent entre 70 et 105 ; puis « augmente encore la vitesse des projectiles du boss » : 240) */
         salve: { prepare: 0.9, pas: 0.07, vitesse: 240, vie: 6, degats: 2, /** (le rayon des boules — Keko, 29/11 : « trop ridicules à côté de la taille du boss » ; 7 → 9, et leur vie 2,6 → 6 s : « grossis-les encore un peu, et augmente beaucoup leur durée de vie ») */ gros: 9 },

@@ -14859,7 +14859,9 @@ rapide. OK pour tes propositions » (les phases).
   remplacée par lui avant d'être codée) : `serpent.attaques.essaim`, à la place
   de l'étreinte dans le cycle de la phase 2 (essaim, salve, rayon). Sa tête
   rougit 1 s, son corps éclate : chaque anneau dérive autour de la tête, de 70
-  à 175 d'elle, à son angle et à sa dérive, en tournant sur lui-même, sans
+  à 175 d'elle, à son angle et à sa dérive (0,3 radian par seconde au plus,
+  90 de vitesse au plus — d'abord 0,6 et 150 ; 19/12, Keko : « les anneaux se
+  déplacent trop vite »), en tournant sur lui-même, sans
   chevaucher les autres, et mord au contact ; chacun tire une boule de la
   salve sur le pilote le plus proche à 300, après avoir rougi 0,4 s — 1,5
   TIRS PAR SECONDE POUR TOUT L'ESSAIM (18/12, Keko : « les segments tirent
