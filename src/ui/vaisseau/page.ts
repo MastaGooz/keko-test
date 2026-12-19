@@ -2778,6 +2778,24 @@ export function monterVaisseau(racine: HTMLElement, build: string): void {
     const c = du < 0.1 ? N.WHITE : aPortee ? N.hex('#ff4a4a') : COQUE[3]
     dessinerLesCoins(p, sx, sy, rs + 5 + ferme + respire, c)
     if (aPortee) p.glow(sx, sy, rs + 8, N.hex('#ff4a4a'), du < 0.18 ? 0.5 : 0.12)
+    // (HORS DE L'ÉCRAN, UNE FLÈCHE AU BORD VERS LUI, ET LE SYMBOLE DU VERROU — Keko, 19/12 : « une flèche qui indique la
+    // direction de l'ennemi verrouillé, avec un symbole de verrou » : la flèche à la couleur des coins, le cadenas blanc
+    // cerné d'encre, posé en deçà d'elle, vers le centre)
+    {
+      const dx = e.corps.x - camera.x
+      const dy = e.corps.y - camera.y
+      const ou = auBord(dx / champApplique, dy / champApplique)
+      if (ou !== null) {
+        const a = Math.atan2(dy, dx)
+        const rouge = N.hex('#ff4a4a')
+        dessinerUneFleche(p, ou.x, ou.y, a, aPortee ? rouge : COQUE[3], aPortee ? N.WHITE : COQUE[4], 0.35)
+        const recul = couvreApplique ? 19 : 14
+        const lx = Math.round(ou.x - Math.cos(a) * recul) - 3
+        const ly = Math.round(ou.y - Math.sin(a) * recul) - 3
+        for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const) iconeDuTri(p, 'verrou', lx + ox, ly + oy, MATIERES.encre.contour)
+        iconeDuTri(p, 'verrou', lx, ly, N.WHITE)
+      }
+    }
     // (LE SILO SUR LE VERROU — Keko, 30/11 : « on rajoute quelque chose au verrou de base » : à sa portée, une flèche d'ambre
     // pointée vers le bas au-dessus des coins, qui bat — « d'en haut » ; et tant qu'un missile tombe sur lui, un anneau
     // d'ambre qui se resserre sur l'ennemi avec la chute du plus proche de l'impact — voir `Arme.parLeHaut`)

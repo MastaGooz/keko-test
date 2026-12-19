@@ -14877,6 +14877,11 @@ rapide. OK pour tes propositions » (les phases).
   éclate à chaque tour du cycle tant qu'il a des anneaux. *Chiffres de moi.*
   `&serpent&anneaux=7` le montre. La salve de la phase 2 (moins de boules
   avec moins d'anneaux) attend encore le choix de Keko.
+- **La flèche du verrou** (19/12, Keko : « une flèche qui indique la
+  direction de l'ennemi verrouillé, avec un symbole de verrou ») : l'ennemi
+  verrouillé hors de l'écran, une flèche au bord vers lui, à la couleur de ses
+  coins (rouge à portée, gris au-delà), et un cadenas blanc cerné d'encre posé
+  juste en deçà, vers le centre (`dessinerLeVerrou`).
 - **Le rayon de la phase 2, fixe** (17/12, Keko : « en phase 2, je ne veux
   pas que le rayon évolue au fur et à mesure des anneaux ; un rayon plus fin
   mais plus rapide ») : `souffle.deux` — 1,2 s, 30 de large, 3,5 morsures —
